@@ -67,5 +67,15 @@ Then, after PR #8 went live, checked on an iPhone:
 | 25 | "Why do we need it?" must come first whenever any topic opens: the teacher reads it out (history, uses), then theory starts. |
 | 26 | The phone version is uncomfortable: stretched from top to bottom. Turn it horizontal automatically and show more at once, like the desktop on a smaller screen. |
 
+Then, after PR #9 went live (second check, desktop and iPhone):
+
+| # | Request |
+|---|---|
+| 27 | On opening, only "Why do we need it?": one mission selected, not two panes. |
+| 28 | The subsections under the topic look stretched and unprofessional; fix their structure. |
+| 29 | The 2D/3D buttons should appear only when the drawing (Chizma) is selected. |
+| 30 | Pressing 2D/3D marked a subsection as taught. A subsection is taught only when its Nazariya was opened and explained. |
+| 31 | A sign in / sign up page on first load, a settings page and an account page. |
+
 ## Status
-Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26).
+Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–31).

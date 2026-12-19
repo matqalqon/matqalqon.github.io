@@ -83,7 +83,7 @@ async def sheets(b, ids):
         pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','%s'); localStorage.setItem('matqalqon-locks', JSON.stringify({open: %s}));" % (lang, json.dumps(ids)))
         for i, tid in enumerate(ids):
             await pg.evaluate(f'MQ3.select({i})'); await pg.wait_for_timeout(60)
-            check(f'{lang} {tid} opens with "why" beside the drawing', await pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).sort().join()") == 'dz,why')
+            check(f'{lang} {tid} opens with "why" alone', await pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).sort().join()") == 'why' and await pg.locator('.ms.on').count() == 1)
             for m in ('why', 'th', 'ex', 'pr'):
                 if not await pg.locator(f'.ms.on[data-m="{m}"]').count(): await pg.click(f'.ms[data-m="{m}"]')
                 if m == 'ex':
@@ -134,8 +134,10 @@ async def panes(b):
     pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','uz');", '#1.1')
     on = lambda: pg.evaluate("[...document.querySelectorAll('.pane.on')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(p => p.dataset.m)")
     wid = lambda: pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => Math.round(p.getBoundingClientRect().width / document.getElementById('panes').getBoundingClientRect().width * 100))")
-    check('panes: a topic opens with "why" beside the drawing', await on() == ['why', 'dz'], str(await on()))
+    check('panes: a topic opens with "why" alone, one mission highlighted', await on() == ['why'] and await wid() == [100] and await pg.locator('.ms.on').count() == 1, str(await on()))
+    check('panes: 2D/3D is hidden while the drawing is closed', not await pg.is_visible('#params .prm.vw'))
     await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(150)
+    check('panes: 2D/3D shows with the drawing', await pg.is_visible('#params .prm.vw'))
     check('panes: without "why" the drawing fills the center', await on() == ['dz'] and await wid() == [100], str(await on()))
     await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(150)
     check('panes: theory + drawing side by side, theory on the left', await on() == ['th', 'dz'] and all(45 <= w <= 55 for w in await wid()), str(await on()) + str(await wid()))
@@ -162,12 +164,46 @@ async def panes(b):
         pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route); await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(1800)
         check(f'phone {name}: the page fits the screen', await pg.evaluate('document.scrollingElement.scrollHeight <= innerHeight + 1'))
         box = lambda sel: pg.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()")
+        check(f'phone {name}: "why" alone on start', await pg.is_visible('.pane[data-m="why"]') and not await pg.is_visible('#dz'))
+        await pg.click('.ms[data-m="dz"]'); await pg.wait_for_timeout(300)
         w, d = await box('.pane[data-m="why"]'), await box('#dz')
         check(f'phone {name}: "why" and the drawing are both on screen', w[3] > 80 and d[3] > 80 and (d[1] >= w[1] + w[3] - 1 if name == 'portrait' else d[0] >= w[0] + w[2] - 1), f'{w} {d}')
         check(f'phone {name}: the five missions fit in one row', len(set(round(t[1]) for t in [await box(f'.ms[data-m="{m}"]') for m in ('why', 'th', 'dz', 'ex', 'pr')])) == 1)
         if name == 'portrait': check('phone portrait: the landscape offer shows', await pg.is_visible('#rot'))
         else: check('phone landscape: the panel sits beside the panes', (await box('#right'))[0] > d[0] + d[2] - 1)
         check(f'no JavaScript errors (phone {name})', not errs, str(errs[:3])); await ctx.close()
+
+async def taught_logic(b):
+    # a subsection is marked taught only while its theory is on the screen (teacher review 2026-12-19, second round):
+    # 2D/3D, sliders and the other missions mark nothing; 2 minutes of theory, or "Next" after 1 minute, mark it
+    pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','uz');", '#1.1')
+    tg = lambda: pg.locator('.tplan li.tg').count()
+    await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(150)   # drawing alone, no theory
+    for _ in range(3):
+        await pg.click('#params .prm.vw button:not(.on)'); await pg.wait_for_timeout(100)
+    await pg.evaluate('MQ3.taught.t = 119'); await pg.wait_for_timeout(2300)
+    check('taught: 2D/3D and the drawing alone mark nothing', await tg() == 0 and await pg.evaluate('MQ3.taught.t') == 119, str(await pg.evaluate('MQ3.taught.t')))
+    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(1300)
+    check('taught: the clock runs while the theory shows', await pg.evaluate('MQ3.taught.t') >= 120 and await tg() == 1)
+    await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)   # 1.1.2 right after opening: too soon
+    await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)
+    check('taught: "Next" too soon marks nothing', await tg() == 1)
+    await pg.evaluate('MQ3.taught.t = 61'); await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)
+    check('taught: "Next" after a minute marks the part', await tg() == 2, str(await tg()))
+    await pg.click('#setB'); await pg.wait_for_timeout(150)
+    check('settings: the panel opens', await pg.is_visible('#setP .sc') and 'Sozlamalar' in await pg.inner_text('#setH'))
+    pg.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+    await pg.click('#setTg'); await pg.wait_for_timeout(200)
+    check('settings: clearing the taught marks of the topic', await tg() == 0)
+    await pg.click('#setBody .seg[data-g="lang"] button[data-v="en"]'); await pg.wait_for_timeout(300)
+    check('settings: language switch', 'Settings' in await pg.inner_text('#setH') and 'Kompleks' not in await pg.inner_text('#tTitle'))
+    await pg.click('#setBody .seg[data-g="txt"] button[data-v="l"]'); await pg.wait_for_timeout(100)
+    check('settings: large text', await pg.evaluate("document.body.classList.contains('tx-l')"))
+    await pg.click('#setBody input[data-p="L"]'); await pg.wait_for_timeout(150)
+    check('settings: hide the topic list', not await pg.is_visible('#left'))
+    await pg.click('#setBody input[data-p="L"]'); await pg.click('#setX'); await pg.wait_for_timeout(150)
+    check('settings: closes, list back', not await pg.is_visible('#setP .sc') and await pg.is_visible('#left'))
+    check('no JavaScript errors (taught, settings)', not errs, str(errs[:3])); await pg.close()
 
 async def readouts(b):
     # 1.1: every readout can be typed. Typing back the value it shows keeps the drawing where it is; a new value moves it.
@@ -235,6 +271,7 @@ async def main():
         await sheets(b, ids)
         await lessons(b, ids)
         await panes(b)
+        await taught_logic(b)
         await readouts(b)
         await locks(b)
         await b.close()

@@ -2,8 +2,8 @@
 
 The CI gates (each exits 1 on failure):
 - `check_maths.py` every worked example (160) and quiz question (225), with SymPy. Needs no build.
-- `check_site.py` opens the built `dist/index.html` in headless Chromium: all 32 scenes, every drag handle, typed values, readouts (typed for 1.1), mission panes and side toggles in uz/ru/en, 5 examples per topic, glossary, teacher locks, no JavaScript errors.
-- `check_accounts.py` sign-up, sign-in, the sign-in gate, progress sync, the admin panel and live locks, against a fake Supabase (`supabase_mock.js`).
+- `check_site.py` opens the built `dist/index.html` in headless Chromium: all 32 scenes, every drag handle, typed values, readouts (typed for 1.1), mission panes and side toggles in uz/ru/en, taught marks and ⚙ settings, 5 examples per topic, glossary, teacher locks, no JavaScript errors.
+- `check_accounts.py` the welcome card, sign-up, sign-in, the account in ⚙ settings, the sign-in gate, progress sync, the admin panel and live locks, against a fake Supabase (`supabase_mock.js`).
 
 Shared: `helpers.py` (repository root, Chromium flags, and `route()`, which serves three.js and KaTeX from `node_modules` and blocks all other network).
 
