@@ -12,7 +12,7 @@ const U = {
    aigen: 'AI bilan 5 ta yangi misol', aigenq: t => `"${t}" mavzusi bo'yicha har xil qiyinlikdagi 5 ta yangi misol tuz. Har biri uchun: shart, qadamma-qadam qisqa yechim va javob. O'zbek tilida, formulalar LaTeX ($...$) bilan.`,
    semN: n => `${n}-semestr`, p1: '1-qism', p2: '2-qism', pa: 'Amaliy', ai: 'AI yordamchi', on: 'Claude ulangan', off: "AI ilovalari orqali", t: '§', verified: 'Misollar javobi SymPy bilan tekshirilgan', plan: 'Reja', pgS: p => `${p}-bet`, fbad: "Formulani o'qib bo'lmadi. Ishlating: n, sonlar, + − * / ^, ( ), sin, cos, tg, sqrt, ln, exp, pi, e", fhint: "O'z formulangizni yozing yoki tanlang", exT: n => `${n} ta misol`, secMin: m => `~${m} daqiqa`, goal: 'Maqsad', chkQ: "O'zingizni tekshiring", showA: "Javobni ko'rsatish", prevS: 'Oldingi', nextS: 'Keyingi',
    taughtB: "✓ Darsda o'tildi", markB: "Darsda o'tildi deb belgilash", taughtT: n => `✓ ${n}: darsda o'tildi deb belgilandi`, untaughtT: n => `${n}: belgi olib tashlandi`, exOf: k => `Shu bo'lim misollari (${k})`, allS: 'Hammasi',
-   toTh: 'Nazariya', prInc: "Mashqlar faqat darsda o'tilgan bo'limlardan:", prAll: "Hali hech bir bo'lim o'tildi deb belgilanmagan — mashqlar hamma bo'limlardan. Bo'limni o'tish uchun uni chapdagi ro'yxatdan tanlang va tushuntiring (yoki ✓ tugmasini bosing).", prSelf: 'Mustaqil yechish (javoblari bilan)', taughtL: "yashil — darsda o'tilgan", lesson: (m, k) => `Dars: ${k} bo'lim, ~${m} daqiqa`,
+   toTh: 'Nazariya', prInc: "Mashqlar faqat darsda o'tilgan bo'limlardan:", prAll: "Hali hech bir bo'lim o'tildi deb belgilanmagan — mashqlar hamma bo'limlardan. Bo'lim uning Nazariyasi ekranda 2 daqiqa tursa yoki «Keyingi ›» bosilsa (kamida 1 daqiqadan keyin) o'tilgan hisoblanadi; ✓ tugmasi bilan qo'lda ham belgilash mumkin.", prSelf: 'Mustaqil yechish (javoblari bilan)', taughtL: "yashil — darsda o'tilgan", lesson: (m, k) => `Dars: ${k} bo'lim, ~${m} daqiqa`,
    dz: 'Chizma', dz_d: "Sahna: aylantiring, nuqtalarni suring", max2: m => `Bir vaqtda 2 ta missiya: «${m}» yopildi`, hideL: "Mavzular ro'yxatini yopish", showL: "Mavzular ro'yxatini ochish", hideR: 'Missiyalar panelini yopish', showR: 'Missiyalar panelini ochish', closeP: 'Yopish', rotL: 'Gorizontal', rotH: "Telefonni yon tomonga buring", rotP: "Gorizontal holatda chizma va matn yonma-yon, kompyuterdagidek ko'rinadi.", rotGo: "Gorizontal ko'rinish", rotNo: 'Keyinroq', rotFail: "Telefonni qo'lda yon tomonga buring (ekranni avto-burish yoqilgan bo'lsin).",
    rvT: "Qiymatni yozing va Enter bosing: 3+2i, √13, π/3 yoki 60°", rbad: "Qiymatni o'qib bo'lmadi. Misollar: 3+2i, −1,5, √13, π/3, 60°, 2(cos 60° + i sin 60°)", rclamp: (k, a, b) => `${k}: ${a} … ${b} oralig'ida qoldi`,
    aigenS: (t, inc, exc) => `"${t}" mavzusining quyidagi bo'limlari bo'yicha har xil qiyinlikdagi 5 ta yangi misol tuz: ${inc}.` + (exc ? ` Bu bo'limlardan misol berma (ular hali o'tilmagan): ${exc}.` : '') + ` Har biri uchun: shart, qadamma-qadam qisqa yechim va javob. O'zbek tilida, formulalar LaTeX ($...$) bilan.` },
@@ -25,7 +25,7 @@ const U = {
    aigen: '5 новых примеров от ИИ', aigenq: t => `Составь 5 новых примеров разной сложности по теме «${t}». Для каждого: условие, краткое решение по шагам и ответ. На русском, формулы в LaTeX ($...$).`,
    semN: n => `${n}-й семестр`, p1: 'Часть 1', p2: 'Часть 2', pa: 'Практика', ai: 'ИИ-помощник', on: 'Claude подключён', off: 'Через ИИ-приложения', t: '§', verified: 'Ответы примеров проверены SymPy', plan: 'План', pgS: p => `с. ${p}`, fbad: 'Не удалось прочитать формулу. Можно: n, числа, + − * / ^, ( ), sin, cos, tg, sqrt, ln, exp, pi, e', fhint: 'Введите свою формулу или выберите', exT: n => `Примеры: ${n}`, secMin: m => `~${m} мин`, goal: 'Цель', chkQ: 'Проверьте себя', showA: 'Показать ответ', prevS: 'Назад', nextS: 'Далее',
    taughtB: '✓ Пройдено на занятии', markB: 'Отметить как пройденное', taughtT: n => `✓ ${n}: отмечено как пройденное`, untaughtT: n => `${n}: отметка снята`, exOf: k => `Примеры этого пункта (${k})`, allS: 'Все',
-   toTh: 'Теория', prInc: 'Задания только по пунктам, пройденным на занятии:', prAll: 'Ни один пункт ещё не отмечен как пройденный, поэтому задания по всем пунктам. Чтобы пройти пункт, выберите его в списке слева и объясните (или нажмите ✓).', prSelf: 'Решите сами (с ответами)', taughtL: 'зелёный — пройдено на занятии', lesson: (m, k) => `Занятие: пунктов ${k}, ~${m} мин`,
+   toTh: 'Теория', prInc: 'Задания только по пунктам, пройденным на занятии:', prAll: 'Ни один пункт ещё не отмечен как пройденный, поэтому задания по всем пунктам. Пункт считается пройденным, когда его теория 2 минуты на экране или нажата «Далее ›» (не раньше чем через 1 минуту); можно отметить и вручную кнопкой ✓.', prSelf: 'Решите сами (с ответами)', taughtL: 'зелёный — пройдено на занятии', lesson: (m, k) => `Занятие: пунктов ${k}, ~${m} мин`,
    dz: 'Чертёж', dz_d: 'Сцена: вращайте, тяните точки', max2: m => `Одновременно 2 миссии: «${m}» закрыта`, hideL: 'Скрыть список тем', showL: 'Показать список тем', hideR: 'Скрыть панель миссий', showR: 'Показать панель миссий', closeP: 'Закрыть', rotL: 'Горизонт.', rotH: 'Поверните телефон горизонтально', rotP: 'В горизонтальном положении чертёж и текст стоят рядом, как на компьютере.', rotGo: 'Горизонтальный вид', rotNo: 'Позже', rotFail: 'Поверните телефон вручную (автоповорот экрана должен быть включён).',
    rvT: 'Введите значение и нажмите Enter: 3+2i, √13, π/3 или 60°', rbad: 'Не удалось прочитать значение. Примеры: 3+2i, −1,5, √13, π/3, 60°, 2(cos 60° + i sin 60°)', rclamp: (k, a, b) => `${k}: оставлено в пределах ${a} … ${b}`,
    aigenS: (t, inc, exc) => `Составь 5 новых примеров разной сложности по следующим пунктам темы «${t}»: ${inc}.` + (exc ? ` Не давай примеров по этим пунктам (они ещё не пройдены): ${exc}.` : '') + ` Для каждого: условие, краткое решение по шагам и ответ. На русском, формулы в LaTeX ($...$).` },
@@ -38,7 +38,7 @@ const U = {
    aigen: '5 new problems from AI', aigenq: t => `Make 5 new practice problems of different difficulty on "${t}". For each: the problem, a short step-by-step solution and the answer. In English, formulas in LaTeX ($...$).`,
    semN: n => `Semester ${n}`, p1: 'Part 1', p2: 'Part 2', pa: 'Practical', ai: 'AI helper', on: 'Claude connected', off: 'Via AI apps', t: '§', verified: 'Example answers checked with SymPy', plan: 'Plan', pgS: p => `p. ${p}`, fbad: 'Could not read the formula. Use: n, numbers, + − * / ^, ( ), sin, cos, tan, sqrt, ln, exp, pi, e', fhint: 'Type your own formula or pick one', exT: n => `${n} examples`, secMin: m => `~${m} min`, goal: 'Goal', chkQ: 'Check yourself', showA: 'Show answer', prevS: 'Previous', nextS: 'Next',
    taughtB: '✓ Taught in class', markB: 'Mark as taught', taughtT: n => `✓ ${n}: marked as taught`, untaughtT: n => `${n}: mark removed`, exOf: k => `Examples for this part (${k})`, allS: 'All',
-   toTh: 'Theory', prInc: 'Problems only from the parts taught in class:', prAll: 'No part is marked as taught yet, so the problems cover all parts. To teach a part, pick it in the list on the left and explain it (or press ✓).', prSelf: 'Solve on your own (with answers)', taughtL: 'green: taught in class', lesson: (m, k) => `Class: ${k} parts, ~${m} min`,
+   toTh: 'Theory', prInc: 'Problems only from the parts taught in class:', prAll: 'No part is marked as taught yet, so the problems cover all parts. A part counts as taught when its theory has been on the screen for 2 minutes, or when you press “Next ›” after at least 1 minute; you can also mark it by hand with ✓.', prSelf: 'Solve on your own (with answers)', taughtL: 'green: taught in class', lesson: (m, k) => `Class: ${k} parts, ~${m} min`,
    dz: 'Drawing', dz_d: 'The scene: rotate it, drag the points', max2: m => `Two missions at a time: "${m}" was closed`, hideL: 'Hide the topic list', showL: 'Show the topic list', hideR: 'Hide the missions panel', showR: 'Show the missions panel', closeP: 'Close', rotL: 'Landscape', rotH: 'Turn your phone sideways', rotP: 'In landscape the drawing and the text sit side by side, as on a computer.', rotGo: 'Landscape view', rotNo: 'Later', rotFail: 'Turn the phone sideways by hand (screen auto-rotate must be on).',
    rvT: 'Type a value and press Enter: 3+2i, √13, π/3 or 60°', rbad: 'Could not read the value. Examples: 3+2i, −1.5, √13, π/3, 60°, 2(cos 60° + i sin 60°)', rclamp: (k, a, b) => `${k}: kept within ${a} … ${b}`,
    aigenS: (t, inc, exc) => `Make 5 new practice problems of different difficulty on these parts of the topic "${t}": ${inc}.` + (exc ? ` Do not use these parts (they have not been taught yet): ${exc}.` : '') + ` For each: the problem, a short step-by-step solution and the answer. In English, formulas in LaTeX ($...$).` } };
@@ -70,8 +70,8 @@ function renderList() {
     if (i === cur && !(lk && !LOCK.teacher) && t.plan.length) {
       const S = t.sec || [];
       h += `<ol class="tplan" style="--tc:${t.col}">${t.plan.map(p => { const j = S.findIndex(x => x.n === p.n), tg = isTaught(t.id, p.n);
-        return `<li ${j >= 0 ? `data-s="${j}"` : 'data-th="1"'} class="${j >= 0 && j === secI ? 'on' : ''}${tg ? ' tg' : ''}" role="button" tabindex="0"><b>${p.n}</b><span>${B.esc(tx(p.t))}</span>${tg ? '<i>✓</i>' : ''}</li>`; }).join('')}</ol>`;
-      if (S.length) h += `<p class="tleg" style="--tc:${t.col}">${u('lesson')(S.reduce((a, x) => a + x.min, 0), S.length)} · <span>${u('taughtL')}</span></p>`;
+        return `<li ${j >= 0 ? `data-s="${j}"` : 'data-th="1"'} class="${j >= 0 && j === secI ? 'on' : ''}${tg ? ' tg' : ''}" role="button" tabindex="0"><b>${p.n}</b><span title="${B.esc(tx(p.t))}">${B.esc(tx(p.t))}</span><i>${tg ? '✓' : ''}</i></li>`; }).join('')}</ol>`;
+      if (S.length) h += `<p class="tleg" style="--tc:${t.col}"><em style="font-style:normal">${u('lesson')(S.reduce((a, x) => a + x.min, 0), S.length)}</em><span>● ${u('taughtL')}</span></p>`;
     }
   });
   $('list').innerHTML = h;
@@ -91,8 +91,8 @@ $('list').addEventListener('keydown', e => { const li = e.target.closest('.tplan
 let firstSel = true;
 function select(i, fromHash) {
   const old = cur; cur = (i + TOPICS.length) % TOPICS.length;
-  // every topic opens with "Why do we need it?" beside the drawing: the teacher reads it, then theory starts (teacher review 2026-12-19)
-  if (firstSel || cur !== old) SEL = ['why', 'dz']; firstSel = false; const t = TOPICS[cur]; curSc = SC[t.sc];
+  // every topic opens with "Why do we need it?" alone: the teacher reads it, then theory starts (teacher review 2026-12-19, second round)
+  if (firstSel || cur !== old) SEL = ['why']; firstSel = false; const t = TOPICS[cur]; curSc = SC[t.sc];
   document.documentElement.style.setProperty('--tc', t.col);
   const P = {}; curSc.params.forEach(q => P[q.k] = q.v);
   stage.load(curSc, P);
@@ -116,28 +116,30 @@ function goSec(j, open) {
   renderList(); if (open) showM('th', { auto: true }); else if (has('th')) renderPane('th');
 }
 // every change of a parameter, from the panel, a drag or play: the step moves the subsection, and the teacher is working with it
-function paramChanged(k) { if (k === 'st') stepChanged(); if (!QUIET) engage(); if (curSc.params.some(q => q.view && q.k === k)) viewBtn(); }
+function paramChanged(k) { if (k === 'st') stepChanged(); if (curSc.params.some(q => q.view && q.k === k)) viewBtn(); }
 function setParam(k, v) { stage.set(k, v); paramChanged(k); }
 function stepChanged() {   // the step buttons in the right panel also move the active subsection
   setPlay(stage.playing ? stage.play(false) : false);   // what Play animates depends on the step
   const j = secOfStep(); if (secs().length && j !== secI) { secI = j; startTrack(); renderList(); if (has('th')) renderPane('th'); }
 }
-// "taught": a subsection counts as explained when it stays open for 45 s, or when the teacher works with it
-// (moves a point or a slider, plays, switches 2D/3D, opens why / examples / practice) after the first 6 s.
-// A quick accidental click marks nothing. The ✓ button in the theory sheet marks or unmarks it by hand.
-const TG = { n: null, t: 0, eng: false, done: false };
-function startTrack() { const S = secs(); TG.n = secI >= 0 && S[secI] ? S[secI].n : null; TG.t = 0; TG.eng = false; TG.done = TG.n ? isTaught(TOPICS[cur].id, TG.n) : true; }
-function engage() { if (TG.n) TG.eng = true; }
-setInterval(() => { if (!TG.n || TG.done || document.hidden || (isLocked(TOPICS[cur].id) && !LOCK.teacher)) return; TG.t++; if (TG.t >= 45 || (TG.eng && TG.t >= 6)) markTaught(TG.n, true); }, 1000);
+// "taught" (teacher review 2026-12-19, second round): a subsection counts as explained only when its theory was on the screen.
+// The clock runs only while the Nazariya pane shows that subsection (tab visible, topic open). After 2 minutes there, or when
+// the teacher moves on with "Next part" after at least 1 minute, it is marked. Sliders, 2D/3D, Play or the other missions mark nothing.
+// The ✓ button in the theory pane marks or unmarks it by hand.
+const TG = { n: null, t: 0, done: false }, TG_AUTO = 120, TG_NEXT = 60;
+function startTrack() { const S = secs(); TG.n = secI >= 0 && S[secI] ? S[secI].n : null; TG.t = 0; TG.done = TG.n ? isTaught(TOPICS[cur].id, TG.n) : true; }
+const thOn = () => has('th') && !locked();
+setInterval(() => { if (!TG.n || TG.done || document.hidden || !thOn() || (isLocked(TOPICS[cur].id) && !LOCK.teacher)) return; TG.t++; if (TG.t >= TG_AUTO) markTaught(TG.n, true); }, 1000);
+function leaveSec() { if (TG.n && !TG.done && thOn() && TG.t >= TG_NEXT) markTaught(TG.n, true, true); }
 function isTaught(id, n) { return !!((LOCK.taught && LOCK.taught.has(n)) || (B.S.taught[id] && B.S.taught[id][n])); }
-function markTaught(n, on) {
+function markTaught(n, on, quiet) {
   const id = TOPICS[cur].id, L = B.S.taught[id] || (B.S.taught[id] = {}); TG.done = true;
   if (!on && LOCK.taught && LOCK.taught.has(n) && !LOCK.teacher) { B.toast(u('onlyTeacher')); return; }
   if (on) L[n] = Date.now(); else delete L[n]; B.save();
   if (LOCK.teacher) { const T = new Set(LOCK.taught || []); if (on) T.add(n); else T.delete(n); LOCK.taught = T; saveLocks([...LOCK.open]); }
   renderList(); if (has('th')) { const b = paneB('th').querySelector('.tgb'); if (b) { b.classList.toggle('on', on); b.textContent = on ? u('taughtB') : u('markB'); } }
   ['th', 'pr'].forEach(m => { if (has(m)) { const ch = paneB(m).querySelector(`.sch [data-s="${secs().findIndex(x => x.n === n)}"]`); if (ch) ch.classList.toggle('tg', on); } });
-  B.toast(on ? u('taughtT')(n) : u('untaughtT')(n));
+  if (!quiet) B.toast(on ? u('taughtT')(n) : u('untaughtT')(n));
 }
 function taughtSecs() { const id = TOPICS[cur].id, S = secs(), T = S.filter(x => isTaught(id, x.n)); return { inc: T.length ? T : S, none: !T.length, exc: T.length ? S.filter(x => !T.includes(x)) : [] }; }
 const secTitle = n => { const p = TOPICS[cur].plan.find(x => x.n === n); return p ? tx(p.t) : ''; };
@@ -191,7 +193,7 @@ function renderParams() {
   const P = stage.params;
   $('params').innerHTML = formulaBox() + curSc.params.map(q => {
     if (q.show && !q.show(P)) return '';
-    if (q.opts) return `<div class="prm" data-k="${q.k}"><label><span>${tx(q.l)}${qm(tx(q.l))}</span></label><div class="popts">${q.opts.map((o, j) => `<button data-v="${q.min + j}" class="${P[q.k] === q.min + j ? 'on' : ''}">${tx(o)}</button>`).join('')}</div></div>`;
+    if (q.opts) return `<div class="prm${q.view ? ' vw' : ''}" data-k="${q.k}"><label><span>${tx(q.l)}${qm(tx(q.l))}</span></label><div class="popts">${q.opts.map((o, j) => `<button data-v="${q.min + j}" class="${P[q.k] === q.min + j ? 'on' : ''}">${tx(o)}</button>`).join('')}</div></div>`;
     return `<div class="prm" data-k="${q.k}"><label><span>${tx(q.l)}${qm(tx(q.l))}</span><input class="num" inputmode="decimal" value="${fmtV(q, P[q.k])}" title="${fmtN(q.min, 2)} … ${fmtN(q.max, 2)}" aria-label="${tx(q.l)}"></label><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${P[q.k]}" aria-label="${tx(q.l)}" style="--p:${pct(q, P[q.k])}%"></div>`;
   }).join('');
 }
@@ -295,7 +297,7 @@ function setPlay(on) {
   $('playL').textContent = on ? u('pause') : (has ? u('play') : u('spin'));
   $('playI').innerHTML = on ? '<path fill="currentColor" d="M7 5h4v14H7zm6 0h4v14h-4z"/>' : '<path fill="currentColor" d="M8 5v14l11-7z"/>';
 }
-$('playB').onclick = () => { engage(); setPlay(stage.play()); };
+$('playB').onclick = () => { setPlay(stage.play()); };
 $('resetV').onclick = () => { stage.resetView(); stage.resetLayers(); };
 $('prevT').onclick = () => select(cur - 1); $('nextT').onclick = () => select(cur + 1);
 function present(on) {
@@ -306,10 +308,10 @@ function present(on) {
 $('presB').onclick = () => present();
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) present(false); });
 document.addEventListener('keydown', e => {
-  if (has('th') && secs().length && !e.target.closest('input,textarea') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { engage(); goSec(secI + (e.key === 'ArrowRight' ? 1 : -1), true); return; }
+  if (has('th') && secs().length && !e.target.closest('input,textarea') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { if (e.key === 'ArrowRight') leaveSec(); goSec(secI + (e.key === 'ArrowRight' ? 1 : -1), true); return; }
   if (e.target.closest('input,textarea') || $('lesson').style.display === 'block' || $('ai').style.display === 'block') return;
   if (e.key === 'ArrowRight') select(cur + 1); else if (e.key === 'ArrowLeft') select(cur - 1);
-  else if (e.key === ' ') { e.preventDefault(); engage(); setPlay(stage.play()); } else if (e.key === 'f' || e.key === 'F') present();
+  else if (e.key === ' ') { e.preventDefault(); setPlay(stage.play()); } else if (e.key === 'f' || e.key === 'F') present();
   else if (e.key === 'Escape' && document.body.classList.contains('present')) present(false);
 });
 $('menuBtn').onclick = () => document.body.classList.toggle('menu'); $('scrim').onclick = () => document.body.classList.remove('menu');
@@ -393,7 +395,6 @@ function setSel(list, opt = {}) { SEL = list.length ? list : ['dz']; layout(); l
 function toggleM(m) { if (locked()) return; if (SEL.includes(m)) { setSel(SEL.filter(x => x !== m), { keep: true }); return; } showM(m); }
 function showM(m, opt = {}) {   // open a mission pane; opt.replace: the pane it takes the place of (why → theory)
   if (locked()) return;
-  if (m !== 'th' && m !== 'dz' && !opt.auto) engage();
   if (!SEL.includes(m)) {
     let L = SEL.slice();
     if (opt.replace && L.includes(opt.replace)) L[L.indexOf(opt.replace)] = m;
@@ -426,9 +427,9 @@ function renderPane(m, opt = {}) {
   }
   if (m === 'th' && S.length) {
     renderSecTheory(body);
-    body.querySelector('.sch').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { engage(); goSec(+b.dataset.s, true); } };
-    body.querySelector('.sp').onclick = () => { engage(); goSec(secI - 1, true); };
-    body.querySelector('.sx').onclick = () => { engage(); goSec(secI + 1, true); };
+    body.querySelector('.sch').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { goSec(+b.dataset.s, true); } };
+    body.querySelector('.sp').onclick = () => { goSec(secI - 1, true); };
+    body.querySelector('.sx').onclick = () => { leaveSec(); goSec(secI + 1, true); };
     body.querySelector('.tgb').onclick = () => { const n = S[secI].n; markTaught(n, !isTaught(t.id, n)); };
     const eo = body.querySelector('.exo'); if (eo) eo.onclick = () => showM('ex', { sec: S[secI].n, replace: 'dz' });
   } else if (m === 'th') body.innerHTML = (t.plan.length ? `<h4 class="wh">📋 ${u('plan')}</h4><ol class="rj">${t.plan.map(p => `<li><b>${p.n}</b><span>${B.esc(tx(p.t))}</span><small>${u('pgS')(p.pg)}</small></li>`).join('')}</ol><h4 class="wh">📐 ${u('th_d')}</h4>` : '')
@@ -447,7 +448,7 @@ function renderPane(m, opt = {}) {
       const x = t.ex[+card.dataset.i]; let k = 0; const st = card.querySelector('.stp2'), row = card.querySelector('.row');
       const next = () => { if (k < x.s.length) { const d = document.createElement('div'); d.className = 'es'; d.innerHTML = tx(x.s[k]); st.appendChild(d); B.math(d); k++; }
         else if (k === x.s.length) { const d = document.createElement('div'); d.className = 'ea'; d.innerHTML = `${u('ans')}: ${tx(x.a)}`; st.appendChild(d); B.math(d); k++; row.remove(); } };
-      card.querySelector('.nx').onclick = () => { engage(); next(); }; card.querySelector('.al').onclick = () => { engage(); while (k <= x.s.length) next(); };
+      card.querySelector('.nx').onclick = () => { next(); }; card.querySelector('.al').onclick = () => { while (k <= x.s.length) next(); };
     });
     const f = body.querySelector('.exf'); if (f) f.onclick = e => { const b = e.target.closest('[data-f]'); if (b) renderPane('ex', { sec: b.dataset.f }); };
   }
@@ -466,7 +467,7 @@ function renderPane(m, opt = {}) {
     $('aiGen').onclick = () => { if (!TS) { B.openAI(u('aigenq')(tx(t.t))); return; }
       const nm = list => list.map(x => `${x.n} ${secTitle(x.n)}`).join('; '); B.openAI(u('aigenS')(tx(t.t), nm(TS.inc), nm(TS.exc))); };
   }
-  body.querySelectorAll('.qa .sa').forEach(b => b.onclick = () => { engage(); b.parentNode.classList.add('open'); });
+  body.querySelectorAll('.qa .sa').forEach(b => b.onclick = () => { b.parentNode.classList.add('open'); });
   B.math(body); body.scrollTop = opt.keep !== false && again && m !== 'th' ? scroll : 0;
 }
 function sheetText(m) { const t = TOPICS[cur];
@@ -519,9 +520,48 @@ setInterval(aiState, 1500);
 function statics() {
   ['brandSub', 'ov', 'ms', 'hint', 'drag'].forEach(k => { const el = $(k === 'drag' ? 'dragHint' : k === 'ov' ? 'ovL' : k === 'ms' ? 'msL' : k === 'hint' ? 'hintL' : k); if (el) el.textContent = u(k); });
   $('resetL').textContent = u('reset'); $('presL').textContent = document.body.classList.contains('present') ? u('exitp') : u('pres');
-  $('seenL').textContent = u('seen'); $('nextL').textContent = u('nextT'); lockView(); $('lsnL').textContent = u('lsn'); $('aiL').textContent = u('ai'); $('menuL').textContent = u('menu');
+  $('seenL').textContent = u('seen'); $('nextL').textContent = u('nextT'); lockView(); $('lsnL').textContent = u('lsn'); $('aiL').textContent = u('ai'); $('menuL').textContent = u('menu'); $('setL').textContent = su('set'); $('setB2').title = su('set');
   renderMissions(); aiState(); sides(); rotTexts();
 }
+
+// ----- settings (⚙), teacher review 2026-12-19: account (website), language, panels, text size, taught marks -----
+const ST = {
+  uz: { set: 'Sozlamalar', acc: 'Hisob', noAcc: "Bu nusxada hisob yo'q: natijalar va belgilar shu qurilmada saqlanadi.", lang: 'Til', pan: 'Panellar', panL: "Mavzular ro'yxati (chapda)", panR: "Missiyalar va ko'rsatkichlar (o'ngda)",
+    txt: "Matn o'lchami", txtO: ['Kichik', "O'rtacha", 'Katta'], txtP: "Nazariya, misollar va mashqlar matni; proyektor uchun «Katta».",
+    tg: "Darsda o'tilgan belgilar", tgP: n => `Bu mavzuda belgilangan: ${n}. Bo'lim Nazariyasi ekranda 2 daqiqa tursa yoki «Keyingi ›» bosilsa (kamida 1 daqiqadan keyin) belgilanadi.`, tgB: 'Shu mavzu belgilarini tozalash', tgC: "Shu mavzudagi «darsda o'tildi» belgilari olib tashlansinmi?", tgD: 'Belgilar tozalandi' },
+  ru: { set: 'Настройки', acc: 'Аккаунт', noAcc: 'В этой копии нет аккаунтов: результаты и отметки хранятся на этом устройстве.', lang: 'Язык', pan: 'Панели', panL: 'Список тем (слева)', panR: 'Миссии и показатели (справа)',
+    txt: 'Размер текста', txtO: ['Мелкий', 'Средний', 'Крупный'], txtP: 'Текст теории, примеров и практики; для проектора — «Крупный».',
+    tg: 'Отметки «пройдено»', tgP: n => `Отмечено в этой теме: ${n}. Пункт отмечается, когда его теория 2 минуты на экране или нажата «Далее ›» (не раньше чем через 1 минуту).`, tgB: 'Снять отметки этой темы', tgC: 'Снять все отметки «пройдено» в этой теме?', tgD: 'Отметки сняты' },
+  en: { set: 'Settings', acc: 'Account', noAcc: 'This copy has no accounts: progress and marks are kept on this device.', lang: 'Language', pan: 'Panels', panL: 'Topic list (left)', panR: 'Missions and readouts (right)',
+    txt: 'Text size', txtO: ['Small', 'Medium', 'Large'], txtP: 'Text of theory, examples and practice; “Large” for a projector.',
+    tg: 'Taught marks', tgP: n => `Marked in this topic: ${n}. A part is marked when its theory has been on the screen for 2 minutes, or when you press “Next ›” after at least 1 minute.`, tgB: 'Clear the marks of this topic', tgC: 'Remove all “taught” marks of this topic?', tgD: 'Marks cleared' } };
+const su = k => ST[B.LANG][k];
+const TXS = ['s', 'm', 'l'];
+function textSize(v, save) { TXS.forEach(x => document.body.classList.toggle('tx-' + x, x === v && v !== 'm')); if (save) try { localStorage.setItem('matqalqon-text', v); } catch (e) {} }
+try { textSize(localStorage.getItem('matqalqon-text') || 'm'); } catch (e) {}
+function renderSettings() {
+  const t = TOPICS[cur], b = document.body, tx0 = TXS.find(x => b.classList.contains('tx-' + x)) || 'm', nT = secs().filter(x => isTaught(t.id, x.n)).length;
+  $('setH').textContent = su('set');
+  $('setBody').innerHTML = `<section><h4>${su('acc')}</h4><div id="setAcc"><p>${su('noAcc')}</p></div></section>`
+    + `<section><h4>${su('lang')}</h4><div class="seg" data-g="lang">${['uz', 'ru', 'en'].map(l => `<button data-v="${l}" class="${B.LANG === l ? 'on' : ''}">${{ uz: "O'zbekcha", ru: 'Русский', en: 'English' }[l]}</button>`).join('')}</div></section>`
+    + `<section><h4>${su('pan')}</h4><label class="sw"><input type="checkbox" data-p="L" ${b.classList.contains('noL') ? '' : 'checked'}>${su('panL')}</label><label class="sw"><input type="checkbox" data-p="R" ${b.classList.contains('noR') ? '' : 'checked'}>${su('panR')}</label></section>`
+    + `<section><h4>${su('txt')}</h4><p>${su('txtP')}</p><div class="seg" data-g="txt">${TXS.map((x, j) => `<button data-v="${x}" class="${tx0 === x ? 'on' : ''}">${su('txtO')[j]}</button>`).join('')}</div></section>`
+    + (secs().length ? `<section><h4>${su('tg')} · § ${t.id}</h4><p>${B.esc(su('tgP')(nT))}</p><div class="acts"><button id="setTg" ${nT ? '' : 'disabled'}>${su('tgB')}</button></div></section>` : '');
+  if (B.accPanel) B.accPanel($('setAcc'));
+}
+function openSettings() { renderSettings(); $('setP').hidden = false; document.body.classList.remove('menu'); $('setX').focus(); }
+function closeSettings() { $('setP').hidden = true; }
+$('setB').onclick = openSettings; $('setB2').onclick = openSettings; $('setX').onclick = closeSettings;
+$('setP').addEventListener('click', e => {
+  if (e.target.id === 'setP') { closeSettings(); return; }
+  const sg = e.target.closest('.seg button');
+  if (sg) { const g = sg.parentElement.dataset.g, v = sg.dataset.v;
+    if (g === 'lang') { const lb = document.querySelector(`.brand .lang button[data-l="${v}"]`); if (lb) lb.click(); setTimeout(renderSettings, 0); }
+    if (g === 'txt') { textSize(v, true); renderSettings(); } return; }
+  if (e.target.id === 'setTg' && confirm(su('tgC'))) { const t = TOPICS[cur]; secs().forEach(x => { if (isTaught(t.id, x.n)) markTaught(x.n, false, true); }); startTrack(); B.toast(su('tgD')); renderSettings(); }
+});
+$('setP').addEventListener('change', e => { const c = e.target.closest('input[data-p]'); if (!c) return; document.body.classList.toggle('no' + c.dataset.p, !c.checked); sides(true); stage.resize && stage.resize(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setP').hidden) closeSettings(); });
 let lastLang = B.LANG;
 B.onHome = () => { statics(); if (B.LANG !== lastLang) { lastLang = B.LANG; select(cur, true); } else { renderList(); renderHead(); renderParams(); renderReads(); renderLayers(); setPlay(stage.playing); } };
 statics();

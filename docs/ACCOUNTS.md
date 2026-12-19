@@ -67,6 +67,8 @@ Guests can still use every open topic unless you turn on "only signed-in users".
 
 ## Everyday use
 
+- **What a visitor sees:** a signed-out visitor first gets a welcome card: *Sign in / sign up with Google* or *Continue without an account* (asked once per browser session). With *require login* on, the gate replaces it and there is no way around. Signed in, the ⚙ *Settings* panel in the app shows the account (name, email, role), *My profile* (`login.html`), *Admin* for teachers and admins, and *Sign out*.
+
 - **Open a topic before class:** go to *Admin → Topics* and click the topic, or "Open the next topic". You can also switch on 🔑 teacher mode in the app and tap the lock icons.
 - **A student lost access to their Google account:** delete their MatQalqon account (below); they sign in again with another Google account. Their old progress does not move over.
 - **No emails are sent** by MatQalqon, so there is no email service (SMTP) to set up.

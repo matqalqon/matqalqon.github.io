@@ -97,7 +97,7 @@ Step 2b: Kompleks sonlar (1.1) as a full 80-minute lesson (the owner's feedback 
 - [x] The docked sheet now covers the topic list instead of the right panel, and the scene shrinks beside it; a **2D | 3D switch** sits in the bar under the scene.
 - [x] Choosing 1.1 in the list opens **"Nima uchun kerak?"** first, with a "Nazariya ›" button. The text is general and mathematical; uses keep only concrete true ones (impedance, QAM in Wi-Fi/4G, the Falcon signature's FFT).
 - [x] **21 worked examples** (the teacher asked for at least 10), grouped by subsection with filter chips, each with a SymPy check. The mission title shows the count.
-- [x] **Taught subsections are highlighted** in green. A subsection counts as taught after 45 s open, or when the teacher works with it (a slider, a drag, play, 2D/3D, why/examples/practice) after the first 6 s; a quick accidental click marks nothing. A ✓ button marks or unmarks by hand. In teacher mode the marks are shared with students through the locks document.
+- [x] **Taught subsections are highlighted** in green. Since step 2e a subsection counts as taught only while its Nazariya is on the screen: after 2 minutes there, or when the teacher presses Keyingi › after at least 1 minute. Sliders, 2D/3D, Play or the other missions mark nothing. The ✓ button marks by hand; ⚙ Settings clears a topic's marks.
 - [x] **Amaliy mashq uses only the taught subsections:** their check questions, their examples to solve alone, and an AI prompt that names the taught subsections and excludes the others. With nothing taught it uses all and says so.
 - [ ] **Owner:** run `supabase/schema.sql` again in the Supabase SQL Editor. It adds the `taught` column to `site_config` (safe to re-run). Until then the website shares open topics but not the taught marks; everything else works.
 
@@ -112,6 +112,13 @@ Step 2d: "why" first, and phones (the owner's check on an iPhone, 2026-12-19; `d
 - [x] **Phones use one screen, no page scroll.** Portrait: a slim title, the panes (two stack top and bottom; the step note hides while a text pane is open), then a bottom panel with the five missions as one row of icons and the values below. ◨ hides the bottom panel for a full-screen pane.
 - [x] **Landscape phones look like the desktop:** panes side by side, the panel on the right, ◧ opens the topic list.
 - [x] **The landscape offer:** a portrait phone shows a card once per visit, and a ↻ button in the top bar. On Android browsers it switches to full screen and locks landscape; an iPhone does not let a web page turn the screen, so it asks to turn the phone by hand. The APK starts in landscape.
+Step 2e: second iPhone/desktop check (2026-12-19; `docs/TEACHER_REVIEW.md` #27–31)
+- [x] **A topic opens with "Nima uchun kerak?" alone**, one mission highlighted, the pane over the whole center. Then Nazariya (the button at the end, or the mission), and the drawing when the teacher wants it.
+- [x] **The subsection list under the open topic is a compact timeline**: number column, the title in up to two lines, ✓ on the right, less indent.
+- [x] **2D/3D (Ko'rinish) shows only while the Chizma pane is open.**
+- [x] **"Taught" needs the theory**: see the line above (2 minutes of Nazariya, or Keyingi › after 1 minute).
+- [x] **Sign in / sign up on the first visit** (website): a welcome card with "Google bilan kirish / ro'yxatdan o'tish" and "Hisobsiz davom etish", once per browser session; with *require login* the gate takes its place. The button goes to `login.html?go=google&next=home`, which goes straight on to Google and back to the lesson (or to the profile when the name or group is missing).
+- [x] **⚙ Settings** (left footer, and the top bar on phones): the account (name, email, role, My profile, Admin for staff, Sign out; or Sign in), language, the two side panels, text size (small / medium / large for a projector), and clearing the taught marks of the topic.
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
 - [ ] Your own function wherever another scene has a fixed one (#8).

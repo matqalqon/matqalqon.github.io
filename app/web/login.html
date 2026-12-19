@@ -71,7 +71,7 @@ const SITE = 'https://matqalqon.github.io/';   // the website, for the Android c
 // Google's "G" mark, for the sign-in button
 const GLOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 
-// ?next=teacher|admin says where to go after signing in. Google sends the student back to this page
+// ?next=teacher|admin|home says where to go after signing in. Google sends the student back to this page
 // without it, so the button keeps it in sessionStorage for the round trip, and only the return reads it.
 const params = new URLSearchParams(location.search);
 let NEXT = params.get('next');
@@ -138,6 +138,7 @@ function goNext() {
   if (NEXT === 'teacher' && staff) { try { localStorage.setItem('matqalqon-teacher', '1'); } catch (e) {} location.href = 'index.html'; return true; }
   if (NEXT === 'admin') { location.href = staff ? 'admin.html' : 'index.html'; return true; }
   if (NEXT === 'teacher') { location.href = 'index.html'; return true; }
+  if (NEXT === 'home') { if (staff || (prof && prof.full_name && prof.student_group)) { location.href = 'index.html'; return true; } }   // from the app's welcome screen: back to the lesson, unless the name or group still has to be checked
   return false;
 }
 
@@ -155,6 +156,7 @@ function goNext() {
   if (user) { await loadProfile(); if (back && goNext()) return; }
   render();
   if (err) showMsg(err);
+  else if (!user && q.get('go') === 'google' && $('go') && !back) $('go').click();   // the app's welcome screen: straight on to Google
 })();
 </script>
 </body>

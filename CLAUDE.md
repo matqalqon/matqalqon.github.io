@@ -18,12 +18,12 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - a 3D scene (three.js) you can rotate, with sliders, number inputs (type `0,8`, `1/3`, `pi/2`), draggable handles and curve layers you can focus, hide or drag aside;
 - live readouts, each with a "?" that explains the symbol (`app/glossary.js`);
 - four "missions": **why** (summary, history, real-life uses), **theory**, **worked examples** (at least 5; every answer verified with SymPy), **practice** (old quiz lessons and AI-generated problems);
-- missions are panes in the center: why, theory, drawing (the scene), examples, practice; one fills the page, two sit side by side; the side panels can be hidden; every topic opens with why + drawing; phones use one screen (portrait stacked, landscape like the desktop);
-- topic 1.1 is a full 80-minute lesson (`content/topics/sections.py`): theory one subsection at a time, the left list driving the scene step, "taught" marks, practice from taught subsections only, 21 examples, every readout typeable (`parseC`);
+- missions are panes in the center: why, theory, drawing (the scene), examples, practice; one fills the page, two sit side by side; the side panels can be hidden; every topic opens with why alone (2D/3D shows only with the drawing); ⚙ settings (account, language, panels, text size); phones use one screen (portrait stacked, landscape like the desktop);
+- topic 1.1 is a full 80-minute lesson (`content/topics/sections.py`): theory one subsection at a time, the left list driving the scene step, "taught" marks (only while its theory is on screen), practice from taught subsections only, 21 examples, every readout typeable (`parseC`);
 - an AI helper (Claude inside claude.ai, deep links to ChatGPT, Gemini, Perplexity, DeepSeek and Grok elsewhere), photo/screenshot solving, voice questions and read-aloud;
 - teacher locks: the teacher opens topics class by class (`docs/LOCKS.md`).
 
-The website copy also has accounts (Supabase): sign in with Google at `login.html` (Google only, no passwords), an admin panel at `admin.html`, roles student / teacher / admin / blocked, progress synced per user, and live locks. See `docs/ACCOUNTS.md`.
+The website copy also has accounts (Supabase): a welcome card on the first visit, sign in with Google at `login.html` (Google only, no passwords), an admin panel at `admin.html`, roles student / teacher / admin / blocked, progress synced per user, and live locks. See `docs/ACCOUNTS.md`.
 
 ## Commands
 
