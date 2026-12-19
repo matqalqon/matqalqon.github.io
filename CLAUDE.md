@@ -19,7 +19,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - live readouts, each with a "?" that explains the symbol (`app/glossary.js`);
 - four "missions": **why** (summary, history, real-life uses), **theory**, **worked examples** (at least 5; every answer verified with SymPy), **practice** (old quiz lessons and AI-generated problems);
 - missions are panes in the center: why, theory, drawing (the scene), examples, practice; one fills the page, two sit side by side; the side panels can be hidden; every topic opens with why alone (2D/3D shows only with the drawing); ⚙ settings (account, language, panels, text size); phones use one screen (portrait stacked, landscape like the desktop);
-- topic 1.1 is a full 80-minute lesson (`content/topics/sections.py`): theory one subsection at a time, the left list driving the scene step, "taught" marks (only while its theory is on screen), practice from taught subsections only, 21 examples, every readout typeable (`parseC`);
+- topic 1.1 is a full 80-minute lesson (`content/topics/sections.py`): theory one subsection at a time, the left list driving the scene step, "taught" marks (only while its theory is on screen), practice from taught subsections only, 12 examples (two per subsection), every readout typeable (`parseC`);
 - an AI helper (Claude inside claude.ai, deep links to ChatGPT, Gemini, Perplexity, DeepSeek and Grok elsewhere), photo/screenshot solving, voice questions and read-aloud;
 - teacher locks: the teacher opens topics class by class (`docs/LOCKS.md`).
 
@@ -30,7 +30,7 @@ The website copy also has accounts (Supabase): a welcome card on the first visit
 ```bash
 npm ci                                       # three, katex (pinned 0.16.9), esbuild, fonts (for the Android build and tests)
 pip install -r requirements.txt && playwright install chromium
-python3 tests/check_maths.py                 # all 176 worked examples + lesson checks + 225 quiz questions with SymPy (must print "0 failed", "FAILS: 0")
+python3 tests/check_maths.py                 # all 167 worked examples + lesson checks + 225 quiz questions with SymPy (must print "0 failed", "FAILS: 0")
 python3 build/build_site.py                  # -> dist/ (the website; index.html is one self-contained file)
 python3 build/build_android.py               # -> android/app/src/main/assets/www/ (offline copy; needs dist/)
 python3 tests/check_site.py                  # CI gate: all scenes, every handle, typed values and readouts, mission panes x 3 languages, locks (exits 1 on failure)

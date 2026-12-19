@@ -1,5 +1,5 @@
 # The maths gate (CI job "Maths"). Exits 1 if any answer is wrong.
-#  1. Every worked example in content/topics (176; 1.1 has 21): runs its chk=lambda: ... (SymPy),
+#  1. Every worked example in content/topics (167; 1.1 has 12): runs its chk=lambda: ... (SymPy),
 #     and the numbers quoted in the per-subsection lessons (content/topics/sections.py, SECTION_CHECKS).
 #  2. Every quiz question in content/quiz (225): checks the marked answer against its machine check `c`.
 import copy, os, sys

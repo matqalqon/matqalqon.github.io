@@ -166,6 +166,11 @@ async def panes(b):
         box = lambda sel: pg.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()")
         check(f'phone {name}: "why" alone on start', await pg.is_visible('.pane[data-m="why"]') and not await pg.is_visible('#dz'))
         await pg.click('.ms[data-m="dz"]'); await pg.wait_for_timeout(300)
+        await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone: the step note is one title line, a tap opens it
+        check(f'phone {name}: the step note is one line', await pg.is_visible('#note .nt b') and not await pg.is_visible('#note .nt > div'))
+        await pg.click('#note .nt b'); await pg.wait_for_timeout(150)
+        check(f'phone {name}: a tap opens the whole note', await pg.is_visible('#note .nt > div'))
+        await pg.click('#note .nt b'); await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)
         w, d = await box('.pane[data-m="why"]'), await box('#dz')
         check(f'phone {name}: "why" and the drawing are both on screen', w[3] > 80 and d[3] > 80 and (d[1] >= w[1] + w[3] - 1 if name == 'portrait' else d[0] >= w[0] + w[2] - 1), f'{w} {d}')
         check(f'phone {name}: the five missions fit in one row', len(set(round(t[1]) for t in [await box(f'.ms[data-m="{m}"]') for m in ('why', 'th', 'dz', 'ex', 'pr')])) == 1)
