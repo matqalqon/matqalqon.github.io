@@ -287,23 +287,6 @@ export function createStage(host) {
       const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const pad = 14; return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
   }
-  // does the drawing reach this rectangle of the page (the step note over the stage)? It reads the canvas pixels under it
-  // (preserveDrawingBuffer is on) and counts the clearly drawn ones: dark (axes) or strongly coloured (vectors, curves).
-  // Pale things (the grid, the light disc, a shadow) do not count, so they do not push the note away.
-  const gl = renderer.getContext();
-  function hits(r, pad = 6) {
-    if (!SC) return false; const c = cv.getBoundingClientRect(), k = cv.width / (c.width || 1);
-    const x0 = Math.max(0, Math.floor((r.left - pad - c.left) * k)), x1 = Math.min(cv.width, Math.ceil((r.right + pad - c.left) * k));
-    const y0 = Math.max(0, Math.floor((r.top - pad - c.top) * k)), y1 = Math.min(cv.height, Math.ceil((r.bottom + pad - c.top) * k));
-    if (x1 <= x0 || y1 <= y0) return false;
-    const w = x1 - x0, h = y1 - y0, px = new Uint8Array(w * h * 4);
-    gl.readPixels(x0, cv.height - y1, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);   // WebGL counts rows from the bottom
-    const lim = Math.max(150 * k * k, w * h * .01);   // a thin line across a corner is not enough; an axis or a vector through the text is
-    let n = 0; for (let i = 0; i < px.length; i += 4) {   // dark (axes, text) or strongly coloured (vectors, curves); not the pale disc or grid
-      const R = px[i], G = px[i + 1], B = px[i + 2], A = px[i + 3]; if (A < 150) continue;
-      const mx = Math.max(R, G, B), mn = Math.min(R, G, B); if ((0.3 * R + 0.59 * G + 0.11 * B < 170 || mx - mn > 70) && ++n > lim) return true; }
-    return false;
-  }
   function overContent(cx, cy) {
     aim({ clientX: cx, clientY: cy }); if (SC && pickHandle()) return true;
     const c = contentBox(); return !!c && cx >= c.x0 && cx <= c.x1 && cy >= c.y0 && cy <= c.y1;
@@ -377,7 +360,7 @@ export function createStage(host) {
   requestAnimationFrame(frame);
   return {
     load, set, resetView, K, flatMode, get flat() { return flat; },
-    lock2D(on) { lockR = !!on; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent, hits, get moved() { return moved; },
+    lock2D(on) { lockR = !!on; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent, get moved() { return moved; },
     get params() { return P; },
     play(on) {
       if (!SC) return false; playing = on === undefined ? !playing : on;
