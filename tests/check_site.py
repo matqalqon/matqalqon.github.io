@@ -364,6 +364,8 @@ async def lesson_note(b):
     await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone
     await pg.evaluate("MQ3.setParam('st', 4)"); await pg.wait_for_function("document.querySelectorAll('#note .ns button').length === 3", timeout=5000)
     check('1.1.4: the note has sub-step buttons z·w, zⁿ, ⁿ√z', await pg.locator('#note .ns button').count() == 3)
+    await pg.evaluate("document.getElementById('note').classList.add('away')"); await pg.mouse.move(5, 5); await pg.wait_for_timeout(400)
+    check('1.1.4: a faded note keeps its step buttons fully visible', await pg.evaluate("[...document.querySelectorAll('#note .ns button')].every(b => { for (let e = b; e; e = e.parentElement) if (+getComputedStyle(e).opacity < 1) return false; return true; })"))
     await pg.click('#note .ns button[data-st="6"]')
     try: await pg.wait_for_function("MQ3.stage.params.st === 6 && !!document.querySelector('#note .ns button.on[data-st=\"6\"]')", timeout=5000); moved = True
     except Exception: moved = False   # the note redraws on the scene's next frame: wait for it, slow machines included
@@ -392,7 +394,7 @@ async def lesson_note(b):
             for _ in range(12): await pg.mouse.wheel(0, -400); await pg.wait_for_timeout(40)
             await pg.mouse.move(box['x'] + box['width'] - 30, box['y'] + box['height'] - 120); await pg.wait_for_timeout(900)
             away = await pg.evaluate("document.getElementById('note').classList.contains('away')")
-            check('the drawing reaches the note: its text folds away and fades', away and not await pg.is_visible('#note .nt > div') and float(await pg.evaluate("getComputedStyle(document.getElementById('note')).opacity")) < .5)
+            check('the drawing reaches the note: its text folds away and fades', away and not await pg.is_visible('#note .nt > div') and float(await pg.evaluate("getComputedStyle(document.querySelector('#note .nt > b')).opacity")) < .5)
             check('Reset view lights up after a zoom', await pg.evaluate("document.getElementById('resetV').classList.contains('moved')"))
             await pg.click('#resetV'); await pg.wait_for_timeout(700)
             check('Reset view: the drawing goes back, the button goes quiet', not await pg.evaluate("document.getElementById('resetV').classList.contains('moved')") and not await pg.evaluate("MQ3.stage.moved"))
