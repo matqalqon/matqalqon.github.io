@@ -20,6 +20,7 @@ function query(table) {
   const q = { filters: [], op: 'select', patch: null, one: null };
   const run = () => store(s => {
     s.calls.push(table + ':' + q.op);
+    if (s.noClasses && /^class/.test(table)) return { data: null, error: { message: 'relation does not exist' } };   // before supabase/schema.sql is run again
     let list = rows(s, table).filter(r => q.filters.every(([k, v]) => String(r[k]) === String(v)));
     const p = me(s);
     if (table === 'profiles' && q.op === 'select') list = list.filter(r => p && (r.id === p.id || staff(s) || teaches(s, r.id)));

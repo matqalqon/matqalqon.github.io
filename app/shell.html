@@ -353,6 +353,19 @@ body.present .prm label,body.present .rd{font-size:14px}
 #setBody .acts{display:flex;flex-wrap:wrap;gap:6px}#setBody .acts a,#setBody .acts button{display:inline-flex;align-items:center;gap:6px;text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:14px;min-height:36px;padding:0 14px;font-weight:700;font-size:13px;color:var(--ink)}
 #setBody .acts .pri{background:var(--acc);border-color:var(--acc);color:#fff}#setBody .acts .warn{color:#c0343a;border-color:#f3c5c7}
 .lfoot .keys{flex-wrap:wrap}
+/* the home page (logo) */
+#homeP{position:fixed;inset:0;z-index:56;background:rgba(29,36,51,.35);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px}#homeP[hidden]{display:none}
+#homeP .hs{background:#f4f6f9;border-radius:22px;width:min(1100px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:0 22px 22px;box-shadow:0 24px 60px rgba(20,30,50,.25)}
+#homeP .hh{position:sticky;top:0;z-index:1;background:#f4f6f9;display:flex;align-items:center;gap:12px;padding:18px 0 10px}#homeP .hl{flex:1;display:flex;align-items:center;gap:12px}#homeP .hl svg{width:44px;height:44px}
+#homeP .hl b{display:block;font-size:24px;font-weight:800;color:var(--acc)}#homeP .hl small{color:var(--mut);font-size:13px}
+#homeP .x{border:1px solid var(--line);background:#fff;border-radius:50%;width:36px;height:36px;font-size:15px}
+#homeP .hacts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}#homeP .hacts>*{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:14px;min-height:40px;padding:0 16px;font-weight:800;font-size:14px;color:var(--ink);text-decoration:none;cursor:pointer}
+#homeP .hacts .pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#homeP section{margin-bottom:14px}#homeP h4{margin:0 0 8px;font-size:15px;display:flex;align-items:baseline;gap:10px}#homeP h4 span{font-size:12px;color:var(--mut);font-weight:600}
+#homeP .hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+#homeP .hc{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;min-height:58px}
+#homeP .hc:hover{border-color:var(--acc)}#homeP .hc b{min-width:30px;font-size:14px}#homeP .hc span{flex:1;font-size:13.5px;line-height:1.3}#homeP .hc em{font-style:normal;color:var(--acc);font-weight:800}
+#homeP .hc.cur{border-color:var(--acc);box-shadow:0 0 0 2px rgba(19,165,138,.2)}#homeP .hc.lk{opacity:.6}#homeP .hc.sn{background:#f2fbf8}
 #setBody .cls{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 #setBody .ccode{background:#eefbf6;border:1px solid #9be3cf;border-radius:14px;padding:10px 12px;margin-bottom:10px}#setBody .ccode small{display:block;color:var(--mut);font-size:12px}
 #setBody .ccode>b{display:block;font-size:30px;letter-spacing:5px;font-variant-numeric:tabular-nums;margin:2px 0 8px;user-select:all}#setBody .ccode .acts{margin-top:6px}
@@ -379,6 +392,7 @@ body.tx-s .pane.txt .pb{zoom:.9}body.tx-l .pane.txt .pb{zoom:1.18}
 </style>
 <div id="mtop"><button class="mb" id="menuBtn" aria-label="menu"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg><span id="menuL"></span></button><b>MatQalqon</b><button class="rotB" id="setB2" aria-label="settings"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button><button class="rotB" id="rotB" aria-label="landscape"><svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M16.5 2.5A9.5 9.5 0 0 1 21.4 11h1.6A11 11 0 0 0 12 1h-.7l3.8 3.8zM10.2 1.7a1.5 1.5 0 0 0-2.1 0L1.7 8.1a1.5 1.5 0 0 0 0 2.1l12.1 12.1a1.5 1.5 0 0 0 2.1 0l6.4-6.4a1.5 1.5 0 0 0 0-2.1zm4.6 19.2L3.1 9.2l6-6 11.7 11.7zM7.5 21.5A9.5 9.5 0 0 1 2.6 13H1a11 11 0 0 0 11 10h.7l-3.8-3.8z"/></svg><span id="rotL"></span></button><button class="aiPill" id="aiBtn3" style="min-height:34px;padding:0 10px"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>AI</button></div>
 <div id="scrim"></div>
+<div id="homeP" role="dialog" aria-modal="true" hidden><div class="hs" id="homeB"></div></div>
 <div id="setP" role="dialog" aria-modal="true" aria-labelledby="setH" hidden><div class="sc"><div class="sh"><b id="setH"></b><button class="x" id="setX" aria-label="close">✕</button></div><div id="setBody"></div></div></div>
 <div id="rot" role="dialog"><b id="rotH"></b><span id="rotP"></span><div class="row"><button class="go" id="rotGo"></button><button class="no" id="rotNo"></button></div></div>
 <div id="app">

@@ -55,7 +55,7 @@ code{background:#f1f3f6;border-radius:6px;padding:1px 5px}
 </style>
 </head>
 <body>
-<header><a class="home" href="index.html"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a><span class="sp"></span><div id="langs"></div><a href="index.html" id="toApp"></a><a href="login.html" id="me"></a><button class="out" id="out" hidden></button></header>
+<header><a class="home" href="index.html#home"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a><span class="sp"></span><div id="langs"></div><a href="index.html" id="toApp"></a><a href="login.html" id="me"></a><button class="out" id="out" hidden></button></header>
 <main id="main" aria-live="polite"></main>
 <script type="module">
 /*COMMON*/
@@ -68,7 +68,8 @@ const L = {
     sStudents: 'Talabalar', sTeachers: "O'qituvchilar", sAdmins: 'Adminlar', sClasses: 'Sinflar', cClass: 'Sinf', clsT: "sinf o'qituvchisi",
     subj: 'Matematika', subjD: 'Hisob (Calculus) · S. S. Sadaddinova · 7 bob, 32 mavzu', subjN: n => `${n} / 32 ochiq`,
     mySub: 'Mening panelim', hMine: 'Mening natijalarim', hMyCls: 'Mening sinflarim', sSeen: "Ko'rilgan mavzular", sLes: 'Test darslari', sXp: 'XP',
-    noCls: "Hali sinf yo'q. Ilovada ⚙ Sozlamalar → Sinflarim: o'qituvchi bergan kod bilan qo'shiling yoki o'z sinfingizni yarating.", openCls: 'Sinf paneli ›', mem: n => `${n} a'zo`, rT: "o'qituvchi", rS: 'talaba', toAdm: 'Boshqaruv paneli ›',
+    noCls: "Hali sinf yo'q. Ilovada ⚙ Sozlamalar → Sinflarim: o'qituvchi bergan kod bilan qo'shiling yoki o'z sinfingizni yarating.", openCls: 'Sinf paneli ›', mem: n => `${n} a'zo`, rT: "o'qituvchi", rS: 'talaba', toAdm: 'Boshqaruv paneli ›', tClasses: 'Sinflar', mk: 'Sinf yaratish', mkPh: 'Sinf nomi, masalan: 101-guruh', jn: "Qo'shilish", jnPh: 'Sinf kodi', made: n => `«${n}» yaratildi: kodni talabalarga bering`, joined: n => `«${n}» sinfiga qo'shildingiz`, bad: "Bunday kodli sinf yo'q", lim: 'Bugungi chegara tugadi', cTeach: "O'qituvchi", cMem: "A'zolar", cMade: 'Yaratilgan', noAll: "Hali hech kim sinf yaratmagan.", hNew: 'Yangi sinf', pNew: "Sinf yaratgan kishi uning o'qituvchisi bo'ladi: mavzularni o'zi ochadi, talabalar kod bilan qo'shiladi.",
+    off: "Sinflar hali yoqilmagan.", offA: "Sinflar hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini to'liq qayta ishga tushiring (Run), keyin bu sahifani yangilang.",
     search: 'Ism, email yoki guruh…', allRoles: 'Barcha rollar', allGroups: 'Barcha guruhlar', csv: 'CSV yuklab olish', refresh: 'Yangilash',
     cName: 'Ism', cGroup: 'Guruh', cRole: 'Rol', cTopics: "Ko'rilgan mavzular", cLessons: 'Test darslari', cXp: 'XP', cSeen: 'Oxirgi kirish', cJoined: "Ro'yxatdan o'tgan", never: '—', none: 'Hech kim topilmadi.',
     roleSaved: 'Rol saqlandi', saveFail: 'Saqlanmadi', onlyAdmin: "Rolni faqat admin o'zgartiradi.",
@@ -82,7 +83,8 @@ const L = {
     sStudents: 'Студентов', sTeachers: 'Преподавателей', sAdmins: 'Админов', sClasses: 'Классов', cClass: 'Класс', clsT: 'преподаватель класса',
     subj: 'Математика', subjD: 'Hisob (Calculus) · С. С. Сададдинова · 7 глав, 32 темы', subjN: n => `открыто ${n} / 32`,
     mySub: 'Моя панель', hMine: 'Мои результаты', hMyCls: 'Мои классы', sSeen: 'Просмотрено тем', sLes: 'Тестовые уроки', sXp: 'XP',
-    noCls: 'Классов пока нет. В приложении ⚙ Настройки → Мои классы: присоединитесь по коду преподавателя или создайте свой класс.', openCls: 'Панель класса ›', mem: n => `участников: ${n}`, rT: 'преподаватель', rS: 'студент', toAdm: 'Панель управления ›',
+    noCls: 'Классов пока нет. В приложении ⚙ Настройки → Мои классы: присоединитесь по коду преподавателя или создайте свой класс.', openCls: 'Панель класса ›', mem: n => `участников: ${n}`, rT: 'преподаватель', rS: 'студент', toAdm: 'Панель управления ›', tClasses: 'Классы', mk: 'Создать класс', mkPh: 'Название, например: группа 101', jn: 'Присоединиться', jnPh: 'Код класса', made: n => `Класс «${n}» создан: дайте код студентам`, joined: n => `Вы в классе «${n}»`, bad: 'Класса с таким кодом нет', lim: 'Лимит на сегодня исчерпан', cTeach: 'Преподаватель', cMem: 'Участники', cMade: 'Создан', noAll: 'Классов пока никто не создал.', hNew: 'Новый класс', pNew: 'Кто создал класс, тот его преподаватель: сам открывает темы, студенты присоединяются по коду.',
+    off: 'Классы ещё не включены.', offA: 'Классы ещё не включены: в Supabase → SQL Editor запустите весь файл supabase/schema.sql ещё раз (Run), затем обновите эту страницу.',
     search: 'Имя, email или группа…', allRoles: 'Все роли', allGroups: 'Все группы', csv: 'Скачать CSV', refresh: 'Обновить',
     cName: 'Имя', cGroup: 'Группа', cRole: 'Роль', cTopics: 'Просмотрено тем', cLessons: 'Тестовые уроки', cXp: 'XP', cSeen: 'Последний вход', cJoined: 'Регистрация', never: '—', none: 'Никого не найдено.',
     roleSaved: 'Роль сохранена', saveFail: 'Не сохранено', onlyAdmin: 'Роль меняет только админ.',
@@ -96,7 +98,8 @@ const L = {
     sStudents: 'Students', sTeachers: 'Teachers', sAdmins: 'Admins', sClasses: 'Classes', cClass: 'Class', clsT: 'class teacher',
     subj: 'Mathematics', subjD: 'Hisob (Calculus) · S. S. Sadaddinova · 7 chapters, 32 topics', subjN: n => `${n} / 32 open`,
     mySub: 'My panel', hMine: 'My progress', hMyCls: 'My classes', sSeen: 'Topics explored', sLes: 'Quiz lessons', sXp: 'XP',
-    noCls: 'No class yet. In the app, ⚙ Settings → My classes: join with the code from your teacher, or create your own class.', openCls: 'Class panel ›', mem: n => `${n} members`, rT: 'teacher', rS: 'student', toAdm: 'Admin panel ›',
+    noCls: 'No class yet. In the app, ⚙ Settings → My classes: join with the code from your teacher, or create your own class.', openCls: 'Class panel ›', mem: n => `${n} members`, rT: 'teacher', rS: 'student', toAdm: 'Admin panel ›', tClasses: 'Classes', mk: 'Create a class', mkPh: 'Class name, e.g. Group 101', jn: 'Join', jnPh: 'Class code', made: n => `“${n}” is ready: give the code to your students`, joined: n => `You joined “${n}”`, bad: 'There is no class with this code', lim: "Today's limit is reached", cTeach: 'Teacher', cMem: 'Members', cMade: 'Created', noAll: 'Nobody has created a class yet.', hNew: 'New class', pNew: 'Whoever creates a class is its teacher: they open its topics, and students join with its code.',
+    off: 'Classes are not switched on yet.', offA: 'Classes are not switched on yet: in Supabase → SQL Editor, run the whole supabase/schema.sql again (Run), then reload this page.',
     search: 'Name, email or group…', allRoles: 'All roles', allGroups: 'All groups', csv: 'Download CSV', refresh: 'Refresh',
     cName: 'Name', cGroup: 'Group', cRole: 'Role', cTopics: 'Topics explored', cLessons: 'Quiz lessons', cXp: 'XP', cSeen: 'Last seen', cJoined: 'Joined', never: '—', none: 'Nobody found.',
     roleSaved: 'Role saved', saveFail: 'Not saved', onlyAdmin: 'Only an admin can change roles.',
@@ -106,7 +109,7 @@ const L = {
     you: '(you)', notCls: 'This page is for the teachers of this class.', cCode: 'Class code', sMembers: 'Class members', rm: 'Remove', rmC: n => `Remove ${n} from the class?`, rmD: 'Removed', hTopicsC: 'Topics for your class' } };
 // ?class=<id>: a class teacher's view (classes, supabase/schema.sql): that class's students, progress and open topics only
 const CLS = new URLSearchParams(location.search).get('class');
-let klass = null, mine = null, subjOpen = false, nClasses = 0;   // mine: a student's or class teacher's own panel
+let klass = null, mine = null, subjOpen = false, nClasses = 0, classesOff = false, allClasses = [];   // mine: a student's or class teacher's own panel
 
 let sb, me = null, tab = 'students', users = [], cfg = { open: [], require_login: false }, q = '', fRole = '', fGroup = '', sortK = 'name', sortD = 1;
 const isAdmin = () => me && me.role === 'admin';
@@ -134,9 +137,9 @@ function render() {
   const stat = (n, k) => `<div class="stat"><b>${n}</b><span>${t(k)}</span></div>`;
   m.innerHTML = `<div class="stats">${stat(users.length, CLS ? 'sMembers' : 'sUsers')}${stat(users.length - nT - nA, 'sStudents')}${stat(nT, 'sTeachers')}${CLS ? '' : stat(nA, 'sAdmins') + stat(nClasses, 'sClasses')}
     ${stat(users.filter(u => u.last_seen && Date.parse(u.last_seen) > wk).length, 'sActive')}${stat(cfg.open.length + ' / ' + TOPICS.length, 'sOpen')}</div>
-    <div class="tabs" role="tablist">${(CLS ? ['students', 'topics'] : ['students', 'topics', 'settings']).map(k => `<button role="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${t('t' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div><div id="pane"></div>`;
+    <div class="tabs" role="tablist">${(CLS ? ['students', 'topics'] : ['students', 'classes', 'topics', 'settings']).map(k => `<button role="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${t('t' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div><div id="pane"></div>`;
   m.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; render(); } };
-  ({ students: paneStudents, topics: paneTopics, settings: paneSettings })[tab]();
+  ({ students: paneStudents, classes: paneClasses, topics: paneTopics, settings: paneSettings })[tab]();
 }
 
 function rows() {
@@ -199,20 +202,42 @@ function paneTopics() {
     ids.forEach(id => all ? o.delete(id) : o.add(id)); saveOpen(o, (all ? '🔒 ' + t('closed') : '🔓 ' + t('opened')) + ': ' + ROMAN[+b.dataset.ch]); });
   $('nx').onclick = () => { const x = TOPICS.find(x => !cfg.open.includes(x.id)); if (!x) { toast(t('allOpen')); return; } const o = new Set(cfg.open); o.add(x.id); saveOpen(o, '🔓 ' + t('opened') + ': § ' + x.id + ' ' + tx(x.t)); };
 }
+// create or join a class (supabase/schema.sql: create_class, join_class); then reload this page's data
+const classForms = () => classesOff ? `<p class="d">${esc(t(isAdmin() ? 'offA' : 'off'))}</p>` : `<p class="d">${t('pNew')}</p><div class="bar"><input id="cN" maxlength="60" placeholder="${esc(t('mkPh'))}"><button class="btn pri" id="cNB">＋ ${t('mk')}</button></div>
+  <div class="bar"><input id="cJ" maxlength="12" autocomplete="off" placeholder="${esc(t('jnPh'))}"><button class="btn" id="cJB">${t('jn')}</button></div>`;
+function wireForms() {
+  if (!$('cNB')) return;
+  const go = async (fn, args, msg) => { const { data, error } = await sb.rpc(fn, args);
+    if (error) { const m = error.message || ''; toast(/no class/.test(m) ? t('bad') : /too many/.test(m) ? t('lim') : t('saveFail') + ': ' + m, true); return; }
+    toast(msg(data && data.name || '')); await load(); render(); };
+  $('cNB').onclick = () => { const v = $('cN').value.trim(); if (!v) { $('cN').focus(); return; } go('create_class', { p_name: v }, n => t('made', n)); };
+  $('cJB').onclick = () => { const v = $('cJ').value.trim(); if (v) go('join_class', { p_code: v }, n => t('joined', n)); };
+  $('cN').onkeydown = e => { if (e.key === 'Enter') $('cNB').click(); }; $('cJ').onkeydown = e => { if (e.key === 'Enter') $('cJB').click(); };
+}
+function paneClasses() {
+  const list = allClasses;
+  $('pane').innerHTML = `<div class="card"><h2>${t('hNew')}</h2>${classForms()}</div>
+    <div class="card"><h2>${t('tClasses')}</h2>${classesOff ? '' : list.length ? `<div class="tw"><table><thead><tr><th>${t('cClass')}</th><th>${t('cTeach')}</th><th class="n">${t('cMem')}</th><th>${t('cCode')}</th><th>${t('cMade')}</th><th></th></tr></thead><tbody>
+      ${list.map((c, i) => `<tr><td><b class="cn" data-i="${i}"></b></td><td class="tn" data-i="${i}"></td><td class="n">${c.n}</td><td><code>${esc(c.code)}</code></td><td>${fmtD(c.created_at)}</td><td><a class="btn" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a></td></tr>`).join('')}</tbody></table></div>` : `<p class="d">${t('noAll')}</p>`}</div>`;
+  $('pane').querySelectorAll('.cn').forEach(b => b.textContent = list[+b.dataset.i].name);
+  $('pane').querySelectorAll('.tn').forEach(b => b.textContent = list[+b.dataset.i].teachers);
+  wireForms();
+}
 const isTeacher = u => u.role === 'teacher' || (u.role !== 'admin' && (u.classes || []).some(c => c.role === 'teacher'));
 // a student's or class teacher's own panel: their progress, their classes (teachers open each class's panel)
 function paneMine() {
   const d = mine.prog || {}, seen = d.seen || {}, chs = [...new Set(TOPICS.map(x => x.ch))];
   const stat = (n, k) => `<div class="stat"><b>${n}</b><span>${t(k)}</span></div>`;
   $('main').innerHTML = `<div class="stats">${stat(count(d.seen), 'sSeen')}${stat(count(d.done), 'sLes')}${stat(+d.xp || 0, 'sXp')}${stat(mine.classes.length, 'sClasses')}</div>
-    <div class="card"><h2>${t('hMyCls')}</h2>${mine.classes.length ? `<div class="mcl">${mine.classes.map(c => `<div class="mc"><div><b></b><small>${c.role === 'teacher' ? esc(t('rT')) + ' · ' + esc(t('cCode')) + ': ' + esc(c.code) + ' · ' + esc(t('mem', c.n)) : esc(t('rS'))}</small></div>${c.role === 'teacher' ? `<a class="btn pri" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a>` : ''}</div>`).join('')}</div>` : `<p class="d">${t('noCls')}</p>`}</div>
+    <div class="card"><h2>${t('hMyCls')}</h2>${mine.classes.length ? `<div class="mcl">${mine.classes.map(c => `<div class="mc"><div><b></b><small>${c.role === 'teacher' ? esc(t('rT')) + ' · ' + esc(t('cCode')) + ': ' + esc(c.code) + ' · ' + esc(t('mem', c.n)) : esc(t('rS'))}</small></div>${c.role === 'teacher' ? `<a class="btn pri" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a>` : ''}</div>`).join('')}</div>` : classesOff ? '' : `<p class="d">${t('noCls')}</p>`}<div style="margin-top:12px">${classForms()}</div></div>
     <div class="card"><h2>${t('hMine')}</h2>${chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length;
       return `<div class="pr"><span>${ROMAN[ch]} · ${esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><b>${n} / ${ids.length}</b></div>`; }).join('')}</div>`;
   $('main').querySelectorAll('.mc b').forEach((b, i) => b.textContent = mine.classes[i].name);   // names come from users: never markup
+  wireForms();
 }
 async function loadMine() {
   const [g, mm] = await Promise.all([sb.from('progress').select('data').eq('user_id', me.id).maybeSingle(), sb.from('class_members').select('class_id,role').eq('user_id', me.id)]);
-  mine = { prog: (g.data && g.data.data) || {}, classes: [] };
+  mine = { prog: (g.data && g.data.data) || {}, classes: [] }; classesOff = !!mm.error;
   if (!mm.error && mm.data && mm.data.length) {
     const { data: cl } = await sb.from('classes').select('*');
     for (const m of mm.data) { const c = (cl || []).find(x => x.id === m.class_id); if (!c) continue;
@@ -239,14 +264,20 @@ function paneSettings() {
 
 async function load() {
   if (CLS) return loadClass();
+  if (mine) return loadMine();
   const [p, g, c] = await Promise.all([
     sb.from('profiles').select('id,email,full_name,student_group,role,created_at,last_seen'),
     sb.from('progress').select('user_id,data,updated_at'),
     sb.from('site_config').select('open,require_login').eq('id', 1).single()]);
   const prog = {}; (g.data || []).forEach(r => prog[r.user_id] = r.data || {});
-  const [cm, cl] = await Promise.all([sb.from('class_members').select('class_id,user_id,role'), sb.from('classes').select('id,name')]);   // no error handling needed: before the class schema, both are empty
+  const [cm, cl] = await Promise.all([sb.from('class_members').select('class_id,user_id,role'), sb.from('classes').select('*')]);
+  classesOff = !!(cm.error || cl.error);   // supabase/schema.sql not run again yet
   const cn = {}; (cl.data || []).forEach(c => cn[c.id] = c.name); nClasses = (cl.data || []).length;
   const ucs = {}; (cm.data || []).forEach(m => { if (cn[m.class_id]) (ucs[m.user_id] = ucs[m.user_id] || []).push({ name: cn[m.class_id], role: m.role }); });
+  const pn = {}; (p.data || []).forEach(u => pn[u.id] = u.full_name || u.email);
+  allClasses = (cl.data || []).map(c => { const ms = (cm.data || []).filter(m => m.class_id === c.id);
+    return Object.assign({}, c, { n: ms.length, teachers: ms.filter(m => m.role === 'teacher').map(m => pn[m.user_id] || '?').join(', ') }); })
+    .sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
   users = (p.data || []).map(u => { const d = prog[u.id] || {}; return Object.assign({}, u, { classes: ucs[u.id] || [], student_group: u.student_group || '', topics: count(d.seen), lessons: count(d.done), xp: +d.xp || 0 }); });
   if (c.data) cfg = { open: c.data.open || [], require_login: !!c.data.require_login };
 }

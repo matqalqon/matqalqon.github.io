@@ -174,9 +174,29 @@ function renderSecTheory(body) {
     + `<div class="row snav"><button class="b3 sp" ${j ? '' : 'disabled'}>‹ ${u('prevS')}</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'}>${u('nextS')} ›</button></div>`
     + `<div class="row"><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button></div>`;
 }
-// the logo goes to the start: the first topic, "why" alone (owner, 2026-12-20)
-function goHome() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} select(0); const l = $('list'); if (l) l.scrollTop = 0; }
-document.querySelectorAll('.brand>svg,.brand>div:not(.lang),#mtop>b').forEach(el => el.addEventListener('click', goHome));
+// the home page (owner, 2026-12-20): the logo opens it; every chapter and topic as cards, "continue", the panel and settings
+const HT = {
+  uz: { hi: 'Bosh sahifa', sub: 'Hisob (Calculus) · S. S. Sadaddinova · 7 bob, 32 mavzu', cont: 'Davom etish', seen: "ko'rilgan", locked: 'yopiq', panel: 'Panel', set: 'Sozlamalar', cls: 'Sinf yaratish / qo\'shilish', close: 'Yopish' },
+  ru: { hi: 'Главная', sub: 'Hisob (Calculus) · С. С. Сададдинова · 7 глав, 32 темы', cont: 'Продолжить', seen: 'просмотрено', locked: 'закрыта', panel: 'Панель', set: 'Настройки', cls: 'Создать класс / присоединиться', close: 'Закрыть' },
+  en: { hi: 'Home', sub: 'Hisob (Calculus) · S. S. Sadaddinova · 7 chapters, 32 topics', cont: 'Continue', seen: 'explored', locked: 'locked', panel: 'Panel', set: 'Settings', cls: 'Create or join a class', close: 'Close' } };
+const ht = k => HT[B.LANG][k];
+function renderHome() {
+  const t = TOPICS[cur], chs = [...new Set(TOPICS.map(x => x.ch))], seen = B.S.seen || {}, acc = document.querySelector('#acctB a[href^="admin.html"]');
+  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b><small>${B.esc(ht('sub'))}</small></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
+    + `<div class="hacts"><button class="pri" id="homeC">▶ ${ht('cont')}: § ${t.id} ${B.esc(tx(t.t))}</button>${acc ? `<a href="${acc.getAttribute('href')}">👤 ${ht('panel')}</a>` : ''}<button id="homeS">⚙ ${ht('set')}</button>${window.MQ_CONFIG && MQ_CONFIG.supabaseUrl && !(window.claude && claude.use) ? `<button id="homeK">👥 ${ht('cls')}</button>` : ''}</div>`
+    + chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length;
+      return `<section><h4>${ROMAN[ch]} · ${B.esc(tx(CHS[ch]))} <span>${n} / ${ids.length} ${ht('seen')}</span></h4><div class="hg">${ids.map(x => `<button class="hc${isLocked(x.id) && !LOCK.teacher ? ' lk' : ''}${seen[x.id] ? ' sn' : ''}${x.id === t.id ? ' cur' : ''}" data-i="${TOPICS.indexOf(x)}"><b>${x.id}</b><span>${B.esc(tx(x.t))}</span><em>${isLocked(x.id) && !LOCK.teacher ? '🔒' : seen[x.id] ? '✓' : ''}</em></button>`).join('')}</div></section>`; }).join('');
+}
+function openHome() { renderHome(); $('homeP').hidden = false; document.body.classList.remove('menu'); $('homeX').focus(); }
+function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') try { history.replaceState(null, '', location.pathname + location.search + '#' + TOPICS[cur].id); } catch (e) {} }
+$('homeP').addEventListener('click', e => {
+  if (e.target.id === 'homeP' || e.target.closest('#homeX')) { closeHome(); return; }
+  if (e.target.closest('#homeC')) { closeHome(); return; }
+  if (e.target.closest('#homeS')) { closeHome(); openSettings(); return; }
+  if (e.target.closest('#homeK')) { closeHome(); openSettings(); setTimeout(() => { const c = document.querySelector('#setAcc .cls'); if (c) c.scrollIntoView({ block: 'start' }); }, 50); return; }
+  const c = e.target.closest('.hc'); if (c) { closeHome(); select(+c.dataset.i); }
+});
+document.querySelectorAll('.brand>svg,.brand>div:not(.lang),#mtop>b').forEach(el => el.addEventListener('click', openHome));
 function viewBtn() {   // 2D/3D switch under the stage, for scenes with a view parameter (teacher review: it was hidden behind the sheet)
   const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = q ? '' : 'none'; if (!q) return;
   const v = stage.params[q.k]; b.innerHTML = q.opts.map((o, j) => `<i class="${v === q.min + j ? 'on' : ''}">${B.esc(tx(o))}</i>`).join('');
@@ -570,11 +590,12 @@ $('setP').addEventListener('click', e => {
   if (e.target.id === 'setTg' && confirm(su('tgC'))) { const t = TOPICS[cur]; secs().forEach(x => { if (isTaught(t.id, x.n)) markTaught(x.n, false, true); }); startTrack(); B.toast(su('tgD')); renderSettings(); }
 });
 $('setP').addEventListener('change', e => { const c = e.target.closest('input[data-p]'); if (!c) return; document.body.classList.toggle('no' + c.dataset.p, !c.checked); sides(true); stage.resize && stage.resize(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setP').hidden) closeSettings(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setP').hidden) closeSettings(); else if (e.key === 'Escape' && !$('homeP').hidden) closeHome(); });
 let lastLang = B.LANG;
 B.onHome = () => { statics(); if (B.LANG !== lastLang) { lastLang = B.LANG; select(cur, true); } else { renderList(); renderHead(); renderParams(); renderReads(); renderLayers(); setPlay(stage.playing); } };
 statics();
 const h = decodeURIComponent((location.hash || '').slice(1)), hi = TOPICS.findIndex(t => t.id === h);
 select(hi >= 0 ? hi : 0, true);
-window.addEventListener('hashchange', () => { const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
+if (h === 'home') openHome();   // the account pages' logo links here
+window.addEventListener('hashchange', () => { if (location.hash === '#home') { openHome(); return; } const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
 window.MQ3 = { stage, select, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };

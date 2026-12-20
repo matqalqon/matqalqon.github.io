@@ -273,7 +273,10 @@ async def composer(b):
     # the AI window: screenshots wait as thumbnails, Send opens the student's AI; the logo goes back to the start
     pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#2.3')
     await pg.click('.brand>svg'); await pg.wait_for_timeout(300)
-    check('logo: back to the first topic, "why" alone', await pg.evaluate('MQ3.cur') == 0 and await pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).join()") == 'why')
+    check('logo: opens the home page with every topic', await pg.is_visible('#homeP') and await pg.locator('#homeP .hc').count() == 32 and 'Continue' in await pg.inner_text('#homeC'))
+    await pg.screenshot(path=ROOT + '/.shots/home.png')
+    await pg.click('#homeP .hc[data-i="1"]'); await pg.wait_for_timeout(300)
+    check('home: a topic card opens that topic', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 1)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
