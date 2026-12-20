@@ -24,7 +24,8 @@ The database enforces all of this, not only the page (`supabase/schema.sql`, row
 Nobody has to hand out the teacher role. **Anyone signed in can create a class and is its teacher**; students join it with its code. This works the same for one university group or for thousands of teachers, and the admin decides nothing.
 
 - **Create:** ⚙ Settings → *My classes* → a name → *Create a class*; or on the panel (`admin.html`: *My classes*, or the admin's *Classes* tab); or the home page (logo) → *Create or join a class*. The class gets a 6-character code (no look-alike characters such as 0/O, 1/I) and starts with the site's open topics.
-- **Join:** a student types the code in *My classes*, or opens the link *Copy the link* gives (`…/index.html#join=CODE`). A signed-out student is asked to sign in first and joins straight after.
+- **Join:** the teacher shares the link *Copy the link* gives (`…/index.html#join`, the same for every class) and says the code aloud or on the board. The link opens a *Join a class* box; the student types the code (signed out: they sign in with Google first and the box opens again). The code can also be typed in ⚙ Settings → *My classes*, or from the home page's *Join a class* tile.
+- **The class card** (top of `admin.html?class=…`): name, code, status, members; Rename, ❄ Freeze / Turn back on, Copy the link, New codes, Co-teacher code, Delete the class (only its creator; members and the class's topics go with it) or Leave, ＋ New class. **Frozen:** nobody new can join and teacher mode is off for it, so its topics stay as they are; students still see them.
 - **What a class teacher controls**, for that class only: 🔑 teacher mode in the app (open and lock topics, taught marks), the class page `admin.html?class=…` (members, their progress, topics, removing a student), new codes (the old ones stop working). Students in the class see the class's open topics and taught marks, live.
 - **A co-teacher:** *Code for a co-teacher* gives a second code; whoever joins with it is a teacher of the class. When the creator leaves, the class passes to another teacher; the last teacher leaving deletes it.
 - **Several classes:** each member picks the active one in Settings; *No class* shows the site's own open topics (the ones the admin sets in `admin.html`).
@@ -32,7 +33,7 @@ Nobody has to hand out the teacher role. **Anyone signed in can create a class a
 - **Limits against spam:** at most 5 new classes a day and 30 in all per account. Blocked accounts cannot create or join.
 - **Where it doesn't apply:** the claude.ai copy and the Android app have no classes (they work as before).
 
-The rules live in the database: the functions `create_class`, `join_class`, `set_active_class`, `leave_class`, `new_codes` and `remove_member` are the only ways in, and row-level security lets a class teacher read only their own students' profiles and progress.
+The rules live in the database: the functions `create_class`, `join_class`, `set_active_class`, `leave_class`, `new_codes`, `remove_member` and `delete_class` are the only ways in, and row-level security lets a class teacher read only their own students' profiles and progress.
 
 Guests can still use every open topic unless you turn on "only signed-in users". A signed-in student's progress is merged across devices.
 
