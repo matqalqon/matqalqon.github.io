@@ -56,7 +56,7 @@ settings/config.js, settings/locks.json ─────────────�
   ```js
   SC.key = {
     formula?: {v, l, presets[]}, setFormula?(f, text),   // a typed formula box above the sliders (2.1 aₙ = …); kit.js compileFn checks it
-    note?(P) -> {t, d, pg},                             // the textbook's words for the current step, shown above the drawing
+    note?(P) -> {t, d, pg},                             // the textbook's words for the current step, a card over the drawing (folds when the drawing reaches it: stage.hits)
     // a param 'st' (step) ties the scene to the lesson: each subsection in content/topics/sections.py lists its steps (st: [...]);
     // app.js moves the left list, the theory pane and the scene together (goSec, stepChanged), and tracks which subsections were taught
     params: [{k, l, min, max, step, v, opts?, show?(P), view?}],   // view: changing it re-aims the camera (2D/3D)

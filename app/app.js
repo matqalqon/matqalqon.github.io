@@ -5,7 +5,7 @@ const TOPICS = /*TOPICS*/null, CHS = /*CHS*/null, DEFAULT_OPEN = /*OPEN*/null;
 const U = {
  uz: { brandSub: 'Hisob (Calculus) · 3D', teacher: "O'qituvchi", teacherOn: "O'qituvchi rejimi", nextT: 'Keyingi mavzuni ochish', lockedS: 'Hali ochilmagan', lockedH: 'Bu mavzu hali yopiq', lockedP: "O'qituvchi bu mavzuni darsda ochadi. Hozircha ochiq mavzularni takrorlang.", closedForSt: 'Talabalar uchun yopiq', openForSt: 'Talabalarga ochiq', openT: 'Talabalarga ochish', lockT: 'Yopish', lockCh: 'Bobni yopish', openCh: 'Bobni ochish', closedT: 'Yopildi', openedT: 'Ochildi', noSave: "Faqat shu qurilmada o'zgardi: saqlash uchun claude.ai havolasida tizimga kirgan holda oching.", saveFail: 'Saqlanmadi — internetni tekshiring.', noDb: "O'qituvchi rejimi claude.ai havolasida, tizimga kirgan holda ishlaydi.", teacherOk: "O'qituvchi rejimi yoqildi: qulf belgilarini bosing.", onlyTeacher: "Bu tugma faqat o'qituvchi uchun.", allOpen: 'Hamma mavzular ochiq.', lay: 'Chiziqlar', lreset: 'tiklash', lhint: "Nomini bosing — faqat o'sha chiziq ajralib turadi. Sahnadagi chiziqni ushlab suring — chetga suriladi.", ch: 'bob', pg: p => `darslik, ${p}-bet`, sil: 'sillabus', ov: "Ko'rsatkichlar", ms: 'Missiyalar',
    why: 'Nima uchun kerak?', whyS: n => `${n} nima uchun kerak?`, usesS: 'Qayerda ishlatiladi?', whyAll: 'Butun mavzu haqida: tarixi va qo\'llanilishi', why_d: 'Tarixi va hayotda qayerda ishlatiladi', hist: 'Qachon va nima uchun yaratilgan?', uses: 'Hayotda qayerda ishlatiladi?', short: 'Qisqacha', listenS: 'Tinglash', th: 'Nazariya', th_d: 'Asosiy formulalar', ex: '5 ta misol', ex_d: 'Qadamma-qadam yechim', pr: 'Amaliy mashq', pr_d: 'Test darslari va AI bilan yangi misollar',
-   reset: "Ko'rinish", play: 'Ijro', pause: "To'xtat", spin: 'Aylantir', pres: 'Taqdimot', exitp: 'Chiqish', menu: 'Mavzular', sel: 'TANLANGAN',
+   reset: "Joyiga qaytarish", play: 'Ijro', pause: "To'xtat", spin: 'Aylantir', pres: 'Taqdimot', exitp: 'Chiqish', menu: 'Mavzular', sel: 'TANLANGAN',
    hint: "Rangli nuqtalarni (atrofida halqa bor) ushlab suring — sonlar o'zgaradi. Qiymatni qo'lda ham yozish mumkin: 0,8 yoki 1/3, pi/2. Bo'sh joyni suring — sahna aylanadi. Klaviatura: ← → mavzu, Probel — ijro, F — taqdimot.", drag: 'Nuqtalarni suring',
    seen: "Ko'rilgan mavzular", lsn: 'Test darslari', step: 'Keyingi qadam', all: "Hammasini ko'rsatish", ans: 'Javob', exN: n => `${n}-misol`,
    lessons: "Shu mavzuga bog'liq test darslari", noles: "Bu bo'lim uchun test darslari yo'q (u 1-semestrda o'tilgan yoki sillabusda alohida dars emas). Pastdagi tugma bilan AI yangi misollar tuzib beradi.",
@@ -18,7 +18,7 @@ const U = {
    aigenS: (t, inc, exc) => `"${t}" mavzusining quyidagi bo'limlari bo'yicha har xil qiyinlikdagi 5 ta yangi misol tuz: ${inc}.` + (exc ? ` Bu bo'limlardan misol berma (ular hali o'tilmagan): ${exc}.` : '') + ` Har biri uchun: shart, qadamma-qadam qisqa yechim va javob. O'zbek tilida, formulalar LaTeX ($...$) bilan.` },
  ru: { brandSub: 'Математический анализ · 3D', teacher: 'Преподаватель', teacherOn: 'Режим преподавателя', nextT: 'Открыть следующую тему', lockedS: 'Ещё закрыта', lockedH: 'Эта тема пока закрыта', lockedP: 'Преподаватель откроет её на занятии. А пока повторите открытые темы.', closedForSt: 'Закрыта для студентов', openForSt: 'Открыта студентам', openT: 'Открыть студентам', lockT: 'Закрыть', lockCh: 'Закрыть главу', openCh: 'Открыть главу', closedT: 'Закрыто', openedT: 'Открыто', noSave: 'Изменено только на этом устройстве: чтобы сохранить, откройте по ссылке claude.ai, войдя в аккаунт.', saveFail: 'Не сохранено — проверьте интернет.', noDb: 'Режим преподавателя работает по ссылке claude.ai после входа в аккаунт.', teacherOk: 'Режим преподавателя включён: нажимайте на замки.', onlyTeacher: 'Эта кнопка только для преподавателя.', allOpen: 'Все темы открыты.', lay: 'Кривые', lreset: 'сбросить', lhint: 'Нажмите на название — выделится только эта кривая. Кривую в сцене можно взять и отодвинуть в сторону.', ch: 'глава', pg: p => `учебник, с. ${p}`, sil: 'силлабус', ov: 'Показатели', ms: 'Миссии',
    why: 'Зачем это нужно?', whyS: n => `Зачем нужен пункт ${n}?`, usesS: 'Где применяется?', whyAll: 'О теме в целом: история и применения', why_d: 'История и где применяется', hist: 'Когда и зачем появилось?', uses: 'Где применяется в жизни?', short: 'Коротко', listenS: 'Слушать', th: 'Теория', th_d: 'Основные формулы', ex: '5 примеров', ex_d: 'Решение по шагам', pr: 'Практика', pr_d: 'Тестовые уроки и новые примеры от ИИ',
-   reset: 'Вид', play: 'Пуск', pause: 'Пауза', spin: 'Вращать', pres: 'Презентация', exitp: 'Выход', menu: 'Темы', sel: 'ВЫБРАНО',
+   reset: 'Вернуть вид', play: 'Пуск', pause: 'Пауза', spin: 'Вращать', pres: 'Презентация', exitp: 'Выход', menu: 'Темы', sel: 'ВЫБРАНО',
    hint: 'Тяните цветные точки (с ореолом) — числа меняются. Значение можно ввести вручную: 0,8 или 1/3, pi/2. Пустое место — вращение сцены. Клавиши: ← → тема, Пробел — пуск, F — презентация.', drag: 'Тяните точки',
    seen: 'Просмотрено тем', lsn: 'Тестовые уроки', step: 'Следующий шаг', all: 'Показать всё', ans: 'Ответ', exN: n => `Пример ${n}`,
    lessons: 'Тестовые уроки по этой теме', noles: 'Для этого раздела тестовых уроков нет (он пройден в 1-м семестре или не выделен в силлабусе). Кнопка ниже попросит ИИ составить новые примеры.',
@@ -31,7 +31,7 @@ const U = {
    aigenS: (t, inc, exc) => `Составь 5 новых примеров разной сложности по следующим пунктам темы «${t}»: ${inc}.` + (exc ? ` Не давай примеров по этим пунктам (они ещё не пройдены): ${exc}.` : '') + ` Для каждого: условие, краткое решение по шагам и ответ. На русском, формулы в LaTeX ($...$).` },
  en: { brandSub: 'Calculus · 3D', teacher: 'Teacher', teacherOn: 'Teacher mode', nextT: 'Open next topic', lockedS: 'Not open yet', lockedH: 'This topic is still locked', lockedP: 'Your teacher will open it in class. Meanwhile, review the open topics.', closedForSt: 'Locked for students', openForSt: 'Open to students', openT: 'Open to students', lockT: 'Lock', lockCh: 'Lock chapter', openCh: 'Open chapter', closedT: 'Locked', openedT: 'Opened', noSave: 'Changed on this device only: to save, open the claude.ai link while signed in.', saveFail: 'Not saved. Check the internet connection.', noDb: 'Teacher mode works on the claude.ai link while signed in.', teacherOk: 'Teacher mode is on: tap the lock icons.', onlyTeacher: 'This button is for the teacher only.', allOpen: 'All topics are open.', lay: 'Curves', lreset: 'reset', lhint: 'Tap a name to highlight only that curve. Grab a curve in the scene and drag it aside.', ch: 'chapter', pg: p => `textbook p. ${p}`, sil: 'syllabus', ov: 'Overview', ms: 'Missions',
    why: 'Why do we need it?', whyS: n => `Why ${n}?`, usesS: 'Where is it used?', whyAll: 'About the whole topic: history and uses', why_d: 'Its history and where it is used', hist: 'When and why was it created?', uses: 'Where is it used in real life?', short: 'In short', listenS: 'Listen', th: 'Theory', th_d: 'Key formulas', ex: '5 examples', ex_d: 'Step-by-step solutions', pr: 'Practice', pr_d: 'Quiz lessons and new problems from AI',
-   reset: 'View', play: 'Play', pause: 'Pause', spin: 'Spin', pres: 'Present', exitp: 'Exit', menu: 'Topics', sel: 'SELECTED',
+   reset: 'Reset view', play: 'Play', pause: 'Pause', spin: 'Spin', pres: 'Present', exitp: 'Exit', menu: 'Topics', sel: 'SELECTED',
    hint: 'Drag the coloured points (with a halo) and the numbers change. You can also type a value: 0.8 or 1/3, pi/2. Drag empty space to rotate; scroll or pinch to zoom. Keys: ← → topic, Space play, F present.', drag: 'Drag the points',
    seen: 'Topics explored', lsn: 'Quiz lessons', step: 'Next step', all: 'Show all', ans: 'Answer', exN: n => `Example ${n}`,
    lessons: 'Quiz lessons for this topic', noles: 'There are no quiz lessons for this section (it was covered in semester 1 or is not a separate syllabus lesson). The button below asks AI to make new problems.',
@@ -333,10 +333,12 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.qm,#gpop
 let noteKey = '';
 function renderNote() {   // a scene may explain its current step with the textbook's words: note(P) -> {t, d, pg}
   const n = curSc.note ? curSc.note(stage.params) : null, key = n ? cur + B.LANG + tx(n.t) + stage.params.st : '';
-  if (key === noteKey) return; noteKey = key; const el = $('note'); el.classList.remove('open');
+  if (key === noteKey) return; noteKey = key; noteH = noteW = 0; const el = $('note'); el.classList.remove('open', 'away');
   el.innerHTML = n ? `<div class="nt"><b>${B.esc(tx(n.t))}${n.pg ? `<small>${u('pgS')(n.pg)}</small>` : ''}</b><div>${tx(n.d)}</div>${subSteps()}</div>` : ''; if (n) B.math(el);
 }
-$('note').addEventListener('click', e => { if (e.target.closest('a,button,input')) return; $('note').classList.toggle('open'); });   // phones: the title line opens the full text
+$('note').addEventListener('click', e => { if (e.target.closest('a,button,input')) return; const el = $('note');
+  if (matchMedia('(min-width:981px) and (min-height:901px)').matches && !el.classList.contains('away') && !el.classList.contains('open')) return;   // already whole
+  el.classList.toggle('open'); });   // phones: the title line opens the full text
 // a subsection with several drawing steps (1.1.4: z·w, zⁿ, ⁿ√z) gets small buttons in the note, since the step chips left the right panel
 function subSteps() {
   const S = secs(), q = curSc.params.find(x => x.k === 'st'); if (!q || secI < 0 || !S[secI] || S[secI].st.length < 2) return '';
@@ -385,7 +387,20 @@ function setPlay(on) {
   $('playI').innerHTML = on ? '<path fill="currentColor" d="M7 5h4v14H7zm6 0h4v14h-4z"/>' : '<path fill="currentColor" d="M8 5v14l11-7z"/>';
 }
 $('playB').onclick = () => { setPlay(stage.play()); };
-$('resetV').onclick = () => { stage.resetView(); stage.resetLayers(); };
+$('resetV').onclick = () => { stage.resetView(); stage.resetLayers(); watchStage(); };
+// a few times a second (owner, 2026-12-20): the reset button lights up once the drawing was turned, panned or dragged away; on a
+// computer the step note sits over the top of the drawing, and when a piece of the drawing reaches it, its text fades to the
+// title line (hover or a click brings it back). The test uses the note's full size, so it does not flicker while folded.
+let noteH = 0, noteW = 0;
+function watchStage() {
+  $('resetV').classList.toggle('moved', !!stage.moved);
+  const el = $('note'), nt = el.querySelector('.nt');
+  if (!nt || !has('dz') || matchMedia('(max-width:980px)').matches) { el.classList.remove('away'); return; }
+  if (el.classList.contains('open') || el.matches(':hover')) return;
+  const r = nt.getBoundingClientRect(); if (!el.classList.contains('away') || !noteH) { noteH = r.height; noteW = r.width; }
+  el.classList.toggle('away', stage.hits({ left: r.left, right: r.left + Math.max(noteW, r.width), top: r.top, bottom: r.top + Math.max(noteH, r.height) }));
+}
+setInterval(watchStage, 250);
 $('prevT').onclick = () => select(cur - 1); $('nextT').onclick = () => select(cur + 1);
 function present(on) {
   const b = document.body; on = on === undefined ? !b.classList.contains('present') : on; b.classList.toggle('present', on);
