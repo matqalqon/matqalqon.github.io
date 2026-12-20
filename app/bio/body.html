@@ -40,11 +40,18 @@ header .sp{flex:1}
 .intro{font-size:13px;color:var(--mut);margin:2px 8px 8px;line-height:1.45}
 #stage{position:relative;min-height:0;min-width:0;background:radial-gradient(ellipse at 50% 38%,#34405a 0%,#1b2232 55%,#0e121b 100%)}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
-#dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:6px 8px;box-shadow:0 6px 20px rgba(20,30,50,.08);max-width:calc(100% - 20px)}
-#dock button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
-#dock button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#dock label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);white-space:nowrap}
-#dock input[type=range]{width:90px}
+#dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(16,22,34,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:6px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
+#dock::-webkit-scrollbar{display:none}
+#dock .grp{display:flex;gap:3px;flex:none}#dock .grp+.grp{padding-left:8px;border-left:1px solid rgba(255,255,255,.14)}
+#dock button{border:0;background:transparent;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;color:#d7deea;white-space:nowrap}
+#dock button:hover{background:rgba(255,255,255,.1)}
+#dock button.on{background:#fff;color:var(--ink)}
+#life{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;background:rgba(16,22,34,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;color:#d7deea;font-size:12.5px;max-width:calc(100% - 16px)}
+#life[hidden]{display:none}#life>b{width:100%;text-align:center;font-size:12px;color:#9fb0c8}
+#life button{border:1px solid rgba(255,255,255,.2);background:transparent;border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:600;color:#d7deea}#life button.on{background:#fff;color:var(--ink)}
+#life label{display:flex;align-items:center;gap:6px;white-space:nowrap}#life input[type=range]{width:100px;accent-color:#5ec8b0}
+header .nav{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;color:var(--ink);text-decoration:none;white-space:nowrap;background:#fff}
+header .nav:hover{border-color:var(--acc);color:var(--acc)}
 #tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.95);color:#1d2433!important;color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;transform:translate(-50%,-140%);white-space:nowrap;display:none}
 #focus{position:absolute;left:12px;top:12px;display:none;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px;font-weight:600;max-width:calc(100% - 24px)}
 #focus button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px}
@@ -81,15 +88,22 @@ header .sp{flex:1}
   #card{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:36dvh;border-radius:18px 18px 0 0;z-index:20;padding-top:22px;transition:max-height .25s}
   #card.big{max-height:80dvh}
   #card::before{content:'';position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#cfd5df}
-  #credit{bottom:auto;top:4px}
-  #dock{bottom:8px;gap:4px;padding:5px}#dock button{padding:4px 7px;font-size:12px}#dock input[type=range]{width:64px}
+  header{padding:8px 10px;gap:8px}header .home b{display:none}
+  #credit{right:8px;bottom:56px;font-size:9px}
+  #dock{bottom:8px;left:8px;right:8px;transform:none;max-width:none;gap:6px;padding:4px}#dock button{padding:6px 8px;font-size:12.5px}
+  #dock .lay span,#dock .sexb span,#dock [data-life] span{display:none}#dock .lay{font-size:15px;padding:4px 7px}#dock button{padding:6px 7px}#dock .grp+.grp{padding-left:5px}
+  #life{bottom:58px}
+  #focus{top:8px;left:8px;padding:4px 4px 4px 10px;font-size:13px}
+  body.sheet{height:100dvh;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+  body.sheet #app{min-height:0;height:100%}body.sheet #side{display:none}
+  body.sheet #stage{height:auto;flex:1;margin-bottom:var(--sheet,0px)}
 }
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
-  <span class="sp"></span><div id="langs"></div>
+  <span class="sp"></span><a class="nav" id="mathA" href="index.html">∫ Matematika</a><div id="langs"></div>
 </header>
 <div id="app">
   <aside id="side">
@@ -101,6 +115,7 @@ header .sp{flex:1}
     <div id="tip"></div>
     <div id="focus"><span id="focusT"></span><button id="focusX"></button></div>
     <div id="card"></div>
+    <div id="life" hidden></div>
     <div id="dock"></div>
     <div id="nogl"></div>
     <div id="load"><i></i><span>3D…</span></div>

@@ -17,7 +17,7 @@ const L = {
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
     where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`,
     alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', ai: '🤖 AI dan so\'rash', path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
-    front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri',
+    front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
     aiQ: (o) => `«${o}» a'zosi haqida o'zbek tilida, talaba uchun tushuntirib bering: tuzilishi, vazifasi va asosiy kasalliklari.`, close: 'Yopish' },
   ru: { sub: 'Биология · Тело человека 3D', tSys: 'Системы', tDoc: 'Врачи', tCourse: 'Курс', tSci: 'Учёные', q: 'Поиск: сердце, yurak, liver…',
@@ -27,7 +27,7 @@ const L = {
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
     where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`,
     alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', ai: '🤖 Спросить ИИ', path: 'Как стать', wholeBody: 'Работает со всем телом',
-    front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа',
+    front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
     aiQ: (o) => `Объясни студенту на русском языке, что такое «${o}»: строение, функции и основные болезни.`, close: 'Закрыть' },
   en: { sub: 'Biology · Human body 3D', tSys: 'Systems', tDoc: 'Doctors', tCourse: 'Course', tSci: 'Scientists', q: 'Search: heart, yurak, сердце…',
@@ -37,7 +37,7 @@ const L = {
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
     where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`,
     alone: 'Only this', all: 'Show all', listen: '🔊 Listen', ai: '🤖 Ask AI', path: 'How to become one', wholeBody: 'Works with the whole body',
-    front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin',
+    front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
     aiQ: (o) => `Explain the ${o} to a university student: its structure, what it does and its main diseases.`, close: 'Close' } };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
@@ -113,7 +113,7 @@ const G = {};       // organ id -> THREE.Group
 const MESHES = [];  // every pickable mesh
 const CTX = {};     // context meshes from the models (the other muscles, the male external organs): seen, never picked
 // tissue looks: [colour, roughness, clear coat (wet surfaces), opacity]
-const LOOK = { bone: ['#d8c8a4', 0.7, 0, 1], cart: ['#a9cfd8', 0.35, 0.4, 0.45], musc: ['#9e2f36', 0.48, 0.35, 1], tendon: ['#e6dccb', 0.5, 0.2, 1],
+const LOOK = { bone: ['#e2d4b6', 0.78, 0, 1], cart: ['#a9cfd8', 0.35, 0.4, 0.45], musc: ['#9e2f36', 0.48, 0.35, 1], tendon: ['#e6dccb', 0.5, 0.2, 1],
   brain: ['#e3b2a3', 0.5, 0.3, 1], nerve: ['#f2d36b', 0.45, 0.3, 1] };
 const COL = {
   skull: 'bone', mandible: 'bone', spine: 'bone', ribs: 'bone', sternum: 'bone', clavicle: 'bone', scapula: 'bone', humerus: 'bone', forearm: 'bone',
@@ -124,10 +124,10 @@ const COL = {
   eye: ['#f4f0ea', 0.25, 0.8, 1], ear: ['#d9a58c', 0.55, 0.2, 1], tongue: ['#c9616a', 0.45, 0.6, 1], nose: ['#d9a58c', 0.55, 0.2, 1],
   heart: ['#7a2224', 0.4, 0.6, 1], aorta: ['#b8282d', 0.38, 0.5, 1], arteries: ['#c42a31', 0.4, 0.5, 1], venacava: ['#3b56a6', 0.4, 0.5, 1],
   veins: ['#3a58ac', 0.4, 0.5, 1], pulmonary: ['#5560b4', 0.4, 0.5, 1],
-  thymus: ['#d7b48f', 0.55, 0.3, 1], spleen: ['#5e2742', 0.42, 0.5, 1], lymphnodes: ['#9ccb7a', 0.5, 0.3, 1], tonsils: ['#d4807c', 0.5, 0.5, 1],
+  thymus: ['#d7b48f', 0.55, 0.3, 1], spleen: ['#5e2742', 0.42, 0.5, 1], lymphnodes: ['#c9a493', 0.5, 0.35, 1], tonsils: ['#d4807c', 0.5, 0.5, 1],
   pharynx: ['#d98a92', 0.45, 0.5, 0.85], larynx: ['#b9d3d6', 0.4, 0.4, 1], trachea: ['#d9c5b6', 0.45, 0.4, 1], bronchi: ['#d9c5b6', 0.45, 0.4, 1],
   lungR: ['#dd96a0', 0.55, 0.35, 0.93], lungL: ['#dd96a0', 0.55, 0.35, 0.93], diaphragm: ['#a8423e', 0.5, 0.35, 0.9],
-  teeth: ['#f6f1e3', 0.3, 0.6, 1], salivary: ['#e3b56a', 0.55, 0.3, 1], esophagus: ['#cf8a78', 0.45, 0.5, 1], stomach: ['#d48676', 0.42, 0.55, 1],
+  teeth: ['#f6f1e3', 0.3, 0.6, 1], salivary: ['#d6a88a', 0.55, 0.3, 1], esophagus: ['#cf8a78', 0.45, 0.5, 1], stomach: ['#d48676', 0.42, 0.55, 1],
   liver: ['#4e1a14', 0.36, 0.6, 1], gallbladder: ['#4f7a34', 0.35, 0.7, 1], pancreas: ['#e3b56a', 0.5, 0.4, 1], smallint: ['#e0a08a', 0.45, 0.5, 1],
   largeint: ['#c9937a', 0.45, 0.5, 1], appendix: ['#c9937a', 0.45, 0.5, 1], rectum: ['#b97a68', 0.45, 0.5, 1],
   kidneys: ['#7e3328', 0.4, 0.55, 1], ureters: ['#e0c26a', 0.45, 0.4, 1], bladder: ['#d9b45a', 0.4, 0.5, 0.92], urethra: ['#e0c26a', 0.45, 0.4, 1],
@@ -139,7 +139,7 @@ const COL = {
 // with yellow fat: 'cav' below), and a soft glowing rim when the organ is chosen or under the pointer.
 const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx its share, amp mottling, f noise frequency (per dm),
                 // st stretch (fibres), bump, cav crease colour, ck crease strength
-  bone: { c2: '#b89a68', mx: 0.5, amp: 0.14, f: 16, bump: 0.014, cav: '#5a4630', ck: 1.1 },
+  bone: { c2: '#c4a878', mx: 0.35, amp: 0.08, f: 16, bump: 0.016, cav: '#4a3826', ck: 1.25 },
   'spine~disc': { c: '#a9c9cf', c2: '#d9e6e6', r: 0.4, cc: 0.4 }, 'ribs~cart': { c: '#b7d3d6', c2: '#dfeaea', r: 0.4, cc: 0.4 },
   'heart~myo': { c: '#561416', c2: '#7a2422', mx: 0.5, amp: 0.14, f: 28, st: [1, 0.35, 1], bump: 0.007, cav: '#d9b55e', ck: 1.8, r: 0.42, cc: 0.6 },
   'heart~art': { c: '#c0262c', c2: '#e0484a', r: 0.35, cc: 0.6, cav: '#5a0f12' }, 'heart~vein': { c: '#2d4d9c', c2: '#4b6cc0', r: 0.35, cc: 0.6, cav: '#141f44' },
@@ -165,7 +165,8 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
 };
 const GLSL = `
 uniform vec3 uC2, uCav, uGlowC; uniform float uMx, uAmp, uF, uBump, uCk, uGlow; uniform vec3 uSt;
-varying vec3 vWP; varying float vCav;
+uniform sampler2D uTex; uniform float uTexK, uTexS;
+varying vec3 vWP; varying float vCav; varying vec3 vWN;
 float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
@@ -175,6 +176,7 @@ vec3 tPerturb(vec3 sp, vec3 sn, vec2 dH, float fd){ vec3 sx = normalize(dFdx(sp)
   vec3 r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dH.x * r1 + dH.y * r2);
   return normalize(abs(det) * sn - g); }
 `;
+const BONETEX = new THREE.Texture(); BONETEX.wrapS = BONETEX.wrapT = THREE.MirroredRepeatWrapping; BONETEX.colorSpace = THREE.SRGBColorSpace;
 const MATS = [];   // every tissue material (for the glow)
 function mat(look, extra = {}, key = '') {
   const [col, rough, cc, op] = Array.isArray(look) ? look : LOOK[look] || LOOK.musc;
@@ -184,25 +186,32 @@ function mat(look, extra = {}, key = '') {
   const m = new THREE.MeshPhysicalMaterial(Object.assign({ color: t.c, roughness: t.r, metalness: 0, clearcoat: t.cc, clearcoatRoughness: 0.28,
     sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(t.c).lerp(new THREE.Color('#ff9a8a'), 0.25),
     transparent: op < 1, opacity: op, depthWrite: op >= 0.6 }, extra));
-  const U = { uC2: { value: new THREE.Color(t.c2) }, uCav: { value: new THREE.Color(t.cav) }, uGlowC: { value: new THREE.Color('#ffffff') },
+  const U = { uTex: { value: BONETEX }, uTexK: { value: 0 }, uTexS: { value: 2.2 }, uC2: { value: new THREE.Color(t.c2) }, uCav: { value: new THREE.Color(t.cav) }, uGlowC: { value: new THREE.Color('#ffffff') },
     uMx: { value: t.mx }, uAmp: { value: t.amp }, uF: { value: t.f }, uBump: { value: t.bump }, uCk: { value: t.ck }, uGlow: { value: 0 }, uSt: { value: new THREE.Vector3(...t.st) } };
-  m.userData.U = U; MATS.push(m);
+  m.userData.U = U; m.userData.bone = look === 'bone' || key === 'teeth'; MATS.push(m);
+  if (m.userData.bone && BONETEX.image) U.uTexK.value = 1;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'attribute float cav;\nvarying vec3 vWP; varying float vCav;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav;');
+    sh.vertexShader = 'attribute float cav;\nvarying vec3 vWP; varying float vCav; varying vec3 vWN;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    if (m.userData.bone) sh.defines = Object.assign(sh.defines || {}, { BONE_TEX: 1 });
     sh.fragmentShader = GLSL + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 tp = vWP * uF * uSt; float tn = fbm(tp), tn2 = n3(vWP * uF * 0.21 + 3.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, uC2, smoothstep(0.3, 0.75, tn2) * uMx);
         diffuseColor.rgb *= 1.0 - uAmp + 2.0 * uAmp * tn;
+        #ifdef BONE_TEX
+        { vec3 w = pow(abs(vWN), vec3(4.0)); w /= (w.x + w.y + w.z);
+          vec3 tx = texture2D(uTex, vWP.yz * uTexS).rgb * w.x + texture2D(uTex, vWP.xz * uTexS).rgb * w.y + texture2D(uTex, vWP.xy * uTexS).rgb * w.z;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * tx / vec3(0.57, 0.48, 0.38), uTexK * 0.85); }
+        #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, uCav, clamp(vCav * uCk, 0.0, 0.92));`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float hh = tn * uBump * 60.0; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(hh), dFdy(hh)), faceDirection); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += uGlowC * uGlow * (0.25 + pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0));`);
   };
-  m.customProgramCacheKey = () => 'tissue';
+  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : 'tissue';
   return m;
 }
 // creases: for each vertex, how far its neighbours sit above it along the normal (concave = positive), smoothed twice
@@ -276,7 +285,7 @@ function addModel(root) {
     if (id.startsWith('ctx_')) { const sys = id === 'ctx_rep' ? 'rep' : 'musc';
       m.material = tmat(id, t);
       CTX[id] = CTX[id] || { sys, list: [] }; CTX[id].list.push(m); ROOT.add(m); continue; }
-    m.material = tmat(id, t); m.userData.id = id; G[id].add(m); MESHES.push(m);
+    m.material = tmat(id, t); m.userData.id = id; m.userData.t = t; G[id].add(m); MESHES.push(m);
   }
 }
 // heartbeat and breathing: scale the heart about its centre and the lungs about their tops
@@ -291,6 +300,36 @@ function pivot(id, anchor) {
 function afterCore() {
   ANIM.heart = pivot('heart'); ANIM.lungs = ['lungR', 'lungL'].map(id => pivot(id, 'top')).filter(Boolean);
   ANIM.dia = G.diaphragm; ANIM.ready = true;
+  realEyes(); loadBoneTex();
+}
+// the eyeballs of the anatomy data are plain white balls: the realistic eye model (iris, veins) takes their place, one per
+// side, sized to each eyeball. The plain ball stays as an invisible target for picking.
+function realEyes() {
+  const balls = G.eye.children.filter(m => m.isMesh && !m.userData.t); if (!balls.length) return;
+  loadDetail('eye').then(sc => {
+    const b = new THREE.Box3(); balls.forEach(m => b.expandByObject(m)); const c = b.getCenter(V(0, 0, 0));
+    [-1, 1].forEach(sd => {
+      const half = new THREE.Box3(V(sd < 0 ? b.min.x : c.x, b.min.y, b.min.z), V(sd < 0 ? c.x : b.max.x, b.max.y, b.max.z));
+      // the eyeballs only: the half-box of the pair, shrunk to the ball itself
+      const hb = new THREE.Box3(), v = V(0, 0, 0);
+      balls.forEach(ball => { const pos = ball.geometry.attributes.position; ball.updateMatrixWorld(true);
+        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(ball.matrixWorld); if (half.containsPoint(v)) hb.expandByPoint(v); } });
+      if (hb.isEmpty()) return;
+      const e = sc.clone(true), eb = new THREE.Box3().setFromObject(e), es = eb.getSize(V(0, 0, 0)), hs = hb.getSize(V(0, 0, 0));
+      const k = Math.max(hs.x, hs.y, hs.z) / Math.max(es.x, es.y, es.z); e.scale.multiplyScalar(k); e.updateMatrixWorld(true);
+      const ec = new THREE.Box3().setFromObject(e).getCenter(V(0, 0, 0)); e.position.sub(ec).add(hb.getCenter(V(0, 0, 0)));
+      e.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.userData.id = 'eye'; } });
+      G.eye.add(e);
+    });
+    balls.forEach(ball => { ball.material = ball.material.clone(); ball.material.userData.U = null; ball.material.colorWrite = false; ball.material.depthWrite = false; });
+    applyLook();
+  }).catch(() => {});
+}
+// bone: a real bone surface (a tile from the scanned skull of the close-ups) projected from three sides (triplanar)
+function loadBoneTex() {
+  new Promise((ok, no) => { if (window.MQBONE) return ok(); const s = document.createElement('script'); s.src = 'bio/bone.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+    .then(() => { const im = new Image(); im.onload = () => { BONETEX.image = im; BONETEX.needsUpdate = true; MATS.forEach(m => { if (m.userData.bone) m.userData.U.uTexK.value = 1; }); }; im.src = window.MQBONE; })
+    .catch(() => {});
 }
 
 // --- realistic close-ups: when an organ is chosen, a textured model made by an artist (Sketchfab, CC BY 4.0) is shown
@@ -310,7 +349,8 @@ const CREDIT = {
   mouth: ['Human mouth detailed', 'Mince', 'human-mouth-detailed-522eda0ec0e3413a914b1b298a791320'],
   diaphragm: ['Human Diaphragm', 'Devden', 'human-diaphragm-b62b76467c6948fbb735c78c0c428d65'],
   skull: ['Human skull FREE', 'Roxyjungle', 'human-skull-free-7081b32caeda47b5a0ef4d039f244b6e'],
-  spine: ['The human spinal column', 'scratchi 3D', 'the-human-spinal-column-bcd9eee09ce044ef98a69c315aa792e2'] };
+  spine: ['The human spinal column', 'scratchi 3D', 'the-human-spinal-column-bcd9eee09ce044ef98a69c315aa792e2'],
+  ear: ['Ear anatomy', 'maryswet9', 'ear-anatomy-da5b25e8ef0245658d573f3e44fc8eba'] };
 // organ -> model file, the organs whose size it takes (ref), the parts to show (only), a turn to face the viewer (ry)
 const DETAIL = { heart: { f: 'heart' }, cerebrum: { f: 'brain', ref: ['cerebrum', 'cerebellum'], only: /Lobe_Lobe/ },
   cerebellum: { f: 'brain', ref: ['cerebrum', 'cerebellum'], only: /Cerebllum/ },
@@ -321,7 +361,7 @@ const DETAIL = { heart: { f: 'heart' }, cerebrum: { f: 'brain', ref: ['cerebrum'
   kidneys: { f: 'kidney', one: true }, uterus: { f: 'uterus' }, ovaries: { f: 'uterus', ref: ['uterus', 'ovaries', 'tubes'] },
   tubes: { f: 'uterus', ref: ['uterus', 'ovaries', 'tubes'] }, pancreas: { f: 'pancreas' }, tongue: { f: 'mouth', ref: ['teeth'] }, teeth: { f: 'mouth', ref: ['teeth'] },
   diaphragm: { f: 'diaphragm' }, skull: { f: 'skull', ref: ['skull', 'mandible'], ry: SKULL_RY }, mandible: { f: 'skull', ref: ['skull', 'mandible'], ry: SKULL_RY },
-  spine: { f: 'spine', only: /Atlas|Axis|_[CTL]\d\d_|Sacrum|Intervertabral/ } };
+  ear: { f: 'ear', one: true }, spine: { f: 'spine', only: /Atlas|Axis|_[CTL]\d\d_|Sacrum|Intervertabral/ } };
 const DET = new THREE.Group(); DET.visible = false; ROOT.add(DET);
 const DETF = {};   // file -> Promise of the model's scene
 function loadDetail(f) {
@@ -464,6 +504,7 @@ function animateFlow(time) {
 // ---------- check every organ in the data has a shape, and the reverse (complete once all packs are loaded) ----------
 const shapeCheck = () => ({ missing: D.org.filter(o => !G[o.id].children.length).map(o => o.id), extra: Object.keys(G).filter(id => !ORG[id]) });
 // ---------- state ----------
+let LIFE = false;   // the heartbeat and breathing panel is open
 const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', anim: true, bpm: 70, rr: 16, hover: null };
 try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; } catch (e) {}
 const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex })); } catch (e) {} };
@@ -474,6 +515,7 @@ const sexOK = id => !SEXED[id] || SEXED[id] === ST.sex;
 const visible = id => sexOK(id) && !ST.hidden.has(ORG[id].sys);
 // focus = { kind: 'sys'|'spec'|'topic'|'organ', id, ids:Set } : the highlighted organs; others fade
 function focusIds() { return ST.focus ? ST.focus.ids : null; }
+const SOFT = (id, m) => id === 'ear' || id === 'nose' || (id === 'teeth' && m.userData.t === 'gum');
 function applyLook() {
   const f = focusIds(), solo = ST.focus && ST.focus.kind === 'organ';
   // load the muscle or skin models the first time they are needed
@@ -484,11 +526,14 @@ function applyLook() {
     g.visible = solo ? f.has(id) && !(DET.visible && DET.userData.id === id) : visible(id) || !!(f && f.has(id) && sexOK(id));
     const faded = !solo && f && !f.has(id), on = ST.sel === id, hov = ST.hover === id && !on;
     g.traverse(m => { if (!m.isMesh) return; const mt = m.material;
+      // the outer ear, the nose cartilage and the gums belong under the skin: on the bare skeleton they look stuck on
+      if (SOFT(id, m)) m.visible = solo || !ST.hidden.has('skin') || !!(f && f.has(id));
+      if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
       const op = faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo ? Math.max(mt.userData.op, 0.92) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
       mt.opacity = op; mt.depthWrite = id !== 'skin' && op >= 0.6;
-      mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : 0; });
+      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : 0; } });
   }
   for (const k in CTX) { const c = CTX[k], show = !solo && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
     c.list.forEach(m => { m.visible = show; const op = f ? 0.05 : 1, tr = op < 1;
@@ -504,7 +549,7 @@ function pick(ev) {
   lifted(() => ray.setFromCamera(ptr, camera));
   const f = focusIds();
   if (DET.visible && ray.intersectObject(DET, true).length) return DET.userData.id;
-  const hits = ray.intersectObjects(MESHES.filter(m => G[m.userData.id].visible && (!f || f.has(m.userData.id))), false);
+  const hits = ray.intersectObjects(MESHES.filter(m => G[m.userData.id].visible && m.visible && (!f || f.has(m.userData.id))), false);
   if (!hits.length) return null;
   // deeper layers win when several are under the pointer (organs over bones over muscles over skin), so the
   // translucent skin and the ribs never block the organs behind them; the focused set (if any) is the whole choice
@@ -555,9 +600,9 @@ function modelCredit(id) {   // the close-up's author and licence (CC BY 4.0 ask
   const d = DETAIL[id]; if (!d) return ''; const [n, by, slug] = CREDIT[d.f];
   return `<p class="mc">3D: <a href="https://sketchfab.com/3d-models/${slug}" target="_blank" rel="noopener">${esc(n)}</a> · ${esc(by)} · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>`;
 }
-function card(html) { const c = $('card'); c.innerHTML = `<button class="x" title="${esc(u('close'))}" aria-label="${esc(u('close'))}">✕</button>` + html; c.classList.add('open'); c.scrollTop = 0; offset(); }
+function card(html) { const c = $('card'); c.innerHTML = `<button class="x" title="${esc(u('close'))}" aria-label="${esc(u('close'))}">✕</button>` + html; c.classList.add('open'); document.body.classList.add('sheet'); c.scrollTop = 0; offset(); }
 function closeCard() {
-  $('card').classList.remove('open'); offset();
+  $('card').classList.remove('open'); document.body.classList.remove('sheet'); offset();
   const wasSolo = ST.focus && ST.focus.kind === 'organ';
   if (ST.sel || wasSolo) { ST.sel = null; if (wasSolo) { setFocus(null); view('reset'); } else applyLook(); renderList(); }
   setHash('');
@@ -640,13 +685,18 @@ function renderList() {
     }).join('');
   }
 }
+const LAYERS = [['skel', '🦴', 'lBone'], ['musc', '💪', 'lMusc'], ['skin', '🧍', 'lSkin']];
 function renderDock() {
-  $('dock').innerHTML = `<button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset">↺ ${esc(u('reset'))}</button>
-    <button data-sex="m" class="${ST.sex === 'm' ? 'on' : ''}">${esc(u('male'))}</button><button data-sex="f" class="${ST.sex === 'f' ? 'on' : ''}">${esc(u('female'))}</button>
-    <button data-anim class="${ST.anim ? 'on' : ''}">${esc(u('anim'))}</button>
+  const lay = LAYERS.map(([k, ic, t]) => `<button class="lay ${ST.hidden.has(k) ? '' : 'on'}" data-layer="${k}" title="${esc(u(t))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
+  $('dock').innerHTML = `<div class="grp">${lay}</div><div class="grp"><button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset" title="${esc(u('reset'))}">↺</button></div>
+    <div class="grp"><button data-sex="${ST.sex === 'm' ? 'f' : 'm'}" class="sexb" title="${esc(u('male'))} / ${esc(u('female'))}">${ST.sex === 'm' ? '♂' : '♀'}<span> ${esc(u(ST.sex === 'm' ? 'male' : 'female').replace(/^[♂♀]\s*/, ''))}</span> ⇄</button></div>
+    <div class="grp"><button data-life class="${LIFE ? 'on' : ''}" title="${esc(u('lifeT'))}">❤<span> ${ST.bpm}</span></button></div>`;
+  $('life').innerHTML = `<b>${esc(u('lifeT'))}</b><button data-anim class="${ST.anim ? 'on' : ''}">${esc(u('anim'))}</button>
     <label>${esc(u('bpm'))} <input type="range" id="bpm" min="40" max="180" value="${ST.bpm}"><b id="bpmV">${ST.bpm}</b></label>
     <label>${esc(u('rr'))} <input type="range" id="rr" min="6" max="40" value="${ST.rr}"><b id="rrV">${ST.rr}</b></label>`;
-  $('bpm').oninput = e => { ST.bpm = +e.target.value; $('bpmV').textContent = ST.bpm; };
+  $('life').hidden = !LIFE;
+  $('mathA').textContent = '∫ ' + u('math');
+  $('bpm').oninput = e => { ST.bpm = +e.target.value; $('bpmV').textContent = ST.bpm; const h = document.querySelector('[data-life] span'); if (h) h.textContent = ' ' + ST.bpm; };
   $('rr').oninput = e => { ST.rr = +e.target.value; $('rrV').textContent = ST.rr; };
 }
 function render() {
@@ -661,7 +711,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (b.classList.contains('x') && b.closest('#card')) { closeCard(); return; }
   if (d.tab) { ST.tab = d.tab; ST.q = ''; $('q').value = ''; renderTabs(); renderList(); return; }
-  if (d.eye) { ST.hidden.has(d.eye) ? ST.hidden.delete(d.eye) : ST.hidden.add(d.eye); save(); applyLook(); renderList(); return; }
+  if (d.eye) { ST.hidden.has(d.eye) ? ST.hidden.delete(d.eye) : ST.hidden.add(d.eye); save(); applyLook(); renderList(); renderDock(); return; }
   const keep = ids => { if ($('card').classList.contains('open') && !(ST.sel && ids.has(ST.sel))) closeCard(); };
   if (d.sys) { const on = ST.focus && ST.focus.kind === 'sys' && ST.focus.id === d.sys;
     if (on) setFocus(null); else { ST.hidden.delete(d.sys); save(); const ids = new Set(D.org.filter(o => inSys(o, d.sys)).map(o => o.id)); keep(ids); setFocus({ kind: 'sys', id: d.sys, ids }); }
@@ -674,6 +724,9 @@ document.addEventListener('click', e => {
   if (d.v) { view(d.v); return; }
   if (d.sex) { ST.sex = d.sex; save(); if (ST.sel && !sexOK(ST.sel)) closeCard(); renderDock(); applyLook(); renderList(); return; }
   if ('anim' in d) { ST.anim = !ST.anim; renderDock(); return; }
+  if ('life' in d) { LIFE = !LIFE; renderDock(); return; }
+  if (d.layer) { const ks = d.layer === 'skel' ? ['skel', 'joint'] : [d.layer], off = !ST.hidden.has(d.layer);
+    ks.forEach(k => off ? ST.hidden.add(k) : ST.hidden.delete(k)); save(); applyLook(); renderList(); renderDock(); return; }
   if (d.act === 'alone' && ST.sel) { closeCard(); return; }
   if (d.act === 'speak' && ST.sel) { speak(); return; }
   if (b.id === 'focusX') { setFocus(null); renderList(); }

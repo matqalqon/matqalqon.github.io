@@ -42,7 +42,9 @@ shapes = set(re.findall(r"put\('([a-zA-Z]+)'", js))   # organs drawn from shapes
 # organs from the anatomy models: node names '<organ>' or '<organ>~<tissue>' in the GLBs inside app/bio/models/*.js
 import base64, struct, glob, json
 for f in glob.glob(os.path.join(ROOT, 'app', 'bio', 'models', '*.js')):
-    t = open(f).read(); arr = json.loads(t[t.index('=[') + 1:t.rindex(']') + 1])
+    t = open(f).read()
+    if 'MQBODY' not in t: continue   # bone.js: the bone texture, not a model pack
+    arr = json.loads(t[t.index('=[') + 1:t.rindex(']') + 1])
     for b64 in arr:
         g = base64.b64decode(b64); ln = struct.unpack('<I', g[12:16])[0]; gj = json.loads(g[20:20 + ln])
         shapes |= {n['name'].split('~')[0] for n in gj.get('nodes', []) if n.get('name') and not n['name'].startswith('ctx_')}
