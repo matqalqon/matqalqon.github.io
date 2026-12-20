@@ -462,13 +462,13 @@ async def body(b):
     await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(300)
     check('body: pressing the heart on the drawing opens its card', await pg.evaluate("BODY.ST.sel") == 'heart', str(await pg.evaluate('BODY.ST.sel')))
     check('body: the chosen organ is shown alone (every other organ switched off)', await pg.evaluate("(BODY.G.heart.visible || BODY.DET.visible) && !BODY.G.femur.visible && !BODY.G.liver.visible && !BODY.G.aorta.visible"))
-    s1 = await pg.evaluate('BODY.ANIM.heart.scale.x'); await pg.wait_for_timeout(230); s2 = await pg.evaluate('BODY.ANIM.heart.scale.x')
-    await pg.wait_for_timeout(170); s3 = await pg.evaluate('BODY.ANIM.heart.scale.x')
-    check('body: the heart beats', len({round(s1, 4), round(s2, 4), round(s3, 4)}) > 1, str([s1, s2, s3]))
     try: await pg.wait_for_function("BODY.DET.visible && BODY.DET.userData.id === 'heart'", timeout=60000); det = True
     except Exception: det = False
     check('body: the chosen heart is shown as the realistic textured model, credited on its card', det and not await pg.evaluate('BODY.G.heart.visible')
           and 'CC BY 4.0' in await pg.inner_text('#card .mc'))
+    beats = []   # sampled after the close-up has loaded, so frames are being drawn (slow software WebGL in CI)
+    for _ in range(6): beats.append(round(await pg.evaluate('BODY.ANIM.heart.scale.x'), 4)); await pg.wait_for_timeout(270)
+    check('body: the heart beats', len(set(beats)) > 1, str(beats))
     await pg.screenshot(path=ROOT + '/.shots/body-heart.png')
     await pg.click('#card .x'); await pg.wait_for_timeout(50)
     check('body: ✕ closes the card and brings the whole body back', not await pg.is_visible('#card') and await pg.evaluate('BODY.G.femur.visible && BODY.G.liver.visible'))
