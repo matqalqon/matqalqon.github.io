@@ -105,7 +105,7 @@ export function createClient() {
         const to = (options && options.redirectTo) || location.href.split('#')[0];
         if (g.error) { back(to + '?error=access_denied&error_description=' + encodeURIComponent(g.error)); return { data: { provider }, error: null }; }
         store(s => {
-          s.calls.push('oauth:' + provider);
+          s.calls.push('oauth:' + provider + ':' + JSON.stringify((options && options.queryParams) || {}));
           let u = s.users.find(x => x.email === g.email);
           if (!u) { u = { id: 'u' + (s.users.length + 1), email: g.email }; s.users.push(u);
             s.profiles.push({ id: u.id, email: g.email, full_name: g.name || '', student_group: '', role: 'student', created_at: new Date().toISOString(), last_seen: null }); }
