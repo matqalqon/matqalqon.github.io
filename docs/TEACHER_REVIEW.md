@@ -103,6 +103,7 @@ Third check by the owner on the live site, 2026-12-20 (seven screenshots, as adm
 | 51 | On the teacher's smaller screen the step note above the drawing hides the animation; put it over the drawing or otherwise fix it. |
 | 52 | Remove *Qadam (reja)* from Ko'rsatkichlar. |
 | 53 | Remove the plan (*Reja*) from the right side: the left list already shows it. |
+| 54 | Remember the Google account: sign in without asking again; a new email asks; one email works on several devices. |
 
 ## Status
-Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–49, step 2i covers 50–53).
+Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–49, step 2i covers 50–54).

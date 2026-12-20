@@ -1,6 +1,6 @@
 # Accounts on the website: Google sign-in (faked), profile, require-login gate, progress sync, admin panel, live locks.
 # Serves dist/ over http, swaps config.js for test values and @supabase/supabase-js for tests/supabase_mock.js.
-import asyncio, os, sys, threading, functools, http.server
+import asyncio, json, os, sys, threading, functools, http.server
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from helpers import ROOT, route as cdn
 from playwright.async_api import async_playwright
 PORT = 8765; BASE = f'http://127.0.0.1:{PORT}/'
@@ -59,6 +59,9 @@ async def main():
         check('back from Google, URL cleaned', pg.url == BASE + 'login.html', pg.url)
         txt = await pg.inner_text('#card'); check('profile after Google sign-in', 'Ali Valiyev' in txt and 'ali@gmail.com' in txt and 'Student' in txt, txt[:80])
         check('asks for the group', 'add your group' in txt)
+        m0 = json.loads(await pg.evaluate("localStorage.getItem('__mock')"))
+        check('first sign-in: Google lets you pick the account', any(c.startswith('oauth:google') and 'select_account' in c for c in m0['calls']), str(m0['calls'][-3:]))
+        check('this browser remembers the Google account', await pg.evaluate("localStorage.getItem('matqalqon-gacct')") == 'ali@gmail.com')
         check('no admin link for a student', await pg.locator('a[href="admin.html"]').count() == 0)
         await pg.fill('#nm', 'A'); await pg.click('#sv'); await pg.wait_for_timeout(200)
         check('short name rejected', 'full name' in await pg.inner_text('#msg'))
@@ -97,6 +100,8 @@ async def main():
         # 5. sign out; a refused Google sign-in shows the reason; ?next=admin survives the round trip
         await pg.goto(BASE + 'login.html'); await pg.wait_for_timeout(500); await pg.click('#so'); await pg.wait_for_timeout(300)
         check('signed out clears local progress', await pg.evaluate("localStorage.getItem('matqalqon-v1')") is None)
+        await pg.goto(BASE + 'login.html'); await pg.wait_for_timeout(800)
+        check('after a sign-out by hand: no automatic sign-in, one button for the remembered account', 'login.html' in pg.url and await pg.locator('#so').count() == 0 and 'ali@gmail.com' in await pg.inner_text('#go') and await pg.locator('#other').count() == 1, await pg.inner_text('#card'))
         await pg.evaluate("localStorage.setItem('__mockGoogle', JSON.stringify({error:'Access denied by the user'}))")
         await pg.click('#go'); await pg.wait_for_timeout(1200)
         check('Google error shown', 'Access denied' in await pg.inner_text('#msg') and 'error' not in pg.url, pg.url)
@@ -160,6 +165,12 @@ async def main():
         await pg.goto(BASE + 'login.html?go=google&next=home'); await pg.wait_for_timeout(2000)
         check('welcome sign-in returns to the app', pg.url.startswith(BASE + 'index.html'), pg.url)
         check('signed in after the welcome sign-in', 'Ali' in await pg.inner_text('#acctB'))
+        # 8b. the session is gone (another day, cleared cookies) but this browser knows the account: it signs back in by itself, without the chooser
+        await pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('__mock')); s.session=null; s.calls=[]; localStorage.setItem('__mock', JSON.stringify(s)); sessionStorage.removeItem('matqalqon-auto');})()")
+        await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(3500)
+        m1 = json.loads(await pg.evaluate("localStorage.getItem('__mock')"))
+        check('remembered account signs back in by itself', pg.url.startswith(BASE + 'index.html') and 'Ali' in await pg.inner_text('#acctB'), pg.url)
+        check('the automatic sign-in names the account to Google (no chooser)', any('login_hint' in c and 'ali@gmail.com' in c and 'select_account' not in c for c in m1['calls']), str(m1['calls']))
         # 9. the Android copy (file://): Google refuses sign-in in app WebViews, so the page links to the website
         await pg.goto('file://' + ROOT + '/dist/login.html'); await pg.wait_for_timeout(600)
         txt = await pg.inner_text('#card')
@@ -201,7 +212,8 @@ async def main():
         m = await st(); check('class: lock goes to the class, not the site', '4.1' in m['classes'][0]['open'] and '4.1' not in m['cfg']['open'], str(m['classes'][0]['open']))
         # the shared link carries no code: the student opens it, signs in, then types the code the teacher says
         check('class: settings offer the link, no code inside it', await q.locator('#clsT').count() == 0 and await q.locator('#clsNew').count() == 0)
-        await who(None); await q.goto('about:blank'); await q.goto(BASE + 'index.html#join'); await q.wait_for_timeout(1500)
+        await who(None); await q.evaluate("localStorage.removeItem('matqalqon-gacct')")   # a student on a new device: nothing remembered
+        await q.goto('about:blank'); await q.goto(BASE + 'index.html#join'); await q.wait_for_timeout(1500)
         check('class: signed-out link opens the join box with a sign-in button', await q.is_visible('#joinD') and await q.locator('#joinD a[href*="next=join"]').count() == 1 and '#join' not in q.url, q.url)
         await who('u2'); await q.goto('about:blank'); await q.goto(BASE + 'index.html#join'); await q.wait_for_timeout(1800)
         check('class: signed in, the link asks for the code', await q.is_visible('#joinC') and not any(x['user_id'] == 'u2' for x in (await st())['class_members']))

@@ -28,5 +28,11 @@ async function client(opts) {
   try { const { createClient } = await import('@supabase/supabase-js'); return createClient(CONF.supabaseUrl, CONF.supabaseAnonKey, opts || {}); }
   catch (e) { return undefined; }
 }
-function signOutLocal() { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }
+// the Google account this browser last signed in with (owner, 2026-12-20): the next sign-in goes straight to it (login_hint, no
+// account chooser), and with no session the site signs it back in by itself. A new browser asks once; "Sign out" stops the automatic sign-in.
+const GACC = 'matqalqon-gacct', GOUT = 'matqalqon-gout';
+const lastAcct = () => { try { return localStorage.getItem(GACC) || ''; } catch (e) { return ''; } };
+const rememberAcct = u => { try { if (u && u.email) localStorage.setItem(GACC, u.email); localStorage.removeItem(GOUT); } catch (e) {} };
+const autoSignIn = () => { try { if (!lastAcct() || localStorage.getItem(GOUT) || sessionStorage.getItem('matqalqon-auto')) return false; sessionStorage.setItem('matqalqon-auto', '1'); return true; } catch (e) { return false; } };
+function signOutLocal() { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); try { localStorage.setItem(GOUT, '1'); } catch (e) {} }
 const BRAND = '<svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><defs><linearGradient id="bgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c29f"/><stop offset="1" stop-color="#0e8a73"/></linearGradient></defs><path d="M32 4 56 13v17c0 15-10 26-24 30C18 56 8 45 8 30V13z" fill="url(#bgx)"/><path d="M38 17c-4-1-6 2-6.5 6l-2.5 18c-.5 3-2 4-4.5 3.4" fill="none" stroke="#ffc226" stroke-width="4" stroke-linecap="round"/></svg>';

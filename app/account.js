@@ -81,7 +81,7 @@ B.accPanel = el => {
   el.querySelector('.em').textContent = ACC.user.email || ''; el.querySelector('.role').textContent = (au('roles')[role] || role) + (ACC.cls ? ' · ' + ACC.cls.name + ' (' + cu('role')[clsRole(ACC.cls)] + ')' : '');
   if (ACC.ok && ACC.prof && ACC.prof.role !== 'blocked') classPanel(el);
   else if (ACC.prof && ACC.prof.role !== 'blocked') { const d = document.createElement('div'); d.className = 'cls'; d.innerHTML = `<h4>${cu('h')}</h4><p></p>`; d.querySelector('p').textContent = cu(ACC.prof.role === 'admin' ? 'offA' : 'off'); el.appendChild(d); }
-  $('setOut').onclick = async () => { try { await ACC.sb.auth.signOut(); } catch (e) {} try { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('matqalqon-welcome'); } catch (e) {} location.reload(); };
+  $('setOut').onclick = async () => { try { await ACC.sb.auth.signOut(); } catch (e) {} try { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('matqalqon-gout', '1'); sessionStorage.removeItem('matqalqon-welcome'); } catch (e) {} location.reload(); };
 };
 function relabel() { accChip(); gate(); welcome(); }
 
@@ -197,6 +197,8 @@ async function syncProgress() {
   if (B.refresh) B.refresh(); renderList();
 }
 
+// the same rule as app/web/common.js: this browser's last Google account signs back in once per tab, unless it was signed out by hand
+const autoSignIn = () => { try { if (!localStorage.getItem('matqalqon-gacct') || localStorage.getItem('matqalqon-gout') || sessionStorage.getItem('matqalqon-auto')) return false; sessionStorage.setItem('matqalqon-auto', '1'); return true; } catch (e) { return false; } };
 async function accountLocks() {
   const c = sbConf(); if (!c) return false;
   try {
@@ -208,11 +210,12 @@ async function accountLocks() {
     const { data: { session } } = await ACC.sb.auth.getSession();
     ACC.user = session ? session.user : null;
     if (ACC.user) {
+      try { localStorage.setItem('matqalqon-gacct', ACC.user.email || ''); localStorage.removeItem('matqalqon-gout'); } catch (e) {}   // remember this browser's account (also for sign-ins made before this existed)
       const { data: prof } = await ACC.sb.from('profiles').select('*').eq('id', ACC.user.id).maybeSingle();
       ACC.prof = prof || null;
       ACC.sb.rpc('touch_last_seen').then(() => {}, () => {});
       if (ACC.prof && ACC.prof.role !== 'blocked') await loadClasses().catch(() => {});
-    }
+    } else if (location.protocol !== 'file:' && autoSignIn()) { location.replace('login.html?go=google&next=' + (location.hash.startsWith('#join') ? 'join' : 'home')); return false; }   // the session ran out: this browser's Google account signs back in
     applyLocks(); watchClass();
     if (canTeach() && localStorage.getItem('matqalqon-teacher') === '1') { LOCK.teacher = true; renderList(); lockView(); }
     pendingJoin().catch(() => {});

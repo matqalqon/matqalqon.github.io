@@ -24,7 +24,8 @@ input{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12
 input:focus{outline:2px solid rgba(19,165,138,.35);border-color:var(--acc)}
 .btn{display:flex;justify-content:center;align-items:center;gap:6px;width:100%;margin-top:18px;border:0;border-radius:14px;padding:12px;font:800 15px Outfit,sans-serif;background:var(--acc);color:#fff;cursor:pointer;text-decoration:none}
 .btn:disabled{opacity:.6;cursor:wait}.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.warn{background:#fff;color:var(--bad);border:1px solid #f3c5c7}
-.gbtn{gap:10px;margin-top:6px}.gbtn svg{flex:none}
+.gbtn{gap:10px;margin-top:6px}.gbtn svg{flex:none}.gbtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk{display:block;margin:10px auto 0;border:0;background:none;color:var(--acc,#0e8a73);font:600 14px/1.3 inherit;cursor:pointer;text-decoration:underline}
 .note{color:var(--mut);font-size:13px;line-height:1.45;margin:14px 0 0}.note.hint{background:#fff7dc;color:#6b4e00;border-radius:12px;padding:10px 12px;margin:12px 0 0}
 .msg{margin-top:14px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.4;display:none}.msg.err{display:block;background:#ffe9ea;color:#a1262b}.msg.ok{display:block;background:#dcf7ee;color:#0b6b59}
 .who{display:flex;align-items:center;gap:12px;margin-bottom:6px}.av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#19c29f,#0e8a73);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
@@ -46,7 +47,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0 4px}
 const L = {
   uz: { sub: 'Hisob (Calculus) · 3D', in: 'Kirish', hIn: 'MatQalqonga kiring', pIn: "Google hisobingiz bilan kiring: parol kerak emas. Natijalaringiz har qanday qurilmada saqlanib qoladi.",
     apkH: 'Ilovada kirish hozircha yo\'q', apkP: "Google ilovalar ichida kirishga ruxsat bermaydi. Natijalaringiz shu telefonda saqlanadi. Hisobingizga kirish uchun saytni brauzerda oching.", apkB: 'Saytni ochish ›',
-    google: 'Google bilan kirish', noAcc: "Google hisobingiz yo'qmi? Uni accounts.google.com da bepul ochish mumkin (Android telefonda u allaqachon bor).",
+    google: 'Google bilan kirish', asAcct: e => `${e} sifatida kirish`, other: 'Boshqa Google hisobi', noAcc: "Google hisobingiz yo'qmi? Uni accounts.google.com da bepul ochish mumkin (Android telefonda u allaqachon bor).",
     name: 'Ism va familiya', group: 'Guruh', opt: "(ixtiyoriy)", hint: "Ism-familiyangiz to'g'ri ekanini tekshiring va guruhingizni yozing: o'qituvchi sizni shu bo'yicha topadi.",
     openApp: 'MatQalqonni ochish ›', adminP: '⚙ Boshqaruv paneli', profile: "Ma'lumotlarim", saveP: 'Saqlash', saved: 'Saqlandi',
     eName: 'Ism va familiyani yozing.', eRate: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.", eNet: "Internet bilan aloqa yo'q.", eGoogle: "Google orqali kirib bo'lmadi. Qayta urinib ko'ring.",
@@ -54,7 +55,7 @@ const L = {
     foot: "Hisob faqat MatQalqon uchun: ism, guruh, email va mashq natijalari saqlanadi. O'chirish uchun o'qituvchiga yozing." },
   ru: { sub: 'Математический анализ · 3D', in: 'Вход', hIn: 'Войдите в MatQalqon', pIn: 'Войдите через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве.',
     apkH: 'Вход в приложении пока недоступен', apkP: 'Google не разрешает вход внутри приложений. Ваши результаты сохраняются на этом телефоне. Чтобы войти в аккаунт, откройте сайт в браузере.', apkB: 'Открыть сайт ›',
-    google: 'Войти через Google', noAcc: 'Нет аккаунта Google? Его можно бесплатно создать на accounts.google.com (на Android-телефоне он уже есть).',
+    google: 'Войти через Google', asAcct: e => `Войти как ${e}`, other: 'Другой аккаунт Google', noAcc: 'Нет аккаунта Google? Его можно бесплатно создать на accounts.google.com (на Android-телефоне он уже есть).',
     name: 'Имя и фамилия', group: 'Группа', opt: '(необязательно)', hint: 'Проверьте имя и фамилию и укажите группу: по ним вас найдёт преподаватель.',
     openApp: 'Открыть MatQalqon ›', adminP: '⚙ Панель управления', profile: 'Мои данные', saveP: 'Сохранить', saved: 'Сохранено',
     eName: 'Напишите имя и фамилию.', eRate: 'Слишком много попыток. Попробуйте чуть позже.', eNet: 'Нет связи с интернетом.', eGoogle: 'Не удалось войти через Google. Попробуйте ещё раз.',
@@ -62,7 +63,7 @@ const L = {
     foot: 'Аккаунт нужен только для MatQalqon: хранятся имя, группа, email и результаты практики. Чтобы удалить его, напишите преподавателю.' },
   en: { sub: 'Calculus · 3D', in: 'Sign in', hIn: 'Sign in to MatQalqon', pIn: 'Sign in with your Google account: no password needed. Your progress is kept on every device.',
     apkH: 'Sign-in is not available in the app yet', apkP: 'Google does not allow signing in inside apps. Your progress is kept on this phone. To use your account, open the website in a browser.', apkB: 'Open the website ›',
-    google: 'Continue with Google', noAcc: 'No Google account? You can create one free at accounts.google.com (an Android phone already has one).',
+    google: 'Continue with Google', asAcct: e => `Continue as ${e}`, other: 'Another Google account', noAcc: 'No Google account? You can create one free at accounts.google.com (an Android phone already has one).',
     name: 'Full name', group: 'Group', opt: '(optional)', hint: 'Check that your full name is right and add your group, so your teacher can find you.',
     openApp: 'Open MatQalqon ›', adminP: '⚙ Admin panel', profile: 'My details', saveP: 'Save', saved: 'Saved',
     eName: 'Please write your full name.', eRate: 'Too many attempts. Please try again a little later.', eNet: 'No internet connection.', eGoogle: 'Could not sign in with Google. Please try again.',
@@ -101,14 +102,19 @@ function render() {
     return;
   }
   if (!user) {
+    const last = lastAcct();
     c.innerHTML = `<h1>${t('hIn')}</h1><p class="lead">${t('pIn')}</p>
-      <button class="btn sec gbtn" id="go">${GLOGO}<span>${t('google')}</span></button>
+      <button class="btn sec gbtn" id="go">${GLOGO}<span></span></button>${last ? `<button class="lnk" id="other">${t('other')}</button>` : ''}
       <p class="note">${t('noAcc')}</p><div class="msg" id="msg"></div>`;
-    $('go').onclick = () => busy($('go'), async () => {
+    $('go').querySelector('span').textContent = last ? t('asAcct', last) : t('google');
+    // the remembered account: Google skips its chooser (login_hint); none remembered, or "another account": Google lets you pick
+    const google = (btn, qp) => busy(btn, async () => {
       keepNext();
-      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here, queryParams: { prompt: 'select_account' } } });
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here, queryParams: qp } });
       if (error) throw error;   // on success the browser is already on its way to Google
     });
+    $('go').onclick = () => google($('go'), last ? { login_hint: last } : { prompt: 'select_account' });
+    if (last) $('other').onclick = () => google($('other'), { prompt: 'select_account' });
     return;
   }
   // profile
@@ -155,10 +161,11 @@ function goNext() {
   const { data: { session } } = await sb.auth.getSession();
   user = session ? session.user : null;
   if (back || err) history.replaceState(null, '', location.pathname + (NEXT && err ? '?next=' + encodeURIComponent(NEXT) : ''));
-  if (user) { await loadProfile(); if (back && goNext()) return; }
+  if (user) { rememberAcct(user); await loadProfile(); if (back && goNext()) return; }
   render();
   if (err) showMsg(err);
   else if (!user && q.get('go') === 'google' && $('go') && !back) $('go').click();   // the app's welcome screen: straight on to Google
+  else if (!user && $('go') && !back && autoSignIn()) $('go').click();   // this browser's account, not signed out by hand: sign it back in
 })();
 </script>
 </body>
