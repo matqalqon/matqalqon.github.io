@@ -23,7 +23,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - an AI helper (Claude inside claude.ai, deep links to ChatGPT, Gemini, Perplexity, DeepSeek and Grok elsewhere), photo/screenshot solving, voice questions and read-aloud;
 - teacher locks: the teacher opens topics class by class (`docs/LOCKS.md`).
 
-The website copy also has accounts (Supabase): a welcome card on the first visit, sign in with Google at `login.html` (Google only, no passwords), an admin panel at `admin.html`, roles student / teacher / admin / blocked, progress synced per user, and live locks. See `docs/ACCOUNTS.md`.
+The website copy also has accounts (Supabase): a welcome card on the first visit, sign in with Google at `login.html` (Google only, no passwords), an admin panel at `admin.html`, roles student / teacher / admin / blocked, progress synced per user, and live locks. Anyone signed in can create a class and teach it (students join with a code or `#join=` link; `admin.html?class=…`), so no teacher needs approval. See `docs/ACCOUNTS.md`.
 
 ## Commands
 

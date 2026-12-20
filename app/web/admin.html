@@ -65,7 +65,7 @@ const L = {
     hTopics: 'Talabalar uchun mavzular', pTopics: "Yashil — ochiq. Bosing: ochiladi yoki yopiladi. O'zgarish talabalarga darhol yetib boradi.", nextT: 'Keyingi mavzuni ochish', openCh: 'Bobni ochish', lockCh: 'Bobni yopish', allOpen: 'Hamma mavzular ochiq.', opened: 'Ochildi', closed: 'Yopildi',
     hSet: 'Kirish talabi', reqLogin: 'Saytdan faqat tizimga kirganlar foydalansin', reqLoginD: "Yoqilsa, mehmonlar mavzularni ko'ra olmaydi: avval ro'yxatdan o'tishlari kerak.",
     hHelp: 'Foydalanuvchilarni boshqarish', pHelp: "Rol: Talaba → oddiy hisob; O'qituvchi → mavzularni ochadi va natijalarni ko'radi; Admin → rollarni ham o'zgartiradi; Bloklangan → natijalari saqlanmaydi, «faqat kirganlar» rejimida saytni ko'rmaydi. Hisobni butunlay o'chirish: Supabase → Authentication → Users.",
-    you: '(siz)' },
+    you: '(siz)', notCls: "Bu sahifa shu sinfning o'qituvchisi uchun.", cCode: 'Sinf kodi', sMembers: "Sinf a'zolari", rm: 'Chiqarish', rmC: n => `${n} sinfdan chiqarilsinmi?`, rmD: 'Chiqarildi', hTopicsC: 'Sinfingiz uchun mavzular' },
   ru: { sub: 'Панель управления', toApp: 'В приложение ›', loading: 'Загрузка…', needIn: 'Войдите, чтобы открыть панель управления.', signIn: 'Войти', notStaff: 'Эта страница только для преподавателя и админа.',
     tStudents: 'Студенты', tTopics: 'Темы', tSettings: 'Настройки',
     sUsers: 'Аккаунтов', sActive: 'Активны за 7 дней', sStaff: 'Преподаватели / админы', sOpen: 'Открытых тем',
@@ -75,7 +75,7 @@ const L = {
     hTopics: 'Темы для студентов', pTopics: 'Зелёные — открыты. Нажмите, чтобы открыть или закрыть. Студенты увидят изменение сразу.', nextT: 'Открыть следующую тему', openCh: 'Открыть главу', lockCh: 'Закрыть главу', allOpen: 'Все темы открыты.', opened: 'Открыто', closed: 'Закрыто',
     hSet: 'Обязательный вход', reqLogin: 'Сайт только для вошедших', reqLoginD: 'Если включено, гости не видят темы: сначала нужно зарегистрироваться.',
     hHelp: 'Управление пользователями', pHelp: 'Роли: Студент — обычный аккаунт; Преподаватель — открывает темы и видит результаты; Админ — ещё и меняет роли; Заблокирован — результаты не сохраняются, в режиме «только для вошедших» сайт закрыт. Удалить аккаунт полностью: Supabase → Authentication → Users.',
-    you: '(вы)' },
+    you: '(вы)', notCls: 'Эта страница для преподавателя этого класса.', cCode: 'Код класса', sMembers: 'Участников класса', rm: 'Исключить', rmC: n => `Исключить ${n} из класса?`, rmD: 'Исключён', hTopicsC: 'Темы вашего класса' },
   en: { sub: 'Admin panel', toApp: 'Open the app ›', loading: 'Loading…', needIn: 'Sign in to open the admin panel.', signIn: 'Sign in', notStaff: 'This page is for the teacher and admins only.',
     tStudents: 'Students', tTopics: 'Topics', tSettings: 'Settings',
     sUsers: 'Accounts', sActive: 'Active in the last 7 days', sStaff: 'Teachers / admins', sOpen: 'Open topics',
@@ -85,7 +85,10 @@ const L = {
     hTopics: 'Topics for students', pTopics: 'Green means open. Click to open or lock. Students see the change at once.', nextT: 'Open the next topic', openCh: 'Open chapter', lockCh: 'Lock chapter', allOpen: 'All topics are open.', opened: 'Opened', closed: 'Locked',
     hSet: 'Sign-in requirement', reqLogin: 'Only signed-in users can use the site', reqLoginD: 'When on, guests cannot see the topics: they must sign up first.',
     hHelp: 'Managing users', pHelp: 'Roles: Student is a normal account; Teacher opens topics and sees results; Admin can also change roles; Blocked keeps no progress and cannot see the site when sign-in is required. To delete an account completely: Supabase → Authentication → Users.',
-    you: '(you)' } };
+    you: '(you)', notCls: 'This page is for the teachers of this class.', cCode: 'Class code', sMembers: 'Class members', rm: 'Remove', rmC: n => `Remove ${n} from the class?`, rmD: 'Removed', hTopicsC: 'Topics for your class' } };
+// ?class=<id>: a class teacher's view (classes, supabase/schema.sql): that class's students, progress and open topics only
+const CLS = new URLSearchParams(location.search).get('class');
+let klass = null;
 
 let sb, me = null, tab = 'students', users = [], cfg = { open: [], require_login: false }, q = '', fRole = '', fGroup = '', sortK = 'name', sortD = 1;
 const isAdmin = () => me && me.role === 'admin';
@@ -95,6 +98,7 @@ const count = o => o && typeof o === 'object' ? Object.keys(o).length : 0;
 
 function head() {
   $('brand').innerHTML = BRAND; $('sub').textContent = t('sub'); $('toApp').textContent = t('toApp'); $('out').textContent = t('out');
+  if (klass) { $('sub').textContent = klass.name + ' · ' + t('cCode') + ': ' + klass.code; }
   $('me').textContent = me ? '👤 ' + (me.full_name || me.email).split(' ')[0] : ''; $('out').hidden = !me; document.title = 'MatQalqon — ' + t('sub');
 }
 function render() {
@@ -103,11 +107,12 @@ function render() {
   if (sb === undefined) { m.innerHTML = `<div class="card gate"><p>${esc(t('noload'))}</p></div>`; return; }
   if (me === null) { m.innerHTML = `<div class="card gate"><p>${t('loading')}</p></div>`; return; }
   if (me === false) { m.innerHTML = `<div class="card gate"><h2>${t('needIn')}</h2><p><a class="btn pri" href="login.html?next=admin">${t('signIn')}</a></p></div>`; return; }
-  if (!(me.role === 'teacher' || me.role === 'admin')) { m.innerHTML = `<div class="card gate"><h2>${t('notStaff')}</h2></div>`; return; }
+  if (CLS ? !klass : !(me.role === 'teacher' || me.role === 'admin')) { m.innerHTML = `<div class="card gate"><h2>${t(CLS ? 'notCls' : 'notStaff')}</h2></div>`; return; }
   const wk = Date.now() - 7 * 864e5;
-  m.innerHTML = `<div class="stats"><div class="stat"><b>${users.length}</b><span>${t('sUsers')}</span></div><div class="stat"><b>${users.filter(u => u.last_seen && Date.parse(u.last_seen) > wk).length}</b><span>${t('sActive')}</span></div>
+  if (CLS && tab === 'settings') tab = 'students';
+  m.innerHTML = `<div class="stats"><div class="stat"><b>${users.length}</b><span>${t(CLS ? 'sMembers' : 'sUsers')}</span></div><div class="stat"><b>${users.filter(u => u.last_seen && Date.parse(u.last_seen) > wk).length}</b><span>${t('sActive')}</span></div>
     <div class="stat"><b>${users.filter(u => u.role === 'teacher' || u.role === 'admin').length}</b><span>${t('sStaff')}</span></div><div class="stat"><b>${cfg.open.length} / ${TOPICS.length}</b><span>${t('sOpen')}</span></div></div>
-    <div class="tabs" role="tablist">${['students', 'topics', 'settings'].map(k => `<button role="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${t('t' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div><div id="pane"></div>`;
+    <div class="tabs" role="tablist">${(CLS ? ['students', 'topics'] : ['students', 'topics', 'settings']).map(k => `<button role="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${t('t' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div><div id="pane"></div>`;
   m.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; render(); } };
   ({ students: paneStudents, topics: paneTopics, settings: paneSettings })[tab]();
 }
@@ -126,16 +131,21 @@ function paneStudents() {
     <select id="fr"><option value="">${t('allRoles')}</option>${['student', 'teacher', 'admin', 'blocked'].map(r => `<option value="${r}"${fRole === r ? ' selected' : ''}>${esc(t('roles')[r])}</option>`).join('')}</select>
     <select id="fg"><option value="">${t('allGroups')}</option>${groups.map(g => `<option${fGroup === g ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select>
     <button class="btn" id="rf">↻ ${t('refresh')}</button><button class="btn" id="csv">⬇ ${t('csv')}</button></div>
-    <div class="tw"><table><thead><tr>${cols.map(([k, l, n]) => `<th data-k="${k}" class="${n ? 'n' : ''}">${t(l)}${sortK === k ? (sortD > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}</tr></thead><tbody>
+    <div class="tw"><table><thead><tr>${cols.map(([k, l, n]) => `<th data-k="${k}" class="${n ? 'n' : ''}">${t(l)}${sortK === k ? (sortD > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('')}${CLS ? '<th></th>' : ''}</tr></thead><tbody>
     ${list.length ? list.map(u => `<tr><td><b>${esc(u.full_name || '—')}</b> ${u.id === me.id ? t('you') : ''}<small>${esc(u.email)}</small></td><td>${esc(u.student_group)}</td>
-      <td>${isAdmin() && u.id !== me.id ? `<select data-id="${esc(u.id)}" class="rs">${['student', 'teacher', 'admin', 'blocked'].map(r => `<option value="${r}"${u.role === r ? ' selected' : ''}>${esc(t('roles')[r])}</option>`).join('')}</select>` : `<span class="role ${esc(u.role)}">${esc(t('roles')[u.role] || u.role)}</span>`}</td>
-      <td class="n">${u.topics}</td><td class="n">${u.lessons}</td><td class="n">${u.xp}</td><td>${fmtD(u.last_seen)}</td><td>${fmtD(u.created_at)}</td></tr>`).join('') : `<tr><td colspan="8" class="empty">${t('none')}</td></tr>`}
+      <td>${!CLS && isAdmin() && u.id !== me.id ? `<select data-id="${esc(u.id)}" class="rs">${['student', 'teacher', 'admin', 'blocked'].map(r => `<option value="${r}"${u.role === r ? ' selected' : ''}>${esc(t('roles')[r])}</option>`).join('')}</select>` : `<span class="role ${esc(u.role)}">${esc(t('roles')[u.role] || u.role)}</span>`}</td>
+      <td class="n">${u.topics}</td><td class="n">${u.lessons}</td><td class="n">${u.xp}</td><td>${fmtD(u.last_seen)}</td><td>${fmtD(u.created_at)}</td>${CLS ? `<td>${u.id !== me.id && u.id !== klass.owner ? `<button class="btn rm" data-id="${esc(u.id)}">${t('rm')}</button>` : ''}</td>` : ''}</tr>`).join('') : `<tr><td colspan="9" class="empty">${t('none')}</td></tr>`}
     </tbody></table></div></div>`;
   const qi = $('q'); qi.oninput = () => { q = qi.value; const p = qi.selectionStart; paneStudents(); const n = $('q'); n.focus(); n.setSelectionRange(p, p); };
   $('fr').onchange = e => { fRole = e.target.value; paneStudents(); }; $('fg').onchange = e => { fGroup = e.target.value; paneStudents(); };
   $('rf').onclick = async () => { await load(); render(); };
   $('csv').onclick = () => downloadCsv(list);
   $('pane').querySelector('thead').onclick = e => { const th = e.target.closest('th'); if (!th) return; if (sortK === th.dataset.k) sortD = -sortD; else { sortK = th.dataset.k; sortD = 1; } paneStudents(); };
+  $('pane').querySelectorAll('button.rm').forEach(b => b.onclick = async () => {
+    const u = users.find(x => x.id === b.dataset.id); if (!u || !confirm(t('rmC', u.full_name || u.email))) return;
+    const { error } = await sb.rpc('remove_member', { c: klass.id, u: u.id });
+    if (error) { toast(t('saveFail') + ': ' + error.message, true); return; }
+    users = users.filter(x => x !== u); toast(t('rmD')); render(); });
   $('pane').querySelectorAll('select.rs').forEach(s => s.onchange = async () => {
     const u = users.find(x => x.id === s.dataset.id), old = u.role; s.disabled = true;
     const { data, error } = await sb.from('profiles').update({ role: s.value }).eq('id', u.id).select('role');
@@ -153,7 +163,7 @@ function downloadCsv(list) {
 
 function paneTopics() {
   const open = new Set(cfg.open), chs = [...new Set(TOPICS.map(x => x.ch))];
-  $('pane').innerHTML = `<div class="card"><h2>${t('hTopics')}</h2><p class="d">${t('pTopics')}</p><div class="bar"><button class="btn pri" id="nx">🔓 ${t('nextT')}</button></div>
+  $('pane').innerHTML = `<div class="card"><h2>${t(CLS ? 'hTopicsC' : 'hTopics')}</h2><p class="d">${t('pTopics')}</p><div class="bar"><button class="btn pri" id="nx">🔓 ${t('nextT')}</button></div>
     ${chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), all = ids.every(x => open.has(x.id));
       return `<div class="ch"><div class="chh"><span>${ROMAN[ch]} · ${esc(tx(CHS[ch]))}</span><button class="btn" data-ch="${ch}">${all ? '🔒 ' + t('lockCh') : '🔓 ' + t('openCh')}</button></div>
       <div class="tps">${ids.map(x => `<div class="tp${open.has(x.id) ? ' open on' : ''}" role="switch" tabindex="0" aria-checked="${open.has(x.id)}" data-id="${x.id}"><span class="id">${x.id}</span><span class="nm">${esc(tx(x.t))}</span><span class="sw"></span></div>`).join('')}</div></div>`; }).join('')}</div>`;
@@ -167,7 +177,7 @@ function paneTopics() {
 async function saveOpen(set, msg) {
   const open = TOPICS.map(x => x.id).filter(id => set.has(id)), old = cfg.open;
   cfg.open = open; render();
-  const { data, error } = await sb.from('site_config').update({ open }).eq('id', 1).select('open');
+  const { data, error } = CLS ? await sb.from('classes').update({ open }).eq('id', klass.id).select('open') : await sb.from('site_config').update({ open }).eq('id', 1).select('open');
   if (error || !data || !data.length) { cfg.open = old; render(); toast(t('saveFail') + (error ? ': ' + error.message : ''), true); return; }
   toast(msg);
 }
@@ -182,6 +192,7 @@ function paneSettings() {
 }
 
 async function load() {
+  if (CLS) return loadClass();
   const [p, g, c] = await Promise.all([
     sb.from('profiles').select('id,email,full_name,student_group,role,created_at,last_seen'),
     sb.from('progress').select('user_id,data,updated_at'),
@@ -189,6 +200,19 @@ async function load() {
   const prog = {}; (g.data || []).forEach(r => prog[r.user_id] = r.data || {});
   users = (p.data || []).map(u => { const d = prog[u.id] || {}; return Object.assign({}, u, { student_group: u.student_group || '', topics: count(d.seen), lessons: count(d.done), xp: +d.xp || 0 }); });
   if (c.data) cfg = { open: c.data.open || [], require_login: !!c.data.require_login };
+}
+async function loadClass() {
+  const [k, mm, p, g] = await Promise.all([
+    sb.from('classes').select('*').eq('id', CLS).maybeSingle(),
+    sb.from('class_members').select('user_id,role,joined_at').eq('class_id', CLS),
+    sb.from('profiles').select('id,email,full_name,student_group,role,created_at,last_seen'),
+    sb.from('progress').select('user_id,data,updated_at')]);
+  if (!k.data) { klass = null; return; }
+  klass = k.data; cfg = { open: klass.open || [], require_login: false };
+  const prog = {}; (g.data || []).forEach(r => prog[r.user_id] = r.data || {});
+  const pf = {}; (p.data || []).forEach(u => pf[u.id] = u);
+  users = (mm.data || []).map(m => { const u = pf[m.user_id] || { id: m.user_id, email: '', full_name: '' }, d = prog[m.user_id] || {};
+    return Object.assign({}, u, { role: m.role, created_at: m.joined_at, student_group: u.student_group || '', topics: count(d.seen), lessons: count(d.done), xp: +d.xp || 0 }); });
 }
 
 (async () => {
@@ -200,7 +224,14 @@ async function load() {
   if (!session) { me = false; render(); return; }
   const { data } = await sb.from('profiles').select('id,email,full_name,role').eq('id', session.user.id).maybeSingle();
   me = data || { id: session.user.id, email: session.user.email, full_name: '', role: 'student' };
-  if (me.role === 'teacher' || me.role === 'admin') {
+  if (CLS) {
+    const { data: m } = await sb.from('class_members').select('role').eq('class_id', CLS).eq('user_id', me.id).maybeSingle();
+    if (m && m.role === 'teacher') {
+      await loadClass();
+      sb.channel('admin-class').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'classes' }, x => {
+        if (x.new && x.new.id === CLS && Array.isArray(x.new.open)) { Object.assign(klass, x.new); cfg.open = x.new.open; if (tab !== 'students') render(); } }).subscribe();
+    }
+  } else if (me.role === 'teacher' || me.role === 'admin') {
     await load();
     sb.channel('admin-config').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'site_config' }, x => {
       if (x.new && Array.isArray(x.new.open)) { cfg = { open: x.new.open, require_login: !!x.new.require_login }; if (tab !== 'students') render(); } }).subscribe();

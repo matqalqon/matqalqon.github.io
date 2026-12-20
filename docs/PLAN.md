@@ -122,6 +122,12 @@ Step 2e: second iPhone/desktop check (2026-12-19; `docs/TEACHER_REVIEW.md` #27�
 - [x] **The theory ends with the subsection's worked examples** (step by step, as in the Misollar pane) instead of "O'zingizni tekshiring"; the check questions stay in Amaliy mashq.
 - [x] **The step note on phones** is one title line over the drawing; a tap opens the full text as a card over it, so the text and formulas are no longer cut.
 - [x] **⚙ Settings** (left footer, and the top bar on phones): the account (name, email, role, My profile, Admin for staff, Sign out; or Sign in), language, the two side panels, text size (small / medium / large for a projector), and clearing the taught marks of the topic.
+Step 2f: classes, so teachers need no approval (the owner, 2026-12-20: "the app will be self sufficient")
+- [x] **Anyone signed in creates a class and is its teacher**; students join with a 6-character code or a `#join=` link (signed-out visitors join right after signing in). A co-teacher code, new codes, leave (the class passes to another teacher, or goes with the last one), remove a student.
+- [x] The active class's open topics and taught marks replace the site's for its members, live; 🔑 teacher mode works for the class's teachers; a non-teacher pressing 🔑 is sent to *Settings → Create a class*.
+- [x] The class page `admin.html?class=…`: members with progress, the class's topics, remove; no roles or site settings.
+- [x] Database: `classes`, `class_members`, `class_secrets`, `profiles.active_class`, six functions as the only way in, row-level security (a teacher reads only their students). Tested on PostgreSQL 16 with each user, and in `check_accounts.py` (section 11).
+- [ ] **Owner:** run `supabase/schema.sql` again in the Supabase SQL Editor (safe to re-run). Until then the class section stays hidden and everything else works as before.
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
 - [ ] Your own function wherever another scene has a fixed one (#8).

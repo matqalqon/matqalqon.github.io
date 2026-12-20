@@ -11,8 +11,30 @@ const AU = {
     welH: 'Welcome to MatQalqon', welP: 'Sign in or sign up with your Google account: no password needed. Your progress is kept on every device, and your teacher leads the class with you.', welG: 'Sign in / sign up with Google', welS: 'Continue without an account', welN: 'Without an account, progress stays in this browser only.',
     prof: 'My profile', accIn: 'You are not signed in. Sign in to keep your progress on every device.', roles: { student: 'Student', teacher: 'Teacher', admin: 'Admin', blocked: 'Blocked' } } };
 const au = k => AU[B.LANG][k];
-const ACC = { sb: null, user: null, prof: null, cfg: null, timer: null };
+// classes (supabase/schema.sql): anyone signed in creates a class and teaches it; students join with its code
+const CU = {
+  uz: { h: 'Sinflarim', p: "Sinf yarating: siz uning o'qituvchisi bo'lasiz, mavzularni o'zingiz ochasiz va talabalarga kod berasiz. Talaba bo'lsangiz, o'qituvchingiz bergan kod bilan qo'shiling.",
+    none: 'Sinfsiz (umumiy mavzular)', act: 'faol', pick: 'Tanlash', leave: 'Chiqish', leaveC: n => `«${n}» sinfidan chiqasizmi?`, mk: 'Sinf yaratish', mkPh: 'Sinf nomi, masalan: 101-guruh', jn: "Qo'shilish", jnPh: 'Sinf kodi',
+    code: "Talabalar shu kod bilan qo'shiladi", link: 'Havolani nusxalash', tcode: "Hamkasb o'qituvchi uchun kod", tshow: "Ko'rsatish", fresh: 'Yangi kodlar', freshC: 'Eski kodlar ishlamay qoladi. Davom etasizmi?',
+    st: 'Talabalar va natijalar', copied: 'Nusxalandi', joined: n => `«${n}» sinfiga qo'shildingiz`, made: n => `«${n}» sinfi yaratildi: kodni talabalarga bering`, left: 'Sinfdan chiqdingiz',
+    bad: "Bunday kodli sinf yo'q", lim: "Bugun yangi sinf yaratish chegarasiga yetdingiz", fail: 'Bajarilmadi', needIn: "Sinfga qo'shilish uchun avval tizimga kiring", hint: "O'qituvchi rejimi o'z sinfingiz uchun: Sozlamalar → Sinf yaratish.", role: { teacher: "o'qituvchi", student: 'talaba' } },
+  ru: { h: 'Мои классы', p: 'Создайте класс: вы станете его преподавателем, сами откроете темы и дадите студентам код. Если вы студент, присоединитесь по коду преподавателя.',
+    none: 'Без класса (общие темы)', act: 'активен', pick: 'Выбрать', leave: 'Выйти', leaveC: n => `Выйти из класса «${n}»?`, mk: 'Создать класс', mkPh: 'Название, например: группа 101', jn: 'Присоединиться', jnPh: 'Код класса',
+    code: 'Студенты присоединяются по этому коду', link: 'Копировать ссылку', tcode: 'Код для коллеги-преподавателя', tshow: 'Показать', fresh: 'Новые коды', freshC: 'Старые коды перестанут работать. Продолжить?',
+    st: 'Студенты и результаты', copied: 'Скопировано', joined: n => `Вы в классе «${n}»`, made: n => `Класс «${n}» создан: дайте код студентам`, left: 'Вы вышли из класса',
+    bad: 'Класса с таким кодом нет', lim: 'Сегодня вы уже создали максимум классов', fail: 'Не выполнено', needIn: 'Чтобы присоединиться к классу, сначала войдите', hint: 'Режим преподавателя — для своего класса: Настройки → Создать класс.', role: { teacher: 'преподаватель', student: 'студент' } },
+  en: { h: 'My classes', p: 'Create a class: you become its teacher, open its topics yourself and give your students a code. If you are a student, join with the code from your teacher.',
+    none: 'No class (shared topics)', act: 'active', pick: 'Choose', leave: 'Leave', leaveC: n => `Leave the class “${n}”?`, mk: 'Create a class', mkPh: 'Class name, e.g. Group 101', jn: 'Join', jnPh: 'Class code',
+    code: 'Students join with this code', link: 'Copy the link', tcode: 'Code for a co-teacher', tshow: 'Show', fresh: 'New codes', freshC: 'The old codes will stop working. Go on?',
+    st: 'Students and results', copied: 'Copied', joined: n => `You joined “${n}”`, made: n => `“${n}” is ready: give the code to your students`, left: 'You left the class',
+    bad: 'There is no class with this code', lim: 'You have created the most classes allowed today', fail: 'Not done', needIn: 'Sign in first to join a class', hint: 'Teacher mode is for your own class: Settings → Create a class.', role: { teacher: 'teacher', student: 'student' } } };
+const cu = k => CU[B.LANG][k];
+const ACC = { sb: null, user: null, prof: null, cfg: null, timer: null, classes: [], mem: [], cls: null, ok: false, chan: null };
 const isStaff = () => !!ACC.prof && (ACC.prof.role === 'teacher' || ACC.prof.role === 'admin');
+const clsRole = c => { const m = c && ACC.mem.find(x => x.class_id === c.id); return m ? m.role : null; };
+// teacher mode: a teacher of the active class, or (with no class) the site's own teacher or admin
+const canTeach = () => !!ACC.prof && ACC.prof.role !== 'blocked' && (ACC.cls ? clsRole(ACC.cls) === 'teacher' : isStaff());
+const adminHref = () => ACC.cls ? (clsRole(ACC.cls) === 'teacher' ? 'admin.html?class=' + encodeURIComponent(ACC.cls.id) : '') : (isStaff() ? 'admin.html' : '');
 const sbConf = () => { const c = window.MQ_CONFIG || {}; return c.supabaseUrl && c.supabaseAnonKey ? c : null; };
 
 function accChip() {
@@ -21,7 +43,7 @@ function accChip() {
   if (!el) return;
   const nm = ACC.prof ? (ACC.prof.full_name || ACC.prof.email) : '';
   el.innerHTML = (ACC.user ? `<a class="keyB" href="login.html" title="${B.esc(ACC.prof ? ACC.prof.email : '')}">👤 <span>${B.esc(nm.split(' ')[0] || '…')}</span></a>` : `<a class="keyB" href="login.html">👤 <span>${au('signIn')}</span></a>`)
-    + (isStaff() ? `<a class="keyB" href="admin.html">⚙ <span>${au('admin')}</span></a>` : '');
+    + (adminHref() ? `<a class="keyB" href="${adminHref()}">⚙ <span>${au('admin')}</span></a>` : '');
 }
 function gate() {
   const need = ACC.cfg && ACC.cfg.require_login, blocked = ACC.prof && ACC.prof.role === 'blocked';
@@ -50,16 +72,100 @@ B.accPanel = el => {
   if (!ACC.user) { el.innerHTML = `<p>${au('accIn')}</p><div class="acts"><a class="pri" href="login.html?go=google&next=home">${GLOGO}<span>${au('welG')}</span></a></div>`; return; }
   const role = ACC.prof ? ACC.prof.role : 'student', nm = (ACC.prof && ACC.prof.full_name) || ACC.user.email || '';
   el.innerHTML = `<div class="who"><div class="av"></div><div><b></b><span class="em"></span><br><span class="role"></span></div></div>`
-    + `<div class="acts"><a href="login.html">👤 ${au('prof')}</a>${isStaff() ? `<a href="admin.html">⚙ ${au('admin')}</a>` : ''}<button class="warn" id="setOut">${au('out')}</button></div>`;
+    + `<div class="acts"><a href="login.html">👤 ${au('prof')}</a>${adminHref() ? `<a href="${adminHref()}">⚙ ${au('admin')}</a>` : ''}<button class="warn" id="setOut">${au('out')}</button></div>`;
   el.querySelector('.av').textContent = (nm.trim()[0] || '?').toUpperCase(); el.querySelector('.who b').textContent = nm;
-  el.querySelector('.em').textContent = ACC.user.email || ''; el.querySelector('.role').textContent = au('roles')[role] || role;
+  el.querySelector('.em').textContent = ACC.user.email || ''; el.querySelector('.role').textContent = (au('roles')[role] || role) + (ACC.cls ? ' · ' + ACC.cls.name + ' (' + cu('role')[clsRole(ACC.cls)] + ')' : '');
+  if (ACC.ok && ACC.prof && ACC.prof.role !== 'blocked') classPanel(el);
   $('setOut').onclick = async () => { try { await ACC.sb.auth.signOut(); } catch (e) {} try { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem('matqalqon-welcome'); } catch (e) {} location.reload(); };
 };
 function relabel() { accChip(); gate(); welcome(); }
 
+// ---------- classes ----------
+async function loadClasses() {
+  ACC.ok = false; ACC.mem = []; ACC.classes = []; ACC.cls = null;
+  if (!ACC.user) return;
+  const { data: mem, error } = await ACC.sb.from('class_members').select('class_id,role').eq('user_id', ACC.user.id);
+  if (error) return;   // supabase/schema.sql not run again yet: no classes, everything else as before
+  ACC.ok = true; ACC.mem = mem || [];
+  if (ACC.mem.length) { const { data } = await ACC.sb.from('classes').select('*'); ACC.classes = (data || []).filter(c => ACC.mem.some(m => m.class_id === c.id)); }
+  const a = ACC.prof && ACC.prof.active_class;
+  ACC.cls = ACC.classes.find(c => c.id === a) || null;
+}
+// the open topics and taught marks: the active class's, or the site's
+function applyLocks() {
+  const src = ACC.cls || ACC.cfg || {};
+  lockSet(src.open || []); taughtSet(src.taught);
+  if (LOCK.teacher && !canTeach()) { LOCK.teacher = false; try { localStorage.removeItem('matqalqon-teacher'); } catch (e) {} }
+  renderList(); lockView(); relabel();
+}
+async function classRpc(fn, args, ok) {
+  const { data, error } = await ACC.sb.rpc(fn, args);
+  if (error) { const m = (error.message || '') + ''; B.toast(/no class/.test(m) ? cu('bad') : /too many/.test(m) ? cu('lim') : cu('fail')); return null; }
+  if (fn !== 'touch_last_seen') {
+    const { data: prof } = await ACC.sb.from('profiles').select('*').eq('id', ACC.user.id).maybeSingle(); if (prof) ACC.prof = prof;
+    await loadClasses(); applyLocks(); watchClass();
+    if (ok) B.toast(ok(data)); if (!$('setP').hidden) renderSettings();
+  }
+  return data || true;
+}
+const joinCode = c => classRpc('join_class', { p_code: c }, d => cu('joined')(d && d.name || ''));
+const joinLink = c => location.href.split(/[?#]/)[0] + '#join=' + c.code;
+function copyText(s) { const done = () => B.toast(cu('copied'));
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, () => prompt('', s)); else prompt('', s); }
+function classPanel(el) {
+  const sec = document.createElement('div'); sec.className = 'cls';
+  const act = ACC.cls, tch = act && clsRole(act) === 'teacher';
+  sec.innerHTML = `<h4>${cu('h')}</h4><p>${cu('p')}</p>`
+    + (act && tch ? `<div class="ccode"><small>${cu('code')}</small><b id="clsCode"></b><div class="acts"><button id="clsLink">🔗 ${cu('link')}</button><a id="clsSt" href="">👥 ${cu('st')}</a></div>`
+      + `<div class="acts"><button id="clsT">🔑 ${cu('tcode')}: ${cu('tshow')}</button><button id="clsNew">↻ ${cu('fresh')}</button></div></div>` : '')
+    + `<div class="clist"><label class="crow"><input type="radio" name="clsA" value="" ${act ? '' : 'checked'}><span>${cu('none')}</span></label>`
+    + ACC.classes.map((c, i) => `<label class="crow"><input type="radio" name="clsA" value="${i}" ${act && act.id === c.id ? 'checked' : ''}><span><b></b> <em>${cu('role')[clsRole(c)] || ''}</em></span><button class="lv" data-i="${i}">${cu('leave')}</button></label>`).join('') + `</div>`
+    + `<div class="cform"><input id="clsJ" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="${cu('jnPh')}"><button id="clsJB">${cu('jn')}</button></div>`
+    + `<div class="cform"><input id="clsN" maxlength="60" placeholder="${B.esc(cu('mkPh'))}"><button class="pri" id="clsNB">＋ ${cu('mk')}</button></div>`;
+  el.appendChild(sec);
+  sec.querySelectorAll('.crow b').forEach((b, i) => b.textContent = ACC.classes[i].name);   // class names come from users: never markup
+  if (act && tch) {
+    $('clsCode').textContent = act.code; $('clsSt').href = adminHref();
+    $('clsLink').onclick = () => copyText(joinLink(act));
+    $('clsT').onclick = async () => { const { data } = await ACC.sb.from('class_secrets').select('teacher_code').eq('class_id', act.id).maybeSingle();
+      if (data) { $('clsT').textContent = '🔑 ' + cu('tcode') + ': ' + data.teacher_code; copyText(data.teacher_code); } };
+    $('clsNew').onclick = () => { if (confirm(cu('freshC'))) classRpc('new_codes', { c: act.id }); };
+  }
+  sec.querySelectorAll('input[name=clsA]').forEach(r => r.onchange = () => { const c = r.value === '' ? null : ACC.classes[+r.value]; classRpc('set_active_class', { c: c ? c.id : null }); });
+  sec.querySelectorAll('.lv').forEach(b => b.onclick = e => { e.preventDefault(); const c = ACC.classes[+b.dataset.i]; if (confirm(cu('leaveC')(c.name))) classRpc('leave_class', { c: c.id }, () => cu('left')); });
+  $('clsJB').onclick = () => { const v = $('clsJ').value.trim(); if (v) joinCode(v); };
+  $('clsJ').onkeydown = e => { if (e.key === 'Enter') $('clsJB').click(); };
+  $('clsNB').onclick = () => { const v = $('clsN').value.trim(); if (v) classRpc('create_class', { p_name: v }, d => cu('made')(d && d.name || v)); else $('clsN').focus(); };
+  $('clsN').onkeydown = e => { if (e.key === 'Enter') $('clsNB').click(); };
+}
+// live: the teacher's changes to the active class reach the students at once
+function watchClass() {
+  if (ACC.chan || !ACC.ok) return;
+  ACC.chan = ACC.sb.channel('classes').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'classes' }, p => {
+    const d = p.new || {}; if (!ACC.cls || d.id !== ACC.cls.id) return;
+    Object.assign(ACC.cls, d);
+    if (Array.isArray(d.open) && !LOCK.saving && !LOCK.pending) { lockSet(d.open); taughtSet(d.taught); }
+  }).subscribe();
+}
+// a join link (…#join=CODE): joins at once when signed in, or after signing in
+async function pendingJoin() {
+  let c = ''; const m = location.hash.match(/join=([A-Za-z0-9-]{4,16})/);
+  if (m) { c = m[1]; history.replaceState(null, '', location.href.split('#')[0]); }
+  try { if (!c) c = sessionStorage.getItem('matqalqon-join') || ''; else sessionStorage.setItem('matqalqon-join', c); } catch (e) {}
+  if (!c) return;
+  if (!ACC.user) { B.toast(cu('needIn')); return; }
+  if (!ACC.ok) return;
+  try { sessionStorage.removeItem('matqalqon-join'); } catch (e) {}
+  await joinCode(c);
+}
+
 // mimics the claude.ai db interface used by saveLocks() and the 🔑 button in app.js
 const SBDB = { doc: p => ({ set: async d => {
-  if (p === 'config/teacher') { if (!isStaff()) throw new Error('not staff'); return; }
+  if (p === 'config/teacher') { if (!canTeach()) throw new Error('not a teacher'); return; }
+  if (p === 'config/locks' && ACC.cls) {
+    const { data, error } = await ACC.sb.from('classes').update({ open: d.open, taught: d.taught || [] }).eq('id', ACC.cls.id).select('id');
+    if (error || !data || !data.length) throw error || new Error('not saved');
+    ACC.cls.open = d.open; ACC.cls.taught = d.taught || []; return; }
   if (p === 'config/locks') {
     const row = { open: d.open }; if (ACC.cfg && Array.isArray(ACC.cfg.taught) && Array.isArray(d.taught)) row.taught = d.taught;   // the taught column exists once supabase/schema.sql has been run again
     const { data, error } = await ACC.sb.from('site_config').update(row).eq('id', 1).select('id');
@@ -90,25 +196,31 @@ async function accountLocks() {
     ACC.sb = createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     const { data: cfg, error } = await ACC.sb.from('site_config').select('*').eq('id', 1).single();   // open, require_login and (newer schema) taught
     if (error || !cfg) return false;
-    ACC.cfg = cfg; LOCK.db = SBDB; lockSet(cfg.open || []); taughtSet(cfg.taught);
+    ACC.cfg = cfg; LOCK.db = SBDB;
     const { data: { session } } = await ACC.sb.auth.getSession();
     ACC.user = session ? session.user : null;
     if (ACC.user) {
-      const { data: prof } = await ACC.sb.from('profiles').select('id,email,full_name,role').eq('id', ACC.user.id).maybeSingle();
+      const { data: prof } = await ACC.sb.from('profiles').select('*').eq('id', ACC.user.id).maybeSingle();
       ACC.prof = prof || null;
       ACC.sb.rpc('touch_last_seen').then(() => {}, () => {});
+      if (ACC.prof && ACC.prof.role !== 'blocked') await loadClasses().catch(() => {});
     }
-    relabel();
-    if (isStaff() && localStorage.getItem('matqalqon-teacher') === '1') { LOCK.teacher = true; renderList(); lockView(); }
+    applyLocks(); watchClass();
+    if (canTeach() && localStorage.getItem('matqalqon-teacher') === '1') { LOCK.teacher = true; renderList(); lockView(); }
+    pendingJoin().catch(() => {});
+    window.addEventListener('hashchange', () => { if (/join=/.test(location.hash)) pendingJoin().catch(() => {}); });
     if (ACC.user && ACC.prof && ACC.prof.role !== 'blocked') syncProgress().catch(() => {});
     const orig = $('keyB').onclick;   // the 🔑 button: signed-out visitors go to the sign-in page first
-    $('keyB').onclick = () => { if (!LOCK.teacher && !ACC.user) { location.href = 'login.html?next=teacher'; return; } return orig(); };
+    $('keyB').onclick = () => {
+      if (!LOCK.teacher && !ACC.user) { location.href = 'login.html?next=teacher'; return; }
+      if (!LOCK.teacher && ACC.ok && !canTeach()) { B.toast(cu('hint')); openSettings(); return; }   // anyone can teach: their own class
+      return orig(); };
     ACC.sb.channel('site_config').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'site_config' }, p => {
       const d = p.new || {}; ACC.cfg = Object.assign({}, ACC.cfg, d);
-      if (Array.isArray(d.open) && !LOCK.saving && !LOCK.pending) { lockSet(d.open); taughtSet(d.taught); }
+      if (!ACC.cls && Array.isArray(d.open) && !LOCK.saving && !LOCK.pending) { lockSet(d.open); taughtSet(d.taught); }
       gate();
     }).subscribe();
     document.querySelector('.lang').addEventListener('click', () => setTimeout(relabel, 0));
     return true;
-  } catch (e) { return false; }
+  } catch (e) { console.error('accountLocks', e); return false; }
 }

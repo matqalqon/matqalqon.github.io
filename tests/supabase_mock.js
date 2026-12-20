@@ -1,27 +1,39 @@
 // A tiny in-browser stand-in for @supabase/supabase-js, used by tests/check_accounts.py.
 // State lives in localStorage ('__mock') so it survives page loads; role rules follow supabase/schema.sql loosely.
 const K = '__mock';
-const load = () => JSON.parse(localStorage.getItem(K) || 'null') || { users: [], profiles: [], progress: [], cfg: { id: 1, open: ['1.1', '2.1', '2.2'], require_login: false }, session: null, calls: [] };
+const load = () => { const s = JSON.parse(localStorage.getItem(K) || 'null') || { users: [], profiles: [], progress: [], cfg: { id: 1, open: ['1.1', '2.1', '2.2'], require_login: false }, session: null, calls: [] };
+  if (!s.classes) Object.assign(s, { classes: [], class_members: [], class_secrets: [], n: 0 }); return s; };
 const store = f => { const s = load(); const r = f(s); localStorage.setItem(K, JSON.stringify(s)); return r; };
-const chans = [];
-window.__mockPush = row => { store(s => Object.assign(s.cfg, row)); chans.forEach(c => c({ new: load().cfg })); };
+const chans = [];   // [table, callback]
+const notify = (table, row) => setTimeout(() => chans.forEach(([t, c]) => t === table && c({ new: JSON.parse(JSON.stringify(row)) })), 0);
+window.__mockPush = row => { store(s => Object.assign(s.cfg, row)); notify('site_config', load().cfg); };
+// pages can't share in-memory channels: a test calls __mockPushClass(id, patch) to stand in for another browser's change
+window.__mockPushClass = (id, row) => { let c; store(s => { c = s.classes.find(x => x.id === id); Object.assign(c, row); }); notify('classes', c); };
 const me = s => s.session && s.profiles.find(p => p.id === s.session.user.id);
 const staff = s => { const p = me(s); return p && (p.role === 'teacher' || p.role === 'admin'); };
-const rows = (s, table) => table === 'profiles' ? s.profiles : table === 'progress' ? s.progress : [s.cfg];
+const rows = (s, table) => table === 'site_config' ? [s.cfg] : s[table];
+// the class rules of supabase/schema.sql (class_role, teaches)
+const crole = (s, c, u) => { const m = s.class_members.find(x => x.class_id === c && x.user_id === u); return m ? m.role : null; };
+const teaches = (s, u) => { const p = me(s); return !!p && s.class_members.some(t => t.user_id === p.id && t.role === 'teacher' && crole(s, t.class_id, u)); };
+const code = s => { s.n += 1; return ('K' + (100000 + s.n * 7919)).slice(0, 6).replace(/[01IO]/g, 'Z') + ''; };
 function query(table) {
   const q = { filters: [], op: 'select', patch: null, one: null };
   const run = () => store(s => {
     s.calls.push(table + ':' + q.op);
     let list = rows(s, table).filter(r => q.filters.every(([k, v]) => String(r[k]) === String(v)));
     const p = me(s);
-    if (table === 'profiles' && q.op === 'select') list = list.filter(r => p && (r.id === p.id || staff(s)));
-    if (table === 'progress' && q.op === 'select') list = list.filter(r => p && (r.user_id === p.id || staff(s)));
+    if (table === 'profiles' && q.op === 'select') list = list.filter(r => p && (r.id === p.id || staff(s) || teaches(s, r.id)));
+    if (table === 'progress' && q.op === 'select') list = list.filter(r => p && (r.user_id === p.id || staff(s) || teaches(s, r.user_id)));
+    if (table === 'classes' && q.op === 'select') list = list.filter(r => p && (crole(s, r.id, p.id) || p.role === 'admin'));
+    if (table === 'class_members' && q.op === 'select') list = list.filter(r => p && (r.user_id === p.id || crole(s, r.class_id, p.id) === 'teacher' || p.role === 'admin'));
+    if (table === 'class_secrets' && q.op === 'select') list = list.filter(r => p && crole(s, r.class_id, p.id) === 'teacher');
     if (q.op === 'update') {
       if (table === 'site_config' && !staff(s)) list = [];
+      if (table === 'classes') { list = list.filter(r => p && crole(s, r.id, p.id) === 'teacher'); list.forEach(r => notify('classes', Object.assign({}, r, q.patch))); }
       if (table === 'profiles') { list = list.filter(r => p && (r.id === p.id || p.role === 'admin'));
         if ('role' in q.patch && list.some(r => r.id === p.id)) return { data: null, error: { message: 'you cannot change your own role' } }; }
       list.forEach(r => Object.assign(r, q.patch));
-      if (table === 'site_config') setTimeout(() => chans.forEach(c => c({ new: load().cfg })), 0);
+      if (table === 'site_config') notify('site_config', s.cfg);
     }
     if (q.op === 'upsert') { if (!p) return { data: null, error: { message: 'rls' } };
       const ex = s.progress.find(r => r.user_id === q.patch.user_id); if (ex) Object.assign(ex, q.patch); else s.progress.push(q.patch); list = [q.patch]; }
@@ -43,8 +55,34 @@ export function createClient() {
   const listeners = [];
   return {
     from: query,
-    rpc: async n => { store(s => { s.calls.push('rpc:' + n); const p = me(s); if (p) p.last_seen = new Date().toISOString(); }); return { data: null, error: null }; },
-    channel: () => { const c = { on(_e, _f, cb) { chans.push(cb); return c; }, subscribe() { return c; } }; return c; },
+    rpc: async (n, a) => store(s => { s.calls.push('rpc:' + n); const p = me(s);
+      const err = m => ({ data: null, error: { message: m } }), ok = d => ({ data: d == null ? null : JSON.parse(JSON.stringify(d)), error: null });
+      if (n === 'touch_last_seen') { if (p) p.last_seen = new Date().toISOString(); return ok(null); }
+      if (!p || p.role === 'blocked') return err('not allowed');
+      if (n === 'create_class') { const nm = String(a.p_name || '').trim().slice(0, 60); if (!nm) return err('a class needs a name');
+        if (s.classes.filter(c => c.owner === p.id).length >= 5) return err('too many new classes today');
+        const c = { id: 'c' + (s.classes.length + 1), name: nm, owner: p.id, code: code(s), open: [...s.cfg.open], taught: [] };
+        s.classes.push(c); s.class_secrets.push({ class_id: c.id, teacher_code: code(s) }); s.class_members.push({ class_id: c.id, user_id: p.id, role: 'teacher', joined_at: new Date().toISOString() });
+        p.active_class = c.id; return ok(c); }
+      if (n === 'join_class') { const k = String(a.p_code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        let c = s.classes.find(x => x.code === k), rl = 'student';
+        if (!c) { const t = s.class_secrets.find(x => x.teacher_code === k); c = t && s.classes.find(x => x.id === t.class_id); rl = 'teacher'; }
+        if (!c) return err('no class with this code');
+        const m = s.class_members.find(x => x.class_id === c.id && x.user_id === p.id);
+        if (m) { if (rl === 'teacher') m.role = 'teacher'; } else s.class_members.push({ class_id: c.id, user_id: p.id, role: rl, joined_at: new Date().toISOString() });
+        p.active_class = c.id; return ok(c); }
+      if (n === 'set_active_class') { if (a.c && !crole(s, a.c, p.id)) return err('not in this class'); p.active_class = a.c || null; return ok(null); }
+      if (n === 'leave_class') { s.class_members = s.class_members.filter(x => !(x.class_id === a.c && x.user_id === p.id)); if (p.active_class === a.c) p.active_class = null;
+        const c = s.classes.find(x => x.id === a.c);
+        if (c && c.owner === p.id) { const nx = s.class_members.find(x => x.class_id === c.id && x.role === 'teacher'); if (nx) c.owner = nx.user_id; else s.classes = s.classes.filter(x => x !== c); }
+        return ok(null); }
+      if (n === 'new_codes') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
+        s.classes.find(x => x.id === a.c).code = code(s); s.class_secrets.find(x => x.class_id === a.c).teacher_code = code(s); return ok(null); }
+      if (n === 'remove_member') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
+        if (s.classes.find(x => x.id === a.c).owner === a.u) return err('the owner cannot be removed');
+        s.class_members = s.class_members.filter(x => !(x.class_id === a.c && x.user_id === a.u)); const q2 = s.profiles.find(x => x.id === a.u); if (q2 && q2.active_class === a.c) q2.active_class = null; return ok(null); }
+      return err('unknown function ' + n); }),
+    channel: () => { let tb = ''; const c = { on(_e, f, cb) { tb = f.table; chans.push([tb, cb]); return c; }, subscribe() { return c; } }; return c; },
     auth: {
       getSession: async () => ({ data: { session: load().session } }),
       onAuthStateChange: cb => { listeners.push(cb); return { data: { subscription: { unsubscribe() {} } } }; },

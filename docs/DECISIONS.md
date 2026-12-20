@@ -76,6 +76,12 @@ The constraints behind most choices:
 - **Alternatives:** Firebase (similar, but NoSQL rules and Google lock-in); our own server (needs hosting and maintenance); no accounts (progress stays on one device).
 - **Expected result:** accounts are optional: with `settings/config.js` empty the site works as before. The `Keep Supabase awake` workflow stops the free project from pausing. Setup: `docs/ACCOUNTS.md`.
 
+## Classes instead of approving teachers
+- **What:** anyone signed in can create a class and becomes its teacher; students join with a code or link. A class teacher controls only their class: open topics, taught marks, their students' progress (`supabase/schema.sql`, `app/account.js`, `admin.html?class=…`).
+- **Why:** the owner wants the app to run itself, even with many teachers, without approving anyone. Tying teacher powers to a class removes the risk of a student "choosing teacher": a student who makes a class only teaches an empty class of their own. Content stays shared and fixed (one textbook), so nobody uploads material that would need checking.
+- **Alternatives:** a role dropdown at sign-up (anyone could pick teacher and lock topics for everyone); the admin approves teacher requests (the owner would have to decide each one; built, then parked); verified school emails (Uzbek universities don't all have Google Workspace domains).
+- **Expected result:** a teacher starts in a minute: sign in, create a class, share the code. The admin role only sets the site's default topics and blocks abuse. Limits: 5 new classes a day, 30 per account.
+
 ## Google sign-in only (no passwords)
 - **What:** students sign in with **Continue with Google** (Supabase's Google provider). There is no email + password sign-up.
 - **Why:** with passwords, Supabase must send emails (to confirm the address, and to reset a forgotten password). Its built-in sender allows only about 2 emails an hour, and our own sender would need a mail service plus a domain set up just for this. Google has already confirmed each address, and nobody has a MatQalqon password to forget. Students sign in on their phones, which already have a Google account.

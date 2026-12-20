@@ -150,6 +150,69 @@ async def main():
             await pg.evaluate(f"localStorage.setItem('matqalqon-lang','{lang}')"); await pg.goto(BASE + 'privacy.html'); await pg.wait_for_timeout(300)
             txt = await pg.inner_text('#doc'); check(f'privacy page in {lang}', word in txt and txt.count('\n') > 15 and 'undefined' not in txt, txt[:40])
         check('no page errors', not errs, str(errs[:3]))
+
+        # 11. classes: anyone signed in creates a class and teaches it; students join with its code or link
+        ctx2 = await b.new_context(viewport={'width': 1280, 'height': 820}); errs2 = []
+        await ctx2.route('**/*', route)
+        q = await ctx2.new_page(); q.on('pageerror', lambda e: errs2.append(str(e)))
+        st = lambda: q.evaluate("JSON.parse(localStorage.getItem('__mock')||'null')")
+        who = lambda u: q.evaluate("u => { const s = JSON.parse(localStorage.getItem('__mock')); s.session = u ? { user: { id: u, email: s.users.find(x => x.id === u).email } } : null; localStorage.setItem('__mock', JSON.stringify(s)); }", u)
+        await q.goto(BASE + 'index.html#1.1')
+        await q.evaluate("""(()=>{ localStorage.setItem('matqalqon-lang','en'); sessionStorage.setItem('matqalqon-welcome','1'); const t = new Date().toISOString();
+          localStorage.setItem('__mock', JSON.stringify({ users: [{id:'u1',email:'tom@gmail.com'},{id:'u2',email:'sara@gmail.com'}],
+            profiles: [{id:'u1',email:'tom@gmail.com',full_name:'Tom Teacher',student_group:'',role:'student',created_at:t,last_seen:null},
+                       {id:'u2',email:'sara@gmail.com',full_name:'Sara <i>S</i>',student_group:'KI-21',role:'student',created_at:t,last_seen:null}],
+            progress: [{user_id:'u2',data:{seen:{'1.1':1},done:{},xp:12}}], cfg: {id:1,open:['1.1','2.1','2.2'],require_login:false},
+            session: {user:{id:'u1',email:'tom@gmail.com'}}, calls: [] })); })()""")
+        await q.reload(); await q.wait_for_timeout(1800)
+        await q.click('#keyB'); await q.wait_for_timeout(400)
+        check('class: teacher button opens settings for a non-teacher', not await q.is_hidden('#setP') and 'Create a class' in await q.inner_text('#setAcc'), await q.inner_text('#toast'))
+        await q.fill('#clsN', 'Group 101'); await q.click('#clsNB'); await q.wait_for_timeout(600)
+        m = await st(); code = m['classes'][0]['code'] if m['classes'] else ''
+        check('class: created, creator is its teacher', len(m['classes']) == 1 and m['class_members'][0]['role'] == 'teacher' and m['profiles'][0]['active_class'] == 'c1', str(m['classes']))
+        check('class: code shown in settings', code and await q.inner_text('#clsCode') == code)
+        await q.screenshot(path=ROOT + '/.shots/class-settings.png')
+        await q.click('#setX'); await q.wait_for_timeout(100)
+        check('class: chip links to the class page', await q.locator('#acctB a[href="admin.html?class=c1"]').count() == 1)
+        await q.click('#keyB'); await q.wait_for_timeout(400)
+        check('class: teacher mode for the class teacher', await q.evaluate("document.body.classList.contains('teacher')"))
+        await q.click('.lk[data-id="4.1"]'); await q.wait_for_timeout(400)
+        m = await st(); check('class: lock goes to the class, not the site', '4.1' in m['classes'][0]['open'] and '4.1' not in m['cfg']['open'], str(m['classes'][0]['open']))
+        # a student opens the join link while signed out, signs in, and is in the class
+        await who(None); await q.goto('about:blank'); await q.goto(BASE + 'index.html#join=' + code.lower()); await q.wait_for_timeout(1500)
+        check('class: signed-out join link asks to sign in', 'Sign in first' in await q.inner_text('#toast') and '#join' not in q.url, q.url)
+        await who('u2'); await q.goto('about:blank'); await q.goto(BASE + 'index.html#1.1'); await q.wait_for_timeout(1800)
+        m = await st(); mem = [x for x in m['class_members'] if x['user_id'] == 'u2']
+        check('class: joined after signing in', len(mem) == 1 and mem[0]['role'] == 'student' and m['profiles'][1]['active_class'] == 'c1', str(mem))
+        check('class: student sees the class locks', await q.locator('.ti.locked').count() == 28, str(await q.locator('.ti.locked').count()))
+        await q.click('#keyB'); await q.wait_for_timeout(400)
+        check('class: student cannot use teacher mode', not await q.evaluate("document.body.classList.contains('teacher')"))
+        check('class: student sees no code and no class page', await q.locator('#clsCode').count() == 0 and await q.locator('#acctB a[href^="admin.html"]').count() == 0)
+        await q.click('#setX')
+        await q.evaluate("__mockPushClass('c1', {open:['1.1','2.1','2.2','4.1','4.2']})"); await q.wait_for_timeout(300)
+        check('class: the teacher\'s change reaches the student live', await q.locator('.ti.locked').count() == 27)
+        await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(700)
+        check('class page refuses a student', 'teachers of this class' in await q.inner_text('#main'))
+        # the class page: the teacher sees only the class, opens topics for it, removes a student
+        await who('u1'); await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(900)
+        body = await q.inner_text('#main')
+        check('class page lists its members', 'Sara <i>S</i>' in body and 'Tom Teacher' in body and await q.locator('.tabs button').count() == 2, body[:120])
+        check('class page: no role changes', await q.locator('select.rs').count() == 0)
+        await q.screenshot(path=ROOT + '/.shots/class-admin.png', full_page=True)
+        await q.click('.tabs button[data-t="topics"]'); await q.wait_for_timeout(200); await q.click('.tp[data-id="5.1"]'); await q.wait_for_timeout(300)
+        m = await st(); check('class page: topic opened for the class', '5.1' in m['classes'][0]['open'] and '5.1' not in m['cfg']['open'])
+        await q.click('.tabs button[data-t="students"]'); await q.wait_for_timeout(200)
+        q.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await q.click('button.rm[data-id="u2"]'); await q.wait_for_timeout(400)
+        m = await st(); check('class page: student removed', not any(x['user_id'] == 'u2' for x in m['class_members']) and m['profiles'][1]['active_class'] is None)
+        # no class: back to the site's own topics
+        await q.goto(BASE + 'index.html#1.1'); await q.wait_for_timeout(1800); await q.click('#setB'); await q.wait_for_timeout(200)
+        await q.click('input[name=clsA][value=""]'); await q.wait_for_timeout(500)
+        check('class: "no class" brings back the site topics', await q.locator('.ti.locked').count() == 29 and (await st())['profiles'][0]['active_class'] is None)
+        for lang in ('uz', 'ru'):
+            await q.evaluate(f"localStorage.setItem('matqalqon-lang','{lang}')"); await q.reload(); await q.wait_for_timeout(1500); await q.click('#setB'); await q.wait_for_timeout(200)
+            txt = await q.inner_text('#setAcc'); check(f'class section in {lang}', ('Sinflarim' if lang == 'uz' else 'Мои классы').lower() in txt.lower() and 'undefined' not in txt, txt[-80:])
+        check('class: no page errors', not errs2, str(errs2[:3]))
         await b.close()
     srv.shutdown()
     print('done,', len(fails), 'failed')
