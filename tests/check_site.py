@@ -468,7 +468,10 @@ async def body(b):
           and 'CC BY 4.0' in await pg.inner_text('#card .mc'))
     # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
     # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
-    b1 = await pg.evaluate('BODY.beat()'); await pg.wait_for_timeout(1500); b2 = await pg.evaluate('BODY.beat()')
+    b1 = await pg.evaluate('BODY.beat()')
+    try: await pg.wait_for_function(f'BODY.beat() !== {b1!r}', timeout=30000)
+    except Exception: pass
+    b2 = await pg.evaluate('BODY.beat()')
     curve = await pg.evaluate('[0.1, 0.32, 0.7].map(BODY.heartScale)')
     hs = await pg.evaluate('Math.abs(BODY.ANIM.heart.scale.x - BODY.heartScale(BODY.beat()))')
     check('body: the heart beats', b1 != b2 and curve[0] < 0.95 and curve[1] < 0.98 and curve[2] > 0.999 and hs < 0.03, str([b1, b2, curve, hs]))
