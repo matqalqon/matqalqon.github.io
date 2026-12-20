@@ -29,7 +29,8 @@ def blk(b):   # a lesson block -> {k, t[, l]} / {k, q, s}
     return dict(k=b[0], t=ml(b[1]))
 def sec(id):
     return [dict(n=s['n'], st=s['st'], min=s['min'], goal=ml(s['goal']), body=[blk(b) for b in s['body']],
-                 q=[dict(q=ml(a), a=ml(b)) for a, b in s['q']]) for s in SEC.get(id, [])]
+                 q=[dict(q=ml(a), a=ml(b)) for a, b in s['q']],
+                 why=dict(t=ml(s['why']['t']), uses=[ml(u) for u in s['why']['uses']]) if 'why' in s else None) for s in SEC.get(id, [])]
 out = []
 for t in TOPICS:
     out.append(dict(id=t['id'], ch=t['ch'], pg=t['pg'], les=t['les'], sc=t['sc'], col=t['col'],

@@ -4,7 +4,7 @@ window.MQ = { lang: () => B.LANG, dec: () => B.LANG === 'en' ? '.' : ',' };
 const TOPICS = /*TOPICS*/null, CHS = /*CHS*/null, DEFAULT_OPEN = /*OPEN*/null;
 const U = {
  uz: { brandSub: 'Hisob (Calculus) · 3D', teacher: "O'qituvchi", teacherOn: "O'qituvchi rejimi", nextT: 'Keyingi mavzuni ochish', lockedS: 'Hali ochilmagan', lockedH: 'Bu mavzu hali yopiq', lockedP: "O'qituvchi bu mavzuni darsda ochadi. Hozircha ochiq mavzularni takrorlang.", closedForSt: 'Talabalar uchun yopiq', openForSt: 'Talabalarga ochiq', openT: 'Talabalarga ochish', lockT: 'Yopish', lockCh: 'Bobni yopish', openCh: 'Bobni ochish', closedT: 'Yopildi', openedT: 'Ochildi', noSave: "Faqat shu qurilmada o'zgardi: saqlash uchun claude.ai havolasida tizimga kirgan holda oching.", saveFail: 'Saqlanmadi — internetni tekshiring.', noDb: "O'qituvchi rejimi claude.ai havolasida, tizimga kirgan holda ishlaydi.", teacherOk: "O'qituvchi rejimi yoqildi: qulf belgilarini bosing.", onlyTeacher: "Bu tugma faqat o'qituvchi uchun.", allOpen: 'Hamma mavzular ochiq.', lay: 'Chiziqlar', lreset: 'tiklash', lhint: "Nomini bosing — faqat o'sha chiziq ajralib turadi. Sahnadagi chiziqni ushlab suring — chetga suriladi.", ch: 'bob', pg: p => `darslik, ${p}-bet`, sil: 'sillabus', ov: "Ko'rsatkichlar", ms: 'Missiyalar',
-   why: 'Nima uchun kerak?', why_d: 'Tarixi va hayotda qayerda ishlatiladi', hist: 'Qachon va nima uchun yaratilgan?', uses: 'Hayotda qayerda ishlatiladi?', short: 'Qisqacha', listenS: 'Tinglash', th: 'Nazariya', th_d: 'Asosiy formulalar', ex: '5 ta misol', ex_d: 'Qadamma-qadam yechim', pr: 'Amaliy mashq', pr_d: 'Test darslari va AI bilan yangi misollar',
+   why: 'Nima uchun kerak?', whyS: n => `${n} nima uchun kerak?`, usesS: 'Qayerda ishlatiladi?', whyAll: 'Butun mavzu haqida: tarixi va qo\'llanilishi', why_d: 'Tarixi va hayotda qayerda ishlatiladi', hist: 'Qachon va nima uchun yaratilgan?', uses: 'Hayotda qayerda ishlatiladi?', short: 'Qisqacha', listenS: 'Tinglash', th: 'Nazariya', th_d: 'Asosiy formulalar', ex: '5 ta misol', ex_d: 'Qadamma-qadam yechim', pr: 'Amaliy mashq', pr_d: 'Test darslari va AI bilan yangi misollar',
    reset: "Ko'rinish", play: 'Ijro', pause: "To'xtat", spin: 'Aylantir', pres: 'Taqdimot', exitp: 'Chiqish', menu: 'Mavzular', sel: 'TANLANGAN',
    hint: "Rangli nuqtalarni (atrofida halqa bor) ushlab suring — sonlar o'zgaradi. Qiymatni qo'lda ham yozish mumkin: 0,8 yoki 1/3, pi/2. Bo'sh joyni suring — sahna aylanadi. Klaviatura: ← → mavzu, Probel — ijro, F — taqdimot.", drag: 'Nuqtalarni suring',
    seen: "Ko'rilgan mavzular", lsn: 'Test darslari', step: 'Keyingi qadam', all: "Hammasini ko'rsatish", ans: 'Javob', exN: n => `${n}-misol`,
@@ -17,7 +17,7 @@ const U = {
    rvT: "Qiymatni yozing va Enter bosing: 3+2i, √13, π/3 yoki 60°", rbad: "Qiymatni o'qib bo'lmadi. Misollar: 3+2i, −1,5, √13, π/3, 60°, 2(cos 60° + i sin 60°)", rclamp: (k, a, b) => `${k}: ${a} … ${b} oralig'ida qoldi`,
    aigenS: (t, inc, exc) => `"${t}" mavzusining quyidagi bo'limlari bo'yicha har xil qiyinlikdagi 5 ta yangi misol tuz: ${inc}.` + (exc ? ` Bu bo'limlardan misol berma (ular hali o'tilmagan): ${exc}.` : '') + ` Har biri uchun: shart, qadamma-qadam qisqa yechim va javob. O'zbek tilida, formulalar LaTeX ($...$) bilan.` },
  ru: { brandSub: 'Математический анализ · 3D', teacher: 'Преподаватель', teacherOn: 'Режим преподавателя', nextT: 'Открыть следующую тему', lockedS: 'Ещё закрыта', lockedH: 'Эта тема пока закрыта', lockedP: 'Преподаватель откроет её на занятии. А пока повторите открытые темы.', closedForSt: 'Закрыта для студентов', openForSt: 'Открыта студентам', openT: 'Открыть студентам', lockT: 'Закрыть', lockCh: 'Закрыть главу', openCh: 'Открыть главу', closedT: 'Закрыто', openedT: 'Открыто', noSave: 'Изменено только на этом устройстве: чтобы сохранить, откройте по ссылке claude.ai, войдя в аккаунт.', saveFail: 'Не сохранено — проверьте интернет.', noDb: 'Режим преподавателя работает по ссылке claude.ai после входа в аккаунт.', teacherOk: 'Режим преподавателя включён: нажимайте на замки.', onlyTeacher: 'Эта кнопка только для преподавателя.', allOpen: 'Все темы открыты.', lay: 'Кривые', lreset: 'сбросить', lhint: 'Нажмите на название — выделится только эта кривая. Кривую в сцене можно взять и отодвинуть в сторону.', ch: 'глава', pg: p => `учебник, с. ${p}`, sil: 'силлабус', ov: 'Показатели', ms: 'Миссии',
-   why: 'Зачем это нужно?', why_d: 'История и где применяется', hist: 'Когда и зачем появилось?', uses: 'Где применяется в жизни?', short: 'Коротко', listenS: 'Слушать', th: 'Теория', th_d: 'Основные формулы', ex: '5 примеров', ex_d: 'Решение по шагам', pr: 'Практика', pr_d: 'Тестовые уроки и новые примеры от ИИ',
+   why: 'Зачем это нужно?', whyS: n => `Зачем нужен пункт ${n}?`, usesS: 'Где применяется?', whyAll: 'О теме в целом: история и применения', why_d: 'История и где применяется', hist: 'Когда и зачем появилось?', uses: 'Где применяется в жизни?', short: 'Коротко', listenS: 'Слушать', th: 'Теория', th_d: 'Основные формулы', ex: '5 примеров', ex_d: 'Решение по шагам', pr: 'Практика', pr_d: 'Тестовые уроки и новые примеры от ИИ',
    reset: 'Вид', play: 'Пуск', pause: 'Пауза', spin: 'Вращать', pres: 'Презентация', exitp: 'Выход', menu: 'Темы', sel: 'ВЫБРАНО',
    hint: 'Тяните цветные точки (с ореолом) — числа меняются. Значение можно ввести вручную: 0,8 или 1/3, pi/2. Пустое место — вращение сцены. Клавиши: ← → тема, Пробел — пуск, F — презентация.', drag: 'Тяните точки',
    seen: 'Просмотрено тем', lsn: 'Тестовые уроки', step: 'Следующий шаг', all: 'Показать всё', ans: 'Ответ', exN: n => `Пример ${n}`,
@@ -30,7 +30,7 @@ const U = {
    rvT: 'Введите значение и нажмите Enter: 3+2i, √13, π/3 или 60°', rbad: 'Не удалось прочитать значение. Примеры: 3+2i, −1,5, √13, π/3, 60°, 2(cos 60° + i sin 60°)', rclamp: (k, a, b) => `${k}: оставлено в пределах ${a} … ${b}`,
    aigenS: (t, inc, exc) => `Составь 5 новых примеров разной сложности по следующим пунктам темы «${t}»: ${inc}.` + (exc ? ` Не давай примеров по этим пунктам (они ещё не пройдены): ${exc}.` : '') + ` Для каждого: условие, краткое решение по шагам и ответ. На русском, формулы в LaTeX ($...$).` },
  en: { brandSub: 'Calculus · 3D', teacher: 'Teacher', teacherOn: 'Teacher mode', nextT: 'Open next topic', lockedS: 'Not open yet', lockedH: 'This topic is still locked', lockedP: 'Your teacher will open it in class. Meanwhile, review the open topics.', closedForSt: 'Locked for students', openForSt: 'Open to students', openT: 'Open to students', lockT: 'Lock', lockCh: 'Lock chapter', openCh: 'Open chapter', closedT: 'Locked', openedT: 'Opened', noSave: 'Changed on this device only: to save, open the claude.ai link while signed in.', saveFail: 'Not saved. Check the internet connection.', noDb: 'Teacher mode works on the claude.ai link while signed in.', teacherOk: 'Teacher mode is on: tap the lock icons.', onlyTeacher: 'This button is for the teacher only.', allOpen: 'All topics are open.', lay: 'Curves', lreset: 'reset', lhint: 'Tap a name to highlight only that curve. Grab a curve in the scene and drag it aside.', ch: 'chapter', pg: p => `textbook p. ${p}`, sil: 'syllabus', ov: 'Overview', ms: 'Missions',
-   why: 'Why do we need it?', why_d: 'Its history and where it is used', hist: 'When and why was it created?', uses: 'Where is it used in real life?', short: 'In short', listenS: 'Listen', th: 'Theory', th_d: 'Key formulas', ex: '5 examples', ex_d: 'Step-by-step solutions', pr: 'Practice', pr_d: 'Quiz lessons and new problems from AI',
+   why: 'Why do we need it?', whyS: n => `Why ${n}?`, usesS: 'Where is it used?', whyAll: 'About the whole topic: history and uses', why_d: 'Its history and where it is used', hist: 'When and why was it created?', uses: 'Where is it used in real life?', short: 'In short', listenS: 'Listen', th: 'Theory', th_d: 'Key formulas', ex: '5 examples', ex_d: 'Step-by-step solutions', pr: 'Practice', pr_d: 'Quiz lessons and new problems from AI',
    reset: 'View', play: 'Play', pause: 'Pause', spin: 'Spin', pres: 'Present', exitp: 'Exit', menu: 'Topics', sel: 'SELECTED',
    hint: 'Drag the coloured points (with a halo) and the numbers change. You can also type a value: 0.8 or 1/3, pi/2. Drag empty space to rotate; scroll or pinch to zoom. Keys: ← → topic, Space play, F present.', drag: 'Drag the points',
    seen: 'Topics explored', lsn: 'Quiz lessons', step: 'Next step', all: 'Show all', ans: 'Answer', exN: n => `Example ${n}`,
@@ -116,14 +116,14 @@ function goSec(j, open) {
   const same = j === secI; secI = j;
   if (stage.params.st !== undefined && !S[j].st.includes(stage.params.st)) { QUIET = true; stage.set('st', S[j].st[0]); QUIET = false; renderParams(); }
   if (!same) startTrack();
-  renderList(); if (open) showM('th', { auto: true }); else if (has('th')) renderPane('th');
+  renderList(); if (has('why') && !same) renderPane('why'); if (open) showM('th', { auto: true }); else if (has('th')) renderPane('th');
 }
 // every change of a parameter, from the panel, a drag or play: the step moves the subsection, and the teacher is working with it
 function paramChanged(k) { if (k === 'st') stepChanged(); if (curSc.params.some(q => q.view && q.k === k)) viewBtn(); }
 function setParam(k, v) { stage.set(k, v); paramChanged(k); }
 function stepChanged() {   // the step buttons in the right panel also move the active subsection
   setPlay(stage.playing ? stage.play(false) : false);   // what Play animates depends on the step
-  const j = secOfStep(); if (secs().length && j !== secI) { secI = j; startTrack(); renderList(); if (has('th')) renderPane('th'); }
+  const j = secOfStep(); if (secs().length && j !== secI) { secI = j; startTrack(); renderList(); if (has('th')) renderPane('th'); if (has('why')) renderPane('why'); }
 }
 // "taught" (teacher review 2026-12-19, second round): a subsection counts as explained only when its theory was on the screen.
 // The clock runs only while the Nazariya pane shows that subsection (tab visible, topic open). After 2 minutes there, or when
@@ -272,6 +272,7 @@ function renderParams() {
   const P = stage.params;
   $('params').innerHTML = formulaBox() + curSc.params.map(q => {
     if (q.show && !q.show(P)) return '';
+    if (q.k === 'st' && secs().length) return '';   // a lesson's steps follow its subsections (left list, theory pane, the note's sub-step buttons), not a chip row
     if (q.opts) return `<div class="prm${q.view ? ' vw' : ''}" data-k="${q.k}"><label><span>${tx(q.l)}${qm(tx(q.l))}</span></label><div class="popts">${q.opts.map((o, j) => `<button data-v="${q.min + j}" class="${P[q.k] === q.min + j ? 'on' : ''}">${tx(o)}</button>`).join('')}</div></div>`;
     return `<div class="prm" data-k="${q.k}"><label><span>${tx(q.l)}${qm(tx(q.l))}</span><input class="num" inputmode="decimal" value="${fmtV(q, P[q.k])}" title="${fmtN(q.min, 2)} … ${fmtN(q.max, 2)}" aria-label="${tx(q.l)}"></label><input type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${P[q.k]}" aria-label="${tx(q.l)}" style="--p:${pct(q, P[q.k])}%"></div>`;
   }).join('');
@@ -331,11 +332,17 @@ function hideGloss() { gpop.style.display = 'none'; gpop._b = null; }
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.qm,#gpop')) hideGloss(); }); window.addEventListener('scroll', hideGloss, true);
 let noteKey = '';
 function renderNote() {   // a scene may explain its current step with the textbook's words: note(P) -> {t, d, pg}
-  const n = curSc.note ? curSc.note(stage.params) : null, key = n ? cur + B.LANG + tx(n.t) : '';
+  const n = curSc.note ? curSc.note(stage.params) : null, key = n ? cur + B.LANG + tx(n.t) + stage.params.st : '';
   if (key === noteKey) return; noteKey = key; const el = $('note'); el.classList.remove('open');
-  el.innerHTML = n ? `<div class="nt"><b>${B.esc(tx(n.t))}${n.pg ? `<small>${u('pgS')(n.pg)}</small>` : ''}</b><div>${tx(n.d)}</div></div>` : ''; if (n) B.math(el);
+  el.innerHTML = n ? `<div class="nt"><b>${B.esc(tx(n.t))}${n.pg ? `<small>${u('pgS')(n.pg)}</small>` : ''}</b><div>${tx(n.d)}</div>${subSteps()}</div>` : ''; if (n) B.math(el);
 }
 $('note').addEventListener('click', e => { if (e.target.closest('a,button,input')) return; $('note').classList.toggle('open'); });   // phones: the title line opens the full text
+// a subsection with several drawing steps (1.1.4: z·w, zⁿ, ⁿ√z) gets small buttons in the note, since the step chips left the right panel
+function subSteps() {
+  const S = secs(), q = curSc.params.find(x => x.k === 'st'); if (!q || secI < 0 || !S[secI] || S[secI].st.length < 2) return '';
+  return `<p class="ns">${S[secI].st.map(v => `<button data-st="${v}" class="${stage.params.st === v ? 'on' : ''}">${B.esc(tx(q.opts[v - q.min]).replace(/^[\d.]+\s+/, ''))}</button>`).join('')}</p>`;
+}
+$('note').addEventListener('click', e => { const b = e.target.closest('button[data-st]'); if (b) setParam('st', +b.dataset.st); });
 function renderReads() {
   readQ = false; renderNote(); if (readFocus()) { readQ = 'later'; return; }   // never redraw under the teacher's typing
   const rows = curSc.read(stage.params);
@@ -499,7 +506,16 @@ function renderPane(m, opt = {}) {
   P.querySelector('h2').innerHTML = `<small>§ ${t.id} · ${B.esc(tx(t.t))}</small>${mName(m)}`;
   const sp = P.querySelector('.spk2'); sp.querySelector('span').textContent = u('listenS'); sp.dataset.m = m; P.querySelector('.x2').title = u('closeP');
   body.style.setProperty('--tc', c);
-  if (m === 'why') {
+  const SW = m === 'why' && S.length && secI >= 0 && S[secI].why;
+  if (SW) {   // a subsection's own short "why" (owner, 2026-12-20: 1.1.1 … 1.1.6 each need their own); the topic's text folds below
+    const w = S[secI].why, n = S[secI].n;
+    body.innerHTML = `<h4 class="wh">💡 ${B.esc(u('whyS')(n))}</h4><p class="why" id="w1"></p><h4 class="wh">🌍 ${u('usesS')}</h4><ul class="uses" id="wu">${w.uses.map(() => '<li></li>').join('')}</ul>`
+      + `<details class="whyAll"><summary>${u('whyAll')}</summary><h4 class="wh">💡 ${u('short')}</h4><p class="why" id="w3"></p><h4 class="wh">📜 ${u('hist')}</h4><p class="why" id="w2"></p><h4 class="wh">🌍 ${u('uses')}</h4><ul class="uses" id="wt">${t.uses.map(() => '<li></li>').join('')}</ul></details>`
+      + `<div class="row" style="margin-top:14px"><button class="b3 p" id="toTh">${u('toTh')}: ${n} ›</button></div>`;
+    $('w1').textContent = tx(w.t); $('wu').querySelectorAll('li').forEach((li, i) => li.textContent = tx(w.uses[i]));
+    $('w3').textContent = tx(t.why); $('w2').textContent = tx(t.hist); $('wt').querySelectorAll('li').forEach((li, i) => li.textContent = tx(t.uses[i]));
+    $('toTh').onclick = () => showM('th', { replace: 'why' });
+  } else if (m === 'why') {
     body.innerHTML = `<h4 class="wh">💡 ${u('short')}</h4><p class="why" id="w1"></p><h4 class="wh">📜 ${u('hist')}</h4><p class="why" id="w2"></p><h4 class="wh">🌍 ${u('uses')}</h4><ul class="uses">${t.uses.map(() => '<li></li>').join('')}</ul>`
       + `<div class="row" style="margin-top:14px"><button class="b3 p" id="toTh">${u('toTh')}${S.length ? ': ' + S[Math.max(0, secI)].n : ''} ›</button></div>`;
     $('w1').textContent = tx(t.why); $('w2').textContent = tx(t.hist); body.querySelectorAll('.uses li').forEach((li, i) => li.textContent = tx(t.uses[i]));
@@ -512,8 +528,7 @@ function renderPane(m, opt = {}) {
     body.querySelector('.sx').onclick = () => { leaveSec(); goSec(secI + 1, true); };
     body.querySelector('.tgb').onclick = () => { const n = S[secI].n; markTaught(n, !isTaught(t.id, n)); };
     exWire(body, t);
-  } else if (m === 'th') body.innerHTML = (t.plan.length ? `<h4 class="wh">📋 ${u('plan')}</h4><ol class="rj">${t.plan.map(p => `<li><b>${p.n}</b><span>${B.esc(tx(p.t))}</span><small>${u('pgS')(p.pg)}</small></li>`).join('')}</ol><h4 class="wh">📐 ${u('th_d')}</h4>` : '')
-    + `<ol class="thl">${t.th.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`;
+  } else if (m === 'th') body.innerHTML = `<ol class="thl">${t.th.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`;
   if (m === 'ex') {
     if (opt.sec !== undefined) exF = opt.sec; else if (!again) exF = '';
     const ns = [...new Set(t.ex.map(x => x.sec).filter(Boolean))];
@@ -545,7 +560,8 @@ function renderPane(m, opt = {}) {
   B.math(body); body.scrollTop = opt.keep !== false && again && m !== 'th' ? scroll : 0;
 }
 function sheetText(m) { const t = TOPICS[cur];
-  if (m === 'why') return [tx(t.t), tx(t.why), u('hist'), tx(t.hist), u('uses'), t.uses.map(x => tx(x)).join('. ')].join('. ');
+  if (m === 'why') { const S = secs(), w = S.length && secI >= 0 && S[secI].why; if (w) return [u('whyS')(S[secI].n), tx(w.t), u('usesS'), w.uses.map(x => tx(x)).join('. ')].join('. ');
+    return [tx(t.t), tx(t.why), u('hist'), tx(t.hist), u('uses'), t.uses.map(x => tx(x)).join('. ')].join('. '); }
   if (m === 'th' && (t.sec || []).length) { const x = t.sec[Math.max(0, secI)]; return [x.n + ' ' + secTitle(x.n), tx(x.goal)].concat(x.body.filter(b => b.k !== 'f' && b.k !== 'e').map(b => tx(b.t))).join('. '); }
   if (m === 'th') return tx(t.t) + '. ' + (t.plan.length ? u('plan') + ': ' + t.plan.map(p => p.n + ' ' + tx(p.t)).join('. ') + '. ' : '') + t.th.map(r => tx(r)).join(' ');
   if (m === 'ex') return t.ex.map((x, i) => `${u('exN')(i + 1)}. ${tx(x.q)}. ${x.s.map(s => tx(s)).join('. ')}. ${u('ans')}: ${tx(x.a)}.`).join(' ');
@@ -647,4 +663,4 @@ const h = decodeURIComponent((location.hash || '').slice(1)), hi = TOPICS.findIn
 select(hi >= 0 ? hi : 0, true);
 if (h === 'home') openHome();   // the account pages' logo links here
 window.addEventListener('hashchange', () => { if (location.hash === '#home') { openHome(); return; } const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
-window.MQ3 = { stage, select, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };
+window.MQ3 = { stage, select, setParam, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };

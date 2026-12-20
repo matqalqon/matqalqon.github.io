@@ -86,6 +86,7 @@ settings/config.js, settings/locks.json ─────────────�
 ## Data
 
 - `TOPICS[i] = {id, ch, pg, les:[quiz lesson ids], sc, col, plan:[{n, pg, t}], t, sub, why, hist, uses[4], th[4], ex[5]:{q, s[], a}}`, where every text field is `{uz, ru, en}`. `t … th` and examples 1–3 come from `T(...)`; `hist`, `uses` and examples 4–5 from `M(...)`, both in `content/topics/chN.py`; `plan` (the subsections) from `content/topics/plan.py`.
+- `TOPICS[i].sec` (topic 1.1 only, from `content/topics/sections.py`): the lesson's subsections `{n, st[], min, goal, body, q, why:{t, uses[]}}`. `st` are the scene steps it drives; `why` is that subsection's own short "why", shown in the why pane while it is active. A topic with `sec` hides the scene's `st` chips; a subsection with several steps shows them as buttons in the step note (`subSteps()`).
 - `les` links a textbook section to the syllabus quiz lessons (`S1-A12` … `S2-A18`) used by Practice.
 
 ## Glossary of code names
