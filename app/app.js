@@ -231,6 +231,12 @@ document.querySelectorAll('.brand>svg,.brand>div:not(.lang),#mtop>b').forEach(el
 // The choice is kept for the next topics (localStorage matqalqon-2d).
 function view2D() { const v = localStorage.getItem('matqalqon-2d'); return v === null ? null : v === '1'; }
 function flatDir() { return TOPICS[cur].ch >= 5 ? [0, 1, 0.002] : [0, 0, 1]; }
+// the account menu in the left panel's foot (owner, 2026-12-20): the name opens Profile, Panel, Teacher, Settings
+function meMenu(open) { const m = $('meM'); m.hidden = !open; $('meB').setAttribute('aria-expanded', String(open)); }
+$('meB').onclick = e => { e.stopPropagation(); meMenu($('meM').hidden); };
+$('meM').addEventListener('click', () => meMenu(false));
+document.addEventListener('click', e => { if (!$('meM').hidden && !e.target.closest('#meW')) meMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('meM').hidden) { meMenu(false); $('meB').focus(); } });
 function viewBtn() {
   const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = '';
   const is2 = q ? stage.params[q.k] === q.min : stage.flat;
@@ -588,7 +594,7 @@ setInterval(aiState, 1500);
 function statics() {
   ['brandSub', 'ov', 'ms', 'hint', 'drag'].forEach(k => { const el = $(k === 'drag' ? 'dragHint' : k === 'ov' ? 'ovL' : k === 'ms' ? 'msL' : k === 'hint' ? 'hintL' : k); if (el) el.textContent = u(k); });
   $('resetL').textContent = u('reset'); $('presL').textContent = document.body.classList.contains('present') ? u('exitp') : u('pres');
-  $('seenL').textContent = u('seen'); $('nextL').textContent = u('nextT'); lockView(); $('lsnL').textContent = u('lsn'); $('aiL').textContent = u('ai'); $('menuL').textContent = u('menu'); $('setL').textContent = su('set'); $('setB2').title = su('set');
+  $('seenL').textContent = u('seen'); $('nextL').textContent = u('nextT'); lockView(); $('lsnL').textContent = u('lsn'); $('aiL').textContent = u('ai'); $('menuL').textContent = u('menu'); if (!$('acctB')) $('meL').textContent = u('menu'); $('setL').textContent = su('set'); $('setB2').title = su('set');
   renderMissions(); aiState(); sides(); rotTexts();
 }
 

@@ -43,12 +43,12 @@ async def main():
         check('welcome: continue without an account', await pg.locator('#acctWel').count() == 0)
         await pg.reload(); await pg.wait_for_timeout(1500)
         check('welcome: asked once per session', await pg.locator('#acctWel').count() == 0)
-        await pg.click('#setB'); await pg.wait_for_timeout(200)
+        await pg.click('#meB'); await pg.click('#setB'); await pg.wait_for_timeout(200)
         check('settings: guest is offered sign-in', 'not signed in' in await pg.inner_text('#setAcc') and await pg.locator('#setAcc a[href="login.html?go=google&next=home"]').count() == 1)
         await pg.click('#setX')
         check('guest chip', 'Sign in' in await pg.inner_text('#acctB'), await pg.inner_text('#acctB'))
         check('locks from Supabase', await pg.locator('.ti.locked').count() == 29, str(await pg.locator('.ti.locked').count()))
-        await pg.click('#keyB'); await pg.wait_for_timeout(500)
+        await pg.click('#meB'); await pg.click('#keyB'); await pg.wait_for_timeout(500)
         check('key button sends guest to sign in', 'login.html?next=teacher' in pg.url, pg.url)
 
         # 2. sign in with Google (faked) -> back on login.html, profile from the Google name
@@ -70,15 +70,21 @@ async def main():
         # 3. app as a student: name chip, progress saved to the account
         await pg.goto(BASE + 'index.html#2.1'); await pg.wait_for_timeout(2500)
         check('student chip', 'Ali' in await pg.inner_text('#acctB'))
+        check('account menu: the name is the only button, the menu is closed', await pg.inner_text('#meL') == 'Ali' and not await pg.is_visible('#meM') and not await pg.is_visible('#setB') and not await pg.is_visible('#keyB'))
+        await pg.click('#meB'); await pg.wait_for_timeout(150)
+        check('account menu: profile, panel, teacher and settings inside', await pg.is_visible('#meM') and await pg.is_visible('#acctB a[href="login.html"]') and await pg.is_visible('#acctB a[href="admin.html"]') and await pg.is_visible('#keyB') and await pg.is_visible('#setB') and 'ali@gmail.com' in await pg.inner_text('#meM'))
+        await pg.screenshot(path=ROOT + '/.shots/account-menu.png')
+        await pg.click('#tTitle'); await pg.wait_for_timeout(100)
+        check('account menu: a click outside closes it', not await pg.is_visible('#meM'))
         check('signed-in student sees no welcome screen', await pg.locator('#acctWel').count() == 0)
-        await pg.click('#setB'); await pg.wait_for_timeout(200)
+        await pg.click('#meB'); await pg.click('#setB'); await pg.wait_for_timeout(200)
         st = await pg.inner_text('#setAcc'); check('settings: account shows name, email, role', 'Ali Valiyev' in st and 'ali@gmail.com' in st and 'Student' in st, st[:80])
         check('settings: profile link and sign-out', await pg.locator('#setAcc a[href="login.html"]').count() == 1 and await pg.locator('#setOut').count() == 1)
         await pg.click('#setX')
         m = await mock(); pr = m['progress']
         check('progress upserted', len(pr) == 1 and '2.1' in (pr[0]['data'].get('seen') or {}), str(pr)[:120])
         check('last_seen touched', any(c == 'rpc:touch_last_seen' for c in m['calls']))
-        await pg.click('#keyB'); await pg.wait_for_timeout(400)
+        await pg.click('#meB'); await pg.click('#keyB'); await pg.wait_for_timeout(400)
         check('student cannot use teacher mode', not await pg.evaluate("document.body.classList.contains('teacher')"), await pg.inner_text('#toast'))
 
         # 4. admin page refuses a student
@@ -137,7 +143,7 @@ async def main():
         # 7. app as admin: teacher mode by role, saving locks goes to Supabase
         await pg.goto(BASE + 'index.html#1.1'); await pg.wait_for_timeout(2200)
         check('admin chip shows the panel link', 'Panel' in await pg.inner_text('#acctB') and await pg.locator('#acctB a[href="admin.html"]').count() == 1)
-        await pg.click('#keyB'); await pg.wait_for_timeout(400)
+        await pg.click('#meB'); await pg.click('#keyB'); await pg.wait_for_timeout(400)
         check('teacher mode on for admin', await pg.evaluate("document.body.classList.contains('teacher')"))
         await pg.click('.lk[data-id="2.2"]')
         await pg.wait_for_timeout(400)
@@ -180,7 +186,7 @@ async def main():
             progress: [{user_id:'u2',data:{seen:{'1.1':1},done:{},xp:12}}], cfg: {id:1,open:['1.1','2.1','2.2'],require_login:false},
             session: {user:{id:'u1',email:'tom@gmail.com'}}, calls: [] })); })()""")
         await q.reload(); await q.wait_for_timeout(1800)
-        await q.click('#keyB'); await q.wait_for_timeout(400)
+        await q.click('#meB'); await q.click('#keyB'); await q.wait_for_timeout(400)
         check('class: teacher button opens settings for a non-teacher', not await q.is_hidden('#setP') and 'Create a class' in await q.inner_text('#setAcc'), await q.inner_text('#toast'))
         await q.fill('#clsN', 'Group 101'); await q.click('#clsNB'); await q.wait_for_timeout(600)
         m = await st(); code = m['classes'][0]['code'] if m['classes'] else ''
@@ -189,7 +195,7 @@ async def main():
         await q.screenshot(path=ROOT + '/.shots/class-settings.png')
         await q.click('#setX'); await q.wait_for_timeout(100)
         check('class: chip links to the class page', await q.locator('#acctB a[href="admin.html?class=c1"]').count() == 1)
-        await q.click('#keyB'); await q.wait_for_timeout(400)
+        await q.click('#meB'); await q.click('#keyB'); await q.wait_for_timeout(400)
         check('class: teacher mode for the class teacher', await q.evaluate("document.body.classList.contains('teacher')"))
         await q.click('.lk[data-id="4.1"]'); await q.wait_for_timeout(400)
         m = await st(); check('class: lock goes to the class, not the site', '4.1' in m['classes'][0]['open'] and '4.1' not in m['cfg']['open'], str(m['classes'][0]['open']))
@@ -208,7 +214,7 @@ async def main():
         check('home: the class tile names the class', 'Group 101' in await q.inner_text('#homeK') and 'Panel' in await q.inner_text('#homeP2'), await q.inner_text('#homeK'))
         await q.screenshot(path=ROOT + '/.shots/home-student.png'); await q.click('#homeX')
         check('class: student sees the class locks', await q.locator('.ti.locked').count() == 28, str(await q.locator('.ti.locked').count()))
-        await q.click('#keyB'); await q.wait_for_timeout(400)
+        await q.click('#meB'); await q.click('#keyB'); await q.wait_for_timeout(400)
         check('class: student cannot use teacher mode', not await q.evaluate("document.body.classList.contains('teacher')"))
         check('class: student sees no code and no class page', await q.locator('#clsCode').count() == 0 and await q.locator('#acctB a[href^="admin.html?class"]').count() == 0 and await q.locator('#acctB a[href="admin.html"]').count() == 1)
         await q.click('#setX')
@@ -252,11 +258,11 @@ async def main():
         await q.click('#kDel'); await q.wait_for_timeout(900)
         m = await st(); check('class card: the creator deletes the class', [c['id'] for c in m['classes']] == ['c1'] and not any(x['class_id'] == 'c2' for x in m['class_members']), str([c['id'] for c in m['classes']]))
         # no class: back to the site's own topics
-        await q.goto(BASE + 'index.html#1.1'); await q.wait_for_timeout(1800); await q.click('#setB'); await q.wait_for_timeout(200)
+        await q.goto(BASE + 'index.html#1.1'); await q.wait_for_timeout(1800); await q.click('#meB'); await q.click('#setB'); await q.wait_for_timeout(200)
         await q.click('input[name=clsA][value=""]'); await q.wait_for_timeout(500)
         check('class: "no class" brings back the site topics', await q.locator('.ti.locked').count() == 29 and (await st())['profiles'][0]['active_class'] is None)
         for lang in ('uz', 'ru'):
-            await q.evaluate(f"localStorage.setItem('matqalqon-lang','{lang}')"); await q.reload(); await q.wait_for_timeout(1500); await q.click('#setB'); await q.wait_for_timeout(200)
+            await q.evaluate(f"localStorage.setItem('matqalqon-lang','{lang}')"); await q.reload(); await q.wait_for_timeout(1500); await q.click('#meB'); await q.click('#setB'); await q.wait_for_timeout(200)
             txt = await q.inner_text('#setAcc'); check(f'class section in {lang}', ('Sinflarim' if lang == 'uz' else 'Мои классы').lower() in txt.lower() and 'undefined' not in txt, txt[-80:])
         check('class: no page errors', not errs2, str(errs2[:3]))
         await b.close()

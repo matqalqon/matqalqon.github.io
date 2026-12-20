@@ -39,12 +39,15 @@ const adminHref = () => !ACC.user ? '' : ACC.cls && clsRole(ACC.cls) === 'teache
 const sbConf = () => { const c = window.MQ_CONFIG || {}; return c.supabaseUrl && c.supabaseAnonKey ? c : null; };
 
 function accChip() {
-  let el = $('acctB'); const keys = document.querySelector('#left .lfoot .keys');
-  if (!el && keys) { el = document.createElement('span'); el.id = 'acctB'; el.className = 'acct'; keys.prepend(el); }
+  // the account menu's top part (app/shell.html #meM); the name is the menu's button
+  let el = $('acctB'); const menu = $('meM') || document.querySelector('#left .lfoot .keys');
+  if (!el && menu) { el = document.createElement('div'); el.id = 'acctB'; el.className = 'acct'; menu.prepend(el); }
   if (!el) return;
   const nm = ACC.prof ? (ACC.prof.full_name || ACC.prof.email) : '';
-  el.innerHTML = (ACC.user ? `<a class="keyB" href="login.html" title="${B.esc(ACC.prof ? ACC.prof.email : '')}">👤 <span>${B.esc(nm.split(' ')[0] || '…')}</span></a>` : `<a class="keyB" href="login.html">👤 <span>${au('signIn')}</span></a>`)
-    + (adminHref() ? `<a class="keyB" href="${adminHref()}">⚙ <span>${au('admin')}</span></a>` : '');
+  el.innerHTML = (ACC.user ? `<a class="keyB" role="menuitem" href="login.html">👤 <span><span class="nm"></span><small class="em"></small></span></a>` : `<a class="keyB" role="menuitem" href="login.html?go=google&next=home">👤 <span>${au('signIn')}</span></a>`)
+    + (adminHref() ? `<a class="keyB" role="menuitem" href="${adminHref()}">📊 <span>${au('admin')}</span></a>` : '');
+  if (ACC.user) { el.querySelector('.nm').textContent = nm || '…'; el.querySelector('.em').textContent = (ACC.prof && ACC.prof.email) || ACC.user.email || ''; }
+  const ml = $('meL'); if (ml) ml.textContent = ACC.user ? (nm.split(' ')[0] || '…') : au('signIn');
 }
 function gate() {
   const need = ACC.cfg && ACC.cfg.require_login, blocked = ACC.prof && ACC.prof.role === 'blocked';
