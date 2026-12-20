@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MatQalqon — Odam tanasi 3D</title>
+<meta name="description" content="A 3D human body in Uzbek, Russian and English: every organ system and about 80 organs you can click, with what each does, its place in the anatomy course and the doctors and scientists who study it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
+<script src="config.js"></script>
+<style>
+:root{--ink:#1d2433;--mut:#6b7385;--line:#e2e5eb;--bg:#f4f5f8;--acc:#0e8a73;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+button{font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);min-width:0}
+header .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+header .home b{font-size:18px;white-space:nowrap}header .home small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#brand svg{width:34px;height:34px;display:block}
+header .sp{flex:1}
+#langs{display:flex;gap:4px}#langs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:700;font-size:12px;color:var(--mut)}#langs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#app{display:grid;grid-template-columns:320px 1fr;min-height:0}
+#side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#tabs{display:flex;gap:4px;padding:10px 10px 6px;flex-wrap:wrap}
+#tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--mut)}
+#tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#q{margin:4px 10px 8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px}
+#list{overflow:auto;padding:0 8px 16px;flex:1}
+.row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:7px 8px;font-size:14px;color:var(--ink)}
+.row:hover{background:#f1f3f6}.row.on{background:#e8f4f1}
+.row .dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c,#999)}
+.row .nm{flex:1;min-width:0}.row .nm small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .n{color:var(--mut);font-size:12px}
+.eye{border:0;background:none;font-size:15px;opacity:.8;padding:2px 4px}.eye.off{opacity:.25}
+.sub{padding-left:22px}
+.sub .row{font-size:13.5px;padding:5px 8px}
+.hd{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:12px 8px 4px}
+.intro{font-size:13px;color:var(--mut);margin:2px 8px 8px;line-height:1.45}
+#stage{position:relative;min-height:0;min-width:0;background:radial-gradient(ellipse at 50% 38%,#34405a 0%,#1b2232 55%,#0e121b 100%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+#dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:6px 8px;box-shadow:0 6px 20px rgba(20,30,50,.08);max-width:calc(100% - 20px)}
+#dock button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 9px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
+#dock button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#dock label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+#dock input[type=range]{width:90px}
+#tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.95);color:#1d2433!important;color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;transform:translate(-50%,-140%);white-space:nowrap;display:none}
+#focus{position:absolute;left:12px;top:12px;display:none;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px;font-weight:600;max-width:calc(100% - 24px)}
+#focus button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px}
+#card{position:absolute;right:12px;top:12px;bottom:72px;width:min(380px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(20,30,50,.16);overflow:auto;padding:16px 18px 18px;display:none;font-size:14.5px;line-height:1.5}
+#card.open{display:block}
+#card .x{position:sticky;top:0;float:right;border:1px solid var(--line);background:#fff;border-radius:50%;width:30px;height:30px;font-size:14px}
+#card .sy{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:3px 10px}
+#card h2{margin:8px 0 2px;font-size:22px;line-height:1.2}
+#card .alt{color:var(--mut);font-size:13px;margin-bottom:8px}#card .alt i{color:var(--ink)}
+#card p{margin:6px 0}
+#card .w{color:var(--mut)}
+#card details{margin:8px 0;background:#f6f7fa;border-radius:12px;padding:6px 12px}#card summary{font-weight:700;cursor:pointer;font-size:13.5px}
+#card .fact{background:#fff7e0;border-radius:12px;padding:8px 12px}
+#card h3{font-size:14px;margin:14px 0 6px}
+#card .grp{margin:4px 0 8px}#card .grp b{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;margin:0 4px 5px 0;font-size:13px;color:var(--ink)}
+.chip:hover{border-color:var(--acc);color:var(--acc)}
+.chip.doc{border-color:#9cc9e6}.chip.surg{border-color:#e8a5a5}.chip.sci{border-color:#b9d9a6}
+#card .lvl{font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+#card .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#card .btns button,#card .btns a{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
+#nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;color:#c9d1e0}
+#load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#c9d1e0;font-size:14px;font-weight:600;pointer-events:none;display:flex;align-items:center;gap:10px}
+#load i{width:18px;height:18px;border:3px solid #5ec8b0;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#card .mc{font-size:11px;color:var(--mut,#6b7280);margin:10px 0 0}#card .mc a{color:inherit}
+#credit{position:absolute;right:10px;bottom:4px;font-size:10px;color:#7f8aa0;pointer-events:auto}#credit a{color:#9fb0c8}
+@media (max-width:760px){
+  body{overflow:auto;height:auto;min-height:100dvh;display:block}
+  header .home small{display:none}
+  #app{display:flex;flex-direction:column}
+  #stage{height:calc(100dvh - 54px - var(--sheet,0px));order:1}
+  #side{order:2;border-right:0;border-top:1px solid var(--line)}
+  #list{overflow:visible}
+  #card{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:36dvh;border-radius:18px 18px 0 0;z-index:20;padding-top:22px;transition:max-height .25s}
+  #card.big{max-height:80dvh}
+  #card::before{content:'';position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#cfd5df}
+  #credit{bottom:auto;top:4px}
+  #dock{bottom:8px;gap:4px;padding:5px}#dock button{padding:4px 7px;font-size:12px}#dock input[type=range]{width:64px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <span class="sp"></span><div id="langs"></div>
+</header>
+<div id="app">
+  <aside id="side">
+    <div id="tabs"></div>
+    <input id="q" type="search" autocomplete="off">
+    <div id="list"></div>
+  </aside>
+  <main id="stage">
+    <div id="tip"></div>
+    <div id="focus"><span id="focusT"></span><button id="focusX"></button></div>
+    <div id="card"></div>
+    <div id="dock"></div>
+    <div id="nogl"></div>
+    <div id="load"><i></i><span>3D…</span></div>
+    <div id="credit">3D: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS, CC BY-SA</div>
+  </main>
+</div>
+<script type="module">
+/*COMMON*/
+/*BODYJS*/
+</script>
+</body>
+</html>

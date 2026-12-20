@@ -112,3 +112,18 @@ for name in ('login.html', 'admin.html', 'privacy.html'):
 for f in ('config.js', 'locks.json'):
     shutil.copy(os.path.join(ROOT, 'settings', f), os.path.join(DIST, f))
 print('built login.html, admin.html, privacy.html')
+
+# the 3D human body (content/bio -> body.html; docs/BIOLOGY_PLAN.md)
+from content.bio.body import SYS as B_SYS, SPEC as B_SPEC, PATH as B_PATH, COURSE as B_COURSE, SCHOOL as B_SCHOOL, UNI as B_UNI, ORG as B_ORG
+bio = dict(sys=[dict(id=x['id'], col=x['col'], ic=x['ic'], t=ml(x['t']), d=ml(x['d'])) for x in B_SYS],
+           spec=[dict(id=x['id'], kind=x['kind'], all=x['all'], t=ml(x['t']), d=ml(x['d'])) for x in B_SPEC],
+           path={k: ml(v) for k, v in B_PATH.items()}, course=[ml(c) for c in B_COURSE], school=ml(B_SCHOOL), uni=ml(B_UNI),
+           org=[dict(id=o['id'], sys=o['sys'], also=o['also'], topic=o['topic'], spec=o['spec'], la=o['la'], t=ml(o['t']), w=ml(o['w']), d=ml(o['d']), u=ml(o['u']), f=ml(o['f']) if o['f'] else None) for o in B_ORG])
+bjs = open(os.path.join(APP, 'bio', 'body.js')).read().replace('/*BODY*/null', json.dumps(bio, ensure_ascii=False))
+w = open(os.path.join(APP, 'bio', 'body.html')).read()
+w = w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*BODYJS*/', bjs.replace('</', '<\\/'))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'body.html'), 'w').write(w)
+# the anatomy models (BodyParts3D, CC BY-SA; app/bio/models/LICENSE.md), loaded by body.html as bio/<pack>.js
+shutil.copytree(os.path.join(APP, 'bio', 'models'), os.path.join(DIST, 'bio'), dirs_exist_ok=True)
+print('built body.html', len(w), 'organs', len(B_ORG))

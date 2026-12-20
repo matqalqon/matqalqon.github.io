@@ -1,7 +1,7 @@
 # build/ — turns app/ + content/ into the website and the Android copy
 
 ```bash
-python3 build/build_site.py      # -> dist/ (index.html, login.html, admin.html, config.js, locks.json)
+python3 build/build_site.py      # -> dist/ (index.html, login.html, admin.html, privacy.html, body.html, config.js, locks.json)
 python3 build/build_android.py   # -> android/app/src/main/assets/www/ (needs dist/ and node_modules/)
 ```
 
