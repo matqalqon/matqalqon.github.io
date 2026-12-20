@@ -105,3 +105,20 @@ The constraints behind most choices:
 - **Why:** the textbook's notation (decimal comma, √, °, `cos π/3` without brackets, i written after the number) is not what general maths libraries read, and the single-file build should not grow by a library for one panel. It never runs `eval`.
 - **Alternatives:** math.js (about 170 kB minified, needs its own rewriting of the notation); `Function(...)` like `parseNum` (no complex numbers, and it would run typed text as code).
 - **Expected result:** `tests/check_site.py` types every 1.1 readout back as shown (the drawing must stay) and some new values (it must move).
+
+
+## The 3D body: real anatomy meshes, and realistic close-ups of the main organs (`body.html`)
+- **What:** the human body of the biology part (`docs/BIOLOGY_PLAN.md`) is a page of its own, `dist/body.html`, built from `app/bio/body.js`. It has 84 organs in 13 systems, each its own clickable object. Its text lives in `content/bio/` as `(uz, ru, en)` tuples. Two kinds of 3D model are used:
+  - **The whole body: BodyParts3D** (DBCLS, CC BY-SA), the anatomy meshes of a real body, regrouped into the app's organs by `tools/bio/` and packed with gltfpack (meshopt) into `app/bio/models/{core,musc,skin}.js` (about 5 MB). A tissue shader (mottled colour, bumps, darkened creases) makes them look less like plastic. Small organs the data lacks (nerves, glands, lymph nodes, the uterus…) are drawn from three.js shapes.
+  - **The chosen organ: a textured model by an artist** from Sketchfab, CC BY 4.0 (heart, brain, lungs, liver, stomach, intestines, kidney, uterus, pancreas, eye, mouth and teeth, diaphragm, skull, spine), compressed with gltf-transform (meshopt + WebP) into `app/bio/models/detail/<name>.js`. It loads only when that organ is chosen, takes the place and size of the anatomy mesh, and its author and licence are on the organ's card.
+  - Models are base64 inside `.js` files so that the Android copy can load them from `file://`.
+- **Why:**
+  - The owner found drawn shapes "very poor" and then "plastic toys", and asked for organs that look like the realistic Sketchfab ones. BodyParts3D is free, accurate and split into named structures, so each organ can be lit, hidden or animated on its own. No free model of a whole body has photographic textures, so the realistic models are used one organ at a time, where they matter: alone on the stage.
+  - Loading close-ups on demand keeps the first load small for phones (about 3.5 MB; the close-ups are 0.3–4.5 MB each).
+  - **A page of its own:** the calculus explorer's layout does not fit a body with system and doctor lists and an organ card. Both pages use the same three.js version and `common.js`.
+- **Alternatives:**
+  - three.js shapes only (the first version, about 30 kB): light, but the owner rejected the look;
+  - Z-Anatomy (CC BY-SA, Blender): the same BodyParts3D data, harder to convert;
+  - paid or non-CC-BY Sketchfab models: not allowed to be redistributed in the app;
+  - one realistic model per organ for all 84: free CC BY models exist only for the main soft organs, the skull and the spine. The rest (most bones, joints, glands, single muscles) stay BodyParts3D anatomy.
+- **Expected result:** the whole body loads on a phone in a few seconds, a chosen organ shows alone as a realistic model, every model is credited (`app/bio/models/LICENSE.md`, the card, the line under the drawing), and `tests/check_bio.py` plus the `body` test in `tests/check_site.py` keep the data and the page in step.

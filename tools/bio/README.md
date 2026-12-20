@@ -1,0 +1,35 @@
+# tools/bio: building the anatomy models
+
+Run once when the models change; the results (`app/bio/models/*.js`) are committed, so the build needs no network.
+
+```bash
+git clone --depth 1 https://github.com/niuxito/human-body /tmp/human-body   # BodyParts3D meshes, CC BY-SA 4.0
+cd tools/bio && npm i --no-save gltfpack
+node dump.mjs /tmp/human-body        # decode every structure -> raw/*.bin and boxes.json (names, bounding boxes)
+python3 mapping.py                   # structure -> organ id of content/bio/organs.py (or ctx_musc / ctx_rep / dropped) -> map.json
+node pack.mjs                        # one mesh per organ, simplified and compressed -> out/core.js, musc.js, skin.js
+cp out/*.js ../../app/bio/models/
+```
+
+- `mapping.py` is the place to change which structures make up an organ; it prints any structure left unmapped.
+- `pack.mjs` sets the units (metres x 10, body centred on z = 0) and the simplification ratio per group.
+- The landmarks in `app/bio/body.js` (`LM`, `CANAL`) were measured from these meshes (shoulder, elbow, wrist, hip, knee,
+  ankle, the spinal canal); re-measure them if the source or the units change.
+- Licence and credits: `app/bio/models/LICENSE.md`.
+
+## The close-ups (`app/bio/models/detail/`)
+
+Realistic models of single organs from Sketchfab: only models marked downloadable with the CC BY 4.0 licence.
+The Sketchfab API needs a token; in the cloud environment it is a saved network secret (never put it in the repo).
+
+- search: `https://api.sketchfab.com/v3/search?type=models&q=human+heart&downloadable=true&license=by`
+- download: `https://api.sketchfab.com/v3/models/<uid>/download` gives `glb.url`
+
+```bash
+npm i --no-save @gltf-transform/cli
+npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress webp --texture-size 1024 --simplify-ratio 0.5
+```
+
+Wrap `out.glb` as `app/bio/models/detail/<name>.js` = `(window.MQDETAIL=window.MQDETAIL||{})["<name>"]="<base64>"`,
+then add it to `DETAIL` and `CREDIT` in `app/bio/body.js` (which organs use it, which parts to keep, a turn to face
+the front) and a row to `app/bio/models/LICENSE.md`.

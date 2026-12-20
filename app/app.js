@@ -181,14 +181,19 @@ function renderSecTheory(body) {
 const HT = {
   uz: { sub: 'Hisob (Calculus) · S. S. Sadaddinova', cont: 'Davom etish', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
     cls: 'Sinfim', noCls: "Sinfga qo'shilish", noClsP: "O'qituvchi aytgan kod bilan", mkP: "yoki o'z sinfingizni yarating", tP: n => `o'qituvchi · kod ${n}`, sP: 'talaba', frz: 'muzlatilgan',
-    panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami" },
+    panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami",
+    subj: 'Fanlar', math: 'Matematika', mathP: 'Hisob · 7 bob, 32 mavzu', bio: 'Biologiya: Odam tanasi 3D', bioP: "80 dan ortiq a'zo, shifokorlar va olimlar" },
   ru: { sub: 'Hisob (Calculus) · С. С. Сададдинова', cont: 'Продолжить', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
     cls: 'Мой класс', noCls: 'Присоединиться к классу', noClsP: 'По коду от преподавателя', mkP: 'или создайте свой класс', tP: n => `преподаватель · код ${n}`, sP: 'студент', frz: 'заморожен',
-    panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста' },
+    panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста',
+    subj: 'Предметы', math: 'Математика', mathP: 'Hisob · 7 глав, 32 темы', bio: 'Биология: тело человека 3D', bioP: 'Более 80 органов, врачи и учёные' },
   en: { sub: 'Hisob (Calculus) · S. S. Sadaddinova', cont: 'Continue', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
     cls: 'My class', noCls: 'Join a class', noClsP: 'With the code from your teacher', mkP: 'or create your own class', tP: n => `teacher · code ${n}`, sP: 'student', frz: 'frozen',
-    panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size' } };
+    panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size',
+    subj: 'Subjects', math: 'Mathematics', mathP: 'Hisob · 7 chapters, 32 topics', bio: 'Biology: the human body in 3D', bioP: 'More than 80 organs, doctors and scientists' } };
 const ht = k => HT[B.LANG][k];
+// the biology page (body.html) is built next to index.html on the website and in the APK, not in the claude.ai copy
+const HAS_BODY = !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
 let homeCh = null;   // the chapter unfolded on the home page (the current topic's at first)
 function renderHome() {
   const t = TOPICS[cur], chs = [...new Set(TOPICS.map(x => x.ch))], seen = B.S.seen || {}, nSeen = TOPICS.filter(x => seen[x.id]).length;
@@ -199,6 +204,7 @@ function renderHome() {
   $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b><small>${B.esc(ht('sub'))}</small></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
     + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx"><small>${ht('cont')}</small><b>§ ${t.id} · ${B.esc(tx(t.t))}</b><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i><small>${ht('expl')(nSeen)}</small></span></button>`
     + (acc ? tile('homeK', '👥') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
+    + (HAS_BODY ? `<h3 class="hsec">${ht('subj')}</h3><div class="tiles"><button class="tile" id="homeM"><span class="ic">∫</span><span class="tx"><b>${ht('math')}</b><small>${ht('mathP')}</small></span></button><a class="tile" id="homeBio" href="body.html"><span class="ic">🫀</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a></div>` : '')
     + `<h3 class="hsec">${ht('topics')}</h3>`
     + chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length, open = ch === homeCh;
       return `<section class="hch${open ? ' open' : ''}"><button class="chb" data-ch="${ch}" aria-expanded="${open}"><span class="rn">${ROMAN[ch]}</span><span class="nm">${B.esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><span class="ct">${n} / ${ids.length}</span><span class="cv">${open ? '▾' : '▸'}</span></button>`
@@ -215,7 +221,7 @@ function renderHome() {
 function openHome() { homeCh = null; renderHome(); $('homeP').hidden = false; document.body.classList.remove('menu'); $('homeX').focus(); }
 function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') try { history.replaceState(null, '', location.pathname + location.search + '#' + TOPICS[cur].id); } catch (e) {} }
 $('homeP').addEventListener('click', e => {
-  if (e.target.id === 'homeP' || e.target.closest('#homeX') || e.target.closest('#homeC')) { closeHome(); return; }
+  if (e.target.id === 'homeP' || e.target.closest('#homeX') || e.target.closest('#homeC') || e.target.closest('#homeM')) { closeHome(); return; }
   if (e.target.closest('#homeS')) { closeHome(); openSettings(); return; }
   if (e.target.closest('#homeP2')) { let A = null; try { A = ACC; } catch (_) {} location.href = A && A.user ? 'admin.html' : 'login.html?go=google&next=home'; return; }
   if (e.target.closest('#homeK')) { let A = null; try { A = ACC; } catch (_) {}

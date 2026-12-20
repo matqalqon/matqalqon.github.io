@@ -1,0 +1,61 @@
+# The biology gate (CI job "Maths"): the data of the 3D body (content/bio/) is complete and consistent.
+# There is no SymPy for anatomy, so this checks the structure; the teacher checks the facts (docs/BIOLOGY_PLAN.md, section 6).
+#  - every text is a (uz, ru, en) tuple with three non-empty strings; Uzbek in Latin script (no Cyrillic), Russian in Cyrillic
+#  - every organ has a known system, a course topic 1-12, at least one specialist, a Latin name, and a shape in app/bio/body.js
+#  - every specialist is used (or works with the whole body), every system and every course topic has organs
+import os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from content.bio.body import SYS, SPEC, PATH, COURSE, SCHOOL, UNI, ORG
+
+bad = []
+def check(name, ok):
+    if not ok: bad.append(name); print('FAIL', name)
+CYR = re.compile('[А-Яа-яЁё]')
+def text3(name, v, need=True):
+    if v is None and not need: return
+    if not (isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) and x.strip() for x in v)):
+        check(f'{name}: three non-empty languages', False); return
+    check(f'{name}: Uzbek in Latin script', not CYR.search(v[0]))
+    check(f"{name}: Uzbek uses ' (not ʻ ʼ ‘ ’) for o'/g'", not re.search('[ʻʼ‘’]', v[0]))
+    check(f'{name}: Russian in Cyrillic', bool(CYR.search(v[1])) or not re.search('[A-Za-z]{4}', v[1]))
+    check(f'{name}: English without Cyrillic', not CYR.search(v[2]))
+
+sys_ids = [s['id'] for s in SYS]; spec_ids = [s['id'] for s in SPEC]; org_ids = [o['id'] for o in ORG]
+check('system ids are unique', len(set(sys_ids)) == len(sys_ids))
+check('specialist ids are unique', len(set(spec_ids)) == len(spec_ids))
+check('organ ids are unique', len(set(org_ids)) == len(org_ids))
+check('12 course topics (OAN1204)', len(COURSE) == 12)
+for s in SYS:
+    text3('system ' + s['id'], s['t']); text3('system ' + s['id'] + ' text', s['d'])
+    check(f"system {s['id']}: colour", re.fullmatch(r'#[0-9a-f]{6}', s['col']) is not None)
+    check(f"system {s['id']}: has organs", any(o['sys'] == s['id'] or s['id'] in o['also'] for o in ORG))
+for s in SPEC:
+    text3('specialist ' + s['id'], s['t']); text3('specialist ' + s['id'] + ' text', s['d'])
+    check(f"specialist {s['id']}: kind", s['kind'] in PATH)
+    check(f"specialist {s['id']}: used by an organ or whole-body", s['all'] or any(s['id'] in o['spec'] for o in ORG))
+for k, v in PATH.items(): text3('path ' + k, v)
+for i, c in enumerate(COURSE): text3(f'course topic {i + 1}', c)
+text3('school', SCHOOL); text3('university', UNI)
+js = open(os.path.join(ROOT, 'app', 'bio', 'body.js')).read()
+shapes = set(re.findall(r"put\('([a-zA-Z]+)'", js))   # organs drawn from shapes
+# organs from the anatomy models: node names '<organ>' or '<organ>~<tissue>' in the GLBs inside app/bio/models/*.js
+import base64, struct, glob, json
+for f in glob.glob(os.path.join(ROOT, 'app', 'bio', 'models', '*.js')):
+    t = open(f).read(); arr = json.loads(t[t.index('=[') + 1:t.rindex(']') + 1])
+    for b64 in arr:
+        g = base64.b64decode(b64); ln = struct.unpack('<I', g[12:16])[0]; gj = json.loads(g[20:20 + ln])
+        shapes |= {n['name'].split('~')[0] for n in gj.get('nodes', []) if n.get('name') and not n['name'].startswith('ctx_')}
+for o in ORG:
+    n = 'organ ' + o['id']
+    for k in ('t', 'w', 'd', 'u'): text3(f'{n} {k}', o[k])
+    text3(n + ' fact', o['f'], need=False)
+    check(f'{n}: system', o['sys'] in sys_ids and all(a in sys_ids and a != o['sys'] for a in o['also']))
+    check(f'{n}: course topic 1-12', 1 <= o['topic'] <= 12)
+    check(f'{n}: specialists', len(o['spec']) > 0 and all(s in spec_ids for s in o['spec']) and len(set(o['spec'])) == len(o['spec']))
+    check(f'{n}: Latin name', bool(o['la'].strip()) and not CYR.search(o['la']))
+    check(f'{n}: has a shape (app/bio/body.js or the models)', o['id'] in shapes)
+for sh in shapes - set(org_ids): check(f'shape {sh} in body.js has organ data', False)
+for i in range(2, 13): check(f'course topic {i} has organs', any(o['topic'] == i for o in ORG))   # topic 1 (bone tissue) shows the skeleton
+print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
+sys.exit(1 if bad else 0)

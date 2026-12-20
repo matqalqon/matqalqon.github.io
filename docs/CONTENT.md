@@ -43,3 +43,10 @@ Entries are `[regex, topics|null, name{uz,ru,en}, meaning{uz,ru,en}]`.
 2. Add handles and layers in `app/interact.js` (`ext('myKey', {...})`).
 3. Set `sc='myKey'` on the topic.
 4. Rebuild, run `tests/check_site.py` (every handle must drag) and `tests/tools/contact_sheets.py` (look at the contact sheet).
+
+## Biology: the 3D body (`content/bio/`)
+- **An organ:** add or change its `O(...)` in `content/bio/organs.py`: id, system, course topic (1–12 of OAN1204), specialists, then `(uz, ru, en)` tuples for the name, where it is, what it does, the university layer and an optional fact. `also=[...]` lists other systems it belongs to.
+- **Its shape:** a new organ id needs a shape in `app/bio/body.js` (`put('<id>', geometry, colour)`). `tests/check_bio.py` fails until the data and the drawing match.
+- **A specialist:** `S(...)` in `content/bio/body.py`, with kind `doc` (treats), `surg` (operates) or `sci` (researches); `all=True` for one who works with the whole body.
+- **Facts:** use the books in the anatomy program (Sapin & Bilich, Ahmedov's atlas). Write a number as a range a textbook gives, and do not add anything you cannot find there. Use a decimal comma in all three languages (`1,5 kg`); the build turns it into a point for English.
+- Then run `python3 tests/check_bio.py` and rebuild.

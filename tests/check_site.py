@@ -276,6 +276,7 @@ async def composer(b):
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
+    check('home: a Subjects row links to the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'Biology' in await pg.inner_text('#homeBio'))
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
     await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)
@@ -409,6 +410,86 @@ async def lesson_note(b):
     check('no JavaScript errors (lesson note)', not errs, str(errs[:3])); await pg.close()
     print('lesson note: subsection why, step buttons, step text in the theory pane, reset view')
 
+BODY_URL = 'file://' + ROOT + '/dist/body.html'
+READY = "window.BODY && BODY.LOADED.has('core')"
+
+async def body(b):
+    # the 3D human body (dist/body.html): every organ's card in three languages, every specialist, the tabs,
+    # search, hiding systems, male/female, picking on the drawing, the heartbeat, a link, and a phone
+    pg = await b.new_page(viewport={'width': 1440, 'height': 860}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.add_init_script("localStorage.removeItem('matqalqon-body2');")
+    await pg.route('**/*', route)
+    for lang in ('uz', 'ru', 'en'):
+        await pg.evaluate(f"localStorage.setItem('matqalqon-lang', '{lang}')") if lang != 'uz' else None
+        await pg.goto(BODY_URL); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
+        if lang == 'uz':
+            n = await pg.evaluate('BODY.D.org.length')
+            sc = await pg.evaluate('BODY.loadAll().then(() => BODY.shapeCheck())')
+            check('body: 80+ organs, every one drawn from the models or shapes (and no shape without data)', n >= 80 and not sc['missing'] and not sc['extra'], str(sc))
+        res = await pg.evaluate("""() => { const out = []; const L = document.documentElement.lang;
+          for (const o of BODY.D.org) { BODY.openOrgan(o.id); const c = document.getElementById('card'), t = c.innerText;
+            if (!c.classList.contains('open') || !t.includes(o.t[L]) || !t.includes('OAN1204') || !c.querySelector('.chip.doc, .chip.surg')) out.push('organ ' + o.id);
+            if (/(?<!is )\\bundefined\\b|\\bNaN\\b|\\[object Object\\]/.test(t)) out.push('bad text ' + o.id); }
+          for (const s of BODY.D.spec) { BODY.openSpec(s.id); const t = document.getElementById('card').innerText;
+            if (!t.includes(s.t[L]) || (!s.all && !document.querySelector('#card .chip[data-org]'))) out.push('spec ' + s.id);
+            if (!s.all && (!BODY.ST.focus || !BODY.ST.focus.ids.size)) out.push('spec focus ' + s.id); }
+          return out; }""")
+        check(f'body ({lang}): every organ card and specialist card is complete', not res, str(res[:5]))
+        for tab in ('sys', 'doc', 'sci', 'course'):
+            await pg.click(f'#tabs [data-tab="{tab}"]'); await pg.wait_for_timeout(50)
+            check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row').count() >= 4)
+    # back to Uzbek for the rest
+    await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await pg.goto(BODY_URL); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(500)
+    await pg.fill('#q', 'сердце'); await pg.wait_for_timeout(50)
+    check('body: search finds an organ in another language', await pg.locator('#list [data-org="heart"]').count() == 1)
+    await pg.fill('#q', 'kardiolog'); await pg.wait_for_timeout(50)
+    check('body: search finds a specialist', await pg.locator('#list [data-sp="kardiolog"]').count() == 1)
+    await pg.fill('#q', ''); await pg.click('#tabs [data-tab="sys"]')
+    await pg.click('[data-eye="skel"]'); await pg.wait_for_timeout(50)
+    check('body: the eye hides a system', not await pg.evaluate('BODY.G.femur.visible'))
+    await pg.click('[data-eye="skel"]'); await pg.click('[data-eye="musc"]')
+    await pg.wait_for_function("BODY.LOADED.has('musc')", timeout=60000); await pg.wait_for_timeout(100)
+    check('body: the eye shows a system (muscles start hidden, their models load then)', await pg.evaluate('BODY.G.femur.visible && BODY.G.biceps.visible && BODY.G.biceps.children.length > 0'))
+    await pg.click('[data-eye="musc"]')
+    await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
+    check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
+    await pg.click('[data-sex="m"]')
+    # picking: focus the heart's system, then press the heart on the drawing
+    await pg.click('[data-sys="cardio"]'); await pg.wait_for_timeout(1500)
+    xy = await pg.evaluate("""() => { const B = BODY, v = new B.G.heart.parent.position.constructor(); B.ANIM.heart.getWorldPosition(v);
+      v.project(B.camera); const r = B.renderer.domElement.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }""")
+    await pg.mouse.click(xy[0], xy[1]); await pg.wait_for_timeout(300)
+    check('body: pressing the heart on the drawing opens its card', await pg.evaluate("BODY.ST.sel") == 'heart', str(await pg.evaluate('BODY.ST.sel')))
+    check('body: the chosen organ is shown alone (every other organ switched off)', await pg.evaluate("(BODY.G.heart.visible || BODY.DET.visible) && !BODY.G.femur.visible && !BODY.G.liver.visible && !BODY.G.aorta.visible"))
+    try: await pg.wait_for_function("BODY.DET.visible && BODY.DET.userData.id === 'heart'", timeout=60000); det = True
+    except Exception: det = False
+    check('body: the chosen heart is shown as the realistic textured model, credited on its card', det and not await pg.evaluate('BODY.G.heart.visible')
+          and 'CC BY 4.0' in await pg.inner_text('#card .mc'))
+    # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
+    # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
+    b1 = await pg.evaluate('BODY.beat()')
+    try: await pg.wait_for_function(f'BODY.beat() !== {b1!r}', timeout=30000)
+    except Exception: pass
+    b2 = await pg.evaluate('BODY.beat()')
+    curve = await pg.evaluate('[0.1, 0.32, 0.7].map(BODY.heartScale)')
+    hs = await pg.evaluate('Math.abs(BODY.ANIM.heart.scale.x - BODY.heartScale(BODY.beat()))')
+    check('body: the heart beats', b1 != b2 and curve[0] < 0.95 and curve[1] < 0.98 and curve[2] > 0.999 and hs < 0.03, str([b1, b2, curve, hs]))
+    await pg.screenshot(path=ROOT + '/.shots/body-heart.png')
+    await pg.click('#card .x'); await pg.wait_for_timeout(50)
+    check('body: ✕ closes the card and brings the whole body back', not await pg.is_visible('#card') and await pg.evaluate('BODY.G.femur.visible && BODY.G.liver.visible'))
+    await pg.goto(BODY_URL + '#nevrolog'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
+    check('body: a #specialist link opens its card and lights up its organs', 'Nevrolog' in await pg.inner_text('#card') and await pg.evaluate("BODY.ST.focus && BODY.ST.focus.ids.has('cerebrum')"))
+    check('body: the logo goes to the home page', (await pg.get_attribute('#homeA', 'href')).endswith('index.html#home'))
+    check('no JavaScript errors (body)', not errs, str(errs[:3])); await pg.close()
+    ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
+    ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)
+    await ph.goto(BODY_URL + '#liver'); await ph.wait_for_function(READY, timeout=90000); await ph.wait_for_timeout(800)
+    box = await ph.evaluate("(() => { const c = document.getElementById('card').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [c.top, c.bottom, s.height, innerHeight]; })()")
+    check('body (phone): the card is a bottom sheet and the drawing fills the space above it', box[1] <= box[3] + 1 and box[0] > box[3] * 0.4 and box[2] > 300 and abs(box[0] - (54 + box[2])) < 60, str(box))
+    await ph.screenshot(path=ROOT + '/.shots/body-phone.png')
+    check('no JavaScript errors (body, phone)', not errs, str(errs[:3])); await ph.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -424,6 +505,7 @@ async def main():
         await composer(b)
         await flat_view(b)
         await phone_fit(b)
+        await body(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

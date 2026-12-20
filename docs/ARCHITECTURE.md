@@ -6,8 +6,8 @@ Why each tool is used, and what else was considered, is in `docs/DECISIONS.md`. 
 
 | Folder | What it holds | Runs where |
 |---|---|---|
-| `app/` | Everything that runs in the browser: the 3D explorer (`*.js`, `shell.html`), the old quiz page it is built on (`quiz/template.html`), and the account pages (`web/`) | Browser |
-| `content/` | The textbook: 32 topics (`topics/ch1.py` … `ch7.py`) and the 25 quiz lessons (`quiz/`). Python data plus a SymPy check for every answer | Build time only |
+| `app/` | Everything that runs in the browser: the 3D explorer (`*.js`, `shell.html`), the old quiz page it is built on (`quiz/template.html`), the account pages (`web/`) and the 3D human body (`bio/`) | Browser |
+| `content/` | The textbook: 32 topics (`topics/ch1.py` … `ch7.py`) and the 25 quiz lessons (`quiz/`), Python data plus a SymPy check for every answer; and biology (`bio/`): the body's systems, organs and specialists | Build time only |
 | `build/` | Scripts that turn `app/` + `content/` into the website (`dist/`) and the Android copy | Your computer / CI |
 | `settings/` | The teacher's settings: `config.js` (Supabase) and `locks.json` (open topics) | Copied next to the pages |
 | `tests/` | The CI gates (`check_*.py`), their shared `helpers.py`, and diagnostic scripts in `tests/tools/` | Your computer / CI |
@@ -31,9 +31,10 @@ app/kit.js scenes.js interact.js glossary.js app.js account.js voice.js ►  3. 
                                                                               inject TOPICS / CHS / DEFAULT_OPEN as JSON
 app/web/login.html admin.html + common.js ─────────────────────────────►   4. build the account pages
 settings/config.js, settings/locks.json ───────────────────────────────►   5. copy them next to the pages
+content/bio/*.py + app/bio/body.html, body.js + common.js ─────────────►   6. build body.html (the 3D human body)
                                                                          │
                                                                          ▼
-                                    dist/  index.html (one self-contained file), login.html, admin.html, config.js, locks.json
+                                    dist/  index.html (one self-contained file), login.html, admin.html, privacy.html, body.html, config.js, locks.json
                                          │                                    │
                                          │ CI: Browser tests, then            │ build/build_android.py: local fonts and KaTeX,
                                          ▼ Deploy to GitHub Pages             ▼ esbuild bundles three.js + the module (no ES modules on file://)
@@ -82,6 +83,21 @@ settings/config.js, settings/locks.json ─────────────�
   - AI sheet: Claude via `claude.use('sample')`, provider deep links, photo solve with "answers only / with explanation";
   - progress (localStorage + `db` per user at `data/users/<id>/progress`);
   - tooltips, I18N.
+
+## The 3D body (`body.html`)
+
+- **Data:** `content/bio/body.py` holds the systems (`SYS`), the specialists (`SPEC`, kind `doc` / `surg` / `sci`, `all` for whole-body ones), `PATH` (how to become one), the 12 topics of the anatomy course (`COURSE`), and the school and university labels. `content/bio/organs.py` holds `ORG`, one `O(...)` per organ: id, system, course topic, specialists, name, Latin name, where, what it does, the university layer, a fact, and other systems (`also`). The build puts it all into `body.js` as `/*BODY*/` JSON, with the EN decimal point (`ml`).
+- **Models (`app/bio/models/`):** `core.js` (organs and bones), `musc.js` (muscles) and `skin.js`, loaded as needed by `loadPack()`. Each is meshopt-compressed glTF as base64; a mesh is named `<organ>` or `<organ>~<tissue>` (a tissue with its own look, e.g. the heart's fat), `ctx_*` meshes are context only. `addModel()` puts each into the organ's group `G[id]`. Built by `tools/bio/`.
+- **Drawing (`app/bio/body.js`):** units are decimetres, the feet are at y = 0, and the body faces +z (the person's right side is −x). `LM(s)` gives the joints of one side, measured from the meshes. Organs missing from the data are drawn in code with `put(id, geometry, material)`. Materials come from `mat()`: a physical material with a tissue shader (mottled colour, bumps, darker creases from the `cav` vertex value, and a glow for the chosen organ).
+- **Close-ups (`DETAIL`, `showDetail()`):** when an organ is chosen it is shown alone; if `DETAIL[id]` names a file, `bio/detail/<f>.js` is loaded once, the parts matching `only` are kept, and the model is scaled to the organ's anatomy mesh (or the organs in `ref`) and put in its place, in the group `DET`, while the organ's own mesh is hidden. The camera turns slowly around it. `CREDIT[f]` gives the model's name, author and Sketchfab page for the card (`modelCredit()`).
+- **Looks:** `applyLook()` sets every organ from the state `ST`:
+  - hidden systems (👁) are hidden (muscles and skin start hidden);
+  - with a focus (a system, a doctor, a course topic), the rest fades;
+  - with an organ chosen, every other organ is switched off.
+- **Picking:** `pick()` casts a ray and prefers the deepest layer under the pointer (organs, then bones, then muscles, then skin).
+- **Animation:** the heart's pivot scales with a lub-dub pattern at the *Puls* rate (the heart close-up too); the lungs and the diaphragm follow the *Nafas* rate; blood drops move along the vessels and signals along the nerves.
+- **Card:** `openOrgan(id)` and `openSpec(id)`. A `#id` link opens either one (`body.html#heart`, `body.html#kardiolog`). On wide screens the camera is panned so the drawing stays centred beside the card; on phones the card is a bottom sheet and the stage shrinks above it.
+- **For tests:** `window.BODY`.
 
 ## Data
 
