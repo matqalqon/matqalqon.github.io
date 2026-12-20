@@ -168,11 +168,9 @@ async def panes(b):
         box = lambda sel: pg.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()")
         check(f'phone {name}: "why" alone on start', await pg.is_visible('.pane[data-m="why"]') and not await pg.is_visible('#dz'))
         await pg.click('.ms[data-m="dz"]'); await pg.wait_for_timeout(300)
-        await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone: the step note is one title line, a tap opens it
-        check(f'phone {name}: the step note is one line', await pg.is_visible('#note .nt b') and not await pg.is_visible('#note .nt > div'))
-        await pg.click('#note .nt b'); await pg.wait_for_timeout(150)
-        check(f'phone {name}: a tap opens the whole note', await pg.is_visible('#note .nt > div'))
-        await pg.click('#note .nt b'); await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)
+        await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone: no step text over it (it is in the theory pane)
+        check(f'phone {name}: no step text over the drawing', await pg.locator('#note .nt').count() == 0)
+        await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)
         w, d = await box('.pane[data-m="why"]'), await box('#dz')
         check(f'phone {name}: "why" and the drawing are both on screen', w[3] > 80 and d[3] > 80 and (d[1] >= w[1] + w[3] - 1 if name == 'portrait' else d[0] >= w[0] + w[2] - 1), f'{w} {d}')
         check(f'phone {name}: the five missions fit in one row', len(set(round(t[1]) for t in [await box(f'.ms[data-m="{m}"]') for m in ('why', 'th', 'dz', 'ex', 'pr')])) == 1)
@@ -362,44 +360,35 @@ async def lesson_note(b):
     check('1.1: the why pane follows the subsection (1.1.1 and 1.1.2 differ)', w1 and w2 and w1 != w2, f'{w1[:40]} | {w2[:40]}')
     check('1.1: the topic-wide why sits in a fold', await pg.locator('details.whyAll #w2').count() == 1 and not await pg.is_visible('#w2'))
     await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone
+    check('1.1: no step text over the drawing', await pg.locator('#note .nt').count() == 0 and not (await pg.inner_text('#note')).strip())
     await pg.evaluate("MQ3.setParam('st', 4)"); await pg.wait_for_function("document.querySelectorAll('#note .ns button').length === 3", timeout=5000)
-    check('1.1.4: the note has sub-step buttons z·w, zⁿ, ⁿ√z', await pg.locator('#note .ns button').count() == 3)
-    await pg.evaluate("document.getElementById('note').classList.add('away')"); await pg.mouse.move(5, 5); await pg.wait_for_timeout(400)
-    check('1.1.4: a faded note keeps its step buttons fully visible', await pg.evaluate("[...document.querySelectorAll('#note .ns button')].every(b => { for (let e = b; e; e = e.parentElement) if (+getComputedStyle(e).opacity < 1) return false; return true; })"))
+    check('1.1.4: only the step buttons z·w, zⁿ, ⁿ√z over the drawing', await pg.locator('#note .ns button').count() == 3 and await pg.locator('#note b, #note div').count() == 0)
     await pg.click('#note .ns button[data-st="6"]')
     try: await pg.wait_for_function("MQ3.stage.params.st === 6 && !!document.querySelector('#note .ns button.on[data-st=\"6\"]')", timeout=5000); moved = True
-    except Exception: moved = False   # the note redraws on the scene's next frame: wait for it, slow machines included
-    check('1.1.4: a sub-step button moves the drawing', moved, str(await pg.evaluate("MQ3.stage.params.st")))
-    await pg.evaluate("MQ3.setParam('st', 7)"); await pg.wait_for_timeout(200)
-    check('1.1.5: one step, no sub-step buttons', await pg.locator('#note .ns').count() == 0)
-    for h, short in ((640, True), (1000, False)):
-        await pg.set_viewport_size({'width': 1366, 'height': h}); await pg.wait_for_timeout(300)
-        nh = await pg.evaluate("document.getElementById('note').getBoundingClientRect().height")
-        sh = await pg.evaluate("document.getElementById('stage').getBoundingClientRect().height")
-        body = await pg.is_visible('#note .nt > div')
-        if short:
-            check('short screen: the step note is one line, the drawing keeps its room', nh < 50 and not body and sh > 0.6 * (h - 120), f'note {nh}, stage {sh}')
-            await pg.click('#note .nt b'); await pg.wait_for_timeout(150)
-            sh2 = await pg.evaluate("document.getElementById('stage').getBoundingClientRect().height")
-            check('short screen: a click opens the note over the drawing', await pg.is_visible('#note .nt > div') and await pg.evaluate("getComputedStyle(document.getElementById('note')).position") == 'absolute' and sh2 >= sh, f'{sh} -> {sh2}')
-            await pg.click('#note .nt b'); await pg.wait_for_timeout(150)
-            check('short screen: a second click closes it', not await pg.is_visible('#note .nt > div'))
-        else:
-            check('tall screen: the whole note shows', body)
-            st = await pg.evaluate("(()=>{const n=document.getElementById('note').getBoundingClientRect(), s=document.getElementById('stage').getBoundingClientRect(); return [n.top, s.top, getComputedStyle(document.getElementById('note')).position]})()")
-            check('computer: the note is a card over the top of the drawing', st[2] == 'absolute' and st[1] <= st[0] + 10, str(st))
-            # zoom into the drawing until it reaches the note: the text folds to its title and fades; Reset view lights up and puts it back
-            box = await pg.locator('#stage canvas').bounding_box()
-            await pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
-            for _ in range(12): await pg.mouse.wheel(0, -400); await pg.wait_for_timeout(40)
-            await pg.mouse.move(box['x'] + box['width'] - 30, box['y'] + box['height'] - 120); await pg.wait_for_timeout(900)
-            away = await pg.evaluate("document.getElementById('note').classList.contains('away')")
-            check('the drawing reaches the note: its text folds away and fades', away and not await pg.is_visible('#note .nt > div') and float(await pg.evaluate("getComputedStyle(document.querySelector('#note .nt > b')).opacity")) < .5)
-            check('Reset view lights up after a zoom', await pg.evaluate("document.getElementById('resetV').classList.contains('moved')"))
-            await pg.click('#resetV'); await pg.wait_for_timeout(700)
-            check('Reset view: the drawing goes back, the button goes quiet', not await pg.evaluate("document.getElementById('resetV').classList.contains('moved')") and not await pg.evaluate("MQ3.stage.moved"))
+    except Exception: moved = False   # the buttons redraw on the scene's next frame: wait for it, slow machines included
+    check('1.1.4: a step button moves the drawing', moved, str(await pg.evaluate("MQ3.stage.params.st")))
+    # the step text is the theory pane's "On the drawing" box, and follows the step
+    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(500)
+    t6 = await pg.inner_text('.pane[data-m="th"] .thNote')
+    check('theory pane: "On the drawing" box with the step text and the step buttons', 'CHIZMADA' in t6.upper() and await pg.locator('.pane[data-m="th"] .thNote > div').count() == 1 and await pg.locator('.pane[data-m="th"] .thNote .ns button').count() == 3, t6[:80])
+    await pg.click('.pane[data-m="th"] .thNote button[data-st="5"]')
+    try: await pg.wait_for_function("MQ3.stage.params.st === 5 && document.querySelector('.pane[data-m=\"th\"] .thNote').innerText !== %s" % json.dumps(t6), timeout=5000); ok = True
+    except Exception: ok = False
+    check('theory pane: its step buttons move the drawing and the box follows', ok)
+    await pg.evaluate("MQ3.setParam('st', 7)"); await pg.wait_for_timeout(500)
+    check('1.1.5: one step, no step buttons', await pg.locator('#note .ns').count() == 0 and await pg.locator('.pane[data-m="th"] .thNote .ns').count() == 0)
+    check('theory pane: 1.1.5 box shows its step', '1.1.5' in await pg.inner_text('.pane[data-m="th"] .thNote'))
+    # Reset view lights up after a zoom and puts the drawing back
+    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(400)
+    box = await pg.locator('#stage canvas').bounding_box()
+    await pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    for _ in range(6): await pg.mouse.wheel(0, -400); await pg.wait_for_timeout(40)
+    await pg.wait_for_timeout(600)
+    check('Reset view lights up after a zoom', await pg.evaluate("document.getElementById('resetV').classList.contains('moved')"))
+    await pg.click('#resetV'); await pg.wait_for_timeout(600)
+    check('Reset view: the drawing goes back, the button goes quiet', not await pg.evaluate("document.getElementById('resetV').classList.contains('moved')") and not await pg.evaluate("MQ3.stage.moved"))
     check('no JavaScript errors (lesson note)', not errs, str(errs[:3])); await pg.close()
-    print('lesson note: subsection why, sub-steps, short screens')
+    print('lesson note: subsection why, step buttons, step text in the theory pane, reset view')
 
 async def main():
     async with async_playwright() as p:
