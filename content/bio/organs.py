@@ -441,6 +441,11 @@ O('uterus', 'rep', 8, ['ginekolog'], ("Bachadon", "Матка", "Uterus"), "Uter
   ("Chanoqda, siydik pufagi va to'g'ri ichak orasida (ayollarda).", "В тазу между мочевым пузырём и прямой кишкой (у женщин).", "In the pelvis between the bladder and the rectum (in women)."),
   ("Homila shu yerda rivojlanadi va tug'ruqda uni tashqariga chiqaradi.", "Здесь развивается плод; при родах матка его изгоняет.", "The baby develops here, and the uterus pushes it out during birth."),
   ("Muskulli (silliq muskul) a'zo; ichki qavati (endometriy) har oy yangilanadi.", "Мышечный (гладкомышечный) орган; внутренний слой (эндометрий) обновляется каждый месяц.", "A muscular (smooth muscle) organ; its lining (endometrium) renews every month."))
+O('breasts', 'rep', 8, ['ginekolog', 'onkolog', 'plastik'], ("Sut bezlari (ko'krak)", "Молочные железы (грудь)", "Breasts (mammary glands)"), "Glandulae mammariae",
+  ("Ko'krak qafasining old tomonida, katta ko'krak muskuli ustida (ayollarda rivojlangan).", "На передней стенке груди, поверх большой грудной мышцы (развиты у женщин).", "On the front of the chest, over the pectoralis major muscle (developed in women)."),
+  ("Tug'ruqdan keyin bolani boqish uchun sut hosil qiladi.", "После родов вырабатывают молоко для кормления ребёнка.", "Make milk to feed the baby after birth."),
+  ("15–20 bo'lakdan iborat, ularning sut yo'llari so'rg'ichga ochiladi; atrofi yog' to'qimasi. Prolaktin sut hosil qildiradi, oksitotsin uni chiqaradi.", "Состоят из 15–20 долей, их млечные протоки открываются на соске; вокруг жировая ткань. Пролактин вызывает образование молока, окситоцин — его выделение.", "Made of 15–20 lobes whose milk ducts open at the nipple, set in fat. Prolactin makes the milk, oxytocin lets it out."),
+  ("Sut bezlari o'zgargan ter bezlaridir; sutemizuvchilar (Mammalia) nomi shulardan olingan.", "Молочные железы — видоизменённые потовые железы; от них получил название класс млекопитающих (Mammalia).", "Mammary glands are modified sweat glands; mammals (Mammalia) are named after them."))
 
 # ================= endocrine =================
 O('pituitary', 'endo', 9, ['endokrinolog', 'neyroxirurg'], ("Gipofiz", "Гипофиз", "Pituitary gland"), "Hypophysis",
