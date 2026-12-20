@@ -83,7 +83,10 @@ async def main():
 
         # 4. admin page refuses a student
         await pg.goto(BASE + 'admin.html'); await pg.wait_for_timeout(700)
-        check('admin page refuses student', 'teacher and admins only' in await pg.inner_text('#main'))
+        txt = await pg.inner_text('#main')
+        check('a student gets their own panel', 'My progress' in txt and 'My classes' in txt and 'Topics explored' in txt and await pg.locator('.tabs').count() == 0, txt[:80])
+        check('own panel: no other accounts, no role changes', 'bob' not in txt.lower() and await pg.locator('select.rs').count() == 0)
+        await pg.screenshot(path=ROOT + '/.shots/panel-student.png', full_page=True)
 
         # 5. sign out; a refused Google sign-in shows the reason; ?next=admin survives the round trip
         await pg.goto(BASE + 'login.html'); await pg.wait_for_timeout(500); await pg.click('#so'); await pg.wait_for_timeout(300)
@@ -104,6 +107,7 @@ async def main():
         await pg.goto(BASE + 'admin.html'); await pg.wait_for_timeout(800)
         body = await pg.inner_text('#main')
         check('admin lists users', 'Bob <b>Bold</b>' in body and 'ali@gmail.com' in body, body[:120])
+        check('admin: students, teachers and admins counted apart', all(w in body for w in ('Students', 'Teachers', 'Admins', 'Classes')), body[:200])
         check('names are escaped', await pg.evaluate("[...document.querySelectorAll('#main td b b')].length") == 0)
         await pg.screenshot(path=ROOT + '/.shots/admin-students.png', full_page=True)
         await pg.select_option('select.rs[data-id="u2"]', 'teacher'); await pg.wait_for_timeout(300)
@@ -111,6 +115,10 @@ async def main():
         await pg.fill('#q', 'ki-22'); await pg.wait_for_timeout(200)
         check('search filters', await pg.locator('#pane tbody tr').count() == 1)
         await pg.click('.tabs button[data-t="topics"]'); await pg.wait_for_timeout(200)
+        check('topics: folded under Mathematics until pressed', await pg.is_visible('#subj') and 'Mathematics' in await pg.inner_text('#subj') and not await pg.is_visible('.tp[data-id="4.1"]'))
+        await pg.click('#subj'); await pg.wait_for_timeout(150)
+        check('topics: pressing Mathematics shows them', await pg.is_visible('.tp[data-id="4.1"]'))
+        await pg.screenshot(path=ROOT + '/.shots/admin-topics-open.png')
         await pg.click('.tp[data-id="4.1"]'); await pg.wait_for_timeout(300)
         check('topic opened from admin', '4.1' in (await mock())['cfg']['open'])
         await pg.click('#nx'); await pg.wait_for_timeout(300)
@@ -121,7 +129,7 @@ async def main():
 
         # 7. app as admin: teacher mode by role, saving locks goes to Supabase
         await pg.goto(BASE + 'index.html#1.1'); await pg.wait_for_timeout(2200)
-        check('admin chip shows admin link', 'Admin' in await pg.inner_text('#acctB'))
+        check('admin chip shows the panel link', 'Panel' in await pg.inner_text('#acctB') and await pg.locator('#acctB a[href="admin.html"]').count() == 1)
         await pg.click('#keyB'); await pg.wait_for_timeout(400)
         check('teacher mode on for admin', await pg.evaluate("document.body.classList.contains('teacher')"))
         await pg.click('.lk[data-id="2.2"]')
@@ -187,7 +195,7 @@ async def main():
         check('class: student sees the class locks', await q.locator('.ti.locked').count() == 28, str(await q.locator('.ti.locked').count()))
         await q.click('#keyB'); await q.wait_for_timeout(400)
         check('class: student cannot use teacher mode', not await q.evaluate("document.body.classList.contains('teacher')"))
-        check('class: student sees no code and no class page', await q.locator('#clsCode').count() == 0 and await q.locator('#acctB a[href^="admin.html"]').count() == 0)
+        check('class: student sees no code and no class page', await q.locator('#clsCode').count() == 0 and await q.locator('#acctB a[href^="admin.html?class"]').count() == 0 and await q.locator('#acctB a[href="admin.html"]').count() == 1)
         await q.click('#setX')
         await q.evaluate("__mockPushClass('c1', {open:['1.1','2.1','2.2','4.1','4.2']})"); await q.wait_for_timeout(300)
         check('class: the teacher\'s change reaches the student live', await q.locator('.ti.locked').count() == 27)
@@ -198,8 +206,13 @@ async def main():
         body = await q.inner_text('#main')
         check('class page lists its members', 'Sara <i>S</i>' in body and 'Tom Teacher' in body and await q.locator('.tabs button').count() == 2, body[:120])
         check('class page: no role changes', await q.locator('select.rs').count() == 0)
+        await q.goto(BASE + 'admin.html'); await q.wait_for_timeout(900)
+        txt = await q.inner_text('#main')
+        check("teacher's own panel lists the class with its code and a link", 'Group 101' in txt and 'teacher' in txt and await q.locator('a[href="admin.html?class=c1"]').count() == 1, txt[:160])
+        await q.screenshot(path=ROOT + '/.shots/panel-teacher.png', full_page=True)
+        await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(900)
         await q.screenshot(path=ROOT + '/.shots/class-admin.png', full_page=True)
-        await q.click('.tabs button[data-t="topics"]'); await q.wait_for_timeout(200); await q.click('.tp[data-id="5.1"]'); await q.wait_for_timeout(300)
+        await q.click('.tabs button[data-t="topics"]'); await q.wait_for_timeout(200); await q.click('#subj'); await q.wait_for_timeout(150); await q.click('.tp[data-id="5.1"]'); await q.wait_for_timeout(300)
         m = await st(); check('class page: topic opened for the class', '5.1' in m['classes'][0]['open'] and '5.1' not in m['cfg']['open'])
         await q.click('.tabs button[data-t="students"]'); await q.wait_for_timeout(200)
         q.once('dialog', lambda d: asyncio.ensure_future(d.accept()))

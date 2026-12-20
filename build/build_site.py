@@ -89,7 +89,7 @@ rep("async function onPhoto(input){\n  const f = input.files && input.files[0]; 
     "async function onPhoto(input){ const f = input.files && input.files[0]; input.value = ''; if (f) return onPhotoFile(f); }\nasync function onPhotoFile(f){\n  if (!f) return;")
 # bridge at the end of the block
 i = t.rindex('}\n</script>')
-t = t[:i] + "window.MQB = { get LANG(){return LANG}, get T(){return T}, get DATA(){return DATA}, get S(){return S}, save, start, lid, math, esc, openAI, onPhotoFile, toast: m => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(window._mqT); window._mqT = setTimeout(() => { t.style.display = 'none'; }, 2600); }, connected: () => !!SAMPLE, onHome: null, topicCtx: null, onSave: null, refresh: () => { if ($('lesson').style.display !== 'block') home(); } };\n" + t[i:]
+t = t[:i] + "window.MQB = { get LANG(){return LANG}, get T(){return T}, get DATA(){return DATA}, get S(){return S}, save, start, lid, math, esc, openAI, onPhotoFile, setPhoto: v => { PHOTO = !!v; provLinks(); }, toast: m => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(window._mqT); window._mqT = setTimeout(() => { t.style.display = 'none'; }, 2600); }, connected: () => !!SAMPLE, onHome: null, topicCtx: null, onSave: null, refresh: () => { if ($('lesson').style.display !== 'block') home(); } };\n" + t[i:]
 # module with the 3D explorer
 t = t.replace('/*DATA*/null', json.dumps(OLD.ALL, ensure_ascii=False).replace('</', '<\\/'))
 i = t.rindex('</body>')
@@ -101,10 +101,12 @@ print('built index.html', len(t), 'topics', len(out))
 # account pages (sign up / sign in / profile, admin) and the website settings file
 mini = [dict(id=x['id'], ch=x['ch'], t=x['t']) for x in out]
 common = open(os.path.join(APP, 'web', 'common.js')).read()
+icon = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(APP, 'quiz', 'template.html')).read()).group(0)   # the same tab icon on every page
 for name in ('login.html', 'admin.html', 'privacy.html'):
     w = open(os.path.join(APP, 'web', name)).read()
     for a, b in (('/*COMMON*/', common), ('/*TOPICS*/null', json.dumps(mini, ensure_ascii=False)), ('/*CHS*/null', json.dumps(chs, ensure_ascii=False)), ('/*SUPA*/', SUPA)):
         w = w.replace(a, b)
+    w = w.replace('</title>', '</title>\n' + icon, 1)
     open(os.path.join(DIST, name), 'w').write(w)
 for f in ('config.js', 'locks.json'):
     shutil.copy(os.path.join(ROOT, 'settings', f), os.path.join(DIST, f))

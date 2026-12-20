@@ -2,12 +2,12 @@
 // Active only when config.js holds a Supabase URL and anon key, and not inside claude.ai (that copy uses claude.use('db')).
 // app.js calls accountLocks() at start; it returns true when Supabase took over the lock list.
 const AU = {
-  uz: { signIn: 'Kirish', admin: 'Boshqaruv', needH: 'Avval tizimga kiring', needP: "O'qituvchi bu saytni faqat ro'yxatdan o'tgan talabalar uchun ochgan.", needB: 'Kirish yoki ro\'yxatdan o\'tish', blockedH: 'Hisobingiz bloklangan', blockedP: "O'qituvchiga murojaat qiling.", out: 'Chiqish', synced: 'Natijalaringiz hisobingizga saqlandi',
+  uz: { signIn: 'Kirish', admin: 'Panel', needH: 'Avval tizimga kiring', needP: "O'qituvchi bu saytni faqat ro'yxatdan o'tgan talabalar uchun ochgan.", needB: 'Kirish yoki ro\'yxatdan o\'tish', blockedH: 'Hisobingiz bloklangan', blockedP: "O'qituvchiga murojaat qiling.", out: 'Chiqish', synced: 'Natijalaringiz hisobingizga saqlandi',
     welH: 'MatQalqonga xush kelibsiz', welP: "Google hisobingiz bilan kiring yoki ro'yxatdan o'ting: parol kerak emas. Natijalaringiz har qanday qurilmada saqlanadi, o'qituvchi esa darsni siz bilan birga olib boradi.", welG: "Google bilan kirish / ro'yxatdan o'tish", welS: 'Hisobsiz davom etish', welN: "Hisobsiz: natijalar faqat shu brauzerda saqlanadi.",
     prof: "Profilim", accIn: "Kirmagansiz. Kirsangiz, natijalaringiz har qanday qurilmada saqlanadi.", roles: { student: 'Talaba', teacher: "O'qituvchi", admin: 'Administrator', blocked: 'Bloklangan' } },
-  ru: { signIn: 'Войти', admin: 'Управление', needH: 'Сначала войдите', needP: 'Преподаватель открыл сайт только для зарегистрированных студентов.', needB: 'Войти или зарегистрироваться', blockedH: 'Ваш аккаунт заблокирован', blockedP: 'Обратитесь к преподавателю.', out: 'Выйти', welH: 'Добро пожаловать в MatQalqon', welP: 'Войдите или зарегистрируйтесь через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве, а преподаватель ведёт занятие вместе с вами.', welG: 'Войти / зарегистрироваться через Google', welS: 'Продолжить без аккаунта', welN: 'Без аккаунта результаты хранятся только в этом браузере.',
+  ru: { signIn: 'Войти', admin: 'Панель', needH: 'Сначала войдите', needP: 'Преподаватель открыл сайт только для зарегистрированных студентов.', needB: 'Войти или зарегистрироваться', blockedH: 'Ваш аккаунт заблокирован', blockedP: 'Обратитесь к преподавателю.', out: 'Выйти', welH: 'Добро пожаловать в MatQalqon', welP: 'Войдите или зарегистрируйтесь через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве, а преподаватель ведёт занятие вместе с вами.', welG: 'Войти / зарегистрироваться через Google', welS: 'Продолжить без аккаунта', welN: 'Без аккаунта результаты хранятся только в этом браузере.',
     prof: 'Мой профиль', accIn: 'Вы не вошли. Войдите, чтобы результаты сохранялись на любом устройстве.', roles: { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор', blocked: 'Заблокирован' }, synced: 'Ваши результаты сохранены в аккаунте' },
-  en: { signIn: 'Sign in', admin: 'Admin', needH: 'Please sign in first', needP: 'Your teacher has opened this site to registered students only.', needB: 'Sign in or sign up', blockedH: 'Your account is blocked', blockedP: 'Please contact your teacher.', out: 'Sign out', synced: 'Your progress is saved to your account',
+  en: { signIn: 'Sign in', admin: 'Panel', needH: 'Please sign in first', needP: 'Your teacher has opened this site to registered students only.', needB: 'Sign in or sign up', blockedH: 'Your account is blocked', blockedP: 'Please contact your teacher.', out: 'Sign out', synced: 'Your progress is saved to your account',
     welH: 'Welcome to MatQalqon', welP: 'Sign in or sign up with your Google account: no password needed. Your progress is kept on every device, and your teacher leads the class with you.', welG: 'Sign in / sign up with Google', welS: 'Continue without an account', welN: 'Without an account, progress stays in this browser only.',
     prof: 'My profile', accIn: 'You are not signed in. Sign in to keep your progress on every device.', roles: { student: 'Student', teacher: 'Teacher', admin: 'Admin', blocked: 'Blocked' } } };
 const au = k => AU[B.LANG][k];
@@ -34,7 +34,8 @@ const isStaff = () => !!ACC.prof && (ACC.prof.role === 'teacher' || ACC.prof.rol
 const clsRole = c => { const m = c && ACC.mem.find(x => x.class_id === c.id); return m ? m.role : null; };
 // teacher mode: a teacher of the active class, or (with no class) the site's own teacher or admin
 const canTeach = () => !!ACC.prof && ACC.prof.role !== 'blocked' && (ACC.cls ? clsRole(ACC.cls) === 'teacher' : isStaff());
-const adminHref = () => ACC.cls ? (clsRole(ACC.cls) === 'teacher' ? 'admin.html?class=' + encodeURIComponent(ACC.cls.id) : '') : (isStaff() ? 'admin.html' : '');
+// the panel: a class teacher's class, the admin panel for staff, everyone else's own panel (admin.html shows each its own)
+const adminHref = () => !ACC.user ? '' : ACC.cls && clsRole(ACC.cls) === 'teacher' ? 'admin.html?class=' + encodeURIComponent(ACC.cls.id) : 'admin.html';
 const sbConf = () => { const c = window.MQ_CONFIG || {}; return c.supabaseUrl && c.supabaseAnonKey ? c : null; };
 
 function accChip() {
@@ -222,5 +223,5 @@ async function accountLocks() {
     }).subscribe();
     document.querySelector('.lang').addEventListener('click', () => setTimeout(relabel, 0));
     return true;
-  } catch (e) { console.error('accountLocks', e); return false; }
+  } catch (e) { return false; }
 }

@@ -174,6 +174,9 @@ function renderSecTheory(body) {
     + `<div class="row snav"><button class="b3 sp" ${j ? '' : 'disabled'}>‹ ${u('prevS')}</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'}>${u('nextS')} ›</button></div>`
     + `<div class="row"><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button></div>`;
 }
+// the logo goes to the start: the first topic, "why" alone (owner, 2026-12-20)
+function goHome() { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} select(0); const l = $('list'); if (l) l.scrollTop = 0; }
+document.querySelectorAll('.brand>svg,.brand>div:not(.lang),#mtop>b').forEach(el => el.addEventListener('click', goHome));
 function viewBtn() {   // 2D/3D switch under the stage, for scenes with a view parameter (teacher review: it was hidden behind the sheet)
   const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = q ? '' : 'none'; if (!q) return;
   const v = stage.params[q.k]; b.innerHTML = q.opts.map((o, j) => `<i class="${v === q.min + j ? 'on' : ''}">${B.esc(tx(o))}</i>`).join('');

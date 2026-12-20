@@ -135,9 +135,9 @@ async def panes(b):
     on = lambda: pg.evaluate("[...document.querySelectorAll('.pane.on')].sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(p => p.dataset.m)")
     wid = lambda: pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => Math.round(p.getBoundingClientRect().width / document.getElementById('panes').getBoundingClientRect().width * 100))")
     check('panes: a topic opens with "why" alone, one mission highlighted', await on() == ['why'] and await wid() == [100] and await pg.locator('.ms.on').count() == 1, str(await on()))
-    check('panes: 2D/3D is hidden while the drawing is closed', not await pg.is_visible('#params .prm.vw'))
+    check('panes: 2D/3D is hidden while the drawing is closed', not await pg.is_visible('#viewB') and not await pg.is_visible('#params .prm.vw'))
     await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(150)
-    check('panes: 2D/3D shows with the drawing', await pg.is_visible('#params .prm.vw'))
+    check('panes: 2D/3D shows under the drawing, not in the right panel', await pg.is_visible('#viewB') and not await pg.is_visible('#params .prm.vw'))
     check('panes: without "why" the drawing fills the center', await on() == ['dz'] and await wid() == [100], str(await on()))
     await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(150)
     check('panes: theory + drawing side by side, theory on the left', await on() == ['th', 'dz'] and all(45 <= w <= 55 for w in await wid()), str(await on()) + str(await wid()))
@@ -185,7 +185,7 @@ async def taught_logic(b):
     tg = lambda: pg.locator('.tplan li.tg').count()
     await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(150)   # drawing alone, no theory
     for _ in range(3):
-        await pg.click('#params .prm.vw button:not(.on)'); await pg.wait_for_timeout(100)
+        await pg.click('#viewB'); await pg.wait_for_timeout(100)
     await pg.evaluate('MQ3.taught.t = 119'); await pg.wait_for_timeout(2300)
     check('taught: 2D/3D and the drawing alone mark nothing', await tg() == 0 and await pg.evaluate('MQ3.taught.t') == 119, str(await pg.evaluate('MQ3.taught.t')))
     await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(1300)
@@ -269,6 +269,31 @@ async def locks(b):
     check('teacher: a taught mark is shared with students', '1.1.2' in (await pg.evaluate("(__store['config/locks'] || {}).taught || []")))
     check('no JavaScript errors (teacher locks)', not errs, str(errs[:3])); await pg.close()
 
+async def composer(b):
+    # the AI window: screenshots wait as thumbnails, Send opens the student's AI; the logo goes back to the start
+    pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#2.3')
+    await pg.click('.brand>svg'); await pg.wait_for_timeout(300)
+    check('logo: back to the first topic, "why" alone', await pg.evaluate('MQ3.cur') == 0 and await pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).join()") == 'why')
+    await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
+    check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
+    paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
+      x.fillStyle = '#123'; x.font = '28px sans-serif'; x.fillText('z = 3 + 4i', 30, 100); const bl = await new Promise(r => c.toBlob(r, 'image/png'));
+      const dt = new DataTransfer(); dt.items.add(new File([bl], 'shot.png', { type: 'image/png' })); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); })()"""
+    await pg.evaluate(paste); await pg.evaluate(paste); await pg.wait_for_timeout(300)
+    check('AI: pasted screenshots show as thumbnails', await pg.locator('#aiAtt .th img').count() == 2)
+    await pg.screenshot(path=ROOT + '/.shots/ai-composer.png')
+    await pg.click('#aiAtt .th .x'); await pg.wait_for_timeout(100)
+    check('AI: a thumbnail can be removed', await pg.locator('#aiAtt .th').count() == 1)
+    await pg.fill('#aiQ', 'What is |z|?')
+    reqs = []; pg.context.on('request', lambda r: reqs.append(r.url))
+    async with pg.context.expect_page() as pop:
+        await pg.click('#aiSend')
+    np = await pop.value; await pg.wait_for_timeout(500); await np.close()
+    url = next((u for u in reqs if 'chatgpt.com' in u), '')
+    check('AI: Send opens the AI with the question', url.startswith('https://chatgpt.com/?q=') and 'z' in url, url[:60])
+    check('AI: says what happened to the screenshot', 'ChatGPT' in await pg.inner_text('#aiMsg'), await pg.inner_text('#aiMsg'))
+    check('no JavaScript errors (AI composer)', not errs, str(errs[:3])); await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -279,6 +304,7 @@ async def main():
         await taught_logic(b)
         await readouts(b)
         await locks(b)
+        await composer(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)
