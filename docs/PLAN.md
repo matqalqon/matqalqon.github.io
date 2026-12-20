@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-20 (Priority 6 phase 0: the biology plan).
+Last updated: 2026-12-20 (Priority 6 phase 1: the 3D human body).
 
 ## How we work (the owner's rules)
 
@@ -169,7 +169,15 @@ Step 3: the same for the other topics, then
 ### Priority 6: Biology (the owner, 2026-12-20). **CURRENT: phase 1**
 The owner sent three O'zMU programs of direction 60510100-Biologiya (Botanika, Odam anatomiyasi, Biologiya o'qitish metodikasi) and asked for them in the app, a plan by university year that schools can use too, and a 3D human body where every organ can be chosen, with the doctors and scientists who study it. The full plan: **`docs/BIOLOGY_PLAN.md`**.
 - [x] **Phase 0:** the plan (what the three programs contain, the plan by year and by school grade, the 3D body in detail, the specialists, five phases).
-- [ ] **Phase 1:** the 3D body (`body.html`): every system and about 60 organs, organ cards in three languages with their specialists, the Doctors / Scientists / Course tabs, heartbeat and breathing.
+- [x] **Phase 1: the 3D human body, `body.html`** (linked from the home page: *Fanlar → Biologiya*):
+  - 84 organs in 13 systems: skeleton, joints, muscles, nerves, senses, heart and vessels, lymph, breathing, digestion, urinary, reproductive (♂/♀), endocrine, skin. The body is real anatomy (BodyParts3D meshes) with a tissue shader. A chosen organ is shown alone, and 16 main ones (heart, brain, lungs, liver, stomach, intestines, kidney, uterus, pancreas, eye, mouth and teeth, diaphragm, skull, spine) become realistic textured models from Sketchfab, credited on the card (`docs/DECISIONS.md`).
+  - Any organ can be pressed on the drawing or chosen from a list. Its card gives the name in three languages and Latin, where it is, what it does, a university layer with its OAN1204 topic, a fact, and the doctors, surgeons and scientists who treat or study it, plus the school and university labels.
+  - Tabs: *Tizimlar* (👁 hides a system; pressing one highlights its organs), *Shifokorlar* (25 doctors and 8 kinds of surgeon), *Olimlar* (11 scientists), *Kurs* (the 12 OAN1204 topics). Search works in any language or Latin.
+  - Each specialist card says what they do and how to become one, and lights up their organs.
+  - The heart beats and the lungs and diaphragm breathe, with *Puls* and *Nafas* sliders.
+  - Views: front, back, side and reset. On phones the card is a bottom sheet.
+  - Checks: `tests/check_bio.py` (CI, with Maths) and the `body` test in `tests/check_site.py`.
+- [ ] **Teacher:** check the organ cards (text and facts) and the Uzbek and Russian specialist names.
 - [ ] Phase 2: the other animations and the 12 anatomy topics as lessons.
 - [ ] Phase 3: Botanika. Phase 4: Metodika (teacher tools). Phase 5: the other courses.
 - [ ] **Teacher:** check the rows marked *(to check)* in the year plan and the school grades.

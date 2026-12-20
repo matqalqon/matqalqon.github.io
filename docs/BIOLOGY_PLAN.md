@@ -2,7 +2,7 @@
 
 The owner's request (2026-12-20): add **Botanika**, **Odam anatomiyasi** and **Biologiya o'qitish metodikasi**; a plan by university year that schools can use too; a **3D human body** where every organ can be chosen and shows what it does, with the doctors and scientists who study it and what they are called; categories for all of it.
 
-This file is the plan. Nothing here is built yet; each phase below becomes its own pull request, and `docs/PLAN.md` tracks which one is current.
+This file is the plan. Each phase below becomes its own pull request, and `docs/PLAN.md` tracks which one is current. **Phase 1 (the 3D body) is live:** `body.html`, 84 organs. Blood flow and the other animations listed in section 4 come in phase 2.
 
 ## 1. What the three programs say (read in full)
 
@@ -107,7 +107,7 @@ Every topic card in the app will carry two labels, **Universitet: <subject, year
 - **A new page, `body.html`, for the 3D body,** built into `dist/` like `login.html`.
   - Why a page of its own: `index.html` is the calculus explorer, with its own panels and scenes. The body needs a different layout (a big body, a system list, an organ card). One self-contained file each keeps both simple and keeps rule 4 (single-file build) true.
   - It uses the same three.js version and the same import map. It needs no new library.
-- **No downloaded 3D models.** The body is built in code from three.js shapes (lathe, tube, capsule, sphere), like the maths scenes:
+- **Update (phase 1):** after the owner's feedback the drawn shapes were replaced by BodyParts3D anatomy meshes, with realistic Sketchfab close-ups of the main organs (`docs/DECISIONS.md`). The original plan read: *No downloaded 3D models. The body is built in code from three.js shapes (lathe, tube, capsule, sphere), like the maths scenes:*
   - no licence questions;
   - nothing large to download on a phone;
   - every organ is its own object that can be clicked, lit up and animated;
@@ -231,7 +231,7 @@ Controls as in the maths app: rotate, zoom, pan, reset view, 2D (front/back/side
 | Phase | What | Done when |
 |---|---|---|
 | **0** | This plan (`docs/BIOLOGY_PLAN.md`), linked from `docs/PLAN.md` | merged (this PR) |
-| **1** | **The 3D body**, `body.html`: all systems, about 60 organs, cards in 3 languages, the Doctors / Scientists / Course tabs, search; the heartbeat and breathing animations; a link from the home page; `check_bio.py` and a `body` test; the Android copy | live on the site, checked on a phone size |
+| **1 ✓** | **The 3D body**, `body.html`: all systems, about 60 organs, cards in 3 languages, the Doctors / Scientists / Course tabs, search; the heartbeat and breathing animations; a link from the home page; `check_bio.py` and a `body` test; the Android copy | live on the site, checked on a phone size |
 | **2** | The other animations (blood flow, digestion, the nerve signal, kidney, eye, elbow) and the 12 anatomy topics as lessons: why / theory / examples / practice (questions generated from the organ data, so they are always correct) | live |
 | **3** | **Botanika**: the plant cell, tissues, root/stem/leaf sections, the flower (formula and diagram), seed and fruit as 3D scenes; the plant groups tree (algae → fungi → mosses → ferns → gymnosperms → flowering plants) with the families of module 2; the scientists of Uzbekistan named in the program | live |
 | **4** | **Metodika**: for teachers and future teachers. Lesson types and methods as cards; a **technological map** builder that fills its rows from an app topic; a yearly calendar plan; assessment (the rating system); each sample-lesson area linked to its app topics | live |

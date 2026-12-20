@@ -11,7 +11,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - **Languages:** Uzbek (Latin, default), Russian, English. Every visible string must exist in all three.
 - **Owner / teacher account:** Jamshid Khakimjonov ("Jama"), GitHub `itsjamaspage`.
 - **Live today:** as a public Claude artifact, https://claude.ai/artifact/7dcYYpm7DRX2BmoeR3VCv8 (slug `35b3832d-7eae-4462-a691-e26e83ecc855`).
-- **Next subject: Biology.** Three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them, including a 3D human body: `docs/BIOLOGY_PLAN.md`.
+- **Biology:** three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them: `docs/BIOLOGY_PLAN.md`. Live so far: the 3D human body, `body.html` (84 clickable organs in 13 systems, cards in three languages with the doctors, surgeons and scientists for each, linked from the home page).
 - **Website:** https://matqalqon.github.io/ (GitHub Pages, deployed by CI). Accounts run on Supabase once `settings/config.js` is filled in (`docs/ACCOUNTS.md`).
 
 ## Each topic has
@@ -34,6 +34,7 @@ pip install -r requirements.txt && playwright install chromium
 python3 tests/check_maths.py                 # all 167 worked examples + lesson checks + 225 quiz questions with SymPy (must print "0 failed", "FAILS: 0")
 python3 build/build_site.py                  # -> dist/ (the website; index.html is one self-contained file)
 python3 build/build_android.py               # -> android/app/src/main/assets/www/ (offline copy; needs dist/)
+python3 tests/check_bio.py                   # the 3D body's data: organs, specialists, three languages (must print "0 failed")
 python3 tests/check_site.py                  # CI gate: all scenes, every handle, typed values and readouts, mission panes x 3 languages, locks (exits 1 on failure)
 python3 tests/check_accounts.py              # CI gate: Google sign-in (faked), profile, gate, progress sync, admin panel, live locks (fake Supabase)
 python3 tests/tools/contact_sheets.py        # contact sheets of all 32 scenes to .shots/ (look at new scenes); other tools in tests/tools/
@@ -57,8 +58,10 @@ app/             runs in the browser
   shell.html     layout and CSS of the 3-column explorer (replaces the quiz page's home screen)
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
   web/           login.html (Google sign-in / profile), admin.html (students, topics, settings), common.js
+  bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/, organ and specialist cards)
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
+  bio/           body.py (systems, specialists, the anatomy course) and organs.py (84 organs, uz/ru/en)
   quiz/          the 25 quiz lessons: lessons.py, lessons_extra.py, translations_sem1/2a/2b.py
 build/           build_site.py (-> dist/), build_android.py (-> www/), quiz_data.py, extract_quiz_strings.py
 settings/        the teacher's settings: config.js (Supabase URL + publishable key; empty = no accounts), locks.json (open topics)
