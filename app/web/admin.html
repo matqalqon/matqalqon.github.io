@@ -46,6 +46,10 @@ td small{color:var(--mut);display:block;word-break:break-all}
 .gate{max-width:440px;margin:60px auto;text-align:center}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9;max-width:90vw}#toast.bad{background:var(--bad)}
 code{background:#f1f3f6;border-radius:6px;padding:1px 5px}
+.kc .kh{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}.kc .kh>div:first-child{flex:1}.kc small{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.8px}.kc h2{font-size:24px;margin:2px 0 0}
+.kcode{background:#eefbf6;border:1px solid #9be3cf;border-radius:14px;padding:8px 16px;text-align:center}.kcode b{display:block;font-size:30px;letter-spacing:5px;user-select:all}
+.kmeta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 6px;font-size:14px;color:var(--mut)}.kmeta b{color:var(--ink)}.kmeta b.fz{color:#2f6bff}.kmeta b.ok{color:var(--acc2)}
+.kb{margin:8px 0 0}.btn.bad{color:#c0343a;border-color:#f3c5c7}a.btn{text-decoration:none}
 .subj{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:1px solid var(--line);background:#fbfcfd;border-radius:16px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:12px}
 .subj:hover,.subj.on{border-color:#9be3cf;background:#eefbf6}.subj .si{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#19c29f,#0e8a73);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
 .subj>span:nth-child(2){flex:1}.subj b{display:block;font-size:18px}.subj small{color:var(--mut);font-size:13px}.subj .sn{font-weight:800;color:var(--acc2);white-space:nowrap}.subj .cv{font-size:18px;color:var(--mut)}
@@ -68,7 +72,8 @@ const L = {
     sStudents: 'Talabalar', sTeachers: "O'qituvchilar", sAdmins: 'Adminlar', sClasses: 'Sinflar', cClass: 'Sinf', clsT: "sinf o'qituvchisi",
     subj: 'Matematika', subjD: 'Hisob (Calculus) · S. S. Sadaddinova · 7 bob, 32 mavzu', subjN: n => `${n} / 32 ochiq`,
     mySub: 'Mening panelim', hMine: 'Mening natijalarim', hMyCls: 'Mening sinflarim', sSeen: "Ko'rilgan mavzular", sLes: 'Test darslari', sXp: 'XP',
-    noCls: "Hali sinf yo'q. Ilovada ⚙ Sozlamalar → Sinflarim: o'qituvchi bergan kod bilan qo'shiling yoki o'z sinfingizni yarating.", openCls: 'Sinf paneli ›', mem: n => `${n} a'zo`, rT: "o'qituvchi", rS: 'talaba', toAdm: 'Boshqaruv paneli ›', tClasses: 'Sinflar', mk: 'Sinf yaratish', mkPh: 'Sinf nomi, masalan: 101-guruh', jn: "Qo'shilish", jnPh: 'Sinf kodi', made: n => `«${n}» yaratildi: kodni talabalarga bering`, joined: n => `«${n}» sinfiga qo'shildingiz`, bad: "Bunday kodli sinf yo'q", lim: 'Bugungi chegara tugadi', cTeach: "O'qituvchi", cMem: "A'zolar", cMade: 'Yaratilgan', noAll: "Hali hech kim sinf yaratmagan.", hNew: 'Yangi sinf', pNew: "Sinf yaratgan kishi uning o'qituvchisi bo'ladi: mavzularni o'zi ochadi, talabalar kod bilan qo'shiladi.",
+    noCls: "Hali sinf yo'q. Ilovada ⚙ Sozlamalar → Sinflarim: o'qituvchi bergan kod bilan qo'shiling yoki o'z sinfingizni yarating.", openCls: 'Sinf paneli ›', mem: n => `${n} a'zo`, rT: "o'qituvchi", rS: 'talaba', toAdm: 'Boshqaruv paneli ›', kSt: 'Holati', kOn: 'Faol', kFr: 'Muzlatilgan', kRen: "✎ Nomini o'zgartirish", kRenP: 'Sinfning yangi nomi:', kFrz: '❄ Muzlatish', kUnf: '▶ Qayta yoqish', kFrzC: "Sinf muzlatilsinmi? Yangi talabalar qo'shila olmaydi, mavzular hozirgidek qoladi. Keyin qayta yoqish mumkin.", kFrzP: "Muzlatilgan: yangi talaba qo'shilmaydi, mavzular o'zgarmaydi. Talabalar ochiq mavzularni ko'raveradi.",
+    kNew: '↻ Yangi kodlar', kNewC: "Eski kod ishlamay qoladi (sinfdagilar qoladi). Davom etasizmi?", kT: "🔑 Hamkasb o'qituvchi kodi", kLink: '🔗 Havolani nusxalash', kLinkP: "Havola talabalarni «Sinfga qo'shilish» oynasiga olib boradi; kodni darsda o'zingiz ayting.", kDel: "🗑 Sinfni o'chirish", kDelC: n => `«${n}» butunlay o'chirilsinmi? Talabalar sinfsiz qoladi (natijalari saqlanadi). Bu qaytarilmaydi.`, kLeave: 'Sinfdan chiqish', kLeaveC: n => `«${n}» sinfidan chiqasizmi?`, kAdd: '＋ Yangi sinf', kMade: 'Yaratilgan', kOk: 'Saqlandi', kDelD: "Sinf o'chirildi", kCopied: 'Nusxalandi', kOwner: 'yaratuvchi', mFr: 'muzlatilgan', tClasses: 'Sinflar', mk: 'Sinf yaratish', mkPh: 'Sinf nomi, masalan: 101-guruh', jn: "Qo'shilish", jnPh: 'Sinf kodi', made: n => `«${n}» yaratildi: kodni talabalarga bering`, joined: n => `«${n}» sinfiga qo'shildingiz`, bad: "Bunday kodli sinf yo'q", lim: 'Bugungi chegara tugadi', cTeach: "O'qituvchi", cMem: "A'zolar", cMade: 'Yaratilgan', noAll: "Hali hech kim sinf yaratmagan.", hNew: 'Yangi sinf', pNew: "Sinf yaratgan kishi uning o'qituvchisi bo'ladi: mavzularni o'zi ochadi, talabalar kod bilan qo'shiladi.",
     off: "Sinflar hali yoqilmagan.", offA: "Sinflar hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini to'liq qayta ishga tushiring (Run), keyin bu sahifani yangilang.",
     search: 'Ism, email yoki guruh…', allRoles: 'Barcha rollar', allGroups: 'Barcha guruhlar', csv: 'CSV yuklab olish', refresh: 'Yangilash',
     cName: 'Ism', cGroup: 'Guruh', cRole: 'Rol', cTopics: "Ko'rilgan mavzular", cLessons: 'Test darslari', cXp: 'XP', cSeen: 'Oxirgi kirish', cJoined: "Ro'yxatdan o'tgan", never: '—', none: 'Hech kim topilmadi.',
@@ -83,7 +88,8 @@ const L = {
     sStudents: 'Студентов', sTeachers: 'Преподавателей', sAdmins: 'Админов', sClasses: 'Классов', cClass: 'Класс', clsT: 'преподаватель класса',
     subj: 'Математика', subjD: 'Hisob (Calculus) · С. С. Сададдинова · 7 глав, 32 темы', subjN: n => `открыто ${n} / 32`,
     mySub: 'Моя панель', hMine: 'Мои результаты', hMyCls: 'Мои классы', sSeen: 'Просмотрено тем', sLes: 'Тестовые уроки', sXp: 'XP',
-    noCls: 'Классов пока нет. В приложении ⚙ Настройки → Мои классы: присоединитесь по коду преподавателя или создайте свой класс.', openCls: 'Панель класса ›', mem: n => `участников: ${n}`, rT: 'преподаватель', rS: 'студент', toAdm: 'Панель управления ›', tClasses: 'Классы', mk: 'Создать класс', mkPh: 'Название, например: группа 101', jn: 'Присоединиться', jnPh: 'Код класса', made: n => `Класс «${n}» создан: дайте код студентам`, joined: n => `Вы в классе «${n}»`, bad: 'Класса с таким кодом нет', lim: 'Лимит на сегодня исчерпан', cTeach: 'Преподаватель', cMem: 'Участники', cMade: 'Создан', noAll: 'Классов пока никто не создал.', hNew: 'Новый класс', pNew: 'Кто создал класс, тот его преподаватель: сам открывает темы, студенты присоединяются по коду.',
+    noCls: 'Классов пока нет. В приложении ⚙ Настройки → Мои классы: присоединитесь по коду преподавателя или создайте свой класс.', openCls: 'Панель класса ›', mem: n => `участников: ${n}`, rT: 'преподаватель', rS: 'студент', toAdm: 'Панель управления ›', kSt: 'Статус', kOn: 'Активен', kFr: 'Заморожен', kRen: '✎ Переименовать', kRenP: 'Новое название класса:', kFrz: '❄ Заморозить', kUnf: '▶ Включить снова', kFrzC: 'Заморозить класс? Новые студенты не смогут присоединиться, темы останутся как есть. Потом можно включить снова.', kFrzP: 'Заморожен: новые студенты не присоединяются, темы не меняются. Студенты по-прежнему видят открытые темы.',
+    kNew: '↻ Новые коды', kNewC: 'Старый код перестанет работать (участники останутся). Продолжить?', kT: '🔑 Код для коллеги-преподавателя', kLink: '🔗 Копировать ссылку', kLinkP: 'Ссылка открывает студентам окно «Присоединиться к классу»; код назовите на занятии сами.', kDel: '🗑 Удалить класс', kDelC: n => `Удалить «${n}» навсегда? Студенты останутся без класса (их результаты сохранятся). Это нельзя отменить.`, kLeave: 'Выйти из класса', kLeaveC: n => `Выйти из класса «${n}»?`, kAdd: '＋ Новый класс', kMade: 'Создан', kOk: 'Сохранено', kDelD: 'Класс удалён', kCopied: 'Скопировано', kOwner: 'создатель', mFr: 'заморожен', tClasses: 'Классы', mk: 'Создать класс', mkPh: 'Название, например: группа 101', jn: 'Присоединиться', jnPh: 'Код класса', made: n => `Класс «${n}» создан: дайте код студентам`, joined: n => `Вы в классе «${n}»`, bad: 'Класса с таким кодом нет', lim: 'Лимит на сегодня исчерпан', cTeach: 'Преподаватель', cMem: 'Участники', cMade: 'Создан', noAll: 'Классов пока никто не создал.', hNew: 'Новый класс', pNew: 'Кто создал класс, тот его преподаватель: сам открывает темы, студенты присоединяются по коду.',
     off: 'Классы ещё не включены.', offA: 'Классы ещё не включены: в Supabase → SQL Editor запустите весь файл supabase/schema.sql ещё раз (Run), затем обновите эту страницу.',
     search: 'Имя, email или группа…', allRoles: 'Все роли', allGroups: 'Все группы', csv: 'Скачать CSV', refresh: 'Обновить',
     cName: 'Имя', cGroup: 'Группа', cRole: 'Роль', cTopics: 'Просмотрено тем', cLessons: 'Тестовые уроки', cXp: 'XP', cSeen: 'Последний вход', cJoined: 'Регистрация', never: '—', none: 'Никого не найдено.',
@@ -98,7 +104,8 @@ const L = {
     sStudents: 'Students', sTeachers: 'Teachers', sAdmins: 'Admins', sClasses: 'Classes', cClass: 'Class', clsT: 'class teacher',
     subj: 'Mathematics', subjD: 'Hisob (Calculus) · S. S. Sadaddinova · 7 chapters, 32 topics', subjN: n => `${n} / 32 open`,
     mySub: 'My panel', hMine: 'My progress', hMyCls: 'My classes', sSeen: 'Topics explored', sLes: 'Quiz lessons', sXp: 'XP',
-    noCls: 'No class yet. In the app, ⚙ Settings → My classes: join with the code from your teacher, or create your own class.', openCls: 'Class panel ›', mem: n => `${n} members`, rT: 'teacher', rS: 'student', toAdm: 'Admin panel ›', tClasses: 'Classes', mk: 'Create a class', mkPh: 'Class name, e.g. Group 101', jn: 'Join', jnPh: 'Class code', made: n => `“${n}” is ready: give the code to your students`, joined: n => `You joined “${n}”`, bad: 'There is no class with this code', lim: "Today's limit is reached", cTeach: 'Teacher', cMem: 'Members', cMade: 'Created', noAll: 'Nobody has created a class yet.', hNew: 'New class', pNew: 'Whoever creates a class is its teacher: they open its topics, and students join with its code.',
+    noCls: 'No class yet. In the app, ⚙ Settings → My classes: join with the code from your teacher, or create your own class.', openCls: 'Class panel ›', mem: n => `${n} members`, rT: 'teacher', rS: 'student', toAdm: 'Admin panel ›', kSt: 'Status', kOn: 'Active', kFr: 'Frozen', kRen: '✎ Rename', kRenP: 'New name for the class:', kFrz: '❄ Freeze', kUnf: '▶ Turn back on', kFrzC: 'Freeze the class? Nobody new can join and its topics stay as they are. You can turn it back on later.', kFrzP: 'Frozen: nobody new joins and the topics do not change. Students still see the open topics.',
+    kNew: '↻ New codes', kNewC: 'The old code stops working (members stay). Go on?', kT: '🔑 Co-teacher code', kLink: '🔗 Copy the link', kLinkP: 'The link opens the “Join a class” box for students; tell them the code yourself in class.', kDel: '🗑 Delete the class', kDelC: n => `Delete “${n}” for good? Students are left without the class (their progress is kept). This cannot be undone.`, kLeave: 'Leave the class', kLeaveC: n => `Leave “${n}”?`, kAdd: '＋ New class', kMade: 'Created', kOk: 'Saved', kDelD: 'Class deleted', kCopied: 'Copied', kOwner: 'creator', mFr: 'frozen', tClasses: 'Classes', mk: 'Create a class', mkPh: 'Class name, e.g. Group 101', jn: 'Join', jnPh: 'Class code', made: n => `“${n}” is ready: give the code to your students`, joined: n => `You joined “${n}”`, bad: 'There is no class with this code', lim: "Today's limit is reached", cTeach: 'Teacher', cMem: 'Members', cMade: 'Created', noAll: 'Nobody has created a class yet.', hNew: 'New class', pNew: 'Whoever creates a class is its teacher: they open its topics, and students join with its code.',
     off: 'Classes are not switched on yet.', offA: 'Classes are not switched on yet: in Supabase → SQL Editor, run the whole supabase/schema.sql again (Run), then reload this page.',
     search: 'Name, email or group…', allRoles: 'All roles', allGroups: 'All groups', csv: 'Download CSV', refresh: 'Refresh',
     cName: 'Name', cGroup: 'Group', cRole: 'Role', cTopics: 'Topics explored', cLessons: 'Quiz lessons', cXp: 'XP', cSeen: 'Last seen', cJoined: 'Joined', never: '—', none: 'Nobody found.',
@@ -135,9 +142,10 @@ function render() {
   if (CLS && tab === 'settings') tab = 'students';
   const nT = users.filter(isTeacher).length, nA = users.filter(u => u.role === 'admin').length;
   const stat = (n, k) => `<div class="stat"><b>${n}</b><span>${t(k)}</span></div>`;
-  m.innerHTML = `<div class="stats">${stat(users.length, CLS ? 'sMembers' : 'sUsers')}${stat(users.length - nT - nA, 'sStudents')}${stat(nT, 'sTeachers')}${CLS ? '' : stat(nA, 'sAdmins') + stat(nClasses, 'sClasses')}
+  m.innerHTML = (CLS ? classCard() : '') + `<div class="stats">${stat(users.length, CLS ? 'sMembers' : 'sUsers')}${stat(users.length - nT - nA, 'sStudents')}${stat(nT, 'sTeachers')}${CLS ? '' : stat(nA, 'sAdmins') + stat(nClasses, 'sClasses')}
     ${stat(users.filter(u => u.last_seen && Date.parse(u.last_seen) > wk).length, 'sActive')}${stat(cfg.open.length + ' / ' + TOPICS.length, 'sOpen')}</div>
     <div class="tabs" role="tablist">${(CLS ? ['students', 'topics'] : ['students', 'classes', 'topics', 'settings']).map(k => `<button role="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${t('t' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div><div id="pane"></div>`;
+  if (CLS) wireClassCard();
   m.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; render(); } };
   ({ students: paneStudents, classes: paneClasses, topics: paneTopics, settings: paneSettings })[tab]();
 }
@@ -214,11 +222,34 @@ function wireForms() {
   $('cJB').onclick = () => { const v = $('cJ').value.trim(); if (v) go('join_class', { p_code: v }, n => t('joined', n)); };
   $('cN').onkeydown = e => { if (e.key === 'Enter') $('cNB').click(); }; $('cJ').onkeydown = e => { if (e.key === 'Enter') $('cJB').click(); };
 }
+// the class itself (owner, 2026-12-20): name, code, status, created; rename, freeze, codes, link, delete
+function classCard() {
+  const own = klass.owner === me.id;
+  return `<div class="card kc"><div class="kh"><div><small>${t('cClass')}</small><h2 id="kN"></h2></div><div class="kcode"><small>${t('cCode')}</small><b>${esc(klass.code)}</b></div></div>
+    <div class="kmeta"><span>${t('kSt')}: <b class="${klass.frozen ? 'fz' : 'ok'}">${klass.frozen ? '❄ ' + t('kFr') : t('kOn')}</b></span><span>${t('sMembers')}: <b>${users.length}</b></span><span>${t('kMade')}: <b>${fmtD(klass.created_at)}</b></span></div>
+    ${klass.frozen ? `<p class="d">${t('kFrzP')}</p>` : `<p class="d">${t('kLinkP')}</p>`}
+    <div class="bar kb"><button class="btn" id="kRen">${t('kRen')}</button><button class="btn" id="kFrz">${klass.frozen ? t('kUnf') : t('kFrz')}</button><button class="btn" id="kLink">${t('kLink')}</button><button class="btn" id="kNew">${t('kNew')}</button><button class="btn" id="kT">${t('kT')}</button>
+    ${own ? `<button class="btn bad" id="kDel">${t('kDel')}</button>` : `<button class="btn bad" id="kLv">${t('kLeave')}</button>`}<a class="btn pri" href="admin.html">${t('kAdd')}</a></div></div>`;
+}
+function wireClassCard() {
+  $('kN').textContent = klass.name;
+  const upd = async row => { const { data, error } = await sb.from('classes').update(row).eq('id', klass.id).select('*');
+    if (error || !data || !data.length) { toast(t('saveFail') + (error ? ': ' + error.message : ''), true); return; } Object.assign(klass, data[0]); toast(t('kOk')); render(); };
+  const copy = v => { const ok = () => toast(t('kCopied')); navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(v).then(ok, () => prompt('', v)) : prompt('', v); };
+  $('kRen').onclick = () => { const v = (prompt(t('kRenP'), klass.name) || '').trim().slice(0, 60); if (v && v !== klass.name) upd({ name: v }); };
+  $('kFrz').onclick = () => { if (klass.frozen || confirm(t('kFrzC'))) upd({ frozen: !klass.frozen }); };
+  $('kLink').onclick = () => copy(location.href.split(/[?#]/)[0].replace(/admin\.html$/, '') + 'index.html#join');
+  $('kNew').onclick = async () => { if (!confirm(t('kNewC'))) return; const { error } = await sb.rpc('new_codes', { c: klass.id }); if (error) { toast(t('saveFail'), true); return; } await loadClass(); render(); toast(t('kOk')); };
+  $('kT').onclick = async () => { const { data } = await sb.from('class_secrets').select('teacher_code').eq('class_id', klass.id).maybeSingle(); if (data) { $('kT').textContent = '🔑 ' + data.teacher_code; copy(data.teacher_code); } };
+  const gone = async (fn, q) => { if (!confirm(q)) return; const { error } = await sb.rpc(fn, { c: klass.id }); if (error) { toast(t('saveFail') + ': ' + error.message, true); return; } toast(t('kDelD')); setTimeout(() => { location.href = 'admin.html'; }, 600); };
+  if ($('kDel')) $('kDel').onclick = () => gone('delete_class', t('kDelC', klass.name));
+  if ($('kLv')) $('kLv').onclick = () => gone('leave_class', t('kLeaveC', klass.name));
+}
 function paneClasses() {
   const list = allClasses;
   $('pane').innerHTML = `<div class="card"><h2>${t('hNew')}</h2>${classForms()}</div>
-    <div class="card"><h2>${t('tClasses')}</h2>${classesOff ? '' : list.length ? `<div class="tw"><table><thead><tr><th>${t('cClass')}</th><th>${t('cTeach')}</th><th class="n">${t('cMem')}</th><th>${t('cCode')}</th><th>${t('cMade')}</th><th></th></tr></thead><tbody>
-      ${list.map((c, i) => `<tr><td><b class="cn" data-i="${i}"></b></td><td class="tn" data-i="${i}"></td><td class="n">${c.n}</td><td><code>${esc(c.code)}</code></td><td>${fmtD(c.created_at)}</td><td><a class="btn" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a></td></tr>`).join('')}</tbody></table></div>` : `<p class="d">${t('noAll')}</p>`}</div>`;
+    <div class="card"><h2>${t('tClasses')}</h2>${classesOff ? '' : list.length ? `<div class="tw"><table><thead><tr><th>${t('cClass')}</th><th>${t('cTeach')}</th><th class="n">${t('cMem')}</th><th>${t('cCode')}</th><th>${t('kSt')}</th><th>${t('cMade')}</th><th></th></tr></thead><tbody>
+      ${list.map((c, i) => `<tr><td><b class="cn" data-i="${i}"></b></td><td class="tn" data-i="${i}"></td><td class="n">${c.n}</td><td><code>${esc(c.code)}</code></td><td>${c.frozen ? '❄ ' + t('kFr') : t('kOn')}</td><td>${fmtD(c.created_at)}</td><td><a class="btn" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a></td></tr>`).join('')}</tbody></table></div>` : `<p class="d">${t('noAll')}</p>`}</div>`;
   $('pane').querySelectorAll('.cn').forEach(b => b.textContent = list[+b.dataset.i].name);
   $('pane').querySelectorAll('.tn').forEach(b => b.textContent = list[+b.dataset.i].teachers);
   wireForms();
@@ -229,7 +260,7 @@ function paneMine() {
   const d = mine.prog || {}, seen = d.seen || {}, chs = [...new Set(TOPICS.map(x => x.ch))];
   const stat = (n, k) => `<div class="stat"><b>${n}</b><span>${t(k)}</span></div>`;
   $('main').innerHTML = `<div class="stats">${stat(count(d.seen), 'sSeen')}${stat(count(d.done), 'sLes')}${stat(+d.xp || 0, 'sXp')}${stat(mine.classes.length, 'sClasses')}</div>
-    <div class="card"><h2>${t('hMyCls')}</h2>${mine.classes.length ? `<div class="mcl">${mine.classes.map(c => `<div class="mc"><div><b></b><small>${c.role === 'teacher' ? esc(t('rT')) + ' · ' + esc(t('cCode')) + ': ' + esc(c.code) + ' · ' + esc(t('mem', c.n)) : esc(t('rS'))}</small></div>${c.role === 'teacher' ? `<a class="btn pri" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a>` : ''}</div>`).join('')}</div>` : classesOff ? '' : `<p class="d">${t('noCls')}</p>`}<div style="margin-top:12px">${classForms()}</div></div>
+    <div class="card"><h2>${t('hMyCls')}</h2>${mine.classes.length ? `<div class="mcl">${mine.classes.map(c => `<div class="mc"><div><b></b><small>${c.role === 'teacher' ? esc(t('rT')) + ' · ' + esc(t('cCode')) + ': ' + esc(c.code) + ' · ' + esc(t('mem', c.n)) : esc(t('rS'))}${c.frozen ? ' · ❄ ' + esc(t('mFr')) : ''}</small></div>${c.role === 'teacher' ? `<a class="btn pri" href="admin.html?class=${encodeURIComponent(c.id)}">${t('openCls')}</a>` : ''}</div>`).join('')}</div>` : classesOff ? '' : `<p class="d">${t('noCls')}</p>`}<div style="margin-top:12px">${classForms()}</div></div>
     <div class="card"><h2>${t('hMine')}</h2>${chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length;
       return `<div class="pr"><span>${ROMAN[ch]} · ${esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><b>${n} / ${ids.length}</b></div>`; }).join('')}</div>`;
   $('main').querySelectorAll('.mc b').forEach((b, i) => b.textContent = mine.classes[i].name);   // names come from users: never markup
@@ -242,7 +273,7 @@ async function loadMine() {
     const { data: cl } = await sb.from('classes').select('*');
     for (const m of mm.data) { const c = (cl || []).find(x => x.id === m.class_id); if (!c) continue;
       let n = 0; if (m.role === 'teacher') { const r = await sb.from('class_members').select('user_id').eq('class_id', c.id); n = (r.data || []).length; }
-      mine.classes.push({ id: c.id, name: c.name, code: c.code, role: m.role, n }); }
+      mine.classes.push({ id: c.id, name: c.name, code: c.code, role: m.role, n, frozen: !!c.frozen }); }
   }
 }
 async function saveOpen(set, msg) {

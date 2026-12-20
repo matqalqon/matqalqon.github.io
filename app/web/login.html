@@ -139,6 +139,7 @@ function goNext() {
   if (NEXT === 'teacher' && staff) { try { localStorage.setItem('matqalqon-teacher', '1'); } catch (e) {} location.href = 'index.html'; return true; }
   if (NEXT === 'admin') { location.href = staff ? 'admin.html' : 'index.html'; return true; }
   if (NEXT === 'teacher') { location.href = 'index.html'; return true; }
+  if (NEXT === 'join') { if (staff || (prof && prof.full_name && prof.student_group)) { location.href = 'index.html#join'; return true; } }   // a class link: back to the join box
   if (NEXT === 'home') { if (staff || (prof && prof.full_name && prof.student_group)) { location.href = 'index.html'; return true; } }   // from the app's welcome screen: back to the lesson, unless the name or group still has to be checked
   return false;
 }

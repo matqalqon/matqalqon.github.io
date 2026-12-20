@@ -67,6 +67,7 @@ create table if not exists public.class_secrets (   -- the co-teacher code, read
   class_id     uuid primary key references public.classes (id) on delete cascade,
   teacher_code text not null unique
 );
+alter table public.classes add column if not exists frozen boolean not null default false;   -- frozen: nobody joins, topics stay as they are
 alter table public.profiles add column if not exists active_class uuid references public.classes (id) on delete set null;
 
 -- ---------- helpers (security definer, so policies can read roles without recursion) ----------
@@ -189,6 +190,7 @@ begin
     rl := 'teacher';
   end if;
   if r.id is null then raise exception 'no class with this code'; end if;
+  if r.frozen then raise exception 'this class is frozen'; end if;
   insert into public.class_members (class_id, user_id, role) values (r.id, me, rl)
     on conflict (class_id, user_id) do update set role = case when excluded.role = 'teacher' then 'teacher' else public.class_members.role end;
   update public.profiles set active_class = r.id where id = me;
@@ -225,6 +227,12 @@ begin
   if u = (select owner from public.classes where id = c) then raise exception 'the owner cannot be removed'; end if;
   delete from public.class_members where class_id = c and user_id = u;
   update public.profiles set active_class = null where id = u and active_class = c;
+end $$;
+create or replace function public.delete_class(c uuid) returns void   -- only the class's creator deletes it; its members stay, without the class
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select owner from public.classes where id = c) is distinct from auth.uid() then raise exception 'only the creator can delete the class'; end if;
+  delete from public.classes where id = c;
 end $$;
 create or replace function public.stamp_class() returns trigger
 language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
@@ -288,12 +296,12 @@ grant select, insert, update on public.progress to authenticated;
 grant execute on function public.my_role(), public.is_staff(), public.is_admin(), public.touch_last_seen() to authenticated;
 revoke execute on function public.touch_last_seen() from anon;
 grant select on public.classes, public.class_members, public.class_secrets to authenticated;
-grant update (name, open, taught) on public.classes to authenticated;
+grant update (name, open, taught, frozen) on public.classes to authenticated;
 revoke execute on function public.new_class_code() from public, anon, authenticated;
 revoke execute on function public.create_class(text), public.join_class(text), public.set_active_class(uuid),
-  public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid) from public, anon;
+  public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid), public.delete_class(uuid) from public, anon;
 grant execute on function public.class_role(uuid), public.teaches(uuid), public.create_class(text), public.join_class(text),
-  public.set_active_class(uuid), public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid) to authenticated;
+  public.set_active_class(uuid), public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid), public.delete_class(uuid) to authenticated;
 
 -- ---------- live updates of the lock list ----------
 do $$ begin

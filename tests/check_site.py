@@ -273,10 +273,13 @@ async def composer(b):
     # the AI window: screenshots wait as thumbnails, Send opens the student's AI; the logo goes back to the start
     pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#2.3')
     await pg.click('.brand>svg'); await pg.wait_for_timeout(300)
-    check('logo: opens the home page with every topic', await pg.is_visible('#homeP') and await pg.locator('#homeP .hc').count() == 32 and 'Continue' in await pg.inner_text('#homeC'))
+    check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
+          and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    await pg.click('#homeP .hc[data-i="1"]'); await pg.wait_for_timeout(300)
-    check('home: a topic card opens that topic', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 1)
+    await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
+    check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
+    await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)
+    check('home: a topic card opens that topic', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 0)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);

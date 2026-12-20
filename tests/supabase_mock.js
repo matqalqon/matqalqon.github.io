@@ -69,6 +69,7 @@ export function createClient() {
         let c = s.classes.find(x => x.code === k), rl = 'student';
         if (!c) { const t = s.class_secrets.find(x => x.teacher_code === k); c = t && s.classes.find(x => x.id === t.class_id); rl = 'teacher'; }
         if (!c) return err('no class with this code');
+        if (c.frozen) return err('this class is frozen');
         const m = s.class_members.find(x => x.class_id === c.id && x.user_id === p.id);
         if (m) { if (rl === 'teacher') m.role = 'teacher'; } else s.class_members.push({ class_id: c.id, user_id: p.id, role: rl, joined_at: new Date().toISOString() });
         p.active_class = c.id; return ok(c); }
@@ -79,6 +80,9 @@ export function createClient() {
         return ok(null); }
       if (n === 'new_codes') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
         s.classes.find(x => x.id === a.c).code = code(s); s.class_secrets.find(x => x.class_id === a.c).teacher_code = code(s); return ok(null); }
+      if (n === 'delete_class') { const c = s.classes.find(x => x.id === a.c); if (!c || c.owner !== p.id) return err('only the creator can delete the class');
+        s.classes = s.classes.filter(x => x !== c); s.class_members = s.class_members.filter(x => x.class_id !== c.id); s.class_secrets = s.class_secrets.filter(x => x.class_id !== c.id);
+        s.profiles.forEach(x => { if (x.active_class === c.id) x.active_class = null; }); return ok(null); }
       if (n === 'remove_member') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
         if (s.classes.find(x => x.id === a.c).owner === a.u) return err('the owner cannot be removed');
         s.class_members = s.class_members.filter(x => !(x.class_id === a.c && x.user_id === a.u)); const q2 = s.profiles.find(x => x.id === a.u); if (q2 && q2.active_class === a.c) q2.active_class = null; return ok(null); }

@@ -17,23 +17,23 @@ const CU = {
     none: 'Sinfsiz (umumiy mavzular)', act: 'faol', pick: 'Tanlash', leave: 'Chiqish', leaveC: n => `«${n}» sinfidan chiqasizmi?`, mk: 'Sinf yaratish', mkPh: 'Sinf nomi, masalan: 101-guruh', jn: "Qo'shilish", jnPh: 'Sinf kodi',
     code: "Talabalar shu kod bilan qo'shiladi", link: 'Havolani nusxalash', tcode: "Hamkasb o'qituvchi uchun kod", tshow: "Ko'rsatish", fresh: 'Yangi kodlar', freshC: 'Eski kodlar ishlamay qoladi. Davom etasizmi?',
     st: 'Talabalar va natijalar', copied: 'Nusxalandi', joined: n => `«${n}» sinfiga qo'shildingiz`, made: n => `«${n}» sinfi yaratildi: kodni talabalarga bering`, left: 'Sinfdan chiqdingiz',
-    bad: "Bunday kodli sinf yo'q", lim: "Bugun yangi sinf yaratish chegarasiga yetdingiz", fail: 'Bajarilmadi', needIn: "Sinfga qo'shilish uchun avval tizimga kiring", off: "Sinflar hali yoqilmagan.", offA: "Sinflar hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini to'liq qayta ishga tushiring (Run). Shundan keyin bu yerda «Sinf yaratish» paydo bo'ladi.", hint: "O'qituvchi rejimi o'z sinfingiz uchun: Sozlamalar → Sinf yaratish.", role: { teacher: "o'qituvchi", student: 'talaba' } },
+    bad: "Bunday kodli sinf yo'q", lim: "Bugun yangi sinf yaratish chegarasiga yetdingiz", fail: 'Bajarilmadi', needIn: "Sinfga qo'shilish uchun avval tizimga kiring", off: "Sinflar hali yoqilmagan.", offA: "Sinflar hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini to'liq qayta ishga tushiring (Run). Shundan keyin bu yerda «Sinf yaratish» paydo bo'ladi.", hint: "O'qituvchi rejimi o'z sinfingiz uchun: Sozlamalar → Sinf yaratish.", frozen: "Sinf muzlatilgan: mavzular o'zgarmaydi, yangi talaba qo'shilmaydi. Sinf panelida qayta yoqing.", frz: 'muzlatilgan', jH: "Sinfga qo'shilish", jP: "O'qituvchingiz aytgan 6 belgili kodni kiriting.", jIn: "Avval Google bilan kiring, keyin kodni kiriting.", fr: 'Bu sinf muzlatilgan: hozir qo\'shilib bo\'lmaydi', cp: 'Sinf paneli ›', linkP: "Havolani talabalarga yuboring; kodni esa darsda o'zingiz ayting.", role: { teacher: "o'qituvchi", student: 'talaba' } },
   ru: { h: 'Мои классы', p: 'Создайте класс: вы станете его преподавателем, сами откроете темы и дадите студентам код. Если вы студент, присоединитесь по коду преподавателя.',
     none: 'Без класса (общие темы)', act: 'активен', pick: 'Выбрать', leave: 'Выйти', leaveC: n => `Выйти из класса «${n}»?`, mk: 'Создать класс', mkPh: 'Название, например: группа 101', jn: 'Присоединиться', jnPh: 'Код класса',
     code: 'Студенты присоединяются по этому коду', link: 'Копировать ссылку', tcode: 'Код для коллеги-преподавателя', tshow: 'Показать', fresh: 'Новые коды', freshC: 'Старые коды перестанут работать. Продолжить?',
     st: 'Студенты и результаты', copied: 'Скопировано', joined: n => `Вы в классе «${n}»`, made: n => `Класс «${n}» создан: дайте код студентам`, left: 'Вы вышли из класса',
-    bad: 'Класса с таким кодом нет', lim: 'Сегодня вы уже создали максимум классов', fail: 'Не выполнено', needIn: 'Чтобы присоединиться к классу, сначала войдите', off: 'Классы ещё не включены.', offA: 'Классы ещё не включены: в Supabase → SQL Editor запустите весь файл supabase/schema.sql ещё раз (Run). После этого здесь появится «Создать класс».', hint: 'Режим преподавателя — для своего класса: Настройки → Создать класс.', role: { teacher: 'преподаватель', student: 'студент' } },
+    bad: 'Класса с таким кодом нет', lim: 'Сегодня вы уже создали максимум классов', fail: 'Не выполнено', needIn: 'Чтобы присоединиться к классу, сначала войдите', off: 'Классы ещё не включены.', offA: 'Классы ещё не включены: в Supabase → SQL Editor запустите весь файл supabase/schema.sql ещё раз (Run). После этого здесь появится «Создать класс».', hint: 'Режим преподавателя — для своего класса: Настройки → Создать класс.', frozen: 'Класс заморожен: темы не меняются, новые студенты не присоединяются. Включите его в панели класса.', frz: 'заморожен', jH: 'Присоединиться к классу', jP: 'Введите 6-значный код, который назвал преподаватель.', jIn: 'Сначала войдите через Google, затем введите код.', fr: 'Класс заморожен: присоединиться сейчас нельзя', cp: 'Панель класса ›', linkP: 'Отправьте ссылку студентам, а код назовите на занятии сами.', role: { teacher: 'преподаватель', student: 'студент' } },
   en: { h: 'My classes', p: 'Create a class: you become its teacher, open its topics yourself and give your students a code. If you are a student, join with the code from your teacher.',
     none: 'No class (shared topics)', act: 'active', pick: 'Choose', leave: 'Leave', leaveC: n => `Leave the class “${n}”?`, mk: 'Create a class', mkPh: 'Class name, e.g. Group 101', jn: 'Join', jnPh: 'Class code',
     code: 'Students join with this code', link: 'Copy the link', tcode: 'Code for a co-teacher', tshow: 'Show', fresh: 'New codes', freshC: 'The old codes will stop working. Go on?',
     st: 'Students and results', copied: 'Copied', joined: n => `You joined “${n}”`, made: n => `“${n}” is ready: give the code to your students`, left: 'You left the class',
-    bad: 'There is no class with this code', lim: 'You have created the most classes allowed today', fail: 'Not done', needIn: 'Sign in first to join a class', off: 'Classes are not switched on yet.', offA: 'Classes are not switched on yet: in Supabase → SQL Editor, run the whole supabase/schema.sql again (Run). Then “Create a class” appears here.', hint: 'Teacher mode is for your own class: Settings → Create a class.', role: { teacher: 'teacher', student: 'student' } } };
+    bad: 'There is no class with this code', lim: 'You have created the most classes allowed today', fail: 'Not done', needIn: 'Sign in first to join a class', off: 'Classes are not switched on yet.', offA: 'Classes are not switched on yet: in Supabase → SQL Editor, run the whole supabase/schema.sql again (Run). Then “Create a class” appears here.', hint: 'Teacher mode is for your own class: Settings → Create a class.', frozen: 'The class is frozen: its topics stay as they are and nobody new can join. Turn it back on in the class panel.', frz: 'frozen', jH: 'Join a class', jP: 'Type the 6-character code your teacher tells you.', jIn: 'Sign in with Google first, then type the code.', fr: 'This class is frozen: you cannot join it now', cp: 'Class panel ›', linkP: 'Send the link to your students; tell them the code yourself in class.', role: { teacher: 'teacher', student: 'student' } } };
 const cu = k => CU[B.LANG][k];
 const ACC = { sb: null, user: null, prof: null, cfg: null, timer: null, classes: [], mem: [], cls: null, ok: false, chan: null };
 const isStaff = () => !!ACC.prof && (ACC.prof.role === 'teacher' || ACC.prof.role === 'admin');
 const clsRole = c => { const m = c && ACC.mem.find(x => x.class_id === c.id); return m ? m.role : null; };
 // teacher mode: a teacher of the active class, or (with no class) the site's own teacher or admin
-const canTeach = () => !!ACC.prof && ACC.prof.role !== 'blocked' && (ACC.cls ? clsRole(ACC.cls) === 'teacher' : isStaff());
+const canTeach = () => !!ACC.prof && ACC.prof.role !== 'blocked' && (ACC.cls ? clsRole(ACC.cls) === 'teacher' && !ACC.cls.frozen : isStaff());
 // the panel: a class teacher's class, the admin panel for staff, everyone else's own panel (admin.html shows each its own)
 const adminHref = () => !ACC.user ? '' : ACC.cls && clsRole(ACC.cls) === 'teacher' ? 'admin.html?class=' + encodeURIComponent(ACC.cls.id) : 'admin.html';
 const sbConf = () => { const c = window.MQ_CONFIG || {}; return c.supabaseUrl && c.supabaseAnonKey ? c : null; };
@@ -102,7 +102,7 @@ function applyLocks() {
 }
 async function classRpc(fn, args, ok) {
   const { data, error } = await ACC.sb.rpc(fn, args);
-  if (error) { const m = (error.message || '') + ''; B.toast(/no class/.test(m) ? cu('bad') : /too many/.test(m) ? cu('lim') : cu('fail')); return null; }
+  if (error) { const m = (error.message || '') + ''; B.toast(/no class/.test(m) ? cu('bad') : /frozen/.test(m) ? cu('fr') : /too many/.test(m) ? cu('lim') : cu('fail')); return null; }
   if (fn !== 'touch_last_seen') {
     const { data: prof } = await ACC.sb.from('profiles').select('*').eq('id', ACC.user.id).maybeSingle(); if (prof) ACC.prof = prof;
     await loadClasses(); applyLocks(); watchClass();
@@ -111,28 +111,21 @@ async function classRpc(fn, args, ok) {
   return data || true;
 }
 const joinCode = c => classRpc('join_class', { p_code: c }, d => cu('joined')(d && d.name || ''));
-const joinLink = c => location.href.split(/[?#]/)[0] + '#join=' + c.code;
+const joinLink = () => location.href.split(/[?#]/)[0] + '#join';   // no code in the link: the teacher tells it (owner, 2026-12-20)
 function copyText(s) { const done = () => B.toast(cu('copied'));
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, () => prompt('', s)); else prompt('', s); }
 function classPanel(el) {
   const sec = document.createElement('div'); sec.className = 'cls';
   const act = ACC.cls, tch = act && clsRole(act) === 'teacher';
   sec.innerHTML = `<h4>${cu('h')}</h4><p>${cu('p')}</p>`
-    + (act && tch ? `<div class="ccode"><small>${cu('code')}</small><b id="clsCode"></b><div class="acts"><button id="clsLink">🔗 ${cu('link')}</button><a id="clsSt" href="">👥 ${cu('st')}</a></div>`
-      + `<div class="acts"><button id="clsT">🔑 ${cu('tcode')}: ${cu('tshow')}</button><button id="clsNew">↻ ${cu('fresh')}</button></div></div>` : '')
+    + (act && tch ? `<div class="ccode"><small>${cu('code')}</small><b id="clsCode"></b>${act.frozen ? `<p class="frz">❄ ${cu('frozen')}</p>` : ''}<div class="acts"><button id="clsLink">🔗 ${cu('link')}</button><a class="pri" id="clsSt" href="">${cu('cp')}</a></div><small>${cu('linkP')}</small></div>` : '')
     + `<div class="clist"><label class="crow"><input type="radio" name="clsA" value="" ${act ? '' : 'checked'}><span>${cu('none')}</span></label>`
-    + ACC.classes.map((c, i) => `<label class="crow"><input type="radio" name="clsA" value="${i}" ${act && act.id === c.id ? 'checked' : ''}><span><b></b> <em>${cu('role')[clsRole(c)] || ''}</em></span><button class="lv" data-i="${i}">${cu('leave')}</button></label>`).join('') + `</div>`
+    + ACC.classes.map((c, i) => `<label class="crow"><input type="radio" name="clsA" value="${i}" ${act && act.id === c.id ? 'checked' : ''}><span><b></b> <em>${cu('role')[clsRole(c)] || ''}${c.frozen ? ' · ❄ ' + cu('frz') : ''}</em></span>${clsRole(c) === 'student' ? `<button class="lv" data-i="${i}">${cu('leave')}</button>` : ''}</label>`).join('') + `</div>`
     + `<div class="cform"><input id="clsJ" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="${cu('jnPh')}"><button id="clsJB">${cu('jn')}</button></div>`
     + `<div class="cform"><input id="clsN" maxlength="60" placeholder="${B.esc(cu('mkPh'))}"><button class="pri" id="clsNB">＋ ${cu('mk')}</button></div>`;
   el.appendChild(sec);
   sec.querySelectorAll('.crow b').forEach((b, i) => b.textContent = ACC.classes[i].name);   // class names come from users: never markup
-  if (act && tch) {
-    $('clsCode').textContent = act.code; $('clsSt').href = adminHref();
-    $('clsLink').onclick = () => copyText(joinLink(act));
-    $('clsT').onclick = async () => { const { data } = await ACC.sb.from('class_secrets').select('teacher_code').eq('class_id', act.id).maybeSingle();
-      if (data) { $('clsT').textContent = '🔑 ' + cu('tcode') + ': ' + data.teacher_code; copyText(data.teacher_code); } };
-    $('clsNew').onclick = () => { if (confirm(cu('freshC'))) classRpc('new_codes', { c: act.id }); };
-  }
+  if (act && tch) { $('clsCode').textContent = act.code; $('clsSt').href = adminHref(); $('clsLink').onclick = () => copyText(joinLink()); }
   sec.querySelectorAll('input[name=clsA]').forEach(r => r.onchange = () => { const c = r.value === '' ? null : ACC.classes[+r.value]; classRpc('set_active_class', { c: c ? c.id : null }); });
   sec.querySelectorAll('.lv').forEach(b => b.onclick = e => { e.preventDefault(); const c = ACC.classes[+b.dataset.i]; if (confirm(cu('leaveC')(c.name))) classRpc('leave_class', { c: c.id }, () => cu('left')); });
   $('clsJB').onclick = () => { const v = $('clsJ').value.trim(); if (v) joinCode(v); };
@@ -140,6 +133,18 @@ function classPanel(el) {
   $('clsNB').onclick = () => { const v = $('clsN').value.trim(); if (v) classRpc('create_class', { p_name: v }, d => cu('made')(d && d.name || v)); else $('clsN').focus(); };
   $('clsN').onkeydown = e => { if (e.key === 'Enter') $('clsNB').click(); };
 }
+// the join box: the link (…#join) opens it, the student types the code the teacher says
+function joinBox() {
+  let d = $('joinD'); if (!d) { d = document.createElement('div'); d.id = 'joinD'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); document.body.appendChild(d); }
+  const ok = ACC.user && ACC.ok;
+  d.innerHTML = `<div class="lc"><button class="x" id="joinX" aria-label="✕">✕</button><div class="lci">👥</div><h3>${cu('jH')}</h3><p>${ok ? cu('jP') : ACC.user ? cu('off') : cu('jIn')}</p>`
+    + (ok ? `<input id="joinC" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="${cu('jnPh')}"><button class="nextB" id="joinB">${cu('jn')} ›</button>`
+      : ACC.user ? '' : `<a class="nextB" href="login.html?go=google&next=join">${au('welG')} ›</a>`) + `</div>`;
+  $('joinX').onclick = () => d.remove();
+  if (ok) { const go = async () => { const v = $('joinC').value.trim(); if (!v) { $('joinC').focus(); return; } if (await joinCode(v)) d.remove(); };
+    $('joinB').onclick = go; $('joinC').onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => $('joinC').focus(), 0); }
+}
+B.joinBox = () => { if (ACC.sb) joinBox(); else openSettings(); };
 // live: the teacher's changes to the active class reach the students at once
 function watchClass() {
   if (ACC.chan || !ACC.ok) return;
@@ -149,16 +154,14 @@ function watchClass() {
     if (Array.isArray(d.open) && !LOCK.saving && !LOCK.pending) { lockSet(d.open); taughtSet(d.taught); }
   }).subscribe();
 }
-// a join link (…#join=CODE): joins at once when signed in, or after signing in
+// a join link (…#join): opens the join box; a signed-out visitor signs in first and comes back to it
 async function pendingJoin() {
-  let c = ''; const m = location.hash.match(/join=([A-Za-z0-9-]{4,16})/);
-  if (m) { c = m[1]; history.replaceState(null, '', location.href.split('#')[0]); }
-  try { if (!c) c = sessionStorage.getItem('matqalqon-join') || ''; else sessionStorage.setItem('matqalqon-join', c); } catch (e) {}
-  if (!c) return;
-  if (!ACC.user) { B.toast(cu('needIn')); return; }
-  if (!ACC.ok) return;
-  try { sessionStorage.removeItem('matqalqon-join'); } catch (e) {}
-  await joinCode(c);
+  let want = /^#join\b/.test(location.hash);
+  if (want) history.replaceState(null, '', location.href.split('#')[0]);
+  try { if (want) sessionStorage.setItem('matqalqon-join', '1'); else want = !!sessionStorage.getItem('matqalqon-join'); } catch (e) {}
+  if (!want) return;
+  if (ACC.user) try { sessionStorage.removeItem('matqalqon-join'); } catch (e) {}
+  joinBox();
 }
 
 // mimics the claude.ai db interface used by saveLocks() and the 🔑 button in app.js
@@ -210,11 +213,12 @@ async function accountLocks() {
     applyLocks(); watchClass();
     if (canTeach() && localStorage.getItem('matqalqon-teacher') === '1') { LOCK.teacher = true; renderList(); lockView(); }
     pendingJoin().catch(() => {});
-    window.addEventListener('hashchange', () => { if (/join=/.test(location.hash)) pendingJoin().catch(() => {}); });
+    window.addEventListener('hashchange', () => { if (/^#join\b/.test(location.hash)) pendingJoin().catch(() => {}); });
     if (ACC.user && ACC.prof && ACC.prof.role !== 'blocked') syncProgress().catch(() => {});
     const orig = $('keyB').onclick;   // the 🔑 button: signed-out visitors go to the sign-in page first
     $('keyB').onclick = () => {
       if (!LOCK.teacher && !ACC.user) { location.href = 'login.html?next=teacher'; return; }
+      if (!LOCK.teacher && ACC.ok && ACC.cls && ACC.cls.frozen && clsRole(ACC.cls) === 'teacher') { B.toast(cu('frozen')); return; }
       if (!LOCK.teacher && ACC.ok && !canTeach()) { B.toast(cu('hint')); openSettings(); return; }   // anyone can teach: their own class
       return orig(); };
     ACC.sb.channel('site_config').on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'site_config' }, p => {
