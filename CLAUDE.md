@@ -11,6 +11,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - **Languages:** Uzbek (Latin, default), Russian, English. Every visible string must exist in all three.
 - **Owner / teacher account:** Jamshid Khakimjonov ("Jama"), GitHub `itsjamaspage`.
 - **Live today:** as a public Claude artifact, https://claude.ai/artifact/7dcYYpm7DRX2BmoeR3VCv8 (slug `35b3832d-7eae-4462-a691-e26e83ecc855`).
+- **Next subject: Biology.** Three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them, including a 3D human body: `docs/BIOLOGY_PLAN.md`.
 - **Website:** https://matqalqon.github.io/ (GitHub Pages, deployed by CI). Accounts run on Supabase once `settings/config.js` is filled in (`docs/ACCOUNTS.md`).
 
 ## Each topic has

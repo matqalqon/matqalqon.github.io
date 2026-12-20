@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-19 (Priority 4 step 2b: Kompleks sonlar as a full 80-minute lesson).
+Last updated: 2026-12-20 (Priority 6 phase 0: the biology plan).
 
 ## How we work (the owner's rules)
 
@@ -165,6 +165,14 @@ Step 3: the same for the other topics, then
 - [ ] "Why do we need it?" rewritten short and mathematical, without unverified claims (#10). Done for 1.1.
 - [ ] Practice by subsection at textbook level, with points (#11); this joins the problem generator below. 1.1 has practice by taught subsection (no points yet).
 - [ ] A short bonus animation of a real use at the end of each topic (#12).
+
+### Priority 6: Biology (the owner, 2026-12-20). **CURRENT: phase 1**
+The owner sent three O'zMU programs of direction 60510100-Biologiya (Botanika, Odam anatomiyasi, Biologiya o'qitish metodikasi) and asked for them in the app, a plan by university year that schools can use too, and a 3D human body where every organ can be chosen, with the doctors and scientists who study it. The full plan: **`docs/BIOLOGY_PLAN.md`**.
+- [x] **Phase 0:** the plan (what the three programs contain, the plan by year and by school grade, the 3D body in detail, the specialists, five phases).
+- [ ] **Phase 1:** the 3D body (`body.html`): every system and about 60 organs, organ cards in three languages with their specialists, the Doctors / Scientists / Course tabs, heartbeat and breathing.
+- [ ] Phase 2: the other animations and the 12 anatomy topics as lessons.
+- [ ] Phase 3: Botanika. Phase 4: Metodika (teacher tools). Phase 5: the other courses.
+- [ ] **Teacher:** check the rows marked *(to check)* in the year plan and the school grades.
 
 ### Priority 5: Later
 - **Problem generator** (the teacher's top request): 10–20 new, randomised, SymPy-verified practice problems per topic, mixing multiple choice and typed answers. Includes all 10 rows of the integral table (`docs/ROADMAP.md`).
