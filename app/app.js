@@ -239,7 +239,7 @@ document.addEventListener('click', e => { if (!$('meM').hidden && !e.target.clos
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('meM').hidden) { meMenu(false); $('meB').focus(); } });
 function viewBtn() {
   const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = '';
-  const is2 = q ? stage.params[q.k] === q.min : stage.flat;
+  const is2 = q ? stage.params[q.k] === q.min : stage.flat; stage.lock2D(!!q && is2);
   b.innerHTML = ['2D', '3D'].map((o, j) => `<i class="${(j === 0) === is2 ? 'on' : ''}">${o}</i>`).join('');
 }
 $('viewB').onclick = () => {
@@ -566,7 +566,11 @@ function sides(save) {
 try { const s = JSON.parse(localStorage.getItem('matqalqon-sides') || 'null'); if (s) { document.body.classList.toggle('noL', !!s.L); document.body.classList.toggle('noR', !!s.R); } } catch (e) {}
 const small = () => window.matchMedia && matchMedia('(max-width:980px)').matches;
 $('tgL').onclick = () => { if (small()) { document.body.classList.toggle('menu'); return; } document.body.classList.toggle('noL'); sides(true); };
-$('tgR').onclick = () => { document.body.classList.toggle('noR'); sides(true); };
+$('tgR').onclick = () => {
+  // a portrait phone is one scrolling page with the panel under the drawing: the button goes there and back
+  if (portraitPhone()) { const y = $('right').getBoundingClientRect().top + scrollY - 50; scrollTo({ top: scrollY > 40 ? 0 : y, behavior: 'smooth' }); return; }
+  document.body.classList.toggle('noR'); sides(true); };
+stage.scrollMode(() => portraitPhone());
 
 // ----- phones: offer the landscape layout (teacher review 2026-12-19) -----
 // A web page cannot turn the phone by itself: Android browsers can after a tap (full screen + orientation lock), iPhones cannot,

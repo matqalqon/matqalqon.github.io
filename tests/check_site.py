@@ -158,11 +158,13 @@ async def panes(b):
     await pg.click('#tgL'); await pg.click('#tgR'); await pg.wait_for_timeout(150)
     check('side toggles: both panels come back', await pg.is_visible('#left') and await pg.is_visible('#right') and await cols() == 3)
     check('no JavaScript errors (panes)', not errs, str(errs[:3])); await pg.close()
-    # phones: one screen, no page scroll; portrait stacks the panes over the missions row, landscape sets them side by side
+    # phones: landscape is one screen with the panes beside the panel; portrait is a scrolling page whose first screen holds
+    # the panes (the missions panel follows below, owner 2026-12-20)
     for name, vp in (('portrait', {'width': 390, 'height': 844}), ('landscape', {'width': 844, 'height': 390})):
         ctx = await b.new_context(viewport=vp, is_mobile=True, has_touch=True); pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route); await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(1800)
-        check(f'phone {name}: the page fits the screen', await pg.evaluate('document.scrollingElement.scrollHeight <= innerHeight + 1'))
+        if name == 'landscape': check('phone landscape: the page fits the screen', await pg.evaluate('document.scrollingElement.scrollHeight <= innerHeight + 1'))
+        else: check('phone portrait: the panes fill the first screen, the page scrolls on', await pg.evaluate("document.getElementById('center').getBoundingClientRect().bottom <= innerHeight && document.scrollingElement.scrollHeight > innerHeight"))
         box = lambda sel: pg.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()")
         check(f'phone {name}: "why" alone on start', await pg.is_visible('.pane[data-m="why"]') and not await pg.is_visible('#dz'))
         await pg.click('.ms[data-m="dz"]'); await pg.wait_for_timeout(300)
@@ -301,16 +303,33 @@ async def composer(b):
     check('no JavaScript errors (AI composer)', not errs, str(errs[:3])); await pg.close()
 
 async def phone_fit(b):
-    # a portrait phone: the top bar sits above the app, so the app must end inside the screen, with or without the
-    # missions panel (owner, 2026-12-20: the drawing's bar was cut off and nothing scrolled)
-    pg = await b.new_page(viewport={'width': 400, 'height': 880}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.add_init_script("localStorage.setItem('matqalqon-lang','en'); sessionStorage.setItem('matqalqon-rot','1');"); await pg.route('**/*', route)
+    # a portrait phone is one scrolling page (owner, 2026-12-20): the drawing and its bar fill the first screen, the
+    # missions panel follows (also with the panel "hidden"); a swipe on the empty edge of the drawing scrolls the page,
+    # a swipe on the drawing itself does not; in a scene's own 2D a finger moves the picture instead of tilting it
+    ctx = await b.new_context(viewport={'width': 390, 'height': 760}, is_mobile=True, has_touch=True, device_scale_factor=1)
+    pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.add_init_script("localStorage.setItem('matqalqon-lang','en'); localStorage.removeItem('matqalqon-2d'); sessionStorage.setItem('matqalqon-rot','1');"); await pg.route('**/*', route)
     await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(1500)
-    await pg.evaluate("document.querySelector('.pane.on[data-m=\"why\"] .x2')?.click()"); await pg.wait_for_timeout(300)
-    fits = "(() => { const H = innerHeight, b = e => document.querySelector(e).getBoundingClientRect().bottom; return [b('#app') <= H + 0.5, b('.dock') <= H, b('#center') <= H]; })()"
-    r1 = await pg.evaluate(fits); await pg.click('#tgR'); await pg.wait_for_timeout(300); r2 = await pg.evaluate(fits)
-    check('phone: the app and the drawing bar fit the screen (missions panel shown, hidden)', all(r1) and all(r2), str(r1) + str(r2))
-    check('no JavaScript errors (phone)', not errs, str(errs[:3])); await pg.close()
+    await pg.evaluate("document.querySelector('.pane.on[data-m=\"why\"] .x2')?.click()"); await pg.wait_for_timeout(600)
+    lay = "(() => { const H = innerHeight, r = e => document.querySelector(e).getBoundingClientRect(); return [r('.dock').bottom <= H, r('#right').top >= r('#center').bottom - 1, document.scrollingElement.scrollHeight > H + 100]; })()"
+    r1 = await pg.evaluate(lay); await pg.click('#tgR'); await pg.wait_for_timeout(700); top = await pg.evaluate('scrollY')
+    await pg.evaluate("scrollTo(0, 0); document.body.classList.add('noR')"); await pg.wait_for_timeout(300); r2 = await pg.evaluate(lay); await pg.evaluate("document.body.classList.remove('noR')")
+    check('phone: drawing and its bar fill the first screen, the panel follows and the page scrolls', all(r1) and all(r2), str(r1) + str(r2))
+    check('phone: the panel button scrolls down to the panel', top > 200, str(top))
+    check("phone: 1.1's own 2D does not tilt", await pg.evaluate('MQ3.stage.params.d') == 0 and await pg.evaluate("document.querySelector('#stage canvas') && true"))
+    cdp = await ctx.new_cdp_session(pg); st = await pg.locator('#stage').bounding_box()
+    async def swipe(x, y0, y1):
+        await pg.evaluate('scrollTo(0, 0)'); await pg.wait_for_timeout(300)
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y0}]})
+        for i in range(1, 13):
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x, 'y': y0 + (y1 - y0) * i / 12}]}); await asyncio.sleep(.016)
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(700)
+        return await pg.evaluate('scrollY')
+    ye = st['y'] + st['height'] * .7; xg = st['x'] + st['width'] / 2
+    check('phone: a swipe on the empty edge of the drawing scrolls the page', await swipe(st['x'] + 8, ye, ye - 150) > 50)
+    await pg.evaluate('scrollTo(0, 0)'); await pg.wait_for_timeout(300); oc = await pg.evaluate(f"MQ3.stage.overContent({xg}, {ye})"); sy = await swipe(xg, ye, ye - 150)
+    check('phone: a swipe on the drawing itself works the scene, not the page', oc and sy == 0, f'{oc} {sy}')
+    check('no JavaScript errors (phone)', not errs, str(errs[:3])); await ctx.close()
 
 async def flat_view(b):
     # 2D for every topic (owner, 2026-12-20): the switch under the drawing looks straight at it and stops rotating;

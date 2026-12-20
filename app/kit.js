@@ -27,6 +27,7 @@ export function createStage(host) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .8;
   controls.minDistance = 2; controls.maxDistance = 60; controls.autoRotateSpeed = 1.2;
+  renderer.domElement.style.touchAction = '';   // OrbitControls sets 'none' inline; app/shell.html decides (pan-y on a portrait phone)
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c2d3, 1.6));
   const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(6, 12, 8); scene.add(dl);
@@ -244,10 +245,15 @@ export function createStage(host) {
   // 2D for every scene (owner, 2026-12-20): look straight at the drawing (flatDir: front, or from above), a narrow lens so
   // it reads like a flat plot, no rotating (pan and zoom stay), no pedestal. Scenes with their own 2D/3D param keep theirs.
   let flat = false, flatDir = [0, 0, 1];
+  let lockR = false;   // a scene's own 2D view (1.1) also stops rotating
+  function rotMode() {   // in 2D one finger (or the left mouse button) moves the picture instead of tilting it
+    const two = flat || lockR; controls.enableRotate = !two;
+    controls.mouseButtons.LEFT = two ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE; controls.touches.ONE = two ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  }
   function flatMode(on, dir) {
     flat = !!on; if (dir) flatDir = dir;
-    camera.fov = flat ? 9 : 38; controls.enableRotate = !flat; controls.minDistance = flat ? 8 : 2; controls.maxDistance = flat ? 400 : 60;
-    deco.visible = !flat; if (flat) controls.autoRotate = false;
+    camera.fov = flat ? 9 : 38; controls.minDistance = flat ? 8 : 2; controls.maxDistance = flat ? 400 : 60;
+    deco.visible = !flat; if (flat) controls.autoRotate = false; rotMode();
   }
   function resetView() {
     if (!SC) return; layers.forEach(L => L.g.position.set(0, 0, 0)); const cf = v => typeof v === 'function' ? v(P) : v, c = cf(SC.cam) || [6, 4, 8], t = cf(SC.tgt) || [0, 0, 0];   // cam/tgt may depend on the params (2D/3D view)
@@ -269,6 +275,32 @@ export function createStage(host) {
   function pickLayer() { if (layers.length < 2) return null; const gs = layers.map(L => L.g).filter(g => g.visible);
     ray.params.Line = { threshold: .08 }; const hit = ray.intersectObjects(gs, true).find(h => !h.object.userData.halo && (h.object.isMesh || h.object.isLine)); if (!hit) return null;
     let o = hit.object; while (o && o.userData.layer === undefined) o = o.parent; return o ? { i: o.userData.layer, pt: hit.point } : null; }
+  // On a portrait phone the page scrolls (owner, 2026-12-20): a finger on the drawing itself (inside the scene's outline on
+  // screen, the pedestal not counted) works the scene, a finger on the empty stage around it scrolls the page. Four clear
+  // strips with touch-action: pan-y cover that empty part (a touchstart cannot always be cancelled, so the browser has to
+  // know before the touch); they follow the drawing a few times a second.
+  function contentBox() {
+    if (!SC) return null; root.updateMatrixWorld(true); const b = bbox(); if (b.isEmpty()) return null;
+    const r = cv.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
+      const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    const pad = 14; return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+  }
+  function overContent(cx, cy) {
+    aim({ clientX: cx, clientY: cy }); if (SC && pickHandle()) return true;
+    const c = contentBox(); return !!c && cx >= c.x0 && cx <= c.x1 && cy >= c.y0 && cy <= c.y1;
+  }
+  let scrollable = () => false, padT = -1;
+  const pads = [0, 1, 2, 3].map(() => { const d = document.createElement('div'); d.className = 'scrollPad'; d.hidden = true; host.appendChild(d); return d; });
+  function updPads() {
+    const on = !!SC && scrollable(); pads.forEach(d => { d.hidden = !on; }); if (!on) return;
+    const hr = host.getBoundingClientRect(), W = hr.width, H = hr.height, c = contentBox();
+    const cl = (v, m) => Math.max(0, Math.min(m, v));
+    const x0 = c ? cl(c.x0 - hr.left, W) : W / 2, x1 = c ? cl(c.x1 - hr.left, W) : W / 2, y0 = c ? cl(c.y0 - hr.top, H) : H / 2, y1 = c ? cl(c.y1 - hr.top, H) : H / 2;
+    const put = (d, l, t, w, h) => { d.style.left = l + 'px'; d.style.top = t + 'px'; d.style.width = Math.max(0, w) + 'px'; d.style.height = Math.max(0, h) + 'px'; };
+    const e = Math.min(30, W * .08);   // the side edges always scroll, even when the drawing fills the stage (2.5, 3.1, ...)
+    put(pads[0], 0, 0, W, y0); put(pads[1], 0, y1, W, H - y1); put(pads[2], 0, y0, Math.max(x0, e), y1 - y0); put(pads[3], Math.min(x1, W - e), y0, W - Math.min(x1, W - e), y1 - y0);
+  }
   function setP(k, v) {
     const s = SC && SC.params.find(q => q.k === k); if (!s || !isFinite(v)) return;
     v = Math.max(s.min, Math.min(s.max, v)); v = s.step >= 1 ? Math.round(v) : +(Math.round(v / s.step) * s.step).toFixed(6);
@@ -320,12 +352,14 @@ export function createStage(host) {
     if (SC && dirty) { SC.update(K, P); dirty = false; applyFocus(); onTick && onTick('read'); if (reframe) { reframe = false; root.updateMatrixWorld(true); resetView(); } }
     handles.forEach((h, i) => { const s = h.userData.haloM; if (s) s.scale.setScalar(1 + .14 * Math.sin(time * 3 + i)); });
     if (SC && SC.tick) SC.tick(K, P, dt, time);
+    if (time - padT > .25 || padT < 0) { padT = time; updPads(); }
     controls.update(); renderer.render(scene, camera); lab.render(scene, camera);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   return {
     load, set, resetView, K, flatMode, get flat() { return flat; },
+    lock2D(on) { lockR = !!on; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent,
     get params() { return P; },
     play(on) {
       if (!SC) return false; playing = on === undefined ? !playing : on;
