@@ -98,6 +98,7 @@ Third check by the owner on the live site, 2026-12-20 (seven screenshots, as adm
 | 46 | Put the name, Panel, Teacher and Settings buttons into one account menu that opens from the name. |
 | 47 | On the class page, give the teacher role to another user. |
 | 48 | On a phone the page cannot go down; the drawing keeps zooming out. |
+| 49 | Still cannot scroll on the phone: the empty area of the drawing should scroll the page, only the graph itself should be interactive. |
 
 ## Status
-Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–48).
+Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–49).
