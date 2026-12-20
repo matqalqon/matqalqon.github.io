@@ -720,6 +720,8 @@ function lifted(fn) {   // pan the camera (position only) by LIFT for one render
   camera.position.add(_sh); camera.updateMatrixWorld(); fn(); camera.position.sub(_sh); camera.updateMatrixWorld();
 }
 let first = true, t0 = performance.now(), beat = 0, breath = 0, clock = 0;
+// lub-dub over one beat (phase 0..1): the ventricles squeeze, then the atria refill
+function heartScale(b) { const pul = k => Math.exp(-Math.pow((b - k) / 0.045, 2)); return 1 - 0.06 * pul(0.1) - 0.035 * pul(0.32); }
 function frame(now) {
   requestAnimationFrame(frame);
   if (!renderer) return;
@@ -729,9 +731,7 @@ function frame(now) {
     camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; }
   if (ST.anim) { beat = (beat + dt * ST.bpm / 60) % 1; breath = (breath + dt * ST.rr / 60) % 1; clock += dt; }
   if (ANIM.ready) {
-    // lub-dub: the ventricles squeeze, then the atria refill
-    const pul = k => Math.exp(-Math.pow((beat - k) / 0.045, 2));
-    if (ANIM.heart) ANIM.heart.scale.setScalar(ST.anim ? 1 - 0.06 * pul(0.1) - 0.035 * pul(0.32) : 1);
+    if (ANIM.heart) ANIM.heart.scale.setScalar(ST.anim ? heartScale(beat) : 1);
     if (DET.visible && DET.userData.id === 'heart' && DET.children[0]) { const hb = ANIM.heart.scale.x, c = DET.userData.c || (DET.userData.c = new THREE.Box3().setFromObject(DET).getCenter(V(0, 0, 0)));
       DET.scale.setScalar(hb); DET.position.copy(c).multiplyScalar(1 - hb); } else { DET.scale.setScalar(1); DET.position.set(0, 0, 0); DET.userData.c = null; }
     const b = ST.anim ? 0.5 - 0.5 * Math.cos(breath * Math.PI * 2) : 0;
@@ -757,4 +757,4 @@ $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
 const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack));
-window.BODY = { D, G, DET, DETAIL, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+window.BODY = { D, G, DET, DETAIL, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };

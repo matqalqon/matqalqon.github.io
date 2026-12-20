@@ -466,9 +466,12 @@ async def body(b):
     except Exception: det = False
     check('body: the chosen heart is shown as the realistic textured model, credited on its card', det and not await pg.evaluate('BODY.G.heart.visible')
           and 'CC BY 4.0' in await pg.inner_text('#card .mc'))
-    beats = []   # sampled after the close-up has loaded, so frames are being drawn (slow software WebGL in CI)
-    for _ in range(6): beats.append(round(await pg.evaluate('BODY.ANIM.heart.scale.x'), 4)); await pg.wait_for_timeout(270)
-    check('body: the heart beats', len(set(beats)) > 1, str(beats))
+    # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
+    # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
+    b1 = await pg.evaluate('BODY.beat()'); await pg.wait_for_timeout(1500); b2 = await pg.evaluate('BODY.beat()')
+    curve = await pg.evaluate('[0.1, 0.32, 0.7].map(BODY.heartScale)')
+    hs = await pg.evaluate('Math.abs(BODY.ANIM.heart.scale.x - BODY.heartScale(BODY.beat()))')
+    check('body: the heart beats', b1 != b2 and curve[0] < 0.95 and curve[1] < 0.98 and curve[2] > 0.999 and hs < 0.03, str([b1, b2, curve, hs]))
     await pg.screenshot(path=ROOT + '/.shots/body-heart.png')
     await pg.click('#card .x'); await pg.wait_for_timeout(50)
     check('body: ✕ closes the card and brings the whole body back', not await pg.is_visible('#card') and await pg.evaluate('BODY.G.femur.visible && BODY.G.liver.visible'))
