@@ -25,6 +25,7 @@ export function createStage(host) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
   const controls = new OrbitControls(camera, renderer.domElement);
+  let moved = false; controls.addEventListener('start', () => { moved = true; });   // the user turned, panned or zoomed: the reset button lights up
   controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .8;
   controls.minDistance = 2; controls.maxDistance = 60; controls.autoRotateSpeed = 1.2;
   renderer.domElement.style.touchAction = '';   // OrbitControls sets 'none' inline; app/shell.html decides (pan-y on a portrait phone)
@@ -256,7 +257,7 @@ export function createStage(host) {
     deco.visible = !flat; if (flat) controls.autoRotate = false; rotMode();
   }
   function resetView() {
-    if (!SC) return; layers.forEach(L => L.g.position.set(0, 0, 0)); const cf = v => typeof v === 'function' ? v(P) : v, c = cf(SC.cam) || [6, 4, 8], t = cf(SC.tgt) || [0, 0, 0];   // cam/tgt may depend on the params (2D/3D view)
+    moved = false; if (!SC) return; layers.forEach(L => L.g.position.set(0, 0, 0)); const cf = v => typeof v === 'function' ? v(P) : v, c = cf(SC.cam) || [6, 4, 8], t = cf(SC.tgt) || [0, 0, 0];   // cam/tgt may depend on the params (2D/3D view)
     const dir = flat ? new THREE.Vector3(...flatDir).normalize() : new THREE.Vector3(c[0] - t[0], c[1] - t[1], c[2] - t[2]).normalize();
     root.updateMatrixWorld(true); const b = bbox();
     if (b.isEmpty() || SC.fit === false) { camera.position.set(c[0], c[1], c[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); return; }
@@ -285,6 +286,23 @@ export function createStage(host) {
     for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera);
       const x = r.left + (v.x + 1) / 2 * r.width, y = r.top + (1 - v.y) / 2 * r.height; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
     const pad = 14; return { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+  }
+  // does the drawing reach this rectangle of the page (the step note over the stage)? It reads the canvas pixels under it
+  // (preserveDrawingBuffer is on) and counts the clearly drawn ones: dark (axes) or strongly coloured (vectors, curves).
+  // Pale things (the grid, the light disc, a shadow) do not count, so they do not push the note away.
+  const gl = renderer.getContext();
+  function hits(r, pad = 6) {
+    if (!SC) return false; const c = cv.getBoundingClientRect(), k = cv.width / (c.width || 1);
+    const x0 = Math.max(0, Math.floor((r.left - pad - c.left) * k)), x1 = Math.min(cv.width, Math.ceil((r.right + pad - c.left) * k));
+    const y0 = Math.max(0, Math.floor((r.top - pad - c.top) * k)), y1 = Math.min(cv.height, Math.ceil((r.bottom + pad - c.top) * k));
+    if (x1 <= x0 || y1 <= y0) return false;
+    const w = x1 - x0, h = y1 - y0, px = new Uint8Array(w * h * 4);
+    gl.readPixels(x0, cv.height - y1, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);   // WebGL counts rows from the bottom
+    const lim = Math.max(150 * k * k, w * h * .01);   // a thin line across a corner is not enough; an axis or a vector through the text is
+    let n = 0; for (let i = 0; i < px.length; i += 4) {   // dark (axes, text) or strongly coloured (vectors, curves); not the pale disc or grid
+      const R = px[i], G = px[i + 1], B = px[i + 2], A = px[i + 3]; if (A < 150) continue;
+      const mx = Math.max(R, G, B), mn = Math.min(R, G, B); if ((0.3 * R + 0.59 * G + 0.11 * B < 170 || mx - mn > 70) && ++n > lim) return true; }
+    return false;
   }
   function overContent(cx, cy) {
     aim({ clientX: cx, clientY: cy }); if (SC && pickHandle()) return true;
@@ -326,7 +344,7 @@ export function createStage(host) {
         if (ray.ray.intersectPlane(pl, pt)) { par.worldToLocal(pt); const out = sp.map(pt, P) || {}; for (const k in out) setP(k, out[k]); } }
     } else {
       if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
-      const pt = new THREE.Vector3(); if (drag.moved && ray.ray.intersectPlane(drag.pl, pt)) drag.g.position.copy(drag.pos0).add(pt.sub(drag.p0));
+      const pt = new THREE.Vector3(); if (drag.moved && ray.ray.intersectPlane(drag.pl, pt)) { drag.g.position.copy(drag.pos0).add(pt.sub(drag.p0)); moved = true; }
     }
   }, true);
   const up = e => { if (!drag) return; if (drag.type === 'l' && !drag.moved) focus(drag.i); drag = null; controls.enabled = true; cv.style.cursor = ''; try { cv.releasePointerCapture(e.pointerId); } catch (_) {} };
@@ -359,7 +377,7 @@ export function createStage(host) {
   requestAnimationFrame(frame);
   return {
     load, set, resetView, K, flatMode, get flat() { return flat; },
-    lock2D(on) { lockR = !!on; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent,
+    lock2D(on) { lockR = !!on; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent, hits, get moved() { return moved; },
     get params() { return P; },
     play(on) {
       if (!SC) return false; playing = on === undefined ? !playing : on;
@@ -371,7 +389,7 @@ export function createStage(host) {
     get playing() { return playing; },
     layers() { return layers.map((L, i) => ({ name: L.name, color: L.color, hidden: !L.g.visible, focus: focusI === i, moved: L.g.position.lengthSq() > 1e-6 })); },
     focus, hide(i) { const g = layers[i].g; g.visible = !g.visible; if (!g.visible && focusI === i) focusI = null; applyFocus(); onTick && onTick('layers'); },
-    resetLayers() { layers.forEach(L => { L.g.position.set(0, 0, 0); L.g.visible = true; }); focusI = null; applyFocus(); onTick && onTick('layers'); },
+    resetLayers() { moved = false; layers.forEach(L => { L.g.position.set(0, 0, 0); L.g.visible = true; }); focusI = null; applyFocus(); onTick && onTick('layers'); },
     setParam(k, v) { setP(k, v); },
     handlePts() { const r = cv.getBoundingClientRect(); return handles.filter(shown).map(h => { const v = h.getWorldPosition(new THREE.Vector3()).project(camera); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height, inside: Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1 }; }); },
     onTick(f) { onTick = f; },
