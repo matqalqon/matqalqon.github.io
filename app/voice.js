@@ -2,19 +2,22 @@
 const VL = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
 const VS = {
  uz: { ask: 'Ovozli savol', stop: "Gapiring… (to'xtatish)", expl: 'Mavzuni ovozda tushuntir', auto: "Javoblarni ovoz bilan o'qish", listen: 'Tinglash', stopS: "To'xtatish",
-   paste: "Skrinshot: Ctrl+V bilan qo'ying, shu oynaga tashlang yoki «Rasm» tugmasi bilan galereyadan tanlang.", drop: 'Rasmni shu yerga tashlang',
+   paste: "Skrinshot: Ctrl+V bilan qo'ying, shu oynaga tashlang yoki «Rasm» tugmasi bilan tanlang; keyin «Yuborish».", drop: 'Rasmni shu yerga tashlang',
+   send: 'Yuborish', rm: 'Olib tashlash', many: 'Ko\'pi bilan 6 ta rasm', opened: n => `${n} ochildi: savol tayyor.`, imgCopied: n => `Skrinshot nusxalandi: ${n} oynasida Ctrl+V bosing.`, attach: n => `So'rov nusxalandi: ${n} oynasiga qo'ying va skrinshotni biriktiring.`, attach2: n => `${n} savol bilan ochildi: skrinshotni o'sha yerda biriktiring.`, other: "Boshqa AI kerak bo'lsa, pastda «Mening AI» dan belgilang.",
    noMic: "Bu brauzerda ovozli kiritish yo'q. Chrome yoki Edge'da oching yoki klaviaturadagi mikrofon tugmasidan foydalaning.",
    noUz: "Bu qurilmada o'zbekcha ovoz topilmadi. Microsoft Edge brauzerida o'zbekcha ovoz (Madina, Sardor) bor — o'sha yerda oching.",
    heard: 'Eshitildi:', explQ: t => `"${t}" mavzusini ovoz bilan o'qib berish uchun tushuntir: oddiy so'zlar, qisqa gaplar, formulalarni so'z bilan ayt (masalan, "x kvadrat"), bitta hayotiy misol. 120 so'zdan oshmasin.`,
    frac: "bo'lingan", sqrt: 'ildiz', p2: 'kvadrat', p3: 'kub', pw: 'darajasi', eq: 'teng', to: 'intiladi', inf: 'cheksizlik', int: 'integral', iint: 'ikki karrali integral', iiint: 'uch karrali integral', oint: 'yopiq integral', sum: "yig'indi", lim: 'limit', mul: "ko'paytirilgan", minus: 'minus', plus: 'plyus', approx: 'taxminan', le: 'kichik yoki teng', ge: 'katta yoki teng', ne: 'teng emas', prime: 'shtrix', partial: 'xususiy', ln: 'natural logarifm', sin: 'sinus', cos: 'kosinus', tan: 'tangens', from: 'dan', upto: 'gacha', pm: 'plyus-minus' },
  ru: { ask: 'Голосовой вопрос', stop: 'Говорите… (стоп)', expl: 'Объяснить тему голосом', auto: 'Читать ответы вслух', listen: 'Слушать', stopS: 'Стоп',
-   paste: 'Скриншот: вставьте через Ctrl+V, перетащите в это окно или выберите в галерее кнопкой «Фото».', drop: 'Отпустите картинку здесь',
+   paste: 'Скриншот: вставьте через Ctrl+V, перетащите в это окно или выберите кнопкой «Фото»; затем «Отправить».', drop: 'Отпустите картинку здесь',
+   send: 'Отправить', rm: 'Убрать', many: 'Не больше 6 картинок', opened: n => `Открыт ${n}: вопрос готов.`, imgCopied: n => `Скриншот скопирован: нажмите Ctrl+V в окне ${n}.`, attach: n => `Запрос скопирован: вставьте его в ${n} и прикрепите скриншот.`, attach2: n => `${n} открыт с вопросом: прикрепите скриншот там.`, other: 'Нужен другой ИИ — отметьте его ниже в «Мой ИИ».',
    noMic: 'В этом браузере нет голосового ввода. Откройте в Chrome или Edge или используйте микрофон на клавиатуре.',
    noUz: 'Нет узбекского голоса на этом устройстве. В браузере Microsoft Edge есть узбекские голоса (Madina, Sardor).',
    heard: 'Услышано:', explQ: t => `Объясни тему «${t}» для чтения вслух: простые слова, короткие предложения, формулы словами (например, «икс в квадрате»), один пример из жизни. Не больше 120 слов.`,
    frac: 'делить на', sqrt: 'корень из', p2: 'в квадрате', p3: 'в кубе', pw: 'в степени', eq: 'равно', to: 'стремится к', inf: 'бесконечность', int: 'интеграл', iint: 'двойной интеграл', iiint: 'тройной интеграл', oint: 'интеграл по контуру', sum: 'сумма', lim: 'предел', mul: 'умножить на', minus: 'минус', plus: 'плюс', approx: 'примерно', le: 'меньше или равно', ge: 'больше или равно', ne: 'не равно', prime: 'штрих', partial: 'частная', ln: 'натуральный логарифм', sin: 'синус', cos: 'косинус', tan: 'тангенс', from: 'от', upto: 'до', pm: 'плюс-минус' },
  en: { ask: 'Ask by voice', stop: 'Listening… (stop)', expl: 'Explain the topic aloud', auto: 'Read answers aloud', listen: 'Listen', stopS: 'Stop',
-   paste: 'Screenshot: paste with Ctrl+V, drop it on this window, or pick it from the gallery with the Photo button.', drop: 'Drop the image here',
+   paste: 'Screenshot: paste with Ctrl+V, drop it on this window, or pick it with the Photo button; then Send.', drop: 'Drop the image here',
+   send: 'Send', rm: 'Remove', many: 'At most 6 images', opened: n => `${n} is open with your question.`, imgCopied: n => `Screenshot copied: press Ctrl+V in ${n}.`, attach: n => `Request copied: paste it in ${n} and attach the screenshot.`, attach2: n => `${n} is open with your question: attach the screenshot there.`, other: 'For another AI, mark it below under “My AI”.',
    noMic: 'This browser has no voice input. Open the app in Chrome or Edge, or use the microphone on your keyboard.',
    noUz: 'No Uzbek voice on this device. Microsoft Edge has Uzbek voices (Madina, Sardor).',
    heard: 'Heard:', explQ: t => `Explain "${t}" so it can be read aloud: simple words, short sentences, formulas in words (e.g. "x squared"), one real-life example. At most 120 words.`,
@@ -111,8 +114,58 @@ new MutationObserver(() => { const ask = document.getElementById('aiAsk'); if (a
   if (autoOnce || document.getElementById('vAuto').checked) { autoOnce = false; const n = document.querySelector('#chat .qa'); const a = n && n.querySelector('.a');
     if (a && !/^\s*$/.test(a.textContent)) speak(annotText(a), n.querySelector('.spk')); } }).observe(document.getElementById('aiAsk'), { attributes: true, attributeFilter: ['disabled'] });
 document.getElementById('aiX').addEventListener('click', stopSpeak);
+// ---- the composer (owner, 2026-12-20): screenshots wait as thumbnails under the question; Send goes to Claude here, or opens the student's own AI
+const ATT = [];
+const ta = document.getElementById('aiQ'), comp = document.createElement('div'); comp.className = 'comp';
+ta.parentNode.insertBefore(comp, ta); comp.appendChild(ta);
+const att = document.createElement('div'); att.id = 'aiAtt'; comp.appendChild(att);
+const sendB = document.createElement('button'); sendB.id = 'aiSend'; sendB.className = 'send';
+sendB.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg><span></span>';
+comp.appendChild(sendB);
+function drawAtt() {
+  att.innerHTML = ''; att.style.display = ATT.length ? '' : 'none';
+  ATT.forEach((f, i) => { const c = document.createElement('div'); c.className = 'th'; const im = document.createElement('img'); im.alt = ''; im.src = f.url;
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '×'; x.title = vs('rm'); x.setAttribute('aria-label', vs('rm'));
+    x.onclick = () => { URL.revokeObjectURL(f.url); ATT.splice(i, 1); drawAtt(); };
+    c.append(im, x); att.appendChild(c); });
+  B.setPhoto(ATT.length > 0);
+}
+function takeImage(f) { if (!f || !/^image\//.test(f.type)) return false;
+  if (ATT.length >= 6) { B.toast(vs('many')); return true; }
+  f.url = URL.createObjectURL(f); ATT.push(f); drawAtt(); return true; }
+// the Photo button adds to the thumbnails too, several at a time (it used to send at once)
+{ const old = document.getElementById('photo'), nw = old.cloneNode(); nw.multiple = true; old.replaceWith(nw);
+  nw.addEventListener('change', () => { [...(nw.files || [])].forEach(takeImage); nw.value = ''; }); }
+// a PNG copy of the first screenshot for the clipboard (the AI sites take Ctrl+V; images can't go in a link)
+const pngOf = f => new Promise((ok, no) => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  c.getContext('2d').drawImage(im, 0, 0); c.toBlob(b => b ? ok(b) : no(new Error('png')), 'image/png'); }; im.onerror = no; im.src = f.url; });
+async function send() {
+  const msg = document.getElementById('aiMsg');
+  if (B.connected()) {
+    if (ATT.length) { const fs = ATT.splice(0); drawAtt(); for (const f of fs) await B.onPhotoFile(f); ta.value = ''; return; }
+    document.getElementById('aiAsk').click(); return;
+  }
+  let my = ''; try { my = localStorage.getItem('matqalqon-ai') || ''; } catch (e) {}
+  const links = [...document.querySelectorAll('#prov a')], a = links.find(x => x.firstChild && x.firstChild.textContent === my) || links.find(x => x.firstChild && x.firstChild.textContent === 'ChatGPT') || links[0];
+  if (!a) return;
+  const name = a.firstChild.textContent, inUrl = a.getAttribute('href').includes('=');
+  let t = vs('opened')(name);
+  if (ATT.length && inUrl && navigator.clipboard && window.ClipboardItem) {
+    // the question goes in the link; the screenshot goes to the clipboard first, while this page still has the focus
+    const w = navigator.clipboard.write([new ClipboardItem({ 'image/png': pngOf(ATT[0]) })]);
+    const go = document.createElement('a'); go.href = a.href; go.target = '_blank'; go.rel = 'noopener'; go.click();   // not window.open: the quiz page declares its own open()
+    try { await w; t = vs('imgCopied')(name); } catch (e) { t = vs('attach2')(name); }
+  } else {
+    a.click();   // opens the AI in a new tab with the question (and copies the request), as the list below does
+    if (ATT.length) t = vs('attach')(name);
+  }
+  msg.textContent = t + (my ? '' : ' ' + vs('other'));
+}
+sendB.onclick = send;
+ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); send(); } });
+document.getElementById('aiX').addEventListener('click', () => { ATT.splice(0).forEach(f => URL.revokeObjectURL(f.url)); drawAtt(); });
+drawAtt();
 // paste or drop a screenshot anywhere while the AI window is open
-function takeImage(f) { if (!f || !/^image\//.test(f.type)) return false; B.onPhotoFile(f); return true; }
 document.addEventListener('paste', e => { if (document.getElementById('ai').style.display !== 'block') return; const it = [...(e.clipboardData || {}).items || []].find(i => i.type && i.type.startsWith('image/'));
   if (it) { e.preventDefault(); takeImage(it.getAsFile()); } });
 const aiEl = document.getElementById('ai');
@@ -120,7 +173,8 @@ aiEl.addEventListener('dragover', e => { e.preventDefault(); aiEl.classList.add(
 aiEl.addEventListener('dragleave', e => { if (e.target === aiEl) aiEl.classList.remove('dropping'); });
 aiEl.addEventListener('drop', e => { e.preventDefault(); aiEl.classList.remove('dropping'); const f = [...(e.dataTransfer || {}).files || []].find(f => f.type.startsWith('image/')); takeImage(f); });
 function voiceStatics() { document.querySelector('#micB span').textContent = rec ? vs('stop') : vs('ask'); document.querySelector('#vexB span').textContent = vs('expl');
-  document.querySelector('.vauto span').textContent = vs('auto'); ph.textContent = '📋 ' + vs('paste'); aiEl.dataset.drop = vs('drop'); }
+  document.querySelector('.vauto span').textContent = vs('auto'); ph.textContent = '📋 ' + vs('paste'); aiEl.dataset.drop = vs('drop');
+  sendB.querySelector('span').textContent = vs('send'); sendB.setAttribute('aria-label', vs('send')); }
 voiceStatics();
 const _onHome = B.onHome; B.onHome = () => { _onHome(); voiceStatics(); };
 window.MQV = { speak, stopSpeak, speakable };

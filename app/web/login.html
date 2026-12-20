@@ -33,10 +33,11 @@ input:focus{outline:2px solid rgba(19,165,138,.35);border-color:var(--acc)}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0 4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw}#toast.bad{background:var(--bad)}
 .foot{color:var(--mut);font-size:12px;margin-top:16px;text-align:center;max-width:420px}.foot a{color:var(--acc2);font-weight:700}
+.home{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.home b{color:var(--ink)}
 </style>
 </head>
 <body>
-<div class="top"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div><a class="bk" id="back" href="index.html"></a></div>
+<div class="top"><a class="home" href="index.html"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a><a class="bk" id="back" href="index.html"></a></div>
 <div class="top" style="margin:-8px 0 14px"><div id="langs"></div></div>
 <main class="card" id="card" aria-live="polite"></main>
 <p class="foot"><span id="foot"></span> <a id="priv" href="privacy.html"></a></p>

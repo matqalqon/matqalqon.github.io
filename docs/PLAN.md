@@ -68,7 +68,7 @@ Already built and tested against a fake Supabase (`docs/ACCOUNTS.md`, `tests/che
 - [x] **Owner:** Supabase → **Email provider OFF** (3f).
 - [x] **Owner:** replaced the Supabase secret key (a screenshot had shown it). Nothing in MatQalqon uses it.
 - [x] Put the Project URL and the **publishable** key into `settings/config.js`, through a PR.
-- [ ] The owner signs in on the live site with Google; then in the SQL Editor: `update public.profiles set role = 'admin' where email = '<owner email>';`
+- [x] The owner signs in on the live site with Google; then in the SQL Editor: `update public.profiles set role = 'admin' where email = '<owner email>';` (done 2026-12-20)
 - [ ] End-to-end test on the live site: Google sign-in works on a phone, the profile saves the group, the admin panel lists the student, opening a topic reaches the student live.
 - [ ] To test from a Claude session, the session's network must allow `zjykkrzcqdcxmgnocsfv.supabase.co` (environment settings).
 
@@ -128,6 +128,14 @@ Step 2f: classes, so teachers need no approval (the owner, 2026-12-20: "the app 
 - [x] The class page `admin.html?class=…`: members with progress, the class's topics, remove; no roles or site settings.
 - [x] Database: `classes`, `class_members`, `class_secrets`, `profiles.active_class`, six functions as the only way in, row-level security (a teacher reads only their students). Tested on PostgreSQL 16 with each user, and in `check_accounts.py` (section 11).
 - [ ] **Owner:** run `supabase/schema.sql` again in the Supabase SQL Editor (safe to re-run). Until then the class section stays hidden and everything else works as before.
+Step 2g: panels, logo, AI window (the owner's check as admin, 2026-12-20; `docs/TEACHER_REVIEW.md` #35–41)
+- [x] **A panel for everyone signed in** (`admin.html`, *Panel* in the app): a student or class teacher sees their own progress by chapter and their classes (teachers: code, members, *Class panel ›*); staff see the admin panel; a class teacher's class page stays `admin.html?class=…`.
+- [x] **The admin panel counts students, teachers (site teachers and class teachers), admins and classes apart**, and the Students table shows each account's classes.
+- [x] **Topics sit under a "Matematika" card**, folded until pressed (admin and class pages), ready for more subjects later.
+- [x] **The logo goes home:** on the account pages it opens the app; in the app it goes to the first topic with "why".
+- [x] **The account pages have the app's tab icon.**
+- [x] **2D/3D left the right panel**; it stays as the switch under the drawing.
+- [x] **The AI window has a Send button** (Enter on a computer). Screenshots (Ctrl+V, drop, the Photo button; up to 6) wait as thumbnails with ×. Inside claude.ai, Send asks Claude (text, or solves the screenshots); elsewhere it opens the AI marked under "My AI" (ChatGPT if none) with the question, and copies the first screenshot so Ctrl+V pastes it there (Gemini and DeepSeek: the request is copied, attach the screenshot by hand).
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
 - [ ] Your own function wherever another scene has a fixed one (#8).

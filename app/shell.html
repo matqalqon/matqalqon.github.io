@@ -187,7 +187,8 @@ body.panes2 .dragHint{display:none}
 .rj li:nth-child(odd){background:#f6f7fa}
 .rj li b{color:var(--tc);font-variant-numeric:tabular-nums;flex:none}.rj li small{margin-left:auto;color:var(--mut);white-space:nowrap;font-size:12px}
 /* the 2D/3D choice belongs to the drawing: shown only while the Chizma pane is open */
-body.noDz .prm.vw{display:none}
+.prm.vw{display:none}   /* 2D/3D lives under the drawing (#viewB), not in the right panel (owner, 2026-12-20) */
+.brand>svg,.brand>div:not(.lang),#mtop>b{cursor:pointer}
 /* the textbook's explanation of the current step, above the drawing (scene.note) */
 #note{margin:10px 6px 0;max-width:820px}#note:empty{display:none}
 #note .nt{background:#fff;border:1px solid var(--line);border-left:4px solid var(--tc,var(--acc));border-radius:12px;padding:8px 12px;font-size:14.5px;line-height:1.5;box-shadow:0 1px 3px rgba(20,30,50,.05)}
@@ -209,6 +210,17 @@ body.tlocked #note{display:none}
 .vauto{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
 #chat .qa{position:relative}#chat .qa .a{padding-right:44px}.spk{position:absolute;right:8px;bottom:8px;z-index:2;border:1px solid var(--line);background:#fff;border-radius:50%;width:32px;height:32px;min-height:0;padding:0;display:grid;place-items:center}.spk svg{width:16px;height:16px}
 .pasteH{font-size:12px}
+/* the composer: question, screenshot thumbnails, Send (owner, 2026-12-20) */
+#ai .comp{position:relative;border:2px solid var(--line);border-radius:16px;background:var(--card);margin:8px 0;padding:0 0 52px}
+#ai .comp:focus-within{border-color:var(--ink)}
+#ai .comp textarea{border:0;margin:0;background:transparent;min-height:64px;resize:vertical;outline:0}
+#aiAtt{display:flex;gap:10px;flex-wrap:wrap;padding:4px 12px 0}
+#aiAtt .th{position:relative;width:118px;height:78px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 2px 8px rgba(20,30,50,.08)}
+#aiAtt .th img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
+#aiAtt .th .x{position:absolute;top:4px;right:4px;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(29,36,51,.75);color:#fff;font-size:14px;line-height:22px}
+#ai .send{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;gap:6px;border:0;border-radius:12px;min-height:38px;padding:0 16px;background:var(--ink);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+#ai .send svg{width:16px;height:16px}
+#aiAsk{display:none!important}   /* Send does what this did */
 #ai.dropping .sh{outline:3px dashed var(--pur);outline-offset:-10px}
 #ai.dropping::after{content:attr(data-drop);position:fixed;left:50%;top:40%;transform:translateX(-50%);background:var(--pur);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;z-index:50}
 /* ----- AI window: main column + side picker ----- */
