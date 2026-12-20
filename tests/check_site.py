@@ -88,7 +88,7 @@ async def sheets(b, ids):
                 if not await pg.locator(f'.ms.on[data-m="{m}"]').count(): await pg.click(f'.ms[data-m="{m}"]')
                 if m == 'ex':
                     want = await pg.evaluate(f'MQ3.TOPICS[{i}].ex.length')
-                    check(f'{lang} {tid} shows all {want} worked examples (at least 5)', want >= 5 and await pg.locator('.exc').count() == want)
+                    check(f'{lang} {tid} shows all {want} worked examples (at least 5)', want >= 5 and await pg.locator('.pane[data-m="ex"] .exc').count() == want)
                     await pg.evaluate("document.querySelectorAll('.exc .al').forEach(b => b.click())")
                 check(f'{lang} {tid} {m} mission is highlighted', await pg.locator(f'.ms.on[data-m="{m}"]').count() == 1)
                 txt = await pg.inner_text(f'.pane[data-m="{m}"]')

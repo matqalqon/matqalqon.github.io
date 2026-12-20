@@ -155,13 +155,24 @@ function blockHtml(b) {
   if (b.k === 'e') return `<div class="tex"><div class="q">${tx(b.q)}</div><div class="s">► ${tx(b.s)} ◄</div></div>`;
   return ''; }
 const qaHtml = list => list.map((x, i) => `<div class="qa"><span>${i + 1}.</span><div>${tx(x.q)}</div><button class="b3 sa">${u('showA')}</button><div class="an">${tx(x.a)}</div></div>`).join('');
+// a worked example as a card that opens step by step; used by the examples pane and, for its subsection, at the end of the theory
+const exCard = (x, i) => `<div class="exc" data-i="${i}"><div class="eh">${u('exN')(i + 1)}</div><div class="eq">${tx(x.q)}</div><div class="stp2"></div>
+      <div class="row"><button class="b3 p nx">${u('step')}</button><button class="b3 al">${u('all')}</button></div></div>`;
+function exWire(body, t) {
+  body.querySelectorAll('.exc').forEach(card => {
+    const x = t.ex[+card.dataset.i]; let k = 0; const st = card.querySelector('.stp2'), row = card.querySelector('.row');
+    const next = () => { if (k < x.s.length) { const d = document.createElement('div'); d.className = 'es'; d.innerHTML = tx(x.s[k]); st.appendChild(d); B.math(d); k++; }
+      else if (k === x.s.length) { const d = document.createElement('div'); d.className = 'ea'; d.innerHTML = `${u('ans')}: ${tx(x.a)}`; st.appendChild(d); B.math(d); k++; row.remove(); } };
+    card.querySelector('.nx').onclick = () => { next(); }; card.querySelector('.al').onclick = () => { while (k <= x.s.length) next(); };
+  });
+}
 function renderSecTheory(body) {
   const t = TOPICS[cur], S = secs(), j = Math.max(0, secI), x = S[j], k = t.ex.filter(e => e.sec === x.n).length, tg = isTaught(t.id, x.n);
   body.innerHTML = secChips(j) + `<h3 class="sth"><b>${x.n}</b>${B.esc(secTitle(x.n))}<small>${u('pgS')(secPg(x.n))} · ${u('secMin')(x.min)}</small></h3>`
     + `<div class="goal"><b>🎯 ${u('goal')}:</b> ${tx(x.goal)}</div>` + x.body.map(blockHtml).join('')
-    + (x.q.length ? `<h4 class="wh">❓ ${u('chkQ')}</h4>` + qaHtml(x.q) : '')
+    + (k ? `<h4 class="wh exg">✍️ ${u('exOf')(k)}</h4>` + t.ex.map((e, i) => e.sec === x.n ? exCard(e, i) : '').join('') : '')   // teacher review: the subsection's worked examples, not extra check questions (those stay in practice)
     + `<div class="row snav"><button class="b3 sp" ${j ? '' : 'disabled'}>‹ ${u('prevS')}</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'}>${u('nextS')} ›</button></div>`
-    + `<div class="row"><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button>${k ? `<button class="b3 exo">${u('exOf')(k)}</button>` : ''}</div>`;
+    + `<div class="row"><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button></div>`;
 }
 function viewBtn() {   // 2D/3D switch under the stage, for scenes with a view parameter (teacher review: it was hidden behind the sheet)
   const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = q ? '' : 'none'; if (!q) return;
@@ -432,7 +443,7 @@ function renderPane(m, opt = {}) {
     body.querySelector('.sp').onclick = () => { goSec(secI - 1, true); };
     body.querySelector('.sx').onclick = () => { leaveSec(); goSec(secI + 1, true); };
     body.querySelector('.tgb').onclick = () => { const n = S[secI].n; markTaught(n, !isTaught(t.id, n)); };
-    const eo = body.querySelector('.exo'); if (eo) eo.onclick = () => showM('ex', { sec: S[secI].n, replace: 'dz' });
+    exWire(body, t);
   } else if (m === 'th') body.innerHTML = (t.plan.length ? `<h4 class="wh">📋 ${u('plan')}</h4><ol class="rj">${t.plan.map(p => `<li><b>${p.n}</b><span>${B.esc(tx(p.t))}</span><small>${u('pgS')(p.pg)}</small></li>`).join('')}</ol><h4 class="wh">📐 ${u('th_d')}</h4>` : '')
     + `<ol class="thl">${t.th.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`;
   if (m === 'ex') {
@@ -443,14 +454,8 @@ function renderPane(m, opt = {}) {
     body.innerHTML = chips + t.ex.map((x, i) => {
       if (exF && x.sec !== exF) return '';
       const hd = x.sec && x.sec !== last ? `<h4 class="wh exg"><b>${x.sec}</b> ${B.esc(secTitle(x.sec))}</h4>` : ''; last = x.sec;
-      return hd + `<div class="exc" data-i="${i}"><div class="eh">${u('exN')(i + 1)}</div><div class="eq">${tx(x.q)}</div><div class="stp2"></div>
-      <div class="row"><button class="b3 p nx">${u('step')}</button><button class="b3 al">${u('all')}</button></div></div>`; }).join('') + `<p class="note" style="font-size:12px;color:var(--mut)">✓ ${u('verified')}</p>`;
-    body.querySelectorAll('.exc').forEach(card => {
-      const x = t.ex[+card.dataset.i]; let k = 0; const st = card.querySelector('.stp2'), row = card.querySelector('.row');
-      const next = () => { if (k < x.s.length) { const d = document.createElement('div'); d.className = 'es'; d.innerHTML = tx(x.s[k]); st.appendChild(d); B.math(d); k++; }
-        else if (k === x.s.length) { const d = document.createElement('div'); d.className = 'ea'; d.innerHTML = `${u('ans')}: ${tx(x.a)}`; st.appendChild(d); B.math(d); k++; row.remove(); } };
-      card.querySelector('.nx').onclick = () => { next(); }; card.querySelector('.al').onclick = () => { while (k <= x.s.length) next(); };
-    });
+      return hd + exCard(x, i); }).join('') + `<p class="note" style="font-size:12px;color:var(--mut)">✓ ${u('verified')}</p>`;
+    exWire(body, t);
     const f = body.querySelector('.exf'); if (f) f.onclick = e => { const b = e.target.closest('[data-f]'); if (b) renderPane('ex', { sec: b.dataset.f }); };
   }
   if (m === 'pr') {

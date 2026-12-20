@@ -119,6 +119,7 @@ Step 2e: second iPhone/desktop check (2026-12-19; `docs/TEACHER_REVIEW.md` #27�
 - [x] **"Taught" needs the theory**: see the line above (2 minutes of Nazariya, or Keyingi › after 1 minute).
 - [x] **Sign in / sign up on the first visit** (website): a welcome card with "Google bilan kirish / ro'yxatdan o'tish" and "Hisobsiz davom etish", once per browser session; with *require login* the gate takes its place. The button goes to `login.html?go=google&next=home`, which goes straight on to Google and back to the lesson (or to the profile when the name or group is missing).
 - [x] **1.1 has 12 worked examples, two per subsection** (the teacher: 10–12 for the whole topic; the Nazariya stays as it is). The 9 removed ones are already in the theory or its check questions.
+- [x] **The theory ends with the subsection's worked examples** (step by step, as in the Misollar pane) instead of "O'zingizni tekshiring"; the check questions stay in Amaliy mashq.
 - [x] **The step note on phones** is one title line over the drawing; a tap opens the full text as a card over it, so the text and formulas are no longer cut.
 - [x] **⚙ Settings** (left footer, and the top bar on phones): the account (name, email, role, My profile, Admin for staff, Sign out; or Sign in), language, the two side panels, text size (small / medium / large for a projector), and clearing the taught marks of the topic.
 Step 3: the same for the other topics, then
