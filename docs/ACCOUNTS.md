@@ -7,6 +7,7 @@ The website copy has accounts, run on a free Supabase project. Hosting stays fre
 | `index.html` | The app. The 👤 button in the left panel opens sign-in, or your profile once you're signed in. Teachers and admins also get ⚙ **Admin**. |
 | `login.html` | **Continue with Google**: one button signs in, and the first time also creates the account, with the name from Google. There are no passwords. When you're signed in, it shows your profile: check your name, add your group, or sign out. In the Android app it links to the website instead, because Google does not allow sign-in inside apps. |
 | `privacy.html` | The privacy policy (uz/ru/en): what is stored, why, who sees it, where it is kept, how to have it deleted. Linked from the sign-in page; Google's consent screen needs its address. |
+| `admin.html?class=…` | A class's own page, for that class's teachers only (⚙ **Admin** in the app, or *Students and results* in Settings): its members with their progress, the class's open topics, and **Remove** for a student. No roles, no site settings. |
 | `admin.html` | Teachers and admins only. **Students:** every account with group, role, topics explored, quiz lessons done, XP, last visit and join date; search, filters, sorting, CSV download. **Topics:** open or lock each topic, a whole chapter, or the next one; students see it at once. **Settings:** "only signed-in users can use the site". |
 
 Roles:
@@ -16,6 +17,21 @@ Roles:
 - **blocked:** keeps no progress, and is shut out while sign-in is required.
 
 The database enforces all of this, not only the page (`supabase/schema.sql`, row-level security). A student cannot make themselves a teacher, even with the browser's developer tools.
+
+## Classes: teachers without anyone's approval
+
+Nobody has to hand out the teacher role. **Anyone signed in can create a class and is its teacher**; students join it with its code. This works the same for one university group or for thousands of teachers, and the admin decides nothing.
+
+- **Create:** ⚙ Settings → *My classes* → a name → *Create a class*. The class gets a 6-character code (no look-alike characters such as 0/O, 1/I) and starts with the site's open topics.
+- **Join:** a student types the code in *My classes*, or opens the link *Copy the link* gives (`…/index.html#join=CODE`). A signed-out student is asked to sign in first and joins straight after.
+- **What a class teacher controls**, for that class only: 🔑 teacher mode in the app (open and lock topics, taught marks), the class page `admin.html?class=…` (members, their progress, topics, removing a student), new codes (the old ones stop working). Students in the class see the class's open topics and taught marks, live.
+- **A co-teacher:** *Code for a co-teacher* gives a second code; whoever joins with it is a teacher of the class. When the creator leaves, the class passes to another teacher; the last teacher leaving deletes it.
+- **Several classes:** each member picks the active one in Settings; *No class* shows the site's own open topics (the ones the admin sets in `admin.html`).
+- **What a class is not:** content. The textbook, its 32 topics, examples and practice are the same for everyone; only the admin changes them, in the repository. A class is a group of people plus its pace through that shared material. Progress belongs to the student, not to a class.
+- **Limits against spam:** at most 5 new classes a day and 30 in all per account. Blocked accounts cannot create or join.
+- **Where it doesn't apply:** the claude.ai copy and the Android app have no classes (they work as before).
+
+The rules live in the database: the functions `create_class`, `join_class`, `set_active_class`, `leave_class`, `new_codes` and `remove_member` are the only ways in, and row-level security lets a class teacher read only their own students' profiles and progress.
 
 Guests can still use every open topic unless you turn on "only signed-in users". A signed-in student's progress is merged across devices.
 
@@ -69,6 +85,7 @@ Guests can still use every open topic unless you turn on "only signed-in users".
 
 - **What a visitor sees:** a signed-out visitor first gets a welcome card: *Sign in / sign up with Google* or *Continue without an account* (asked once per browser session). With *require login* on, the gate replaces it and there is no way around. Signed in, the ⚙ *Settings* panel in the app shows the account (name, email, role), *My profile* (`login.html`), *Admin* for teachers and admins, and *Sign out*.
 
+- **Teach your own class:** ⚙ Settings → *My classes* → *Create a class*, then give the students the code or the link (above).
 - **Open a topic before class:** go to *Admin → Topics* and click the topic, or "Open the next topic". You can also switch on 🔑 teacher mode in the app and tap the lock icons.
 - **A student lost access to their Google account:** delete their MatQalqon account (below); they sign in again with another Google account. Their old progress does not move over.
 - **No emails are sent** by MatQalqon, so there is no email service (SMTP) to set up.
@@ -86,7 +103,8 @@ Guests can still use every open topic unless you turn on "only signed-in users".
 - `app/web/login.html`, `app/web/admin.html` and `app/web/privacy.html`, plus `app/web/common.js`, are written to `dist/` by `python3 build/build_site.py`.
 - **Database** (`supabase/schema.sql`):
   - Tables: `profiles` (one per account, made by a trigger at the first sign-in, with `full_name` from Google), `site_config` (one row: open topics, the sign-in requirement and `taught`, the subsections the teacher has taught; the app keeps working without that column until the schema is re-run) and `progress` (one row per user).
-  - Helper functions `my_role()`, `is_staff()` and `is_admin()` are used by the policies.
+  - Classes: `classes` (name, owner, code, `open`, `taught`), `class_members` (class, user, `teacher` or `student`), `class_secrets` (the co-teacher code, readable by the class's teachers only) and `profiles.active_class`. Students in a class get its `open` and `taught` live (realtime on `classes`).
+  - Helper functions `my_role()`, `is_staff()`, `is_admin()`, `class_role(c)` and `teaches(u)` are used by the policies.
   - A trigger blocks role changes by anyone but an admin, and nobody can change their own role.
-- `tests/check_accounts.py` runs the whole flow against a fake Supabase (`tests/supabase_mock.js`): the Google round trip (faked), the profile, the Android-copy message, the gate, progress sync, the admin panel and live locks.
+- `tests/check_accounts.py` runs the whole flow against a fake Supabase (`tests/supabase_mock.js`): the Google round trip (faked), the profile, the Android-copy message, the gate, progress sync, the admin panel and live locks; then in a second browser a class: created by one account, joined by link by another, its locks, live changes, the class page and removing a student.
 - The schema was tested on PostgreSQL with each role. Run it again after editing: it is safe to run more than once.

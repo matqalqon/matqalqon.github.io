@@ -5,7 +5,7 @@
 - `interact.js` adds drag handles and curve layers to each scene: `ext('<key>', {...})`.
 - `glossary.js` the "?" next to each readout: symbol → name and meaning in uz/ru/en.
 - `app.js` the explorer: topic list, sliders and typed values, typed readouts, missions as panes (one fills the center, two side by side), side-panel toggles, teacher locks, presenter mode.
-- `account.js` website accounts (Supabase), only when `settings/config.js` is filled in: account chip, welcome sign-in card, the account part of ⚙ Settings, gate, progress sync, live locks.
+- `account.js` website accounts (Supabase), only when `settings/config.js` is filled in: account chip, welcome sign-in card, the account part of ⚙ Settings, gate, progress sync, live locks, classes (*My classes* in Settings, `#join=` links, the active class's locks).
 - `voice.js` voice questions, read-aloud, screenshot paste and drop.
 - `shell.html` markup and CSS of the 3-column explorer; the center holds the mission panes (`#panes`, the drawing is `#dz`).
 - `quiz/template.html` the first version (the quiz game). It is the base page that `build/build_site.py` builds on.
