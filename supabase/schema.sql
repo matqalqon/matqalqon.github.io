@@ -228,6 +228,24 @@ begin
   delete from public.class_members where class_id = c and user_id = u;
   update public.profiles set active_class = null where id = u and active_class = c;
 end $$;
+create or replace function public.set_member_role(c uuid, u uuid, r text) returns void   -- a teacher makes a member a teacher or a student
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.class_role(c) is distinct from 'teacher' then raise exception 'only a teacher of this class'; end if;
+  if r not in ('teacher', 'student') then raise exception 'unknown role'; end if;
+  if u = auth.uid() then raise exception 'you cannot change your own role'; end if;
+  if u = (select owner from public.classes where id = c) then raise exception 'the creator stays a teacher'; end if;
+  update public.class_members set role = r where class_id = c and user_id = u;
+  if not found then raise exception 'not a member of this class'; end if;
+end $$;
+create or replace function public.transfer_class(c uuid, u uuid) returns void   -- the creator hands the class to another member (who becomes a teacher)
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select owner from public.classes where id = c) is distinct from auth.uid() then raise exception 'only the creator can hand over the class'; end if;
+  update public.class_members set role = 'teacher' where class_id = c and user_id = u;
+  if not found then raise exception 'not a member of this class'; end if;
+  update public.classes set owner = u where id = c;
+end $$;
 create or replace function public.delete_class(c uuid) returns void   -- only the class's creator deletes it; its members stay, without the class
 language plpgsql security definer set search_path = public as $$
 begin
@@ -299,9 +317,9 @@ grant select on public.classes, public.class_members, public.class_secrets to au
 grant update (name, open, taught, frozen) on public.classes to authenticated;
 revoke execute on function public.new_class_code() from public, anon, authenticated;
 revoke execute on function public.create_class(text), public.join_class(text), public.set_active_class(uuid),
-  public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid), public.delete_class(uuid) from public, anon;
+  public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid), public.delete_class(uuid), public.set_member_role(uuid, uuid, text), public.transfer_class(uuid, uuid) from public, anon;
 grant execute on function public.class_role(uuid), public.teaches(uuid), public.create_class(text), public.join_class(text),
-  public.set_active_class(uuid), public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid), public.delete_class(uuid) to authenticated;
+  public.set_active_class(uuid), public.leave_class(uuid), public.new_codes(uuid), public.remove_member(uuid, uuid), public.delete_class(uuid), public.set_member_role(uuid, uuid, text), public.transfer_class(uuid, uuid) to authenticated;
 
 -- ---------- live updates of the lock list ----------
 do $$ begin

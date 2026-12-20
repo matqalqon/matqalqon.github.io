@@ -27,13 +27,14 @@ Nobody has to hand out the teacher role. **Anyone signed in can create a class a
 - **Join:** the teacher shares the link *Copy the link* gives (`…/index.html#join`, the same for every class) and says the code aloud or on the board. The link opens a *Join a class* box; the student types the code (signed out: they sign in with Google first and the box opens again). The code can also be typed in ⚙ Settings → *My classes*, or from the home page's *Join a class* tile.
 - **The class card** (top of `admin.html?class=…`): name, code, status, members; Rename, ❄ Freeze / Turn back on, Copy the link, New codes, Co-teacher code, Delete the class (only its creator; members and the class's topics go with it) or Leave, ＋ New class. **Frozen:** nobody new can join and teacher mode is off for it, so its topics stay as they are; students still see them.
 - **What a class teacher controls**, for that class only: 🔑 teacher mode in the app (open and lock topics, taught marks), the class page `admin.html?class=…` (members, their progress, topics, removing a student), new codes (the old ones stop working). Students in the class see the class's open topics and taught marks, live.
+- **Roles in a class:** on the class page every teacher of the class switches a member between Student and Teacher. The creator (👑) stays a teacher and can **Hand over** the class to another member, who then becomes its creator (only the creator freezes or deletes); the old creator stays a teacher and can then leave.
 - **A co-teacher:** *Code for a co-teacher* gives a second code; whoever joins with it is a teacher of the class. When the creator leaves, the class passes to another teacher; the last teacher leaving deletes it.
 - **Several classes:** each member picks the active one in Settings; *No class* shows the site's own open topics (the ones the admin sets in `admin.html`).
 - **What a class is not:** content. The textbook, its 32 topics, examples and practice are the same for everyone; only the admin changes them, in the repository. A class is a group of people plus its pace through that shared material. Progress belongs to the student, not to a class.
 - **Limits against spam:** at most 5 new classes a day and 30 in all per account. Blocked accounts cannot create or join.
 - **Where it doesn't apply:** the claude.ai copy and the Android app have no classes (they work as before).
 
-The rules live in the database: the functions `create_class`, `join_class`, `set_active_class`, `leave_class`, `new_codes`, `remove_member` and `delete_class` are the only ways in, and row-level security lets a class teacher read only their own students' profiles and progress.
+The rules live in the database: the functions `create_class`, `join_class`, `set_active_class`, `leave_class`, `new_codes`, `remove_member`, `delete_class`, `set_member_role` and `transfer_class` are the only ways in, and row-level security lets a class teacher read only their own students' profiles and progress.
 
 Guests can still use every open topic unless you turn on "only signed-in users". A signed-in student's progress is merged across devices.
 

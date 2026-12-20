@@ -300,6 +300,18 @@ async def composer(b):
     check('AI: says what happened to the screenshot', 'ChatGPT' in await pg.inner_text('#aiMsg'), await pg.inner_text('#aiMsg'))
     check('no JavaScript errors (AI composer)', not errs, str(errs[:3])); await pg.close()
 
+async def phone_fit(b):
+    # a portrait phone: the top bar sits above the app, so the app must end inside the screen, with or without the
+    # missions panel (owner, 2026-12-20: the drawing's bar was cut off and nothing scrolled)
+    pg = await b.new_page(viewport={'width': 400, 'height': 880}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.add_init_script("localStorage.setItem('matqalqon-lang','en'); sessionStorage.setItem('matqalqon-rot','1');"); await pg.route('**/*', route)
+    await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(1500)
+    await pg.evaluate("document.querySelector('.pane.on[data-m=\"why\"] .x2')?.click()"); await pg.wait_for_timeout(300)
+    fits = "(() => { const H = innerHeight, b = e => document.querySelector(e).getBoundingClientRect().bottom; return [b('#app') <= H + 0.5, b('.dock') <= H, b('#center') <= H]; })()"
+    r1 = await pg.evaluate(fits); await pg.click('#tgR'); await pg.wait_for_timeout(300); r2 = await pg.evaluate(fits)
+    check('phone: the app and the drawing bar fit the screen (missions panel shown, hidden)', all(r1) and all(r2), str(r1) + str(r2))
+    check('no JavaScript errors (phone)', not errs, str(errs[:3])); await pg.close()
+
 async def flat_view(b):
     # 2D for every topic (owner, 2026-12-20): the switch under the drawing looks straight at it and stops rotating;
     # the choice is kept for the next topics, and 1.1's own 2D/3D follows it
@@ -332,6 +344,7 @@ async def main():
         await locks(b)
         await composer(b)
         await flat_view(b)
+        await phone_fit(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

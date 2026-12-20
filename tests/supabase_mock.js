@@ -83,6 +83,12 @@ export function createClient() {
       if (n === 'delete_class') { const c = s.classes.find(x => x.id === a.c); if (!c || c.owner !== p.id) return err('only the creator can delete the class');
         s.classes = s.classes.filter(x => x !== c); s.class_members = s.class_members.filter(x => x.class_id !== c.id); s.class_secrets = s.class_secrets.filter(x => x.class_id !== c.id);
         s.profiles.forEach(x => { if (x.active_class === c.id) x.active_class = null; }); return ok(null); }
+      if (n === 'set_member_role') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
+        if (!['teacher', 'student'].includes(a.r)) return err('unknown role'); if (a.u === p.id) return err('you cannot change your own role');
+        if (s.classes.find(x => x.id === a.c).owner === a.u) return err('the creator stays a teacher');
+        const m = s.class_members.find(x => x.class_id === a.c && x.user_id === a.u); if (!m) return err('not a member of this class'); m.role = a.r; return ok(null); }
+      if (n === 'transfer_class') { const c = s.classes.find(x => x.id === a.c); if (!c || c.owner !== p.id) return err('only the creator can hand over the class');
+        const m = s.class_members.find(x => x.class_id === a.c && x.user_id === a.u); if (!m) return err('not a member of this class'); m.role = 'teacher'; c.owner = a.u; return ok(null); }
       if (n === 'remove_member') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
         if (s.classes.find(x => x.id === a.c).owner === a.u) return err('the owner cannot be removed');
         s.class_members = s.class_members.filter(x => !(x.class_id === a.c && x.user_id === a.u)); const q2 = s.profiles.find(x => x.id === a.u); if (q2 && q2.active_class === a.c) q2.active_class = null; return ok(null); }
