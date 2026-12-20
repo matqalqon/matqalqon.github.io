@@ -10,6 +10,7 @@ Each subsection is a dict:
          ('f', latex, label) a display formula with the textbook's number ('' if none); ('r', text) a remark;
          ('e', question, solution) a short example from the textbook, solved in the lesson
   q      check questions for the end of the subsection: [(question, answer), ...]
+  why    optional: a short "why do we need it" for this subsection, plain text (no LaTeX): dict(t=text, uses=[text, ...])
 Text is a (uz, ru, en) tuple or a formula-only string, as everywhere in content/. Decimal comma in uz/ru
 (write 0{,}5 inside LaTeX); the build converts it for en. Every example's numbers are re-checked by
 tests/check_maths.py (SECTION_CHECKS at the end of this file).
@@ -22,6 +23,10 @@ SEC = {}
 
 SEC['1.1'] = [
  dict(n='1.1.1', st=[1], min=10,
+  why=dict(t=S("Kompleks son — bu tekislikdagi nuqta: z = a + bi soni (a; b) nuqta yoki koordinata boshidan chiqqan vektor. Shuning uchun uni ko'z bilan ko'rish mumkin: qo'shma son z̄ — Ox o'qiga nisbatan aks, qarama-qarshi son −z — koordinata boshiga nisbatan aks.", 'Комплексное число — это точка плоскости: число z = a + bi — точка (a; b) или вектор из начала координат. Поэтому его можно увидеть: сопряжённое z̄ — отражение относительно оси Ox, противоположное −z — отражение относительно начала координат.', 'A complex number is a point of the plane: z = a + bi is the point (a; b), or the vector from the origin to it. So you can see it: the conjugate z̄ is its mirror image in the Ox axis, the opposite −z its reflection through the origin.'),
+   uses=[S("Elektrotexnika: zanjir qarshiligi Z = R + iX bitta vektor bilan chiziladi (R — Ox bo'yicha, X — Oy bo'yicha).", 'Электротехника: сопротивление цепи Z = R + iX рисуют одним вектором (R по Ox, X по Oy).', "Electrical engineering: a circuit's impedance Z = R + iX is drawn as one vector (R along Ox, X along Oy)."),
+         S("Haqiqiy koeffitsiyentli tenglamaning kompleks ildizlari juft bo'lib keladi: z va z̄ — Ox ga nisbatan simmetrik nuqtalar.", 'Комплексные корни уравнения с действительными коэффициентами идут парами: z и z̄ — точки, симметричные относительно Ox.', 'The complex roots of an equation with real coefficients come in pairs: z and z̄, points symmetric about Ox.'),
+         S("Kompyuter grafikasi: tekislikdagi nuqtani ikki son o'rniga bitta son bilan yozish qulay.", 'Компьютерная графика: точку плоскости удобно записывать одним числом вместо двух.', 'Computer graphics: a point of the plane is written as one number instead of two.')]),
   goal=S("Kompleks sonni tekislikda nuqta va vektor sifatida tasvirlay olish; haqiqiy va mavhum qismini, qo'shma va qarama-qarshi sonni topa olish.",
          "Уметь изображать комплексное число точкой и вектором на плоскости; находить действительную и мнимую части, сопряжённое и противоположное число.",
          "Draw a complex number as a point and as a vector; find its real and imaginary parts, its conjugate and its opposite."),
@@ -64,6 +69,9 @@ SEC['1.1'] = [
      (S(r"$-4$ soni qaysi o'qda yotadi?", r"На какой оси лежит число $-4$?", r"On which axis is the number $-4$?"), S("haqiqiy o'qda: $(-4;\\,0)$", "на действительной оси: $(-4;\\,0)$", "on the real axis: $(-4,\\,0)$"))]),
 
  dict(n='1.1.2', st=[2], min=15,
+  why=dict(t=S("Trigonometrik shakl kompleks sonni «qancha uzoqda va qaysi yo'nalishda» deb aytadi: modul r — koordinata boshidan masofa, argument φ — Ox o'qidan burchak. z = r(cos φ + i·sin φ) yozuvi ko'paytirish va darajaga ko'tarishni oson qiladi (1.1.4).", 'Тригонометрическая форма говорит о комплексном числе «как далеко и в каком направлении»: модуль r — расстояние от начала координат, аргумент φ — угол от оси Ox. Запись z = r(cos φ + i·sin φ) упрощает умножение и возведение в степень (1.1.4).', 'The trigonometric form says "how far and in which direction": the modulus r is the distance from the origin, the argument φ the angle from the Ox axis. Writing z = r(cos φ + i·sin φ) makes multiplying and raising to powers easy (1.1.4).'),
+   uses=[S("O'zgaruvchan tok: kuchlanishning amplitudasi — modul, fazasi — argument.", 'Переменный ток: амплитуда напряжения — модуль, фаза — аргумент.', "Alternating current: a voltage's amplitude is the modulus, its phase the argument."),
+         S('Radar va navigatsiya: nishon masofa va burchak (azimut) bilan beriladi — bu qutb koordinatalari.', 'Радар и навигация: цель задают расстоянием и углом (азимутом) — это полярные координаты.', 'Radar and navigation: a target is given by distance and angle (bearing), which are polar coordinates.')]),
   goal=S("Modul va argumentni topa olish, sonni algebraik shakldan trigonometrik shaklga va aksincha o'tkaza olish.",
          "Находить модуль и аргумент, переводить число из алгебраической формы в тригонометрическую и обратно.",
          "Find the modulus and argument; convert between the algebraic and trigonometric forms."),
@@ -108,6 +116,9 @@ SEC['1.1'] = [
      (S(r"$-4$ ning trigonometrik shakli?", r"Тригонометрическая форма $-4$?", r"Trigonometric form of $-4$?"), r"$4(\cos\pi+i\sin\pi)$")]),
 
  dict(n='1.1.3', st=[3], min=20,
+  why=dict(t=S("Algebraik shaklda amallar oddiy ko'phadlar kabi bajariladi, faqat i² = −1. Qo'shish — vektorlarni qo'shish (parallelogramm qoidasi), bo'lish esa maxrajni qo'shma songa ko'paytirib bajariladi. Shu amallar bilan manfiy diskriminantli kvadrat tenglama ham yechiladi.", 'В алгебраической форме действия выполняются как с обычными многочленами, только i² = −1. Сложение — это сложение векторов (правило параллелограмма), а деление выполняют, умножая на сопряжённое к знаменателю. Так решаются и квадратные уравнения с отрицательным дискриминантом.', 'In algebraic form you calculate as with ordinary polynomials, except that i² = −1. Adding is adding vectors (the parallelogram rule); dividing is done by multiplying by the conjugate of the denominator. The same rules solve quadratic equations with a negative discriminant.'),
+   uses=[S("Ketma-ket ulangan zanjir: qarshiliklar qo'shiladi, Z = Z₁ + Z₂ — bu kompleks sonlarni qo'shish.", 'Последовательная цепь: сопротивления складываются, Z = Z₁ + Z₂ — это сложение комплексных чисел.', 'A series circuit: impedances add, Z = Z₁ + Z₂, which is adding complex numbers.'),
+         S("Tekislikdagi siljish va kuchlarni qo'shish: har bir vektor bitta kompleks son.", 'Сложение перемещений и сил на плоскости: каждый вектор — одно комплексное число.', 'Adding displacements and forces in the plane: each vector is one complex number.')]),
   goal=S("Algebraik shakldagi sonlarni qo'shish, ayirish, ko'paytirish, bo'lish va darajaga ko'tarish; manfiy diskriminantli kvadrat tenglamani yecha olish.",
          "Складывать, вычитать, умножать, делить и возводить в степень числа в алгебраической форме; решать квадратные уравнения с отрицательным дискриминантом.",
          "Add, subtract, multiply, divide and raise to powers in algebraic form; solve quadratic equations with a negative discriminant."),
@@ -163,6 +174,10 @@ SEC['1.1'] = [
      (S(r"$1+i$ va $4+5i$ orasidagi masofa?", r"Расстояние между $1+i$ и $4+5i$?", r"The distance between $1+i$ and $4+5i$?"), r"$5$")]),
 
  dict(n='1.1.4', st=[4, 5, 6], min=15,
+  why=dict(t=S("Trigonometrik shaklda ko'paytirish — bu burish va cho'zish: modullar ko'paytiriladi, argumentlar qo'shiladi. Shuning uchun zⁿ (Muavr formulasi) bir qadamda topiladi, n-darajali ildizlar esa aylanadagi muntazam n-burchakning uchlarida yotadi.", 'В тригонометрической форме умножение — это поворот и растяжение: модули перемножаются, аргументы складываются. Поэтому zⁿ (формула Муавра) находится в один шаг, а корни n-й степени лежат в вершинах правильного n-угольника на окружности.', "In trigonometric form multiplying is rotating and stretching: the moduli multiply and the arguments add. So zⁿ (De Moivre's formula) takes one step, and the n-th roots sit at the vertices of a regular n-gon on a circle."),
+   uses=[S("Kompyuter grafikasi va robototexnika: φ burchakka burish — cos φ + i·sin φ ga ko'paytirish.", 'Компьютерная графика и робототехника: поворот на угол φ — умножение на cos φ + i·sin φ.', 'Computer graphics and robotics: rotating by an angle φ is multiplying by cos φ + i·sin φ.'),
+         S('Signallarni qayta ishlash: birning n-darajali ildizlari tez Furye almashtirishining (FFT) asosi.', 'Обработка сигналов: корни n-й степени из единицы — основа быстрого преобразования Фурье (FFT).', 'Signal processing: the n-th roots of unity are the basis of the fast Fourier transform (FFT).'),
+         S("Muntazam ko'pburchak yasash: uning uchlari — zⁿ = 1 tenglamaning ildizlari.", 'Построение правильного многоугольника: его вершины — корни уравнения zⁿ = 1.', 'Constructing a regular polygon: its vertices are the roots of zⁿ = 1.')]),
   goal=S("Trigonometrik shakldagi sonlarni ko'paytirish, bo'lish, darajaga ko'tarish (Muavr) va ildiz chiqarish.",
          "Умножать, делить, возводить в степень (Муавр) и извлекать корни из чисел в тригонометрической форме.",
          "Multiply, divide, raise to powers (De Moivre) and take roots in trigonometric form."),
@@ -203,6 +218,10 @@ SEC['1.1'] = [
      (S(r"$i$ ga ko'paytirish nuqtani qanday o'zgartiradi?", r"Как умножение на $i$ меняет точку?", r"What does multiplying by $i$ do to a point?"), S("$90^\\circ$ ga buradi", "поворачивает на $90^\\circ$", "turns it by $90^\\circ$"))]),
 
  dict(n='1.1.5', st=[7], min=10,
+  why=dict(t=S("Eyler formulasi e^(iφ) = cos φ + i·sin φ trigonometrik shaklni qisqa yozadi: z = r·e^(iφ). Endi ko'paytirish va darajaga ko'tarish oddiy daraja qoidalari bilan bajariladi: ko'rsatkichlar qo'shiladi.", 'Формула Эйлера e^(iφ) = cos φ + i·sin φ коротко записывает тригонометрическую форму: z = r·e^(iφ). Теперь умножение и возведение в степень идут по обычным правилам степеней: показатели складываются.', "Euler's formula e^(iφ) = cos φ + i·sin φ writes the trigonometric form briefly: z = r·e^(iφ). Multiplying and raising to powers then follow the ordinary rules of exponents: the exponents add."),
+   uses=[S("Fizika va elektrotexnika: tebranish e^(iωt) ko'rinishida yoziladi, hisob soddalashadi.", 'Физика и электротехника: колебание записывают как e^(iωt), и вычисления упрощаются.', 'Physics and electrical engineering: an oscillation is written as e^(iωt), which simplifies the calculation.'),
+         S("Furye almashtirishi: signal e^(iωt) to'lqinlariga yoyiladi (tovush, rasm, Wi‑Fi).", 'Преобразование Фурье: сигнал раскладывается на волны e^(iωt) (звук, изображения, Wi‑Fi).', 'The Fourier transform splits a signal into waves e^(iωt) (sound, images, Wi‑Fi).'),
+         S('Trigonometrik formulalarni tez chiqarish: e^(i(a+b)) = e^(ia)·e^(ib) dan cos(a+b) va sin(a+b) kelib chiqadi.', 'Быстрый вывод тригонометрических формул: из e^(i(a+b)) = e^(ia)·e^(ib) следуют cos(a+b) и sin(a+b).', 'Deriving trigonometric formulas quickly: e^(i(a+b)) = e^(ia)·e^(ib) gives cos(a+b) and sin(a+b).')]),
   goal=S("Eyler formulasini bilish, sonni ko'rsatkichli shaklda yozish va bu shaklda amallar bajarish.",
          "Знать формулу Эйлера, записывать число в показательной форме и выполнять действия в этой форме.",
          "Know Euler's formula, write a number in exponential form and compute in that form."),
@@ -239,6 +258,10 @@ SEC['1.1'] = [
      (r"$\left(2e^{i\pi/4}\right)^4=\,?$", r"$-16$")]),
 
  dict(n='1.1.6', st=[8], min=10,
+  why=dict(t=S("Eyler formulasidan cos x = (e^(ix) + e^(−ix))/2 va sin x = (e^(ix) − e^(−ix))/(2i) kelib chiqadi. Bu formulalar sin va cos ni kompleks argument uchun ham aniqlaydi, aᶻ = e^(z·ln a) esa haqiqiy sonni kompleks darajaga ko'taradi. Kutilmagan natija: cos i ≈ 1,543 — birdan katta.", 'Из формулы Эйлера следуют cos x = (e^(ix) + e^(−ix))/2 и sin x = (e^(ix) − e^(−ix))/(2i). Эти формулы определяют sin и cos и для комплексного аргумента, а aᶻ = e^(z·ln a) возводит действительное число в комплексную степень. Неожиданный результат: cos i ≈ 1,543 — больше единицы.', "Euler's formula gives cos x = (e^(ix) + e^(−ix))/2 and sin x = (e^(ix) − e^(−ix))/(2i). These define sin and cos for a complex argument too, and aᶻ = e^(z·ln a) raises a real number to a complex power. A surprise: cos i ≈ 1.543, which is more than one."),
+   uses=[S("Integrallar va yig'indilar: cos ⁿx va sin ⁿx ni darajalarsiz yozib, oson integrallash.", 'Интегралы и суммы: cos ⁿx и sin ⁿx записывают без степеней и легко интегрируют.', 'Integrals and sums: cos ⁿx and sin ⁿx are rewritten without powers and integrated easily.'),
+         S("So'nuvchi tebranishlar: e^((a+bi)t) — amplitudasi o'zgaruvchi tebranish (prujina, RLC zanjiri).", 'Затухающие колебания: e^((a+bi)t) — колебание с меняющейся амплитудой (пружина, RLC-цепь).', 'Damped oscillations: e^((a+bi)t) is an oscillation with a changing amplitude (a spring, an RLC circuit).'),
+         S('cos(ix) = ch x: giperbolik funksiyalar trigonometrik funksiyalarning «kompleks qarindoshi» (osilgan zanjir shakli — ch x).', 'cos(ix) = ch x: гиперболические функции — «комплексные родственники» тригонометрических (форма провисшей цепи — ch x).', 'cos(ix) = cosh x: the hyperbolic functions are "complex relatives" of the trigonometric ones (a hanging chain has the shape of cosh x).')]),
   goal=S("Haqiqiy sonni kompleks darajaga ko'tara olish; kompleks argumentli sin va cos ni hisoblay olish.",
          "Возводить действительное число в комплексную степень; вычислять sin и cos комплексного аргумента.",
          "Raise a real number to a complex power; compute sin and cos of a complex argument."),
@@ -284,6 +307,8 @@ SEC['1.1'] = [
 # re-check the numbers quoted in the lessons and the check-question answers (run by tests/check_maths.py)
 _z = Symbol('w')
 SECTION_CHECKS = [
+ ('1.1.6 why: cos i = ch 1 ~ 1.543', lambda: simplify(cos(I) - cosh(1)) == 0 and abs(N(cos(I)) - 1.543) < 5e-4),
+ ('1.1.5 why: e^(i(a+b)) gives cos(a+b)', lambda: (lambda a, b: simplify(re(expand_complex(exp(I*a)*exp(I*b))) - cos(a+b)) == 0)(*symbols('a b', real=True))),
  ('1.1 conj/opp', lambda: conjugate(-3+2*I) == -3-2*I and -(-3+2*I) == 3-2*I),
  ('1.1 x,y', lambda: (lambda a, b: solve([a + 1 - 3, b - 2 - 1], [a, b]) == {a: 2, b: 3})(*symbols('a b'))),
  ('1.1 |3-4i|', lambda: Abs(3-4*I) == 5),

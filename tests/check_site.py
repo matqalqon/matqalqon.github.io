@@ -218,7 +218,7 @@ async def readouts(b):
         pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','%s');" % lang, '#1.1')
         P = "Object.fromEntries(['a','b','c','dd','t','n','bb','x'].map(k => [k, MQ3.stage.params[k]]))"
         for st in range(1, 9):
-            await pg.click(f'.prm[data-k="st"] button[data-v="{st}"]')
+            await pg.evaluate("MQ3.setParam('st', %d)" % st)
             await pg.evaluate("new Promise(r => { let k = 0; const f = () => ++k > 4 ? r() : requestAnimationFrame(f); requestAnimationFrame(f); })")   # the scene updates on a frame, the readouts on the next
             await pg.wait_for_function("document.querySelectorAll('#reads .rd').length === MQ3.sc.read(MQ3.stage.params).length && MQ3.stage.params.st === %d" % st)
             n_rows, n_in = await pg.locator('#reads .rd').count(), await pg.locator('#reads .rv').count()
@@ -228,7 +228,7 @@ async def readouts(b):
                 await inp.click(); await inp.fill(v); await inp.press('Enter'); await pg.wait_for_timeout(40)
                 p1 = await pg.evaluate(P)
                 check(f'{lang} 1.1 step {st} readout {i + 1} ({v}) typed back keeps the drawing', all(abs(p0[k] - p1[k]) < .05 for k in p0), f'{p0} -> {p1}')
-        await pg.click('.prm[data-k="st"] button[data-v="2"]'); await pg.wait_for_timeout(80)
+        await pg.evaluate("MQ3.setParam('st', 2)"); await pg.wait_for_timeout(80)
         async def typ(i, v):
             inp = pg.locator('#reads .rv').nth(i); await inp.click(); await inp.fill(v); await inp.press('Enter'); await pg.wait_for_timeout(60)
             return await pg.evaluate("[MQ3.stage.params.a, MQ3.stage.params.b].map(x => Math.round(x * 1000) / 1000)")
@@ -238,7 +238,7 @@ async def readouts(b):
         check(f'{lang} 1.1 typed arg z = 60 (degrees)', await typ(4, '60') == [1, 1.732])
         check(f'{lang} 1.1 typed trigonometric form', await typ(5, '2(cos 30° + i sin 30°)') == [1.732, 1])
         check(f'{lang} 1.1 an unreadable value changes nothing', await typ(0, 'abc') == [1.732, 1])
-        await pg.click('.prm[data-k="st"] button[data-v="3"]'); await pg.wait_for_timeout(80)
+        await pg.evaluate("MQ3.setParam('st', 3)"); await pg.wait_for_timeout(80)
         await typ(0, '1 + 2i'); await typ(4, '3 + 3i')   # z₁ + z₂ = 3 + 3i → z₂ = 2 + i
         check(f'{lang} 1.1 typed z₁ + z₂ moves z₂', await pg.evaluate("[MQ3.stage.params.c, MQ3.stage.params.dd]") == [2, 1])
         check(f'no JavaScript errors (readouts, {lang})', not errs, str(errs[:3])); await pg.close()
@@ -351,6 +351,40 @@ async def flat_view(b):
     check('3D: the other topics follow', not await pg.evaluate('MQ3.stage.flat'))
     check('no JavaScript errors (2D)', not errs, str(errs[:3])); await pg.close()
 
+async def lesson_note(b):
+    # teacher review 2026-12-20: each subsection has its own "why"; no step chips in the right panel; the step note
+    # leaves the drawing its room on a short screen and opens over it on a click
+    pg, errs = await page(b, None, '#1.1')
+    check('1.1: no "Qadam (reja)" chips in the right panel', await pg.locator('#params .prm[data-k="st"]').count() == 0)
+    w1 = await pg.inner_text('#w1')
+    await pg.evaluate("MQ3.setParam('st', 2)"); await pg.wait_for_timeout(200)
+    w2 = await pg.inner_text('#w1')
+    check('1.1: the why pane follows the subsection (1.1.1 and 1.1.2 differ)', w1 and w2 and w1 != w2, f'{w1[:40]} | {w2[:40]}')
+    check('1.1: the topic-wide why sits in a fold', await pg.locator('details.whyAll #w2').count() == 1 and not await pg.is_visible('#w2'))
+    await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone
+    await pg.evaluate("MQ3.setParam('st', 4)"); await pg.wait_for_timeout(200)
+    check('1.1.4: the note has sub-step buttons z·w, zⁿ, ⁿ√z', await pg.locator('#note .ns button').count() == 3)
+    await pg.click('#note .ns button[data-st="6"]'); await pg.wait_for_timeout(200)
+    check('1.1.4: a sub-step button moves the drawing', await pg.evaluate("MQ3.stage.params.st") == 6 and await pg.locator('#note .ns button.on[data-st="6"]').count() == 1)
+    await pg.evaluate("MQ3.setParam('st', 7)"); await pg.wait_for_timeout(200)
+    check('1.1.5: one step, no sub-step buttons', await pg.locator('#note .ns').count() == 0)
+    for h, short in ((640, True), (1000, False)):
+        await pg.set_viewport_size({'width': 1366, 'height': h}); await pg.wait_for_timeout(300)
+        nh = await pg.evaluate("document.getElementById('note').getBoundingClientRect().height")
+        sh = await pg.evaluate("document.getElementById('stage').getBoundingClientRect().height")
+        body = await pg.is_visible('#note .nt > div')
+        if short:
+            check('short screen: the step note is one line, the drawing keeps its room', nh < 50 and not body and sh > 0.6 * (h - 120), f'note {nh}, stage {sh}')
+            await pg.click('#note .nt b'); await pg.wait_for_timeout(150)
+            sh2 = await pg.evaluate("document.getElementById('stage').getBoundingClientRect().height")
+            check('short screen: a click opens the note over the drawing', await pg.is_visible('#note .nt > div') and await pg.evaluate("getComputedStyle(document.querySelector('#note .nt')).position") == 'absolute' and sh2 >= sh, f'{sh} -> {sh2}')
+            await pg.click('#note .nt b'); await pg.wait_for_timeout(150)
+            check('short screen: a second click closes it', not await pg.is_visible('#note .nt > div'))
+        else:
+            check('tall screen: the whole note shows', body)
+    check('no JavaScript errors (lesson note)', not errs, str(errs[:3])); await pg.close()
+    print('lesson note: subsection why, sub-steps, short screens')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -360,6 +394,7 @@ async def main():
         await panes(b)
         await taught_logic(b)
         await readouts(b)
+        await lesson_note(b)
         await locks(b)
         await composer(b)
         await flat_view(b)
