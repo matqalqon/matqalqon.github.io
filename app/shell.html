@@ -285,8 +285,10 @@ body.present .prm label,body.present .rd{font-size:14px}
 /* portrait: title, the panes (drawing, theory …), then a bottom panel with the missions as a row of icons and the values */
 @media (max-width:980px){
  html,body{height:100%;overflow:hidden}
- #app{display:flex;flex-direction:column;height:100vh;height:100dvh;padding:0 8px 8px;gap:6px}
- #mtop{display:flex;align-items:center;gap:8px;flex:none;background:rgba(244,246,249,.95);border-bottom:1px solid var(--line);margin:0 -8px;padding:5px 10px;min-height:44px}
+ /* the top bar (#mtop, 45px) sits above #app, so #app takes the rest of the screen: at full height its bottom
+    (the drawing's dock, the end of the missions panel) was cut off and nothing scrolled (owner, 2026-12-20) */
+ #app{display:flex;flex-direction:column;height:calc(100vh - 45px);height:calc(100dvh - 45px);padding:0 8px 8px;gap:6px}
+ #mtop{display:flex;align-items:center;gap:8px;flex:none;box-sizing:border-box;height:45px;background:rgba(244,246,249,.95);border-bottom:1px solid var(--line);margin:0;padding:5px 10px;min-height:44px}
  #mtop b{font-size:16px;font-weight:800;color:var(--acc);flex:1}
  #mtop .lang{border:1px solid var(--line);border-radius:10px}
  #mtop .mb{border:1px solid var(--line);background:#fff;border-radius:12px;min-height:34px;padding:0 10px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
@@ -331,7 +333,7 @@ body.present .prm label,body.present .rd{font-size:14px}
 }
 /* landscape phone: like the desktop, the panes beside a narrow panel; the topic list is a drawer (◧) */
 @media (max-width:980px) and (orientation:landscape){
- #app{display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr);padding:6px;gap:6px}
+ #app{display:grid;grid-template-columns:minmax(0,1fr) 260px;grid-template-rows:minmax(0,1fr);padding:6px;gap:6px;height:100vh;height:100dvh}
  #mtop{display:none}
  #tgL{display:grid}
  #center{min-height:0}#right{min-height:0;height:100%}

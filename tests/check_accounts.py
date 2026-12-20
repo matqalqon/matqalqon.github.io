@@ -226,7 +226,7 @@ async def main():
         await who('u1'); await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(900)
         body = await q.inner_text('#main')
         check('class page lists its members', 'Sara <i>S</i>' in body and 'Tom Teacher' in body and await q.locator('.tabs button').count() == 2, body[:120])
-        check('class page: no role changes', await q.locator('select.rs').count() == 0)
+        check('class page: no site role changes', await q.locator('select.rs').count() == 0)
         await q.goto(BASE + 'admin.html'); await q.wait_for_timeout(900)
         txt = await q.inner_text('#main')
         check("teacher's own panel lists the class with its code and a link", 'Group 101' in txt and 'teacher' in txt and await q.locator('a[href="admin.html?class=c1"]').count() == 1, txt[:160])
@@ -249,16 +249,31 @@ async def main():
         await q.click('.tabs button[data-t="topics"]'); await q.wait_for_timeout(200); await q.click('#subj'); await q.wait_for_timeout(150); await q.click('.tp[data-id="5.1"]'); await q.wait_for_timeout(300)
         m = await st(); check('class page: topic opened for the class', '5.1' in m['classes'][0]['open'] and '5.1' not in m['cfg']['open'])
         await q.click('.tabs button[data-t="students"]'); await q.wait_for_timeout(200)
+        # the teacher makes Sara a teacher of the class, then a student again; the creator's own role is a badge
+        check('class page: the creator shows as a badge, others get a role menu', await q.locator('select.crs[data-id="u2"]').count() == 1 and await q.locator('select.crs[data-id="u1"]').count() == 0 and 'creator' in await q.inner_text('#main'))
+        await q.select_option('select.crs[data-id="u2"]', 'teacher'); await q.wait_for_timeout(500)
+        m = await st(); check('class page: a student made a teacher', [x['role'] for x in m['class_members'] if x['user_id'] == 'u2' and x['class_id'] == 'c1'] == ['teacher'])
+        await q.screenshot(path=ROOT + '/.shots/class-roles.png', full_page=True)
+        await q.select_option('select.crs[data-id="u2"]', 'student'); await q.wait_for_timeout(500)
+        m = await st(); check('class page: and back to student', [x['role'] for x in m['class_members'] if x['user_id'] == 'u2' and x['class_id'] == 'c1'] == ['student'])
         q.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await q.click('button.rm[data-id="u2"]'); await q.wait_for_timeout(400)
         m = await st(); check('class page: student removed', not any(x['user_id'] == 'u2' for x in m['class_members']) and m['profiles'][1]['active_class'] is None)
-        # the creator deletes a class (Group 102) from its card
+        # the creator hands Group 102 over to Sara (a member): she becomes its creator and a teacher, Tom stays a teacher
+        await q.evaluate("(() => { const s = JSON.parse(localStorage.getItem('__mock')); s.class_members.push({class_id:'c2', user_id:'u2', role:'student', joined_at:new Date().toISOString()}); localStorage.setItem('__mock', JSON.stringify(s)); })()")
         await q.goto(BASE + 'admin.html?class=c2'); await q.wait_for_timeout(900)
+        q.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await q.click('button.hand[data-id="u2"]'); await q.wait_for_timeout(900)
+        m = await st(); c2 = [c for c in m['classes'] if c['id'] == 'c2'][0]
+        check('class page: handed over to another member', c2['owner'] == 'u2' and sorted((x['user_id'], x['role']) for x in m['class_members'] if x['class_id'] == 'c2') == [('u1', 'teacher'), ('u2', 'teacher')], str(c2))
+        check('class card: after handing over, Leave instead of Delete', await q.locator('#kDel').count() == 0 and await q.locator('#kLv').count() == 1)
+        # the new creator deletes the class from its card
+        await who('u2'); await q.goto(BASE + 'admin.html?class=c2'); await q.wait_for_timeout(900)
         q.once('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await q.click('#kDel'); await q.wait_for_timeout(900)
         m = await st(); check('class card: the creator deletes the class', [c['id'] for c in m['classes']] == ['c1'] and not any(x['class_id'] == 'c2' for x in m['class_members']), str([c['id'] for c in m['classes']]))
         # no class: back to the site's own topics
-        await q.goto(BASE + 'index.html#1.1'); await q.wait_for_timeout(1800); await q.click('#meB'); await q.click('#setB'); await q.wait_for_timeout(200)
+        await who('u1'); await q.goto(BASE + 'index.html#1.1'); await q.wait_for_timeout(1800); await q.click('#meB'); await q.click('#setB'); await q.wait_for_timeout(200)
         await q.click('input[name=clsA][value=""]'); await q.wait_for_timeout(500)
         check('class: "no class" brings back the site topics', await q.locator('.ti.locked').count() == 29 and (await st())['profiles'][0]['active_class'] is None)
         for lang in ('uz', 'ru'):
