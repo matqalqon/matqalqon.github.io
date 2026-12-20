@@ -465,7 +465,7 @@ async def body(b):
     check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'))
     await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
-    try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=20000)
+    try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=60000)
     except Exception: pass
     check('body: the female body has its own shape (smaller, reshaped) and breasts', await pg.evaluate(
         "BODY.FEM.value === 1 && BODY.G.femur.parent.scale.x < 0.95 && BODY.G.breasts.visible && BODY.G.breasts.children.length >= 2 && !BODY.G.prostate.visible"))

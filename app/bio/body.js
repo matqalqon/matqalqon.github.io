@@ -906,7 +906,7 @@ function heartScale(b) { const pul = k => Math.exp(-Math.pow((b - k) / 0.045, 2)
 function frame(now) {
   requestAnimationFrame(frame);
   if (!renderer) return;
-  const dt = Math.max(0, Math.min(0.05, (now - t0) / 1000)); t0 = now;
+  const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now;
   if (first && stage.clientWidth) { first = false; resize(); camera.position.copy(HOME.p).add(V(14, 4, -6)); controls.update(); if (!ST.sel) view('reset'); }
   if (fly) { fly.k = Math.min(1, fly.k + dt * 1.6); const e = 1 - Math.pow(1 - fly.k, 3);
     camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; }
@@ -919,7 +919,7 @@ function frame(now) {
     ANIM.lungs.forEach(m => m.scale.set(1 + 0.04 * b, 1 + 0.06 * b, 1 + 0.05 * b));
     ANIM.dia.position.y = -0.2 * b;
   }
-  { const want = ST.sex === 'f' ? 1 : 0; if (FEM.value !== want) { FEM.value += Math.sign(want - FEM.value) * Math.min(Math.abs(want - FEM.value), dt * 2.5);
+  { const want = ST.sex === 'f' ? 1 : 0; if (FEM.value !== want) { FEM.value += Math.sign(want - FEM.value) * Math.min(Math.abs(want - FEM.value), Math.min(raw, 0.5) * 2.5);   // by real time (slow devices draw few frames)
       RS.value = 1 - 0.06 * FEM.value; ROOT.scale.setScalar(RS.value); UCLIP.constant = -7.75 * RS.value; } }
   animateFlow(clock);
   // the chosen organ breathes a soft glow, so it stands out
