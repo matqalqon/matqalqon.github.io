@@ -11,7 +11,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - **Languages:** Uzbek (Latin, default), Russian, English. Every visible string must exist in all three.
 - **Owner / teacher account:** Jamshid Khakimjonov ("Jama"), GitHub `itsjamaspage`.
 - **Live today:** as a public Claude artifact, https://claude.ai/artifact/7dcYYpm7DRX2BmoeR3VCv8 (slug `35b3832d-7eae-4462-a691-e26e83ecc855`).
-- **Biology:** three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them: `docs/BIOLOGY_PLAN.md`. Live so far: the 3D human body, `body.html` (84 clickable organs in 13 systems, cards in three languages with the doctors, surgeons and scientists for each, linked from the home page).
+- **Biology:** three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them: `docs/BIOLOGY_PLAN.md`. Live so far: the 3D human body, `body.html` (85 clickable organs in 13 systems, cards in three languages with the doctors, surgeons and scientists for each, linked from the home page).
 - **Website:** https://matqalqon.github.io/ (GitHub Pages, deployed by CI). Accounts run on Supabase once `settings/config.js` is filled in (`docs/ACCOUNTS.md`).
 
 ## Each topic has
@@ -61,7 +61,7 @@ app/             runs in the browser
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/, organ and specialist cards)
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
-  bio/           body.py (systems, specialists, the anatomy course) and organs.py (84 organs, uz/ru/en)
+  bio/           body.py (systems, specialists, the anatomy course) and organs.py (85 organs, uz/ru/en)
   quiz/          the 25 quiz lessons: lessons.py, lessons_extra.py, translations_sem1/2a/2b.py
 build/           build_site.py (-> dist/), build_android.py (-> www/), quiz_data.py, extract_quiz_strings.py
 settings/        the teacher's settings: config.js (Supabase URL + publishable key; empty = no accounts), locks.json (open topics)

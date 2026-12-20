@@ -460,10 +460,30 @@ async def body(b):
     await pg.click('#dock [data-life]'); await pg.wait_for_timeout(50)
     check('body: the heart button opens the pulse and breathing sliders', await pg.is_visible('#life #bpm') and await pg.is_visible('#life #rr'))
     await pg.click('#dock [data-life]')
+    try: await pg.wait_for_function("document.getElementById('mathA').textContent.includes('Matematika')", timeout=5000)
+    except Exception: pass
     check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'))
     await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
+    try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=60000)
+    except Exception: pass
+    check('body: the female body has its own shape (smaller, reshaped) and breasts', await pg.evaluate(
+        "BODY.FEM.value === 1 && BODY.G.femur.parent.scale.x < 0.95 && BODY.G.breasts.visible && BODY.G.breasts.children.length >= 2 && !BODY.G.prostate.visible"))
     await pg.click('[data-sex="m"]')
+    try: await pg.wait_for_function("BODY.REALDONE.has('heart') && BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.real)", timeout=60000); real = True
+    except Exception: real = False
+    check('body: the realistic heart model sits inside the whole body (the anatomy mesh stays as a pointer target)', real and await pg.evaluate(
+        "BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.ghost)"))
+    # the see-through view: a glass body, every organ a faint glow, the chosen organ solid in its place with its card
+    await pg.click('#dock [data-mode="glass"]'); await pg.wait_for_timeout(100)
+    check('body: the see-through view keeps the whole body faint and glowing', await pg.evaluate(
+        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity < 0.3 && m.material.blending === 2)"))
+    await pg.evaluate("BODY.openOrgan('liver')"); await pg.wait_for_timeout(300)
+    check('body: see-through: the chosen organ is solid and lit in its place, the rest stays around it', await pg.evaluate(
+        "BODY.ST.sel === 'liver' && BODY.G.liver.visible && BODY.G.femur.visible && !BODY.DET.visible && BODY.G.liver.getObjectsByProperty('isMesh', true).filter(m => m.material.colorWrite !== false).every(m => m.material.opacity >= 0.9 && m.material.blending === 1)")
+        and await pg.is_visible('#card'))
+    await pg.click('#card .x'); await pg.click('#dock [data-mode="skel"]'); await pg.wait_for_timeout(100)
+    check('body: back to the skeleton view', await pg.evaluate("BODY.ST.mode === 'skel' && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity === 1)"))
     # picking: focus the heart's system, then press the heart on the drawing
     await pg.click('[data-sys="cardio"]'); await pg.wait_for_timeout(1500)
     xy = await pg.evaluate("""() => { const B = BODY, v = new B.G.heart.parent.position.constructor(); B.ANIM.heart.getWorldPosition(v);

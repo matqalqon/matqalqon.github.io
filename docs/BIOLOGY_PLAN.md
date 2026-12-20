@@ -2,7 +2,7 @@
 
 The owner's request (2026-12-20): add **Botanika**, **Odam anatomiyasi** and **Biologiya o'qitish metodikasi**; a plan by university year that schools can use too; a **3D human body** where every organ can be chosen and shows what it does, with the doctors and scientists who study it and what they are called; categories for all of it.
 
-This file is the plan. Each phase below becomes its own pull request, and `docs/PLAN.md` tracks which one is current. **Phase 1 (the 3D body) is live:** `body.html`, 84 organs. Blood flow and the other animations listed in section 4 come in phase 2.
+This file is the plan. Each phase below becomes its own pull request, and `docs/PLAN.md` tracks which one is current. **Phase 1 (the 3D body) is live:** `body.html`, 85 organs. Blood flow and the other animations listed in section 4 come in phase 2.
 
 ## 1. What the three programs say (read in full)
 

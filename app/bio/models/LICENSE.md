@@ -25,7 +25,9 @@ The rest of MatQalqon is not affected by this licence (the models are separate f
 Each file is one model from [Sketchfab](https://sketchfab.com), licensed by its author under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Changes made:** compressed with gltf-transform (meshopt
 geometry, WebP textures, meshes simplified) and wrapped as base64 in a script. The page hides some parts (labels,
-markers) and scales and places each model on its organ. The organ's card links to the original.
+markers) and scales and places each model on its organ, both as the close-up and inside the whole body (where the
+female body also reshapes it slightly). Unused texture maps were dropped from some (the brain). The organ's card links to
+the original.
 
 | File | Model | Author |
 |---|---|---|

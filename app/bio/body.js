@@ -17,7 +17,7 @@ const L = {
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
     where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`,
     alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', ai: '🤖 AI dan so\'rash', path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
-    front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas',
+    front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
     aiQ: (o) => `«${o}» a'zosi haqida o'zbek tilida, talaba uchun tushuntirib bering: tuzilishi, vazifasi va asosiy kasalliklari.`, close: 'Yopish' },
   ru: { sub: 'Биология · Тело человека 3D', tSys: 'Системы', tDoc: 'Врачи', tCourse: 'Курс', tSci: 'Учёные', q: 'Поиск: сердце, yurak, liver…',
@@ -27,7 +27,7 @@ const L = {
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
     where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`,
     alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', ai: '🤖 Спросить ИИ', path: 'Как стать', wholeBody: 'Работает со всем телом',
-    front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание',
+    front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
     aiQ: (o) => `Объясни студенту на русском языке, что такое «${o}»: строение, функции и основные болезни.`, close: 'Закрыть' },
   en: { sub: 'Biology · Human body 3D', tSys: 'Systems', tDoc: 'Doctors', tCourse: 'Course', tSci: 'Scientists', q: 'Search: heart, yurak, сердце…',
@@ -37,7 +37,7 @@ const L = {
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
     where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`,
     alone: 'Only this', all: 'Show all', listen: '🔊 Listen', ai: '🤖 Ask AI', path: 'How to become one', wholeBody: 'Works with the whole body',
-    front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing',
+    front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
     aiQ: (o) => `Explain the ${o} to a university student: its structure, what it does and its main diseases.`, close: 'Close' } };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
@@ -49,6 +49,7 @@ const stage = $('stage');
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); }
 catch (e) { $('nogl').style.display = 'grid'; $('nogl').textContent = L[LANG].nogl; }
+if (renderer) renderer.localClippingEnabled = true;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 const HOME = { p: new THREE.Vector3(0, 9.2, 34), t: new THREE.Vector3(0, 8.6, 0) };
@@ -133,7 +134,7 @@ const COL = {
   kidneys: ['#7e3328', 0.4, 0.55, 1], ureters: ['#e0c26a', 0.45, 0.4, 1], bladder: ['#d9b45a', 0.4, 0.5, 0.92], urethra: ['#e0c26a', 0.45, 0.4, 1],
   testes: ['#d9a0a8', 0.45, 0.5, 1], prostate: ['#b87a8a', 0.45, 0.4, 1], ovaries: ['#e3b0b3', 0.5, 0.4, 1], tubes: ['#d4878f', 0.45, 0.5, 1], uterus: ['#c97880', 0.45, 0.5, 1],
   pituitary: ['#c97a8a', 0.45, 0.4, 1], pineal: ['#c98f86', 0.45, 0.4, 1], thyroid: ['#a8463f', 0.42, 0.5, 1], parathyroid: ['#e5b04a', 0.45, 0.4, 1],
-  adrenals: ['#d9a441', 0.5, 0.4, 1], skin: ['#d9a58c', 0.6, 0.1, 0.22] };
+  adrenals: ['#d9a441', 0.5, 0.4, 1], breasts: ['#d4947a', 0.66, 0.05, 1], skin: ['#d9a58c', 0.6, 0.1, 0.22] };
 // Real tissue does not look like plastic: each material gets, in its shader, a fine 3D noise that mottles the colour and
 // bumps the surface (liver lobules, muscle fibres, porous bone), the creases of the mesh darkened (or, on the heart, filled
 // with yellow fat: 'cav' below), and a soft glowing rim when the organ is chosen or under the pointer.
@@ -176,6 +177,50 @@ vec3 tPerturb(vec3 sp, vec3 sn, vec2 dH, float fd){ vec3 sx = normalize(dFdx(sp)
   vec3 r1 = cross(sy, sn), r2 = cross(sn, sx); float det = dot(sx, r1) * fd; vec3 g = sign(det) * (dH.x * r1 + dH.y * r2);
   return normalize(abs(det) * sn - g); }
 `;
+// the female body: the anatomy data is one (male) body, so the shader reshapes it, in body space (dm, feet at y 0):
+// hips and pelvis wider, waist, ribcage and shoulders narrower, the arms out past the hips, breasts on the skin, and
+// the whole body a little smaller (ROOT scale, so picking stays right). FEM eases from 0 (male) to 1 (female).
+const FEM = { value: 0 }, RS = { value: 1 };
+const UCLIP = new THREE.Plane(new THREE.Vector3(0, 1, 0), -7.75);   // the female urethra ends under the pubic bone
+const FEMV = `uniform float uFem, uRS;
+#ifdef FEM_SKIN
+#define FSOFT 1.0
+#else
+#define FSOFT 0.0
+#endif
+vec2 femD(vec3 p){ return vec2(abs(p.x) - 0.95, p.y - 11.62); }
+float femB(vec3 p){ vec2 d = femD(p); return 0.4 * exp(-dot(d, d) / 0.17) * smoothstep(0.35, 0.95, p.z) * (1.0 - smoothstep(1.45, 1.75, abs(p.x))); }
+vec3 femP(vec3 p, float soft){
+  float h = soft * femB(p); p.z += uFem * h; p.y -= uFem * 0.12 * h;
+  float ax = abs(p.x), arm = smoothstep(1.5, 1.8, ax) * step(6.2, p.y);
+  float chest = smoothstep(10.4, 11.6, p.y), hip = exp(-pow((p.y - 8.6) / 1.25, 2.0)), waist = exp(-pow((p.y - 10.3) / 0.5, 2.0));
+  float k = mix(1.0 - 0.075 * chest + 0.14 * hip - 0.08 * waist, 1.0, smoothstep(13.9, 14.5, p.y));
+  float x = mix(p.x * k, p.x * 0.93 + sign(p.x) * 0.2 * hip, arm);
+  p.x = mix(p.x, x, uFem);
+  return p;
+}
+`;
+const FEM_BEGIN = `#include <begin_vertex>
+if (uFem > 0.0) { vec4 wq = modelMatrix * vec4(transformed, 1.0); wq.xyz = femP(wq.xyz / uRS, FSOFT) * uRS; transformed = (inverse(modelMatrix) * wq).xyz; }`;
+const FEM_NORMAL = `#include <beginnormal_vertex>
+#ifdef FEM_SKIN
+if (uFem > 0.0) { vec3 w0 = (modelMatrix * vec4(position, 1.0)).xyz / uRS; float hb = femB(w0) * uFem;
+  if (hb > 0.002) { vec2 d = femD(w0); vec2 g = -2.0 * vec2(d.x * sign(w0.x), d.y) / 0.17 * hb;
+    vec3 nW = normalize(mat3(modelMatrix) * objectNormal); nW = normalize(nW - vec3(g, 0.0) * max(nW.z, 0.0)); objectNormal = transpose(mat3(modelMatrix)) * nW; } }
+#endif`;
+function femJS(v) {   // the same reshaping for points drawn by the page (blood drops, nerve signals); soft parts not included
+  const u = FEM.value; if (!u) return v;
+  const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const ax = Math.abs(v.x), arm = sm(1.5, 1.8, ax) * (v.y >= 6.2 ? 1 : 0), chest = sm(10.4, 11.6, v.y);
+  const hip = Math.exp(-Math.pow((v.y - 8.6) / 1.25, 2)), waist = Math.exp(-Math.pow((v.y - 10.3) / 0.5, 2));
+  const k = 1 - 0.075 * chest + 0.14 * hip - 0.08 * waist, k2 = k + (1 - k) * sm(13.9, 14.5, v.y);
+  const x = v.x * k2 * (1 - arm) + (v.x * 0.93 + Math.sign(v.x) * 0.2 * hip) * arm;
+  v.x += (x - v.x) * u; return v;
+}
+function femHook(m) {   // the artists' materials (realistic organs, eyes) take the same shape
+  m.onBeforeCompile = sh => { sh.uniforms.uFem = FEM; sh.uniforms.uRS = RS; sh.vertexShader = FEMV + sh.vertexShader.replace('#include <begin_vertex>', FEM_BEGIN); };
+  m.customProgramCacheKey = () => 'fem-art';
+}
 const BONETEX = new THREE.Texture(); BONETEX.wrapS = BONETEX.wrapT = THREE.MirroredRepeatWrapping; BONETEX.colorSpace = THREE.SRGBColorSpace;
 const MATS = [];   // every tissue material (for the glow)
 function mat(look, extra = {}, key = '') {
@@ -186,15 +231,16 @@ function mat(look, extra = {}, key = '') {
   const m = new THREE.MeshPhysicalMaterial(Object.assign({ color: t.c, roughness: t.r, metalness: 0, clearcoat: t.cc, clearcoatRoughness: 0.28,
     sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(t.c).lerp(new THREE.Color('#ff9a8a'), 0.25),
     transparent: op < 1, opacity: op, depthWrite: op >= 0.6 }, extra));
-  const U = { uTex: { value: BONETEX }, uTexK: { value: 0 }, uTexS: { value: 2.2 }, uC2: { value: new THREE.Color(t.c2) }, uCav: { value: new THREE.Color(t.cav) }, uGlowC: { value: new THREE.Color('#ffffff') },
+  const U = { uFem: FEM, uRS: RS, uTex: { value: BONETEX }, uTexK: { value: 0 }, uTexS: { value: 2.2 }, uC2: { value: new THREE.Color(t.c2) }, uCav: { value: new THREE.Color(t.cav) }, uGlowC: { value: new THREE.Color('#ffffff') },
     uMx: { value: t.mx }, uAmp: { value: t.amp }, uF: { value: t.f }, uBump: { value: t.bump }, uCk: { value: t.ck }, uGlow: { value: 0 }, uSt: { value: new THREE.Vector3(...t.st) } };
-  m.userData.U = U; m.userData.bone = look === 'bone' || key === 'teeth'; MATS.push(m);
+  m.userData.U = U; m.userData.bone = look === 'bone' || key === 'teeth'; m.userData.skin = key.split('~')[0] === 'skin'; MATS.push(m);
   if (m.userData.bone && BONETEX.image) U.uTexK.value = 1;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
-    sh.vertexShader = 'attribute float cav;\nvarying vec3 vWP; varying float vCav; varying vec3 vWN;\n' + sh.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.vertexShader = 'attribute float cav;\nvarying vec3 vWP; varying float vCav; varying vec3 vWN;\n' + FEMV + sh.vertexShader.replace('#include <beginnormal_vertex>', FEM_NORMAL).replace('#include <begin_vertex>',
+      FEM_BEGIN + '\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     if (m.userData.bone) sh.defines = Object.assign(sh.defines || {}, { BONE_TEX: 1 });
+    if (m.userData.skin) sh.defines = Object.assign(sh.defines || {}, { FEM_SKIN: 1 });
     sh.fragmentShader = GLSL + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 tp = vWP * uF * uSt; float tn = fbm(tp), tn2 = n3(vWP * uF * 0.21 + 3.0);
@@ -211,7 +257,7 @@ function mat(look, extra = {}, key = '') {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += uGlowC * uGlow * (0.25 + pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0));`);
   };
-  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : 'tissue';
+  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? 'tissue-skin' : 'tissue';
   return m;
 }
 // creases: for each vertex, how far its neighbours sit above it along the normal (concave = positive), smoothed twice
@@ -300,10 +346,73 @@ function pivot(id, anchor) {
 function afterCore() {
   ANIM.heart = pivot('heart'); ANIM.lungs = ['lungR', 'lungL'].map(id => pivot(id, 'top')).filter(Boolean);
   ANIM.dia = G.diaphragm; ANIM.ready = true;
-  realEyes(); loadBoneTex();
+  realEyes(); loadBoneTex(); realOrgans();
 }
 // the eyeballs of the anatomy data are plain white balls: the realistic eye model (iris, veins) takes their place, one per
 // side, sized to each eyeball. The plain ball stays as an invisible target for picking.
+// --- the realistic organs inside the whole body: the artists' models (the close-ups) take the place of the anatomy
+// meshes, fitted to the box of those meshes (a little stretched per axis, at most ±20 %), so every organ sits where the
+// anatomy puts it. The anatomy meshes stay as invisible targets for picking. Loaded one after another after the body.
+// fit: organs whose box the model fills; show: parts kept; parts: [part, organ that holds it]; ry: turn; sex: only then
+const REAL = [
+  { f: 'heart', fit: ['heart'] },
+  { f: 'lungs', fit: ['lungR', 'lungL', 'trachea', 'bronchi'], hide: ['lungR', 'lungL', 'bronchi', 'trachea'] },
+  { f: 'liver', fit: ['liver', 'gallbladder'], show: /liver|gallbladder/, parts: [[/gallbladder/, 'gallbladder']], ry: Math.PI / 2 },
+  { f: 'stomach', fit: ['stomach'] },
+  { f: 'intestine', fit: ['smallint', 'largeint'], parts: [[/Tunntarm/, 'smallint'], [/Tjocktarm/, 'largeint']] },
+  { f: 'brain', fit: ['cerebrum', 'cerebellum'], parts: [[/Cerebllum/, 'cerebellum']] },
+  { f: 'uterus', fit: ['uterus', 'ovaries', 'tubes'], sex: 'f' } ];
+const REALDONE = new Set();
+const hostOf = id => id === 'heart' && ANIM.heart || id === 'lungR' && ANIM.lungs && ANIM.lungs[0] || G[id];
+// put mesh o under host keeping exactly where it is now: the transform goes into a copy of the geometry (a stretched
+// parent over turned parts is a shear, which position/rotation/scale alone cannot hold)
+function bakeInto(o, host) {
+  host.updateMatrixWorld(true);
+  const M = new THREE.Matrix4().copy(host.matrixWorld).invert().multiply(o.matrixWorld), g = new THREE.BufferGeometry();
+  for (const [k, a] of Object.entries(o.geometry.attributes)) {
+    const f = new Float32Array(a.count * a.itemSize), v = new THREE.Vector4();
+    for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c);
+    g.setAttribute(k, new THREE.BufferAttribute(f, a.itemSize));
+  }
+  if (o.geometry.index) g.setIndex(o.geometry.index.clone());
+  g.applyMatrix4(M); g.computeBoundingBox(); g.computeBoundingSphere();
+  if (M.determinant() < 0 && g.index) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } }
+  o.geometry = g; o.removeFromParent(); o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1); host.add(o);
+}
+function ghost(m) {   // an anatomy mesh that only catches the pointer now
+  m.material = m.material.clone(); m.material.userData = {}; m.material.onBeforeCompile = () => {}; m.material.colorWrite = false; m.material.depthWrite = false; m.userData.ghost = true;
+}
+async function realOrgans() {
+  for (const d of REAL) {
+    if (REALDONE.has(d.f) || (d.sex && d.sex !== ST.sex)) continue;
+    REALDONE.add(d.f);
+    let sc; try { sc = (await loadDetail(d.f)).clone(true); } catch (e) { continue; }
+    const keep = o => !d.show || d.show.test(o.name) || d.show.test(o.parent ? o.parent.name : '');
+    sc.rotation.set(0, d.ry || 0, 0); sc.position.set(0, 0, 0); sc.scale.setScalar(1); sc.updateMatrixWorld(true);
+    const meshes = []; sc.traverse(o => { if (o.isMesh && keep(o)) meshes.push(o); });
+    const mb = new THREE.Box3(); meshes.forEach(o => mb.expandByObject(o));
+    const tb = new THREE.Box3(); d.fit.forEach(id => G[id] && G[id].traverse(o => { if (o.isMesh && !o.userData.real) tb.expandByObject(o); }));
+    if (mb.isEmpty() || tb.isEmpty()) continue;
+    const ms = mb.getSize(V(0, 0, 0)), ts = tb.getSize(V(0, 0, 0));
+    let k = [ts.x / ms.x, ts.y / ms.y, ts.z / ms.z]; const avg = Math.cbrt(k[0] * k[1] * k[2]);
+    k = k.map(v => Math.min(avg * 1.2, Math.max(avg * 0.83, v)));
+    if (Math.abs(Math.sin(d.ry || 0)) > 0.7) k = [k[2], k[1], k[0]];   // the model's own x and z are turned
+    sc.scale.set(...k); sc.updateMatrixWorld(true);
+    const b2 = new THREE.Box3(); meshes.forEach(o => b2.expandByObject(o));
+    sc.position.add(tb.getCenter(V(0, 0, 0)).sub(b2.getCenter(V(0, 0, 0)))); sc.updateMatrixWorld(true);
+    // the anatomy meshes of these organs become pointer targets only
+    (d.hide || d.fit).forEach(id => G[id] && G[id].traverse(o => { if (o.isMesh && !o.userData.real && !o.userData.ghost) ghost(o); }));
+    const hostScale = [ANIM.heart, ...(ANIM.lungs || [])].filter(Boolean).map(h => [h, h.scale.x]);
+    hostScale.forEach(([h]) => { h.scale.setScalar(1); h.updateMatrixWorld(true); });
+    meshes.forEach(o => {
+      const part = (d.parts || []).find(([re]) => re.test(o.name) || re.test(o.parent ? o.parent.name : '')), id = part ? part[1] : d.fit[0];
+      o.material = o.material.clone(); o.material.envMapIntensity = 0.85; femHook(o.material); o.userData.real = true; o.userData.id = id;
+      bakeInto(o, hostOf(id));
+    });
+    hostScale.forEach(([h, v]) => h.scale.setScalar(v));
+    applyLook();
+  }
+}
 function realEyes() {
   const balls = G.eye.children.filter(m => m.isMesh && !m.userData.t); if (!balls.length) return;
   loadDetail('eye').then(sc => {
@@ -318,7 +427,7 @@ function realEyes() {
       const e = sc.clone(true), eb = new THREE.Box3().setFromObject(e), es = eb.getSize(V(0, 0, 0)), hs = hb.getSize(V(0, 0, 0));
       const k = Math.max(hs.x, hs.y, hs.z) / Math.max(es.x, es.y, es.z); e.scale.multiplyScalar(k); e.updateMatrixWorld(true);
       const ec = new THREE.Box3().setFromObject(e).getCenter(V(0, 0, 0)); e.position.sub(ec).add(hb.getCenter(V(0, 0, 0)));
-      e.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.userData.id = 'eye'; } });
+      e.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); femHook(m.material); m.userData.id = 'eye'; } });
       G.eye.add(e);
     });
     balls.forEach(ball => { ball.material = ball.material.clone(); ball.material.userData.U = null; ball.material.colorWrite = false; ball.material.depthWrite = false; });
@@ -474,7 +583,12 @@ put('uterus', deform(ellGeo(V(0, 0, 0), [0.22, 0.3, 0.14]), v => { v.x *= 1 - 0.
 sides(s => { put('ovaries', bumpy(ellGeo(V(0, 0, 0), [0.1, 0.06, 0.07]), 0.05, 30).rotateZ(s * 0.4).translate(s * 0.5, 8.66, -0.32));
   put('tubes', vtube([V(s * 0.17, 8.82, -0.02), V(s * 0.33, 8.95, -0.12), V(s * 0.5, 8.86, -0.28), V(s * 0.56, 8.7, -0.22)], t => 0.022 + 0.03 * Math.pow(t, 4), 24, 8));
   for (let k = 0; k < 5; k++) put('tubes', vtube([V(s * 0.56, 8.7, -0.22), V(s * (0.6 + 0.02 * k), 8.62 - 0.02 * k, -0.18 - 0.03 * k)], 0.008, 4, 4)); });
-const SEXED = { testes: 'm', prostate: 'm', ovaries: 'f', tubes: 'f', uterus: 'f' };
+// breasts: fat and the milk glands in front of the chest muscle (the skin above them is shaped by the shader, see FEM)
+sides(s => { put('breasts', deform(ellGeo(V(0, 0, 0), [0.56, 0.52, 0.4]), v => { const lat = v.x * s;
+    if (v.z < 0) v.z *= 0.15; v.y -= 0.2 * Math.max(0, v.z / 0.4) * Math.max(0, 0.5 - v.y / 0.52); v.z -= 0.55 * Math.max(0, lat) * Math.max(0, lat); }).translate(s * 0.95, 11.7, 0.98));
+  put('breasts', ellGeo(V(s * 0.97, 11.56, 1.36), [0.09, 0.09, 0.03]), mat(['#b06e60', 0.55, 0.25, 1], {}, 'breasts~areola'));
+  put('breasts', ellGeo(V(s * 0.97, 11.56, 1.385), [0.03, 0.03, 0.03]), mat(['#9a5a4f', 0.55, 0.25, 1], {}, 'breasts~areola')); });
+const SEXED = { testes: 'm', prostate: 'm', ovaries: 'f', tubes: 'f', uterus: 'f', breasts: 'f' };
 
 // blood: small red and blue drops moving along the limb vessels; nerve signals: bright dots running down the nerves
 const DROPS = (() => {
@@ -491,13 +605,13 @@ function animateFlow(time) {
   const showA = G.arteries.visible, showV = G.veins.visible, p = DROPS.geometry.attributes.position;
   DROPS.visible = ST.anim && (showA || showV);
   if (DROPS.visible) FLOW.forEach((f, i) => { const on = f.art ? showA : showV;
-    for (let k = 0; k < 14; k++) { const t = (k / 14 + time * (ST.bpm / 60) * 0.12) % 1, q = f.c.getPointAt(t); if (on) p.setXYZ(i * 14 + k, q.x, q.y, q.z); else p.setXYZ(i * 14 + k, 0, -99, 0); } });
+    for (let k = 0; k < 14; k++) { const t = (k / 14 + time * (ST.bpm / 60) * 0.12) % 1, q = femJS(f.c.getPointAt(t)); if (on) p.setXYZ(i * 14 + k, q.x, q.y, q.z); else p.setXYZ(i * 14 + k, 0, -99, 0); } });
   p.needsUpdate = true;
   const sp = SPARK.geometry.attributes.position, showN = G.nerves.visible, showC = G.spinalcord.visible;
   SPARK.visible = ST.anim && (showN || showC);
   if (SPARK.visible) { let j = 0;
-    for (let k = 0; k < 3; k++) { const t = (k / 3 + time * 0.35) % 1, q = SPC.getPointAt(t); showC ? sp.setXYZ(j++, q.x, q.y, q.z) : sp.setXYZ(j++, 0, -99, 0); }
-    NERVE_P.forEach(c => { for (let k = 0; k < 3; k++) { const t = (k / 3 + time * 0.3) % 1, q = c.getPointAt(t); showN ? sp.setXYZ(j++, q.x, q.y, q.z) : sp.setXYZ(j++, 0, -99, 0); } });
+    for (let k = 0; k < 3; k++) { const t = (k / 3 + time * 0.35) % 1, q = femJS(SPC.getPointAt(t)); showC ? sp.setXYZ(j++, q.x, q.y, q.z) : sp.setXYZ(j++, 0, -99, 0); }
+    NERVE_P.forEach(c => { for (let k = 0; k < 3; k++) { const t = (k / 3 + time * 0.3) % 1, q = femJS(c.getPointAt(t)); showN ? sp.setXYZ(j++, q.x, q.y, q.z) : sp.setXYZ(j++, 0, -99, 0); } });
     sp.needsUpdate = true; }
 }
 
@@ -505,9 +619,9 @@ function animateFlow(time) {
 const shapeCheck = () => ({ missing: D.org.filter(o => !G[o.id].children.length).map(o => o.id), extra: Object.keys(G).filter(id => !ORG[id]) });
 // ---------- state ----------
 let LIFE = false;   // the heartbeat and breathing panel is open
-const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', anim: true, bpm: 70, rr: 16, hover: null };
-try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; } catch (e) {}
-const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex })); } catch (e) {} };
+const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', mode: 'skel', anim: true, bpm: 70, rr: 16, hover: null };
+try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; if (s.mode === 'glass') ST.mode = 'glass'; } catch (e) {}
+const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex, mode: ST.mode })); } catch (e) {} };
 // the organs of a course topic; topic 1 (history, methods, bone tissue) shows the whole skeleton
 const topicIds = n => D.org.filter(o => n === 1 ? o.sys === 'skel' : o.topic === n).map(o => o.id);
 const inSys = (o, sys) => o.sys === sys || o.also.includes(sys);
@@ -516,28 +630,38 @@ const visible = id => sexOK(id) && !ST.hidden.has(ORG[id].sys);
 // focus = { kind: 'sys'|'spec'|'topic'|'organ', id, ids:Set } : the highlighted organs; others fade
 function focusIds() { return ST.focus ? ST.focus.ids : null; }
 const SOFT = (id, m) => id === 'ear' || id === 'nose' || (id === 'teeth' && m.userData.t === 'gum');
+// the see-through body (ST.mode 'glass'): the skin is a glass shell, every bone and organ a faint X-ray glow, and the
+// chosen organ (or system) stays solid and glowing in its place, so you see where it sits in the whole body
+const XRAY = '#7cc8ff';
 function applyLook() {
-  const f = focusIds(), solo = ST.focus && ST.focus.kind === 'organ';
+  const glass = ST.mode === 'glass', f = focusIds(), solo = !glass && ST.focus && ST.focus.kind === 'organ';
   // load the muscle or skin models the first time they are needed
-  D.org.forEach(o => { const want = solo ? f.has(o.id) : visible(o.id) || (f && f.has(o.id) && sexOK(o.id)); if (want) loadPack(packOf(o.id)); });
+  D.org.forEach(o => { const want = solo ? f.has(o.id) : visible(o.id) || (f && f.has(o.id) && sexOK(o.id)) || (glass && o.sys === 'skin'); if (want) loadPack(packOf(o.id)); });
   for (const id in G) {
     const g = G[id], o = ORG[id];
     // a chosen organ is shown alone: every other organ is switched off
-    g.visible = solo ? f.has(id) && !(DET.visible && DET.userData.id === id) : visible(id) || !!(f && f.has(id) && sexOK(id));
-    const faded = !solo && f && !f.has(id), on = ST.sel === id, hov = ST.hover === id && !on;
+    g.visible = solo ? f.has(id) && !(DET.visible && DET.userData.id === id)
+      : glass ? sexOK(id) && (o.sys === 'skin' || (o.sys !== 'musc' && !ST.hidden.has(o.sys)) || !!(f && f.has(id)))
+      : visible(id) || !!(f && f.has(id) && sexOK(id));
+    const faded = !solo && f && !f.has(id), on = ST.sel === id, hov = ST.hover === id && !on, xr = glass && !(f && f.has(id)) && !hov;
     g.traverse(m => { if (!m.isMesh) return; const mt = m.material;
       // the outer ear, the nose cartilage and the gums belong under the skin: on the bare skeleton they look stuck on
       if (SOFT(id, m)) m.visible = solo || !ST.hidden.has('skin') || !!(f && f.has(id));
+      // the breasts are soft tissue over the chest muscle: shown with the muscles or the skin
+      if (id === 'breasts') m.visible = solo || glass || !ST.hidden.has('skin') || !ST.hidden.has('musc') || !!(f && f.has(id));
       if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
-      const op = faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo ? Math.max(mt.userData.op, 0.92) : mt.userData.op;
+      const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? Math.max(mt.userData.op, 0.92) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
       mt.opacity = op; mt.depthWrite = id !== 'skin' && op >= 0.6;
-      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : 0; } });
+      mt.blending = xr ? THREE.AdditiveBlending : THREE.NormalBlending;
+      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : xr ? 1.2 : 0; }
+      else if (mt.emissive) { mt.emissive.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.emissiveIntensity = on ? 0.22 : hov ? 0.12 : xr ? 0.5 : 0; } });
   }
-  for (const k in CTX) { const c = CTX[k], show = !solo && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
+  for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
     c.list.forEach(m => { m.visible = show; const op = f ? 0.05 : 1, tr = op < 1;
       if (m.material.transparent !== tr) { m.material.transparent = tr; m.material.needsUpdate = true; } m.material.opacity = op; m.material.depthWrite = !tr; }); }
+  G.urethra && G.urethra.traverse(m => { if (m.isMesh && m.material.colorWrite !== false) { const cp = ST.sex === 'f' ? [UCLIP] : null; if (m.material.clippingPlanes !== cp) { m.material.clippingPlanes = cp; m.material.needsUpdate = true; } } });
   floor.visible = !solo; if (!solo) { DET.visible = false; DET.clear(); DET.userData.id = null; }
   if (controls) { controls.autoRotate = solo; controls.autoRotateSpeed = 1.1; }
 }
@@ -612,7 +736,7 @@ const others = v => ['uz', 'ru', 'en'].filter(l => l !== LANG).map(l => esc(v[l]
 function openOrgan(id, opt = {}) {
   const o = ORG[id]; if (!o) return;
   ST.sel = id;
-  if (!sexOK(id)) { ST.sex = SEXED[id]; save(); renderDock(); }
+  if (!sexOK(id)) { ST.sex = SEXED[id]; save(); renderDock(); if (ANIM.ready) realOrgans(); }
   setFocus({ kind: 'organ', id, ids: new Set([id]) }, false); renderList();
   const sy = SYS[o.sys], sc = o.spec.filter(s => SPEC[s].kind === 'sci');
   const grp = (k, arr) => arr.length ? `<div class="grp"><b>${esc(u(k))}</b>${arr.map(spChip).join('')}</div>` : '';
@@ -639,6 +763,7 @@ function openSpec(id) {
   setHash(id); renderList();
 }
 function solo(id) {   // fly to the chosen organ, now alone on the stage; models still loading are framed when they arrive
+  if (ST.mode === 'glass') { frameIds([id], 2.4); return; }   // see-through: the organ in its place in the whole body
   const go = () => { if (ST.sel === id) frameIds([id], 0.9); };
   go(); const p = PACK[packOf(id)]; if (p && !LOADED.has(packOf(id))) p.then(go);
   (p || Promise.resolve()).then(() => showDetail(id)).then(ok => { if (ok && ST.sel === id) frameIds([id], 0.9); });
@@ -688,7 +813,8 @@ function renderList() {
 const LAYERS = [['skel', '🦴', 'lBone'], ['musc', '💪', 'lMusc'], ['skin', '🧍', 'lSkin']];
 function renderDock() {
   const lay = LAYERS.map(([k, ic, t]) => `<button class="lay ${ST.hidden.has(k) ? '' : 'on'}" data-layer="${k}" title="${esc(u(t))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
-  $('dock').innerHTML = `<div class="grp">${lay}</div><div class="grp"><button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset" title="${esc(u('reset'))}">↺</button></div>
+  const md = [['skel', '🦴', 'mSkel'], ['glass', '🩻', 'mGlass']].map(([k, ic, t]) => `<button class="mode ${ST.mode === k ? 'on' : ''}" data-mode="${k}" title="${esc(u('modeT'))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
+  $('dock').innerHTML = `<div class="grp">${md}</div>${ST.mode === 'glass' ? '' : `<div class="grp">${lay}</div>`}<div class="grp"><button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset" title="${esc(u('reset'))}">↺</button></div>
     <div class="grp"><button data-sex="${ST.sex === 'm' ? 'f' : 'm'}" class="sexb" title="${esc(u('male'))} / ${esc(u('female'))}">${ST.sex === 'm' ? '♂' : '♀'}<span> ${esc(u(ST.sex === 'm' ? 'male' : 'female').replace(/^[♂♀]\s*/, ''))}</span> ⇄</button></div>
     <div class="grp"><button data-life class="${LIFE ? 'on' : ''}" title="${esc(u('lifeT'))}">❤<span> ${ST.bpm}</span></button></div>`;
   $('life').innerHTML = `<b>${esc(u('lifeT'))}</b><button data-anim class="${ST.anim ? 'on' : ''}">${esc(u('anim'))}</button>
@@ -722,7 +848,9 @@ document.addEventListener('click', e => {
   if (d.org) { openOrgan(d.org, { fly: true }); return; }
   if (d.sp) { openSpec(d.sp); return; }
   if (d.v) { view(d.v); return; }
-  if (d.sex) { ST.sex = d.sex; save(); if (ST.sel && !sexOK(ST.sel)) closeCard(); renderDock(); applyLook(); renderList(); return; }
+  if (d.sex) { ST.sex = d.sex; save(); if (ANIM.ready) realOrgans(); if (ST.sel && !sexOK(ST.sel)) closeCard(); renderDock(); applyLook(); renderList(); return; }
+  if (d.mode) { if (ST.mode === d.mode) return; ST.mode = d.mode; save(); renderDock();
+    if (ST.sel) { const id = ST.sel; DET.visible = false; applyLook(); solo(id); } else applyLook(); return; }
   if ('anim' in d) { ST.anim = !ST.anim; renderDock(); return; }
   if ('life' in d) { LIFE = !LIFE; renderDock(); return; }
   if (d.layer) { const ks = d.layer === 'skel' ? ['skel', 'joint'] : [d.layer], off = !ST.hidden.has(d.layer);
@@ -778,7 +906,7 @@ function heartScale(b) { const pul = k => Math.exp(-Math.pow((b - k) / 0.045, 2)
 function frame(now) {
   requestAnimationFrame(frame);
   if (!renderer) return;
-  const dt = Math.max(0, Math.min(0.05, (now - t0) / 1000)); t0 = now;
+  const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now;
   if (first && stage.clientWidth) { first = false; resize(); camera.position.copy(HOME.p).add(V(14, 4, -6)); controls.update(); if (!ST.sel) view('reset'); }
   if (fly) { fly.k = Math.min(1, fly.k + dt * 1.6); const e = 1 - Math.pow(1 - fly.k, 3);
     camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; }
@@ -791,9 +919,11 @@ function frame(now) {
     ANIM.lungs.forEach(m => m.scale.set(1 + 0.04 * b, 1 + 0.06 * b, 1 + 0.05 * b));
     ANIM.dia.position.y = -0.2 * b;
   }
+  { const want = ST.sex === 'f' ? 1 : 0; if (FEM.value !== want) { FEM.value += Math.sign(want - FEM.value) * Math.min(Math.abs(want - FEM.value), Math.min(raw, 0.5) * 2.5);   // by real time (slow devices draw few frames)
+      RS.value = 1 - 0.06 * FEM.value; ROOT.scale.setScalar(RS.value); UCLIP.constant = -7.75 * RS.value; } }
   animateFlow(clock);
   // the chosen organ breathes a soft glow, so it stands out
-  if (ST.sel && G[ST.sel]) { const gl = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(now / 420)); G[ST.sel].traverse(m => { if (m.isMesh) m.material.userData.U.uGlow.value = gl; }); }
+  if (ST.sel && G[ST.sel]) { const gl = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(now / 420)); G[ST.sel].traverse(m => { if (!m.isMesh) return; const U = m.material.userData.U; if (U) U.uGlow.value = gl; else if (m.material.emissive && m.material.colorWrite !== false) m.material.emissiveIntensity = gl * 0.6; }); }
   controls.update();
   lifted(() => renderer.render(scene, camera));
 }
@@ -810,4 +940,4 @@ $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
 const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack));
-window.BODY = { D, G, DET, DETAIL, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+window.BODY = { D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
