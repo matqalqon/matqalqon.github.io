@@ -76,6 +76,8 @@ Then, after PR #9 went live (second check, desktop and iPhone):
 | 29 | The 2D/3D buttons should appear only when the drawing (Chizma) is selected. |
 | 30 | Pressing 2D/3D marked a subsection as taught. A subsection is taught only when its Nazariya was opened and explained. |
 | 31 | A sign in / sign up page on first load, a settings page and an account page. |
+| 32 | 21 examples are too many: the whole topic should have 10–12 tasks, covering each subsection. The Nazariya is good as it is. |
+| 33 | Phone: the step note above the drawing ("1.1.4 Ko'paytirish — burish") is cut and not structured. |
 
 ## Status
-Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–31).
+Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–33).
