@@ -94,6 +94,7 @@ Third check by the owner on the live site, 2026-12-20 (seven screenshots, as adm
 | 42 | The class link should not join by itself: students open it and type the code the teacher tells them. |
 | 43 | The creator sees no information about the class; teachers should be able to freeze, delete and create classes. |
 | 44 | The home page looks messy: structured buttons, information in order. |
+| 45 | 2D for all topics, not only 1.1. |
 
 ## Status
-Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–44).
+Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–45).

@@ -218,7 +218,7 @@ export function createStage(host) {
   function clearRoot() {
     root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.element && o.element.parentNode) o.element.parentNode.removeChild(o.element); });
     scene.remove(root); root = new THREE.Group(); scene.add(root); tgt = root; handles = []; layers = []; focusI = null;
-    scene.remove(deco); deco = new THREE.Group(); scene.add(deco);
+    scene.remove(deco); deco = new THREE.Group(); deco.visible = !flat; scene.add(deco);
   }
   function pedestal() {
     const b = bbox(); if (b.isEmpty()) return;
@@ -241,9 +241,17 @@ export function createStage(host) {
       o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox; if (bb && isFinite(bb.min.x)) b.union(bb.clone().applyMatrix4(o.matrixWorld)); } });
     return b;
   }
+  // 2D for every scene (owner, 2026-12-20): look straight at the drawing (flatDir: front, or from above), a narrow lens so
+  // it reads like a flat plot, no rotating (pan and zoom stay), no pedestal. Scenes with their own 2D/3D param keep theirs.
+  let flat = false, flatDir = [0, 0, 1];
+  function flatMode(on, dir) {
+    flat = !!on; if (dir) flatDir = dir;
+    camera.fov = flat ? 9 : 38; controls.enableRotate = !flat; controls.minDistance = flat ? 8 : 2; controls.maxDistance = flat ? 400 : 60;
+    deco.visible = !flat; if (flat) controls.autoRotate = false;
+  }
   function resetView() {
     if (!SC) return; layers.forEach(L => L.g.position.set(0, 0, 0)); const cf = v => typeof v === 'function' ? v(P) : v, c = cf(SC.cam) || [6, 4, 8], t = cf(SC.tgt) || [0, 0, 0];   // cam/tgt may depend on the params (2D/3D view)
-    const dir = new THREE.Vector3(c[0] - t[0], c[1] - t[1], c[2] - t[2]).normalize();
+    const dir = flat ? new THREE.Vector3(...flatDir).normalize() : new THREE.Vector3(c[0] - t[0], c[1] - t[1], c[2] - t[2]).normalize();
     root.updateMatrixWorld(true); const b = bbox();
     if (b.isEmpty() || SC.fit === false) { camera.position.set(c[0], c[1], c[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); return; }
     const ctr = b.getCenter(new THREE.Vector3()), R = b.getSize(new THREE.Vector3()).length() / 2;
@@ -317,11 +325,11 @@ export function createStage(host) {
   }
   requestAnimationFrame(frame);
   return {
-    load, set, resetView, K,
+    load, set, resetView, K, flatMode, get flat() { return flat; },
     get params() { return P; },
     play(on) {
       if (!SC) return false; playing = on === undefined ? !playing : on;
-      if (!(SC.play && SC.play.k)) { controls.autoRotate = playing; }
+      if (!(SC.play && SC.play.k)) { controls.autoRotate = playing && !flat; }
       else if (playing) { const pl = SC.play, spec = SC.params.find(q => q.k === pl.k), a = pl.from !== undefined ? pl.from : spec.min, b = pl.to !== undefined ? pl.to : spec.max;
         phase = pl.ease === 'exp' ? Math.log(P[pl.k] / a) / Math.log(b / a) : (P[pl.k] - a) / (b - a); if (!(phase >= 0 && phase < .98)) phase = 0; }
       return playing;

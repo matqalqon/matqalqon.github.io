@@ -95,6 +95,9 @@ function select(i, fromHash) {
   if (firstSel || cur !== old) SEL = ['why']; firstSel = false; const t = TOPICS[cur]; curSc = SC[t.sc];
   document.documentElement.style.setProperty('--tc', t.col);
   const P = {}; curSc.params.forEach(q => P[q.k] = q.v);
+  const vq = curSc.params.find(q => q.view), v2 = view2D();
+  if (vq && v2 !== null) P[vq.k] = v2 ? vq.min : vq.max;   // the scene's own 2D/3D follows the student's last choice
+  stage.flatMode(!vq && v2 === true, flatDir());
   stage.load(curSc, P);
   B.S.seen[t.id] = 1; B.save();
   secI = (t.sec || []).length ? Math.max(0, secOfStep()) : -1; startTrack();
@@ -223,11 +226,21 @@ $('homeP').addEventListener('click', e => {
   const c = e.target.closest('.hc'); if (c) { closeHome(); select(+c.dataset.i); }
 });
 document.querySelectorAll('.brand>svg,.brand>div:not(.lang),#mtop>b').forEach(el => el.addEventListener('click', openHome));
-function viewBtn() {   // 2D/3D switch under the stage, for scenes with a view parameter (teacher review: it was hidden behind the sheet)
-  const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = q ? '' : 'none'; if (!q) return;
-  const v = stage.params[q.k]; b.innerHTML = q.opts.map((o, j) => `<i class="${v === q.min + j ? 'on' : ''}">${B.esc(tx(o))}</i>`).join('');
+// 2D/3D under the drawing, for every topic (owner, 2026-12-20). A scene with its own view param (1.1) switches it;
+// any other scene is looked at straight on (front; from above for chapters V–VII, whose drawings lie on the floor).
+// The choice is kept for the next topics (localStorage matqalqon-2d).
+function view2D() { const v = localStorage.getItem('matqalqon-2d'); return v === null ? null : v === '1'; }
+function flatDir() { return TOPICS[cur].ch >= 5 ? [0, 1, 0.002] : [0, 0, 1]; }
+function viewBtn() {
+  const q = curSc.params.find(x => x.view), b = $('viewB'); if (!b) return; b.style.display = '';
+  const is2 = q ? stage.params[q.k] === q.min : stage.flat;
+  b.innerHTML = ['2D', '3D'].map((o, j) => `<i class="${(j === 0) === is2 ? 'on' : ''}">${o}</i>`).join('');
 }
-$('viewB').onclick = () => { const q = curSc.params.find(x => x.view); if (!q) return; setParam(q.k, stage.params[q.k] === q.max ? q.min : stage.params[q.k] + 1); renderParams(); };
+$('viewB').onclick = () => {
+  const q = curSc.params.find(x => x.view);
+  if (q) { setParam(q.k, stage.params[q.k] === q.max ? q.min : stage.params[q.k] + 1); renderParams(); localStorage.setItem('matqalqon-2d', stage.params[q.k] === q.min ? '1' : '0'); return; }
+  stage.flatMode(!stage.flat, flatDir()); stage.resetView(); localStorage.setItem('matqalqon-2d', stage.flat ? '1' : '0'); viewBtn();
+};
 function renderHead() {
   const t = TOPICS[cur];
   $('tTitle').textContent = tx(t.t); $('tSub').textContent = `${ROMAN[t.ch]} ${u('ch')} · ${tx(CHS[t.ch])}`;
@@ -440,7 +453,7 @@ const locked = () => isLocked(TOPICS[cur].id) && !LOCK.teacher;
 const shownM = () => locked() ? ['dz'] : SEL;
 const has = m => shownM().includes(m);
 const pane = m => document.querySelector(`.pane[data-m="${m}"]`), paneB = m => pane(m).querySelector('.pb');
-const mName = m => m === 'ex' ? u('exT')(TOPICS[cur].ex.length) : m === 'dz' ? u('dz') + (curSc && curSc.params.some(q => q.view) ? ' (2D/3D)' : ' (3D)') : u(m);
+const mName = m => m === 'ex' ? u('exT')(TOPICS[cur].ex.length) : m === 'dz' ? u('dz') + ' (2D/3D)' : u(m);
 (function buildPanes() {   // the four text panes, before the drawing pane that holds #note and #stage
   const dz = $('dz'); MS.filter(x => x[0] !== 'dz').forEach(([m, c]) => {
     const p = document.createElement('section'); p.className = 'pane txt'; p.dataset.m = m; p.style.setProperty('--mc', c);

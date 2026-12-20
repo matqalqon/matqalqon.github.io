@@ -144,6 +144,7 @@ Step 2h: join by typed code, the class card, a structured home page (the owner, 
 - [x] **The home page is structured:** a row of tiles (Continue with progress, My class / Join a class, Panel / Sign in, Settings), then the 7 chapters as rows with progress that unfold their topics (the current chapter is open).
 - [x] Database: `classes.frozen`, `join_class` refuses a frozen class, `delete_class` (creator only). Tested on PostgreSQL 16 and in `check_accounts.py`.
 - [ ] **Owner:** run `supabase/schema.sql` again in the Supabase SQL Editor (safe to re-run). Until then Freeze and Delete fail with a message; everything else works.
+- [x] **2D for every topic** (#45): the 2D/3D switch under the drawing works on all 32 topics. 2D looks straight at the drawing (from the front; from above for chapters V–VII) through a narrow lens, without rotating or the floor ring; pan and zoom stay. The choice is kept for the next topics, and 1.1's own 2D/3D follows it.
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
 - [ ] Your own function wherever another scene has a fixed one (#8).

@@ -300,6 +300,26 @@ async def composer(b):
     check('AI: says what happened to the screenshot', 'ChatGPT' in await pg.inner_text('#aiMsg'), await pg.inner_text('#aiMsg'))
     check('no JavaScript errors (AI composer)', not errs, str(errs[:3])); await pg.close()
 
+async def flat_view(b):
+    # 2D for every topic (owner, 2026-12-20): the switch under the drawing looks straight at it and stops rotating;
+    # the choice is kept for the next topics, and 1.1's own 2D/3D follows it
+    pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','en'); localStorage.removeItem('matqalqon-2d');", '#2.5')
+    await pg.evaluate("document.querySelector('.pane.on[data-m=\"why\"] .x2')?.click()"); await pg.wait_for_timeout(300)
+    check('2D: the switch shows on a topic without its own view', await pg.is_visible('#viewB') and not await pg.evaluate('MQ3.stage.flat'))
+    await pg.click('#viewB'); await pg.wait_for_timeout(300)
+    check('2D: flat view, 2D marked', await pg.evaluate('MQ3.stage.flat') and '2D' in await pg.inner_text('#viewB .on') and await pg.evaluate("localStorage.getItem('matqalqon-2d')") == '1')
+    await pg.screenshot(path=ROOT + '/.shots/flat-2.5.png')
+    i = await pg.evaluate("MQ3.TOPICS.findIndex(t => t.id === '3.1')"); await pg.evaluate(f'MQ3.select({i})'); await pg.wait_for_timeout(300)
+    check('2D: kept on the next topic', await pg.evaluate('MQ3.stage.flat'))
+    await pg.evaluate('MQ3.select(0)'); await pg.wait_for_timeout(300)
+    check("2D: 1.1's own view follows the choice", await pg.evaluate("MQ3.stage.params.d") == 0 and not await pg.evaluate('MQ3.stage.flat'))
+    await pg.evaluate("document.querySelector('.pane.on[data-m=\"why\"] .x2')?.click()"); await pg.wait_for_timeout(200)
+    await pg.click('#viewB'); await pg.wait_for_timeout(300)
+    check('3D: 1.1 back to 3D sets the choice', await pg.evaluate("MQ3.stage.params.d") == 1 and await pg.evaluate("localStorage.getItem('matqalqon-2d')") == '0')
+    i = await pg.evaluate("MQ3.TOPICS.findIndex(t => t.id === '2.5')"); await pg.evaluate(f'MQ3.select({i})'); await pg.wait_for_timeout(300)
+    check('3D: the other topics follow', not await pg.evaluate('MQ3.stage.flat'))
+    check('no JavaScript errors (2D)', not errs, str(errs[:3])); await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -311,6 +331,7 @@ async def main():
         await readouts(b)
         await locks(b)
         await composer(b)
+        await flat_view(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)
