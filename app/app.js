@@ -528,8 +528,7 @@ function renderPane(m, opt = {}) {
     body.querySelector('.sx').onclick = () => { leaveSec(); goSec(secI + 1, true); };
     body.querySelector('.tgb').onclick = () => { const n = S[secI].n; markTaught(n, !isTaught(t.id, n)); };
     exWire(body, t);
-  } else if (m === 'th') body.innerHTML = (t.plan.length ? `<h4 class="wh">📋 ${u('plan')}</h4><ol class="rj">${t.plan.map(p => `<li><b>${p.n}</b><span>${B.esc(tx(p.t))}</span><small>${u('pgS')(p.pg)}</small></li>`).join('')}</ol><h4 class="wh">📐 ${u('th_d')}</h4>` : '')
-    + `<ol class="thl">${t.th.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`;
+  } else if (m === 'th') body.innerHTML = `<ol class="thl">${t.th.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`;
   if (m === 'ex') {
     if (opt.sec !== undefined) exF = opt.sec; else if (!again) exF = '';
     const ns = [...new Set(t.ex.map(x => x.sec).filter(Boolean))];

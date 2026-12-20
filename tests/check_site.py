@@ -362,10 +362,12 @@ async def lesson_note(b):
     check('1.1: the why pane follows the subsection (1.1.1 and 1.1.2 differ)', w1 and w2 and w1 != w2, f'{w1[:40]} | {w2[:40]}')
     check('1.1: the topic-wide why sits in a fold', await pg.locator('details.whyAll #w2').count() == 1 and not await pg.is_visible('#w2'))
     await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone
-    await pg.evaluate("MQ3.setParam('st', 4)"); await pg.wait_for_timeout(200)
+    await pg.evaluate("MQ3.setParam('st', 4)"); await pg.wait_for_function("document.querySelectorAll('#note .ns button').length === 3", timeout=5000)
     check('1.1.4: the note has sub-step buttons z·w, zⁿ, ⁿ√z', await pg.locator('#note .ns button').count() == 3)
-    await pg.click('#note .ns button[data-st="6"]'); await pg.wait_for_timeout(200)
-    check('1.1.4: a sub-step button moves the drawing', await pg.evaluate("MQ3.stage.params.st") == 6 and await pg.locator('#note .ns button.on[data-st="6"]').count() == 1)
+    await pg.click('#note .ns button[data-st="6"]')
+    try: await pg.wait_for_function("MQ3.stage.params.st === 6 && !!document.querySelector('#note .ns button.on[data-st=\"6\"]')", timeout=5000); moved = True
+    except Exception: moved = False   # the note redraws on the scene's next frame: wait for it, slow machines included
+    check('1.1.4: a sub-step button moves the drawing', moved, str(await pg.evaluate("MQ3.stage.params.st")))
     await pg.evaluate("MQ3.setParam('st', 7)"); await pg.wait_for_timeout(200)
     check('1.1.5: one step, no sub-step buttons', await pg.locator('#note .ns').count() == 0)
     for h, short in ((640, True), (1000, False)):
