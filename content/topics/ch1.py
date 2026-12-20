@@ -1,6 +1,6 @@
 # Chapter 1. Each topic is T(...) (title, why, theory, worked examples) followed by
 # M(...) (history, real-life uses, more worked examples). Every example has a SymPy chk.
-# 1.1 is the full 80-minute lesson (teacher review): 20 examples, each tagged with its subsection (sec='1.1.x');
+# 1.1 is the full 80-minute lesson (teacher review): 12 examples (two per subsection; the teacher asked for 10-12 in the whole topic), each tagged with its subsection (sec='1.1.x');
 # the per-subsection theory is in sections.py.
 from ._base import *   # SymPy, the symbols x, y, z, t, n, k, r_, th_, ph_, and T() / M()
 _w = symbols('w')      # a complex unknown for equations
@@ -25,9 +25,6 @@ T(id='1.1', ch=1, pg=6, les=[], sc='complex', col='#7c5cff',
    dict(sec='1.1.1', q=(r"$(2x-1)+(y+3)i=5-i$ tenglikdan $x$ va $y$ ni toping.", r"Найдите $x$ и $y$ из равенства $(2x-1)+(y+3)i=5-i$.", r"Find $x$ and $y$ from $(2x-1)+(y+3)i=5-i$."),
         s=[(r"Haqiqiy qismlar teng: $2x-1=5$", r"Действительные части равны: $2x-1=5$", r"Real parts are equal: $2x-1=5$"), (r"Mavhum qismlar teng: $y+3=-1$", r"Мнимые части равны: $y+3=-1$", r"Imaginary parts are equal: $y+3=-1$")],
         a=r"$x=3,\ y=-4$", chk=lambda: solve([2*x-1-5, y+3+1], [x, y]) == {x: 3, y: -4}),
-   dict(sec='1.1.1', q=(r"$z=5-i$ uchun $z+\bar z$ va $z-\bar z$ ni hisoblang.", r"Для $z=5-i$ вычислите $z+\bar z$ и $z-\bar z$.", r"For $z=5-i$ compute $z+\bar z$ and $z-\bar z$."),
-        s=[r"$\bar z=5+i$", r"$z+\bar z=(5-i)+(5+i)=10=2\,\mathrm{Re}\,z$", r"$z-\bar z=(5-i)-(5+i)=-2i=2i\,\mathrm{Im}\,z$"],
-        a=r"$10;\ -2i$", chk=lambda: (5-I)+conjugate(5-I) == 10 and (5-I)-conjugate(5-I) == -2*I),
    # 1.1.2
    dict(sec='1.1.2', q=(r"$z=\sqrt3-i$ ni trigonometrik shaklda yozing (darslik, 1.1.4-misol)", r"Запишите $z=\sqrt3-i$ в тригонометрической форме (учебник, пример 1.1.4)", r"Write $z=\sqrt3-i$ in trigonometric form (textbook, example 1.1.4)"),
         s=[r"$x=\sqrt3,\ y=-1,\ r=\sqrt{(\sqrt3)^2+(-1)^2}=\sqrt4=2$", (r"$x>0,\ y<0 \Rightarrow \varphi=2\pi+\mathrm{arctg}\,\dfrac{y}{x}=2\pi-\dfrac{\pi}{6}=\dfrac{11\pi}{6}$", r"$x>0,\ y<0 \Rightarrow \varphi=2\pi+\mathrm{arctg}\,\dfrac{y}{x}=2\pi-\dfrac{\pi}{6}=\dfrac{11\pi}{6}$", r"$x>0,\ y<0 \Rightarrow \varphi=2\pi+\arctan\dfrac{y}{x}=2\pi-\dfrac{\pi}{6}=\dfrac{11\pi}{6}$")],
@@ -35,29 +32,16 @@ T(id='1.1', ch=1, pg=6, les=[], sc='complex', col='#7c5cff',
    dict(sec='1.1.2', q=(r"$z=3+4i$ ning moduli va argumentini toping.", r"Найдите модуль и аргумент $z=3+4i$.", r"Find the modulus and argument of $z=3+4i$."),
         s=[r"$r=\sqrt{3^2+4^2}=\sqrt{25}=5$", (r"$x>0,\ y>0$ — I chorak: $\varphi=\mathrm{arctg}\,\dfrac43\approx53{,}13^\circ$", r"$x>0,\ y>0$ — I четверть: $\varphi=\mathrm{arctg}\,\dfrac43\approx53{,}13^\circ$", r"$x>0,\ y>0$, quadrant I: $\varphi=\arctan\dfrac43\approx53{,}13^\circ$")],
         a=r"$|z|=5,\ \varphi=\mathrm{arctg}\,\dfrac43\approx53{,}13^\circ$", chk=lambda: Abs(3+4*I) == 5 and simplify(arg(3+4*I) - atan(Rational(4, 3))) == 0 and abs(float(atan(Rational(4, 3))*180/pi) - 53.13) < .005),
-   dict(sec='1.1.2', q=(r"$z=-1+i$ ni trigonometrik shaklda yozing.", r"Запишите $z=-1+i$ в тригонометрической форме.", r"Write $z=-1+i$ in trigonometric form."),
-        s=[r"$r=\sqrt{1+1}=\sqrt2$", (r"$x<0$ — II chorak: $\varphi=\pi+\mathrm{arctg}(-1)=\pi-\dfrac{\pi}{4}=\dfrac{3\pi}{4}$", r"$x<0$ — II четверть: $\varphi=\pi+\mathrm{arctg}(-1)=\pi-\dfrac{\pi}{4}=\dfrac{3\pi}{4}$", r"$x<0$, quadrant II: $\varphi=\pi+\arctan(-1)=\pi-\dfrac{\pi}{4}=\dfrac{3\pi}{4}$")],
-        a=r"$z=\sqrt2\left(\cos\dfrac{3\pi}{4}+i\sin\dfrac{3\pi}{4}\right)$", chk=lambda: simplify(sqrt(2)*(cos(3*pi/4) + I*sin(3*pi/4)) - (-1+I)) == 0),
    # 1.1.3
    dict(sec='1.1.3', q=(r"$z_1=2-i,\ z_2=2+3i$: $z_1+z_2$, $z_1-z_2$ va $|z_1-z_2|$ (darslik, 1.1.5-misol).", r"$z_1=2-i,\ z_2=2+3i$: $z_1+z_2$, $z_1-z_2$ и $|z_1-z_2|$ (учебник, пример 1.1.5).", r"$z_1=2-i,\ z_2=2+3i$: $z_1+z_2$, $z_1-z_2$ and $|z_1-z_2|$ (textbook, example 1.1.5)."),
         s=[r"$z_1+z_2=(2+2)+(-1+3)i=4+2i$", r"$z_1-z_2=(2-2)+(-1-3)i=-4i$", r"$|z_1-z_2|=\sqrt{0^2+(-4)^2}=4$"],
         a=r"$4+2i;\ -4i;\ 4$", chk=lambda: (2-I)+(2+3*I) == 4+2*I and (2-I)-(2+3*I) == -4*I and Abs((2-I)-(2+3*I)) == 4),
-   dict(sec='1.1.3', q=r"$(2+3i)(1-i)$", s=[r"$=2-2i+3i-3i^2$", r"$i^2=-1\Rightarrow -3i^2=3$", r"$=2+3+i$"], a=r"$5+i$", chk=lambda: expand((2+3*I)*(1-I)) == 5+I),
    dict(sec='1.1.3', q=(r"$\dfrac{1+i}{2-2i}$ ni hisoblang (darslik, 1.1.7-misol).", r"Вычислите $\dfrac{1+i}{2-2i}$ (учебник, пример 1.1.7).", r"Compute $\dfrac{1+i}{2-2i}$ (textbook, example 1.1.7)."),
         s=[r"$=\dfrac{(1+i)(2+2i)}{(2-2i)(2+2i)}$", r"$=\dfrac{2+2i+2i+2i^2}{4+4}=\dfrac{4i}{8}$"], a=r"$\dfrac{i}{2}$", chk=lambda: simplify((1+I)/(2-2*I)) == I/2),
-   dict(sec='1.1.3', q=r"$\dfrac{3+4i}{1-2i}$", s=[r"$=\dfrac{(3+4i)(1+2i)}{(1-2i)(1+2i)}$", r"$=\dfrac{3+6i+4i+8i^2}{1+4}=\dfrac{-5+10i}{5}$"], a=r"$-1+2i$", chk=lambda: simplify((3+4*I)/(1-2*I)) == -1+2*I),
-   dict(sec='1.1.3', q=r"$i^{2023}$", s=[r"$2023=4\cdot505+3$", r"$i^{2023}=(i^4)^{505}\cdot i^3=1\cdot i^3$"], a=r"$-i$", chk=lambda: I**2023 == -I),
-   dict(sec='1.1.3', q=r"$z^2+2z+5=0$", s=[r"$D=4-20=-16$", r"$z=\dfrac{-2\pm\sqrt{-16}}{2}=\dfrac{-2\pm4i}{2}$"], a=r"$z=-1\pm2i$", chk=lambda: set(solve(_w**2+2*_w+5, _w)) == {-1+2*I, -1-2*I}),
    # 1.1.4
    dict(sec='1.1.4', q=(r"$(1+i)^{10}$ ni Muavr formulasi bilan hisoblang (darslik, 1.1.10-misol).", r"Вычислите $(1+i)^{10}$ по формуле Муавра (учебник, пример 1.1.10).", r"Compute $(1+i)^{10}$ with De Moivre's formula (textbook, example 1.1.10)."),
         s=[r"$1+i=\sqrt2\left(\cos\dfrac{\pi}{4}+i\sin\dfrac{\pi}{4}\right)$", r"$(1+i)^{10}=(\sqrt2)^{10}\left(\cos\dfrac{10\pi}{4}+i\sin\dfrac{10\pi}{4}\right)=32\left(\cos\dfrac{\pi}{2}+i\sin\dfrac{\pi}{2}\right)$"],
         a=r"$32i$", chk=lambda: expand((1+I)**10) == 32*I),
-   dict(sec='1.1.4', q=r"$2(\cos20^\circ+i\sin20^\circ)\cdot3(\cos40^\circ+i\sin40^\circ)$",
-        s=[(r"Modullar ko'paytiriladi, argumentlar qo'shiladi: $6(\cos60^\circ+i\sin60^\circ)$", r"Модули перемножаются, аргументы складываются: $6(\cos60^\circ+i\sin60^\circ)$", r"Moduli multiply, arguments add: $6(\cos60^\circ+i\sin60^\circ)$"), r"$=6\cdot\dfrac12+6\cdot\dfrac{\sqrt3}{2}i$"],
-        a=r"$3+3\sqrt3\,i$", chk=lambda: simplify(expand_complex(2*(cos(pi/9)+I*sin(pi/9))*3*(cos(2*pi/9)+I*sin(2*pi/9))) - (3+3*sqrt(3)*I)) == 0 or abs(complex(N(2*(cos(pi/9)+I*sin(pi/9))*3*(cos(2*pi/9)+I*sin(2*pi/9)))) - complex(N(3+3*sqrt(3)*I))) < 1e-12),
-   dict(sec='1.1.4', q=r"$(\sqrt3-i)^4$",
-        s=[r"$\sqrt3-i=2\left(\cos\dfrac{11\pi}{6}+i\sin\dfrac{11\pi}{6}\right)$", r"$(\sqrt3-i)^4=16\left(\cos\dfrac{44\pi}{6}+i\sin\dfrac{44\pi}{6}\right)=16\left(\cos\dfrac{4\pi}{3}+i\sin\dfrac{4\pi}{3}\right)$", r"$=16\left(-\dfrac12-\dfrac{\sqrt3}{2}i\right)$"],
-        a=r"$-8-8\sqrt3\,i$", chk=lambda: expand((sqrt(3)-I)**4) == -8-8*sqrt(3)*I),
    dict(sec='1.1.4', q=(r"$z^3+8=0$ tenglamani yeching.", r"Решите уравнение $z^3+8=0$.", r"Solve $z^3+8=0$."),
         s=[r"$z^3=-8=8(\cos\pi+i\sin\pi)$", r"$z_k=2\left(\cos\dfrac{\pi+2k\pi}{3}+i\sin\dfrac{\pi+2k\pi}{3}\right),\ k=0,1,2$", r"$z_0=2\left(\cos\dfrac{\pi}{3}+i\sin\dfrac{\pi}{3}\right)=1+\sqrt3\,i,\quad z_1=2(\cos\pi+i\sin\pi)=-2,\quad z_2=1-\sqrt3\,i$"],
         a=r"$1+\sqrt3\,i;\ -2;\ 1-\sqrt3\,i$", chk=lambda: set(solve(_w**3+8, _w)) == {-2, 1+sqrt(3)*I, 1-sqrt(3)*I}),
@@ -65,9 +49,6 @@ T(id='1.1', ch=1, pg=6, les=[], sc='complex', col='#7c5cff',
    dict(sec='1.1.5', q=(r"$1+i$ va $-i$ ni ko'rsatkichli shaklda yozing (darslik, 1.1.12-misol).", r"Запишите $1+i$ и $-i$ в показательной форме (учебник, пример 1.1.12).", r"Write $1+i$ and $-i$ in exponential form (textbook, example 1.1.12)."),
         s=[r"$1+i$: $r=\sqrt2,\ \varphi=\dfrac{\pi}{4}$", r"$-i$: $r=1,\ \varphi=\dfrac{3\pi}{2}$"], a=r"$1+i=\sqrt2\,e^{i\pi/4};\quad -i=e^{i3\pi/2}$",
         chk=lambda: simplify(expand_complex(sqrt(2)*exp(I*pi/4)) - (1+I)) == 0 and simplify(exp(3*I*pi/2) + I) == 0),
-   dict(sec='1.1.5', q=(r"$z=2\sqrt3+2i$ ni ko'rsatkichli shaklda yozing.", r"Запишите $z=2\sqrt3+2i$ в показательной форме.", r"Write $z=2\sqrt3+2i$ in exponential form."),
-        s=[r"$r=\sqrt{12+4}=4$", r"$\varphi=\mathrm{arctg}\,\dfrac{2}{2\sqrt3}=\mathrm{arctg}\,\dfrac{1}{\sqrt3}=\dfrac{\pi}{6}$"], a=r"$z=4e^{i\pi/6}$",
-        chk=lambda: simplify(expand_complex(4*exp(I*pi/6)) - (2*sqrt(3)+2*I)) == 0),
    dict(sec='1.1.5', q=(r"$z_1=4e^{i\pi/3}$, $z_2=2e^{i\pi/6}$: $z_1z_2$ va $\dfrac{z_1}{z_2}$ ni toping.", r"$z_1=4e^{i\pi/3}$, $z_2=2e^{i\pi/6}$: найдите $z_1z_2$ и $\dfrac{z_1}{z_2}$.", r"$z_1=4e^{i\pi/3}$, $z_2=2e^{i\pi/6}$: find $z_1z_2$ and $\dfrac{z_1}{z_2}$."),
         s=[r"$z_1z_2=8e^{i(\pi/3+\pi/6)}=8e^{i\pi/2}=8i$", r"$\dfrac{z_1}{z_2}=2e^{i(\pi/3-\pi/6)}=2e^{i\pi/6}=\sqrt3+i$"], a=r"$8i;\ \sqrt3+i$",
         chk=lambda: simplify(expand_complex(4*exp(I*pi/3)*2*exp(I*pi/6)) - 8*I) == 0 and simplify(expand_complex(4*exp(I*pi/3)/(2*exp(I*pi/6))) - (sqrt(3)+I)) == 0),

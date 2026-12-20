@@ -6,7 +6,7 @@ Each topic has:
 - a rotatable 3D scene with draggable points, sliders and typed values;
 - why it matters (history and real-life uses);
 - theory;
-- worked examples (at least 5; 21 in 1.1), checked with SymPy;
+- worked examples (at least 5; 12 in 1.1), checked with SymPy;
 - quiz practice;
 - an AI helper with photo solving and voice.
 
@@ -24,7 +24,7 @@ The website has accounts: students sign in with Google, and their progress follo
 ```bash
 npm ci
 pip install -r requirements.txt && playwright install chromium
-python3 tests/check_maths.py      # verify the maths (176 examples, lesson checks, 225 quiz questions)
+python3 tests/check_maths.py      # verify the maths (167 examples, lesson checks, 225 quiz questions)
 python3 build/build_site.py       # build dist/ (the website)
 python3 tests/check_site.py       # all scenes, handles, mission panes in 3 languages, typed readouts, locks
 python3 tests/check_accounts.py   # accounts: Google sign-in, admin panel (fake Supabase)

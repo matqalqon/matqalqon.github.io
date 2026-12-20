@@ -4,7 +4,7 @@ Every push and every pull request runs `.github/workflows/ci.yml`:
 
 | Job | What it checks |
 |---|---|
-| **Maths** | `tests/check_maths.py`: all 176 worked examples and the lesson checks (`content/topics/`) and the 225 quiz questions (`content/quiz/`), with SymPy. |
+| **Maths** | `tests/check_maths.py`: all 167 worked examples and the lesson checks (`content/topics/`) and the 225 quiz questions (`content/quiz/`), with SymPy. |
 | **Build** | Builds the website (`build/build_site.py`) and the Android copy (`build/build_android.py`). The built files are not committed: this job keeps `dist/` as the `site` artifact for Browser tests, and on `main` as the Pages artifact for Deploy. |
 | **Browser tests** | `tests/check_site.py` opens the site from the Build job in headless Chromium. It checks that every one of the 32 scenes loads and that every drag handle changes its value. It also tests typed values (`0,25`, `1/3`, `pi/10`, nonsense rejected) and the readouts. Every mission pane is opened in uz/ru/en and must have 5 examples and no `undefined`/`NaN`. The mission panes (one, two side by side, a third closes the oldest, none leaves the drawing), the side-panel toggles and the typed 1.1 readouts (each value typed back keeps the drawing; new values move it) are tested. The glossary popovers and the teacher locks are tested too, and any JavaScript error fails the job. `tests/check_accounts.py` runs the account pages, the admin panel and live locks against a fake Supabase. |
 | **Deploy website** | Only on `main`, and only after the three jobs above pass. It publishes the `dist/` that Build made and Browser tests checked (it already holds `config.js` and `locks.json` from `settings/`) to GitHub Pages. |

@@ -23,7 +23,7 @@ M('2.5', hist=(uz, ru, en), uses=[(uz, ru, en) × 4], ex=[2 examples with chk])
 
 ## Verification
 
-`python3 tests/check_maths.py` runs every `chk` (176 examples plus the lesson checks) and must print `0 failed`; it also checks the 225 quiz questions. Use exact numbers (`Rational`), real or positive symbols where needed, and a complex symbol (`symbols('w')`) for complex roots.
+`python3 tests/check_maths.py` runs every `chk` (167 examples plus the lesson checks) and must print `0 failed`; it also checks the 225 quiz questions. Use exact numbers (`Rational`), real or positive symbols where needed, and a complex symbol (`symbols('w')`) for complex roots.
 
 ## Glossary (`app/glossary.js`)
 

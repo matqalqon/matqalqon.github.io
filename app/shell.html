@@ -281,7 +281,16 @@ body.present .prm label,body.present .rd{font-size:14px}
  .hd{gap:8px;padding:2px 0 0;align-items:center}.hd h1{font-size:20px}.hd .sub{font-size:9.5px;letter-spacing:1.2px;margin-top:2px}
  .ring,.hd .meta,.desc,.chips,#tgL{display:none}
  .sideT{width:32px;height:32px;margin:0}#tgR{margin-left:auto}
- #note{margin:4px 0 0;max-width:none}#note .nt{font-size:13px;line-height:1.4;padding:5px 10px;max-height:5.2em;overflow-y:auto}#note .nt b{font-size:10.5px}
+ /* the step note on a phone: one tidy title line over the drawing; a tap opens the full text as a card over it (teacher review 2026-12-19) */
+ #note{margin:4px 0 0;max-width:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ #note .nt{font-size:13.5px;line-height:1.45;padding:6px 10px}
+ #note .nt b{font-size:10.5px;letter-spacing:.8px;margin:0;align-items:center}
+ #note .nt b::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 3px 3px 6px;transition:transform .15s}
+ #note .nt>div{display:none}
+ #note.open .nt{position:absolute;left:0;right:0;top:4px;z-index:6;max-height:min(70%,360px);overflow-y:auto;box-shadow:0 14px 36px rgba(20,30,50,.22)}
+ #note.open .nt>div{display:block;margin-top:6px;overflow-x:auto}
+ #note.open .nt b::after{transform:rotate(-135deg);margin-bottom:-3px}
+ #note .katex{font-size:1.02em}
  #panes{grid-auto-flow:row;grid-auto-columns:auto;grid-template-rows:none;grid-auto-rows:minmax(0,1fr);gap:6px;margin-top:4px}
  .pane .ph{padding:6px 10px 5px;gap:8px}.pane .ph .mi{width:28px;height:28px}.pane h2{font-size:16px}.pane h2 small{font-size:9px}
  .pane .x2,.pane .spk2{width:32px;height:32px;min-height:32px}.pane .spk2{width:auto;padding:0 9px}.pane .spk2 span{display:none}
@@ -310,7 +319,6 @@ body.present .prm label,body.present .rd{font-size:14px}
  #tgL{display:grid}
  #center{min-height:0}#right{min-height:0;height:100%}
  #panes{grid-auto-flow:column;grid-auto-rows:auto;grid-auto-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
- #note .nt{max-height:3.9em}
  .rtop{display:flex;padding:5px 8px;gap:6px}.rtop .aiPill{min-height:30px;font-size:12px}.rtop .st2{display:none}
  .msec{position:static}
  body.noR #app,body.present.noR #app{grid-template-columns:minmax(0,1fr)}

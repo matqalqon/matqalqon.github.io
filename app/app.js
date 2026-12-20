@@ -253,9 +253,10 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.qm,#gpop
 let noteKey = '';
 function renderNote() {   // a scene may explain its current step with the textbook's words: note(P) -> {t, d, pg}
   const n = curSc.note ? curSc.note(stage.params) : null, key = n ? cur + B.LANG + tx(n.t) : '';
-  if (key === noteKey) return; noteKey = key; const el = $('note');
+  if (key === noteKey) return; noteKey = key; const el = $('note'); el.classList.remove('open');
   el.innerHTML = n ? `<div class="nt"><b>${B.esc(tx(n.t))}${n.pg ? `<small>${u('pgS')(n.pg)}</small>` : ''}</b><div>${tx(n.d)}</div></div>` : ''; if (n) B.math(el);
 }
+$('note').addEventListener('click', e => { if (e.target.closest('a,button,input')) return; $('note').classList.toggle('open'); });   // phones: the title line opens the full text
 function renderReads() {
   readQ = false; renderNote(); if (readFocus()) { readQ = 'later'; return; }   // never redraw under the teacher's typing
   const rows = curSc.read(stage.params);

@@ -96,7 +96,7 @@ Step 2b: Kompleks sonlar (1.1) as a full 80-minute lesson (the owner's feedback 
 - [x] The scene has 8 steps, one or more per subsection: z, z̄, −z → r, φ → z₁ ± z₂ (parallelogram, distance; drag z₂ too) → z·w → zⁿ → ⁿ√z (the regular n-gon) → e^{iφ} → b^{ix} (1.1.6). Play animates the step's own value.
 - [x] The docked sheet now covers the topic list instead of the right panel, and the scene shrinks beside it; a **2D | 3D switch** sits in the bar under the scene.
 - [x] Choosing 1.1 in the list opens **"Nima uchun kerak?"** first, with a "Nazariya ›" button. The text is general and mathematical; uses keep only concrete true ones (impedance, QAM in Wi-Fi/4G, the Falcon signature's FFT).
-- [x] **21 worked examples** (the teacher asked for at least 10), grouped by subsection with filter chips, each with a SymPy check. The mission title shows the count.
+- [x] **12 worked examples**, two per subsection (first 21; the teacher then asked for 10–12 in the whole topic, step 2e), grouped by subsection with filter chips, each with a SymPy check. The mission title shows the count.
 - [x] **Taught subsections are highlighted** in green. Since step 2e a subsection counts as taught only while its Nazariya is on the screen: after 2 minutes there, or when the teacher presses Keyingi › after at least 1 minute. Sliders, 2D/3D, Play or the other missions mark nothing. The ✓ button marks by hand; ⚙ Settings clears a topic's marks.
 - [x] **Amaliy mashq uses only the taught subsections:** their check questions, their examples to solve alone, and an AI prompt that names the taught subsections and excludes the others. With nothing taught it uses all and says so.
 - [ ] **Owner:** run `supabase/schema.sql` again in the Supabase SQL Editor. It adds the `taught` column to `site_config` (safe to re-run). Until then the website shares open topics but not the taught marks; everything else works.
@@ -118,6 +118,8 @@ Step 2e: second iPhone/desktop check (2026-12-19; `docs/TEACHER_REVIEW.md` #27�
 - [x] **2D/3D (Ko'rinish) shows only while the Chizma pane is open.**
 - [x] **"Taught" needs the theory**: see the line above (2 minutes of Nazariya, or Keyingi › after 1 minute).
 - [x] **Sign in / sign up on the first visit** (website): a welcome card with "Google bilan kirish / ro'yxatdan o'tish" and "Hisobsiz davom etish", once per browser session; with *require login* the gate takes its place. The button goes to `login.html?go=google&next=home`, which goes straight on to Google and back to the lesson (or to the profile when the name or group is missing).
+- [x] **1.1 has 12 worked examples, two per subsection** (the teacher: 10–12 for the whole topic; the Nazariya stays as it is). The 9 removed ones are already in the theory or its check questions.
+- [x] **The step note on phones** is one title line over the drawing; a tap opens the full text as a card over it, so the text and formulas are no longer cut.
 - [x] **⚙ Settings** (left footer, and the top bar on phones): the account (name, email, role, My profile, Admin for staff, Sign out; or Sign in), language, the two side panels, text size (small / medium / large for a projector), and clearing the taught marks of the topic.
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
