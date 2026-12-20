@@ -23,7 +23,7 @@ The database enforces all of this, not only the page (`supabase/schema.sql`, row
 
 Nobody has to hand out the teacher role. **Anyone signed in can create a class and is its teacher**; students join it with its code. This works the same for one university group or for thousands of teachers, and the admin decides nothing.
 
-- **Create:** ⚙ Settings → *My classes* → a name → *Create a class*. The class gets a 6-character code (no look-alike characters such as 0/O, 1/I) and starts with the site's open topics.
+- **Create:** ⚙ Settings → *My classes* → a name → *Create a class*; or on the panel (`admin.html`: *My classes*, or the admin's *Classes* tab); or the home page (logo) → *Create or join a class*. The class gets a 6-character code (no look-alike characters such as 0/O, 1/I) and starts with the site's open topics.
 - **Join:** a student types the code in *My classes*, or opens the link *Copy the link* gives (`…/index.html#join=CODE`). A signed-out student is asked to sign in first and joins straight after.
 - **What a class teacher controls**, for that class only: 🔑 teacher mode in the app (open and lock topics, taught marks), the class page `admin.html?class=…` (members, their progress, topics, removing a student), new codes (the old ones stop working). Students in the class see the class's open topics and taught marks, live.
 - **A co-teacher:** *Code for a co-teacher* gives a second code; whoever joins with it is a teacher of the class. When the creator leaves, the class passes to another teacher; the last teacher leaving deletes it.

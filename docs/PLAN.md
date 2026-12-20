@@ -132,7 +132,8 @@ Step 2g: panels, logo, AI window (the owner's check as admin, 2026-12-20; `docs/
 - [x] **A panel for everyone signed in** (`admin.html`, *Panel* in the app): a student or class teacher sees their own progress by chapter and their classes (teachers: code, members, *Class panel ›*); staff see the admin panel; a class teacher's class page stays `admin.html?class=…`.
 - [x] **The admin panel counts students, teachers (site teachers and class teachers), admins and classes apart**, and the Students table shows each account's classes.
 - [x] **Topics sit under a "Matematika" card**, folded until pressed (admin and class pages), ready for more subjects later.
-- [x] **The logo goes home:** on the account pages it opens the app; in the app it goes to the first topic with "why".
+- [x] **The logo opens the home page** (`#homeP`, also `index.html#home` from the account pages): Continue (the current topic), Panel, Settings, Create or join a class, and all 32 topics as cards by chapter with explored ✓ and 🔒.
+- [x] **Creating a class is in the panel too:** the admin panel's *Classes* tab (every class with its teachers, members and code, plus create and join), and *My classes* on everyone's panel. Before `supabase/schema.sql` is run again, these places and ⚙ Settings say so (to the admin: run it) instead of hiding the section.
 - [x] **The account pages have the app's tab icon.**
 - [x] **2D/3D left the right panel**; it stays as the switch under the drawing.
 - [x] **The AI window has a Send button** (Enter on a computer). Screenshots (Ctrl+V, drop, the Photo button; up to 6) wait as thumbnails with ×. Inside claude.ai, Send asks Claude (text, or solves the screenshots); elsewhere it opens the AI marked under "My AI" (ChatGPT if none) with the question, and copies the first screenshot so Ctrl+V pastes it there (Gemini and DeepSeek: the request is copied, attach the screenshot by hand).
