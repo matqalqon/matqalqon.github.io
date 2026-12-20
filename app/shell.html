@@ -197,9 +197,11 @@ details.whyAll{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px
 /* on a computer the step note is a card over the top of the drawing (owner, 2026-12-20), so the drawing gets the whole height;
    when a piece of the drawing reaches it (app.js watchStage), the text fades to its title line; hover or a click brings it back */
 @media (min-width:981px){
- .pane.dz #note{position:absolute;top:4px;left:6px;z-index:5;margin:0;max-width:min(620px,calc(50% - 12px));transition:opacity .25s}
+ .pane.dz #note{position:absolute;top:4px;left:6px;z-index:5;margin:0;max-width:min(620px,calc(50% - 12px))}
  .pane.dz #note .nt{box-shadow:0 4px 16px rgba(20,30,50,.10)}
- #note.away:not(.open){cursor:pointer}#note.away:not(.open):not(:hover){opacity:.3}
+ #note.away:not(.open){cursor:pointer}   /* faded: the card and its title, not the step buttons (owner, 2026-12-20) */
+ #note .nt,#note .nt>b{transition:opacity .25s,background-color .25s,box-shadow .25s}
+ #note.away:not(.open):not(:hover) .nt{background:rgba(255,255,255,.3);box-shadow:none;border-color:rgba(0,0,0,.04)}#note.away:not(.open):not(:hover) .nt>b{opacity:.3}
  #note.away:not(.open) .nt>div{display:none}#note.away:not(.open) .nt b{margin:0}
 }
 #resetV.moved{background:#f08c00;color:#fff;border-radius:999px;box-shadow:0 2px 8px rgba(240,140,0,.4)}#resetV.moved svg{color:#fff}
