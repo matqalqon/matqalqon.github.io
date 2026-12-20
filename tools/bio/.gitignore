@@ -1,0 +1,5 @@
+raw/
+out/
+boxes.json
+map.json
+node_modules/
