@@ -315,7 +315,9 @@ body.present .prm label,body.present .rd{font-size:14px}
  #missions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
  .ms{grid-template-columns:1fr;justify-items:center;text-align:center;gap:3px;padding:5px 2px;margin:0;border-radius:10px}
  .ms .mi{width:28px;height:28px}.ms .mi svg{width:15px;height:15px}
- .ms small,.ms .ch{display:none}.ms b{font-size:8.5px;letter-spacing:.2px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .ms small{display:none}.ms{position:relative}
+ .ms .ch{position:absolute;top:1px;right:1px;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;border-radius:50%}   /* "+": beside the open mission (a tap on the card opens it alone) */
+.ms b{font-size:8.5px;letter-spacing:.2px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  #right .sec{padding:8px 10px 4px}
  body.paneTxt #note{display:none}   /* the theory pane says the same; the drawing gets the room */
  .pane .sch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}.pane .sch button{flex:none;padding:4px 9px}.pane .sch.prc{flex-wrap:wrap}

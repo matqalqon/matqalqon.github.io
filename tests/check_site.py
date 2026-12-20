@@ -85,7 +85,7 @@ async def sheets(b, ids):
             await pg.evaluate(f'MQ3.select({i})'); await pg.wait_for_timeout(60)
             check(f'{lang} {tid} opens with "why" alone', await pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).sort().join()") == 'why' and await pg.locator('.ms.on').count() == 1)
             for m in ('why', 'th', 'ex', 'pr'):
-                if not await pg.locator(f'.ms.on[data-m="{m}"]').count(): await pg.click(f'.ms[data-m="{m}"]')
+                if not await pg.locator(f'.ms.on[data-m="{m}"]').count(): await pg.click(f'.ms[data-m="{m}"] .ch')
                 if m == 'ex':
                     want = await pg.evaluate(f'MQ3.TOPICS[{i}].ex.length')
                     check(f'{lang} {tid} shows all {want} worked examples (at least 5)', want >= 5 and await pg.locator('.pane[data-m="ex"] .exc').count() == want)
@@ -120,7 +120,7 @@ async def lessons(b, ids):
                 check(f'{lang} {tid} {S[j]["n"]} scene step', await pg.evaluate('MQ3.stage.params.st') in S[j]['st'])
                 if j: await pg.click(TH + ' .sp'); await pg.wait_for_timeout(80)
             await pg.click(TH + ' .tgb'); await pg.wait_for_timeout(80)   # mark the first subsection as taught
-            await pg.click('.ms[data-m="pr"]'); await pg.wait_for_timeout(80)
+            await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(80)
             PR = '.pane[data-m="pr"] .pb'
             check(f'{lang} {tid} practice uses only taught subsections', await pg.locator(PR + ' .prc .on').count() == 1 and await pg.locator(PR + ' .qa').count() == len(S[0]['q']) + await pg.evaluate(f"MQ3.TOPICS[{i}].ex.filter(e => e.sec === '{S[0]['n']}').length"))
             check(f'{lang} {tid} the taught subsection is marked in the list', await pg.locator('.tplan li.tg').count() == 1)
@@ -136,19 +136,19 @@ async def panes(b):
     wid = lambda: pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => Math.round(p.getBoundingClientRect().width / document.getElementById('panes').getBoundingClientRect().width * 100))")
     check('panes: a topic opens with "why" alone, one mission highlighted', await on() == ['why'] and await wid() == [100] and await pg.locator('.ms.on').count() == 1, str(await on()))
     check('panes: 2D/3D is hidden while the drawing is closed', not await pg.is_visible('#viewB') and not await pg.is_visible('#params .prm.vw'))
-    await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(150)
+    await pg.click('.ms[data-m="why"] .ch'); await pg.wait_for_timeout(150)
     check('panes: 2D/3D shows under the drawing, not in the right panel', await pg.is_visible('#viewB') and not await pg.is_visible('#params .prm.vw'))
     check('panes: without "why" the drawing fills the center', await on() == ['dz'] and await wid() == [100], str(await on()))
-    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(150)
+    await pg.click('.ms[data-m="th"] .ch'); await pg.wait_for_timeout(150)
     check('panes: theory + drawing side by side, theory on the left', await on() == ['th', 'dz'] and all(45 <= w <= 55 for w in await wid()), str(await on()) + str(await wid()))
     check('panes: chosen missions are highlighted', await pg.locator('.ms.on').count() == 2)
-    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(150)
+    await pg.click('.ms[data-m="th"] .ch'); await pg.wait_for_timeout(150)
     check('panes: pressing theory again leaves the whole drawing', await on() == ['dz'])
-    await pg.click('.ms[data-m="th"]'); await pg.click('.ms[data-m="dz"]'); await pg.wait_for_timeout(150)
+    await pg.click('.ms[data-m="th"] .ch'); await pg.click('.ms[data-m="dz"] .ch'); await pg.wait_for_timeout(150)
     check('panes: theory alone covers the center', await on() == ['th'] and await wid() == [100], str(await on()))
-    await pg.click('.ms[data-m="ex"]'); await pg.click('.ms[data-m="pr"]'); await pg.wait_for_timeout(150)
+    await pg.click('.ms[data-m="ex"] .ch'); await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(150)
     check('panes: at most two (a third closes the oldest)', await on() == ['ex', 'pr'], str(await on()))
-    await pg.click('.pane[data-m="ex"] .x2'); await pg.click('.ms[data-m="pr"]'); await pg.wait_for_timeout(150)
+    await pg.click('.pane[data-m="ex"] .x2'); await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(150)
     check('panes: with every mission off the drawing comes back', await on() == ['dz'], str(await on()))
     cols = lambda: pg.evaluate("getComputedStyle(document.getElementById('app')).gridTemplateColumns.split(' ').length")
     await pg.click('#tgL'); await pg.wait_for_timeout(150)
@@ -167,10 +167,10 @@ async def panes(b):
         else: check('phone portrait: the panes fill the first screen, the page scrolls on', await pg.evaluate("document.getElementById('center').getBoundingClientRect().bottom <= innerHeight && document.scrollingElement.scrollHeight > innerHeight"))
         box = lambda sel: pg.evaluate(f"(() => {{ const r = document.querySelector('{sel}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }})()")
         check(f'phone {name}: "why" alone on start', await pg.is_visible('.pane[data-m="why"]') and not await pg.is_visible('#dz'))
-        await pg.click('.ms[data-m="dz"]'); await pg.wait_for_timeout(300)
-        await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone: no step text over it (it is in the theory pane)
+        await pg.click('.ms[data-m="dz"] .ch'); await pg.wait_for_timeout(300)
+        await pg.click('.ms[data-m="why"] .ch'); await pg.wait_for_timeout(300)   # the drawing alone: no step text over it (it is in the theory pane)
         check(f'phone {name}: no step text over the drawing', await pg.locator('#note .nt').count() == 0)
-        await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)
+        await pg.click('.ms[data-m="why"] .ch'); await pg.wait_for_timeout(300)
         w, d = await box('.pane[data-m="why"]'), await box('#dz')
         check(f'phone {name}: "why" and the drawing are both on screen', w[3] > 80 and d[3] > 80 and (d[1] >= w[1] + w[3] - 1 if name == 'portrait' else d[0] >= w[0] + w[2] - 1), f'{w} {d}')
         check(f'phone {name}: the five missions fit in one row', len(set(round(t[1]) for t in [await box(f'.ms[data-m="{m}"]') for m in ('why', 'th', 'dz', 'ex', 'pr')])) == 1)
@@ -183,12 +183,12 @@ async def taught_logic(b):
     # 2D/3D, sliders and the other missions mark nothing; 2 minutes of theory, or "Next" after 1 minute, mark it
     pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','uz');", '#1.1')
     tg = lambda: pg.locator('.tplan li.tg').count()
-    await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(150)   # drawing alone, no theory
+    await pg.click('.ms[data-m="why"] .ch'); await pg.wait_for_timeout(150)   # drawing alone, no theory
     for _ in range(3):
         await pg.click('#viewB'); await pg.wait_for_timeout(100)
     await pg.evaluate('MQ3.taught.t = 119'); await pg.wait_for_timeout(2300)
     check('taught: 2D/3D and the drawing alone mark nothing', await tg() == 0 and await pg.evaluate('MQ3.taught.t') == 119, str(await pg.evaluate('MQ3.taught.t')))
-    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(1300)
+    await pg.click('.ms[data-m="th"] .ch'); await pg.wait_for_timeout(1300)
     check('taught: the clock runs while the theory shows', await pg.evaluate('MQ3.taught.t') >= 120 and await tg() == 1)
     await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)   # 1.1.2 right after opening: too soon
     await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)
@@ -349,6 +349,25 @@ async def flat_view(b):
     check('3D: the other topics follow', not await pg.evaluate('MQ3.stage.flat'))
     check('no JavaScript errors (2D)', not errs, str(errs[:3])); await pg.close()
 
+async def one_mission(b):
+    # owner, 2026-12-20: a mission card opens its mission alone; its "+" puts it beside the open one; a new topic starts with "why" alone
+    pg, errs = await page(b, None, '#1.1')
+    V = "[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).sort().join()"
+    check('a topic opens with why alone', await pg.evaluate(V) == 'why', await pg.evaluate(V))
+    await pg.click('.ms[data-m="th"] b'); await pg.wait_for_timeout(300)
+    check('a card opens its mission alone', await pg.evaluate(V) == 'th', await pg.evaluate(V))
+    await pg.click('.ms[data-m="dz"] .ch'); await pg.wait_for_timeout(300)
+    check('the "+" opens it beside', await pg.evaluate(V) == 'dz,th', await pg.evaluate(V))
+    await pg.click('.ms[data-m="ex"] b'); await pg.wait_for_timeout(300)
+    check('a card click with two open: only that one', await pg.evaluate(V) == 'ex', await pg.evaluate(V))
+    await pg.click('.tplan li[data-s="2"]'); await pg.wait_for_timeout(400)
+    check('a subsection from the list: the theory takes the place of the open pane', await pg.evaluate(V) == 'th', await pg.evaluate(V))
+    await pg.click('.ms[data-m="dz"] .ch'); await pg.wait_for_timeout(200)
+    await pg.evaluate("MQ3.select(1)"); await pg.wait_for_timeout(600)
+    check('a new topic starts with why alone', await pg.evaluate(V) == 'why', await pg.evaluate(V))
+    check('no JavaScript errors (one mission)', not errs, str(errs[:3])); await pg.close()
+    print('missions: one at a time, + beside, new topic = why')
+
 async def lesson_note(b):
     # teacher review 2026-12-20: each subsection has its own "why"; no step chips in the right panel; the step note
     # leaves the drawing its room on a short screen and opens over it on a click
@@ -359,7 +378,7 @@ async def lesson_note(b):
     w2 = await pg.inner_text('#w1')
     check('1.1: the why pane follows the subsection (1.1.1 and 1.1.2 differ)', w1 and w2 and w1 != w2, f'{w1[:40]} | {w2[:40]}')
     check('1.1: the topic-wide why sits in a fold', await pg.locator('details.whyAll #w2').count() == 1 and not await pg.is_visible('#w2'))
-    await pg.click('.ms[data-m="why"]'); await pg.wait_for_timeout(300)   # the drawing alone
+    await pg.click('.ms[data-m="why"] .ch'); await pg.wait_for_timeout(300)   # the drawing alone
     check('1.1: no step text over the drawing', await pg.locator('#note .nt').count() == 0 and not (await pg.inner_text('#note')).strip())
     await pg.evaluate("MQ3.setParam('st', 4)"); await pg.wait_for_function("document.querySelectorAll('#note .ns button').length === 3", timeout=5000)
     check('1.1.4: only the step buttons z·w, zⁿ, ⁿ√z over the drawing', await pg.locator('#note .ns button').count() == 3 and await pg.locator('#note b, #note div').count() == 0)
@@ -368,7 +387,7 @@ async def lesson_note(b):
     except Exception: moved = False   # the buttons redraw on the scene's next frame: wait for it, slow machines included
     check('1.1.4: a step button moves the drawing', moved, str(await pg.evaluate("MQ3.stage.params.st")))
     # the step text is the theory pane's "On the drawing" box, and follows the step
-    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(500)
+    await pg.click('.ms[data-m="th"] .ch'); await pg.wait_for_timeout(500)
     t6 = await pg.inner_text('.pane[data-m="th"] .thNote')
     check('theory pane: "On the drawing" box with the step text and the step buttons', 'CHIZMADA' in t6.upper() and await pg.locator('.pane[data-m="th"] .thNote > div').count() == 1 and await pg.locator('.pane[data-m="th"] .thNote .ns button').count() == 3, t6[:80])
     await pg.click('.pane[data-m="th"] .thNote button[data-st="5"]')
@@ -379,7 +398,7 @@ async def lesson_note(b):
     check('1.1.5: one step, no step buttons', await pg.locator('#note .ns').count() == 0 and await pg.locator('.pane[data-m="th"] .thNote .ns').count() == 0)
     check('theory pane: 1.1.5 box shows its step', '1.1.5' in await pg.inner_text('.pane[data-m="th"] .thNote'))
     # Reset view lights up after a zoom and puts the drawing back
-    await pg.click('.ms[data-m="th"]'); await pg.wait_for_timeout(400)
+    await pg.click('.ms[data-m="th"] .ch'); await pg.wait_for_timeout(400)
     box = await pg.locator('#stage canvas').bounding_box()
     await pg.mouse.move(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
     for _ in range(6): await pg.mouse.wheel(0, -400); await pg.wait_for_timeout(40)
@@ -400,6 +419,7 @@ async def main():
         await taught_logic(b)
         await readouts(b)
         await lesson_note(b)
+        await one_mission(b)
         await locks(b)
         await composer(b)
         await flat_view(b)

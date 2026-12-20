@@ -107,6 +107,7 @@ Third check by the owner on the live site, 2026-12-20 (seven screenshots, as adm
 | 55 | The note is still above the drawing on a big screen; the text should disappear when the drawing reaches it. |
 | 56 | A button to put the drawing back when it was dragged out of place. |
 | 57 | Remove the step texts from the drawing in all topics and move them to Nazariya. |
+| 58 | Open one mission at a time (two can still be opened); a new topic starts with *Nima uchun kerak?* alone. |
 
 ## Status
-Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–49, step 2i covers 50–57).
+Ticked in `docs/PLAN.md`, Priority 4 (step 2b covers 13–21 for topic 1.1, step 2c covers 22–24, step 2d covers 25–26, step 2e covers 27–34, step 2g covers 35–41, step 2h covers 42–49, step 2i covers 50–58).
