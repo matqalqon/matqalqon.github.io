@@ -43,3 +43,9 @@ markers) and scales and places each model on its organ. The organ's card links t
 | `diaphragm.js` | [Human Diaphragm](https://sketchfab.com/3d-models/human-diaphragm-b62b76467c6948fbb735c78c0c428d65) | Devden |
 | `skull.js` | [Human skull FREE](https://sketchfab.com/3d-models/human-skull-free-7081b32caeda47b5a0ef4d039f244b6e) | Roxyjungle |
 | `spine.js` | [The human spinal column](https://sketchfab.com/3d-models/the-human-spinal-column-bcd9eee09ce044ef98a69c315aa792e2) | scratchi 3D |
+| `ear.js` | [Ear anatomy](https://sketchfab.com/3d-models/ear-anatomy-da5b25e8ef0245658d573f3e44fc8eba) | maryswet9 |
+
+## The bone texture (`bone.js`)
+
+A small seamless tile of real bone surface, cut from the texture of *Human skull FREE* by Roxyjungle (above, CC BY 4.0),
+mirrored to tile, and saved as JPEG. The page projects it onto the bones from three sides. Licence: CC BY 4.0.

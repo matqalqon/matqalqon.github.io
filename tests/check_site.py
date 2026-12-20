@@ -452,6 +452,15 @@ async def body(b):
     await pg.wait_for_function("BODY.LOADED.has('musc')", timeout=60000); await pg.wait_for_timeout(100)
     check('body: the eye shows a system (muscles start hidden, their models load then)', await pg.evaluate('BODY.G.femur.visible && BODY.G.biceps.visible && BODY.G.biceps.children.length > 0'))
     await pg.click('[data-eye="musc"]')
+    # the layer buttons under the drawing: bones off leaves the organs alone; the outer ear only shows with the skin
+    await pg.click('#dock [data-layer="skel"]'); await pg.wait_for_timeout(50)
+    check('body: the bones button shows the organs without the skeleton', await pg.evaluate("!BODY.G.femur.visible && !BODY.G.skull.visible && BODY.G.heart.visible && BODY.G.liver.visible"))
+    await pg.click('#dock [data-layer="skel"]'); await pg.wait_for_timeout(50)
+    check('body: the outer ear and the gums are not stuck on the bare skeleton', await pg.evaluate("BODY.G.ear.children.every(m => !m.isMesh || !m.visible) && BODY.G.femur.visible"))
+    await pg.click('#dock [data-life]'); await pg.wait_for_timeout(50)
+    check('body: the heart button opens the pulse and breathing sliders', await pg.is_visible('#life #bpm') and await pg.is_visible('#life #rr'))
+    await pg.click('#dock [data-life]')
+    check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'))
     await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
     await pg.click('[data-sex="m"]')
@@ -487,6 +496,7 @@ async def body(b):
     await ph.goto(BODY_URL + '#liver'); await ph.wait_for_function(READY, timeout=90000); await ph.wait_for_timeout(800)
     box = await ph.evaluate("(() => { const c = document.getElementById('card').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [c.top, c.bottom, s.height, innerHeight]; })()")
     check('body (phone): the card is a bottom sheet and the drawing fills the space above it', box[1] <= box[3] + 1 and box[0] > box[3] * 0.4 and box[2] > 300 and abs(box[0] - (54 + box[2])) < 60, str(box))
+    check('body (phone): nothing of the lists shows between the drawing and the sheet', not await ph.is_visible('#side'))
     await ph.screenshot(path=ROOT + '/.shots/body-phone.png')
     check('no JavaScript errors (body, phone)', not errs, str(errs[:3])); await ph.close()
 
