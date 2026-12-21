@@ -446,6 +446,7 @@ async def body(b):
             check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row').count() >= 4)
     # back to Uzbek for the rest
     await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await pg.goto(BODY_URL, wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(500)
+    if await pg.evaluate('document.documentElement.lang') != 'uz': await pg.click('#langs [data-l="uz"]'); await pg.wait_for_timeout(200)   # as a user would
     await pg.fill('#q', 'сердце'); await pg.wait_for_timeout(50)
     check('body: search finds an organ in another language', await pg.locator('#list [data-org="heart"]').count() == 1)
     await pg.fill('#q', 'kardiolog'); await pg.wait_for_timeout(50)
@@ -467,7 +468,7 @@ async def body(b):
     await pg.click('#dock [data-life]')
     try: await pg.wait_for_function("document.getElementById('mathA').textContent.includes('Matematika')", timeout=5000)
     except Exception: pass
-    check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'))
+    check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'), await pg.inner_text('#mathA') + ' ' + await pg.evaluate('document.documentElement.lang'))
     await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
     try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=60000)
