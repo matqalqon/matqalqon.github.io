@@ -771,7 +771,7 @@ function applyLook() {
       if (id === 'breasts') m.visible = solo || glass || (ST.hidden.has('skin') && !ST.hidden.has('musc')) || !!(f && f.has(id));   // drawn as muscle, with the muscles (under the skin: hidden)
       if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
-      const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? Math.max(mt.userData.op, 0.92) : mt.userData.op;
+      const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
       mt.opacity = op; mt.depthWrite = op >= 0.6;
       mt.blending = xr ? THREE.AdditiveBlending : THREE.NormalBlending;
@@ -859,7 +859,7 @@ function openOrgan(id, opt = {}) {
   const o = ORG[id]; if (!o) return;
   ST.sel = id;
   if (!sexOK(id)) { ST.sex = SEXED[id]; save(); renderDock(); if (ANIM.ready) realOrgans(); }
-  setFocus({ kind: 'organ', id, ids: new Set([id]) }, false); renderList();
+  setFocus({ kind: 'organ', id, ids: orgIds(id) }, false); renderList();
   const sy = SYS[o.sys], sc = o.spec.filter(s => SPEC[s].kind === 'sci');
   const grp = (k, arr) => arr.length ? `<div class="grp"><b>${esc(u(k))}</b>${arr.map(spChip).join('')}</div>` : '';
   const sci = [...new Set([...sc, 'anatom', 'fiziolog', 'gistolog'])];
@@ -887,11 +887,14 @@ function openSpec(id) {
     <h3>${s.all ? esc(u('wholeBody')) : esc(u('organs')(ids.length))}</h3>${ids.map(organChip).join('')}${DENTS.has(id) ? `<div class="btns"><a class="lib" href="dental.html">🦷 ${esc(u('dent'))}</a></div>` : ''}`);
   setHash(id); renderList();
 }
+// a joint is shown with the bones that meet in it (its capsule alone would be only a ball)
+const JOINTB = { shoulderj: ['humerus', 'scapula', 'clavicle'], elbowj: ['humerus', 'forearm'], hipj: ['pelvis', 'femur'], kneej: ['femur', 'leg', 'patella'] };
+const orgIds = id => new Set([id, ...(JOINTB[id] || [])]);
 function solo(id) {   // fly to the chosen organ, now alone on the stage; models still loading are framed when they arrive
   if (ST.mode === 'glass') { frameIds([id], 2.4); return; }   // see-through: the organ in its place in the whole body
-  const go = () => { if (ST.sel === id) frameIds([id], 0.9); };
+  const k = JOINTB[id] ? 1.1 : 0.9, go = () => { if (ST.sel === id) frameIds([id], k); };
   go(); const p = PACK[packOf(id)]; if (p && !LOADED.has(packOf(id))) p.then(go);
-  (p || Promise.resolve()).then(() => showDetail(id)).then(ok => { if (ok && ST.sel === id) frameIds([id], 0.9); });
+  (p || Promise.resolve()).then(() => showDetail(id)).then(ok => { if (ok && ST.sel === id) frameIds([id], k); });
 }
 function setFocus(f, frame = true) {
   ST.focus = f;
@@ -1008,7 +1011,7 @@ function tourStep(i) {
   if (!TOUR.on) return;
   if (i >= TOUR.ids.length || i < 0) { const end = i >= TOUR.ids.length; stopTour(); if (end) toastTour(); return; }
   TOUR.i = i; TOUR.t = 0; const id = TOUR.ids[i], o = ORG[id];
-  ST.sel = id; setFocus({ kind: 'organ', id, ids: new Set([id]) }, false); renderList(); $('focus').style.display = 'none'; solo(id); if (fly) fly.sp = 0.55;
+  ST.sel = id; setFocus({ kind: 'organ', id, ids: orgIds(id) }, false); renderList(); $('focus').style.display = 'none'; solo(id); if (fly) fly.sp = 0.55;
   const first = String(tx(o.d)).split(/(?<=[.!?])\s/)[0];
   $('tour').hidden = false;
   $('tour').innerHTML = `<span class="n">${i + 1}/${TOUR.ids.length}</span><div><b>${esc(tx(o.t))}</b><small>${esc(first)}</small></div>
