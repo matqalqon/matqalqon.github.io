@@ -226,19 +226,21 @@ const HT = {
   uz: { sub: 'Hisob (Calculus) · S. S. Sadaddinova', cont: 'Davom etish', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
     cls: 'Sinfim', noCls: "Sinfga qo'shilish", noClsP: "O'qituvchi aytgan kod bilan", mkP: "yoki o'z sinfingizni yarating", tP: n => `o'qituvchi · kod ${n}`, sP: 'talaba', frz: 'muzlatilgan',
     panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami",
-    subj: 'Fanlar', math: 'Matematika', mathP: 'Hisob · 7 bob, 32 mavzu', bio: 'Odam tanasi 3D', bioP: "80 dan ortiq a'zo, shifokorlar va olimlar", lib: "3D a'zolar kutubxonasi", libP: "Barcha a'zolar 3D ko'rinishda: qismlari, faktlar, ichki tuzilishi (skaner)", bioH: 'Biologiya', mathH: 'Matematika', dent: 'Stomatologiya', dentP: "Tishlar 3D: tuzilishi, turlari, kasalliklar, davolash, test" },
+    subj: 'Fanlar', math: 'Matematika', mathP: 'Hisob · 7 bob, 32 mavzu', bio: 'Odam tanasi 3D', bioP: "80 dan ortiq a'zo, shifokorlar va olimlar", lib: "3D a'zolar kutubxonasi", libP: "Barcha a'zolar 3D ko'rinishda: qismlari, faktlar, ichki tuzilishi (skaner)", bioH: 'Biologiya', mathH: 'Matematika', bioS: "Odam anatomiyasi · 12 mavzu, 3D tana, a'zolar, tishlar", bioC: "Odam anatomiyasi (OAN1204) kursi: mavzuni bosing — 3D tanada uning a'zolari ajralib ko'rinadi.", dent: 'Stomatologiya', dentP: "Tishlar 3D: tuzilishi, turlari, kasalliklar, davolash, test" },
   ru: { sub: 'Hisob (Calculus) · С. С. Сададдинова', cont: 'Продолжить', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
     cls: 'Мой класс', noCls: 'Присоединиться к классу', noClsP: 'По коду от преподавателя', mkP: 'или создайте свой класс', tP: n => `преподаватель · код ${n}`, sP: 'студент', frz: 'заморожен',
     panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста',
-    subj: 'Предметы', math: 'Математика', mathP: 'Hisob · 7 глав, 32 темы', bio: 'Тело человека 3D', bioP: 'Более 80 органов, врачи и учёные', lib: 'Библиотека органов в 3D', libP: 'Все органы в 3D: части, факты, внутреннее строение (скан)', bioH: 'Биология', mathH: 'Математика', dent: 'Стоматология', dentP: 'Зубы в 3D: строение, виды, болезни, лечение, тест' },
+    subj: 'Предметы', math: 'Математика', mathP: 'Hisob · 7 глав, 32 темы', bio: 'Тело человека 3D', bioP: 'Более 80 органов, врачи и учёные', lib: 'Библиотека органов в 3D', libP: 'Все органы в 3D: части, факты, внутреннее строение (скан)', bioH: 'Биология', mathH: 'Математика', bioS: 'Анатомия человека · 12 тем, 3D-тело, органы, зубы', bioC: 'Курс анатомии человека (OAN1204): нажмите тему — на 3D-теле выделятся её органы.', dent: 'Стоматология', dentP: 'Зубы в 3D: строение, виды, болезни, лечение, тест' },
   en: { sub: 'Hisob (Calculus) · S. S. Sadaddinova', cont: 'Continue', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
     cls: 'My class', noCls: 'Join a class', noClsP: 'With the code from your teacher', mkP: 'or create your own class', tP: n => `teacher · code ${n}`, sP: 'student', frz: 'frozen',
     panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size',
-    subj: 'Subjects', math: 'Mathematics', mathP: 'Hisob · 7 chapters, 32 topics', bio: 'The human body in 3D', bioP: 'More than 80 organs, doctors and scientists', lib: '3D organ library', libP: 'Every organ in 3D: parts, facts, inner structure (scan)', bioH: 'Biology', mathH: 'Mathematics', dent: 'Dentistry', dentP: 'Teeth in 3D: structure, types, diseases, treatment, quiz' } };
+    subj: 'Subjects', math: 'Mathematics', mathP: 'Hisob · 7 chapters, 32 topics', bio: 'The human body in 3D', bioP: 'More than 80 organs, doctors and scientists', lib: '3D organ library', libP: 'Every organ in 3D: parts, facts, inner structure (scan)', bioH: 'Biology', mathH: 'Mathematics', bioS: 'Human anatomy · 12 topics, 3D body, organs, teeth', bioC: 'The Human anatomy course (OAN1204): tap a topic to see its organs picked out on the 3D body.', dent: 'Dentistry', dentP: 'Teeth in 3D: structure, types, diseases, treatment, quiz' } };
 const ht = k => HT[B.LANG][k];
 // the biology page (body.html) is built next to index.html on the website and in the APK, not in the claude.ai copy
 const HAS_BODY = !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
 let homeCh = null;   // the chapter unfolded on the home page (the current topic's at first)
+const BIOC = /*BIOC*/null;   // the anatomy course's topics (content/bio/body.py COURSE), each opens on the 3D body
+const SUBJ = { get v() { try { return localStorage.getItem('matqalqon-subj') === 'bio' ? 'bio' : 'math'; } catch (e) { return 'math'; } }, set v(x) { try { localStorage.setItem('matqalqon-subj', x); } catch (e) {} } };
 function renderHome() {
   const t = TOPICS[cur], chs = [...new Set(TOPICS.map(x => x.ch))], seen = B.S.seen || {}, nSeen = TOPICS.filter(x => seen[x.id]).length;
   let A = null; try { A = ACC; } catch (e) {}   // account.js (website accounts) may not have started yet
@@ -248,11 +250,16 @@ function renderHome() {
   $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b><small>${B.esc(ht('sub'))}</small></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
     + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx"><small>${ht('cont')}</small><b>§ ${t.id} · ${B.esc(tx(t.t))}</b><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i><small>${ht('expl')(nSeen)}</small></span></button>`
     + (acc ? tile('homeK', '👥') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
-    + (HAS_BODY ? `<h3 class="hsec">${ht('subj')}</h3><div class="subj"><section class="sj"><h4>∫ ${ht('mathH')}</h4><div class="tiles"><button class="tile" id="homeM"><span class="ic">∫</span><span class="tx"><b>${ht('math')}</b><small>${ht('mathP')}</small></span></button></div></section><section class="sj bio"><h4>🧬 ${ht('bioH')}</h4><div class="tiles"><a class="tile" id="homeBio" href="body.html"><span class="ic">🫀</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeLib" href="organs.html"><span class="ic">🔬</span><span class="tx"><b>${ht('lib')}</b><small>${ht('libP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeDent" href="dental.html"><span class="ic">🦷</span><span class="tx"><b>${ht('dent')}</b><small>${ht('dentP')}</small></span><span class="ar">›</span></a></div></section></div>` : '')
-    + `<h3 class="hsec">∫ ${ht('math')} · ${ht('topics')}</h3>`
+    // the subjects (owner, 2026-12-21): a card for each; the chosen one shows its own topics below it
+    + (HAS_BODY ? `<h3 class="hsec">${ht('subj')}</h3><div class="subj2">`
+      + `<button class="sjb math${SUBJ.v === 'math' ? ' on' : ''}" id="homeM" data-subj="math" aria-pressed="${SUBJ.v === 'math'}"><span class="ic">∫</span><span class="tx"><b>${ht('mathH')}</b><small>${ht('mathP')}</small><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i></span></button>`
+      + `<button class="sjb bio${SUBJ.v === 'bio' ? ' on' : ''}" id="homeBT" data-subj="bio" aria-pressed="${SUBJ.v === 'bio'}"><span class="ic">🧬</span><span class="tx"><b>${ht('bioH')}</b><small>${ht('bioS')}</small></span></button></div>` : '')
+    + (HAS_BODY && SUBJ.v === 'bio' ? `<section class="sj bio"><div class="tiles"><a class="tile" id="homeBio" href="body.html"><span class="ic">🫀</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeLib" href="organs.html"><span class="ic">🔬</span><span class="tx"><b>${ht('lib')}</b><small>${ht('libP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeDent" href="dental.html"><span class="ic">🦷</span><span class="tx"><b>${ht('dent')}</b><small>${ht('dentP')}</small></span><span class="ar">›</span></a></div></section>`
+      + `<h3 class="hsec">🧬 ${ht('bioH')} · ${ht('topics')}</h3><p class="hnote">${ht('bioC')}</p><div class="hg bioT">${(BIOC || []).map((c, k) => `<a class="hc" href="body.html#t${k + 1}"><b>${k + 1}</b><span>${B.esc(tx(c))}</span><em>›</em></a>`).join('')}</div>` : '')
+    + (HAS_BODY && SUBJ.v === 'bio' ? '' : `<h3 class="hsec">∫ ${ht('math')} · ${ht('topics')}</h3>`
     + chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length, open = ch === homeCh;
       return `<section class="hch${open ? ' open' : ''}"><button class="chb" data-ch="${ch}" aria-expanded="${open}"><span class="rn">${ROMAN[ch]}</span><span class="nm">${B.esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><span class="ct">${n} / ${ids.length}</span><span class="cv">${open ? '▾' : '▸'}</span></button>`
-        + (open ? `<div class="hg">${ids.map(x => { const lk = isLocked(x.id) && !LOCK.teacher; return `<button class="hc${lk ? ' lk' : ''}${seen[x.id] ? ' sn' : ''}${x.id === t.id ? ' cur' : ''}" data-i="${TOPICS.indexOf(x)}"><b>${x.id}</b><span>${B.esc(tx(x.t))}</span><em>${lk ? '🔒' : seen[x.id] ? '✓' : ''}</em></button>`; }).join('')}</div>` : '') + `</section>`; }).join('');
+        + (open ? `<div class="hg">${ids.map(x => { const lk = isLocked(x.id) && !LOCK.teacher; return `<button class="hc${lk ? ' lk' : ''}${seen[x.id] ? ' sn' : ''}${x.id === t.id ? ' cur' : ''}" data-i="${TOPICS.indexOf(x)}"><b>${x.id}</b><span>${B.esc(tx(x.t))}</span><em>${lk ? '🔒' : seen[x.id] ? '✓' : ''}</em></button>`; }).join('')}</div>` : '') + `</section>`; }).join(''));
   // tile texts: class names come from users, so textContent
   const put = (id, h, p) => { const el = $(id); if (!el) return; el.querySelector('.tx b').textContent = h; el.querySelector('.tx small').textContent = p; };
   if (acc) {
@@ -262,10 +269,11 @@ function renderHome() {
   }
   put('homeS', ht('set'), ht('setP'));
 }
-function openHome() { homeCh = null; renderHome(); $('homeP').hidden = false; $('homeP').scrollTop = 0; if (location.hash !== '#home') try { history.pushState(null, '', location.pathname + location.search + '#home'); } catch (e) {} document.body.classList.remove('menu'); $('homeX').focus(); }
+function openHome(first) { homeCh = null; renderHome(); $('homeP').hidden = false; $('homeP').scrollTop = 0; if (location.hash !== '#home') try { history[first ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + '#home'); } catch (e) {} document.body.classList.remove('menu'); $('homeX').focus(); }
 function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') try { history.replaceState(null, '', location.pathname + location.search + '#' + TOPICS[cur].id); } catch (e) {} }
 $('homeP').addEventListener('click', e => {
-  if (e.target.closest('#homeX') || e.target.closest('#homeC') || e.target.closest('#homeM')) { closeHome(); return; }
+  const sb = e.target.closest('.sjb'); if (sb) { SUBJ.v = sb.dataset.subj; renderHome(); return; }   // a subject card shows its topics
+  if (e.target.closest('#homeX') || e.target.closest('#homeC')) { closeHome(); return; }
   if (e.target.closest('#homeS')) { closeHome(); openSettings(); return; }
   if (e.target.closest('#homeP2')) { let A = null; try { A = ACC; } catch (_) {} location.href = A && A.user ? 'admin.html' : 'login.html?go=google&next=home'; return; }
   if (e.target.closest('#homeK')) { let A = null; try { A = ACC; } catch (_) {}
@@ -726,6 +734,6 @@ B.onHome = () => { statics(); if (B.LANG !== lastLang) { lastLang = B.LANG; sele
 statics();
 const h = decodeURIComponent((location.hash || '').slice(1)), hi = TOPICS.findIndex(t => t.id === h);
 select(hi >= 0 ? hi : 0, true);
-if (h === 'home') openHome();   // the account pages' logo links here
+if (h === 'home' || !h) openHome(!h);   // the account pages' logo links here; the site opens on the home page (owner, 2026-12-21)
 window.addEventListener('hashchange', () => { if (location.hash === '#home') { if ($('homeP').hidden) openHome(); return; } if (!$('homeP').hidden) $('homeP').hidden = true; const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
 window.MQ3 = { stage, select, setParam, get pg() { return { i: PG.i, n: PG.n }; }, thStep, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };

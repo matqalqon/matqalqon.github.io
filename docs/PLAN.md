@@ -162,6 +162,9 @@ Step 2i: the lesson's own "why" per subsection, the step note on short screens (
 Step 2j: the classroom board (the teacher, 2026-12-21)
 - [x] **Theory as slides:** on a screen where the sheet does not fit, a subsection's theory is cut into pages of whole blocks (a heading stays with its text); *Davomi ›* shows the next page, the last page's *Keyingi ›* opens the next subsection, *‹ Oldingi* goes back (to the previous subsection's last page). Dots and "2 / 7 sahifa" show where you are; arrows and a clicker's PageDown/PageUp work too. A phone in portrait keeps one scrolling page.
 - [x] **No cut circle behind the 2D drawing:** the round stand (pedestal) behind the 3D drawings no longer shows in a topic's own 2D view (1.1), where it was cut off at the top.
+- [x] **The site opens on the home page** (2026-12-21): a bare address shows the menu (`#home`), not the last topic. The subjects are two cards: *Matematika* shows its chapters and topics below, *Biologiya* shows the 3D body, the organ library and dentistry, and the 12 topics of the anatomy course (OAN1204); a topic opens `body.html#t<N>` with its organs picked out.
+- [x] **The realistic heart stays in the chest** (2026-12-21): on a second visit (model already cached) it could be fitted before the heart's beating pivot had its place, and beat at the feet.
+- [x] **Dentistry: a picture for each disease** (2026-12-21): 13 small animated cross-sections (`app/bio/dental_anim.js`), one per disease card, with a caption in three languages (`dental.py`, `anim=`) that says only what the card's text says. The closed cards show a still thumbnail; the open card's picture moves.
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
 - [ ] Your own function wherever another scene has a fixed one (#8).

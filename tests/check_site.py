@@ -14,7 +14,7 @@ def check(name, ok, extra=''):
     if not ok: fails.append(name); print('FAIL', name, extra)
     return ok
 
-async def page(b, init=None, hash_=''):
+async def page(b, init=None, hash_='#1.1'):   # a bare URL opens the home page; most checks start in the explorer
     pg = await b.new_page(viewport={'width': 1440, 'height': 860}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     if init: await pg.add_init_script(init)
@@ -304,13 +304,23 @@ async def locks(b):
 async def composer(b):
     # the AI window: screenshots wait as thumbnails, Send opens the student's AI; the logo goes back to the start
     pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#2.3')
+    p2, e2 = await page(b, "localStorage.setItem('matqalqon-lang','en');", '')
+    check('a bare URL opens the home page (#home)', await p2.is_visible('#homeP') and await p2.evaluate("location.hash") == '#home', await p2.evaluate("location.hash"))
+    check('no JavaScript errors (home first)', not e2, str(e2[:3])); await p2.close()
     await pg.click('.brand>svg'); await pg.wait_for_timeout(300)
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
+    check('home: two subject cards, Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 2 and await pg.locator('#homeP .sjb.math.on').count() == 1
+          and await pg.locator('#homeP .sj.bio').count() == 0)
+    await pg.click('#homeBT'); await pg.wait_for_timeout(200)
+    check('home: Biology shows its 12 course topics, each opening the 3D body', await pg.locator('#homeP .hg.bioT a.hc').count() == 12 and await pg.locator('#homeP .chb').count() == 0
+          and await pg.get_attribute('#homeP .hg.bioT a.hc >> nth=2', 'href') == 'body.html#t3')
     check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
     check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
+    await pg.click('#homeM'); await pg.wait_for_timeout(200)
+    check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
@@ -483,6 +493,8 @@ async def body(b):
         for tab in ('sys', 'doc', 'sci', 'course'):
             await pg.click(f'#tabs [data-tab="{tab}"]'); await pg.wait_for_timeout(50)
             check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row').count() >= 4)
+    await visit(BODY_URL + '#t3'); await pg.wait_for_timeout(300)
+    check('body: #t3 (from the home page) opens course topic 3 with its organs picked out', await pg.evaluate("BODY.ST.tab === 'course' && BODY.ST.focus && BODY.ST.focus.kind === 'topic' && BODY.ST.focus.id === 3 && BODY.ST.focus.ids.size > 0"))
     # back to Uzbek for the rest
     await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await visit(BODY_URL); await pg.wait_for_timeout(500)
     if await pg.evaluate('document.documentElement.lang') != 'uz': await pg.click('#langs [data-l="uz"]'); await pg.wait_for_timeout(200)   # as a user would
@@ -523,6 +535,8 @@ async def body(b):
     except Exception: real = False
     check('body: the realistic heart model sits inside the whole body (the anatomy mesh stays as a pointer target)', real and await pg.evaluate(
         "BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.ghost)"))
+    hy = await pg.evaluate("(() => { const b = new BODY.camera.position.constructor(); const m = BODY.G.heart.getObjectsByProperty('isMesh', true).find(m => m.userData.real); m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox.getCenter(b).applyMatrix4(m.matrixWorld); const g = BODY.G.heart.getObjectsByProperty('isMesh', true).find(m => m.userData.ghost); g.geometry.computeBoundingBox(); const d = g.geometry.boundingBox.getCenter(new b.constructor()).applyMatrix4(g.matrixWorld); return [c.y, d.y]; })()")
+    check('body: the realistic heart sits in the chest, not at the feet (owner, 2026-12-21)', abs(hy[0] - hy[1]) < 0.6, str(hy))
     # the see-through view: a glass body, every organ a faint glow, the chosen organ solid in its place with its card
     await pg.click('#dock [data-mode="glass"]'); await pg.wait_for_timeout(100)
     check('body: the see-through view keeps the whole body faint and glowing', await pg.evaluate(
@@ -679,6 +693,11 @@ async def dental(b):
     await pg.fill('#carR', '4'); await pg.dispatch_event('#carR', 'input'); await pg.wait_for_timeout(100)
     check('dental: the caries slider reaches pulpitis', 'Pulpit' in await pg.inner_text('#carT'))
     await pg.click('#d-perio summary'); await pg.wait_for_timeout(100)
+    an = await pg.evaluate("""[...document.querySelectorAll('#dis details.dz')].map(d => { const f = d.querySelector('figure.anim'), t = d.querySelector('summary .th svg');
+      return !!(f && f.querySelector('svg animate, svg animateTransform, svg animateMotion') && f.querySelector('figcaption').textContent.trim().length > 20 && t && t.animationsPaused()); })""")
+    check('dental: every disease has its own animated picture with a caption; the closed cards hold still (owner, 2026-12-21)', len(an) == 13 and all(an), str(an))
+    t1 = await pg.evaluate("document.querySelector('#d-perio figure.anim svg').getCurrentTime()"); await pg.wait_for_timeout(400)
+    check('dental: the open card\'s picture moves', await pg.evaluate("document.querySelector('#d-perio figure.anim svg').getCurrentTime()") > t1)
     check('dental: a disease card opens with its treatment', await pg.evaluate("document.getElementById('d-perio').open") and 'skeyling' in (await pg.inner_text('#d-perio')).lower())
     await pg.click('[data-s="quiz"]'); await pg.click('#quizB [data-o="1"]'); await pg.wait_for_timeout(100)
     check('dental: the quiz marks the answer', await pg.locator('#quizB .ok').count() == 1)

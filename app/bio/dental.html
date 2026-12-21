@@ -73,7 +73,12 @@ details.cd{background:var(--card);border:1px solid var(--line);border-radius:18p
 details.cd[open]{box-shadow:0 10px 26px rgba(120,80,50,.08);padding-bottom:14px}
 details.cd summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 0;font-weight:600;font-size:16.5px}
 details.cd summary::-webkit-details-marker{display:none}
-details.cd summary .ic{font-size:22px;width:30px;text-align:center}details.cd summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
+details.cd summary .ic{font-size:22px;width:30px;text-align:center}
+details.dz summary .th{width:64px;height:48px;flex:none;border-radius:10px;overflow:hidden;display:block}details.dz summary .th svg{width:100%;height:100%;display:block}
+.dzb{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);column-gap:20px;align-items:start}.dzb>.f{grid-column:2;grid-row:1}.dzb>.aiB{grid-column:2;grid-row:2;justify-self:start}
+figure.anim{margin:0 0 10px;grid-column:1;grid-row:1 / span 2;position:sticky;top:10px}figure.anim svg{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 6px 18px rgba(120,80,50,.12)}
+figure.anim figcaption{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.4}
+@media (max-width:700px){.dzb{display:block}figure.anim{max-width:420px;position:static}}details.cd summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
 details.cd summary::after{content:'＋';margin-left:auto;color:var(--mut)}details.cd[open] summary::after{content:'－'}
 .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 .f div{background:#faf6f1;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55}.f div b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
@@ -126,6 +131,9 @@ ol.src{font-size:13.5px;line-height:1.55;color:#4b4139;padding-left:22px}
 </div>
 <script>
 /*COMMON*/
+</script>
+<script>
+/*DANIM*/
 </script>
 <script>
 // The dentistry section (dist/dental.html). Its text is content/bio/dental.py, put in by build/build_site.py.
@@ -232,9 +240,9 @@ function render() {
     <div class="box car"><div id="carBox">${cariesSVG(ST.car)}</div><div><h3 style="margin-top:0">${esc(u('cariesT'))}</h3><p class="note" style="margin-top:0">${esc(u('cariesHint'))}</p>
       <input id="carR" type="range" min="0" max="${D.caries.length - 1}" step="1" value="${ST.car}" aria-label="${esc(u('stage'))}"><div class="stg">${D.caries.map((c, i) => `<span>${i}</span>`).join('')}</div>
       <div id="carT">${carT()}</div></div></div>
-    <div class="cards">${D.diseases.map(d => `<details class="cd" id="d-${d.id}"><summary><span class="ic">${d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
-      <div class="f">${field('what', d.what)}${field('cause', d.cause)}${field('signs', d.signs)}${field('treat', d.treat, 'tr')}${field('prev', d.prev, 'pv')}</div>
-      <button class="aiB" data-ai="${esc(tx(d.t))}">${esc(u('ai'))}</button></details>`).join('')}</div></section>
+    <div class="cards">${D.diseases.map(d => `<details class="cd dz" id="d-${d.id}"><summary><span class="th" aria-hidden="true">${DANIM[d.id] ? DANIM[d.id]() : d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
+      <div class="dzb">${DANIM[d.id] ? `<figure class="anim">${DANIM[d.id]()}<figcaption>▶ ${esc(tx(d.anim))}</figcaption></figure>` : ''}<div class="f">${field('what', d.what)}${field('cause', d.cause)}${field('signs', d.signs)}${field('treat', d.treat, 'tr')}${field('prev', d.prev, 'pv')}</div>
+      <button class="aiB" data-ai="${esc(tx(d.t))}">${esc(u('ai'))}</button></div></details>`).join('')}</div></section>
   <section id="treat">${H('treat')}<div class="cards">${D.treats.map(t => `<details class="cd" id="t-${t.id}"><summary><span class="ic">${t.ic}</span><span>${esc(tx(t.t))}<small>${esc(tx(t.when))}</small></span></summary>
       <div class="f"><div class="tr" style="grid-column:1/-1"><b>${esc(u('how'))}</b><ol class="st">${t.how.map(h => `<li>${esc(tx(h))}</li>`).join('')}</ol></div>${field('when', t.when)}${field('after', t.after, 'pv')}</div>
       <button class="aiB" data-ai="${esc(tx(t.t))}">${esc(u('ai'))}</button></details>`).join('')}</div></section>
@@ -246,7 +254,12 @@ function render() {
   <section id="hist">${H('hist')}<div class="tl">${D.history.map(h => `<div><b>${esc(h.y[LANG])}</b><p>${esc(tx(h.t))}</p></div>`).join('')}</div></section>
   <section id="quiz">${H('quiz')}<div class="box" id="quizB">${quiz()}</div></section>
   <section id="src">${H('src')}<p class="note">${esc(u('srcNote'))}</p><ol class="src">${D.sources.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
-  spy(); mount3();
+  spy(); mount3(); stillThumbs();
+}
+// the pictures in the closed cards stand still (a list of 13 moving pictures is too busy); the open card's one moves
+function stillThumbs() {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('#dis .dz summary svg' + (calm ? ', #dis figure.anim svg' : '')).forEach(v => { try { v.pauseAnimations(); v.setCurrentTime(2.6); } catch (e) {} });
 }
 const first = s => String(s).split(/(?<=[.!?])\s/)[0];
 // 3D or 2D, for the tooth and for the chart

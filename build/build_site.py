@@ -49,6 +49,8 @@ mod = ("import * as THREE from 'three';\nimport { OrbitControls } from 'three/ad
        "import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';\n"
        + body('kit.js') + '\n' + body('scenes.js') + '\n' + body('interact.js') + '\nconst F = fmtN;\n' + body('glossary.js') + '\n' + body('app.js') + '\n' + body('account.js') + '\n' + body('voice.js'))
 mod = mod.replace('/*TOPICS*/null', json.dumps(out, ensure_ascii=False)).replace('/*CHS*/null', json.dumps(chs, ensure_ascii=False)).replace('/*OPEN*/null', json.dumps([t['id'] for t in out if t['ch'] <= 3]))
+from content.bio.body import COURSE as _BIOC   # the anatomy course's topics for the home page's Biology subject
+mod = mod.replace('/*BIOC*/null', json.dumps([ml(c) for c in _BIOC], ensure_ascii=False))
 mod = mod.replace('</', '<\\/')
 
 t = open(os.path.join(APP, 'quiz', 'template.html')).read()
@@ -157,7 +159,7 @@ dent = dict(ui={k: ml(v) for k, v in DT.UI.items()}, sections=[dict(id=a, ic=b, 
             layers=[dict(id=a, t=ml(b), d=ml(c), x=ml(d)) for a, b, c, d in DT.LAYERS],
             types=[dict(id=a, t=ml(b), fdi=c, nPerm=d, nMilk=e, job=ml(f), roots=ml(g), perm=ml(h), prim=ml(i)) for a, b, c, d, e, f, g, h, i in DT.TYPES],
             teethFacts=[ml(x) for x in DT.TEETH_FACTS], caries=[dict(t=ml(a), d=ml(b)) for a, b in DT.CARIES],
-            diseases=[dict(id=x['id'], ic=x['ic'], **{k: ml(x[k]) for k in ('t', 'what', 'cause', 'signs', 'treat', 'prev')}) for x in DT.DISEASES],
+            diseases=[dict(id=x['id'], ic=x['ic'], **{k: ml(x[k]) for k in ('t', 'what', 'cause', 'signs', 'treat', 'prev', 'anim')}) for x in DT.DISEASES],
             treats=[dict(id=x['id'], ic=x['ic'], t=ml(x['t']), when=ml(x['when']), how=[ml(h) for h in x['how']], after=ml(x['after'])) for x in DT.TREATS],
             diag=[dict(id=a, ic=b, t=ml(c), d=ml(d)) for a, b, c, d in DT.DIAG], xray=ml(DT.XRAY_NOTE),
             emerg=[dict(t=ml(a), s=[ml(x) for x in b]) for a, b in DT.EMERG], prev=[[a, ml(b)] for a, b in DT.PREV],
@@ -166,7 +168,7 @@ dent = dict(ui={k: ml(v) for k, v in DT.UI.items()}, sections=[dict(id=a, ic=b, 
             quiz=[dict(q=ml(q), o=[ml(x) for x in o], a=a, w=ml(w)) for q, o, a, w in DT.QUIZ], sources=DT.SOURCES,
             quad={k: ml(v) for k, v in DT.QUAD.items()}, posPerm=[ml(x) for x in DT.POS_PERM], posMilk=[ml(x) for x in DT.POS_MILK])
 w = open(os.path.join(APP, 'bio', 'dental.html')).read()
-w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DENTAL*/null', json.dumps(dent, ensure_ascii=False).replace('</', '<\\/'))
+w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/')).replace('/*DENTAL*/null', json.dumps(dent, ensure_ascii=False).replace('</', '<\\/'))
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'dental.html'), 'w').write(w)
 print('built dental.html', len(w), 'diseases', len(DT.DISEASES), 'treatments', len(DT.TREATS))

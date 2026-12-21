@@ -173,6 +173,13 @@ The constraints behind most choices:
 - **Alternatives:** fixed pages written into `sections.py` (breaks on every screen size and text size); CSS columns with horizontal scroll (no control over where a thought is cut).
 - **Expected result:** each page holds finished thoughts and fits the screen; nothing changes where everything fits at once (phones scroll as before).
 
+## Disease pictures as animated SVG (SMIL), not video or 3D (2026-12-21)
+
+- **What:** `app/bio/dental_anim.js` draws each dental disease as a small SVG cross-section (enamel, dentin, pulp, gum, bone) with SMIL `<animate>` elements; the build inlines it into `dental.html`.
+- **Why:** the teacher asked for an animation and a design for each disease. SVG is a few kB per picture, sharp on a projector, works offline in the APK, and needs no script to play. The closed cards pause theirs (`pauseAnimations`), and so does a reduced-motion setting.
+- **Alternatives:** videos or GIFs (heavy, can't be translated, licences); a 3D scene per disease (too heavy for 13 cards on a phone); CSS animation of HTML shapes (harder to draw a tooth).
+- **Expected result:** each card shows at a glance what the disease does to the tooth; the caption says what moves, in three languages.
+
 ## The dentistry section (`dental.html`, 2026-12-21)
 
 - **What:** a page of its own, text in `content/bio/dental.py` (uz/ru/en), built like the other biology pages. Two 3D models from Sketchfab (CC BY 4.0): *Inside my Tooth* by R-LAB (a molar cut open: tapping a part opens its layer; on the cut face the texture's colour tells enamel, dentin and pulp apart) and *Permanent Dentition* by the University of Dundee School of Dentistry (32 teeth from CT data: each tooth is named by its FDI number, found from where it sits in the arch). 2D diagrams stay as a second view (and the milk-teeth chart, which has no 3D model).
