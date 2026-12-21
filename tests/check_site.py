@@ -473,9 +473,7 @@ async def body(b):
     await pg.click('#dock [data-life]'); await pg.wait_for_timeout(50)
     check('body: the heart button opens the pulse and breathing sliders', await pg.is_visible('#life #bpm') and await pg.is_visible('#life #rr'))
     await pg.click('#dock [data-life]')
-    try: await pg.wait_for_function("document.getElementById('mathA').textContent.includes('Matematika')", timeout=5000)
-    except Exception: pass
-    check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'), await pg.inner_text('#mathA') + ' ' + await pg.evaluate('document.documentElement.lang'))
+    check('body: no maths link on the biology page; the logo opens the home page', await pg.evaluate("!document.getElementById('mathA')"))
     await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
     try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=60000)
@@ -599,7 +597,13 @@ async def organs(b):
     for lang, word in (('ru', 'Сердце'), ('en', 'Heart'), ('uz', 'Yurak')):
         await pg.click(f'#langs [data-l={lang}]'); await pg.wait_for_timeout(100)
         check(f'organs ({lang}): the list and card are translated', word in await pg.inner_text('#list') and len(await pg.inner_text('#info')) > 200)
-    check('organs: links to the 3D body and the maths; the logo opens the home page', await pg.get_attribute('#bodyA', 'href') == 'body.html' and await pg.get_attribute('#mathA', 'href') == 'index.html'
+    # picking an organ far down the list keeps the list where it is (it must not jump to the top or blink)
+    await pg.evaluate("document.getElementById('list').scrollTop = 900"); await pg.wait_for_timeout(100)
+    top0 = await pg.evaluate("document.getElementById('list').scrollTop")
+    await pg.evaluate("""() => { const L = document.getElementById('list'), r = [...L.querySelectorAll('.row')].find(r => r.offsetTop >= L.scrollTop + 40 && !r.classList.contains('on')); window._row = r; r.click(); }""")
+    await pg.wait_for_timeout(300)
+    check('organs: picking an organ keeps the list in place (no jump, no redraw)', await pg.evaluate("document.getElementById('list').scrollTop") == top0 and await pg.evaluate("window._row.isConnected && window._row.classList.contains('on')"), str(top0))
+    check('organs: links to the 3D body, no maths link; the logo opens the home page', await pg.get_attribute('#bodyA', 'href') == 'body.html' and await pg.evaluate("!document.getElementById('mathA')")
           and await pg.get_attribute('#homeA', 'href') == 'index.html#home')
     await pg.evaluate("location.hash = 'heart'"); await pg.wait_for_function(rd('heart'), timeout=120000)
     await pg.click('#aiB'); await pg.wait_for_timeout(200)

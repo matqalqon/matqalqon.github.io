@@ -76,15 +76,22 @@ const save = () => { try { localStorage.setItem('matqalqon-organfav', JSON.strin
 
 // ---------- the stage ----------
 const stage = $('stage');
+// smooth on any device: while frames come slowly, draw fewer pixels (sharpness steps down, never below 0.75)
+const DPR = { v: Math.min(devicePixelRatio || 1, 2), slow: 0 };
+function tuneDPR(ms) {
+  if (document.hidden || ms > 250) return;
+  DPR.slow = ms > 26 ? DPR.slow + 1 : Math.max(0, DPR.slow - 1);
+  if (DPR.slow > 24 && DPR.v > 0.75) { DPR.slow = 0; DPR.v = Math.max(0.75, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
+}
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); }
+try { renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); }
 catch (e) { $('nogl').style.display = 'grid'; $('nogl').textContent = u('nogl'); }
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.05, 100);
 const HOME = new THREE.Vector3(0.9, 0.55, 6.2);
 camera.position.copy(HOME);
 let controls = null;
 if (renderer) {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(DPR.v); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.localClippingEnabled = true;
   stage.prepend(renderer.domElement);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -404,13 +411,17 @@ function sysOf(e) { const o = orgOf(e); return D.sys[o.sys] || { t: '', col: '#e
 function renderList() {
   const q = ST.q.trim().toLowerCase(), th = window.MQTHUMB || {};
   const rows = LIB.filter(e => (!ST.favOnly || FAV.has(e.f)) && (!q || ['uz', 'ru', 'en'].some(l => (e.t[l] || '').toLowerCase().includes(q)) || (orgOf(e).la || '').toLowerCase().includes(q)));
+  // rebuild only when the rows change; picking an organ just moves the highlight, so the list never jumps or flickers
+  const L = $('list'), key = [LANG, ST.favOnly, q, [...FAV].join(), Object.keys(th).length].join('|');
+  if (renderList.key === key) { L.querySelectorAll('.row').forEach(r => r.classList.toggle('on', r.dataset.f === ST.f)); $('favF').classList.toggle('on', ST.favOnly); return; }
+  renderList.key = key; const top = L.scrollTop;
   let last = null;
-  $('list').innerHTML = rows.length ? rows.map(e => { const sy = orgOf(e).sys, hd = sy !== last ? `<div class="grp">${esc(D.sys[sy].ic)} ${esc(tx(D.sys[sy].t))}</div>` : ''; last = sy;
+  L.innerHTML = rows.length ? rows.map(e => { const sy = orgOf(e).sys, hd = sy !== last ? `<div class="grp">${esc(D.sys[sy].ic)} ${esc(tx(D.sys[sy].t))}</div>` : ''; last = sy;
     return hd + `<div class="row${e.f === ST.f ? ' on' : ''}" data-f="${e.f}" role="button" tabindex="0">${th[e.f] ? `<img src="${th[e.f]}" alt="" loading="lazy">` : '<span class="ph"></span>'}
     <span class="tx"><b>${esc(tx(e.t))}</b><small>${esc(e.gen ? o_la(e) : tx(sysOf(e).t))}</small></span><button class="fav${FAV.has(e.f) ? ' on' : ''}" data-fav="${e.f}" title="${esc(u('fav'))}">♥</button></div>`; }).join('')
     : `<p style="color:var(--mut);font-size:13px;padding:6px">${esc(u('none'))}</p>`;
-  $('favF').classList.toggle('on', ST.favOnly);
-  const on = $('list').querySelector('.row.on'); if (on && !renderList.done) { renderList.done = true; on.scrollIntoView({ block: 'nearest' }); }
+  $('favF').classList.toggle('on', ST.favOnly); L.scrollTop = top;
+  const on = L.querySelector('.row.on'); if (on && !renderList.done) { renderList.done = true; on.scrollIntoView({ block: 'nearest' }); }
 }
 const o_la = e => orgOf(e).la || '';
 const TOOLS = [['rot', '⟳', 'rot'], ['in', '＋', 'zin'], ['out', '－', 'zout'], ['cut', '◐', 'cut'], ['scan', '🩻', 'scan'], ['lab', '◉', 'lab'], ['how', '▶', 'how'], ['reset', '↺', 'reset']];
@@ -435,7 +446,7 @@ function renderInfo() {
 function render() {
   document.title = 'MatQalqon — ' + (ST.f ? tx(BY[ST.f].t) + ' · ' : '') + u('sub');
   $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND; $('libT').textContent = `${u('lib')} · ${LIB.length}`; $('q').placeholder = u('q');
-  $('bodyA').textContent = '🧍 ' + u('body'); $('mathA').textContent = '∫ ' + u('math'); $('loadT').textContent = u('load');
+  $('bodyA').textContent = '🧍 ' + u('body'); $('loadT').textContent = u('load');
   if ($('note')) { $('noteT').textContent = '📌 ' + u('noteT'); $('noteB').textContent = u('noteB'); }
   renderList(); renderTools(); renderInfo(); renderDots();
   if (ST.part) pickPart(ST.part, false);
@@ -478,7 +489,7 @@ let t0 = performance.now(), clock = 0, beat = 0, breath = 0;
 function heartScale(b) { const pul = k => Math.exp(-Math.pow((b - k) / 0.045, 2)); return 1 - 0.06 * pul(0.1) - 0.035 * pul(0.32); }
 function frame(now) {
   requestAnimationFrame(frame); if (!renderer) return;
-  const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now; clock += dt;
+  const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now; clock += dt; tuneDPR(raw * 1000);
   if (fly) { fly.k = Math.min(1, fly.k + dt * 1.5); const k = 1 - Math.pow(1 - fly.k, 3);
     camera.position.lerpVectors(fly.p0, fly.p, k); controls.target.lerpVectors(fly.t0, fly.t, k); if (fly.k >= 1) fly = null; }
   const e = BY[ST.f], live = ST.play || (e && e.anim !== 'none' && e.anim !== 'look');
