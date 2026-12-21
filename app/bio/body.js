@@ -198,9 +198,16 @@ const FEMV = `uniform float uFem, uRS;
 #else
 #define FSOFT 0.0
 #endif
-vec2 femD(vec3 p){ return vec2(abs(p.x) - 0.95, p.y - 11.62); }
-float femB(vec3 p){ vec2 d = femD(p); return 0.4 * exp(-dot(d, d) / 0.17) * smoothstep(0.35, 0.95, p.z) * (1.0 - smoothstep(1.45, 1.75, abs(p.x))); }
+// breasts (skin only): a rounded dome, fuller below the nipple line, about 6 cm forward: medium-small
+float femB(vec3 p){ vec2 d = vec2((abs(p.x) - 0.92) / 0.64, (p.y - 11.36) / (p.y > 11.36 ? 1.0 : 0.62));
+  float t = clamp(1.0 - dot(d, d), 0.0, 1.0); return 0.6 * mix(sqrt(t) * smoothstep(0.0, 0.45, t), t * t * (3.0 - 2.0 * t), smoothstep(-0.1, 0.6, d.y)) * smoothstep(0.2, 0.8, p.z) * (1.0 - smoothstep(1.55, 1.8, abs(p.x))); }
 vec3 femP(vec3 p, float soft){
+  #ifdef FEM_MUSC
+  // the inner thigh muscles: the female groin skin (femGroin) spans the opening a little inside them, so they are
+  // drawn a little nearer the middle of each thigh there (they are under the skin: nothing else changes)
+  { float w = uFem * (1.0 - smoothstep(0.38, 0.62, abs(p.x))) * smoothstep(5.2, 5.8, p.y) * (1.0 - smoothstep(7.3, 7.8, p.y)) * smoothstep(-0.6, -0.2, p.z);
+    vec2 c = vec2(sign(p.x) * 0.62, -0.05); p.xz = c + (p.xz - c) * (1.0 - 0.3 * w); }
+  #endif
   float h = soft * femB(p); p.z += uFem * h; p.y -= uFem * 0.12 * h;
   // (the female groin: natural skin without the male parts, made once on the CPU, see femGroin)
   float ax = abs(p.x), arm = smoothstep(1.5, 1.8, ax) * step(6.2, p.y);
@@ -216,7 +223,7 @@ if (uFem > 0.0) { vec4 wq = modelMatrix * vec4(transformed, 1.0); wq.xyz = femP(
 const FEM_NORMAL = `#include <beginnormal_vertex>
 #ifdef FEM_SKIN
 if (uFem > 0.0) { vec3 w0 = (modelMatrix * vec4(position, 1.0)).xyz / uRS; float hb = femB(w0) * uFem;
-  if (hb > 0.002) { vec2 d = femD(w0); vec2 g = -2.0 * vec2(d.x * sign(w0.x), d.y) / 0.17 * hb;
+  if (hb > 0.002) { const float e = 0.02; vec2 g = uFem * vec2(femB(w0 + vec3(e, 0, 0)) - femB(w0 - vec3(e, 0, 0)), femB(w0 + vec3(0, e, 0)) - femB(w0 - vec3(0, e, 0))) / (2.0 * e);
     vec3 nW = normalize(mat3(modelMatrix) * objectNormal); nW = normalize(nW - vec3(g, 0.0) * max(nW.z, 0.0)); objectNormal = transpose(mat3(modelMatrix)) * nW; } }
 #endif`;
 function femJS(v) {   // the same reshaping for points drawn by the page (blood drops, nerve signals); soft parts not included
@@ -252,6 +259,7 @@ function mat(look, extra = {}, key = '') {
       FEM_BEGIN + '\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     if (m.userData.bone) sh.defines = Object.assign(sh.defines || {}, { BONE_TEX: 1 });
     if (m.userData.skin) sh.defines = Object.assign(sh.defines || {}, { FEM_SKIN: 1 });
+    if (m.userData.musc) sh.defines = Object.assign(sh.defines || {}, { FEM_MUSC: 1 });
     sh.fragmentShader = GLSL + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 tp = vWP * uF * uSt; float tn = fbm(tp), tn2 = n3(vWP * uF * 0.21 + 3.0);
@@ -281,7 +289,7 @@ function mat(look, extra = {}, key = '') {
         reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.16, 0.06, 0.04);
         #endif`);
   };
-  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? 'tissue-skin' : 'tissue';
+  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? 'tissue-skin' : m.userData.musc ? 'tissue-musc' : 'tissue';
   return m;
 }
 // creases: for each vertex, how far its neighbours sit above it along the normal (concave = positive), smoothed twice
@@ -392,6 +400,7 @@ function tmat(id, t) {
   const key = t ? id + '~' + t : id;
   if (!TMATS[key]) TMATS[key] = id.startsWith('ctx_') ? mat(id === 'ctx_rep' ? ['#c98a86', 0.5, 0.3, 1] : t === 'tendon' ? LOOK.tendon : 'musc', {}, t === 'tendon' ? 'tendon' : id === 'ctx_rep' ? '' : 'musc')
     : mat(COL[id] || (ORG[id] && ORG[id].sys === 'musc' ? 'musc' : 'bone'), {}, ORG[id] && ORG[id].sys === 'musc' && !TIS[key] ? 'musc' : key);
+  if (!TMATS[key].userData.mk) { TMATS[key].userData.mk = 1; TMATS[key].userData.musc = id.startsWith('ctx_') ? id !== 'ctx_rep' : !!(ORG[id] && ORG[id].sys === 'musc'); }
   return TMATS[key];
 }
 function organ(id) {
@@ -693,7 +702,7 @@ sides(s => { put('ovaries', bumpy(ellGeo(V(0, 0, 0), [0.1, 0.06, 0.07]), 0.05, 3
   for (let k = 0; k < 5; k++) put('tubes', vtube([V(s * 0.56, 8.7, -0.22), V(s * (0.6 + 0.02 * k), 8.62 - 0.02 * k, -0.18 - 0.03 * k)], 0.008, 4, 4)); });
 // breasts: fat and the milk glands in front of the chest muscle (the skin above them is shaped by the shader, see FEM)
 sides(s => { put('breasts', deform(ellGeo(V(0, 0, 0), [0.56, 0.52, 0.4]), v => { const lat = v.x * s;
-    if (v.z < 0) v.z *= 0.15; v.y -= 0.2 * Math.max(0, v.z / 0.4) * Math.max(0, 0.5 - v.y / 0.52); v.z -= 0.55 * Math.max(0, lat) * Math.max(0, lat); }).translate(s * 0.95, 11.7, 0.98));
+    if (v.z < 0) v.z *= 0.15; v.y -= 0.2 * Math.max(0, v.z / 0.4) * Math.max(0, 0.5 - v.y / 0.52); v.z -= 0.55 * Math.max(0, lat) * Math.max(0, lat); }).translate(s * 0.93, 11.45, 0.98));
 });
 const SEXED = { testes: 'm', prostate: 'm', ovaries: 'f', tubes: 'f', uterus: 'f', breasts: 'f' };
 
