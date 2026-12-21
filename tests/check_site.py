@@ -414,6 +414,8 @@ async def lesson_note(b):
     print('lesson note: subsection why, step buttons, step text in the theory pane, reset view')
 
 BODY_URL = 'file://' + ROOT + '/dist/body.html'
+# the pages load their 3D models from scripts: 'load' waits for them all (slow on CI's software WebGL), so the tests
+# open the HTML and then wait for the page's own ready check
 READY = "window.BODY && BODY.LOADED.has('core')"
 
 async def body(b):
@@ -425,7 +427,7 @@ async def body(b):
     await pg.route('**/*', route)
     for lang in ('uz', 'ru', 'en'):
         await pg.evaluate(f"localStorage.setItem('matqalqon-lang', '{lang}')") if lang != 'uz' else None
-        await pg.goto(BODY_URL); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
+        await pg.goto(BODY_URL, wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
         if lang == 'uz':
             n = await pg.evaluate('BODY.D.org.length')
             sc = await pg.evaluate('BODY.loadAll().then(() => BODY.shapeCheck())')
@@ -443,7 +445,8 @@ async def body(b):
             await pg.click(f'#tabs [data-tab="{tab}"]'); await pg.wait_for_timeout(50)
             check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row').count() >= 4)
     # back to Uzbek for the rest
-    await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await pg.goto(BODY_URL); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(500)
+    await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await pg.goto(BODY_URL, wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(500)
+    if await pg.evaluate('document.documentElement.lang') != 'uz': await pg.click('#langs [data-l="uz"]'); await pg.wait_for_timeout(200)   # as a user would
     await pg.fill('#q', 'сердце'); await pg.wait_for_timeout(50)
     check('body: search finds an organ in another language', await pg.locator('#list [data-org="heart"]').count() == 1)
     await pg.fill('#q', 'kardiolog'); await pg.wait_for_timeout(50)
@@ -465,7 +468,7 @@ async def body(b):
     await pg.click('#dock [data-life]')
     try: await pg.wait_for_function("document.getElementById('mathA').textContent.includes('Matematika')", timeout=5000)
     except Exception: pass
-    check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'))
+    check('body: a link leads back to the maths explorer', (await pg.get_attribute('#mathA', 'href')) == 'index.html' and 'Matematika' in await pg.inner_text('#mathA'), await pg.inner_text('#mathA') + ' ' + await pg.evaluate('document.documentElement.lang'))
     await pg.click('[data-sex="f"]'); await pg.wait_for_timeout(50)
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
     try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=60000)
@@ -520,7 +523,7 @@ async def body(b):
     await pg.screenshot(path=ROOT + '/.shots/body-heart.png')
     await pg.click('#card .x'); await pg.wait_for_timeout(50)
     check('body: ✕ closes the card and brings the whole body back', not await pg.is_visible('#card') and await pg.evaluate('BODY.G.femur.visible && BODY.G.liver.visible'))
-    await pg.goto(BODY_URL + '#nevrolog'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
+    await pg.goto(BODY_URL + '#nevrolog', wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
     check('body: a #specialist link opens its card and lights up its organs', 'Nevrolog' in await pg.inner_text('#card') and await pg.evaluate("BODY.ST.focus && BODY.ST.focus.ids.has('cerebrum')"))
     check('body: the logo goes to the home page', (await pg.get_attribute('#homeA', 'href')).endswith('index.html#home'))
     # 🎬 the tour: the see-through body, the camera flies organ to organ (pelvis -> head) with a caption
@@ -536,7 +539,7 @@ async def body(b):
     check('no JavaScript errors (body)', not errs, str(errs[:3])); await pg.close()
     ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
     ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)
-    await ph.goto(BODY_URL + '#liver'); await ph.wait_for_function(READY, timeout=90000); await ph.wait_for_timeout(800)
+    await ph.goto(BODY_URL + '#liver', wait_until='domcontentloaded'); await ph.wait_for_function(READY, timeout=90000); await ph.wait_for_timeout(800)
     box = await ph.evaluate("(() => { const c = document.getElementById('card').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [c.top, c.bottom, s.height, innerHeight]; })()")
     check('body (phone): the card is a bottom sheet and the drawing fills the space above it', box[1] <= box[3] + 1 and box[0] > box[3] * 0.4 and box[2] > 300 and abs(box[0] - (54 + box[2])) < 60, str(box))
     check('body (phone): nothing of the lists shows between the drawing and the sheet', not await ph.is_visible('#side'))
@@ -549,7 +552,7 @@ async def organs(b):
     pg = await b.new_page(viewport={'width': 1440, 'height': 860}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     rd = lambda f: f"window.ORGANS && ORGANS.MODEL && ORGANS.ST.f === '{f}' && document.getElementById('load').style.display === 'none'"
-    await pg.goto(ORGANS_URL + '#heart'); await pg.wait_for_function(rd('heart'), timeout=120000); await pg.wait_for_timeout(500)
+    await pg.goto(ORGANS_URL + '#heart', wait_until='domcontentloaded'); await pg.wait_for_function(rd('heart'), timeout=120000); await pg.wait_for_timeout(500)
     await pg.wait_for_function("window.MQTHUMB && document.querySelectorAll('#list .row img').length > 0", timeout=60000)
     n = await pg.evaluate('ORGANS.LIB.length')
     check('organs: the library lists every organ, with thumbnails', n >= 80 and await pg.locator('#list .row').count() == n and await pg.evaluate("[...document.querySelectorAll('#list .row img')].length") == n)
@@ -597,7 +600,7 @@ async def organs(b):
     check('no JavaScript errors (organs)', not errs, str(errs[:3])); await pg.close()
     ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
     ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)
-    await ph.goto(ORGANS_URL + '#lungs'); await ph.wait_for_function(rd('lungs'), timeout=120000); await ph.wait_for_timeout(500)
+    await ph.goto(ORGANS_URL + '#lungs', wait_until='domcontentloaded'); await ph.wait_for_function(rd('lungs'), timeout=120000); await ph.wait_for_timeout(500)
     over = await ph.evaluate("document.documentElement.scrollWidth - innerWidth")
     st = await ph.evaluate("(() => { const r = document.getElementById('stage').getBoundingClientRect(); return [r.width, r.height]; })()")
     check('organs (phone): no sideways scrolling, the drawing fills the width', over <= 1 and st[0] > 360 and st[1] > 380, str([over, st]))
