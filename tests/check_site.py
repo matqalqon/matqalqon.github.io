@@ -191,11 +191,11 @@ async def theory_pages(b):
     fit, lone = [], []
     for i in range(n):
         st = await pg.evaluate(f"""(() => {{ const b = document.querySelector('{TB}'), v = [...b.children].filter(e => !e.matches('.sch,.sth,.snav') && getComputedStyle(e).display !== 'none');
-            return [b.scrollHeight - b.clientHeight, v.length, v.length ? v[v.length - 1].matches('h4,h5,.wh') : false, MQ3.pg.i, b.querySelector('.sx').textContent]; }})()""")
+            return [b.scrollHeight - b.clientHeight, v.length, v.length ? v[v.length - 1].matches('h4,h5,.wh') : false, MQ3.pg.i, b.querySelector('.sx').getAttribute('aria-label') + ' ' + b.querySelector('.sx').textContent]; }})()""")
         if st[0] > 4: fit.append((i, st[0]))
         if st[2] and st[1] > 1: lone.append(i)
         check(f'pages: page {i + 1} is shown', st[3] == i and st[1] >= 1, str(st))
-        check(f'pages: page {i + 1} button', ('Davomi' in st[4]) == (i < n - 1), st[4])
+        check(f'pages: page {i + 1} button', ('Davomi' in st[4]) == (i < n - 1) and st[4].endswith('›'), st[4])
         if i < n - 1: await pg.click(TB + ' .sx'); await pg.wait_for_timeout(120)
     check('pages: every page fits without scrolling', not fit, str(fit))
     check('pages: no heading is left alone at the bottom of a page', not lone, str(lone))
@@ -205,9 +205,16 @@ async def theory_pages(b):
     check('pages: PageDown (a presentation clicker) shows the next page', (await pg.evaluate('MQ3.pg'))['i'] == 1)
     await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(300)
     check('pages: back from the first page goes to the previous subsection, at its last page', (await pg.inner_text(TB + ' .sth')).startswith('1.1.1') and (await pg.evaluate('MQ3.pg'))['i'] == n - 1)
+    nav = await pg.evaluate(f"""(() => {{ const q = s => document.querySelector('{TB} .snav ' + s), r = s => q(s).getBoundingClientRect();
+        return [q('.sp').textContent.trim(), q('.sx').textContent.trim(), Math.abs(r('.tgb').top + r('.tgb').height / 2 - r('.pgc').top - r('.pgc').height / 2) < 4, Math.abs(r('.sp').right - r('.sn').left) < 30 && Math.abs(r('.sx').left - r('.sn').right) < 30]; }})()""")
+    check('pages: the arrows have no words and hold the page counter between them, "taught" on the same row (owner, 2026-12-21)', nav == ['‹', '›', True, True], str(nav))
+    small = (await pg.evaluate('MQ3.pg'))['n']; fz0 = await pg.evaluate(f"+getComputedStyle(document.querySelector('{TB}')).getPropertyValue('--fz') || 1")
+    await pg.set_viewport_size({'width': 1920, 'height': 1080}); await pg.wait_for_timeout(600)
+    fz1 = await pg.evaluate(f"+getComputedStyle(document.querySelector('{TB}')).getPropertyValue('--fz')"); big = (await pg.evaluate('MQ3.pg'))['n']
+    check('pages: on a big screen the theory text grows and a page holds more (fewer pages)', fz1 > fz0 + 0.15 and big < small, str([fz0, fz1, small, big]))
     check('no JavaScript errors (theory pages)', not errs, str(errs[:3]))
     await pg.close()
-    print('theory pages: slides, Davomi / Keyingi, PageDown')
+    print('theory pages: slides, ‹ page › arrows, PageDown, text that grows with the screen')
 
 async def taught_logic(b):
     # a subsection is marked taught only while its theory is on the screen (teacher review 2026-12-19, second round):
@@ -321,6 +328,10 @@ async def composer(b):
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
     await pg.click('#homeM'); await pg.wait_for_timeout(200)
     check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
+    await pg.click('#homeM'); await pg.wait_for_timeout(200)
+    check('home: pressed again, a subject hides its topics (owner, 2026-12-21)', await pg.locator('#homeP .chb').count() == 0 and await pg.locator('#homeP .hg.bioT').count() == 0
+          and await pg.locator('#homeP .sjb.on').count() == 0)
+    await pg.click('#homeM'); await pg.wait_for_timeout(200)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
