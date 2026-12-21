@@ -36,3 +36,51 @@ const rememberAcct = u => { try { if (u && u.email) localStorage.setItem(GACC, u
 const autoSignIn = () => { try { if (!lastAcct() || localStorage.getItem(GOUT) || sessionStorage.getItem('matqalqon-auto')) return false; sessionStorage.setItem('matqalqon-auto', '1'); return true; } catch (e) { return false; } };
 function signOutLocal() { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); try { localStorage.setItem(GOUT, '1'); } catch (e) {} }
 const BRAND = '<svg viewBox="0 0 64 64" width="34" height="34" aria-hidden="true"><defs><linearGradient id="bgx" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19c29f"/><stop offset="1" stop-color="#0e8a73"/></linearGradient></defs><path d="M32 4 56 13v17c0 15-10 26-24 30C18 56 8 45 8 30V13z" fill="url(#bgx)"/><path d="M38 17c-4-1-6 2-6.5 6l-2.5 18c-.5 3-2 4-4.5 3.4" fill="none" stroke="#ffc226" stroke-width="4" stroke-linecap="round"/></svg>';
+// the AI helper of the biology pages: the same assistants as the maths lessons (ChatGPT, Claude, Gemini, Perplexity,
+// DeepSeek, Grok), the student's own pick ("my AI", matqalqon-ai, shared with the maths app) first; the question opens
+// ready in the ones that take it in the address, and is copied for the others
+const AIP = [['ChatGPT', 'https://chatgpt.com/?q=', false], ['Claude', 'https://claude.ai/new?q=', false], ['Gemini', 'https://gemini.google.com/app', true],
+  ['Perplexity', 'https://www.perplexity.ai/search?q=', false], ['DeepSeek', 'https://chat.deepseek.com/', true], ['Grok', 'https://grok.com/?q=', false]];
+const AIT = {
+  uz: { t: '🤖 AI yordamchi', q: 'Savolingiz', mine: "Mening AI'm (belgilang):", pick: 'Siz tanlagan', ready: 'savol tayyor ochiladi', copy: "nusxalab ochadi — joylashtiring",
+    copied: "Savol nusxalandi. Ochilgan oynada maydonni bosib turing va «Joylashtirish»ni tanlang.", close: 'Yopish' },
+  ru: { t: '🤖 ИИ-помощник', q: 'Ваш вопрос', mine: 'Мой ИИ (отметьте):', pick: 'Ваш выбор', ready: 'открывается с вопросом', copy: 'копирует и открывает — вставьте',
+    copied: 'Вопрос скопирован. В открывшемся окне нажмите и удерживайте поле ввода, затем выберите «Вставить».', close: 'Закрыть' },
+  en: { t: '🤖 AI helper', q: 'Your question', mine: 'My AI (tap to mark):', pick: 'Your pick', ready: 'opens with the question', copy: 'copies and opens — paste it',
+    copied: 'Question copied. In the window that opens, press and hold the text box and choose "Paste".', close: 'Close' } };
+function copyText(s) {
+  try { if (window.Android && Android.copy) { Android.copy(s); return; } } catch (e) {}
+  try { if (navigator.clipboard) { navigator.clipboard.writeText(s).catch(() => {}); return; } } catch (e) {}
+  const a = document.createElement('textarea'); a.value = s; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove();
+}
+function aiSheet(question) {
+  const T = AIT[LANG]; let mine = ''; try { mine = localStorage.getItem('matqalqon-ai') || ''; } catch (e) {}
+  let el = $('aiSheet');
+  if (!el) { el = document.createElement('div'); el.id = 'aiSheet'; document.body.appendChild(el);
+    const st = document.createElement('style'); st.textContent = `#aiSheet{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(10,14,24,.5);padding:12px}
+#aiSheet>div{background:#fff;color:#1d2433;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:16px 16px 18px;box-shadow:0 20px 60px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif}
+#aiSheet h3{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;align-items:center}#aiSheet h3 button{border:1px solid #dde3ec;background:#fff;border-radius:10px;padding:4px 10px;font-size:14px}
+#aiSheet textarea{width:100%;box-sizing:border-box;min-height:84px;border:1px solid #dde3ec;border-radius:12px;padding:10px;font:inherit;resize:vertical}
+#aiSheet .lb{margin:12px 0 6px;font-size:12.5px;color:#5b6577;font-weight:600}#aiSheet .my{display:flex;flex-wrap:wrap;gap:6px}
+#aiSheet .my button{border:1px solid #dde3ec;background:#fff;border-radius:999px;padding:5px 11px;font:600 13px system-ui}#aiSheet .my button.on{background:#0e8a73;border-color:#0e8a73;color:#fff}
+#aiSheet .pv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#aiSheet .pv a{display:block;border:1px solid #dde3ec;border-radius:12px;padding:9px 11px;text-decoration:none;color:inherit;font-weight:700}
+#aiSheet .pv a.on{border-color:#0e8a73;background:#eaf7f3}#aiSheet .pv a b{font-size:11px;color:#0e8a73;margin-left:6px}#aiSheet .pv small{display:block;font-weight:400;color:#5b6577;font-size:11.5px}
+#aiSheet .msg{margin-top:10px;font-size:12.5px;color:#0e8a73;min-height:1em}`; document.head.appendChild(st); }
+  el.innerHTML = `<div role="dialog" aria-label="${esc(T.t)}"><h3>${esc(T.t)}<button data-aix aria-label="${esc(T.close)}">✕</button></h3>
+    <div class="lb">${esc(T.q)}</div><textarea id="aiSQ"></textarea><div class="lb">${esc(T.mine)}</div><div class="my" id="aiSM"></div><div class="pv" id="aiSP"></div><div class="msg" id="aiSMsg"></div></div>`;
+  $('aiSQ').value = question;
+  const links = () => {
+    const q = $('aiSQ').value.trim() || question, order = AIP.map((x, i) => i).sort((a, b) => (AIP[b][0] === mine) - (AIP[a][0] === mine));
+    $('aiSM').innerHTML = AIP.map(([n]) => `<button data-n="${esc(n)}" class="${n === mine ? 'on' : ''}">${esc(n)}</button>`).join('');
+    $('aiSP').innerHTML = order.map(i => { const [n, url, cp] = AIP[i];
+      return `<a href="${esc(cp ? url : url + encodeURIComponent(q))}" target="_blank" rel="noopener" data-i="${i}" class="${n === mine ? 'on' : ''}">${esc(n)}${n === mine ? `<b>${esc(T.pick)}</b>` : ''}<small>${esc(cp ? T.copy : T.ready)}</small></a>`; }).join('');
+  };
+  links(); el.style.display = 'grid';
+  if (!aiSheet.esc) { aiSheet.esc = true; document.addEventListener('keydown', e => { const x = $('aiSheet'); if (e.key === 'Escape' && x && x.style.display !== 'none') x.style.display = 'none'; }); }
+  $('aiSQ').oninput = links;
+  el.onclick = e => {
+    if (e.target === el || e.target.closest('[data-aix]')) { el.style.display = 'none'; return; }
+    const b = e.target.closest('#aiSM button'); if (b) { mine = mine === b.dataset.n ? '' : b.dataset.n; try { localStorage.setItem('matqalqon-ai', mine); } catch (_) {} links(); return; }
+    const a = e.target.closest('#aiSP a'); if (a) { copyText($('aiSQ').value.trim() || question); $('aiSMsg').textContent = AIP[+a.dataset.i][2] ? T.copied : ''; }
+  };
+}

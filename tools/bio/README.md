@@ -7,7 +7,7 @@ git clone --depth 1 https://github.com/niuxito/human-body /tmp/human-body   # Bo
 cd tools/bio && npm i --no-save gltfpack
 node dump.mjs /tmp/human-body        # decode every structure -> raw/*.bin and boxes.json (names, bounding boxes)
 python3 mapping.py                   # structure -> organ id of content/bio/organs.py (or ctx_musc / ctx_rep / dropped) -> map.json
-node pack.mjs                        # one mesh per organ, simplified and compressed -> out/core.js, musc.js, skin.js
+node pack.mjs                        # (ONLY=skin node pack.mjs repacks one pack) one mesh per organ, simplified and compressed -> out/core.js, musc.js, skin.js
 cp out/*.js ../../app/bio/models/
 ```
 
@@ -34,5 +34,7 @@ Wrap `out.glb` as `app/bio/models/detail/<name>.js` = `(window.MQDETAIL=window.M
 then add it to `DETAIL` and `CREDIT` in `app/bio/body.js` (which organs use it, which parts to keep, a turn to face
 the front) and a row to `app/bio/models/LICENSE.md`.
 
-`thumbs.py` renders the organ atelier's list thumbnails from the built page (`python3 build/build_site.py` first) into
+`drawn.py` exports the organs the body page draws itself (no atlas mesh) to `app/bio/models/drawn.js` for the library; run it after changing them in `body.js`.
+
+`thumbs.py` renders the 3D organ library's list thumbnails (all 83 pages) from the built page (`python3 build/build_site.py` first) into
 `app/bio/models/thumbs.js`; run it again after adding or changing a model in `content/bio/library.py`.

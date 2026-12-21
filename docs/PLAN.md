@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-20 (Priority 6 phase 1: the 3D human body).
+Last updated: 2026-12-21 (Priority 6: the 3D organ library, the scan, the home page).
 
 ## How we work (the owner's rules)
 
@@ -179,9 +179,11 @@ The owner sent three O'zMU programs of direction 60510100-Biologiya (Botanika, O
   - The owner's phone feedback (2026-12-21): the bones now have a real bone surface, the eyes are realistic, the outer ears, nose and gums no longer stick out of the bare skull, and the ear has a realistic close-up (outer, middle and inner ear).
   - The owner's next feedback ("the body looks like parts from different sources", "ayol should have breasts", "both skeletons look the same", "two types: skeleton and see-through"): the realistic organ models now sit inside the whole body; the female body has its own shape (pelvis, waist, shoulders, size) and breasts (organ 85); the dock has 🦴 *Skelet* / 🩻 *Shaffof* (see-through, the chosen organ highlighted in place). Blender could not run here, so gltf-transform does the model work (`docs/DECISIONS.md`).
   - Checks: `tests/check_bio.py` (CI, with Maths) and the `body` test in `tests/check_site.py`.
-  - The owner's two reference videos (2026-12-21): **the organ atelier, `organs.html`** (home: *Fanlar → A'zolar atelyesi*; a light page, one realistic organ on a pedestal, hotspots on its parts, facts, cross-section, favourites, ▶ *how it works* with steps and animations, 15 organs) and on the body page a **🎬 tour** through the see-through body plus *🔬 Batafsil 3D* links from organ cards (`docs/DECISIONS.md`).
+  - The owner's two reference videos (2026-12-21): **the organ atelier, `organs.html`** (now the 3D organ library; a light page, one realistic organ on a pedestal, hotspots on its parts, facts, cross-section, favourites, ▶ *how it works* with steps and animations, 15 organs) and on the body page a **🎬 tour** through the see-through body plus *🔬 Batafsil 3D* links from organ cards (`docs/DECISIONS.md`).
   - Checks for both: `tests/check_bio.py` (library data) and the `organs` test in `tests/check_site.py`.
-- [ ] **Teacher:** check the atelier's facts and step texts (`content/bio/library.py`).
+  - The owner's 15 screenshots (2026-12-21): the atelier became the **3D organ library** (*Biologiya → 3D a'zolar kutubxonasi*): every organ (83 pages: 18 realistic models, the rest real BodyParts3D anatomy, small organs among their neighbours), a 🩻 **scan** of every organ's inside (tissue, arteries, veins, nerves), no sparks and no pedestal. The home page is a full page (`#home`); *Ask AI* on both biology pages opens the student's own AI as in the maths; whole-body specialists light up organs; the female breasts are drawn as muscle and the female groin is natural skin (the male parts cut out and covered by a smooth patch, no darkening); the skin is rebuilt at full detail with a realistic skin shader; the lungs stay inside the ribs (`docs/DECISIONS.md`).
+  - The skull without front teeth: that model is a scan of a real skull specimen that lost them; it is left as it is.
+- [ ] **Teacher:** check the library's facts and step texts (`content/bio/library.py`).
 - [ ] **Teacher:** check the organ cards (text and facts) and the Uzbek and Russian specialist names.
 - [ ] Phase 2: the other animations and the 12 anatomy topics as lessons.
 - [ ] Phase 3: Botanika. Phase 4: Metodika (teacher tools). Phase 5: the other courses.

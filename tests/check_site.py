@@ -276,8 +276,10 @@ async def composer(b):
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    check('home: a Subjects row links to the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'Biology' in await pg.inner_text('#homeBio'))
-    check('home: a Subjects row links to the organ atelier', await pg.get_attribute('#homeLib', 'href') == 'organs.html')
+    check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
+    check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
+          and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
+    check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
     await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)
@@ -433,8 +435,8 @@ async def body(b):
             if (!c.classList.contains('open') || !t.includes(o.t[L]) || !t.includes('OAN1204') || !c.querySelector('.chip.doc, .chip.surg')) out.push('organ ' + o.id);
             if (/(?<!is )\\bundefined\\b|\\bNaN\\b|\\[object Object\\]/.test(t)) out.push('bad text ' + o.id); }
           for (const s of BODY.D.spec) { BODY.openSpec(s.id); const t = document.getElementById('card').innerText;
-            if (!t.includes(s.t[L]) || (!s.all && !document.querySelector('#card .chip[data-org]'))) out.push('spec ' + s.id);
-            if (!s.all && (!BODY.ST.focus || !BODY.ST.focus.ids.size)) out.push('spec focus ' + s.id); }
+            if (!t.includes(s.t[L]) || ((!s.all || s.show) && !document.querySelector('#card .chip[data-org]'))) out.push('spec ' + s.id);
+            if ((!s.all || s.show) && (!BODY.ST.focus || !BODY.ST.focus.ids.size)) out.push('spec focus ' + s.id); }
           return out; }""")
         check(f'body ({lang}): every organ card and specialist card is complete', not res, str(res[:5]))
         for tab in ('sys', 'doc', 'sci', 'course'):
@@ -468,9 +470,15 @@ async def body(b):
     check('body: female shows the uterus and hides the testes', await pg.evaluate('BODY.G.uterus.visible && !BODY.G.testes.visible'))
     try: await pg.wait_for_function('BODY.FEM.value === 1', timeout=60000)
     except Exception: pass
-    check('body: the female body has its own shape (smaller, reshaped) and breasts', await pg.evaluate(
-        "BODY.FEM.value === 1 && BODY.G.femur.parent.scale.x < 0.95 && BODY.G.breasts.visible && BODY.G.breasts.children.length >= 2 && !BODY.G.prostate.visible"))
+    check('body: the female body has its own shape (smaller, reshaped) and breasts drawn as muscle', await pg.evaluate(
+        "BODY.FEM.value === 1 && BODY.G.femur.parent.scale.x < 0.95 && BODY.G.breasts.children.length >= 1 && !BODY.G.prostate.visible"))
+    fem = await pg.evaluate("BODY.loadAll().then(() => BODY.SKF.map(([m, f, p]) => [m.visible, f.visible, p.visible, m.geometry.index.count, f.geometry.index.count, p.geometry.index.count]))")
+    check(f'body: the female skin is natural (male parts cut out, a smooth patch shown, the male skin hidden) {fem}',
+          len(fem) >= 1 and all(not a and b and c and 0 < m - f < m * 0.1 and p > 0 for a, b, c, m, f, p in fem))
     await pg.click('[data-sex="m"]')
+    try: await pg.wait_for_function('BODY.FEM.value === 0', timeout=60000)
+    except Exception: pass
+    check('body: the male skin is back unchanged', await pg.evaluate("BODY.SKF.every(([m, f, p]) => m.visible && !f.visible && !p.visible)"))
     try: await pg.wait_for_function("BODY.REALDONE.has('heart') && BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.real)", timeout=60000); real = True
     except Exception: real = False
     check('body: the realistic heart model sits inside the whole body (the anatomy mesh stays as a pointer target)', real and await pg.evaluate(
@@ -496,6 +504,10 @@ async def body(b):
     except Exception: det = False
     check('body: the chosen heart is shown as the realistic textured model, credited on its card', det and not await pg.evaluate('BODY.G.heart.visible')
           and 'CC BY 4.0' in await pg.inner_text('#card .mc'))
+    await pg.click('#card [data-act="ai"]'); await pg.wait_for_timeout(200)
+    check('body: Ask AI opens the student\'s AI chooser, as in the maths', await pg.is_visible('#aiSheet') and await pg.locator('#aiSP a').count() >= 5)
+    await pg.keyboard.press('Escape'); await pg.wait_for_timeout(100)
+    check('body: Escape closes the AI chooser', not await pg.is_visible('#aiSheet'))
     # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
     # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
     b1 = await pg.evaluate('BODY.beat()')
@@ -540,8 +552,8 @@ async def organs(b):
     await pg.goto(ORGANS_URL + '#heart'); await pg.wait_for_function(rd('heart'), timeout=120000); await pg.wait_for_timeout(500)
     await pg.wait_for_function("window.MQTHUMB && document.querySelectorAll('#list .row img').length > 0", timeout=60000)
     n = await pg.evaluate('ORGANS.LIB.length')
-    check('organs: the library lists every organ, with thumbnails', n >= 15 and await pg.locator('#list .row').count() == n and await pg.evaluate("[...document.querySelectorAll('#list .row img')].length") == n)
-    check('organs: the heart stands on the pedestal with a hotspot for every part, each on its surface', await pg.evaluate(
+    check('organs: the library lists every organ, with thumbnails', n >= 80 and await pg.locator('#list .row').count() == n and await pg.evaluate("[...document.querySelectorAll('#list .row img')].length") == n)
+    check('organs: the heart has a hotspot for every part, each on its surface', await pg.evaluate(
         "ORGANS.PARTS.length === ORGANS.D.lib.find(e => e.f === 'heart').parts.length && ORGANS.PARTS.every(p => p.hit)") and await pg.locator('#dots .dot').count() == await pg.evaluate('ORGANS.PARTS.length'))
     await pg.click('#info [data-p="aorta"]'); await pg.wait_for_timeout(400)
     check('organs: a part opens its label on the drawing', await pg.evaluate("ORGANS.ST.part") == 'aorta' and await pg.is_visible('#pop') and len(await pg.inner_text('#pop')) > 10)
@@ -554,16 +566,34 @@ async def organs(b):
     await pg.click('#stepF'); await pg.wait_for_timeout(200)
     check('organs: the next step moves on', await pg.evaluate('ORGANS.ST.step') == 1)
     await pg.click('#stepX')
+    await pg.click('#scanB'); await pg.wait_for_function("ORGANS.SCAN && ORGANS.ST.scan", timeout=120000)
+    check('organs: the scan shows the inside (tissue and vessels in X-ray) with a legend', await pg.evaluate("ORGANS.SCAN.children[0].children.length > 0 && ORGANS.SCAN.children[1].children.length > 0 && !ORGANS.MODEL.visible")
+          and await pg.is_visible('#scanL') and 'arter' in (await pg.inner_text('#scanL')).lower())
+    await pg.click('#scanB'); await pg.wait_for_timeout(200)
+    check('organs: the scan closes', not await pg.evaluate('ORGANS.ST.scan') and await pg.evaluate('ORGANS.MODEL.visible'))
+    check('organs: no pedestal disc, no sparks', await pg.evaluate("!ORGANS.PED.geometry || ORGANS.PED.geometry.type === 'PlaneGeometry'") and 'SPARK' not in await pg.evaluate("Object.keys(ORGANS).join()"))
+    # every organ of the body has a page: an anatomy mesh, a realistic model, or the organ among real neighbours
+    check('organs: every organ of the body has a page', await pg.evaluate("Object.keys(ORGANS.D.org).every(id => ORGANS.D.skip.includes(id) || ORGANS.LIB.some(e => e.org === id))"))
+    for f, kind in (('femur', 'mesh'), ('thyroid', 'model'), ('kneej', 'ctx')):
+        await pg.evaluate(f"location.hash = '{f}'"); await pg.wait_for_function(rd(f), timeout=120000)
+        ok = await pg.evaluate("(() => { const b = ORGANS.MODEL && new ORGANS.MODEL.constructor(); let n = 0; ORGANS.MODEL.traverse(o => { if (o.isMesh) n++; }); return n; })()")
+        check(f'organs: the anatomy page {f} ({kind}) shows its 3D model and credit', ok > 0 and len(await pg.inner_text('#credit')) > 5 and len(await pg.inner_text('#info')) > 60)
+    await pg.click('#scanB'); await pg.wait_for_function("ORGANS.SCAN && ORGANS.ST.scan", timeout=120000)
+    check('organs: an anatomy page has the scan too', await pg.evaluate("ORGANS.SCAN.children[0].children.length > 0")); await pg.click('#scanB')
     bad = []
-    for f in await pg.evaluate('ORGANS.LIB.map(e => e.f)'):
+    for f in await pg.evaluate('ORGANS.LIB.filter(e => !e.gen).map(e => e.f)'):
         await pg.evaluate(f"location.hash = '{f}'"); await pg.wait_for_function(rd(f), timeout=120000)
         miss = await pg.evaluate("ORGANS.PARTS.filter(p => !p.hit).map(p => p.key)")
         if miss or await pg.locator('#dots .dot').count() != await pg.evaluate('ORGANS.PARTS.length'): bad.append((f, miss))
-    check('organs: every organ loads and every hotspot finds its surface', not bad, str(bad))
+    check('organs: every realistic organ loads and every hotspot finds its surface', not bad, str(bad))
     for lang, word in (('ru', 'Сердце'), ('en', 'Heart'), ('uz', 'Yurak')):
         await pg.click(f'#langs [data-l={lang}]'); await pg.wait_for_timeout(100)
         check(f'organs ({lang}): the list and card are translated', word in await pg.inner_text('#list') and len(await pg.inner_text('#info')) > 200)
-    check('organs: links to the 3D body and the maths', await pg.get_attribute('#bodyA', 'href') == 'body.html' and await pg.get_attribute('#mathA', 'href') == 'index.html')
+    check('organs: links to the 3D body and the maths; the logo opens the home page', await pg.get_attribute('#bodyA', 'href') == 'body.html' and await pg.get_attribute('#mathA', 'href') == 'index.html'
+          and await pg.get_attribute('#homeA', 'href') == 'index.html#home')
+    await pg.evaluate("location.hash = 'heart'"); await pg.wait_for_function(rd('heart'), timeout=120000)
+    await pg.click('#aiB'); await pg.wait_for_timeout(200)
+    check('organs: Ask AI opens the student\'s AI chooser (not one site)', await pg.is_visible('#aiSheet') and await pg.locator('#aiSP a').count() >= 5 and len(await pg.input_value('#aiSQ')) > 10)
     check('no JavaScript errors (organs)', not errs, str(errs[:3])); await pg.close()
     ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
     ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)

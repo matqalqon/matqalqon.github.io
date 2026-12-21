@@ -134,7 +134,7 @@ const COL = {
   kidneys: ['#7e3328', 0.4, 0.55, 1], ureters: ['#e0c26a', 0.45, 0.4, 1], bladder: ['#d9b45a', 0.4, 0.5, 0.92], urethra: ['#e0c26a', 0.45, 0.4, 1],
   testes: ['#d9a0a8', 0.45, 0.5, 1], prostate: ['#b87a8a', 0.45, 0.4, 1], ovaries: ['#e3b0b3', 0.5, 0.4, 1], tubes: ['#d4878f', 0.45, 0.5, 1], uterus: ['#c97880', 0.45, 0.5, 1],
   pituitary: ['#c97a8a', 0.45, 0.4, 1], pineal: ['#c98f86', 0.45, 0.4, 1], thyroid: ['#a8463f', 0.42, 0.5, 1], parathyroid: ['#e5b04a', 0.45, 0.4, 1],
-  adrenals: ['#d9a441', 0.5, 0.4, 1], breasts: ['#d4947a', 0.66, 0.05, 1], skin: ['#d9a58c', 0.6, 0.1, 0.22] };
+  adrenals: ['#d9a441', 0.5, 0.4, 1], breasts: ['#9e3a40', 0.5, 0.3, 1], skin: ['#d9a58a', 0.52, 0.08, 1] };
 // Real tissue does not look like plastic: each material gets, in its shader, a fine 3D noise that mottles the colour and
 // bumps the surface (liver lobules, muscle fibres, porous bone), the creases of the mesh darkened (or, on the heart, filled
 // with yellow fat: 'cav' below), and a soft glowing rim when the organ is chosen or under the pointer.
@@ -162,9 +162,12 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   'testes~duct': { c: '#e0c7a0' }, 'testes~epi': { c: '#c98a8a' }, 'prostate~ves': { c: '#c8a07c' },
   musc: { c: '#8c2530', c2: '#b0414a', mx: 0.5, amp: 0.13, f: 34, st: [1, 0.12, 1], bump: 0.008, cav: '#3a0a10', ck: 0.9, r: 0.5, cc: 0.35 },
   tendon: { c: '#e8dfcc', c2: '#d6c6a6', st: [1, 0.15, 1], r: 0.35, cc: 0.6 },
-  skin: { amp: 0.05, f: 30, bump: 0.002, ck: 0 },
+  // skin: warm, mottled, fine pores, a rosy tint in its creases; the light scatters under it (FEM_SKIN block in mat())
+  skin: { c: '#d9a58a', c2: '#c98673', mx: 0.5, amp: 0.1, f: 9, bump: 0.0012, cav: '#a0604f', ck: 0.55, r: 0.52, cc: 0.08 },
+  breasts: { c: '#9a3038', c2: '#c25a5e', mx: 0.45, amp: 0.1, f: 30, st: [1, 0.3, 1], bump: 0.006, cav: '#4a1016', ck: 0.8, r: 0.5, cc: 0.3 },
 };
 const GLSL = `
+uniform float uFem, uRS;
 uniform vec3 uC2, uCav, uGlowC; uniform float uMx, uAmp, uF, uBump, uCk, uGlow; uniform vec3 uSt;
 uniform sampler2D uTex; uniform float uTexK, uTexS;
 varying vec3 vWP; varying float vCav; varying vec3 vWN;
@@ -192,6 +195,7 @@ vec2 femD(vec3 p){ return vec2(abs(p.x) - 0.95, p.y - 11.62); }
 float femB(vec3 p){ vec2 d = femD(p); return 0.4 * exp(-dot(d, d) / 0.17) * smoothstep(0.35, 0.95, p.z) * (1.0 - smoothstep(1.45, 1.75, abs(p.x))); }
 vec3 femP(vec3 p, float soft){
   float h = soft * femB(p); p.z += uFem * h; p.y -= uFem * 0.12 * h;
+  // (the female groin: natural skin without the male parts, made once on the CPU, see femGroin)
   float ax = abs(p.x), arm = smoothstep(1.5, 1.8, ax) * step(6.2, p.y);
   float chest = smoothstep(10.4, 11.6, p.y), hip = exp(-pow((p.y - 8.6) / 1.25, 2.0)), waist = exp(-pow((p.y - 10.3) / 0.5, 2.0));
   float k = mix(1.0 - 0.075 * chest + 0.14 * hip - 0.08 * waist, 1.0, smoothstep(13.9, 14.5, p.y));
@@ -251,11 +255,24 @@ function mat(look, extra = {}, key = '') {
           vec3 tx = texture2D(uTex, vWP.yz * uTexS).rgb * w.x + texture2D(uTex, vWP.xz * uTexS).rgb * w.y + texture2D(uTex, vWP.xy * uTexS).rgb * w.z;
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * tx / vec3(0.57, 0.48, 0.38), uTexK * 0.85); }
         #endif
-        diffuseColor.rgb = mix(diffuseColor.rgb, uCav, clamp(vCav * uCk, 0.0, 0.92));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, uCav, clamp(vCav * uCk, 0.0, 0.92));
+        #ifdef FEM_SKIN
+        { vec3 q = vWP / uRS; float pore = n3(vWP * 260.0);
+          // rosier where blood is near the surface (face, hands, knees, elbows, feet), a little paler on the trunk
+          float rosy = smoothstep(13.2, 14.6, q.y) * 0.5 + (1.0 - smoothstep(0.4, 1.2, q.y)) * 0.4 + smoothstep(2.4, 2.9, abs(q.x)) * 0.35
+            + exp(-pow((q.y - 3.9) / 0.35, 2.0)) * 0.3 * smoothstep(0.2, 0.6, q.z);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.86, 0.82), clamp(rosy, 0.0, 0.6));
+          diffuseColor.rgb *= 0.94 + 0.08 * pore; }
+        #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float hh = tn * uBump * 60.0; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(hh), dFdy(hh)), faceDirection); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += uGlowC * uGlow * (0.25 + pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0));`);
+        totalEmissiveRadiance += uGlowC * uGlow * (0.25 + pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.0));`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        #ifdef FEM_SKIN
+        // light scattered under the skin: a warm wrap of the diffuse light into the shadow side
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.16, 0.06, 0.04);
+        #endif`);
   };
   m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? 'tissue-skin' : 'tissue';
   return m;
@@ -280,11 +297,92 @@ function addCav(geo) {
   for (let i = 0; i < n; i++) cav[i] = Math.max(0, Math.min(1, cav[i] * 4.5));
   geo.setAttribute('cav', new THREE.BufferAttribute(cav, 1));
 }
+// The female body is the male skin reshaped (FEMV), so its groin is made natural here, once, on the CPU. A smoothing
+// pass (Laplacian, the skin outside held fixed) finds the male parts: the skin that has to move far to lie flat. The
+// female skin is the same mesh without those triangles, and a new patch of skin, a smooth surface spanned across the
+// opening (rings smoothed the same way, a little dome, the skin's own normals on its edge), covers it. Shown from half
+// way through the morph; the male body is unchanged.
+const SKF = [];   // [male skin mesh, female skin mesh, patch]
+function femGroin(m) {
+  const geo = m.geometry, P = geo.attributes.position, n = P.count; if (!geo.index) return;
+  m.updateMatrix(); const M = m.matrix, Mi = M.clone().invert(), v = new THREE.Vector3(), I = geo.index.array;
+  const B = new Float32Array(n * 3), key = new Map(), w = new Int32Array(n);   // body coordinates; the welded vertex of each
+  for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); B[i * 3] = v.x; B[i * 3 + 1] = v.y; B[i * 3 + 2] = v.z;
+    const k = Math.round(v.x * 1e4) + ',' + Math.round(v.y * 1e4) + ',' + Math.round(v.z * 1e4); if (!key.has(k)) key.set(k, i); w[i] = key.get(k); }
+  const inR = i => { const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2]; return Math.abs(x) < FG.x && y > FG.y0 && y < FG.y1 && z > FG.z; };
+  const nb = new Map(), link = (a, b) => { if (a === b) return; let s = nb.get(a); if (!s) nb.set(a, s = new Set()); s.add(b); };
+  for (let k = 0; k < I.length; k += 3) for (let e = 0; e < 3; e++) { const a = w[I[k + e]], b = w[I[k + (e + 1) % 3]]; if (inR(a)) link(a, b); if (inR(b)) link(b, a); }
+  const R = [...nb.keys()]; if (!R.length) return;
+  const X = new Float32Array(B), NB = R.map(a => [...nb.get(a)]);
+  for (let it = 0; it < FG.it; it++) R.forEach((a, j) => { let sx = 0, sy = 0, sz = 0; const L = NB[j];
+    for (const b of L) { sx += X[b * 3]; sy += X[b * 3 + 1]; sz += X[b * 3 + 2]; } X[a * 3] = sx / L.length; X[a * 3 + 1] = sy / L.length; X[a * 3 + 2] = sz / L.length; });
+  let mv = new Set(R.filter(a => Math.hypot(X[a * 3] - B[a * 3], X[a * 3 + 1] - B[a * 3 + 1], X[a * 3 + 2] - B[a * 3 + 2]) > FG.mv));
+  { // one clean piece: the largest connected part, one ring wider, with the skin it encloses
+    const comp = s0 => { const c = new Set([s0]), st = [s0]; while (st.length) { const a = st.pop(); for (const b of nb.get(a) || []) if (mv.has(b) && !c.has(b)) { c.add(b); st.push(b); } } return c; };
+    let best = new Set(), done = new Set(); for (const a of mv) if (!done.has(a)) { const c = comp(a); c.forEach(x => done.add(x)); if (c.size > best.size) best = c; }
+    for (let r = 0; r < FG.grow; r++) { const add = []; best.forEach(a => (nb.get(a) || []).forEach(b => { if (nb.has(b)) add.push(b); })); add.forEach(b => best.add(b)); }
+    const out = new Set(), st = R.filter(a => !best.has(a) && [...nb.get(a)].some(b => !nb.has(b)));   // flood from the region's edge
+    st.forEach(a => out.add(a)); while (st.length) { const a = st.pop(); for (const b of nb.get(a)) if (nb.has(b) && !best.has(b) && !out.has(b)) { out.add(b); st.push(b); } }
+    R.forEach(a => { if (!out.has(a)) best.add(a); }); mv = best; }
+  // the male parts: the largest edge-connected set of triangles with all three corners moved, with whatever it encloses
+  const T = I.length / 3, tw = k => [w[I[k * 3]], w[I[k * 3 + 1]], w[I[k * 3 + 2]]], ek = (a, b) => a < b ? a + '_' + b : b + '_' + a;
+  const ET = new Map(); for (let k = 0; k < T; k++) { const t = tw(k); for (let e = 0; e < 3; e++) { const kk = ek(t[e], t[(e + 1) % 3]); let r = ET.get(kk); if (!r) ET.set(kk, r = []); r.push(k); } }
+  const gen = new Uint8Array(T); for (let k = 0; k < T; k++) gen[k] = tw(k).every(a => mv.has(a)) ? 1 : 0;
+  const comps = want => { const lab = new Int32Array(T).fill(-1), sizes = []; for (let k0 = 0; k0 < T; k0++) { if (gen[k0] !== want || lab[k0] >= 0) continue;
+      const id = sizes.length, st = [k0]; lab[k0] = id; let c = 0;
+      while (st.length) { const k = st.pop(); c++; const t = tw(k); for (let e = 0; e < 3; e++) for (const j of ET.get(ek(t[e], t[(e + 1) % 3]))) if (gen[j] === want && lab[j] < 0) { lab[j] = id; st.push(j); } }
+      sizes.push(c); } return [lab, sizes]; };
+  { const [lab, sz] = comps(1), big = sz.indexOf(Math.max(...sz)); for (let k = 0; k < T; k++) if (gen[k] && lab[k] !== big) gen[k] = 0; }
+  { const [lab, sz] = comps(0), big = sz.indexOf(Math.max(...sz)); for (let k = 0; k < T; k++) if (!gen[k] && lab[k] !== big) gen[k] = 1; }
+  const keep = []; for (let k = 0; k < T; k++) if (!gen[k]) keep.push(I[k * 3], I[k * 3 + 1], I[k * 3 + 2]);
+  // the opening: the edges between a kept triangle and a removed one, walked in the kept triangles' direction
+  const out = new Map(); for (let k = 0; k < T; k++) { if (gen[k]) continue; const t = tw(k);
+    for (let e = 0; e < 3; e++) { const a = t[e], b = t[(e + 1) % 3]; if (ET.get(ek(a, b)).some(j => gen[j])) { let o = out.get(a); if (!o) out.set(a, o = []); o.push(b); } } }
+  const loops = [];
+  for (const s0 of out.keys()) { while (out.get(s0).length) { const L = [s0]; let c = out.get(s0).pop();
+      while (c !== s0 && out.get(c) && out.get(c).length && L.length < 5000) { L.push(c); c = out.get(c).pop(); }
+      if (c === s0 && L.length > 2) loops.push(L); } }
+  if (!loops.length) return;
+  // the patch: rings from the edge to the middle, smoothed with the edge fixed, then lifted a little along its normals
+  const pp = [], pi = [], fixed = [];
+  const N0 = (() => { const g = new THREE.BufferGeometry(), wp = new Float32Array(B), wi = new Uint32Array(I.length);   // the skin's welded normals, in body space
+    for (let k = 0; k < I.length; k++) wi[k] = w[I[k]]; g.setAttribute('position', new THREE.BufferAttribute(wp, 3)); g.setIndex(new THREE.BufferAttribute(wi, 1)); g.computeVertexNormals(); return g.attributes.normal; })();
+  for (const L of loops) { const N = L.length, K = Math.max(3, Math.round(N / 5)), base = pp.length / 3, c = [0, 0, 0];
+    L.forEach(a => { c[0] += B[a * 3] / N; c[1] += B[a * 3 + 1] / N; c[2] += B[a * 3 + 2] / N; });
+    for (let r = 0; r < K; r++) L.forEach(a => { const t = r / K; for (let d = 0; d < 3; d++) pp.push(B[a * 3 + d] * (1 - t) + c[d] * t); fixed.push(r === 0 ? a : -1); });
+    pp.push(...c); fixed.push(-1); const ctr = base + K * N, at = (r, i) => base + r * N + (i % N);
+    for (let r = 0; r < K; r++) for (let i = 0; i < N; i++) {
+      if (r < K - 1) pi.push(at(r, i + 1), at(r, i), at(r + 1, i), at(r, i + 1), at(r + 1, i), at(r + 1, i + 1));
+      else pi.push(at(r, i + 1), at(r, i), ctr); } }
+  const pn = pp.length / 3, pnb = Array.from({ length: pn }, () => new Set());
+  for (let k = 0; k < pi.length; k += 3) for (let e = 0; e < 3; e++) { const a = pi[k + e], b = pi[k + (e + 1) % 3]; pnb[a].add(b); pnb[b].add(a); }
+  const free = [...Array(pn).keys()].filter(i => fixed[i] < 0), FB = free.map(i => [...pnb[i]]);
+  for (let it = 0; it < FG.pit; it++) free.forEach((a, j) => { let sx = 0, sy = 0, sz = 0; const L = FB[j];
+    for (const b of L) { sx += pp[b * 3]; sy += pp[b * 3 + 1]; sz += pp[b * 3 + 2]; } pp[a * 3] = sx / L.length; pp[a * 3 + 1] = sy / L.length; pp[a * 3 + 2] = sz / L.length; });
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); pg.setIndex(pi); pg.computeVertexNormals();
+  const phi = new Float32Array(pn); let pm = 0;
+  for (let it = 0; it < FG.pit; it++) free.forEach((a, j) => { let s = 0; for (const b of FB[j]) s += phi[b]; phi[a] = s / FB[j].length + 1; });
+  free.forEach(a => { pm = Math.max(pm, phi[a]); }); const nr = pg.attributes.normal;
+  free.forEach(a => { const k = FG.dome * phi[a] / (pm || 1); pp[a * 3] += nr.getX(a) * k; pp[a * 3 + 1] += nr.getY(a) * k; pp[a * 3 + 2] += nr.getZ(a) * k; });
+  pg.attributes.position.array.set(pp); pg.computeVertexNormals();
+  for (let i = 0; i < pn; i++) if (fixed[i] >= 0) nr.setXYZ(i, N0.getX(fixed[i]), N0.getY(fixed[i]), N0.getZ(fixed[i]));   // the seam: the skin's own normals
+  // back to the skin mesh's own (quantised) coordinates
+  const Mn = new THREE.Matrix3().getNormalMatrix(Mi);
+  for (let i = 0; i < pn; i++) { v.fromBufferAttribute(pg.attributes.position, i).applyMatrix4(Mi); pg.attributes.position.setXYZ(i, v.x, v.y, v.z);
+    v.fromBufferAttribute(nr, i).applyMatrix3(Mn).normalize(); nr.setXYZ(i, v.x, v.y, v.z); }
+  addCav(pg);
+  const fg = new THREE.BufferGeometry(); for (const k in geo.attributes) fg.setAttribute(k, geo.attributes[k]); fg.setIndex(keep);
+  const fm = new THREE.Mesh(fg, m.material), pm2 = new THREE.Mesh(pg, m.material);
+  for (const x of [fm, pm2]) { x.position.copy(m.position); x.quaternion.copy(m.quaternion); x.scale.copy(m.scale); x.userData.id = 'skin'; x.userData.t = m.userData.t; x.visible = false; }
+  SKF.push([m, fm, pm2]); return [fm, pm2];
+}
+function femSkin() { const f = FEM.value >= 0.5; SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; }); }
+const FG = { x: 0.45, y0: 5.9, y1: 8.0, z: -0.7, it: 1500, mv: 0.06, grow: 1, pit: 300, dome: 0.08 };   // the groin region (body dm), the moved limit, the passes
 const TMATS = {};   // organ~tissue -> material
 function tmat(id, t) {
   const key = t ? id + '~' + t : id;
   if (!TMATS[key]) TMATS[key] = id.startsWith('ctx_') ? mat(id === 'ctx_rep' ? ['#c98a86', 0.5, 0.3, 1] : t === 'tendon' ? LOOK.tendon : 'musc', {}, t === 'tendon' ? 'tendon' : id === 'ctx_rep' ? '' : 'musc')
-    : mat(COL[id] || (ORG[id] && ORG[id].sys === 'musc' ? 'musc' : 'bone'), id === 'skin' ? { depthWrite: false } : {}, ORG[id] && ORG[id].sys === 'musc' && !TIS[key] ? 'musc' : key);
+    : mat(COL[id] || (ORG[id] && ORG[id].sys === 'musc' ? 'musc' : 'bone'), {}, ORG[id] && ORG[id].sys === 'musc' && !TIS[key] ? 'musc' : key);
   return TMATS[key];
 }
 function organ(id) {
@@ -327,11 +425,12 @@ function addModel(root) {
     if (!id) continue;
     m.matrixWorld.decompose(m.position, m.quaternion, m.scale); m.removeFromParent();
     if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-    addCav(m.geometry);
+    addCav(m.geometry); const fem = id === 'skin' ? femGroin(m) : null;
     if (id.startsWith('ctx_')) { const sys = id === 'ctx_rep' ? 'rep' : 'musc';
       m.material = tmat(id, t);
       CTX[id] = CTX[id] || { sys, list: [] }; CTX[id].list.push(m); ROOT.add(m); continue; }
     m.material = tmat(id, t); m.userData.id = id; m.userData.t = t; G[id].add(m); MESHES.push(m);
+    if (fem) fem.forEach(x => { x.material = m.material; x.userData.t = t; G[id].add(x); MESHES.push(x); }), femSkin();
   }
 }
 // heartbeat and breathing: scale the heart about its centre and the lungs about their tops
@@ -356,7 +455,7 @@ function afterCore() {
 // fit: organs whose box the model fills; show: parts kept; parts: [part, organ that holds it]; ry: turn; sex: only then
 const REAL = [
   { f: 'heart', fit: ['heart'] },
-  { f: 'lungs', fit: ['lungR', 'lungL', 'trachea', 'bronchi'], hide: ['lungR', 'lungL', 'bronchi', 'trachea'] },
+  { f: 'lungs', fit: ['lungR', 'lungL', 'trachea', 'bronchi'], shrink: 0.94, hide: ['lungR', 'lungL', 'bronchi', 'trachea'] },
   { f: 'liver', fit: ['liver', 'gallbladder'], show: /liver|gallbladder/, parts: [[/gallbladder/, 'gallbladder']], ry: Math.PI / 2 },
   { f: 'stomach', fit: ['stomach'] },
   { f: 'intestine', fit: ['smallint', 'largeint'], parts: [[/Tunntarm/, 'smallint'], [/Tjocktarm/, 'largeint']] },
@@ -395,7 +494,7 @@ async function realOrgans() {
     if (mb.isEmpty() || tb.isEmpty()) continue;
     const ms = mb.getSize(V(0, 0, 0)), ts = tb.getSize(V(0, 0, 0));
     let k = [ts.x / ms.x, ts.y / ms.y, ts.z / ms.z]; const avg = Math.cbrt(k[0] * k[1] * k[2]);
-    k = k.map(v => Math.min(avg * 1.2, Math.max(avg * 0.83, v)));
+    k = k.map(v => Math.min(avg * 1.2, v) * (d.shrink || 1));   // never wider than the anatomy on any axis
     if (Math.abs(Math.sin(d.ry || 0)) > 0.7) k = [k[2], k[1], k[0]];   // the model's own x and z are turned
     sc.scale.set(...k); sc.updateMatrixWorld(true);
     const b2 = new THREE.Box3(); meshes.forEach(o => b2.expandByObject(o));
@@ -586,8 +685,7 @@ sides(s => { put('ovaries', bumpy(ellGeo(V(0, 0, 0), [0.1, 0.06, 0.07]), 0.05, 3
 // breasts: fat and the milk glands in front of the chest muscle (the skin above them is shaped by the shader, see FEM)
 sides(s => { put('breasts', deform(ellGeo(V(0, 0, 0), [0.56, 0.52, 0.4]), v => { const lat = v.x * s;
     if (v.z < 0) v.z *= 0.15; v.y -= 0.2 * Math.max(0, v.z / 0.4) * Math.max(0, 0.5 - v.y / 0.52); v.z -= 0.55 * Math.max(0, lat) * Math.max(0, lat); }).translate(s * 0.95, 11.7, 0.98));
-  put('breasts', ellGeo(V(s * 0.97, 11.56, 1.36), [0.09, 0.09, 0.03]), mat(['#b06e60', 0.55, 0.25, 1], {}, 'breasts~areola'));
-  put('breasts', ellGeo(V(s * 0.97, 11.56, 1.385), [0.03, 0.03, 0.03]), mat(['#9a5a4f', 0.55, 0.25, 1], {}, 'breasts~areola')); });
+});
 const SEXED = { testes: 'm', prostate: 'm', ovaries: 'f', tubes: 'f', uterus: 'f', breasts: 'f' };
 
 // blood: small red and blue drops moving along the limb vessels; nerve signals: bright dots running down the nerves
@@ -626,7 +724,9 @@ const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringif
 const topicIds = n => D.org.filter(o => n === 1 ? o.sys === 'skel' : o.topic === n).map(o => o.id);
 const inSys = (o, sys) => o.sys === sys || o.also.includes(sys);
 const sexOK = id => !SEXED[id] || SEXED[id] === ST.sex;
-const visible = id => sexOK(id) && !ST.hidden.has(ORG[id].sys);
+// thin structures just under the skin poke through it: hidden while the skin is on (they show again without it)
+const UNDER = new Set(['arteries', 'veins', 'nerves', 'trachea', 'larynx', 'thyroid', 'parathyroid', 'lymphnodes', 'salivary', 'urethra']);
+const visible = id => sexOK(id) && !ST.hidden.has(ORG[id].sys) && !(UNDER.has(id) && !ST.hidden.has('skin') && ST.mode !== 'glass');
 // focus = { kind: 'sys'|'spec'|'topic'|'organ', id, ids:Set } : the highlighted organs; others fade
 function focusIds() { return ST.focus ? ST.focus.ids : null; }
 const SOFT = (id, m) => id === 'ear' || id === 'nose' || (id === 'teeth' && m.userData.t === 'gum');
@@ -643,19 +743,21 @@ function applyLook() {
     g.visible = solo ? f.has(id) && !(DET.visible && DET.userData.id === id)
       : glass ? sexOK(id) && (o.sys === 'skin' || (o.sys !== 'musc' && !ST.hidden.has(o.sys)) || !!(f && f.has(id)))
       : visible(id) || !!(f && f.has(id) && sexOK(id));
-    const faded = !solo && f && !f.has(id), on = ST.sel === id, hov = ST.hover === id && !on, xr = glass && !(f && f.has(id)) && !hov;
+    const faded = !solo && f && !f.has(id), on = ST.sel === id, hov = ST.hover === id && !on && !(glass && o.sys === 'skin'), xr = glass && !(f && f.has(id)) && !hov;
     g.traverse(m => { if (!m.isMesh) return; const mt = m.material;
       // the outer ear, the nose cartilage and the gums belong under the skin: on the bare skeleton they look stuck on
       if (SOFT(id, m)) m.visible = solo || !ST.hidden.has('skin') || !!(f && f.has(id));
-      // the breasts are soft tissue over the chest muscle: shown with the muscles or the skin
-      if (id === 'breasts') m.visible = solo || glass || !ST.hidden.has('skin') || !ST.hidden.has('musc') || !!(f && f.has(id));
+      // under the opaque skin the realistic models cannot be seen, but the lungs' windpipe would poke out at the neck
+      if (m.userData.real) m.visible = solo || glass || ST.hidden.has('skin') || !!(f && f.has(id));
+      // the breasts: the milk glands over the chest muscle, drawn like a muscle; shown with the muscle layer
+      if (id === 'breasts') m.visible = solo || glass || (ST.hidden.has('skin') && !ST.hidden.has('musc')) || !!(f && f.has(id));   // drawn as muscle, with the muscles (under the skin: hidden)
       if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
       const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? Math.max(mt.userData.op, 0.92) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
-      mt.opacity = op; mt.depthWrite = id !== 'skin' && op >= 0.6;
+      mt.opacity = op; mt.depthWrite = op >= 0.6;
       mt.blending = xr ? THREE.AdditiveBlending : THREE.NormalBlending;
-      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : xr ? 1.2 : 0; }
+      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.55) : 0; }
       else if (mt.emissive) { mt.emissive.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.emissiveIntensity = on ? 0.22 : hov ? 0.12 : xr ? 0.5 : 0; } });
   }
   for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
@@ -673,7 +775,7 @@ function pick(ev) {
   lifted(() => ray.setFromCamera(ptr, camera));
   const f = focusIds();
   if (DET.visible && ray.intersectObject(DET, true).length) return DET.userData.id;
-  const hits = ray.intersectObjects(MESHES.filter(m => G[m.userData.id].visible && m.visible && (!f || f.has(m.userData.id))), false);
+  const hits = ray.intersectObjects(MESHES.filter(m => G[m.userData.id].visible && m.visible && (!f || f.has(m.userData.id)) && !(ST.mode === 'glass' && m.userData.id === 'skin')), false);
   if (!hits.length) return null;
   // deeper layers win when several are under the pointer (organs over bones over muscles over skin), so the
   // translucent skin and the ribs never block the organs behind them; the focused set (if any) is the whole choice
@@ -748,18 +850,20 @@ function openOrgan(id, opt = {}) {
     ${o.f ? `<p class="fact">💡 ${esc(tx(o.f))}</p>` : ''}
     <h3>${esc(u('who'))}</h3>${grp('docs', o.spec.filter(s => SPEC[s].kind === 'doc'))}${grp('surgs', o.spec.filter(s => SPEC[s].kind === 'surg'))}${grp('scis', sci)}
     <div class="lvl">🏫 ${esc(u('school'))}: ${esc(tx(D.school))}<br>🎓 ${esc(u('univ'))}: ${esc(tx(D.uni))}</div>
-    <div class="btns"><button data-act="alone">↺ ${esc(u('all'))}</button><button data-act="speak">${esc(u('listen'))}</button>${D.lib && D.lib[id] ? `<a class="lib" href="organs.html#${D.lib[id]}">${esc(u('lib'))}</a>` : ''}<a data-act="ai" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${encodeURIComponent(u('aiQ')(tx(o.t)))}">${esc(u('ai'))}</a></div>${modelCredit(id)}`);
+    <div class="btns"><button data-act="alone">↺ ${esc(u('all'))}</button><button data-act="speak">${esc(u('listen'))}</button>${D.lib && D.lib[id] ? `<a class="lib" href="organs.html#${D.lib[id]}">${esc(u('lib'))}</a>` : ''}<button data-act="ai">${esc(u('ai'))}</button></div>${modelCredit(id)}`);
   solo(id);
   setHash(id);
 }
 function openSpec(id) {
   const s = SPEC[id]; if (!s) return;
-  const ids = s.all ? D.org.map(o => o.id) : D.org.filter(o => o.spec.includes(id)).map(o => o.id);
-  ST.sel = null; setFocus(s.all ? null : { kind: 'spec', id, ids: new Set(ids) });
+  const all = s.all ? (s.show || []) : D.org.filter(o => o.spec.includes(id)).map(o => o.id);
+  if (all.length && !all.some(sexOK)) { ST.sex = SEXED[all[0]]; save(); renderDock(); applyLook(); if (ANIM.ready) realOrgans(); }   // an andrologist on the female body: switch it
+  const ids = all.filter(sexOK);
+  ST.sel = null; setFocus(ids.length ? { kind: 'spec', id, ids: new Set(ids) } : null);
   card(`<span class="sy" style="--c:${s.kind === 'doc' ? '#3d8fc4' : s.kind === 'surg' ? '#c45a5a' : '#5a9e4b'}">${esc(u('kind')[s.kind])}</span>
     <h2>${esc(tx(s.t))}</h2><div class="alt">${others(s.t)}</div><p>${esc(tx(s.d))}</p>
     <details open><summary>🎓 ${esc(u('path'))}</summary><p>${esc(tx(D.path[s.kind]))}</p></details>
-    <h3>${s.all ? esc(u('wholeBody')) : esc(u('organs')(ids.length))}</h3>${s.all ? '' : ids.map(organChip).join('')}`);
+    <h3>${s.all ? esc(u('wholeBody')) : esc(u('organs')(ids.length))}</h3>${ids.map(organChip).join('')}`);
   setHash(id); renderList();
 }
 function solo(id) {   // fly to the chosen organ, now alone on the stage; models still loading are framed when they arrive
@@ -861,11 +965,13 @@ document.addEventListener('click', e => {
     ks.forEach(k => off ? ST.hidden.add(k) : ST.hidden.delete(k)); save(); applyLook(); renderList(); renderDock(); return; }
   if (d.act === 'alone' && ST.sel) { closeCard(); return; }
   if (d.act === 'speak' && ST.sel) { speak(); return; }
+  if (d.act === 'ai' && ST.sel) { aiSheet(u('aiQ')(tx(ORG[ST.sel].t))); return; }
   if (b.id === 'focusX') { setFocus(null); renderList(); }
 });
 $('card').addEventListener('click', e => { if (e.target.id === 'card' && e.offsetY < 24) { $('card').classList.toggle('big'); offset(); } });
 $('q').addEventListener('input', e => { ST.q = e.target.value; renderList(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('card').classList.contains('open')) closeCard(); else if (ST.focus) { setFocus(null); renderList(); } } });
+const aiOpen = () => { const x = $('aiSheet'); return !!(x && x.style.display && x.style.display !== 'none'); };   // Escape closes the AI chooser first, alone
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !aiOpen()) { if ($('card').classList.contains('open')) closeCard(); else if (ST.focus) { setFocus(null); renderList(); } } });
 
 // ---------- 🎬 tour: in the see-through body the camera flies up, pelvis -> head, one organ at a time ----------
 const TOUR = { on: false, i: 0, t: 0, mode: 'skel', ids: [] };
@@ -951,7 +1057,7 @@ function frame(now) {
     ANIM.dia.position.y = -0.2 * b;
   }
   { const want = ST.sex === 'f' ? 1 : 0; if (FEM.value !== want) { FEM.value += Math.sign(want - FEM.value) * Math.min(Math.abs(want - FEM.value), Math.min(raw, 0.5) * 2.5);   // by real time (slow devices draw few frames)
-      RS.value = 1 - 0.06 * FEM.value; ROOT.scale.setScalar(RS.value); UCLIP.constant = -7.75 * RS.value; } }
+      RS.value = 1 - 0.06 * FEM.value; ROOT.scale.setScalar(RS.value); UCLIP.constant = -7.75 * RS.value; femSkin(); } }
   if (TOUR.on) { TOUR.t += dt; if (TOUR.t > 7) tourStep(TOUR.i + 1); }
   animateFlow(clock);
   // the chosen organ breathes a soft glow, so it stands out
@@ -972,4 +1078,4 @@ $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
 const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack));
-window.BODY = { TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+window.BODY = { SKF, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
