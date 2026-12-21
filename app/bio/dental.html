@@ -30,7 +30,10 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 #menu a:hover{background:#f6f0e9}#menu a.on{background:linear-gradient(90deg,#e2f4f0,#f3fbf9);border-color:#bfe5dd;color:#13695e}
 #menu a i{font-style:normal;width:22px;text-align:center}
 #main{position:relative;overflow:auto;padding:26px 34px 60px;scroll-behavior:smooth}
-#main section{max-width:980px;margin:0 auto 44px;scroll-margin-top:10px}
+#main section{max-width:980px;margin:0 auto 24px;scroll-margin-top:10px;display:none}#main section.on{display:block}
+.secnav{position:sticky;bottom:-60px;max-width:980px;margin:10px auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px 0 4px;background:linear-gradient(transparent,var(--card) 30%)}
+.secnav .pgc{grid-column:2;display:flex;align-items:center;gap:12px}.secnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--acc)}
+.secnav button:disabled{opacity:.35;cursor:default}.secnav button.nx{background:var(--acc);color:#fff;border-color:var(--acc)}.secnav span{font-size:13px;color:var(--mut);font-weight:700;text-align:center;min-width:120px}
 h1{font-family:var(--serif);font-weight:600;font-size:38px;margin:0 0 6px}
 h2{font-family:var(--serif);font-weight:600;font-size:27px;margin:0 0 14px;display:flex;gap:10px;align-items:center}
 h3{font-size:15px;margin:18px 0 8px}
@@ -121,13 +124,13 @@ ol.src{font-size:13.5px;line-height:1.55;color:#4b4139;padding-left:22px}
   .anat,.chart,.car{grid-template-columns:1fr}.v3{height:340px}
   header .home small{display:none}
 }
-@media (max-width:600px){header{padding:8px 10px;gap:6px}header .home div{display:none}header .nav{padding:4px 9px;font-size:12px}}
+@media (max-width:600px){header{padding:8px 10px;gap:6px}header .home div{display:none}header .nav{padding:4px 9px;font-size:12px}header #libA{display:none}}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
-  <span class="sp"></span><a class="nav" id="libA" href="organs.html#mouth"></a><a class="nav" id="bodyA" href="body.html#stomatolog"></a><div id="langs"></div>
+  <span class="sp"></span><a class="nav" id="crsA" href="biology.html#dent.1"></a><a class="nav" id="libA" href="organs.html#mouth"></a><a class="nav" id="bodyA" href="body.html#stomatolog"></a><div id="langs"></div>
 </header>
 <div id="app">
   <nav id="menu" class="panel"></nav>
@@ -145,7 +148,7 @@ const D = /*DENTAL*/null;
 const L = { uz: {}, ru: {}, en: {} };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const u = k => tx(D.ui[k]);
-const ST = { lay: null, set: 'perm', tooth: null, car: 0, qi: 0, qs: 0, qa: null, d3: { anat: true, types: true }, view: '3' };
+const ST = { lay: null, set: 'perm', tooth: null, car: 0, qi: 0, qs: 0, qa: null, d3: { anat: true, types: true }, view: '3', sec: 'over' };
 // ---------- the tooth: a molar in cross-section (one drawing, also used for the caries stages) ----------
 const OUT = 'M70 170C60 120 62 70 85 45C100 30 120 40 130 55C140 45 160 45 170 55C180 40 200 30 215 45C238 70 240 120 230 170C226 230 215 300 200 370C196 385 180 385 178 370C175 320 165 260 150 240C135 260 125 320 122 370C120 385 104 385 100 370C85 300 74 230 70 170Z';
 const ROOTS = 'M70 172C74 230 85 300 100 370C104 385 120 385 122 370C125 320 135 260 150 240C165 260 175 320 178 370C180 385 196 385 200 370C215 300 226 230 230 172';
@@ -222,7 +225,7 @@ function toothInfo() {
 const field = (k, v, c) => `<div class="${c || ''}"><b>${esc(u(k))}</b>${esc(tx(v))}</div>`;
 function render() {
   document.title = 'MatQalqon — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
-  $('libA').textContent = u('in3d'); $('bodyA').textContent = u('body');
+  $('libA').textContent = u('in3d'); $('bodyA').textContent = u('body'); $('crsA').textContent = '📚 ' + u('course');
   $('menu').innerHTML = D.sections.map(s => `<a href="#${s.id}" data-s="${s.id}"><i>${s.ic}</i>${esc(tx(s.t))}</a>`).join('');
   const sec = id => D.sections.find(s => s.id === id), H = id => `<h2><span>${sec(id).ic}</span>${esc(tx(sec(id).t))}</h2>`;
   const L0 = D.layers;
@@ -259,7 +262,8 @@ function render() {
   <section id="hist">${H('hist')}<div class="tl">${D.history.map(h => `<div><b>${esc(h.y[LANG])}</b><p>${esc(tx(h.t))}</p></div>`).join('')}</div></section>
   <section id="quiz">${H('quiz')}<div class="box" id="quizB">${quiz()}</div></section>
   <section id="src">${H('src')}<p class="note">${esc(u('srcNote'))}</p><ol class="src">${D.sources.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
-  spy(); mount3(); stillThumbs();
+  $('main').insertAdjacentHTML('beforeend', `<div class="secnav"><span class="pgc"><button data-sn="-1" aria-label="‹">‹</button><span id="snT"></span><button data-sn="1" aria-label="›">›</button></span></div>`);
+  showSec(ST.sec); mount3(); stillThumbs();
 }
 // a disease's or treatment's picture: the 3D stage (moved into the box when the card opens) or the 2D drawing, with tabs
 function fig(x) {
@@ -301,17 +305,20 @@ function quiz() {
     ${ans != null ? `<button class="nx" data-q="next">${esc(u('next'))} →</button>` : ''}`;
 }
 // the menu follows the section in view
-function spy() {
-  const m = $('main'), secs = [...m.querySelectorAll('section')];
-  const on = () => { const top = m.scrollTop + 80; let cur = secs[0].id; secs.forEach(s => { if (s.offsetTop <= top) cur = s.id; });
-    if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) cur = secs[secs.length - 1].id;
-    $('menu').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.s === cur)); };
-  m.onscroll = on; on();
+// one section at a time, chosen in the menu or with ‹ › (as the maths slides), instead of one long scrolling page
+function showSec(id) {
+  const secs = D.sections.map(s => s.id); if (!secs.includes(id)) id = secs[0]; ST.sec = id; const i = secs.indexOf(id);
+  document.querySelectorAll('#main section').forEach(s => s.classList.toggle('on', s.id === id));
+  $('menu').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.s === id));
+  const p = document.querySelector('[data-sn="-1"]'), n = document.querySelector('[data-sn="1"]');
+  if (p) { p.disabled = !i; n.disabled = i >= secs.length - 1; n.classList.toggle('nx', i < secs.length - 1); $('snT').textContent = `${i + 1} / ${secs.length} · ${tx(D.sections[i].t)}`; }
+  $('main').scrollTop = 0; dispatchEvent(new Event('resize'));
 }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-lay],[data-set],[data-t],[data-o],[data-q],[data-ai],[data-s],[data-d3],[data-vt]'); if (!t) return; const d = t.dataset;
+  const t = ev.target.closest('[data-lay],[data-set],[data-t],[data-o],[data-q],[data-ai],[data-s],[data-d3],[data-vt],[data-sn]'); if (!t) return; const d = t.dataset;
+  if (d.sn) { const ids = D.sections.map(s => s.id), j = ids.indexOf(ST.sec) + +d.sn; if (j >= 0 && j < ids.length) { showSec(ids[j]); try { history.replaceState(null, '', '#' + ids[j]); } catch (e) {} } return; }
   if (d.vt) { setView(d.vt); const c = t.closest('details'); if (c && window.MQSTAGE) window.MQSTAGE.open(c); return; }
-  if (d.s) { ev.preventDefault(); const el = $(d.s); if (el) $('main').scrollTo({ top: el.offsetTop - 10 }); try { history.replaceState(null, '', '#' + d.s); } catch (e) {} return; }
+  if (d.s) { ev.preventDefault(); showSec(d.s); try { history.replaceState(null, '', '#' + d.s); } catch (e) {} return; }
   if (d.lay) { pickLayer(ST.lay === d.lay ? null : d.lay); return; }
   if (d.d3) { const [k, v] = d.d3.split(':'); ST.d3[k] = v === '1'; t.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
     if (k === 'anat') $('toothBox').innerHTML = ST.d3.anat ? box3('tooth', u('cutNote')) : toothSVG(); else $('chartBox').innerHTML = chartBox(); mount3(); return; }
@@ -329,7 +336,7 @@ langBar(() => { const top = $('main').scrollTop; render(); $('main').scrollTop =
 render();
 // open a section, a disease (#d-caries) or a treatment (#t-rct) from the address
 (function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; const el = $(h); if (!el) return;
-  if (el.tagName === 'DETAILS') el.open = true; $('main').scrollTop = (el.closest('section') === el ? el : el).offsetTop - 10; })();
+  const sec = el.closest('section'); if (sec) showSec(sec.id); if (el.tagName === 'DETAILS') { el.open = true; requestAnimationFrame(() => { $('main').scrollTop = el.offsetTop - 10; }); } })();
 window.DENTAL = { D, ST, COL, pickLayer, pickTooth, setView };   // for tests: tests/check_site.py (dental)
 </script>
 <script type="module">

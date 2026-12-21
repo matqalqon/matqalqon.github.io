@@ -240,11 +240,15 @@ Every organ of the body has a page (83), each with a 🩻 scan of its inside; it
 | **0** | This plan (`docs/BIOLOGY_PLAN.md`), linked from `docs/PLAN.md` | merged (this PR) |
 | **1 ✓** | **The 3D body**, `body.html`: all systems, about 60 organs, cards in 3 languages, the Doctors / Scientists / Course tabs, search; the heartbeat and breathing animations; a link from the home page; `check_bio.py` and a `body` test; the Android copy | live on the site, checked on a phone size |
 | **2** | The other animations (blood flow, digestion, the nerve signal, kidney, eye, elbow) and the 12 anatomy topics as lessons: why / theory / examples / practice (questions generated from the organ data, so they are always correct) | live |
-| **3** | **Botanika**: the plant cell, tissues, root/stem/leaf sections, the flower (formula and diagram), seed and fruit as 3D scenes; the plant groups tree (algae → fungi → mosses → ferns → gymnosperms → flowering plants) with the families of module 2; the scientists of Uzbekistan named in the program | live |
+| **3 ✓ (first part)** | **Botanika** (in `biology.html`, 2026-12-21; module 2 families still to come): the plant cell, tissues, root/stem/leaf sections, the flower (formula and diagram), seed and fruit as 3D scenes; the plant groups tree (algae → fungi → mosses → ferns → gymnosperms → flowering plants) with the families of module 2; the scientists of Uzbekistan named in the program | live |
 | **4** | **Metodika**: for teachers and future teachers. Lesson types and methods as cards; a **technological map** builder that fills its rows from an app topic; a yearly calendar plan; assessment (the rating system); each sample-lesson area linked to its app topics | live |
 | **5** | The other courses of the plan, as the teacher sends their programs (zoology, cytology, physiology, genetics, ecology…) | per course |
 
 **Phase 1 starts right after this plan is merged.**
+
+## 5b. The course explorer, `biology.html` (2026-12-21)
+
+The courses of years 1–4 in the layout of the maths page: a list (years → courses → topics), and per topic *why*, *theory* (slides) and a *drawing* (3D scene, the 3D body at the topic, the dental scenes, or a Punnett square). No practice, as the owner asked. Data: `content/bio/course.py`; scenes: `app/bio/plant_stage.js`. Botanika, anatomy and Metodika follow the three programs; Sitologiya and Genetika are general first topics until the owner sends their programs.
 
 ## 6. What the teacher should check
 - The rows marked *(to check)* in the year plan, against the official *o'quv reja* of 60510100.

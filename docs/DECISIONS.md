@@ -201,3 +201,17 @@ The constraints behind most choices:
 - **Facts:** every number comes from the sources listed on the page (WHO 2022 and 2015, IADT 2020, ISO 3950/FDI, Ten Cate's Oral Histology, the 2017 periodontal classification, the original papers for the history). Where sources differ the text gives a range or says "about".
 - **Alternatives:** the BodyParts3D teeth of the body page (no layers inside, no single teeth); drawing a tooth by hand in three.js (less real).
 - **Expected result:** a lesson-ready page; the viewers draw only while on screen, so the page stays smooth.
+
+## Biology courses in their own page, built from data (2026-12-21)
+
+- **What:** `biology.html` shows the biology courses of years 1–4 with the layout of the maths page (list, mission cards, theory slides, a drawing pane). Its data is `content/bio/course.py`; the build adds the anatomy topics (from `organs.py`) and the dentistry topics (from `dental.py`).
+- **Why:** the owner asked for "the logic of the maths page" for biology, with university topics, theory only. A separate page keeps the maths explorer untouched ("don't touch Math yet") and reuses the biology data that already exists instead of copying it.
+- **Alternatives:** adding biology topics to `app.js` (would change the maths page and its tests); one long page per course (the owner rejected scrolling).
+- **Expected result:** every biology course can be taught like a maths topic, slide by slide, with a drawing beside it.
+
+## Botanika scenes built in code, not downloaded models (2026-12-21)
+
+- **What:** `app/bio/plant_stage.js` builds 17 scenes (cells, division, tissues, organs of the plant, plant groups, DNA) from three.js shapes, animated, with labels anchored to the parts.
+- **Why:** these are textbook diagrams (a leaf section, a dividing cell), not photographs: few free realistic models exist, they would be heavy, and diagrams built in code can show exactly the parts the program names and animate the process (mitosis phases, water in the xylem).
+- **Alternatives:** Sketchfab models (licences, size, wrong parts), 2D pictures only (the owner asked for 3D).
+- **Expected result:** a light page (about 340 kB) where each topic's parts are labelled in three languages and move.

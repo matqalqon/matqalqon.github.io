@@ -120,6 +120,8 @@ function dentalStage(COL) {
       const wisps = [0, 1, 2].map(i => { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.08, 0.2, 0), new THREE.Vector3(-0.08, 0.4, 0), new THREE.Vector3(0.05, 0.6, 0)]);
         const m = new THREE.Mesh(new THREE.TubeGeometry(c, 24, 0.025, 8), M('#7cb342', { transparent: true })); m.position.set(-0.3 + i * 0.3, 0.3, -0.3); S.add(m); return m; });
       return tt => wisps.forEach((m, i) => { const v = loop(tt + i * 0.8, 2.4); m.position.y = 0.3 + v * 0.5; m.material.opacity = Math.sin(v * Math.PI) * 0.9; }); },
+    // a healthy tooth in its gum and bone (the dentistry course's first topic)
+    tooth(S) { base(S); return () => {}; },
     // ---------- treatments ----------
     filling(S) { const { t } = base(S), dec = flat(DEEP, '#5b3a1e', 0.01, { transparent: true }), hole = flat(DEEP, '#3a3a40', 0.009, { transparent: true }), fill = flat(DEEP, '#fdfcf6', 0.011, { transparent: true });
       t.add(dec, hole, fill); const drill = new THREE.Group(), bit = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.012, 0.3, 12), M('#b8c0cc', { metalness: 0.8, roughness: 0.25 })), hand = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.5, 20), M('#e6edf3', { metalness: 0.3 }));
