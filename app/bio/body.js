@@ -16,7 +16,7 @@ const L = {
     introCourse: "Odam anatomiyasi (OAN1204, 1-kurs, 2-semestr): 12 ta ma'ruza mavzusi. Mavzuni bosing — uning a'zolari ko'rinadi.",
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
     where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`,
-    alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', ai: '🤖 AI dan so\'rash', path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
+    alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', lib: '🔬 Batafsil 3D', tour: '🎬 Sayohat', tourT: "Tana bo'ylab sayohat: kamera a'zodan a'zoga uchadi", tourStop: 'To\'xtatish', tourEnd: "Sayohat tugadi. Istalgan a'zoni bosing.", ai: '🤖 AI dan so\'rash', path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
     front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
     aiQ: (o) => `«${o}» a'zosi haqida o'zbek tilida, talaba uchun tushuntirib bering: tuzilishi, vazifasi va asosiy kasalliklari.`, close: 'Yopish' },
@@ -26,7 +26,7 @@ const L = {
     introCourse: 'Анатомия человека (OAN1204, 1 курс, 2 семестр): 12 тем лекций. Нажмите на тему — появятся её органы.',
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
     where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`,
-    alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', ai: '🤖 Спросить ИИ', path: 'Как стать', wholeBody: 'Работает со всем телом',
+    alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', lib: '🔬 Подробно 3D', tour: '🎬 Экскурсия', tourT: 'Экскурсия по телу: камера летит от органа к органу', tourStop: 'Стоп', tourEnd: 'Экскурсия окончена. Нажмите на любой орган.', ai: '🤖 Спросить ИИ', path: 'Как стать', wholeBody: 'Работает со всем телом',
     front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
     aiQ: (o) => `Объясни студенту на русском языке, что такое «${o}»: строение, функции и основные болезни.`, close: 'Закрыть' },
@@ -36,7 +36,7 @@ const L = {
     introCourse: 'Human Anatomy (OAN1204, year 1, semester 2): the 12 lecture topics. Press a topic to see its organs.',
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
     where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`,
-    alone: 'Only this', all: 'Show all', listen: '🔊 Listen', ai: '🤖 Ask AI', path: 'How to become one', wholeBody: 'Works with the whole body',
+    alone: 'Only this', all: 'Show all', listen: '🔊 Listen', lib: '🔬 Details 3D', tour: '🎬 Tour', tourT: 'A tour of the body: the camera flies from organ to organ', tourStop: 'Stop', tourEnd: 'The tour is over. Click any organ.', ai: '🤖 Ask AI', path: 'How to become one', wholeBody: 'Works with the whole body',
     front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
     aiQ: (o) => `Explain the ${o} to a university student: its structure, what it does and its main diseases.`, close: 'Close' } };
@@ -748,7 +748,7 @@ function openOrgan(id, opt = {}) {
     ${o.f ? `<p class="fact">💡 ${esc(tx(o.f))}</p>` : ''}
     <h3>${esc(u('who'))}</h3>${grp('docs', o.spec.filter(s => SPEC[s].kind === 'doc'))}${grp('surgs', o.spec.filter(s => SPEC[s].kind === 'surg'))}${grp('scis', sci)}
     <div class="lvl">🏫 ${esc(u('school'))}: ${esc(tx(D.school))}<br>🎓 ${esc(u('univ'))}: ${esc(tx(D.uni))}</div>
-    <div class="btns"><button data-act="alone">↺ ${esc(u('all'))}</button><button data-act="speak">${esc(u('listen'))}</button><a data-act="ai" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${encodeURIComponent(u('aiQ')(tx(o.t)))}">${esc(u('ai'))}</a></div>${modelCredit(id)}`);
+    <div class="btns"><button data-act="alone">↺ ${esc(u('all'))}</button><button data-act="speak">${esc(u('listen'))}</button>${D.lib && D.lib[id] ? `<a class="lib" href="organs.html#${D.lib[id]}">${esc(u('lib'))}</a>` : ''}<a data-act="ai" target="_blank" rel="noopener" href="https://chatgpt.com/?q=${encodeURIComponent(u('aiQ')(tx(o.t)))}">${esc(u('ai'))}</a></div>${modelCredit(id)}`);
   solo(id);
   setHash(id);
 }
@@ -816,6 +816,7 @@ function renderDock() {
   const md = [['skel', '🦴', 'mSkel'], ['glass', '🩻', 'mGlass']].map(([k, ic, t]) => `<button class="mode ${ST.mode === k ? 'on' : ''}" data-mode="${k}" title="${esc(u('modeT'))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
   $('dock').innerHTML = `<div class="grp">${md}</div>${ST.mode === 'glass' ? '' : `<div class="grp">${lay}</div>`}<div class="grp"><button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset" title="${esc(u('reset'))}">↺</button></div>
     <div class="grp"><button data-sex="${ST.sex === 'm' ? 'f' : 'm'}" class="sexb" title="${esc(u('male'))} / ${esc(u('female'))}">${ST.sex === 'm' ? '♂' : '♀'}<span> ${esc(u(ST.sex === 'm' ? 'male' : 'female').replace(/^[♂♀]\s*/, ''))}</span> ⇄</button></div>
+    <div class="grp"><button data-tour class="${TOUR.on ? 'on' : ''}" title="${esc(u('tourT'))}">${esc(u('tour'))}</button></div>
     <div class="grp"><button data-life class="${LIFE ? 'on' : ''}" title="${esc(u('lifeT'))}">❤<span> ${ST.bpm}</span></button></div>`;
   $('life').innerHTML = `<b>${esc(u('lifeT'))}</b><button data-anim class="${ST.anim ? 'on' : ''}">${esc(u('anim'))}</button>
     <label>${esc(u('bpm'))} <input type="range" id="bpm" min="40" max="180" value="${ST.bpm}"><b id="bpmV">${ST.bpm}</b></label>
@@ -845,13 +846,16 @@ document.addEventListener('click', e => {
   if (d.topic) { const n = +d.topic, on = ST.focus && ST.focus.kind === 'topic' && ST.focus.id === n;
     const ids = new Set(topicIds(n)); if (!on) keep(ids);
     setFocus(on ? null : { kind: 'topic', id: n, ids }); renderList(); return; }
-  if (d.org) { openOrgan(d.org, { fly: true }); return; }
+  if (d.org) { if (TOUR.on) { const id = d.org; TOUR.on = false; $('tour').hidden = true; ST.mode = TOUR.mode; renderDock(); applyLook(); openOrgan(id, { fly: true }); } else openOrgan(d.org, { fly: true }); return; }
   if (d.sp) { openSpec(d.sp); return; }
   if (d.v) { view(d.v); return; }
   if (d.sex) { ST.sex = d.sex; save(); if (ANIM.ready) realOrgans(); if (ST.sel && !sexOK(ST.sel)) closeCard(); renderDock(); applyLook(); renderList(); return; }
   if (d.mode) { if (ST.mode === d.mode) return; ST.mode = d.mode; save(); renderDock();
     if (ST.sel) { const id = ST.sel; DET.visible = false; applyLook(); solo(id); } else applyLook(); return; }
   if ('anim' in d) { ST.anim = !ST.anim; renderDock(); return; }
+  if ('tour' in d) { TOUR.on ? stopTour() : startTour(); return; }
+  if (d.tstep) { tourStep(TOUR.i + +d.tstep); return; }
+  if ('tstop' in d) { stopTour(); return; }
   if ('life' in d) { LIFE = !LIFE; renderDock(); return; }
   if (d.layer) { const ks = d.layer === 'skel' ? ['skel', 'joint'] : [d.layer], off = !ST.hidden.has(d.layer);
     ks.forEach(k => off ? ST.hidden.add(k) : ST.hidden.delete(k)); save(); applyLook(); renderList(); renderDock(); return; }
@@ -862,6 +866,33 @@ document.addEventListener('click', e => {
 $('card').addEventListener('click', e => { if (e.target.id === 'card' && e.offsetY < 24) { $('card').classList.toggle('big'); offset(); } });
 $('q').addEventListener('input', e => { ST.q = e.target.value; renderList(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('card').classList.contains('open')) closeCard(); else if (ST.focus) { setFocus(null); renderList(); } } });
+
+// ---------- 🎬 tour: in the see-through body the camera flies up, pelvis -> head, one organ at a time ----------
+const TOUR = { on: false, i: 0, t: 0, mode: 'skel', ids: [] };
+function startTour() {
+  TOUR.ids = (D.tour || []).filter(id => ORG[id] && sexOK(id)); if (!TOUR.ids.length) return;
+  if ($('card').classList.contains('open')) closeCard();
+  TOUR.on = true; TOUR.mode = ST.mode; TOUR.i = -1;
+  if (ST.mode !== 'glass') { ST.mode = 'glass'; DET.visible = false; }
+  renderDock(); applyLook(); tourStep(0);
+}
+function tourStep(i) {
+  if (!TOUR.on) return;
+  if (i >= TOUR.ids.length || i < 0) { const end = i >= TOUR.ids.length; stopTour(); if (end) toastTour(); return; }
+  TOUR.i = i; TOUR.t = 0; const id = TOUR.ids[i], o = ORG[id];
+  ST.sel = id; setFocus({ kind: 'organ', id, ids: new Set([id]) }, false); renderList(); $('focus').style.display = 'none'; solo(id); if (fly) fly.sp = 0.55;
+  const first = String(tx(o.d)).split(/(?<=[.!?])\s/)[0];
+  $('tour').hidden = false;
+  $('tour').innerHTML = `<span class="n">${i + 1}/${TOUR.ids.length}</span><div><b>${esc(tx(o.t))}</b><small>${esc(first)}</small></div>
+    <button data-tstep="-1" aria-label="◀">◀</button><button data-tstep="1" aria-label="▶">▶</button><button data-org="${id}">ℹ</button><button data-tstop>✕</button>`;
+}
+function stopTour() {
+  if (!TOUR.on) return; TOUR.on = false; $('tour').hidden = true;
+  ST.sel = null; setFocus(null);
+  if (ST.mode !== TOUR.mode) { ST.mode = TOUR.mode; DET.visible = false; }
+  renderDock(); applyLook(); renderList(); view('reset'); if (fly) fly.sp = 0.8;
+}
+function toastTour() { const t = $('focus'); if (!t) return; $('focusT').textContent = u('tourEnd'); $('focusX').textContent = '✕'; t.style.display = 'flex'; setTimeout(() => { if (!ST.focus) t.style.display = 'none'; }, 4000); }
 
 function speak() {
   const c = $('card'); if (!window.speechSynthesis) return;
@@ -908,7 +939,7 @@ function frame(now) {
   if (!renderer) return;
   const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now;
   if (first && stage.clientWidth) { first = false; resize(); camera.position.copy(HOME.p).add(V(14, 4, -6)); controls.update(); if (!ST.sel) view('reset'); }
-  if (fly) { fly.k = Math.min(1, fly.k + dt * 1.6); const e = 1 - Math.pow(1 - fly.k, 3);
+  if (fly) { fly.k = Math.min(1, fly.k + dt * (fly.sp || 1.6)); const e = 1 - Math.pow(1 - fly.k, 3);
     camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; }
   if (ST.anim) { beat = (beat + dt * ST.bpm / 60) % 1; breath = (breath + dt * ST.rr / 60) % 1; clock += dt; }
   if (ANIM.ready) {
@@ -921,6 +952,7 @@ function frame(now) {
   }
   { const want = ST.sex === 'f' ? 1 : 0; if (FEM.value !== want) { FEM.value += Math.sign(want - FEM.value) * Math.min(Math.abs(want - FEM.value), Math.min(raw, 0.5) * 2.5);   // by real time (slow devices draw few frames)
       RS.value = 1 - 0.06 * FEM.value; ROOT.scale.setScalar(RS.value); UCLIP.constant = -7.75 * RS.value; } }
+  if (TOUR.on) { TOUR.t += dt; if (TOUR.t > 7) tourStep(TOUR.i + 1); }
   animateFlow(clock);
   // the chosen organ breathes a soft glow, so it stands out
   if (ST.sel && G[ST.sel]) { const gl = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(now / 420)); G[ST.sel].traverse(m => { if (!m.isMesh) return; const U = m.material.userData.U; if (U) U.uGlow.value = gl; else if (m.material.emissive && m.material.colorWrite !== false) m.material.emissiveIntensity = gl * 0.6; }); }
@@ -940,4 +972,4 @@ $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
 const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack));
-window.BODY = { D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+window.BODY = { TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };

@@ -53,6 +53,11 @@ header .sp{flex:1}
 header .nav{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px;color:var(--ink);text-decoration:none;white-space:nowrap;background:#fff}
 header .nav:hover{border-color:var(--acc);color:var(--acc)}
 #tip{position:absolute;pointer-events:none;background:rgba(255,255,255,.95);color:#1d2433!important;color:#fff;font-size:13px;font-weight:600;padding:4px 9px;border-radius:8px;transform:translate(-50%,-140%);white-space:nowrap;display:none}
+#tour{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:rgba(16,22,34,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:8px 10px 8px 14px;color:#eef3fb;width:min(560px,calc(100% - 24px));z-index:3;animation:tin .5s ease}
+#tour[hidden]{display:none}#tour .n{font:700 15px/1 system-ui;color:#7cc8ff}#tour div{flex:1;min-width:0}#tour b{display:block;font-size:15px}#tour small{display:block;font-size:12.5px;color:#c4cfdf;line-height:1.35;max-height:3.9em;overflow:hidden}
+#tour button{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:9px;padding:5px 9px;font-size:13px;flex:none}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-8px)}}
+#card .btns a.lib{background:#0e8a73;color:#fff;border-color:#0e8a73}
 #focus{position:absolute;left:12px;top:12px;display:none;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;font-size:13.5px;font-weight:600;max-width:calc(100% - 24px)}
 #focus button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:12.5px}
 #card{position:absolute;right:12px;top:12px;bottom:72px;width:min(380px,calc(100% - 24px));background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px rgba(20,30,50,.16);overflow:auto;padding:16px 18px 18px;display:none;font-size:14.5px;line-height:1.5}
@@ -116,6 +121,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
     <div id="focus"><span id="focusT"></span><button id="focusX"></button></div>
     <div id="card"></div>
     <div id="life" hidden></div>
+    <div id="tour" hidden></div>
     <div id="dock"></div>
     <div id="nogl"></div>
     <div id="load"><i></i><span>3D…</span></div>

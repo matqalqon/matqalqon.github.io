@@ -119,6 +119,8 @@ bio = dict(sys=[dict(id=x['id'], col=x['col'], ic=x['ic'], t=ml(x['t']), d=ml(x[
            spec=[dict(id=x['id'], kind=x['kind'], all=x['all'], t=ml(x['t']), d=ml(x['d'])) for x in B_SPEC],
            path={k: ml(v) for k, v in B_PATH.items()}, course=[ml(c) for c in B_COURSE], school=ml(B_SCHOOL), uni=ml(B_UNI),
            org=[dict(id=o['id'], sys=o['sys'], also=o['also'], topic=o['topic'], spec=o['spec'], la=o['la'], t=ml(o['t']), w=ml(o['w']), d=ml(o['d']), u=ml(o['u']), f=ml(o['f']) if o['f'] else None) for o in B_ORG])
+from content.bio.library import LIB as B_LIB, ALSO as B_ALSO, TOUR as B_TOUR
+bio['lib'] = {**{e['org']: e['f'] for e in B_LIB}, **B_ALSO}; bio['tour'] = B_TOUR
 bjs = open(os.path.join(APP, 'bio', 'body.js')).read().replace('/*BODY*/null', json.dumps(bio, ensure_ascii=False))
 w = open(os.path.join(APP, 'bio', 'body.html')).read()
 w = w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*BODYJS*/', bjs.replace('</', '<\\/'))
@@ -127,3 +129,17 @@ open(os.path.join(DIST, 'body.html'), 'w').write(w)
 # the anatomy models (BodyParts3D, CC BY-SA; app/bio/models/LICENSE.md), loaded by body.html as bio/<pack>.js
 shutil.copytree(os.path.join(APP, 'bio', 'models'), os.path.join(DIST, 'bio'), dirs_exist_ok=True)
 print('built body.html', len(w), 'organs', len(B_ORG))
+# the organ library (content/bio/library.py -> organs.html): realistic models with parts, facts and how they work
+lib = dict(lib=[dict(f=e['f'], org=e['org'], t=ml(e['t']), tag=ml(e['tag']), anim=e['anim'], rot=e['rot'], only=e['only'],
+                     facts=[dict(kind=x['kind'], value=ml(x['value'])) for x in e['facts']],
+                     parts=[dict(key=p['key'], u=p['u'], v=p['v'], view=p['view'], name=ml(p['name']), what=ml(p['what'])) for p in e['parts']],
+                     steps=[dict(part=x['part'], text=ml(x['text'])) for x in e['steps']]) for e in B_LIB],
+           org={o['id']: dict(t=ml(o['t']), sys=o['sys'], la=o['la'], d=ml(o['d']), spec=o['spec']) for o in B_ORG},
+           sys={x['id']: dict(t=ml(x['t']), col=x['col'], ic=x['ic']) for x in B_SYS},
+           spec={x['id']: dict(t=ml(x['t']), kind=x['kind']) for x in B_SPEC})
+ojs = open(os.path.join(APP, 'bio', 'organs.js')).read().replace('/*LIB*/null', json.dumps(lib, ensure_ascii=False))
+w = open(os.path.join(APP, 'bio', 'organs.html')).read()
+w = w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*ORGANSJS*/', ojs.replace('</', '<\\/'))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'organs.html'), 'w').write(w)
+print('built organs.html', len(w), 'library', len(B_LIB))

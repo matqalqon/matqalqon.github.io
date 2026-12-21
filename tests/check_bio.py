@@ -59,5 +59,30 @@ for o in ORG:
     check(f'{n}: has a shape (app/bio/body.js or the models)', o['id'] in shapes)
 for sh in shapes - set(org_ids): check(f'shape {sh} in body.js has organ data', False)
 for i in range(2, 13): check(f'course topic {i} has organs', any(o['topic'] == i for o in ORG))   # topic 1 (bone tissue) shows the skeleton
+# the organ atelier (organs.html, content/bio/library.py): every page has its model, a real organ, parts with hotspots and texts
+from content.bio.library import LIB, ALSO, TOUR
+MODELS = os.path.join(ROOT, 'app', 'bio', 'models')
+fs = [e['f'] for e in LIB]
+check('library pages are unique', len(set(fs)) == len(fs))
+thumbs = open(os.path.join(MODELS, 'thumbs.js')).read() if os.path.exists(os.path.join(MODELS, 'thumbs.js')) else ''
+for e in LIB:
+    n = 'library ' + e['f']
+    check(f'{n}: its model app/bio/models/detail/{e["f"]}.js exists', os.path.exists(os.path.join(MODELS, 'detail', e['f'] + '.js')))
+    check(f'{n}: has a thumbnail (tools/bio/thumbs.py)', f'"{e["f"]}"' in thumbs)
+    check(f'{n}: is an organ of the body', e['org'] in org_ids)
+    check(f'{n}: animation is known', e['anim'] in ('none', 'beat', 'breath', 'wave', 'look', 'spark'))
+    text3(n + ' title', e['t']); text3(n + ' tag', e['tag'])
+    check(f'{n}: 3+ facts', len(e['facts']) >= 3)
+    for x in e['facts']: text3(f'{n} fact {x["kind"]}', x['value'])
+    keys = [p['key'] for p in e['parts']]
+    check(f'{n}: 4+ parts with unique keys', len(keys) >= 4 and len(set(keys)) == len(keys))
+    for p in e['parts']:
+        text3(f'{n} part {p["key"]}', p['name']); text3(f'{n} part {p["key"]} text', p['what'])
+        check(f'{n} part {p["key"]}: hotspot inside the box, a known side', -1 <= p['u'] <= 1 and -1 <= p['v'] <= 1 and p['view'] in 'fblr')
+    for st in e['steps']:
+        check(f'{n}: step part {st["part"]} exists', st['part'] is None or st['part'] in keys); text3(f'{n} step', st['text'])
+for k, f in ALSO.items(): check(f'library link {k} -> {f}', k in org_ids and f in fs)
+for k in TOUR: check(f'tour organ {k} exists', k in org_ids)
+print(len(LIB), 'library pages,', sum(len(e['parts']) for e in LIB), 'parts,', sum(len(e['steps']) for e in LIB), 'steps')
 print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
 sys.exit(1 if bad else 0)

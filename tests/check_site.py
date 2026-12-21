@@ -277,6 +277,7 @@ async def composer(b):
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
     check('home: a Subjects row links to the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'Biology' in await pg.inner_text('#homeBio'))
+    check('home: a Subjects row links to the organ atelier', await pg.get_attribute('#homeLib', 'href') == 'organs.html')
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
     await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)
@@ -510,6 +511,16 @@ async def body(b):
     await pg.goto(BODY_URL + '#nevrolog'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
     check('body: a #specialist link opens its card and lights up its organs', 'Nevrolog' in await pg.inner_text('#card') and await pg.evaluate("BODY.ST.focus && BODY.ST.focus.ids.has('cerebrum')"))
     check('body: the logo goes to the home page', (await pg.get_attribute('#homeA', 'href')).endswith('index.html#home'))
+    # 🎬 the tour: the see-through body, the camera flies organ to organ (pelvis -> head) with a caption
+    await pg.evaluate("BODY.openOrgan('heart')"); await pg.wait_for_timeout(200)
+    check('body: an organ with a 3D page links to the organ atelier', await pg.get_attribute('#card a.lib', 'href') == 'organs.html#heart')
+    await pg.click('#card .x'); await pg.click('#dock [data-tour]'); await pg.wait_for_timeout(300)
+    check('body: the tour starts in the see-through view at the first organ, with its caption', await pg.evaluate(
+        "BODY.TOUR.on && BODY.ST.mode === 'glass' && BODY.ST.sel === BODY.D.tour[0]") and await pg.is_visible('#tour') and len(await pg.inner_text('#tour b')) > 2)
+    await pg.click('#tour [data-tstep="1"]'); await pg.wait_for_timeout(200)
+    check('body: ▶ moves the tour to the next organ', await pg.evaluate("BODY.TOUR.i === 1 && BODY.ST.sel === BODY.D.tour[1]"))
+    await pg.click('#tour [data-tstop]'); await pg.wait_for_timeout(200)
+    check('body: ✕ ends the tour and brings back the skeleton view', await pg.evaluate("!BODY.TOUR.on && BODY.ST.mode === 'skel' && !BODY.ST.sel") and not await pg.is_visible('#tour'))
     check('no JavaScript errors (body)', not errs, str(errs[:3])); await pg.close()
     ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
     ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)
@@ -519,6 +530,49 @@ async def body(b):
     check('body (phone): nothing of the lists shows between the drawing and the sheet', not await ph.is_visible('#side'))
     await ph.screenshot(path=ROOT + '/.shots/body-phone.png')
     check('no JavaScript errors (body, phone)', not errs, str(errs[:3])); await ph.close()
+
+ORGANS_URL = 'file://' + ROOT + '/dist/organs.html'
+async def organs(b):
+    # the organ atelier (dist/organs.html): a library of 15 realistic organs, hotspots, facts, the cross-section and the guided "how it works"
+    pg = await b.new_page(viewport={'width': 1440, 'height': 860}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    rd = lambda f: f"window.ORGANS && ORGANS.MODEL && ORGANS.ST.f === '{f}' && document.getElementById('load').style.display === 'none'"
+    await pg.goto(ORGANS_URL + '#heart'); await pg.wait_for_function(rd('heart'), timeout=120000); await pg.wait_for_timeout(500)
+    await pg.wait_for_function("window.MQTHUMB && document.querySelectorAll('#list .row img').length > 0", timeout=60000)
+    n = await pg.evaluate('ORGANS.LIB.length')
+    check('organs: the library lists every organ, with thumbnails', n >= 15 and await pg.locator('#list .row').count() == n and await pg.evaluate("[...document.querySelectorAll('#list .row img')].length") == n)
+    check('organs: the heart stands on the pedestal with a hotspot for every part, each on its surface', await pg.evaluate(
+        "ORGANS.PARTS.length === ORGANS.D.lib.find(e => e.f === 'heart').parts.length && ORGANS.PARTS.every(p => p.hit)") and await pg.locator('#dots .dot').count() == await pg.evaluate('ORGANS.PARTS.length'))
+    await pg.click('#info [data-p="aorta"]'); await pg.wait_for_timeout(400)
+    check('organs: a part opens its label on the drawing', await pg.evaluate("ORGANS.ST.part") == 'aorta' and await pg.is_visible('#pop') and len(await pg.inner_text('#pop')) > 10)
+    await pg.click('[data-tool=cut]'); await pg.wait_for_timeout(200)
+    check('organs: the cross-section cuts the model', await pg.evaluate("ORGANS.ST.cut && ORGANS.renderer.localClippingEnabled") and await pg.is_visible('#cutR'))
+    await pg.click('[data-tool=cut]')
+    await pg.click('#playB'); await pg.wait_for_timeout(300)
+    s0 = await pg.evaluate('ORGANS.ST.step')
+    check('organs: "how it works" plays its steps with a caption', await pg.evaluate('ORGANS.ST.play') and s0 == 0 and await pg.is_visible('#steps') and len(await pg.inner_text('#stepP')) > 10)
+    await pg.click('#stepF'); await pg.wait_for_timeout(200)
+    check('organs: the next step moves on', await pg.evaluate('ORGANS.ST.step') == 1)
+    await pg.click('#stepX')
+    bad = []
+    for f in await pg.evaluate('ORGANS.LIB.map(e => e.f)'):
+        await pg.evaluate(f"location.hash = '{f}'"); await pg.wait_for_function(rd(f), timeout=120000)
+        miss = await pg.evaluate("ORGANS.PARTS.filter(p => !p.hit).map(p => p.key)")
+        if miss or await pg.locator('#dots .dot').count() != await pg.evaluate('ORGANS.PARTS.length'): bad.append((f, miss))
+    check('organs: every organ loads and every hotspot finds its surface', not bad, str(bad))
+    for lang, word in (('ru', 'Сердце'), ('en', 'Heart'), ('uz', 'Yurak')):
+        await pg.click(f'#langs [data-l={lang}]'); await pg.wait_for_timeout(100)
+        check(f'organs ({lang}): the list and card are translated', word in await pg.inner_text('#list') and len(await pg.inner_text('#info')) > 200)
+    check('organs: links to the 3D body and the maths', await pg.get_attribute('#bodyA', 'href') == 'body.html' and await pg.get_attribute('#mathA', 'href') == 'index.html')
+    check('no JavaScript errors (organs)', not errs, str(errs[:3])); await pg.close()
+    ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
+    ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)
+    await ph.goto(ORGANS_URL + '#lungs'); await ph.wait_for_function(rd('lungs'), timeout=120000); await ph.wait_for_timeout(500)
+    over = await ph.evaluate("document.documentElement.scrollWidth - innerWidth")
+    st = await ph.evaluate("(() => { const r = document.getElementById('stage').getBoundingClientRect(); return [r.width, r.height]; })()")
+    check('organs (phone): no sideways scrolling, the drawing fills the width', over <= 1 and st[0] > 360 and st[1] > 380, str([over, st]))
+    await ph.screenshot(path=ROOT + '/.shots/organs-phone.png')
+    check('no JavaScript errors (organs, phone)', not errs, str(errs[:3])); await ph.close()
 
 async def main():
     async with async_playwright() as p:
@@ -536,6 +590,7 @@ async def main():
         await flat_view(b)
         await phone_fit(b)
         await body(b)
+        await organs(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

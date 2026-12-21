@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MatQalqon — A'zolar atelyesi</title>
+<meta name="description" content="Realistic 3D organs in Uzbek, Russian and English: turn each organ, press its labelled parts, cut it open, and watch how it works step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
+<script src="config.js"></script>
+<style>
+:root{--ink:#2b2521;--mut:#8a7f76;--line:#eadfd5;--bg:#f7f1ea;--card:#fffdfa;--acc:#e8775a;--acc2:#f6d9cc;--serif:Fraunces,Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line);min-width:0}
+header .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+header .home b{font-family:var(--serif);font-size:20px;font-weight:600;white-space:nowrap}header .home small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sp{flex:1}
+header .nav{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;background:#fff}
+header .nav:hover{border-color:var(--acc);color:var(--acc)}
+#langs{display:flex;gap:4px}#langs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:700;font-size:12px;color:var(--mut)}#langs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#app{display:grid;grid-template-columns:270px 1fr 330px;gap:14px;padding:14px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(120,80,50,.06);min-height:0}
+/* the library */
+#lib{display:flex;flex-direction:column;padding:16px 12px 10px}
+#lib h4{margin:0 6px 10px;font-size:11px;letter-spacing:.14em;color:var(--mut);font-weight:700;display:flex;justify-content:space-between;align-items:center}
+#lib h4 button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:2px 8px;font-size:13px}
+#lib h4 button.on{background:var(--acc2);border-color:var(--acc)}
+#q{border:1px solid var(--line);border-radius:12px;padding:8px 11px;font:inherit;font-size:14px;background:#fff;margin:0 2px 10px;outline:none}
+#q:focus{border-color:var(--acc)}
+#list{overflow:auto;display:flex;flex-direction:column;gap:4px;padding:2px}
+.row{display:flex;align-items:center;gap:12px;border:1px solid transparent;background:none;border-radius:16px;padding:7px 8px;text-align:left;width:100%}
+.row:hover{background:#fbf5ef}
+.row.on{background:linear-gradient(90deg,#fdeee6,#fff6f1);border-color:#f3cdbd;box-shadow:0 4px 14px rgba(232,119,90,.12)}
+.row img,.row .ph{width:44px;height:44px;border-radius:50%;background:#f3e9df;object-fit:contain;flex:none}
+.row .tx{flex:1;min-width:0}.row b{display:block;font-family:var(--serif);font-weight:500;font-size:16px}.row small{color:var(--mut);font-size:12px}
+.row .fav{border:none;background:none;font-size:15px;color:#d9c9bd;padding:2px}.row .fav.on{color:var(--acc)}
+/* the stage */
+#stage{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#fffaf5 0%,#f6ede4 55%,#efe3d7 100%);border:1px solid var(--line)}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+#tools{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;background:rgba(255,253,250,.9);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(120,80,50,.08);z-index:3}
+#tools button{border:none;background:none;border-radius:12px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;min-width:56px}
+#tools button small{font-size:10px;color:var(--mut)}
+#tools button:hover{background:#f8efe7}#tools button.on{background:var(--acc2)}#tools button.on small{color:var(--ink)}
+#cut{position:absolute;left:88px;top:50%;transform:translateY(-50%);background:rgba(255,253,250,.95);border:1px solid var(--line);border-radius:14px;padding:10px 8px;z-index:3;display:none}
+#cut input{writing-mode:vertical-lr;direction:rtl;height:140px}
+#note{position:absolute;right:18px;top:16px;width:170px;background:#fbefb0;border-radius:3px;padding:12px 14px 14px;font-size:12.5px;line-height:1.4;box-shadow:0 10px 18px rgba(120,90,20,.16);transform:rotate(2deg);z-index:2}
+#note b{display:block;font-size:12px;margin-bottom:4px}#note button{position:absolute;right:4px;top:2px;border:none;background:none;font-size:14px;color:#8a7a3a}
+#dots{position:absolute;inset:0;pointer-events:none;z-index:2}
+.dot{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 0 0 4px rgba(232,119,90,.25),0 2px 6px rgba(0,0,0,.2);pointer-events:auto;cursor:pointer;padding:0;transition:opacity .25s,transform .2s}
+.dot:hover,.dot.on{transform:scale(1.25)}.dot.on{background:var(--acc)}
+.dot.back{opacity:.18;pointer-events:none}
+.dot.pulse::after{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--acc);animation:pl 1.4s infinite}
+@keyframes pl{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+#pop{position:absolute;z-index:4;background:rgba(255,253,250,.97);border:1px solid var(--line);border-radius:14px;padding:9px 12px;max-width:230px;box-shadow:0 10px 26px rgba(90,60,40,.16);pointer-events:none;display:none;font-size:13px;line-height:1.35}
+#pop b{display:flex;align-items:center;gap:6px;font-size:14px;margin-bottom:2px}#pop b::before{content:'★';color:var(--acc);font-size:12px}
+#steps{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 140px));background:rgba(43,37,33,.88);color:#fff;border-radius:18px;padding:12px 14px;display:none;gap:12px;align-items:center;z-index:4;backdrop-filter:blur(6px)}
+#steps .n{font-family:var(--serif);font-size:22px;color:#ffb59e;min-width:42px;text-align:center}
+#steps p{margin:0;flex:1;font-size:14px;line-height:1.4}
+#steps button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:10px;padding:5px 9px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;z-index:1}
+#load i{width:34px;height:34px;border-radius:50%;border:3px solid var(--acc2);border-top-color:var(--acc);animation:sp 1s linear infinite;display:block;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#credit{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--mut);z-index:2}#credit a{color:var(--mut)}
+#nogl{position:absolute;inset:0;display:none;place-items:center;padding:30px;text-align:center;color:var(--mut)}
+/* the card */
+#info{padding:20px 20px 16px;overflow:auto}
+#info .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+#info h1{font-family:var(--serif);font-weight:500;font-size:34px;margin:6px 0 2px;line-height:1.1}
+#info .tag{font-family:var(--serif);font-style:italic;color:#9a6b58;margin:0 0 10px}
+#info .la{color:var(--mut);font-size:13px;margin-bottom:12px}
+#info p{font-size:14px;line-height:1.5;color:#4a413b}
+#info h5{font-size:11px;letter-spacing:.14em;color:var(--mut);margin:16px 0 8px;font-weight:700}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.facts li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.facts li i{font-style:normal;width:22px;text-align:center;flex:none}
+.facts li span{color:var(--mut);min-width:84px}
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts button,.docs a{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12.5px;text-decoration:none}
+.parts button:hover,.parts button.on{border-color:var(--acc);background:var(--acc2)}
+.docs{display:flex;flex-wrap:wrap;gap:6px}
+.btns{display:grid;gap:8px;margin-top:16px}
+.btns button,.btns a{border:none;border-radius:14px;padding:11px 14px;font-weight:600;font-size:14px;text-align:center;text-decoration:none}
+.btns .main{background:var(--acc);color:#fff;box-shadow:0 8px 18px rgba(232,119,90,.3)}
+.btns .sec{background:#fff;border:1px solid var(--line)}
+/* phones: one column that scrolls; the library becomes a strip of organs */
+@media (max-width:520px){header .home div{display:none}}
+@media (max-width:900px){
+  #credit{bottom:64px!important;right:10px!important;left:auto!important}
+  body{display:block;height:auto;overflow:auto}
+  header .home small{display:none}
+  header{padding:8px 10px;gap:6px}header .nav{padding:5px 9px}
+  #app{display:block;padding:8px}
+  #lib{padding:10px 8px;border-radius:18px;margin-bottom:8px}
+  #lib h4,#q{display:none}
+  #list{flex-direction:row;overflow-x:auto;gap:6px;scroll-snap-type:x mandatory}
+  .row{flex-direction:column;gap:4px;width:auto;min-width:78px;padding:6px 4px;text-align:center;scroll-snap-align:start}
+  .row b{font-size:12.5px;font-family:Outfit,sans-serif;font-weight:600}.row small,.row .fav{display:none}
+  #stage{height:62vh;min-height:360px}
+  #tools{top:auto;bottom:10px;left:50%;transform:translateX(-50%);flex-direction:row;padding:4px}
+  #tools button{min-width:44px;padding:5px 4px}#tools button small{display:none}
+  #cut{left:50%;top:auto;bottom:74px;transform:translateX(-50%)}#cut input{writing-mode:horizontal-tb;direction:ltr;height:auto;width:180px}
+  #note{display:none}
+  #steps{bottom:70px;width:calc(100% - 20px)}
+  #info{margin-top:8px}
+  #info h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <span class="sp"></span><a class="nav" id="bodyA" href="body.html">🧍 Tana</a><a class="nav" id="mathA" href="index.html">∫</a><div id="langs"></div>
+</header>
+<div id="app">
+  <aside id="lib" class="panel"><h4><span id="libT"></span><button id="favF" title="♥">♥</button></h4><input id="q" type="search" autocomplete="off"><div id="list"></div></aside>
+  <main id="stage">
+    <div id="load"><div><i></i><span id="loadT">3D…</span></div></div>
+    <div id="dots"></div><div id="pop"></div>
+    <div id="tools"></div><div id="cut"><input id="cutR" type="range" min="-100" max="100" value="0"></div>
+    <div id="note"><button id="noteX">✕</button><b id="noteT"></b><span id="noteB"></span></div>
+    <div id="steps"><span class="n" id="stepN"></span><p id="stepP"></p><button id="stepB">◀</button><button id="stepF">▶</button><button id="stepX">✕</button></div>
+    <div id="nogl"></div>
+    <div id="credit"></div>
+  </main>
+  <aside id="info" class="panel"></aside>
+</div>
+<script type="module">
+/*COMMON*/
+/*ORGANSJS*/
+</script>
+</body>
+</html>
