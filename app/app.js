@@ -10,7 +10,7 @@ const U = {
    seen: "Ko'rilgan mavzular", lsn: 'Test darslari', step: 'Keyingi qadam', all: "Hammasini ko'rsatish", ans: 'Javob', exN: n => `${n}-misol`,
    lessons: "Shu mavzuga bog'liq test darslari", noles: "Bu bo'lim uchun test darslari yo'q (u 1-semestrda o'tilgan yoki sillabusda alohida dars emas). Pastdagi tugma bilan AI yangi misollar tuzib beradi.",
    aigen: 'AI bilan 5 ta yangi misol', aigenq: t => `"${t}" mavzusi bo'yicha har xil qiyinlikdagi 5 ta yangi misol tuz. Har biri uchun: shart, qadamma-qadam qisqa yechim va javob. O'zbek tilida, formulalar LaTeX ($...$) bilan.`,
-   semN: n => `${n}-semestr`, p1: '1-qism', p2: '2-qism', pa: 'Amaliy', ai: 'AI yordamchi', on: 'Claude ulangan', off: "AI ilovalari orqali", t: '§', verified: 'Misollar javobi SymPy bilan tekshirilgan', plan: 'Reja', pgS: p => `${p}-bet`, fbad: "Formulani o'qib bo'lmadi. Ishlating: n, sonlar, + − * / ^, ( ), sin, cos, tg, sqrt, ln, exp, pi, e", fhint: "O'z formulangizni yozing yoki tanlang", exT: n => `${n} ta misol`, secMin: m => `~${m} daqiqa`, goal: 'Maqsad', chkQ: "O'zingizni tekshiring", showA: "Javobni ko'rsatish", prevS: 'Oldingi', nextS: 'Keyingi',
+   semN: n => `${n}-semestr`, p1: '1-qism', p2: '2-qism', pa: 'Amaliy', ai: 'AI yordamchi', on: 'Claude ulangan', off: "AI ilovalari orqali", t: '§', verified: 'Misollar javobi SymPy bilan tekshirilgan', plan: 'Reja', pgS: p => `${p}-bet`, fbad: "Formulani o'qib bo'lmadi. Ishlating: n, sonlar, + − * / ^, ( ), sin, cos, tg, sqrt, ln, exp, pi, e", fhint: "O'z formulangizni yozing yoki tanlang", exT: n => `${n} ta misol`, secMin: m => `~${m} daqiqa`, goal: 'Maqsad', chkQ: "O'zingizni tekshiring", showA: "Javobni ko'rsatish", prevS: 'Oldingi', nextS: 'Keyingi', morePg: 'Davomi', pgN: (i, n) => `${i} / ${n} sahifa`,
    taughtB: "✓ Darsda o'tildi", markB: "Darsda o'tildi deb belgilash", taughtT: n => `✓ ${n}: darsda o'tildi deb belgilandi`, untaughtT: n => `${n}: belgi olib tashlandi`, exOf: k => `Shu bo'lim misollari (${k})`, allS: 'Hammasi',
    toTh: 'Nazariya', prInc: "Mashqlar faqat darsda o'tilgan bo'limlardan:", prAll: "Hali hech bir bo'lim o'tildi deb belgilanmagan — mashqlar hamma bo'limlardan. Bo'lim uning Nazariyasi ekranda 2 daqiqa tursa yoki «Keyingi ›» bosilsa (kamida 1 daqiqadan keyin) o'tilgan hisoblanadi; ✓ tugmasi bilan qo'lda ham belgilash mumkin.", prSelf: 'Mustaqil yechish (javoblari bilan)', taughtL: "yashil — darsda o'tilgan", lesson: (m, k) => `Dars: ${k} bo'lim, ~${m} daqiqa`,
    dz: 'Chizma', dz_d: "Sahna: aylantiring, nuqtalarni suring", besideM: "Yoniga ochish", max2: m => `Bir vaqtda 2 ta missiya: «${m}» yopildi`, hideL: "Mavzular ro'yxatini yopish", showL: "Mavzular ro'yxatini ochish", hideR: 'Missiyalar panelini yopish', showR: 'Missiyalar panelini ochish', closeP: 'Yopish', rotL: 'Gorizontal', rotH: "Telefonni yon tomonga buring", rotP: "Gorizontal holatda chizma va matn yonma-yon, kompyuterdagidek ko'rinadi.", rotGo: "Gorizontal ko'rinish", rotNo: 'Keyinroq', rotFail: "Telefonni qo'lda yon tomonga buring (ekranni avto-burish yoqilgan bo'lsin).",
@@ -23,7 +23,7 @@ const U = {
    seen: 'Просмотрено тем', lsn: 'Тестовые уроки', step: 'Следующий шаг', all: 'Показать всё', ans: 'Ответ', exN: n => `Пример ${n}`,
    lessons: 'Тестовые уроки по этой теме', noles: 'Для этого раздела тестовых уроков нет (он пройден в 1-м семестре или не выделен в силлабусе). Кнопка ниже попросит ИИ составить новые примеры.',
    aigen: '5 новых примеров от ИИ', aigenq: t => `Составь 5 новых примеров разной сложности по теме «${t}». Для каждого: условие, краткое решение по шагам и ответ. На русском, формулы в LaTeX ($...$).`,
-   semN: n => `${n}-й семестр`, p1: 'Часть 1', p2: 'Часть 2', pa: 'Практика', ai: 'ИИ-помощник', on: 'Claude подключён', off: 'Через ИИ-приложения', t: '§', verified: 'Ответы примеров проверены SymPy', plan: 'План', pgS: p => `с. ${p}`, fbad: 'Не удалось прочитать формулу. Можно: n, числа, + − * / ^, ( ), sin, cos, tg, sqrt, ln, exp, pi, e', fhint: 'Введите свою формулу или выберите', exT: n => `Примеры: ${n}`, secMin: m => `~${m} мин`, goal: 'Цель', chkQ: 'Проверьте себя', showA: 'Показать ответ', prevS: 'Назад', nextS: 'Далее',
+   semN: n => `${n}-й семестр`, p1: 'Часть 1', p2: 'Часть 2', pa: 'Практика', ai: 'ИИ-помощник', on: 'Claude подключён', off: 'Через ИИ-приложения', t: '§', verified: 'Ответы примеров проверены SymPy', plan: 'План', pgS: p => `с. ${p}`, fbad: 'Не удалось прочитать формулу. Можно: n, числа, + − * / ^, ( ), sin, cos, tg, sqrt, ln, exp, pi, e', fhint: 'Введите свою формулу или выберите', exT: n => `Примеры: ${n}`, secMin: m => `~${m} мин`, goal: 'Цель', chkQ: 'Проверьте себя', showA: 'Показать ответ', prevS: 'Назад', nextS: 'Далее', morePg: 'Продолжение', pgN: (i, n) => `стр. ${i} / ${n}`,
    taughtB: '✓ Пройдено на занятии', markB: 'Отметить как пройденное', taughtT: n => `✓ ${n}: отмечено как пройденное`, untaughtT: n => `${n}: отметка снята`, exOf: k => `Примеры этого пункта (${k})`, allS: 'Все',
    toTh: 'Теория', prInc: 'Задания только по пунктам, пройденным на занятии:', prAll: 'Ни один пункт ещё не отмечен как пройденный, поэтому задания по всем пунктам. Пункт считается пройденным, когда его теория 2 минуты на экране или нажата «Далее ›» (не раньше чем через 1 минуту); можно отметить и вручную кнопкой ✓.', prSelf: 'Решите сами (с ответами)', taughtL: 'зелёный — пройдено на занятии', lesson: (m, k) => `Занятие: пунктов ${k}, ~${m} мин`,
    dz: 'Чертёж', dz_d: 'Сцена: вращайте, тяните точки', besideM: 'Открыть рядом', max2: m => `Одновременно 2 миссии: «${m}» закрыта`, hideL: 'Скрыть список тем', showL: 'Показать список тем', hideR: 'Скрыть панель миссий', showR: 'Показать панель миссий', closeP: 'Закрыть', rotL: 'Горизонт.', rotH: 'Поверните телефон горизонтально', rotP: 'В горизонтальном положении чертёж и текст стоят рядом, как на компьютере.', rotGo: 'Горизонтальный вид', rotNo: 'Позже', rotFail: 'Поверните телефон вручную (автоповорот экрана должен быть включён).',
@@ -36,7 +36,7 @@ const U = {
    seen: 'Topics explored', lsn: 'Quiz lessons', step: 'Next step', all: 'Show all', ans: 'Answer', exN: n => `Example ${n}`,
    lessons: 'Quiz lessons for this topic', noles: 'There are no quiz lessons for this section (it was covered in semester 1 or is not a separate syllabus lesson). The button below asks AI to make new problems.',
    aigen: '5 new problems from AI', aigenq: t => `Make 5 new practice problems of different difficulty on "${t}". For each: the problem, a short step-by-step solution and the answer. In English, formulas in LaTeX ($...$).`,
-   semN: n => `Semester ${n}`, p1: 'Part 1', p2: 'Part 2', pa: 'Practical', ai: 'AI helper', on: 'Claude connected', off: 'Via AI apps', t: '§', verified: 'Example answers checked with SymPy', plan: 'Plan', pgS: p => `p. ${p}`, fbad: 'Could not read the formula. Use: n, numbers, + − * / ^, ( ), sin, cos, tan, sqrt, ln, exp, pi, e', fhint: 'Type your own formula or pick one', exT: n => `${n} examples`, secMin: m => `~${m} min`, goal: 'Goal', chkQ: 'Check yourself', showA: 'Show answer', prevS: 'Previous', nextS: 'Next',
+   semN: n => `Semester ${n}`, p1: 'Part 1', p2: 'Part 2', pa: 'Practical', ai: 'AI helper', on: 'Claude connected', off: 'Via AI apps', t: '§', verified: 'Example answers checked with SymPy', plan: 'Plan', pgS: p => `p. ${p}`, fbad: 'Could not read the formula. Use: n, numbers, + − * / ^, ( ), sin, cos, tan, sqrt, ln, exp, pi, e', fhint: 'Type your own formula or pick one', exT: n => `${n} examples`, secMin: m => `~${m} min`, goal: 'Goal', chkQ: 'Check yourself', showA: 'Show answer', prevS: 'Previous', nextS: 'Next', morePg: 'Continue', pgN: (i, n) => `page ${i} / ${n}`,
    taughtB: '✓ Taught in class', markB: 'Mark as taught', taughtT: n => `✓ ${n}: marked as taught`, untaughtT: n => `${n}: mark removed`, exOf: k => `Examples for this part (${k})`, allS: 'All',
    toTh: 'Theory', prInc: 'Problems only from the parts taught in class:', prAll: 'No part is marked as taught yet, so the problems cover all parts. A part counts as taught when its theory has been on the screen for 2 minutes, or when you press “Next ›” after at least 1 minute; you can also mark it by hand with ✓.', prSelf: 'Solve on your own (with answers)', taughtL: 'green: taught in class', lesson: (m, k) => `Class: ${k} parts, ~${m} min`,
    dz: 'Drawing', dz_d: 'The scene: rotate it, drag the points', besideM: 'Open beside', max2: m => `Two missions at a time: "${m}" was closed`, hideL: 'Hide the topic list', showL: 'Show the topic list', hideR: 'Hide the missions panel', showR: 'Show the missions panel', closeP: 'Close', rotL: 'Landscape', rotH: 'Turn your phone sideways', rotP: 'In landscape the drawing and the text sit side by side, as on a computer.', rotGo: 'Landscape view', rotNo: 'Later', rotFail: 'Turn the phone sideways by hand (screen auto-rotate must be on).',
@@ -174,8 +174,52 @@ function renderSecTheory(body) {
   body.innerHTML = secChips(j) + `<h3 class="sth"><b>${x.n}</b>${B.esc(secTitle(x.n))}<small>${u('pgS')(secPg(x.n))} · ${u('secMin')(x.min)}</small></h3>`
     + `<div class="goal"><b>🎯 ${u('goal')}:</b> ${tx(x.goal)}</div><div class="thNote"></div>` + x.body.map(blockHtml).join('')
     + (k ? `<h4 class="wh exg">✍️ ${u('exOf')(k)}</h4>` + t.ex.map((e, i) => e.sec === x.n ? exCard(e, i) : '').join('') : '')   // teacher review: the subsection's worked examples, not extra check questions (those stay in practice)
-    + `<div class="row snav"><button class="b3 sp" ${j ? '' : 'disabled'}>‹ ${u('prevS')}</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'}>${u('nextS')} ›</button></div>`
-    + `<div class="row"><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button></div>`;
+    + `<div class="row snav"><button class="b3 sp" ${j ? '' : 'disabled'}>‹ ${u('prevS')}</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'}>${u('nextS')} ›</button></div>`;
+}
+// The theory as slides (owner, 2026-12-21: "on the classroom board scrolling down is awkward"): a subsection's sheet is cut
+// into pages that fit the pane, whole blocks only (a finished thought stays on one page); "Davomi ›" shows the next page,
+// and on the last page "Keyingi ›" goes on to the next subsection. The title and the buttons stay on every page. Where the
+// pane is not limited in height (a phone, portrait) everything fits on one page and nothing changes.
+const PG = { i: 0, n: 1, key: '', items: [], start: [0] };
+function thItems(body) { return [...body.children].filter(e => !e.matches('.sch, .sth, .snav')); }
+function thPaginate(body, keep) {
+  const items = thItems(body); items.forEach(e => e.classList.remove('pgh'));
+  const first = items[PG.start[PG.i]] || null; body.scrollTop = 0;
+  PG.items = items; PG.start = [0];
+  const br = body.getBoundingClientRect(), cs = getComputedStyle(body), z = br.height / (body.clientHeight || 1);
+  const nav = body.querySelector('.snav'), head = e => e.matches('h4, h5, .wh');
+  if (items.length && body.scrollHeight > body.clientHeight + 2) {
+    const foot = nav ? nav.getBoundingClientRect().height + 14 * z : 0;
+    const top0 = items[0].getBoundingClientRect().top, avail = br.bottom - parseFloat(cs.paddingBottom) * z - foot - top0;
+    let p0 = 0, pageTop = top0;
+    for (let k = 1; k < items.length; k++) { const r = items[k].getBoundingClientRect();
+      if (r.bottom - pageTop > avail && k > p0) {   // does not fit: a new page, which takes the heading just above it along
+        let c = k; while (c - 1 > p0 && head(items[c - 1])) c--;
+        PG.start.push(c); p0 = c; pageTop = items[c].getBoundingClientRect().top; } }
+  }
+  PG.n = PG.start.length; PG.i = keep && first ? Math.max(0, PG.start.filter(k => k <= items.indexOf(first)).length - 1) : PG.last ? PG.n - 1 : 0; PG.last = false;
+  thShow(body);
+}
+function thShow(body) {
+  const a = PG.start[PG.i], b = PG.i + 1 < PG.n ? PG.start[PG.i + 1] : PG.items.length;
+  PG.items.forEach((e, k) => e.classList.toggle('pgh', k < a || k >= b)); body.scrollTop = 0;
+  const S = secs(), j = Math.max(0, secI), sp = body.querySelector('.sp'), sx = body.querySelector('.sx'), sn = body.querySelector('.sn');
+  if (sp) sp.disabled = !j && !PG.i;
+  if (sx) { const more = PG.i < PG.n - 1; sx.disabled = !more && j >= S.length - 1; sx.textContent = `${more ? u('morePg') : u('nextS')} ›`; }
+  if (sn) sn.innerHTML = PG.n > 1 ? `<small>${S[j].n} · ${u('pgN')(PG.i + 1, PG.n)}</small><i>${PG.start.map((_, k) => `<b class="${k === PG.i ? 'on' : ''}"></b>`).join('')}</i>` : `${j + 1} / ${S.length}`;
+  body.classList.toggle('paged', PG.n > 1);
+}
+// pages are cut again when the pane changes size, the fonts arrive, or a worked example opens a step and outgrows its page
+function thRecut() { if (has('th') && secs().length) { const b = paneB('th'); if (b.clientHeight) thPaginate(b, true); } }
+let thRT = 0; const thLater = () => { clearTimeout(thRT); thRT = setTimeout(thRecut, 120); };
+addEventListener('resize', thLater); if (document.fonts && document.fonts.ready) document.fonts.ready.then(thLater);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pb'); if (b && b === paneB('th') && b.scrollHeight > b.clientHeight + 2) setTimeout(thRecut, 30); });
+function thStep(d) {   // next or previous page; past the ends, the next or previous subsection
+  const body = paneB('th');
+  if (d > 0 && PG.i < PG.n - 1) { PG.i++; thShow(body); return; }
+  if (d < 0 && PG.i > 0) { PG.i--; thShow(body); return; }
+  if (d > 0) leaveSec(); else PG.last = true;   // back from a first page: the previous subsection's last page, as in slides
+  goSec(secI + d, true); PG.last = false;
 }
 // the home page (owner, 2026-12-20): the logo opens it; every chapter and topic as cards, "continue", the panel and settings
 const HT = {
@@ -346,6 +390,7 @@ function renderNote(force) {   // a scene may explain its current step with the 
   document.querySelectorAll('.thNote').forEach(el => {
     el.innerHTML = n ? `<b>🖼 ${u('onDz')}: ${B.esc(tx(n.t))}${n.pg ? `<small>${u('pgS')(n.pg)}</small>` : ''}</b><div>${tx(n.d)}</div>${subSteps()}` : '';
     el.style.display = n ? '' : 'none'; if (n) B.math(el); });
+  if (has('th')) thLater();   // the box changed size: the theory's pages are cut again
 }
 // a subsection with several drawing steps (1.1.4: z·w, zⁿ, ⁿ√z) gets small buttons in the note, since the step chips left the right panel
 function subSteps() {
@@ -408,7 +453,8 @@ function present(on) {
 $('presB').onclick = () => present();
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) present(false); });
 document.addEventListener('keydown', e => {
-  if (has('th') && secs().length && !e.target.closest('input,textarea') && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { if (e.key === 'ArrowRight') leaveSec(); goSec(secI + (e.key === 'ArrowRight' ? 1 : -1), true); return; }
+  // the theory's pages: arrows and a presentation clicker (PageDown / PageUp)
+  if (has('th') && secs().length && !e.target.closest('input,textarea') && ['ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'].includes(e.key)) { e.preventDefault(); thStep(e.key === 'ArrowRight' || e.key === 'PageDown' ? 1 : -1); return; }
   if (e.target.closest('input,textarea') || $('lesson').style.display === 'block' || $('ai').style.display === 'block') return;
   if (e.key === 'ArrowRight') select(cur + 1); else if (e.key === 'ArrowLeft') select(cur - 1);
   else if (e.key === ' ') { e.preventDefault(); setPlay(stage.play()); } else if (e.key === 'f' || e.key === 'F') present();
@@ -479,6 +525,7 @@ const locked = () => isLocked(TOPICS[cur].id) && !LOCK.teacher;
 const shownM = () => locked() ? ['dz'] : SEL;
 const has = m => shownM().includes(m);
 const pane = m => document.querySelector(`.pane[data-m="${m}"]`), paneB = m => pane(m).querySelector('.pb');
+if (window.ResizeObserver && pane('th')) new ResizeObserver(thLater).observe(paneB('th'));   // the theory's pages fit the pane (thPaginate)
 const mName = m => m === 'ex' ? u('exT')(TOPICS[cur].ex.length) : m === 'dz' ? u('dz') + ' (2D/3D)' : u(m);
 (function buildPanes() {   // the four text panes, before the drawing pane that holds #note and #stage
   const dz = $('dz'); MS.filter(x => x[0] !== 'dz').forEach(([m, c]) => {
@@ -541,8 +588,8 @@ function renderPane(m, opt = {}) {
   if (m === 'th' && S.length) {
     renderSecTheory(body); renderNote(true);
     body.querySelector('.sch').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { goSec(+b.dataset.s, true); } };
-    body.querySelector('.sp').onclick = () => { goSec(secI - 1, true); };
-    body.querySelector('.sx').onclick = () => { leaveSec(); goSec(secI + 1, true); };
+    body.querySelector('.sp').onclick = () => thStep(-1);
+    body.querySelector('.sx').onclick = () => thStep(1);
     body.querySelector('.tgb').onclick = () => { const n = S[secI].n; markTaught(n, !isTaught(t.id, n)); };
     exWire(body, t);
   } else if (m === 'th') body.innerHTML = `<ol class="thl">${t.th.map(r => `<li>${tx(r)}</li>`).join('')}</ol>`;
@@ -575,6 +622,7 @@ function renderPane(m, opt = {}) {
   }
   body.querySelectorAll('.qa .sa').forEach(b => b.onclick = () => { b.parentNode.classList.add('open'); });
   B.math(body); body.scrollTop = opt.keep !== false && again && m !== 'th' ? scroll : 0;
+  if (m === 'th' && S.length) { const pk = cur + '/' + secI + B.LANG; thPaginate(body, PG.key === pk); PG.key = pk; }
 }
 function sheetText(m) { const t = TOPICS[cur];
   if (m === 'why') { const S = secs(), w = S.length && secI >= 0 && S[secI].why; if (w) return [u('whyS')(S[secI].n), tx(w.t), u('usesS'), w.uses.map(x => tx(x)).join('. ')].join('. ');
@@ -680,4 +728,4 @@ const h = decodeURIComponent((location.hash || '').slice(1)), hi = TOPICS.findIn
 select(hi >= 0 ? hi : 0, true);
 if (h === 'home') openHome();   // the account pages' logo links here
 window.addEventListener('hashchange', () => { if (location.hash === '#home') { if ($('homeP').hidden) openHome(); return; } if (!$('homeP').hidden) $('homeP').hidden = true; const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
-window.MQ3 = { stage, select, setParam, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };
+window.MQ3 = { stage, select, setParam, get pg() { return { i: PG.i, n: PG.n }; }, thStep, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };

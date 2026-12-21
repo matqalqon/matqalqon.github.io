@@ -166,6 +166,13 @@ The constraints behind most choices:
 - **Alternatives:** three-mesh-bvh for fast raycasts (a new dependency; throttling was enough); a fixed low resolution (blurry on fast machines).
 - **Expected result:** smooth frames on school laptops and phones; full sharpness where the GPU can afford it.
 
+## Theory as slides, not a scrolling sheet (2026-12-21)
+
+- **What:** `app.js` (`thPaginate`, `thShow`, `thStep`) measures the theory sheet after it is drawn and cuts it into pages of whole blocks that fit the pane; only one page shows, with the buttons pinned to the bottom. It cuts again when the pane changes size, the fonts arrive, the "On the drawing" box changes, or an example's step outgrows its page.
+- **Why:** the teacher works on an interactive board, where scrolling down is awkward; a slide-like page with *Davomi ›* is how lessons are shown there.
+- **Alternatives:** fixed pages written into `sections.py` (breaks on every screen size and text size); CSS columns with horizontal scroll (no control over where a thought is cut).
+- **Expected result:** each page holds finished thoughts and fits the screen; nothing changes where everything fits at once (phones scroll as before).
+
 ## The dentistry section (`dental.html`, 2026-12-21)
 
 - **What:** a page of its own, text in `content/bio/dental.py` (uz/ru/en), built like the other biology pages. Two 3D models from Sketchfab (CC BY 4.0): *Inside my Tooth* by R-LAB (a molar cut open: tapping a part opens its layer; on the cut face the texture's colour tells enamel, dentin and pulp apart) and *Permanent Dentition* by the University of Dundee School of Dentistry (32 teeth from CT data: each tooth is named by its FDI number, found from where it sits in the arch). 2D diagrams stay as a second view (and the milk-teeth chart, which has no 3D model).
