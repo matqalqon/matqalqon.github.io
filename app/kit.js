@@ -220,7 +220,7 @@ export function createStage(host) {
   function clearRoot() {
     root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.element && o.element.parentNode) o.element.parentNode.removeChild(o.element); });
     scene.remove(root); root = new THREE.Group(); scene.add(root); tgt = root; handles = []; layers = []; focusI = null;
-    scene.remove(deco); deco = new THREE.Group(); deco.visible = !flat; scene.add(deco);
+    scene.remove(deco); deco = new THREE.Group(); deco.visible = !flat && !lockR; scene.add(deco);
   }
   function pedestal() {
     const b = bbox(); if (b.isEmpty()) return;
@@ -360,7 +360,7 @@ export function createStage(host) {
   requestAnimationFrame(frame);
   return {
     load, set, resetView, K, flatMode, get flat() { return flat; },
-    lock2D(on) { lockR = !!on; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent, get moved() { return moved; },
+    lock2D(on) { lockR = !!on; deco.visible = !flat && !lockR; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent, get moved() { return moved; },
     get params() { return P; },
     play(on) {
       if (!SC) return false; playing = on === undefined ? !playing : on;

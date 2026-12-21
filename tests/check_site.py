@@ -114,11 +114,11 @@ async def lessons(b, ids):
             check(f'{lang} {tid} a subsection in the list opens its theory', (await pg.inner_text(TH + ' .sth')).startswith(S[-1]['n']))
             check(f'{lang} {tid} a subsection in the list moves the scene', await pg.evaluate('MQ3.stage.params.st') in S[-1]['st'])
             for j in range(len(S) - 1, -1, -1):
-                txt = await pg.inner_text(TH)
+                txt = await pg.text_content(TH)   # every page of the subsection (the theory is cut into pages)
                 check(f'{lang} {tid} {S[j]["n"]} theory has text', len(txt) > 400 and (await pg.inner_text(TH + ' .sth')).startswith(S[j]['n']), str(len(txt)))
                 check(f'{lang} {tid} {S[j]["n"]} theory has no undefined/NaN', not BAD.search(txt), (BAD.search(txt) or [''])[0])
                 check(f'{lang} {tid} {S[j]["n"]} scene step', await pg.evaluate('MQ3.stage.params.st') in S[j]['st'])
-                if j: await pg.click(TH + ' .sp'); await pg.wait_for_timeout(80)
+                if j: await pg.evaluate("(() => { const q = s => document.querySelector('.pane[data-m=th] .pb ' + s), n = q('.sth').textContent; for (let k = 0; k < 60 && q('.sth').textContent === n && !q('.sp').disabled; k++) q('.sp').click(); })()"); await pg.wait_for_timeout(80)   # back through its pages to the previous subsection
             await pg.click(TH + ' .tgb'); await pg.wait_for_timeout(80)   # mark the first subsection as taught
             await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(80)
             PR = '.pane[data-m="pr"] .pb'
@@ -178,6 +178,37 @@ async def panes(b):
         else: check('phone landscape: the panel sits beside the panes', (await box('#right'))[0] > d[0] + d[2] - 1)
         check(f'no JavaScript errors (phone {name})', not errs, str(errs[:3])); await ctx.close()
 
+async def theory_pages(b):
+    # the theory as slides (owner, 2026-12-21): on a laptop-sized screen a subsection's sheet is cut into pages that fit the
+    # pane, "Davomi" shows the next page, the last page's "Keyingi" goes to the next subsection; arrows and PageDown do the same
+    pg = await b.new_page(viewport={'width': 1280, 'height': 720}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.add_init_script("localStorage.setItem('matqalqon-lang','uz');"); await pg.route('**/*', route)
+    await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(1500)
+    await pg.click('#toTh'); await pg.wait_for_timeout(600)
+    TB = '.pane[data-m="th"] .pb'
+    n = (await pg.evaluate('MQ3.pg'))['n']
+    check('pages: 1.1.1 theory is cut into pages on a 1280x720 screen', n > 1, str(n))
+    fit, lone = [], []
+    for i in range(n):
+        st = await pg.evaluate(f"""(() => {{ const b = document.querySelector('{TB}'), v = [...b.children].filter(e => !e.matches('.sch,.sth,.snav') && getComputedStyle(e).display !== 'none');
+            return [b.scrollHeight - b.clientHeight, v.length, v.length ? v[v.length - 1].matches('h4,h5,.wh') : false, MQ3.pg.i, b.querySelector('.sx').textContent]; }})()""")
+        if st[0] > 4: fit.append((i, st[0]))
+        if st[2] and st[1] > 1: lone.append(i)
+        check(f'pages: page {i + 1} is shown', st[3] == i and st[1] >= 1, str(st))
+        check(f'pages: page {i + 1} button', ('Davomi' in st[4]) == (i < n - 1), st[4])
+        if i < n - 1: await pg.click(TB + ' .sx'); await pg.wait_for_timeout(120)
+    check('pages: every page fits without scrolling', not fit, str(fit))
+    check('pages: no heading is left alone at the bottom of a page', not lone, str(lone))
+    await pg.click(TB + ' .sx'); await pg.wait_for_timeout(300)
+    check('pages: "Keyingi" on the last page opens 1.1.2 at its first page', (await pg.inner_text(TB + ' .sth')).startswith('1.1.2') and (await pg.evaluate('MQ3.pg'))['i'] == 0)
+    await pg.keyboard.press('PageDown'); await pg.wait_for_timeout(120)
+    check('pages: PageDown (a presentation clicker) shows the next page', (await pg.evaluate('MQ3.pg'))['i'] == 1)
+    await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('ArrowLeft'); await pg.wait_for_timeout(300)
+    check('pages: back from the first page goes to the previous subsection, at its last page', (await pg.inner_text(TB + ' .sth')).startswith('1.1.1') and (await pg.evaluate('MQ3.pg'))['i'] == n - 1)
+    check('no JavaScript errors (theory pages)', not errs, str(errs[:3]))
+    await pg.close()
+    print('theory pages: slides, Davomi / Keyingi, PageDown')
+
 async def taught_logic(b):
     # a subsection is marked taught only while its theory is on the screen (teacher review 2026-12-19, second round):
     # 2D/3D, sliders and the other missions mark nothing; 2 minutes of theory, or "Next" after 1 minute, mark it
@@ -190,10 +221,11 @@ async def taught_logic(b):
     check('taught: 2D/3D and the drawing alone mark nothing', await tg() == 0 and await pg.evaluate('MQ3.taught.t') == 119, str(await pg.evaluate('MQ3.taught.t')))
     await pg.click('.ms[data-m="th"] .ch'); await pg.wait_for_timeout(1300)
     check('taught: the clock runs while the theory shows', await pg.evaluate('MQ3.taught.t') >= 120 and await tg() == 1)
-    await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)   # 1.1.2 right after opening: too soon
-    await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)
+    nextSec = lambda: pg.evaluate("""(() => { const q = s => document.querySelector('.pane[data-m=th] .pb ' + s), n = q('.sth').textContent; for (let k = 0; k < 60 && q('.sth').textContent === n; k++) q('.sx').click(); })()""")   # through the pages to the next subsection
+    await nextSec(); await pg.wait_for_timeout(150)   # 1.1.2 right after opening: too soon
+    await nextSec(); await pg.wait_for_timeout(150)
     check('taught: "Next" too soon marks nothing', await tg() == 1)
-    await pg.evaluate('MQ3.taught.t = 61'); await pg.click('.pane[data-m="th"] .sx'); await pg.wait_for_timeout(150)
+    await pg.evaluate('MQ3.taught.t = 61'); await nextSec(); await pg.wait_for_timeout(150)
     check('taught: "Next" after a minute marks the part', await tg() == 2, str(await tg()))
     await pg.click('#meB'); await pg.click('#setB'); await pg.wait_for_timeout(150)
     check('settings: the panel opens', await pg.is_visible('#setP .sc') and 'Sozlamalar' in await pg.inner_text('#setH'))
@@ -669,6 +701,7 @@ async def main():
         await lessons(b, ids)
         await panes(b)
         await taught_logic(b)
+        await theory_pages(b)
         await readouts(b)
         await lesson_note(b)
         await one_mission(b)
