@@ -302,13 +302,13 @@ function addCav(geo) {
 // female skin is the same mesh without those triangles, and a new patch of skin, a smooth surface spanned across the
 // opening (rings smoothed the same way, a little dome, the skin's own normals on its edge), covers it. Shown from half
 // way through the morph; the male body is unchanged.
-const SKF = [];   // [male skin mesh, female skin mesh, patch]
+const SKF = [], SKP = [];   // [male skin mesh, female skin mesh, patch]; skin meshes not yet made female (done when first needed)
 function femGroin(m) {
   const geo = m.geometry, P = geo.attributes.position, n = P.count; if (!geo.index) return;
   m.updateMatrix(); const M = m.matrix, Mi = M.clone().invert(), v = new THREE.Vector3(), I = geo.index.array;
   const B = new Float32Array(n * 3), key = new Map(), w = new Int32Array(n);   // body coordinates; the welded vertex of each
   for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); B[i * 3] = v.x; B[i * 3 + 1] = v.y; B[i * 3 + 2] = v.z;
-    const k = Math.round(v.x * 1e4) + ',' + Math.round(v.y * 1e4) + ',' + Math.round(v.z * 1e4); if (!key.has(k)) key.set(k, i); w[i] = key.get(k); }
+    const k = ((Math.round(v.x * 1e3) + 2e4) * 4e4 + Math.round(v.y * 1e3) + 2e4) * 4e4 + Math.round(v.z * 1e3) + 2e4; if (!key.has(k)) key.set(k, i); w[i] = key.get(k); }
   const inR = i => { const x = B[i * 3], y = B[i * 3 + 1], z = B[i * 3 + 2]; return Math.abs(x) < FG.x && y > FG.y0 && y < FG.y1 && z > FG.z; };
   const nb = new Map(), link = (a, b) => { if (a === b) return; let s = nb.get(a); if (!s) nb.set(a, s = new Set()); s.add(b); };
   for (let k = 0; k < I.length; k += 3) for (let e = 0; e < 3; e++) { const a = w[I[k + e]], b = w[I[k + (e + 1) % 3]]; if (inR(a)) link(a, b); if (inR(b)) link(b, a); }
@@ -325,7 +325,7 @@ function femGroin(m) {
     st.forEach(a => out.add(a)); while (st.length) { const a = st.pop(); for (const b of nb.get(a)) if (nb.has(b) && !best.has(b) && !out.has(b)) { out.add(b); st.push(b); } }
     R.forEach(a => { if (!out.has(a)) best.add(a); }); mv = best; }
   // the male parts: the largest edge-connected set of triangles with all three corners moved, with whatever it encloses
-  const T = I.length / 3, tw = k => [w[I[k * 3]], w[I[k * 3 + 1]], w[I[k * 3 + 2]]], ek = (a, b) => a < b ? a + '_' + b : b + '_' + a;
+  const T = I.length / 3, tw = k => [w[I[k * 3]], w[I[k * 3 + 1]], w[I[k * 3 + 2]]], ek = (a, b) => a < b ? a * n + b : b * n + a;
   const ET = new Map(); for (let k = 0; k < T; k++) { const t = tw(k); for (let e = 0; e < 3; e++) { const kk = ek(t[e], t[(e + 1) % 3]); let r = ET.get(kk); if (!r) ET.set(kk, r = []); r.push(k); } }
   const gen = new Uint8Array(T); for (let k = 0; k < T; k++) gen[k] = tw(k).every(a => mv.has(a)) ? 1 : 0;
   const comps = want => { const lab = new Int32Array(T).fill(-1), sizes = []; for (let k0 = 0; k0 < T; k0++) { if (gen[k0] !== want || lab[k0] >= 0) continue;
@@ -376,7 +376,9 @@ function femGroin(m) {
   for (const x of [fm, pm2]) { x.position.copy(m.position); x.quaternion.copy(m.quaternion); x.scale.copy(m.scale); x.userData.id = 'skin'; x.userData.t = m.userData.t; x.visible = false; }
   SKF.push([m, fm, pm2]); return [fm, pm2];
 }
-function femSkin() { const f = FEM.value >= 0.5; SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; }); }
+function femSkin() {
+  if (FEM.value > 0 && SKP.length) SKP.splice(0).forEach(m => (femGroin(m) || []).forEach(x => { x.material = m.material; x.userData.t = m.userData.t; G.skin.add(x); MESHES.push(x); }));
+  const f = FEM.value >= 0.5; SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; }); }
 const FG = { x: 0.45, y0: 5.9, y1: 8.0, z: -0.7, it: 1500, mv: 0.06, grow: 1, pit: 300, dome: 0.08 };   // the groin region (body dm), the moved limit, the passes
 const TMATS = {};   // organ~tissue -> material
 function tmat(id, t) {
@@ -425,12 +427,12 @@ function addModel(root) {
     if (!id) continue;
     m.matrixWorld.decompose(m.position, m.quaternion, m.scale); m.removeFromParent();
     if (!m.geometry.attributes.normal) m.geometry.computeVertexNormals();
-    addCav(m.geometry); const fem = id === 'skin' ? femGroin(m) : null;
+    addCav(m.geometry);
     if (id.startsWith('ctx_')) { const sys = id === 'ctx_rep' ? 'rep' : 'musc';
       m.material = tmat(id, t);
       CTX[id] = CTX[id] || { sys, list: [] }; CTX[id].list.push(m); ROOT.add(m); continue; }
     m.material = tmat(id, t); m.userData.id = id; m.userData.t = t; G[id].add(m); MESHES.push(m);
-    if (fem) fem.forEach(x => { x.material = m.material; x.userData.t = t; G[id].add(x); MESHES.push(x); }), femSkin();
+    if (id === 'skin') { SKP.push(m); femSkin(); }
   }
 }
 // heartbeat and breathing: scale the heart about its centre and the lungs about their tops
