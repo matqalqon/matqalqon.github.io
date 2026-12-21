@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MatQalqon — A'zolar atelyesi</title>
-<meta name="description" content="Realistic 3D organs in Uzbek, Russian and English: turn each organ, press its labelled parts, cut it open, and watch how it works step by step.">
+<title>MatQalqon — 3D a'zolar kutubxonasi</title>
+<meta name="description" content="A 3D library of every organ of the human body, realistic models in Uzbek, Russian and English: turn each organ, press its labelled parts, cut it open, and watch how it works step by step.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
@@ -38,9 +38,15 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 .row.on{background:linear-gradient(90deg,#fdeee6,#fff6f1);border-color:#f3cdbd;box-shadow:0 4px 14px rgba(232,119,90,.12)}
 .row img,.row .ph{width:44px;height:44px;border-radius:50%;background:#f3e9df;object-fit:contain;flex:none}
 .row .tx{flex:1;min-width:0}.row b{display:block;font-family:var(--serif);font-weight:500;font-size:16px}.row small{color:var(--mut);font-size:12px}
+.grp{margin:10px 8px 2px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}
 .row .fav{border:none;background:none;font-size:15px;color:#d9c9bd;padding:2px}.row .fav.on{color:var(--acc)}
 /* the stage */
 #stage{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 42%,#fffaf5 0%,#f6ede4 55%,#efe3d7 100%);border:1px solid var(--line)}
+#stage.scan{background:radial-gradient(ellipse at 50% 42%,#1d2b3f 0%,#0d1522 60%,#070b12 100%);border-color:#1d2838}
+#stage.scan #credit,#stage.scan #credit a{color:#8091a8}
+#scanL{position:absolute;right:16px;bottom:34px;z-index:3;display:none;background:rgba(10,16,26,.78);border:1px solid rgba(124,200,255,.25);border-radius:14px;padding:9px 12px;color:#d5e3f3;font-size:12px;line-height:1.7}
+#scanL b{display:block;font-size:11px;letter-spacing:.12em;color:#7cc8ff;margin-bottom:2px}#scanL i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#stage.scan #scanL{display:block}#stage.scan #note,#stage.scan #dots,#stage.scan #pop{display:none}
 #stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
 #tools{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;background:rgba(255,253,250,.9);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(120,80,50,.08);z-index:3}
 #tools button{border:none;background:none;border-radius:12px;padding:7px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;min-width:56px}
@@ -87,6 +93,8 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 .btns button,.btns a{border:none;border-radius:14px;padding:11px 14px;font-weight:600;font-size:14px;text-align:center;text-decoration:none}
 .btns .main{background:var(--acc);color:#fff;box-shadow:0 8px 18px rgba(232,119,90,.3)}
 .btns .sec{background:#fff;border:1px solid var(--line)}
+#info details{margin-top:10px;font-size:13.5px;color:#4a413b}#info details summary{cursor:pointer;font-weight:600}
+.btns .ai{background:#fff;border:1px solid var(--line)}
 /* phones: one column that scrolls; the library becomes a strip of organs */
 @media (max-width:520px){header .home div{display:none}}
 @media (max-width:900px){
@@ -96,7 +104,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
   header{padding:8px 10px;gap:6px}header .nav{padding:5px 9px}
   #app{display:block;padding:8px}
   #lib{padding:10px 8px;border-radius:18px;margin-bottom:8px}
-  #lib h4,#q{display:none}
+  #lib h4,#q,.grp{display:none}
   #list{flex-direction:row;overflow-x:auto;gap:6px;scroll-snap-type:x mandatory}
   .row{flex-direction:column;gap:4px;width:auto;min-width:78px;padding:6px 4px;text-align:center;scroll-snap-align:start}
   .row b{font-size:12.5px;font-family:Outfit,sans-serif;font-weight:600}.row small,.row .fav{display:none}
@@ -124,7 +132,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
     <div id="tools"></div><div id="cut"><input id="cutR" type="range" min="-100" max="100" value="0"></div>
     <div id="note"><button id="noteX">✕</button><b id="noteT"></b><span id="noteB"></span></div>
     <div id="steps"><span class="n" id="stepN"></span><p id="stepP"></p><button id="stepB">◀</button><button id="stepF">▶</button><button id="stepX">✕</button></div>
-    <div id="nogl"></div>
+    <div id="scanL"></div><div id="nogl"></div>
     <div id="credit"></div>
   </main>
   <aside id="info" class="panel"></aside>

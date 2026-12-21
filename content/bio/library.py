@@ -62,7 +62,7 @@ E('brain', 'cerebrum', ("Bosh miya", "Головной мозг", "Brain"),
    S('frontal', ("Peshona bo'lagi qaror qabul qiladi va muskullarga buyruq yuboradi.", "Лобная доля принимает решение и посылает команды мышцам.", "The frontal lobe decides and sends commands to the muscles.")),
    S('cerebellum', ("Miyacha harakatni silliq va aniq qiladi, muvozanatni saqlaydi.", "Мозжечок делает движение плавным и точным, держит равновесие.", "The cerebellum makes the movement smooth and precise and keeps balance.")),
    S('stem', ("Miya ustuni uxlaganda ham nafas va yurak urishini boshqaradi.", "Ствол мозга управляет дыханием и сердцем даже во сне.", "The brainstem runs breathing and the heartbeat, even during sleep."))],
-  anim='spark', rot=(0, 3.14159, 0)),
+  anim='none', rot=(0, 3.14159, 0)),
 
 E('lungs', 'lungR', ("O'pkalar", "Лёгкие", "Lungs"),
   ("Har nafasda havodan kislorod oladi", "С каждым вдохом берут кислород из воздуха", "Taking oxygen from the air with every breath"),
@@ -99,7 +99,7 @@ E('liver', 'liver', ("Jigar", "Печень", "Liver"),
    S('rlobe', ("Jigar hujayralari qonni zaharlardan tozalaydi, glikogen va vitaminlarni saqlaydi, oqsillar hosil qiladi.", "Клетки печени очищают кровь от ядов, запасают гликоген и витамины, делают белки.", "Liver cells clean poisons from the blood, store glycogen and vitamins, and make proteins.")),
    S('gb', ("Hosil bo'lgan o't o't pufagida to'planadi va yog'larni hazm qilishga yordam beradi.", "Желчь копится в желчном пузыре и помогает переваривать жиры.", "The bile collects in the gallbladder and helps digest fats.")),
    S('ivc', ("Tozalangan qon pastki kovak venaga va yurakka qaytadi.", "Очищенная кровь возвращается в нижнюю полую вену и к сердцу.", "The cleaned blood returns to the inferior vena cava and the heart."))],
-  anim='spark', rot=(0, 1.5708, 0)),
+  anim='none', rot=(0, 1.5708, 0)),
 
 E('stomach', 'stomach', ("Oshqozon", "Желудок", "Stomach"),
   ("Ovqatni aralashtiruvchi muskulli xalta", "Мышечный мешок, перемешивающий пищу", "A muscular bag that churns the food"),
@@ -158,7 +158,7 @@ E('kidney', 'kidneys', ("Buyrak", "Почка", "Kidney"),
    S('medulla', ("Kanalchalar suv, shakar va tuzlarning ko'p qismini qaytarib so'radi.", "Канальцы всасывают обратно бóльшую часть воды, сахара и солей.", "The tubules take most of the water, sugar and salts back.")),
    S('pelvis', ("Qolgan ~1,5 l siydik jomchada yig'iladi va siydik yo'li orqali qovuqqa tushadi.", "Оставшиеся ~1,5 л мочи собираются в лоханке и по мочеточнику идут в пузырь.", "The remaining ~1.5 L of urine gathers in the pelvis and flows down the ureter to the bladder.")),
    S('vein', ("Tozalangan qon buyrak venasi orqali yurakka qaytadi.", "Очищенная кровь по почечной вене возвращается к сердцу.", "The cleaned blood returns to the heart through the renal vein."))],
-  anim='spark'),
+  anim='none'),
 
 E('eye', 'eye', ("Ko'z", "Глаз", "Eye"),
   ("Yorug'likni tasvirga aylantiradi", "Превращает свет в изображение", "Turns light into pictures"),
@@ -230,7 +230,7 @@ E('pancreas', 'pancreas', ("Me'da osti bezi", "Поджелудочная жел
    S('duod', ("Shira yo'l orqali o'n ikki barmoqli ichakka quyiladi: fermentlar yog', oqsil va uglevodlarni parchalaydi.", "Сок по протоку поступает в кишку: ферменты расщепляют жиры, белки и углеводы.", "The juice flows down a duct into the duodenum: its enzymes break down fats, proteins and carbohydrates.")),
    S('tail', ("Langergans orolchalari (bezning ~1–2 % i) qonga gormon chiqaradi.", "Островки Лангерганса (~1–2 % железы) выделяют гормоны в кровь.", "The islets of Langerhans (~1–2% of the gland) release hormones into the blood.")),
    S('vessels', ("Insulin qondagi qandni kamaytiradi, glyukagon ko'paytiradi. Insulin yetishmasa — qandli diabet.", "Инсулин снижает сахар в крови, глюкагон повышает. Нехватка инсулина — сахарный диабет.", "Insulin lowers the sugar in the blood and glucagon raises it. Too little insulin is diabetes."))],
-  anim='spark', rot=(0, 3.14159, 0)),
+  anim='none', rot=(0, 3.14159, 0)),
 
 E('mouth', 'teeth', ("Og'iz va tishlar", "Рот и зубы", "Mouth and teeth"),
   ("Hazm shu yerda boshlanadi", "Здесь начинается пищеварение", "Where digestion begins"),
@@ -297,6 +297,34 @@ E('spine', 'spine', ("Umurtqa pog'onasi", "Позвоночник", "Spine"),
    S(None, ("Umurtqalar ichidagi kanaldan orqa miya o'tadi — miya va tana orasidagi yo'l.", "Через канал внутри позвонков проходит спинной мозг — путь между мозгом и телом.", "The spinal cord runs through the canal inside the vertebrae — the road between brain and body."))],
   anim='none', only=r'Atlas|Axis|_[CTL]\d\d_|Sacrum|Intervertabral|Coccyx'),
 ]
+
+# 🩻 the scan of each realistic organ: the anatomy organs (BodyParts3D, with their inner tissues) shown in X-ray in its
+# place, plus the vessels and nerves that run through it. Every other organ of the body has a page of its own, made from
+# its anatomy mesh (organs.html builds those from content/bio/organs.py).
+SCAN = {'heart': ['heart', 'aorta', 'venacava', 'pulmonary'], 'brain': ['cerebrum', 'cerebellum', 'brainstem', 'diencephalon', 'pituitary', 'pineal'],
+        'lungs': ['lungR', 'lungL', 'trachea', 'bronchi', 'pulmonary'], 'liver': ['liver', 'gallbladder'], 'stomach': ['stomach', 'esophagus'],
+        'intestine': ['smallint', 'largeint', 'appendix', 'rectum'], 'kidney': ['kidneys', 'ureters', 'adrenals'], 'eye': ['eye'], 'ear': ['ear'],
+        'uterus': ['uterus', 'ovaries', 'tubes'], 'pancreas': ['pancreas', 'spleen'], 'mouth': ['teeth', 'tongue', 'salivary'],
+        'diaphragm': ['diaphragm'], 'skull': ['skull', 'mandible'], 'spine': ['spine', 'spinalcord']}
+# vessels and nerves shown inside a scan (cut to the organ's box)
+SCAN_VESSELS = ['arteries', 'veins', 'aorta', 'venacava', 'pulmonary', 'nerves', 'spinalcord']
+NOT_IN_LIBRARY = ['skin']
+
+# The anatomy pages whose own mesh is only a sketch (the atlas has no mesh for them, tools/bio/drawn.py) use a realistic
+# model instead: organ id -> [detail model in app/bio/models/detail/, turn [x, y, z] to face the front]
+GEN_MODEL = {'thyroid': ['thyroid', [0, 1.5708, 0]], 'parathyroid': ['thyroid', [0, 0, 0]],   # from the side: the parathyroids sit on the thyroid's back
+             'ovaries': ['pelvisf', [0, 0, 0]], 'tubes': ['pelvisf', [0, 0, 0]], 'shoulderj': ['shoulder', [0, 0, 0]],
+             'tongue': ['mouth', [0, 0, 0]]}
+# ...or are shown in their place among real neighbours from the atlas (bones solid, or soft organs as glass), cut to a
+# box around the organ (its size times `k` on each side): organ id -> [neighbour ids, 'solid' | 'glass', k, turn [x, y, z] (optional)]
+CONTEXT = {'elbowj': [['humerus', 'forearm'], 'solid', 0.9], 'hipj': [['pelvis', 'femur'], 'solid', 0.7],
+           'kneej': [['femur', 'patella', 'leg'], 'solid', 0.9], 'spinalcord': [['spine'], 'glass', 0.08, [0, -1.5708, 0]],
+           'pharynx': [['skull', 'mandible', 'larynx', 'trachea', 'esophagus'], 'glass', 0.5, [0, -1.5708, 0]], 'tonsils': [['skull', 'mandible', 'pharynx'], 'glass', 1.2, [0, -1.0, 0]],
+           'salivary': [['skull', 'mandible', 'teeth'], 'glass', 0.3], 'lymphnodes': [['skull', 'spine', 'ribs', 'pelvis', 'clavicle', 'humerus', 'forearm', 'femur', 'leg'], 'glass', 0.05],
+           'thymus': [['ribs', 'sternum', 'heart'], 'glass', 0.8],
+           'pituitary': [['skull', 'brainstem'], 'glass', 1.5, [0, -1.5708, 0]], 'pineal': [['brainstem', 'cerebellum'], 'glass', 2.5, [0, -1.5708, 0]],
+           'adrenals': [['kidneys'], 'glass', 0.6], 'prostate': [['pelvis', 'bladder', 'urethra'], 'glass', 1.0], 'larynx': [['mandible', 'trachea'], 'glass', 0.5],
+           'ureters': [['kidneys', 'bladder', 'pelvis'], 'glass', 0.1], 'urethra': [['bladder', 'pelvis'], 'glass', 0.5]}   # the whole skin of the body: seen on body.html
 
 # body.html organs that open a library page (each LIB entry's own org is added by the build)
 ALSO = {'cerebellum': 'brain', 'brainstem': 'brain', 'diencephalon': 'brain', 'lungL': 'lungs', 'bronchi': 'lungs', 'trachea': 'lungs',

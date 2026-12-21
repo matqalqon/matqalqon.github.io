@@ -46,8 +46,19 @@ the original.
 | `skull.js` | [Human skull FREE](https://sketchfab.com/3d-models/human-skull-free-7081b32caeda47b5a0ef4d039f244b6e) | Roxyjungle |
 | `spine.js` | [The human spinal column](https://sketchfab.com/3d-models/the-human-spinal-column-bcd9eee09ce044ef98a69c315aa792e2) | scratchi 3D |
 | `ear.js` | [Ear anatomy](https://sketchfab.com/3d-models/ear-anatomy-da5b25e8ef0245658d573f3e44fc8eba) | maryswet9 |
+| `thyroid.js` | [Thyroid](https://sketchfab.com/3d-models/thyroid-b7e522c4f5dc4cea97d04a3d6773e96f) | ShapeShiftingBlob |
+| `pelvisf.js` | [Female Reproductive System](https://sketchfab.com/3d-models/female-reproductive-system-c4d5e725198d4a1997c641d548bb20ce) | Stanford Medicine EdTech |
+| `shoulder.js` | [Shoulder joint](https://sketchfab.com/3d-models/shoulder-joint-d3191cc41b9c4c94b393e1c26c4f0b02) | arloopa |
 
 ## The bone texture (`bone.js`)
 
 A small seamless tile of real bone surface, cut from the texture of *Human skull FREE* by Roxyjungle (above, CC BY 4.0),
 mirrored to tile, and saved as JPEG. The page projects it onto the bones from three sides. Licence: CC BY 4.0.
+
+## `drawn.js` (the 3D organ library)
+
+The organs the atlas has no mesh for (joint capsules, the spinal cord, tongue, lymph nodes, tonsils, pharynx, salivary
+glands, ovaries, tubes, uterus, breasts, thyroid, parathyroids), as the body page draws them, exported once by
+`tools/bio/drawn.py` so the library can show them without running the body page. MatQalqon's own work, under the same
+licence as the rest of MatQalqon. Where a realistic model or real neighbours exist, the library shows those instead
+(`content/bio/library.py`, `GEN_MODEL` and `CONTEXT`).
