@@ -118,7 +118,7 @@ const L = {
 const CLS = new URLSearchParams(location.search).get('class');
 let klass = null, mine = null, subjOpen = false, nClasses = 0, classesOff = false, allClasses = [];   // mine: a student's or class teacher's own panel
 
-let sb, me = null, tab = 'students', users = [], cfg = { open: [], require_login: false }, q = '', fRole = '', fGroup = '', sortK = 'name', sortD = 1;
+let sb = 'wait', me = null, tab = 'students', users = [], cfg = { open: [], require_login: false }, q = '', fRole = '', fGroup = '', sortK = 'name', sortD = 1;
 const isAdmin = () => me && me.role === 'admin';
 const tx = o => o == null ? '' : typeof o === 'string' ? o : (o[LANG] || o.uz);
 const fmtD = s => s ? new Date(s).toLocaleString(LANG === 'en' ? 'en-GB' : LANG === 'ru' ? 'ru-RU' : 'uz-UZ', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : t('never');
@@ -132,9 +132,10 @@ function head() {
 }
 function render() {
   head(); const m = $('main');
+  if (sb === 'wait') { m.innerHTML = `<div class="card gate">${spinner()}</div>`; return; }   // still loading: never the error text
   if (sb === null) { m.innerHTML = `<div class="card gate"><p>${esc(t('noconf'))}</p></div>`; return; }
   if (sb === undefined) { m.innerHTML = `<div class="card gate"><p>${esc(t('noload'))}</p></div>`; return; }
-  if (me === null) { m.innerHTML = `<div class="card gate"><p>${t('loading')}</p></div>`; return; }
+  if (me === null) { m.innerHTML = `<div class="card gate">${spinner()}</div>`; return; }
   if (me === false) { m.innerHTML = `<div class="card gate"><h2>${t('needIn')}</h2><p><a class="btn pri" href="login.html?next=admin">${t('signIn')}</a></p></div>`; return; }
   if (mine) { paneMine(); return; }
   if (CLS ? !klass : !(me.role === 'teacher' || me.role === 'admin')) { m.innerHTML = `<div class="card gate"><h2>${t(CLS ? 'notCls' : 'notStaff')}</h2></div>`; return; }

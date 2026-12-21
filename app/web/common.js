@@ -22,6 +22,18 @@ function toast(msg, bad) {
   el.textContent = msg; el.className = bad ? 'bad' : ''; el.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
 }
+// the loading card (owner, 2026-12-21: the error text showed for a moment before every page load): study icons circle a ring
+const LOADW = { uz: 'Yuklanmoqda…', ru: 'Загрузка…', en: 'Loading…' };
+function spinner() {
+  if (!document.getElementById('mqSpinCss')) { const st = document.createElement('style'); st.id = 'mqSpinCss';
+    st.textContent = '.mqspin{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 10px;color:#6b7686;font-size:14px}.mqspin .rg{position:relative;width:96px;height:96px;animation:mqrot 2.4s linear infinite}'
+      + '.mqspin .rg::before{content:"";position:absolute;inset:14px;border-radius:50%;border:4px solid #e6ebf0;border-top-color:#19c29f;animation:mqrot 1s linear infinite reverse}'
+      + '.mqspin .rg i{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;display:grid;place-items:center;font-style:normal;font-size:20px;animation:mqrot 2.4s linear infinite reverse}'
+      + '@keyframes mqrot{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mqspin .rg,.mqspin .rg::before,.mqspin .rg i{animation-duration:6s}}';
+    document.head.appendChild(st); }
+  const ic = ['📚', '∫', '🧬', '✏️', '🔬'];
+  return `<div class="mqspin" role="status"><div class="rg">${ic.map((c, k) => { const a = k / ic.length * 2 * Math.PI; return `<i style="transform:translate(${Math.round(Math.cos(a) * 40)}px,${Math.round(Math.sin(a) * 40)}px)">${c}</i>`; }).join('')}</div><span>${LOADW[LANG] || LOADW.uz}</span></div>`;
+}
 // returns a Supabase client, or null (and shows why) when config.js is empty or the library cannot load
 async function client(opts) {
   if (!CONF.supabaseUrl || !CONF.supabaseAnonKey) return null;

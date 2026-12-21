@@ -168,6 +168,11 @@ Step 2j: the classroom board (the teacher, 2026-12-21)
 - [x] **Theory text fits the screen** (2026-12-21): the theory grows with its pane (up to 1.4×, never smaller than the chosen text size), so a projector or a big monitor shows bigger text and more of it per page; a short laptop screen keeps the slide header compact so a page holds more.
 - [x] **The realistic heart stays in the chest** (2026-12-21): on a second visit (model already cached) it could be fitted before the heart's beating pivot had its place, and beat at the feet.
 - [x] **Dentistry: a picture for each disease** (2026-12-21): 13 small animated cross-sections (`app/bio/dental_anim.js`), one per disease card, with a caption in three languages (`dental.py`, `anim=`) that says only what the card's text says. The closed cards show a still thumbnail; the open card's picture moves.
+- [x] **The owner's six screenshots** (2026-12-21):
+  - The admin and sign-in pages show a loading ring with study icons (📚 ∫ 🧬 ✏️ 🔬) while they connect, instead of a short "could not load" text.
+  - The 3D tooth: every legend layer has its own colour in the 3D model too, the same as in the legend and the 2D drawing. Enamel (light blue-white) and cementum (brown-orange) are different layers: enamel covers the crown, cementum covers the root. A chosen layer glows; the root layers (cementum, periodontal ligament, canal, bone) show through a see-through gum.
+  - **Diseases and treatments in 3D and 2D:** each of the 13 diseases and 10 treatments opens with an animated 3D scene (`app/bio/dental_stage.js`: one canvas that moves into the open card; it can be turned with a finger), and a **2D** tab shows the animated drawing. The 10 treatments got their own drawings and captions (`dental.py`, `TREAT_ANIM`).
+  - Still to do from the same message: the biology pages in the maths layout (topics, theory slides, the 3D drawing; no practice), university topics for years 1–4 from the three programs, and Botanika with 2D/3D pictures. Maths is not touched.
 Step 3: the same for the other topics, then
 - [x] Type your own sequence in 2.1 (`aₙ = …` box with 7 presets). The limit is found numerically (a(10⁵), a(10⁶), a(10⁶+1) agree), so N(ε) and the ε band follow; a sequence without a limit says so. (PR #7)
 - [ ] Your own function wherever another scene has a fixed one (#8).

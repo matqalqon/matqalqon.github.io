@@ -77,6 +77,10 @@ details.cd summary .ic{font-size:22px;width:30px;text-align:center}
 details.dz summary .th{width:64px;height:48px;flex:none;border-radius:10px;overflow:hidden;display:block}details.dz summary .th svg{width:100%;height:100%;display:block}
 .dzb{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);column-gap:20px;align-items:start}.dzb>.f{grid-column:2;grid-row:1}.dzb>.aiB{grid-column:2;grid-row:2;justify-self:start}
 figure.anim{margin:0 0 10px;grid-column:1;grid-row:1 / span 2;position:sticky;top:10px}figure.anim svg{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 6px 18px rgba(120,80,50,.12)}
+figure.anim .vt{display:flex;gap:4px;margin-bottom:6px}figure.anim .vt button{border:1px solid var(--line,#e6d8c8);background:#fff;border-radius:999px;padding:3px 12px;font:600 12px inherit;cursor:pointer;color:var(--mut)}figure.anim .vt button.on{background:var(--acc,#2fb3a0);border-color:transparent;color:#fff}
+figure.anim .st3{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#fdf7f0;box-shadow:0 6px 18px rgba(120,80,50,.12);touch-action:pan-y}figure.anim .st3 canvas{width:100%!important;height:100%!important;display:block;cursor:grab}
+figure.anim .bdg{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);border-radius:999px;padding:2px 10px;font:700 13px inherit}
+figure.anim[data-v="3"] > svg{display:none}figure.anim[data-v="2"] .st3{display:none}
 figure.anim figcaption{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.4}
 @media (max-width:700px){.dzb{display:block}figure.anim{max-width:420px;position:static}}details.cd summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
 details.cd summary::after{content:'＋';margin-left:auto;color:var(--mut)}details.cd[open] summary::after{content:'－'}
@@ -141,13 +145,14 @@ const D = /*DENTAL*/null;
 const L = { uz: {}, ru: {}, en: {} };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const u = k => tx(D.ui[k]);
-const ST = { lay: null, set: 'perm', tooth: null, car: 0, qi: 0, qs: 0, qa: null, d3: { anat: true, types: true } };
+const ST = { lay: null, set: 'perm', tooth: null, car: 0, qi: 0, qs: 0, qa: null, d3: { anat: true, types: true }, view: '3' };
 // ---------- the tooth: a molar in cross-section (one drawing, also used for the caries stages) ----------
 const OUT = 'M70 170C60 120 62 70 85 45C100 30 120 40 130 55C140 45 160 45 170 55C180 40 200 30 215 45C238 70 240 120 230 170C226 230 215 300 200 370C196 385 180 385 178 370C175 320 165 260 150 240C135 260 125 320 122 370C120 385 104 385 100 370C85 300 74 230 70 170Z';
 const ROOTS = 'M70 172C74 230 85 300 100 370C104 385 120 385 122 370C125 320 135 260 150 240C165 260 175 320 178 370C180 385 196 385 200 370C215 300 226 230 230 172';
 const ENAMEL = 'M70 170C60 120 62 70 85 45C100 30 120 40 130 55C140 45 160 45 170 55C180 40 200 30 215 45C238 70 240 120 230 170L218 168C224 125 222 84 206 63C196 53 186 58 172 73C160 63 140 63 128 73C114 58 104 53 94 63C78 84 76 125 82 168Z';
 const PULP = 'M112 122C114 104 126 99 133 110C142 102 158 102 167 110C174 99 186 104 188 122L186 176C186 205 196 262 191 364L186 364C181 292 172 244 160 228C152 221 148 221 140 228C128 244 119 292 114 364L109 364C104 262 114 205 114 176Z';
-const COL = { enamel: '#f7f4ea', dentin: '#f1dfb0', pulp: '#e7838a', cementum: '#d8b98a', pdl: '#c9a6a0', bone: '#ead7c0', gum: '#f0a9a6', canal: '#b8434f' };
+// one colour per layer, the same in the legend, the 2D drawing and the 3D model (owner, 2026-12-21: enamel and cementum are different layers)
+const COL = { enamel: '#cfe0ff', dentin: '#f3d77e', pulp: '#e25563', cementum: '#cf9450', pdl: '#a874d6', bone: '#cbbfa8', gum: '#f28fa6', canal: '#8e2236' };
 function toothSVG(o = {}) {
   const lay = (id, body) => o.plain ? body : `<g class="lay${ST.lay === id ? ' on' : ''}" data-lay="${id}">${body}</g>`;
   return `<svg viewBox="0 0 300 410" width="100%" class="${!o.plain && ST.lay ? 'focus' : ''}" role="img" aria-label="${esc(u('title'))}">
@@ -241,11 +246,11 @@ function render() {
       <input id="carR" type="range" min="0" max="${D.caries.length - 1}" step="1" value="${ST.car}" aria-label="${esc(u('stage'))}"><div class="stg">${D.caries.map((c, i) => `<span>${i}</span>`).join('')}</div>
       <div id="carT">${carT()}</div></div></div>
     <div class="cards">${D.diseases.map(d => `<details class="cd dz" id="d-${d.id}"><summary><span class="th" aria-hidden="true">${DANIM[d.id] ? DANIM[d.id]() : d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
-      <div class="dzb">${DANIM[d.id] ? `<figure class="anim">${DANIM[d.id]()}<figcaption>▶ ${esc(tx(d.anim))}</figcaption></figure>` : ''}<div class="f">${field('what', d.what)}${field('cause', d.cause)}${field('signs', d.signs)}${field('treat', d.treat, 'tr')}${field('prev', d.prev, 'pv')}</div>
+      <div class="dzb">${fig(d)}<div class="f">${field('what', d.what)}${field('cause', d.cause)}${field('signs', d.signs)}${field('treat', d.treat, 'tr')}${field('prev', d.prev, 'pv')}</div>
       <button class="aiB" data-ai="${esc(tx(d.t))}">${esc(u('ai'))}</button></div></details>`).join('')}</div></section>
-  <section id="treat">${H('treat')}<div class="cards">${D.treats.map(t => `<details class="cd" id="t-${t.id}"><summary><span class="ic">${t.ic}</span><span>${esc(tx(t.t))}<small>${esc(tx(t.when))}</small></span></summary>
-      <div class="f"><div class="tr" style="grid-column:1/-1"><b>${esc(u('how'))}</b><ol class="st">${t.how.map(h => `<li>${esc(tx(h))}</li>`).join('')}</ol></div>${field('when', t.when)}${field('after', t.after, 'pv')}</div>
-      <button class="aiB" data-ai="${esc(tx(t.t))}">${esc(u('ai'))}</button></details>`).join('')}</div></section>
+  <section id="treat">${H('treat')}<div class="cards">${D.treats.map(t => `<details class="cd dz" id="t-${t.id}"><summary><span class="th" aria-hidden="true">${DANIM[t.id] ? DANIM[t.id]() : t.ic}</span><span>${esc(tx(t.t))}<small>${esc(tx(t.when))}</small></span></summary>
+      <div class="dzb">${fig(t)}<div class="f"><div class="tr" style="grid-column:1/-1"><b>${esc(u('how'))}</b><ol class="st">${t.how.map(h => `<li>${esc(tx(h))}</li>`).join('')}</ol></div>${field('when', t.when)}${field('after', t.after, 'pv')}</div>
+      <button class="aiB" data-ai="${esc(tx(t.t))}">${esc(u('ai'))}</button></div></details>`).join('')}</div></section>
   <section id="diag">${H('diag')}<div class="diag">${D.diag.map(g => `<div class="box"><h4>${g.ic} ${esc(tx(g.t))}</h4><p>${esc(tx(g.d))}</p></div>`).join('')}</div><p class="note">☢️ ${esc(tx(D.xray))}</p></section>
   <section id="emerg">${H('emerg')}<div class="em">${D.emerg.map(e => `<div class="box"><h4>${esc(tx(e.t))}</h4><ol class="st">${e.s.map(x => `<li>${esc(tx(x))}</li>`).join('')}</ol></div>`).join('')}</div></section>
   <section id="prev">${H('prev')}<div class="tips">${D.prev.map(([ic, t]) => `<div><i>${ic}</i><span>${esc(tx(t))}</span></div>`).join('')}</div></section>
@@ -256,10 +261,19 @@ function render() {
   <section id="src">${H('src')}<p class="note">${esc(u('srcNote'))}</p><ol class="src">${D.sources.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
   spy(); mount3(); stillThumbs();
 }
+// a disease's or treatment's picture: the 3D stage (moved into the box when the card opens) or the 2D drawing, with tabs
+function fig(x) {
+  if (!DANIM[x.id]) return '';
+  const k = ST.view === '2' ? '2' : '3';
+  return `<figure class="anim" data-v="${k}"><div class="vt" role="group">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === k ? 'on' : ''}">${v}D</button>`).join('')}</div>`
+    + `<div class="st3" data-id="${x.id}" aria-label="3D"><span class="bdg" hidden></span></div>${DANIM[x.id]()}<figcaption>▶ ${esc(tx(x.anim))}</figcaption></figure>`;
+}
+// 3D or 2D, for every card at once (the choice is kept while the page is open)
+function setView(v) { ST.view = v; document.querySelectorAll('figure.anim').forEach(f => { f.dataset.v = v; f.querySelectorAll('[data-vt]').forEach(b => b.classList.toggle('on', b.dataset.vt === v)); }); }
 // the pictures in the closed cards stand still (a list of 13 moving pictures is too busy); the open card's one moves
 function stillThumbs() {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll('#dis .dz summary svg' + (calm ? ', #dis figure.anim svg' : '')).forEach(v => { try { v.pauseAnimations(); v.setCurrentTime(2.6); } catch (e) {} });
+  document.querySelectorAll('.dz summary svg' + (calm ? ', figure.anim svg' : '')).forEach(v => { try { v.pauseAnimations(); v.setCurrentTime(2.6); } catch (e) {} });
 }
 const first = s => String(s).split(/(?<=[.!?])\s/)[0];
 // 3D or 2D, for the tooth and for the chart
@@ -295,7 +309,8 @@ function spy() {
   m.onscroll = on; on();
 }
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('[data-lay],[data-set],[data-t],[data-o],[data-q],[data-ai],[data-s],[data-d3]'); if (!t) return; const d = t.dataset;
+  const t = ev.target.closest('[data-lay],[data-set],[data-t],[data-o],[data-q],[data-ai],[data-s],[data-d3],[data-vt]'); if (!t) return; const d = t.dataset;
+  if (d.vt) { setView(d.vt); const c = t.closest('details'); if (c && window.MQSTAGE) window.MQSTAGE.open(c); return; }
   if (d.s) { ev.preventDefault(); const el = $(d.s); if (el) $('main').scrollTo({ top: el.offsetTop - 10 }); try { history.replaceState(null, '', '#' + d.s); } catch (e) {} return; }
   if (d.lay) { pickLayer(ST.lay === d.lay ? null : d.lay); return; }
   if (d.d3) { const [k, v] = d.d3.split(':'); ST.d3[k] = v === '1'; t.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
@@ -315,7 +330,7 @@ render();
 // open a section, a disease (#d-caries) or a treatment (#t-rct) from the address
 (function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; const el = $(h); if (!el) return;
   if (el.tagName === 'DETAILS') el.open = true; $('main').scrollTop = (el.closest('section') === el ? el : el).offsetTop - 10; })();
-window.DENTAL = { D, ST, pickLayer, pickTooth };   // for tests: tests/check_site.py (dental)
+window.DENTAL = { D, ST, COL, pickLayer, pickTooth, setView };   // for tests: tests/check_site.py (dental)
 </script>
 <script type="module">
 // The 3D views of the dentistry page: a molar cut through the middle (each part opens its layer) and the 32 permanent
@@ -325,6 +340,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 const DENT = window.DENTAL, ST = DENT.ST, V = {}, LOADER = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const TEAL = new THREE.Color('#2fb3a0'), _v = new THREE.Vector3();
 function loadModel(f) {
@@ -361,6 +377,39 @@ function frame(v, box, dir, k = 1.25) {   // put the camera on dir, the box fill
   v.home = { box, dir, k };
 }
 const glow = (m, on) => { const mt = m.material; if (!mt.emissive) return; mt.emissive.copy(on ? TEAL : new THREE.Color(0)); mt.emissiveIntensity = on ? 0.6 : 0; if (mt.emissiveMap && on) { mt.userData.em = mt.emissiveMap; mt.emissiveMap = null; mt.needsUpdate = true; } };
+// ---------- each layer of the molar in its own colour (owner, 2026-12-21) ----------
+// The model has four meshes: the outer surface ('Tooth': enamel above the gum line, cementum below), the cut face
+// ('Inner_Tooth': its texture tells enamel, dentin and pulp apart), the gum block ('Gums': gum on top, bone below) and the
+// nerves and vessels ('Veins'). The periodontal ligament is drawn as a rim around the root. A shader colours each part
+// by these rules (the same rules name the part that is tapped) and lights up the chosen layer.
+const LAYS = ['enamel', 'dentin', 'pulp', 'cementum', 'pdl', 'bone', 'gum', 'canal'], GUMD = 0.32;
+function layerColours(v, sc) {
+  const U = v.U = { uSel: { value: 0 }, uGum: { value: v.gumY }, uGumD: { value: GUMD }, uT: { value: 0 }, uC: { value: LAYS.map(id => new THREE.Color(DENT.COL[id])) }, uHi: { value: new THREE.Color('#2fb3a0') } };
+  const MODE = { Tooth: 1, Inner_Tooth: 2, Gums: 3, Veins: 4, PDL: 5 };
+  const shade = (mt, mode) => {
+    mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+      sh.vertexShader = 'varying vec3 vWP;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vWP;\nuniform float uSel, uGum, uGumD, uT;\nuniform vec3 uC[8];\nuniform vec3 uHi;\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          float rg = 2.0, selHi = 0.0;
+          ${mode === 1 ? 'rg = vWP.y > uGum ? 1.0 : 4.0;' : ''}
+          ${mode === 2 ? 'vec3 sr = pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2)); float av = (sr.r + sr.g + sr.b) / 3.0; if (sr.r > sr.g * 1.45 && sr.r > 0.43) rg = vWP.y > uGum + 0.05 ? 3.0 : 8.0; else if (av > 0.84) rg = 1.0; else rg = 2.0;' : ''}
+          ${mode === 3 ? 'rg = vWP.y > uGum - uGumD ? 7.0 : 6.0;' : ''}
+          ${mode === 4 ? 'rg = vWP.y > uGum + 0.05 ? 3.0 : 8.0;' : ''}
+          ${mode === 5 ? 'if (vWP.y > uGum - 0.02) discard; rg = 5.0;' : ''}
+          int ri = int(rg + 0.5) - 1; vec3 lc = uC[0];
+          for (int i = 0; i < 8; i++) if (i == ri) lc = uC[i];
+          ${mode === 4 ? '' : `diffuseColor.rgb = mix(diffuseColor.rgb, lc, ${mode === 2 ? '0.5' : mode === 5 ? '1.0' : '0.62'});`}
+          if (uSel > 0.5) { if (abs(rg - uSel) < 0.5) { selHi = 1.0; diffuseColor.rgb = mix(diffuseColor.rgb, lc, 0.8); } else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))), 0.55) * 0.78; }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += selHi * (lc * 0.35 + uHi * (0.22 + 0.16 * sin(uT * 4.0)));'); };
+    mt.customProgramCacheKey = () => 'tooth-layer-' + mode; mt.needsUpdate = true; };
+  v.meshes.forEach(m => { const md = MODE[m.userData.mat]; if (md) { if (m.material.emissiveMap) m.material.emissiveMap = null; shade(m.material, md); } });
+  // the periodontal ligament: the root's outline, a little larger, seen from behind
+  const tooth = v.meshes.find(m => m.userData.mat === 'Tooth');
+  if (tooth) { const mt = new THREE.MeshStandardMaterial({ color: DENT.COL.pdl, side: THREE.BackSide, roughness: 0.8 }), rim = new THREE.Mesh(tooth.geometry, mt);
+    rim.name = 'PDL'; rim.userData.mat = 'PDL'; tooth.updateMatrixWorld(true); const bb = new THREE.Box3().setFromBufferAttribute(tooth.geometry.attributes.position), cc = bb.getCenter(new THREE.Vector3());
+    rim.position.copy(cc).multiplyScalar(-0.07); rim.scale.setScalar(1.07); tooth.add(rim); shade(mt, 5); v.meshes.push(rim); }
+}
 // ---------- the molar in section ----------
 async function setupTooth(v) {
   const sc = await loadModel('tooth3d'); v.root.add(sc); sc.updateMatrixWorld(true);
@@ -371,21 +420,24 @@ async function setupTooth(v) {
   const zc = 1.55, planes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), zc), new THREE.Plane(new THREE.Vector3(0, 0, 1), zc)];
   v.meshes.forEach(m => { if (m.userData.mat === 'Gums' || m.userData.mat === 'Veins') { m.material.clippingPlanes = planes; m.material.side = THREE.DoubleSide; } });
   v.gumY = (-12 - c.y) * k;   // the gum line in page units (the gum block's top, y = -12 in the model)
+  layerColours(v, sc);
   const tex = {};   // the cut face's colours tell enamel, dentin and pulp apart
   const colourAt = (m, uv) => { const map = m.material.map; if (!map || !map.image || !uv) return null;
     let cv = tex[m.uuid]; if (!cv) { const im = map.image; cv = tex[m.uuid] = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; cv.getContext('2d').drawImage(im, 0, 0); }
     const x = Math.min(cv.width - 1, Math.max(0, Math.floor(uv.x * cv.width))), y = Math.min(cv.height - 1, Math.max(0, Math.floor(uv.y * cv.height)));
     return cv.getContext('2d').getImageData(x, y, 1, 1).data; };
-  const layerOf = h => { const m = h.object, t = m.userData.mat;
-    if (t === 'Gums') return 'gum';
-    if (t === 'Veins') return 'pulp';
-    if (t === 'Tooth') return h.point.y > v.gumY ? 'enamel' : 'cementum';
+  const layerOf = h => { const m = h.object, t = m.userData.mat, y = h.point.y;   // the same rules as the shader (layerColours)
+    if (t === 'Gums') return y > v.gumY - GUMD ? 'gum' : 'bone';
+    if (t === 'PDL') return 'pdl';
+    if (t === 'Veins') return y > v.gumY + 0.05 ? 'pulp' : 'canal';
+    if (t === 'Tooth') return y > v.gumY ? 'enamel' : 'cementum';
     const px = colourAt(m, h.uv); if (!px) return 'dentin';
-    const [R, G, B] = px; if (R > G * 1.45 && R > 110) return 'pulp'; if ((R + G + B) / 3 > 215) return 'enamel'; return 'dentin'; };
+    const [R, G, B] = px; if (R > G * 1.45 && R > 110) return y > v.gumY + 0.05 ? 'pulp' : 'canal'; if ((R + G + B) / 3 > 215) return 'enamel'; return 'dentin'; };
   v.pick = h => DENT.pickLayer(layerOf(h));
   v.label = h => { const id = layerOf(h), l = DENT.D.layers.find(x => x.id === id); return l ? (l.t[LANG] || l.t.uz) : ''; };
-  v.apply = () => { const id = ST.lay, on = { gum: ['Gums'], bone: ['Gums'], pdl: ['Gums'], pulp: ['Veins', 'Inner_Tooth'], canal: ['Veins'], enamel: ['Tooth'], cementum: ['Tooth'], dentin: ['Inner_Tooth'] }[id] || [];
-    v.meshes.forEach(m => glow(m, on.includes(m.userData.mat))); };
+  v.apply = () => { v.U.uSel.value = LAYS.indexOf(ST.lay) + 1;   // the chosen layer lights up, the others dim
+    const see = ['cementum', 'pdl', 'canal', 'bone'].includes(ST.lay);   // layers inside the jaw: the gum block turns see-through
+    v.meshes.forEach(m => { if (m.userData.mat !== 'Gums') return; m.material.transparent = see; m.material.opacity = see ? (ST.lay === 'bone' ? 0.75 : 0.28) : 1; m.material.depthWrite = !see; m.material.needsUpdate = true; }); };
   v.ready = true; v.resize(); frame(v, new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(0, -0.15, 0), new THREE.Vector3(1.6, 2.6, 1.6)), new THREE.Vector3(-1, 0.28, 0.75), 1.05);
   done(v);
 }
@@ -442,9 +494,23 @@ function loop(now) {
   requestAnimationFrame(loop);
   for (const k in V) { const v = V[k]; if (!v || !v.vis || !v.ready || !v.el || !v.el.isConnected) continue;
     if (v.sel !== (v.kind === 'tooth' ? ST.lay : ST.tooth)) { v.sel = v.kind === 'tooth' ? ST.lay : ST.tooth; v.apply(); }
+    if (v.U) v.U.uT.value = now / 1000;
     v.ctl.update(); v.r.render(v.scene, v.cam); }
 }
 window.MQ3D = { mount, V };
+// ---------- the diseases' and treatments' 3D stage: one canvas, moved into the card that is open ----------
+/*DSTAGE*/
+const STAGE = dentalStage(DENT.COL);
+function openCard(c) {
+  if (!STAGE) return; const b = c.open && ST.view === '3' && c.querySelector('.st3'); if (!b) return;
+  STAGE.mountIn(b, b.dataset.id);
+}
+if (!STAGE) DENT.setView('2');
+else {
+  window.MQSTAGE = { open: openCard, stage: STAGE };
+  document.addEventListener('toggle', e => { const c = e.target; if (c.matches && c.matches('details.dz') && c.open) openCard(c); }, true);
+  document.querySelectorAll('details.dz[open]').forEach(openCard);
+}
 requestAnimationFrame(loop);
 const rsAll = () => { for (const k in V) if (V[k]) V[k].resize(); };
 addEventListener('resize', rsAll); if (window.ResizeObserver) new ResizeObserver(rsAll).observe(document.getElementById('main'));

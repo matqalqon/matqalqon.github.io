@@ -106,6 +106,46 @@ const DANIM = (() => {
       + bug(96, 94, 2) + bug(120, 90, 2.4) + bug(144, 96, 2.2)
       + [0, 1, 2].map(i => `<path d="M${96 + i * 22} 70C${88 + i * 22} 58 ${104 + i * 22} 50 ${96 + i * 22} 38" stroke="#7cb342" stroke-width="4" fill="none" stroke-linecap="round" opacity="0">`
         + `<animateTransform attributeName="transform" type="translate" values="0 6;0 -26" dur="2.4s" begin="${i * .8}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.9;0" dur="2.4s" begin="${i * .8}s" repeatCount="indefinite"/></path>`).join('')),
+    // ---------- treatments (2D) ----------
+    // the decay is drilled away, the hole is filled with tooth-coloured composite, a blue light hardens it
+    filling: () => frame(bone() + gum() + at(70, 6, 1, molar({ extra:
+      `<path d="M43 16C47 13 53 13 57 16L62 46C58 56 42 56 38 46Z" fill="#5b3a1e">${A('opacity', '1;1;0;0;0', 10, ' keyTimes="0;.15;.35;.9;1"')}</path>`
+      + `<path d="M43 16C47 13 53 13 57 16L62 46C58 56 42 56 38 46Z" fill="#fdfcf6" stroke="#d8ccb0" opacity="0">${A('opacity', '0;0;1;1;0', 10, ' keyTimes="0;.45;.6;.95;1"')}</path>` }))
+      + `<g opacity="0">${A('opacity', '0;1;1;0;0', 10, ' keyTimes="0;.05;.35;.45;1"')}<g>${AT('translate', '0 -30;0 0;0 0;0 -30', 10, ' keyTimes="0;.12;.35;.45"')}<rect x="114" y="-30" width="8" height="40" rx="3" fill="#b8c0cc"/><rect x="108" y="-60" width="20" height="34" rx="6" fill="#e6edf3" stroke="#c0c7d2"/></g></g>`
+      + `<path d="M96 -4L144 -4L132 30L108 30Z" fill="#4d7cff" opacity="0">${A('opacity', '0;0;.55;.25;.55;0', 10, ' keyTimes="0;.65;.72;.8;.88;.95"')}</path>`),
+    // the root canals are cleaned with thin files and filled (gutta-percha); the tooth is then sealed
+    rct: () => frame(bone() + gum() + at(70, 6, 1, molar({ pulpAnim: A('fill', '#f29b9b;#f29b9b;#fff4e8;#fff4e8;#f08a24;#f08a24', 10, ' keyTimes="0;.15;.45;.6;.75;1"'),
+      extra: `<path d="M42 10C47 6 55 6 60 10L60 44C56 52 46 52 42 44Z" fill="#3a3a40"/>`
+        + [30, 70].map((x, i) => `<path d="M${x} -10L${x + (i ? -1 : 1)} 120" stroke="#9aa6b4" stroke-width="2.5" opacity="0">${A('opacity', '0;1;1;0;0', 10, ' keyTimes="0;.15;.5;.55;1"')}${AT('translate', '0 0;0 18;0 0', .8)}</path>`).join('') }))),
+    // the tooth is loosened in its socket and lifted out; the empty socket heals
+    extract: () => frame(bone() + gum() + `<path d="M86 76L90 160C91 168 102 168 104 160L112 101C115 94 125 94 128 101L136 160C138 168 149 168 150 160L154 76Z" fill="#5e2a32" opacity="0">${A('opacity', '0;0;.85;.85;0', 8, ' keyTimes="0;.45;.7;.95;1"')}</path>`
+      + `<g>${AT('translate', '0 0;0 0;0 -70;0 -70;0 0', 8, ' keyTimes="0;.4;.75;.95;1"')}${at(70, 6, 1, molar())}<path d="M64 -30L76 30M176 -30L164 30" stroke="#9aa6b4" stroke-width="7" stroke-linecap="round"/></g>`),
+    // tartar is scraped off at the gum line; the gum heals from red to pink
+    scaling: () => frame(bone() + gum(74, '#ec9aa5', A('fill', '#d6455a;#d6455a;#ec9aa5;#ec9aa5', 8, ' keyTimes="0;.5;.85;1"')) + at(70, 6, 1, molar())
+      + [[82, 70], [90, 76], [150, 70], [158, 76]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="#b08968">${A('opacity', `1;1;0;0;1`, 8, ` keyTimes="0;${(0.1 + i * 0.1).toFixed(2)};${(0.15 + i * 0.1).toFixed(2)};.95;1"`)}</circle>`).join('')
+      + `<path d="M0 0L-40 -46" stroke="#9aa6b4" stroke-width="5" stroke-linecap="round">${AT('translate', '78 70;164 70;164 70', 8, ' keyTimes="0;.55;1"')}</path>`),
+    // the tooth is shaped smaller and a crown is cemented over it
+    crown: () => frame(bone() + gum() + at(70, 6, 1, molar({ enamAttr: ' opacity="1"', enamAnim: A('opacity', '1;1;.15;.15;1', 9, ' keyTimes="0;.1;.35;.95;1"') }))
+      + `<g>${AT('translate', '0 -80;0 -80;0 0;0 0;0 -80', 9, ' keyTimes="0;.4;.7;.95;1"')}<path d="M78 46C76 21 93 8 103 14C110 18 126 18 133 14C143 8 160 21 158 46C157 58 155 64 153 72C138 68 98 68 83 72C81 64 79 58 78 46Z" fill="#fdfbf5" stroke="#c9b48c" stroke-width="1.5"/></g>`),
+    // a bridge: two neighbouring teeth carry a false tooth over the gap
+    bridge: () => frame(bone(80) + gum(66) + at(16, 30, .55, molar()) + at(170, 30, .55, molar())
+      + `<g>${AT('translate', '0 -70;0 -70;0 0;0 0;0 -70', 8, ' keyTimes="0;.2;.55;.95;1"')}${[16, 93, 170].map(x => `<path d="M${x + 5} 52C${x + 4} 38 ${x + 14} 31 ${x + 20} 34C${x + 24} 36 ${x + 32} 36 ${x + 36} 34C${x + 42} 31 ${x + 51} 38 ${x + 50} 52C${x + 49} 60 ${x + 48} 64 ${x + 47} 68L${x + 8} 68C${x + 7} 64 ${x + 6} 60 ${x + 5} 52Z" fill="#fdfbf5" stroke="#c9b48c"/>`).join('')}<rect x="60" y="50" width="120" height="8" fill="#fdfbf5" opacity=".9"/></g>`),
+    // a titanium screw is placed in the bone; the bone grows onto it, then a crown goes on top
+    implant: () => frame(bone() + gum() + `<g>${AT('translate', '0 -90;0 0;0 0;0 0', 10, ' keyTimes="0;.4;.95;1"')}<rect x="108" y="78" width="24" height="84" rx="8" fill="#a9b4c2"/>${[0, 1, 2, 3, 4, 5].map(k => `<path d="M104 ${88 + k * 12}L136 ${82 + k * 12}" stroke="#7d8896" stroke-width="3"/>`).join('')}</g>`
+      + `<rect x="112" y="58" width="16" height="22" rx="3" fill="#c9d2dc" opacity="0">${A('opacity', '0;0;1;1;0', 10, ' keyTimes="0;.5;.55;.95;1"')}</rect>`
+      + `<g opacity="0">${A('opacity', '0;0;1;1;0', 10, ' keyTimes="0;.65;.7;.95;1"')}<path d="M82 50C80 25 97 12 107 18C114 22 126 22 133 18C143 12 160 25 158 50C157 60 154 66 152 72C138 68 102 68 88 72C86 66 83 60 82 50Z" fill="#fdfbf5" stroke="#c9b48c" stroke-width="1.5"/></g>`),
+    // brackets and a wire move crooked teeth into line over months
+    ortho: () => { const xs = [40, 72, 104, 136, 168, 200], off = [-8, 10, -6, 9, -10, 7];
+      return frame(`<rect x="10" y="20" width="220" height="40" rx="18" fill="#ec9aa5"/>` + xs.map((x, i) => `<g>${AT('translate', `0 ${off[i]};0 ${off[i]};0 0;0 0;0 ${off[i]}`, 8, ' keyTimes="0;.1;.8;.95;1"')}<rect x="${x - 13}" y="50" width="26" height="70" rx="12" fill="#fbf7ec" stroke="#c9b48c"/><rect x="${x - 6}" y="78" width="12" height="12" rx="2" fill="#b8c0cc"/></g>`).join('')
+        + `<path stroke="#7d8896" stroke-width="2.5" fill="none"><animate attributeName="d" values="${[1, 1, 0, 0, 1].map(k => 'M' + xs.map((x, i) => `${x} ${84 + off[i] * k}`).join(' L')).join(';')}" keyTimes="0;.1;.8;.95;1" dur="8s" repeatCount="indefinite"/></path>`); },
+    // the grooves of a back tooth are sealed with a thin plastic coat
+    sealant: () => frame(bone() + gum() + at(70, 6, 1, molar({ extra: `<path d="M40 14C45 10 55 10 60 14L58 22C54 25 46 25 42 22Z" fill="#4a2f17"/><path d="M36 12C45 6 55 6 64 12L62 22C54 27 46 27 38 22Z" fill="#fdfdfd" stroke="#d8ccb0" opacity="0">${A('opacity', '0;0;1;1;0', 7, ' keyTimes="0;.15;.5;.92;1"')}</path>` }))
+      + [100, 120, 140].map((x, i) => `<text x="${x}" y="2" font-size="12" opacity="0">✨${A('opacity', '0;0;1;0', 7, ` keyTimes="0;.55;${(0.65 + i * 0.05).toFixed(2)};.8"`)}</text>`).join('')),
+    // a whitening gel in a tray lightens stained enamel (fillings and crowns do not change colour)
+    whiten: () => { const inc = 'M30 10C40 4 80 4 90 10C94 40 92 80 86 100C80 110 40 110 34 100C28 80 26 40 30 10Z';
+      return frame(gum(118) + `<g transform="translate(60 12)"><path d="${inc}" fill="#e2c27a" stroke="#c9b48c" stroke-width="1.5">${A('fill', '#e2c27a;#e2c27a;#fbfbf6;#fbfbf6;#e2c27a', 9, ' keyTimes="0;.25;.75;.95;1"')}</path>`
+        + `<path d="${inc}" transform="translate(-6 -6) scale(1.1)" fill="#7fc8ff" opacity="0">${A('opacity', '0;.35;.35;0;0', 9, ' keyTimes="0;.15;.75;.8;1"')}</path></g>`
+        + [150, 170, 190].map((x, i) => `<text x="${x}" y="40" font-size="16" opacity="0">✨${A('opacity', '0;0;1;0', 9, ` keyTimes="0;.78;${(0.84 + i * 0.03).toFixed(2)};.95"`)}</text>`).join('')); },
   };
   return P;
 })();

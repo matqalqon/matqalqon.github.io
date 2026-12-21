@@ -187,6 +187,13 @@ The constraints behind most choices:
 - **Alternatives:** videos or GIFs (heavy, can't be translated, licences); a 3D scene per disease (too heavy for 13 cards on a phone); CSS animation of HTML shapes (harder to draw a tooth).
 - **Expected result:** each card shows at a glance what the disease does to the tooth; the caption says what moves, in three languages.
 
+## Dental diseases and treatments in 3D: one shared canvas, scenes built in code (2026-12-21)
+
+- **What:** `app/bio/dental_stage.js` builds a small 3D scene for each disease and treatment from the same tooth outline as the 2D pictures (three.js `SVGLoader` shapes, extruded; the cut face shows enamel, dentin and pulp in the legend's colours) in its gum and bone, and animates it in a loop. One WebGL canvas serves all 23 cards: it moves into the card that is opened. The build inlines the file into `dental.html`'s module script (`/*DSTAGE*/`). The 2D tab keeps the SVG pictures.
+- **Why:** the owner asked for 3D designs with proper animations for the diseases and the treatments. Building from the 2D outline keeps both views telling the same story; no model files to download or license. One canvas because browsers limit WebGL contexts (about 16) and a phone could not run 23.
+- **Alternatives:** a downloaded model per scene (licences, megabytes, no control over the story); one canvas per card (context limit, battery); video (cannot turn, cannot translate).
+- **Expected result:** each card opens on a moving 3D tooth that the student can turn; without WebGL the cards show the 2D pictures.
+
 ## The dentistry section (`dental.html`, 2026-12-21)
 
 - **What:** a page of its own, text in `content/bio/dental.py` (uz/ru/en), built like the other biology pages. Two 3D models from Sketchfab (CC BY 4.0): *Inside my Tooth* by R-LAB (a molar cut open: tapping a part opens its layer; on the cut face the texture's colour tells enamel, dentin and pulp apart) and *Permanent Dentition* by the University of Dundee School of Dentistry (32 teeth from CT data: each tooth is named by its FDI number, found from where it sits in the arch). 2D diagrams stay as a second view (and the milk-teeth chart, which has no 3D model).

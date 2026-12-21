@@ -482,6 +482,42 @@ TREATS = [
          after=("Vaqtincha sezuvchanlik bo'lishi mumkin. Faqat stomatolog ko'rigidan keyin.", "Возможна временная чувствительность. Только после осмотра стоматолога.", "Teeth may be sensitive for a while. Only after a dentist's check-up.")),
 ]
 
+# what the moving pictures of the treatments show (2D: app/bio/dental_anim.js, 3D: app/bio/dental_stage.js)
+TREAT_ANIM = dict(
+    filling=("Bor kariesni olib tashlaydi, kovak tish rangidagi kompozit bilan to'ldiriladi va ko'k nur bilan qotiriladi.",
+             "Бор удаляет кариес, полость заполняется композитом цвета зуба и отверждается синим светом.",
+             "The drill removes the decay, the hole is filled with tooth-coloured composite and hardened with blue light."),
+    rct=("Pulpa olib tashlanadi, ingichka fayllar kanallarni tozalaydi, so'ng kanallar gutta-percha bilan to'ldiriladi.",
+         "Пульпа удаляется, тонкие файлы очищают каналы, затем каналы пломбируются гуттаперчей.",
+         "The pulp is removed, thin files clean the canals, then the canals are filled with gutta-percha."),
+    extract=("Qisqichlar tishni uyasida bo'shatadi va chiqarib oladi; uyada qon laxtasi qoladi.",
+             "Щипцы расшатывают зуб в лунке и извлекают его; в лунке остаётся сгусток крови.",
+             "Forceps loosen the tooth in its socket and lift it out; a blood clot stays in the socket."),
+    scaling=("Asbob milk chizig'idagi tish toshini qirib oladi; qizargan milk asta-sekin pushti rangga qaytadi.",
+             "Инструмент снимает зубной камень у края десны; покрасневшая десна постепенно снова розовеет.",
+             "The scaler scrapes the tartar off at the gum line; the red gum slowly turns pink again."),
+    crown=("Tish biroz charxlanib kichraytiriladi, so'ng ustiga sun'iy toj kiygiziladi.",
+           "Зуб немного обтачивают, затем на него надевают искусственную коронку.",
+           "The tooth is filed a little smaller, then an artificial crown is fitted over it."),
+    bridge=("Ikki qo'shni tish yoniga tayanib, oradagi bo'shliqni sun'iy tish bilan qoplaydigan ko'prik o'rnatiladi.",
+            "Мост опирается на два соседних зуба и закрывает промежуток искусственным зубом.",
+            "A bridge rests on the two neighbouring teeth and fills the gap with a false tooth."),
+    implant=("Titan vint suyakka buraladi, ustiga tayanch (abatment) va toj o'rnatiladi.",
+             "Титановый винт вкручивается в кость, на него ставят абатмент и коронку.",
+             "A titanium screw is placed in the bone, then an abutment and a crown go on top."),
+    ortho=("Breketlar va sim qiyshiq tishlarni oylar davomida asta-sekin bir qatorga keltiradi.",
+           "Брекеты и дуга месяцами постепенно выравнивают кривые зубы.",
+           "Brackets and a wire slowly move crooked teeth into line over months."),
+    sealant=("Chaynov tishining chuqur egatlari yupqa plastmassa qoplama bilan yopiladi.",
+             "Глубокие бороздки жевательного зуба закрываются тонким пластмассовым покрытием.",
+             "The deep grooves of a back tooth are sealed with a thin plastic coating."),
+    whiten=("Kapa ichidagi oqartiruvchi gel emal rangini ochadi (plomba va tojlar rangi o'zgarmaydi).",
+            "Отбеливающий гель в капе осветляет эмаль (пломбы и коронки цвет не меняют).",
+            "A whitening gel in a tray lightens the enamel (fillings and crowns keep their colour)."),
+)
+for _t in TREATS:
+    _t['anim'] = TREAT_ANIM[_t['id']]
+
 # ---------- diagnosis ----------
 DIAG = [
     ('exam', '🔦', ("Ko'rik: ko'zgu va zond", "Осмотр: зеркало и зонд", "Examination: mirror and probe"),
