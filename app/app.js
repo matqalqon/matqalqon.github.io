@@ -140,7 +140,7 @@ function markTaught(n, on, quiet) {
   if (!on && LOCK.taught && LOCK.taught.has(n) && !LOCK.teacher) { B.toast(u('onlyTeacher')); return; }
   if (on) L[n] = Date.now(); else delete L[n]; B.save();
   if (LOCK.teacher) { const T = new Set(LOCK.taught || []); if (on) T.add(n); else T.delete(n); LOCK.taught = T; saveLocks([...LOCK.open]); }
-  renderList(); if (has('th')) { const b = paneB('th').querySelector('.tgb'); if (b) { b.classList.toggle('on', on); b.textContent = on ? u('taughtB') : u('markB'); } }
+  renderList(); if (has('th')) { const b = paneB('th').querySelector('.tgb'); if (b) { b.classList.toggle('on', on); b.textContent = b.title = on ? u('taughtB') : u('markB'); } }
   ['th', 'pr'].forEach(m => { if (has(m)) { const ch = paneB(m).querySelector(`.sch [data-s="${secs().findIndex(x => x.n === n)}"]`); if (ch) ch.classList.toggle('tg', on); } });
   if (!quiet) B.toast(on ? u('taughtT')(n) : u('untaughtT')(n));
 }
@@ -174,7 +174,7 @@ function renderSecTheory(body) {
   body.innerHTML = secChips(j) + `<h3 class="sth"><b>${x.n}</b>${B.esc(secTitle(x.n))}<small>${u('pgS')(secPg(x.n))} · ${u('secMin')(x.min)}</small></h3>`
     + `<div class="goal"><b>🎯 ${u('goal')}:</b> ${tx(x.goal)}</div><div class="thNote"></div>` + x.body.map(blockHtml).join('')
     + (k ? `<h4 class="wh exg">✍️ ${u('exOf')(k)}</h4>` + t.ex.map((e, i) => e.sec === x.n ? exCard(e, i) : '').join('') : '')   // teacher review: the subsection's worked examples, not extra check questions (those stay in practice)
-    + `<div class="row snav"><button class="b3 sp" ${j ? '' : 'disabled'}>‹ ${u('prevS')}</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 tgb${tg ? ' on' : ''}">${tg ? u('taughtB') : u('markB')}</button><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'}>${u('nextS')} ›</button></div>`;
+    + `<div class="row snav"><span class="pgc"><button class="b3 sp" ${j ? '' : 'disabled'} title="${u('prevS')}" aria-label="${u('prevS')}">‹</button><span class="sn">${j + 1} / ${S.length}</span><button class="b3 p sx" ${j < S.length - 1 ? '' : 'disabled'} title="${u('nextS')}" aria-label="${u('nextS')}">›</button></span><button class="b3 tgb${tg ? ' on' : ''}" title="${tg ? u('taughtB') : u('markB')}">${tg ? u('taughtB') : u('markB')}</button></div>`;   // owner, 2026-12-21: ‹ page › in the middle, no words on the arrows
 }
 // The theory as slides (owner, 2026-12-21: "on the classroom board scrolling down is awkward"): a subsection's sheet is cut
 // into pages that fit the pane, whole blocks only (a finished thought stays on one page); "Davomi ›" shows the next page,
@@ -182,8 +182,12 @@ function renderSecTheory(body) {
 // pane is not limited in height (a phone, portrait) everything fits on one page and nothing changes.
 const PG = { i: 0, n: 1, key: '', items: [], start: [0] };
 function thItems(body) { return [...body.children].filter(e => !e.matches('.sch, .sth, .snav')); }
+function thFit(body) {   // owner, 2026-12-21: on a big screen (a projector, the board) the theory is too small; it grows with its pane, never shrinks
+  const pr = body.closest('.pane').getBoundingClientRect(), f = Math.max(1, Math.min(pr.width / 620, pr.height / 540, 1.4));
+  const v = String(Math.round(f * 100) / 100); if (body.style.getPropertyValue('--fz') !== v) body.style.setProperty('--fz', v);
+}
 function thPaginate(body, keep) {
-  const items = thItems(body); items.forEach(e => e.classList.remove('pgh'));
+  thFit(body); const items = thItems(body); items.forEach(e => e.classList.remove('pgh'));
   const first = items[PG.start[PG.i]] || null; body.scrollTop = 0;
   PG.items = items; PG.start = [0];
   const br = body.getBoundingClientRect(), cs = getComputedStyle(body), z = br.height / (body.clientHeight || 1);
@@ -205,7 +209,7 @@ function thShow(body) {
   PG.items.forEach((e, k) => e.classList.toggle('pgh', k < a || k >= b)); body.scrollTop = 0;
   const S = secs(), j = Math.max(0, secI), sp = body.querySelector('.sp'), sx = body.querySelector('.sx'), sn = body.querySelector('.sn');
   if (sp) sp.disabled = !j && !PG.i;
-  if (sx) { const more = PG.i < PG.n - 1; sx.disabled = !more && j >= S.length - 1; sx.textContent = `${more ? u('morePg') : u('nextS')} ›`; }
+  if (sx) { const more = PG.i < PG.n - 1, l = more ? u('morePg') : u('nextS'); sx.disabled = !more && j >= S.length - 1; sx.title = l; sx.setAttribute('aria-label', l); sx.classList.toggle('nx2', !more); }
   if (sn) sn.innerHTML = PG.n > 1 ? `<small>${S[j].n} · ${u('pgN')(PG.i + 1, PG.n)}</small><i>${PG.start.map((_, k) => `<b class="${k === PG.i ? 'on' : ''}"></b>`).join('')}</i>` : `${j + 1} / ${S.length}`;
   body.classList.toggle('paged', PG.n > 1);
 }
@@ -240,7 +244,7 @@ const ht = k => HT[B.LANG][k];
 const HAS_BODY = !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
 let homeCh = null;   // the chapter unfolded on the home page (the current topic's at first)
 const BIOC = /*BIOC*/null;   // the anatomy course's topics (content/bio/body.py COURSE), each opens on the 3D body
-const SUBJ = { get v() { try { return localStorage.getItem('matqalqon-subj') === 'bio' ? 'bio' : 'math'; } catch (e) { return 'math'; } }, set v(x) { try { localStorage.setItem('matqalqon-subj', x); } catch (e) {} } };
+const SUBJ = { get v() { try { const v = localStorage.getItem('matqalqon-subj'); return v === 'bio' || v === 'none' ? v : 'math'; } catch (e) { return 'math'; } }, set v(x) { try { localStorage.setItem('matqalqon-subj', x); } catch (e) {} } };
 function renderHome() {
   const t = TOPICS[cur], chs = [...new Set(TOPICS.map(x => x.ch))], seen = B.S.seen || {}, nSeen = TOPICS.filter(x => seen[x.id]).length;
   let A = null; try { A = ACC; } catch (e) {}   // account.js (website accounts) may not have started yet
@@ -252,11 +256,11 @@ function renderHome() {
     + (acc ? tile('homeK', '👥') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
     // the subjects (owner, 2026-12-21): a card for each; the chosen one shows its own topics below it
     + (HAS_BODY ? `<h3 class="hsec">${ht('subj')}</h3><div class="subj2">`
-      + `<button class="sjb math${SUBJ.v === 'math' ? ' on' : ''}" id="homeM" data-subj="math" aria-pressed="${SUBJ.v === 'math'}"><span class="ic">∫</span><span class="tx"><b>${ht('mathH')}</b><small>${ht('mathP')}</small><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i></span></button>`
-      + `<button class="sjb bio${SUBJ.v === 'bio' ? ' on' : ''}" id="homeBT" data-subj="bio" aria-pressed="${SUBJ.v === 'bio'}"><span class="ic">🧬</span><span class="tx"><b>${ht('bioH')}</b><small>${ht('bioS')}</small></span></button></div>` : '')
+      + `<button class="sjb math${SUBJ.v === 'math' ? ' on' : ''}" id="homeM" data-subj="math" aria-pressed="${SUBJ.v === 'math'}"><span class="ic">∫</span><span class="tx"><b>${ht('mathH')}</b><small>${ht('mathP')}</small><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i></span><span class="ar">${SUBJ.v === 'math' ? '▾' : '▸'}</span></button>`
+      + `<button class="sjb bio${SUBJ.v === 'bio' ? ' on' : ''}" id="homeBT" data-subj="bio" aria-pressed="${SUBJ.v === 'bio'}"><span class="ic">🧬</span><span class="tx"><b>${ht('bioH')}</b><small>${ht('bioS')}</small></span><span class="ar">${SUBJ.v === 'bio' ? '▾' : '▸'}</span></button></div>` : '')
     + (HAS_BODY && SUBJ.v === 'bio' ? `<section class="sj bio"><div class="tiles"><a class="tile" id="homeBio" href="body.html"><span class="ic">🫀</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeLib" href="organs.html"><span class="ic">🔬</span><span class="tx"><b>${ht('lib')}</b><small>${ht('libP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeDent" href="dental.html"><span class="ic">🦷</span><span class="tx"><b>${ht('dent')}</b><small>${ht('dentP')}</small></span><span class="ar">›</span></a></div></section>`
       + `<h3 class="hsec">🧬 ${ht('bioH')} · ${ht('topics')}</h3><p class="hnote">${ht('bioC')}</p><div class="hg bioT">${(BIOC || []).map((c, k) => `<a class="hc" href="body.html#t${k + 1}"><b>${k + 1}</b><span>${B.esc(tx(c))}</span><em>›</em></a>`).join('')}</div>` : '')
-    + (HAS_BODY && SUBJ.v === 'bio' ? '' : `<h3 class="hsec">∫ ${ht('math')} · ${ht('topics')}</h3>`
+    + (HAS_BODY && SUBJ.v !== 'math' ? '' : `<h3 class="hsec">∫ ${ht('math')} · ${ht('topics')}</h3>`
     + chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length, open = ch === homeCh;
       return `<section class="hch${open ? ' open' : ''}"><button class="chb" data-ch="${ch}" aria-expanded="${open}"><span class="rn">${ROMAN[ch]}</span><span class="nm">${B.esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><span class="ct">${n} / ${ids.length}</span><span class="cv">${open ? '▾' : '▸'}</span></button>`
         + (open ? `<div class="hg">${ids.map(x => { const lk = isLocked(x.id) && !LOCK.teacher; return `<button class="hc${lk ? ' lk' : ''}${seen[x.id] ? ' sn' : ''}${x.id === t.id ? ' cur' : ''}" data-i="${TOPICS.indexOf(x)}"><b>${x.id}</b><span>${B.esc(tx(x.t))}</span><em>${lk ? '🔒' : seen[x.id] ? '✓' : ''}</em></button>`; }).join('')}</div>` : '') + `</section>`; }).join(''));
@@ -272,7 +276,7 @@ function renderHome() {
 function openHome(first) { homeCh = null; renderHome(); $('homeP').hidden = false; $('homeP').scrollTop = 0; if (location.hash !== '#home') try { history[first ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + '#home'); } catch (e) {} document.body.classList.remove('menu'); $('homeX').focus(); }
 function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') try { history.replaceState(null, '', location.pathname + location.search + '#' + TOPICS[cur].id); } catch (e) {} }
 $('homeP').addEventListener('click', e => {
-  const sb = e.target.closest('.sjb'); if (sb) { SUBJ.v = sb.dataset.subj; renderHome(); return; }   // a subject card shows its topics
+  const sb = e.target.closest('.sjb'); if (sb) { SUBJ.v = SUBJ.v === sb.dataset.subj ? 'none' : sb.dataset.subj; renderHome(); return; }   // a subject card shows its topics; pressed again, it hides them (owner, 2026-12-21)
   if (e.target.closest('#homeX') || e.target.closest('#homeC')) { closeHome(); return; }
   if (e.target.closest('#homeS')) { closeHome(); openSettings(); return; }
   if (e.target.closest('#homeP2')) { let A = null; try { A = ACC; } catch (_) {} location.href = A && A.user ? 'admin.html' : 'login.html?go=google&next=home'; return; }

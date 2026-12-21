@@ -173,6 +173,13 @@ The constraints behind most choices:
 - **Alternatives:** fixed pages written into `sections.py` (breaks on every screen size and text size); CSS columns with horizontal scroll (no control over where a thought is cut).
 - **Expected result:** each page holds finished thoughts and fits the screen; nothing changes where everything fits at once (phones scroll as before).
 
+## Theory text that grows with its pane: CSS zoom from the pane's size (2026-12-21)
+
+- **What:** `thFit` in `app.js` sets `--fz` on the theory pane from the pane's width and height (base 620 × 540 px, 1 to 1.4); the CSS multiplies it by the chosen text size (`--txz`) into `zoom`. The pages are cut after it (`thPaginate`).
+- **Why:** on the classroom board and big monitors the theory stayed at laptop size, small and with few lines per slide; the teacher asked for text that fits the screen.
+- **Alternatives:** `vw`-based font sizes (follow the window, not the pane, which shrinks when side panels open); fitting the font to fill each page exactly (text size would jump from page to page).
+- **Expected result:** the same slide looks alike on a laptop and a projector; never smaller than before.
+
 ## Disease pictures as animated SVG (SMIL), not video or 3D (2026-12-21)
 
 - **What:** `app/bio/dental_anim.js` draws each dental disease as a small SVG cross-section (enamel, dentin, pulp, gum, bone) with SMIL `<animate>` elements; the build inlines it into `dental.html`.
