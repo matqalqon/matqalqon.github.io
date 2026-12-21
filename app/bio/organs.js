@@ -18,7 +18,7 @@ const L = {
   uz: { sub: "Biologiya · 3D a'zolar kutubxonasi", lib: "BARCHA A'ZOLAR", q: "Qidirish: yurak, мозг, liver…", load: "3D model yuklanmoqda…",
     rot: 'Aylantir', zin: 'Yaqin', zout: 'Uzoq', cut: 'Kesim', lab: 'Belgilar', how: 'Ishlashi', reset: 'Joyiga', scan: 'Skan',
     noteT: 'Maslahat', noteB: "A'zoni sichqoncha yoki barmoq bilan aylantiring. Nuqtalarni bosing — qism nomi chiqadi. «Skan» a'zo ichini MRT kabi ko'rsatadi.",
-    facts: 'ASOSIY FAKTLAR', parts: 'QISMLARI', does: 'VAZIFASI', who: 'KIM DAVOLAYDI', where: 'QAYERDA', inBody: "🧍 Tanada ko'rish", play: '▶ Qanday ishlaydi', stop: '⏸ To\'xtatish',
+    facts: 'ASOSIY FAKTLAR', parts: 'QISMLARI', does: 'VAZIFASI', who: 'KIM DAVOLAYDI', where: 'QAYERDA', dent: 'Stomatologiya', inBody: "🧍 Tanada ko'rish", play: '▶ Qanday ishlaydi', stop: '⏸ To\'xtatish',
     scanB: '🩻 Ichini skanerlash', scanX: '✕ Skanni yopish', uni: "Universitet darajasi", ai: "🤖 AI dan so'rash", aiQ: n => `«${n}» haqida talabaga o'zbek tilida tushuntiring: tuzilishi, vazifasi va asosiy kasalliklari.`,
     scanT: 'SKAN', sTis: "a'zo to'qimalari", sArt: 'arteriyalar', sVein: 'venalar', sNerve: 'nervlar',
     weight: 'Vazni', size: "O'lchami", work: 'Ishi', flow: 'Oqim', count: 'Soni', note: 'Qiziq', time: 'Vaqt', fav: 'Sevimlilar', none: "Hech narsa topilmadi.",
@@ -26,7 +26,7 @@ const L = {
   ru: { sub: 'Биология · 3D-библиотека органов', lib: 'ВСЕ ОРГАНЫ', q: 'Поиск: сердце, yurak, liver…', load: 'Загружается 3D-модель…',
     rot: 'Вращать', zin: 'Ближе', zout: 'Дальше', cut: 'Разрез', lab: 'Метки', how: 'Работа', reset: 'Сброс', scan: 'Скан',
     noteT: 'Подсказка', noteB: 'Вращайте орган мышью или пальцем. Нажмите на точку — появится название части. «Скан» показывает орган изнутри, как МРТ.',
-    facts: 'ГЛАВНЫЕ ФАКТЫ', parts: 'ЧАСТИ', does: 'ФУНКЦИЯ', who: 'КТО ЛЕЧИТ', where: 'ГДЕ', inBody: '🧍 Показать в теле', play: '▶ Как это работает', stop: '⏸ Стоп',
+    facts: 'ГЛАВНЫЕ ФАКТЫ', parts: 'ЧАСТИ', does: 'ФУНКЦИЯ', who: 'КТО ЛЕЧИТ', where: 'ГДЕ', dent: 'Стоматология', inBody: '🧍 Показать в теле', play: '▶ Как это работает', stop: '⏸ Стоп',
     scanB: '🩻 Сканировать изнутри', scanX: '✕ Закрыть скан', uni: 'Университетский уровень', ai: '🤖 Спросить ИИ', aiQ: n => `Объясни студенту на русском языке, что такое «${n}»: строение, функции и основные болезни.`,
     scanT: 'СКАН', sTis: 'ткани органа', sArt: 'артерии', sVein: 'вены', sNerve: 'нервы',
     weight: 'Масса', size: 'Размер', work: 'Работа', flow: 'Поток', count: 'Число', note: 'Интересно', time: 'Время', fav: 'Избранное', none: 'Ничего не найдено.',
@@ -34,7 +34,7 @@ const L = {
   en: { sub: 'Biology · 3D organ library', lib: 'ALL ORGANS', q: 'Search: heart, yurak, мозг…', load: 'Loading the 3D model…',
     rot: 'Rotate', zin: 'Closer', zout: 'Farther', cut: 'Section', lab: 'Labels', how: 'Works', reset: 'Reset', scan: 'Scan',
     noteT: 'Tip', noteB: 'Turn the organ with the mouse or a finger. Press a dot to see the name of that part. "Scan" shows the inside of the organ, like an MRI.',
-    facts: 'KEY FACTS', parts: 'PARTS', does: 'WHAT IT DOES', who: 'WHO TREATS IT', where: 'WHERE', inBody: '🧍 See it in the body', play: '▶ How it works', stop: '⏸ Stop',
+    facts: 'KEY FACTS', parts: 'PARTS', does: 'WHAT IT DOES', who: 'WHO TREATS IT', where: 'WHERE', dent: 'Dentistry', inBody: '🧍 See it in the body', play: '▶ How it works', stop: '⏸ Stop',
     scanB: '🩻 Scan the inside', scanX: '✕ Close the scan', uni: 'University level', ai: '🤖 Ask AI', aiQ: n => `Explain to a student in English what the "${n}" is: its structure, its functions and its main diseases.`,
     scanT: 'SCAN', sTis: 'organ tissue', sArt: 'arteries', sVein: 'veins', sNerve: 'nerves',
     weight: 'Weight', size: 'Size', work: 'Work', flow: 'Flow', count: 'Count', note: 'Did you know', time: 'Time', fav: 'Favourites', none: 'Nothing found.',
@@ -441,7 +441,7 @@ function renderInfo() {
     ${o.u ? `<details><summary>🎓 ${esc(u('uni'))}</summary><p>${esc(tx(o.u))}</p></details>` : ''}
     ${docs ? `<h5>${esc(u('who'))}</h5><div class="docs">${docs}</div>` : ''}
     <div class="btns">${play ? `<button class="main" id="playB">${esc(ST.play ? u('stop') : u('play'))}</button>` : ''}<button class="${play ? 'sec' : 'main'}" id="scanB">${esc(ST.scan ? u('scanX') : u('scanB'))}</button>
-      <a class="sec" href="body.html#${esc(e.org)}">${esc(u('inBody'))}</a><button class="ai" id="aiB">${esc(u('ai'))}</button></div>`;
+      <a class="sec" href="body.html#${esc(e.org)}">${esc(u('inBody'))}</a>${e.org === 'teeth' ? `<a class="sec" href="dental.html">🦷 ${esc(u('dent'))}</a>` : ''}<button class="ai" id="aiB">${esc(u('ai'))}</button></div>`;
 }
 function render() {
   document.title = 'MatQalqon — ' + (ST.f ? tx(BY[ST.f].t) + ' · ' : '') + u('sub');

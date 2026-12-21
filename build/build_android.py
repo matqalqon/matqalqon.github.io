@@ -34,7 +34,7 @@ def page(name):
     open(WWW + '/' + name, 'w').write(t)
     print('apk', name, len(t))
 
-for name in ('index.html', 'login.html', 'admin.html', 'privacy.html', 'body.html', 'organs.html'):
+for name in ('index.html', 'login.html', 'admin.html', 'privacy.html', 'body.html', 'organs.html', 'dental.html'):
     page(name)
 shutil.copy(os.path.join(ROOT, 'settings', 'config.js'), WWW + '/config.js')
 shutil.copytree(os.path.join(ROOT, 'app', 'bio', 'models'), WWW + '/bio', dirs_exist_ok=True)   # the anatomy models

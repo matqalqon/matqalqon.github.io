@@ -16,7 +16,7 @@ const L = {
     introCourse: "Odam anatomiyasi (OAN1204, 1-kurs, 2-semestr): 12 ta ma'ruza mavzusi. Mavzuni bosing — uning a'zolari ko'rinadi.",
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
     where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`,
-    alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', lib: '🔬 Batafsil 3D', tour: '🎬 Sayohat', tourT: "Tana bo'ylab sayohat: kamera a'zodan a'zoga uchadi", tourStop: 'To\'xtatish', tourEnd: "Sayohat tugadi. Istalgan a'zoni bosing.", ai: '🤖 AI dan so\'rash', path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
+    alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', lib: '🔬 Batafsil 3D', tour: '🎬 Sayohat', tourT: "Tana bo'ylab sayohat: kamera a'zodan a'zoga uchadi", tourStop: 'To\'xtatish', tourEnd: "Sayohat tugadi. Istalgan a'zoni bosing.", ai: '🤖 AI dan so\'rash', dent: "Stomatologiya bo'limi", path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
     front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
     aiQ: (o) => `«${o}» a'zosi haqida o'zbek tilida, talaba uchun tushuntirib bering: tuzilishi, vazifasi va asosiy kasalliklari.`, close: 'Yopish' },
@@ -26,7 +26,7 @@ const L = {
     introCourse: 'Анатомия человека (OAN1204, 1 курс, 2 семестр): 12 тем лекций. Нажмите на тему — появятся её органы.',
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
     where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`,
-    alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', lib: '🔬 Подробно 3D', tour: '🎬 Экскурсия', tourT: 'Экскурсия по телу: камера летит от органа к органу', tourStop: 'Стоп', tourEnd: 'Экскурсия окончена. Нажмите на любой орган.', ai: '🤖 Спросить ИИ', path: 'Как стать', wholeBody: 'Работает со всем телом',
+    alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', lib: '🔬 Подробно 3D', tour: '🎬 Экскурсия', tourT: 'Экскурсия по телу: камера летит от органа к органу', tourStop: 'Стоп', tourEnd: 'Экскурсия окончена. Нажмите на любой орган.', ai: '🤖 Спросить ИИ', dent: 'Раздел «Стоматология»', path: 'Как стать', wholeBody: 'Работает со всем телом',
     front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
     aiQ: (o) => `Объясни студенту на русском языке, что такое «${o}»: строение, функции и основные болезни.`, close: 'Закрыть' },
@@ -36,7 +36,7 @@ const L = {
     introCourse: 'Human Anatomy (OAN1204, year 1, semester 2): the 12 lecture topics. Press a topic to see its organs.',
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
     where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`,
-    alone: 'Only this', all: 'Show all', listen: '🔊 Listen', lib: '🔬 Details 3D', tour: '🎬 Tour', tourT: 'A tour of the body: the camera flies from organ to organ', tourStop: 'Stop', tourEnd: 'The tour is over. Click any organ.', ai: '🤖 Ask AI', path: 'How to become one', wholeBody: 'Works with the whole body',
+    alone: 'Only this', all: 'Show all', listen: '🔊 Listen', lib: '🔬 Details 3D', tour: '🎬 Tour', tourT: 'A tour of the body: the camera flies from organ to organ', tourStop: 'Stop', tourEnd: 'The tour is over. Click any organ.', ai: '🤖 Ask AI', dent: 'The dentistry section', path: 'How to become one', wholeBody: 'Works with the whole body',
     front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
     aiQ: (o) => `Explain the ${o} to a university student: its structure, what it does and its main diseases.`, close: 'Close' } };
@@ -861,10 +861,11 @@ function openOrgan(id, opt = {}) {
     ${o.f ? `<p class="fact">💡 ${esc(tx(o.f))}</p>` : ''}
     <h3>${esc(u('who'))}</h3>${grp('docs', o.spec.filter(s => SPEC[s].kind === 'doc'))}${grp('surgs', o.spec.filter(s => SPEC[s].kind === 'surg'))}${grp('scis', sci)}
     <div class="lvl">🏫 ${esc(u('school'))}: ${esc(tx(D.school))}<br>🎓 ${esc(u('univ'))}: ${esc(tx(D.uni))}</div>
-    <div class="btns"><button data-act="alone">↺ ${esc(u('all'))}</button><button data-act="speak">${esc(u('listen'))}</button>${D.lib && D.lib[id] ? `<a class="lib" href="organs.html#${D.lib[id]}">${esc(u('lib'))}</a>` : ''}<button data-act="ai">${esc(u('ai'))}</button></div>${modelCredit(id)}`);
+    <div class="btns"><button data-act="alone">↺ ${esc(u('all'))}</button><button data-act="speak">${esc(u('listen'))}</button>${D.lib && D.lib[id] ? `<a class="lib" href="organs.html#${D.lib[id]}">${esc(u('lib'))}</a>` : ''}${id === 'teeth' ? `<a class="lib" href="dental.html">🦷 ${esc(u('dent'))}</a>` : ''}<button data-act="ai">${esc(u('ai'))}</button></div>${modelCredit(id)}`);
   solo(id);
   setHash(id);
 }
+const DENTS = new Set(['stomatolog', 'ortodont', 'jagyuz']);   // dentists: a link to the dentistry section
 function openSpec(id) {
   const s = SPEC[id]; if (!s) return;
   const all = s.all ? (s.show || []) : D.org.filter(o => o.spec.includes(id)).map(o => o.id);
@@ -874,7 +875,7 @@ function openSpec(id) {
   card(`<span class="sy" style="--c:${s.kind === 'doc' ? '#3d8fc4' : s.kind === 'surg' ? '#c45a5a' : '#5a9e4b'}">${esc(u('kind')[s.kind])}</span>
     <h2>${esc(tx(s.t))}</h2><div class="alt">${others(s.t)}</div><p>${esc(tx(s.d))}</p>
     <details open><summary>🎓 ${esc(u('path'))}</summary><p>${esc(tx(D.path[s.kind]))}</p></details>
-    <h3>${s.all ? esc(u('wholeBody')) : esc(u('organs')(ids.length))}</h3>${ids.map(organChip).join('')}`);
+    <h3>${s.all ? esc(u('wholeBody')) : esc(u('organs')(ids.length))}</h3>${ids.map(organChip).join('')}${DENTS.has(id) ? `<div class="btns"><a class="lib" href="dental.html">🦷 ${esc(u('dent'))}</a></div>` : ''}`);
   setHash(id); renderList();
 }
 function solo(id) {   // fly to the chosen organ, now alone on the stage; models still loading are framed when they arrive

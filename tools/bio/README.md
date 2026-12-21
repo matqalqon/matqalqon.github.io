@@ -38,3 +38,5 @@ the front) and a row to `app/bio/models/LICENSE.md`.
 
 `thumbs.py` renders the 3D organ library's list thumbnails (all 83 pages) from the built page (`python3 build/build_site.py` first) into
 `app/bio/models/thumbs.js`; run it again after adding or changing a model in `content/bio/library.py`.
+
+- `glbimg.py` — shrinks the textures inside a GLB (to 512 px JPEG, PNG only with real transparency; drops empty emissive maps) before `gltfpack -cc -kn -vpf`, which keeps images as they are. Used for the dentistry models (`tooth3d.js`, `dentition.js`).
