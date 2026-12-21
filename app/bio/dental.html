@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MatQalqon — Stomatologiya</title>
+<meta name="description" content="Dentistry in Uzbek, Russian and English: the structure of a tooth, the types of teeth with an FDI chart, diseases, treatments, diagnosis, emergencies, prevention, the dental profession, history and a quiz — with sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script src="config.js"></script>
+<style>
+:root{--ink:#2b2521;--mut:#8a7f76;--line:#eadfd5;--bg:#f7f1ea;--card:#fffdfa;--acc:#2f9e8f;--acc2:#d9f1ec;--warm:#e8775a;--serif:Fraunces,Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--card);border-bottom:1px solid var(--line);min-width:0}
+header .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+header .home b{font-family:var(--serif);font-size:20px;font-weight:600;white-space:nowrap}header .home small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sp{flex:1}
+header .nav{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap;background:#fff}
+header .nav:hover{border-color:var(--acc);color:var(--acc)}
+#langs{display:flex;gap:4px}#langs button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-weight:700;font-size:12px;color:var(--mut)}#langs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#app{display:grid;grid-template-columns:240px 1fr;gap:14px;padding:14px;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 10px 30px rgba(120,80,50,.06);min-height:0}
+#menu{padding:14px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#menu a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:14px;text-decoration:none;font-weight:500;font-size:14.5px;border:1px solid transparent}
+#menu a:hover{background:#f6f0e9}#menu a.on{background:linear-gradient(90deg,#e2f4f0,#f3fbf9);border-color:#bfe5dd;color:#13695e}
+#menu a i{font-style:normal;width:22px;text-align:center}
+#main{position:relative;overflow:auto;padding:26px 34px 60px;scroll-behavior:smooth}
+#main section{max-width:980px;margin:0 auto 44px;scroll-margin-top:10px}
+h1{font-family:var(--serif);font-weight:600;font-size:38px;margin:0 0 6px}
+h2{font-family:var(--serif);font-weight:600;font-size:27px;margin:0 0 14px;display:flex;gap:10px;align-items:center}
+h3{font-size:15px;margin:18px 0 8px}
+p{line-height:1.6}
+.lead{font-size:17px;color:#4b4139;max-width:760px}
+.warn{background:#fff5e0;border:1px solid #f1dfb3;border-radius:14px;padding:10px 14px;font-size:13.5px;color:#6b5521;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-family:var(--serif);font-size:28px;color:var(--acc);font-weight:600}.stat span{font-size:13px;color:#5b5048;line-height:1.45;display:block;margin-top:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px}
+ul.pl{padding-left:20px;line-height:1.6}ul.pl li{margin:4px 0}
+/* the tooth cross-section */
+.anat{display:grid;grid-template-columns:minmax(240px,330px) 1fr;gap:20px;align-items:start}
+svg{display:block;max-width:100%}
+.lay{cursor:pointer;transition:opacity .2s,filter .2s}
+svg.focus .lay:not(.on){opacity:.28}
+.lay.on{filter:drop-shadow(0 0 6px rgba(47,158,143,.7))}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.legend button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;display:flex;gap:6px;align-items:center}
+.legend button i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.legend button.on{border-color:var(--acc);background:var(--acc2)}
+#layInfo h4{font-family:var(--serif);font-size:22px;margin:4px 0 6px;font-weight:600}#layInfo .x{color:#4f5f5c;background:#eef7f5;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+/* the tooth chart */
+.chart{display:grid;grid-template-columns:minmax(300px,520px) 1fr;gap:20px;align-items:start}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}.seg button{border:none;background:#fff;padding:6px 12px;font-size:13px;font-weight:600}.seg button.on{background:var(--ink);color:#fff}
+.tooth{cursor:pointer}.tooth path{transition:fill .15s}.tooth:hover path{fill:#fff6d9}.tooth.on path{fill:#bde9e0;stroke:#1f8576}
+.tooth text{font-size:10px;fill:#8a7f76;pointer-events:none;font-weight:600}
+#toothInfo h4{font-family:var(--serif);font-size:21px;margin:2px 0 8px;font-weight:600}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:14px}dl.kv dt{color:var(--mut)}dl.kv dd{margin:0}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.types .box h4{margin:0 0 6px;font-family:var(--serif);font-size:18px;font-weight:600}.types .box p{margin:4px 0;font-size:13.5px}
+/* caries slider */
+.car{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:20px;align-items:center;margin-bottom:22px}
+#carR{width:100%;accent-color:var(--warm)}
+.stg{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:2px}
+#carT h4{font-family:var(--serif);font-size:20px;margin:0 0 6px;font-weight:600;color:#a4462d}
+/* cards */
+.cards{display:grid;gap:10px}
+details.cd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:0 18px;transition:box-shadow .2s}
+details.cd[open]{box-shadow:0 10px 26px rgba(120,80,50,.08);padding-bottom:14px}
+details.cd summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 0;font-weight:600;font-size:16.5px}
+details.cd summary::-webkit-details-marker{display:none}
+details.cd summary .ic{font-size:22px;width:30px;text-align:center}details.cd summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
+details.cd summary::after{content:'＋';margin-left:auto;color:var(--mut)}details.cd[open] summary::after{content:'－'}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.f div{background:#faf6f1;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55}.f div b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.f div.tr{background:#eaf6f3}.f div.pv{background:#eef3fb}
+ol.st{margin:6px 0 0;padding-left:22px;line-height:1.6;font-size:14px}ol.st li{margin:3px 0}
+.aiB{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;margin-top:10px}
+.diag{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.diag .box h4,.job .box h4{margin:0 0 6px;font-size:16px}.diag .box p,.job .box p{margin:0;font-size:14px}
+.note{font-size:13.5px;color:#5b5048;margin-top:12px}
+.em{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.em .box{border-left:5px solid var(--warm)}.em h4{margin:0 0 8px;font-size:16px}
+.tips{display:grid;gap:8px}.tips div{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 14px;font-size:14.5px;line-height:1.5}.tips i{font-style:normal;font-size:20px}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px}.specs .box{padding:12px 14px}.specs b{display:block;margin-bottom:3px}.specs span{font-size:13.5px;color:#5b5048}
+.job{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tl{position:relative;padding-left:24px}.tl:before{content:'';position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:#d9ece8}
+.tl div{position:relative;margin:0 0 14px}.tl div:before{content:'';position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px #e2f4f0}
+.tl b{font-family:var(--serif);font-size:17px;color:#13695e}.tl p{margin:2px 0 0;font-size:14.5px}
+#quizB{max-width:640px}#quizB .q{font-family:var(--serif);font-size:20px;margin:6px 0 12px}
+#quizB .o{display:grid;gap:8px}#quizB .o button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;text-align:left;font-size:15px}
+#quizB .o button:hover:not(:disabled){border-color:var(--acc)}#quizB .o button.ok{background:#dff3ea;border-color:#46a57c}#quizB .o button.no{background:#fbe4df;border-color:#d0735b}
+#quizB .fb{margin-top:10px;min-height:1.4em;font-size:14px}#quizB .nx{margin-top:12px;border:none;background:var(--ink);color:#fff;border-radius:12px;padding:8px 16px;font-weight:600}
+#quizB .bar{height:6px;background:#eee4da;border-radius:9px;overflow:hidden;margin-bottom:8px}#quizB .bar i{display:block;height:100%;background:var(--acc)}
+.v3{position:relative;height:440px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#fffaf5 0%,#f3e9de 60%,#eadccd 100%);border:1px solid var(--line)}
+.v3 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.v3 .ld{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+.v3 .vb{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}.v3 .vb button{border:1px solid var(--line);background:rgba(255,253,250,.92);border-radius:10px;padding:5px 10px;font-size:13px}.v3 .vb button.on{background:var(--acc2);border-color:var(--acc)}
+.v3 .hint{position:absolute;left:12px;bottom:10px;right:12px;text-align:center;font-size:11.5px;color:var(--mut);z-index:2;pointer-events:none}
+.v3 .tip{position:absolute;z-index:3;pointer-events:none;background:#2b2521;color:#fff;font-size:12px;border-radius:8px;padding:4px 8px;transform:translate(-50%,-140%);white-space:nowrap;display:none}
+.v3 .cr{position:absolute;left:12px;top:12px;max-width:calc(100% - 110px);font-size:10.5px;color:#a3978c;z-index:2}.v3 .cr a{color:inherit}
+.v3 + .note{margin-top:8px}
+ol.src{font-size:13.5px;line-height:1.55;color:#4b4139;padding-left:22px}
+@media (max-width:860px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:8px;gap:8px}
+  #menu{flex-direction:row;overflow-x:auto;padding:6px;border-radius:16px}#menu a{white-space:nowrap;padding:7px 10px;font-size:13px}
+  #main{padding:16px 14px 50px}h1{font-size:30px}h2{font-size:23px}
+  .anat,.chart,.car{grid-template-columns:1fr}.v3{height:340px}
+  header .home small{display:none}
+}
+@media (max-width:600px){header{padding:8px 10px;gap:6px}header .home div{display:none}header .nav{padding:4px 9px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <span class="sp"></span><a class="nav" id="libA" href="organs.html#mouth"></a><a class="nav" id="bodyA" href="body.html#stomatolog"></a><div id="langs"></div>
+</header>
+<div id="app">
+  <nav id="menu" class="panel"></nav>
+  <main id="main" class="panel"></main>
+</div>
+<script>
+/*COMMON*/
+</script>
+<script>
+// The dentistry section (dist/dental.html). Its text is content/bio/dental.py, put in by build/build_site.py.
+const D = /*DENTAL*/null;
+const L = { uz: {}, ru: {}, en: {} };
+const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
+const u = k => tx(D.ui[k]);
+const ST = { lay: null, set: 'perm', tooth: null, car: 0, qi: 0, qs: 0, qa: null, d3: { anat: true, types: true } };
+// ---------- the tooth: a molar in cross-section (one drawing, also used for the caries stages) ----------
+const OUT = 'M70 170C60 120 62 70 85 45C100 30 120 40 130 55C140 45 160 45 170 55C180 40 200 30 215 45C238 70 240 120 230 170C226 230 215 300 200 370C196 385 180 385 178 370C175 320 165 260 150 240C135 260 125 320 122 370C120 385 104 385 100 370C85 300 74 230 70 170Z';
+const ROOTS = 'M70 172C74 230 85 300 100 370C104 385 120 385 122 370C125 320 135 260 150 240C165 260 175 320 178 370C180 385 196 385 200 370C215 300 226 230 230 172';
+const ENAMEL = 'M70 170C60 120 62 70 85 45C100 30 120 40 130 55C140 45 160 45 170 55C180 40 200 30 215 45C238 70 240 120 230 170L218 168C224 125 222 84 206 63C196 53 186 58 172 73C160 63 140 63 128 73C114 58 104 53 94 63C78 84 76 125 82 168Z';
+const PULP = 'M112 122C114 104 126 99 133 110C142 102 158 102 167 110C174 99 186 104 188 122L186 176C186 205 196 262 191 364L186 364C181 292 172 244 160 228C152 221 148 221 140 228C128 244 119 292 114 364L109 364C104 262 114 205 114 176Z';
+const COL = { enamel: '#f7f4ea', dentin: '#f1dfb0', pulp: '#e7838a', cementum: '#d8b98a', pdl: '#c9a6a0', bone: '#ead7c0', gum: '#f0a9a6', canal: '#b8434f' };
+function toothSVG(o = {}) {
+  const lay = (id, body) => o.plain ? body : `<g class="lay${ST.lay === id ? ' on' : ''}" data-lay="${id}">${body}</g>`;
+  return `<svg viewBox="0 0 300 410" width="100%" class="${!o.plain && ST.lay ? 'focus' : ''}" role="img" aria-label="${esc(u('title'))}">
+  <defs><pattern id="sp${o.id || ''}" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${COL.bone}"/><circle cx="4" cy="5" r="2.6" fill="#dcc3a6"/><circle cx="12" cy="12" r="2" fill="#dcc3a6"/></pattern></defs>
+  ${lay('bone', `<path d="M0 212H300V410H0Z" fill="url(#sp${o.id || ''})"/>`)}
+  ${lay('gum', `<path d="M0 168H62C70 172 74 190 76 214L80 232H0Z M300 168H238C230 172 226 190 224 214L220 232H300Z" fill="${COL.gum}"/>`)}
+  ${lay('pdl', `<path d="${ROOTS}" fill="none" stroke="${COL.pdl}" stroke-width="16" stroke-linejoin="round"/>`)}
+  ${lay('dentin', `<path d="${OUT}" fill="${COL.dentin}"/>`)}
+  ${lay('cementum', `<path d="${ROOTS}" fill="none" stroke="${COL.cementum}" stroke-width="6" stroke-linejoin="round"/>`)}
+  ${lay('enamel', `<path d="${ENAMEL}" fill="${COL.enamel}" stroke="#d9d2c0" stroke-width="1"/>`)}
+  ${lay('pulp', `<path d="${PULP}" fill="${o.pulp || COL.pulp}"/>`)}
+  ${lay('canal', `<circle cx="111" cy="372" r="7" fill="${COL.canal}"/><circle cx="189" cy="372" r="7" fill="${COL.canal}"/>`)}
+  ${o.extra || ''}
+  ${o.plain ? '' : `<g font-size="11" fill="#8a7f76" font-family="Outfit,sans-serif"><text x="8" y="100">${esc(u('crown'))}</text><text x="8" y="300">${esc(u('root'))}</text><line x1="0" y1="170" x2="300" y2="170" stroke="#c8b9aa" stroke-dasharray="4 4"/></g>`}
+</svg>`;
+}
+// ---------- caries, stage by stage: the same tooth with the lesion drawn in ----------
+function cariesSVG(k) {
+  const ex = [
+    '',
+    '<ellipse cx="104" cy="52" rx="14" ry="8" fill="#ffffff" stroke="#e9e2cf" transform="rotate(-25 104 52)"/>',
+    '<g transform="translate(3 7)"><path d="M93 48C99 40 111 40 116 48L112 62C106 66 99 64 96 60Z" fill="#6b4a2a"/></g>',
+    '<g transform="translate(3 7)"><path d="M92 47C99 38 112 39 117 48L128 92C124 108 106 112 100 98Z" fill="#7a5530"/><path d="M93 48C99 40 111 40 116 48L112 62C106 66 99 64 96 60Z" fill="#4e331b"/></g>',
+    '<g transform="translate(3 7)"><path d="M92 47C99 38 112 39 117 48L132 112C128 124 112 126 106 112Z" fill="#5d3d20"/></g>',
+    '<g transform="translate(3 7)"><path d="M92 47C99 38 112 39 117 48L132 112C128 124 112 126 106 112Z" fill="#4a2f17"/></g><circle cx="111" cy="380" r="22" fill="#e9c46a" opacity=".85"/><circle cx="111" cy="380" r="13" fill="#d9822b"/>'][k];
+  return toothSVG({ plain: true, id: 'c', extra: ex, pulp: k >= 5 ? '#7d5a50' : k === 4 ? '#d9413f' : undefined });
+}
+// ---------- the tooth chart (FDI): an upper and a lower arch, the patient's right on the viewer's left ----------
+const WID = { perm: [8.6, 6.6, 7.6, 7, 6.6, 10.2, 9.2, 8.6], milk: [6.5, 5.2, 7, 8, 9.5] };
+const KIND = { perm: ['inc', 'inc', 'can', 'pre', 'pre', 'mol', 'mol', 'mol'], milk: ['inc', 'inc', 'can', 'mol', 'mol'] };
+function chartSVG() {
+  const set = ST.set, w = WID[set], n = w.length, q = set === 'perm' ? [1, 2, 3, 4] : [5, 6, 7, 8];
+  const half = w.reduce((a, b) => a + b, 0), out = [];
+  [[q[0], q[1], -1], [q[3], q[2], 1]].forEach(([qr, ql, sgn]) => {   // upper (y up) then lower; qr: the patient's right quarter
+    const cy = sgn < 0 ? 252 : 272, rx = set === 'perm' ? 150 : 118, ry = set === 'perm' ? 182 : 140;
+    // walk from the patient's right back molar, along the arch, to the left back molar
+    const seq = [...Array(n).keys()].reverse().map(i => [qr, i]).concat([...Array(n).keys()].map(i => [ql, i]));
+    let s = 0; const tot = half * 2, a0 = Math.PI * 0.06, a1 = Math.PI * 0.94;
+    seq.forEach(([qq, i]) => {
+      const mid = (s + w[i] / 2) / tot; s += w[i];
+      const a = a0 + (a1 - a0) * mid, x = 260 - rx * Math.cos(a), y = cy + sgn * ry * Math.sin(a);
+      const ang = Math.atan2(sgn * ry * Math.cos(a), rx * Math.sin(a)) * 180 / Math.PI;
+      const k = KIND[set][i], sz = w[i] * (set === 'perm' ? 3.9 : 4.4), d = sz * (k === 'mol' ? 1 : k === 'pre' ? 0.9 : k === 'can' ? 0.95 : 0.55);
+      const shape = k === 'can' ? `M${-sz / 2} ${-d / 2 + 4}Q0 ${-d / 2 - 6} ${sz / 2} ${-d / 2 + 4}L${sz / 2 - 2} ${d / 2}H${-sz / 2 + 2}Z`
+        : `M${-sz / 2 + 4} ${-d / 2}H${sz / 2 - 4}Q${sz / 2} ${-d / 2} ${sz / 2} ${-d / 2 + 4}V${d / 2 - 4}Q${sz / 2} ${d / 2} ${sz / 2 - 4} ${d / 2}H${-sz / 2 + 4}Q${-sz / 2} ${d / 2} ${-sz / 2} ${d / 2 - 4}V${-d / 2 + 4}Q${-sz / 2} ${-d / 2} ${-sz / 2 + 4} ${-d / 2}Z`;
+      const fdi = qq * 10 + i + 1, lx = x - Math.cos(a) * 0 , ly = y + sgn * (d / 2 + 14) * 0;
+      const tx_ = 260 - (rx + (k === 'mol' ? 44 : 30)) * Math.cos(a), ty_ = cy + sgn * (ry + (k === 'mol' ? 44 : 30)) * Math.sin(a);
+      out.push(`<g class="tooth${ST.tooth === fdi ? ' on' : ''}" data-t="${fdi}" tabindex="0" role="button" aria-label="${fdi}"><path d="${shape}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})" fill="#fbf8f1" stroke="#cfc2b2" stroke-width="1.4"/><text x="${tx_.toFixed(1)}" y="${(ty_ + 3).toFixed(1)}" text-anchor="middle">${fdi}</text></g>`);
+    });
+  });
+  return `<svg viewBox="0 0 520 540" width="100%" role="img" aria-label="FDI">
+    <text x="260" y="14" text-anchor="middle" font-size="13" fill="#8a7f76" font-weight="600">${esc(u('upper'))}</text>
+    <text x="260" y="534" text-anchor="middle" font-size="13" fill="#8a7f76" font-weight="600">${esc(u('lower'))}</text>
+    <text x="20" y="264" font-size="12" fill="#b3a79c">${esc(u('right'))}</text><text x="500" y="264" font-size="12" fill="#b3a79c" text-anchor="end">${esc(u('left'))}</text>
+    <line x1="260" y1="40" x2="260" y2="480" stroke="#efe6dc" stroke-dasharray="3 5"/><line x1="40" y1="260" x2="480" y2="260" stroke="#efe6dc" stroke-dasharray="3 5"/>
+    ${out.join('')}</svg>`;
+}
+function toothInfo() {
+  const f = ST.tooth; if (!f) return `<p class="note">${esc(u('chartHint'))}</p>`;
+  const qd = Math.floor(f / 10), pos = f % 10, milk = qd > 4, kind = KIND[milk ? 'milk' : 'perm'][pos - 1], ty = D.types.find(t => t.id === kind);
+  const name = tx(D.quad[(milk ? qd - 4 : qd)]) + ' ' + tx((milk ? D.posMilk : D.posPerm)[pos - 1]);
+  return `<span class="warn" style="background:#eef7f5;border-color:#cde9e2;color:#13695e">${esc(u('fdi'))} ${f}</span><h4>${esc(name)}</h4>
+    <dl class="kv"><dt>${esc(u('job'))}</dt><dd>${esc(tx(ty.job))}</dd><dt>${esc(u('roots'))}</dt><dd>${esc(tx(ty.roots))}</dd>
+    <dt>${esc(u('erupt'))}</dt><dd>${esc(tx(milk ? ty.prim : ty.perm))}</dd></dl>`;
+}
+// ---------- the page ----------
+const field = (k, v, c) => `<div class="${c || ''}"><b>${esc(u(k))}</b>${esc(tx(v))}</div>`;
+function render() {
+  document.title = 'MatQalqon — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
+  $('libA').textContent = u('in3d'); $('bodyA').textContent = u('body');
+  $('menu').innerHTML = D.sections.map(s => `<a href="#${s.id}" data-s="${s.id}"><i>${s.ic}</i>${esc(tx(s.t))}</a>`).join('');
+  const sec = id => D.sections.find(s => s.id === id), H = id => `<h2><span>${sec(id).ic}</span>${esc(tx(sec(id).t))}</h2>`;
+  const L0 = D.layers;
+  $('main').innerHTML = `
+  <section id="over"><h1>🦷 ${esc(u('title'))}</h1><p class="lead">${esc(u('lead'))}</p><span class="warn">⚠️ ${esc(u('warn'))}</span>
+    <div class="stats">${D.stats.map(s => `<div class="stat"><b>${esc(s.v[LANG])}</b><span>${esc(tx(s.t))}</span></div>`).join('')}</div>
+    <div class="box"><ul class="pl">${D.overview.map(p => `<li>${esc(tx(p))}</li>`).join('')}</ul></div></section>
+  <section id="anat">${H('anat')}<p>${esc(tx(D.crownRoot))}</p>
+    ${seg3('anat')}
+    <div class="anat"><div id="toothBox">${ST.d3.anat ? box3('tooth', u('cutNote')) : toothSVG()}</div>
+      <div><div class="legend">${L0.map(l => `<button data-lay="${l.id}" class="${ST.lay === l.id ? 'on' : ''}"><i style="background:${COL[l.id]}"></i>${esc(tx(l.t))}</button>`).join('')}</div>
+      <div id="layInfo">${layInfo()}</div></div></div></section>
+  <section id="types">${H('types')}
+    ${seg3('types')}
+    <div class="chart"><div><div class="seg">${['perm', 'milk'].map(k => `<button data-set="${k}" class="${ST.set === k ? 'on' : ''}">${esc(u(k === 'perm' ? 'perm' : 'prim'))}</button>`).join('')}</div><div id="chartBox">${chartBox()}</div></div>
+      <div class="box" id="toothInfo">${toothInfo()}</div></div>
+    <div class="types">${D.types.map(t => `<div class="box"><h4>${esc(tx(t.t))}</h4><p><b>${esc(u('count'))}:</b> ${t.nPerm}${t.nMilk ? ' · ' + esc(u('prim').split('·')[0].trim()) + ': ' + t.nMilk : ''}</p><p>${esc(tx(t.job))}</p><p><b>${esc(u('roots'))}:</b> ${esc(tx(t.roots))}</p><p><b>${esc(u('erupt'))}:</b> ${esc(tx(t.perm))}</p></div>`).join('')}</div>
+    <h3>💡</h3><div class="box"><ul class="pl">${D.teethFacts.map(p => `<li>${esc(tx(p))}</li>`).join('')}</ul></div></section>
+  <section id="dis">${H('dis')}
+    <div class="box car"><div id="carBox">${cariesSVG(ST.car)}</div><div><h3 style="margin-top:0">${esc(u('cariesT'))}</h3><p class="note" style="margin-top:0">${esc(u('cariesHint'))}</p>
+      <input id="carR" type="range" min="0" max="${D.caries.length - 1}" step="1" value="${ST.car}" aria-label="${esc(u('stage'))}"><div class="stg">${D.caries.map((c, i) => `<span>${i}</span>`).join('')}</div>
+      <div id="carT">${carT()}</div></div></div>
+    <div class="cards">${D.diseases.map(d => `<details class="cd" id="d-${d.id}"><summary><span class="ic">${d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
+      <div class="f">${field('what', d.what)}${field('cause', d.cause)}${field('signs', d.signs)}${field('treat', d.treat, 'tr')}${field('prev', d.prev, 'pv')}</div>
+      <button class="aiB" data-ai="${esc(tx(d.t))}">${esc(u('ai'))}</button></details>`).join('')}</div></section>
+  <section id="treat">${H('treat')}<div class="cards">${D.treats.map(t => `<details class="cd" id="t-${t.id}"><summary><span class="ic">${t.ic}</span><span>${esc(tx(t.t))}<small>${esc(tx(t.when))}</small></span></summary>
+      <div class="f"><div class="tr" style="grid-column:1/-1"><b>${esc(u('how'))}</b><ol class="st">${t.how.map(h => `<li>${esc(tx(h))}</li>`).join('')}</ol></div>${field('when', t.when)}${field('after', t.after, 'pv')}</div>
+      <button class="aiB" data-ai="${esc(tx(t.t))}">${esc(u('ai'))}</button></details>`).join('')}</div></section>
+  <section id="diag">${H('diag')}<div class="diag">${D.diag.map(g => `<div class="box"><h4>${g.ic} ${esc(tx(g.t))}</h4><p>${esc(tx(g.d))}</p></div>`).join('')}</div><p class="note">☢️ ${esc(tx(D.xray))}</p></section>
+  <section id="emerg">${H('emerg')}<div class="em">${D.emerg.map(e => `<div class="box"><h4>${esc(tx(e.t))}</h4><ol class="st">${e.s.map(x => `<li>${esc(tx(x))}</li>`).join('')}</ol></div>`).join('')}</div></section>
+  <section id="prev">${H('prev')}<div class="tips">${D.prev.map(([ic, t]) => `<div><i>${ic}</i><span>${esc(tx(t))}</span></div>`).join('')}</div></section>
+  <section id="work">${H('work')}<div class="specs">${D.specs.map(s => `<div class="box"><b>${esc(tx(s.t))}</b><span>${esc(tx(s.d))}</span></div>`).join('')}</div>
+    <div class="job">${D.job.map(j => `<div class="box"><h4>${j.ic} ${esc(tx(j.t))}</h4><p>${esc(tx(j.d))}</p></div>`).join('')}</div></section>
+  <section id="hist">${H('hist')}<div class="tl">${D.history.map(h => `<div><b>${esc(h.y[LANG])}</b><p>${esc(tx(h.t))}</p></div>`).join('')}</div></section>
+  <section id="quiz">${H('quiz')}<div class="box" id="quizB">${quiz()}</div></section>
+  <section id="src">${H('src')}<p class="note">${esc(u('srcNote'))}</p><ol class="src">${D.sources.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
+  spy(); mount3();
+}
+const first = s => String(s).split(/(?<=[.!?])\s/)[0];
+// 3D or 2D, for the tooth and for the chart
+const seg3 = k => `<div class="seg" style="margin-left:8px">${[[true, '🧊 3D'], [false, '✏️ 2D']].map(([v, l]) => `<button data-d3="${k}:${v ? 1 : 0}" class="${ST.d3[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const CREDIT = { tooth: ['Inside my Tooth', 'R-LAB', '5ebeadf0b40940ca93a4ced5cfe0abb2'], dent: ['Permanent Dentition', 'University of Dundee, School of Dentistry', '2f69d7b59c3e4a6a8bcae041bd8e591b'] };
+const box3 = (k, note) => { const c = CREDIT[k]; return `<div class="v3" id="v3-${k}"><div class="ld">${esc(u('load3d'))}</div><div class="vb"><button data-v3="turn" class="on" title="${esc(u('turn'))}">⟳</button><button data-v3="reset" title="${esc(u('reset'))}">↺</button></div><div class="tip"></div>
+  <div class="hint">${esc(u('hint3d'))}</div><div class="cr"><a href="https://sketchfab.com/3d-models/${c[2]}" target="_blank" rel="noopener">${esc(c[0])}</a> · ${esc(c[1])} · CC BY 4.0</div></div>${note ? `<p class="note">${esc(note)}</p>` : ''}`; };
+const chartBox = () => ST.d3.types && ST.set === 'perm' ? box3('dent') : chartSVG() + (ST.d3.types ? `<p class="note">${esc(u('milk3d'))}</p>` : '');
+// called by the 3D viewers (module below) when a part is picked
+function pickLayer(id) { ST.lay = id; $('layInfo').innerHTML = layInfo(); document.querySelectorAll('.legend button').forEach(b => b.classList.toggle('on', b.dataset.lay === ST.lay)); if (!ST.d3.anat) $('toothBox').innerHTML = toothSVG(); }
+function pickTooth(f) { ST.tooth = f; $('toothInfo').innerHTML = toothInfo(); if (!(ST.d3.types && ST.set === 'perm')) $('chartBox').innerHTML = chartBox(); }
+const mount3 = () => window.MQ3D && window.MQ3D.mount();
+function layInfo() {
+  const l = D.layers.find(x => x.id === ST.lay); if (!l) return `<p class="note">${esc(u('layerHint'))}</p>`;
+  return `<h4>${esc(tx(l.t))}</h4><p>${esc(tx(l.d))}</p><p class="x">💡 ${esc(tx(l.x))}</p>`;
+}
+function carT() { const c = D.caries[ST.car]; return `<h4>${esc(u('stage'))} ${ST.car}: ${esc(tx(c.t))}</h4><p>${esc(tx(c.d))}</p>`; }
+function quiz() {
+  const Q = D.quiz, n = Q.length;
+  if (ST.qi >= n) return `<p class="q">${esc(u('score'))}: ${ST.qs} / ${n}</p><button class="nx" data-q="again">${esc(u('again'))}</button>`;
+  const q = Q[ST.qi], ans = ST.qa;
+  return `<div class="bar"><i style="width:${ST.qi / n * 100}%"></i></div><small style="color:var(--mut)">${ST.qi + 1} / ${n}</small><p class="q">${esc(tx(q.q))}</p>
+    <div class="o">${q.o.map((o, i) => `<button data-o="${i}" ${ans != null ? 'disabled' : ''} class="${ans != null && i === q.a ? 'ok' : ans === i ? 'no' : ''}">${esc(tx(o))}</button>`).join('')}</div>
+    <div class="fb">${ans == null ? '' : (ans === q.a ? '✅ ' + esc(u('right2')) : '❌ ' + esc(u('wrong'))) + ' ' + esc(tx(q.w))}</div>
+    ${ans != null ? `<button class="nx" data-q="next">${esc(u('next'))} →</button>` : ''}`;
+}
+// the menu follows the section in view
+function spy() {
+  const m = $('main'), secs = [...m.querySelectorAll('section')];
+  const on = () => { const top = m.scrollTop + 80; let cur = secs[0].id; secs.forEach(s => { if (s.offsetTop <= top) cur = s.id; });
+    if (m.scrollTop + m.clientHeight >= m.scrollHeight - 4) cur = secs[secs.length - 1].id;
+    $('menu').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.s === cur)); };
+  m.onscroll = on; on();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('[data-lay],[data-set],[data-t],[data-o],[data-q],[data-ai],[data-s],[data-d3]'); if (!t) return; const d = t.dataset;
+  if (d.s) { ev.preventDefault(); const el = $(d.s); if (el) $('main').scrollTo({ top: el.offsetTop - 10 }); try { history.replaceState(null, '', '#' + d.s); } catch (e) {} return; }
+  if (d.lay) { pickLayer(ST.lay === d.lay ? null : d.lay); return; }
+  if (d.d3) { const [k, v] = d.d3.split(':'); ST.d3[k] = v === '1'; t.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === t));
+    if (k === 'anat') $('toothBox').innerHTML = ST.d3.anat ? box3('tooth', u('cutNote')) : toothSVG(); else $('chartBox').innerHTML = chartBox(); mount3(); return; }
+  if (d.set) { ST.set = d.set; ST.tooth = null; $('chartBox').innerHTML = chartBox(); mount3(); $('toothInfo').innerHTML = toothInfo();
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.set === ST.set)); return; }
+  if (d.t) { pickTooth(+d.t); return; }
+  if (d.o !== undefined) { if (ST.qa != null) return; ST.qa = +d.o; if (ST.qa === D.quiz[ST.qi].a) ST.qs++; $('quizB').innerHTML = quiz(); return; }
+  if (d.q === 'next') { ST.qi++; ST.qa = null; $('quizB').innerHTML = quiz(); return; }
+  if (d.q === 'again') { ST.qi = 0; ST.qs = 0; ST.qa = null; $('quizB').innerHTML = quiz(); return; }
+  if (d.ai) { ev.preventDefault(); aiSheet(u('aiQ') + d.ai); }
+});
+document.addEventListener('keydown', ev => { const t = ev.target.closest && ev.target.closest('[data-t]'); if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); t.click(); } });
+document.addEventListener('input', ev => { if (ev.target.id === 'carR') { ST.car = +ev.target.value; $('carBox').innerHTML = cariesSVG(ST.car); $('carT').innerHTML = carT(); } });
+langBar(() => { const top = $('main').scrollTop; render(); $('main').scrollTop = top; });
+render();
+// open a section, a disease (#d-caries) or a treatment (#t-rct) from the address
+(function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; const el = $(h); if (!el) return;
+  if (el.tagName === 'DETAILS') el.open = true; $('main').scrollTop = (el.closest('section') === el ? el : el).offsetTop - 10; })();
+window.DENTAL = { D, ST, pickLayer, pickTooth };   // for tests: tests/check_site.py (dental)
+</script>
+<script type="module">
+// The 3D views of the dentistry page: a molar cut through the middle (each part opens its layer) and the 32 permanent
+// teeth (each tooth opens its card, by its FDI number). Models: app/bio/models/detail/tooth3d.js and dentition.js.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const DENT = window.DENTAL, ST = DENT.ST, V = {}, LOADER = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const TEAL = new THREE.Color('#2fb3a0'), _v = new THREE.Vector3();
+function loadModel(f) {
+  return new Promise((ok, no) => { if (window.MQDETAIL && window.MQDETAIL[f]) return ok(); const s = document.createElement('script'); s.src = `bio/detail/${f}.js`; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+    .then(async () => { await MeshoptDecoder.ready; const bin = Uint8Array.from(atob(window.MQDETAIL[f]), c => c.charCodeAt(0)); return (await new Promise((r, j) => LOADER.parse(bin.buffer, '', r, j))).scene; });
+}
+function make(kind) {
+  let r; try { r = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.localClippingEnabled = true;
+  const scene = new THREE.Scene(); scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.8;
+  scene.add(new THREE.HemisphereLight(0xfff4ea, 0xc8a890, 0.8)); const key = new THREE.DirectionalLight(0xfff0e0, 1.7); key.position.set(-3, 5, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xffe2d0, 0.7); rim.position.set(4, 2, -3); scene.add(rim);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100), ctl = new OrbitControls(cam, r.domElement);
+  ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.1; ctl.minDistance = 1.2; ctl.maxDistance = 14;
+  const v = { kind, r, scene, cam, ctl, root: new THREE.Group(), meshes: [], ready: false, vis: false, el: null, home: null, sel: undefined, slow: 0 };
+  v.resize = () => { if (!v.el) return; const w = v.el.clientWidth, h = v.el.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  scene.add(v.root); ctl.addEventListener('start', () => { ctl.autoRotate = false; turnBtn(v); });
+  // picking: a tap (not a drag) chooses; a hover shows the name
+  const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let down = null, hovT = 0;
+  const hit = e => { const b = r.domElement.getBoundingClientRect(); p.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(p, cam); return ray.intersectObjects(v.meshes.filter(m => m.visible), false)[0]; };
+  r.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  r.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null; const h = hit(e); if (h) v.pick(h); });
+  r.domElement.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse' || !v.label) return; const now = performance.now(); if (now - hovT < 90) return; hovT = now;
+    const h = hit(e), tip = v.el && v.el.querySelector('.tip'); if (!tip) return; const t = h && v.label(h);
+    if (t) { const b = v.el.getBoundingClientRect(); tip.textContent = t; tip.style.left = (e.clientX - b.left) + 'px'; tip.style.top = (e.clientY - b.top) + 'px'; tip.style.display = 'block'; r.domElement.style.cursor = 'pointer'; }
+    else { tip.style.display = 'none'; r.domElement.style.cursor = ''; } });
+  r.domElement.addEventListener('pointerleave', () => { const tip = v.el && v.el.querySelector('.tip'); if (tip) tip.style.display = 'none'; });
+  (kind === 'tooth' ? setupTooth : setupDent)(v).catch(err => { console.error('dental 3D:', err); const ld = v.el && v.el.querySelector('.ld'); if (ld) ld.textContent = DENT.D.ui.no3d[LANG] || ''; });
+  return v;
+}
+function frame(v, box, dir, k = 1.25) {   // put the camera on dir, the box filling the view
+  const c = box.getCenter(new THREE.Vector3()), rad = box.getSize(new THREE.Vector3()).length() / 2, d = rad / Math.sin(THREE.MathUtils.degToRad(v.cam.fov / 2)) * k / Math.min(1, v.cam.aspect || 1);
+  v.ctl.target.copy(c); v.cam.position.copy(c).addScaledVector(dir.clone().normalize(), d); v.cam.near = d / 100; v.cam.far = d * 10; v.cam.updateProjectionMatrix(); v.ctl.update();
+  v.home = { box, dir, k };
+}
+const glow = (m, on) => { const mt = m.material; if (!mt.emissive) return; mt.emissive.copy(on ? TEAL : new THREE.Color(0)); mt.emissiveIntensity = on ? 0.6 : 0; if (mt.emissiveMap && on) { mt.userData.em = mt.emissiveMap; mt.emissiveMap = null; mt.needsUpdate = true; } };
+// ---------- the molar in section ----------
+async function setupTooth(v) {
+  const sc = await loadModel('tooth3d'); v.root.add(sc); sc.updateMatrixWorld(true);
+  let tb = new THREE.Box3();
+  sc.traverse(m => { if (!m.isMesh) return; m.material = m.material.clone(); m.userData.mat = m.material.name; v.meshes.push(m); if (m.material.name === 'Tooth') tb.expandByObject(m); });
+  // the tooth 2 units tall, centred; the gum block and the nerve trimmed to a short piece around it
+  const k = 2.2 / tb.getSize(_v).y, c = tb.getCenter(new THREE.Vector3()); sc.scale.setScalar(k); sc.position.copy(c).multiplyScalar(-k); sc.updateMatrixWorld(true);
+  const zc = 1.55, planes = [new THREE.Plane(new THREE.Vector3(0, 0, -1), zc), new THREE.Plane(new THREE.Vector3(0, 0, 1), zc)];
+  v.meshes.forEach(m => { if (m.userData.mat === 'Gums' || m.userData.mat === 'Veins') { m.material.clippingPlanes = planes; m.material.side = THREE.DoubleSide; } });
+  v.gumY = (-12 - c.y) * k;   // the gum line in page units (the gum block's top, y = -12 in the model)
+  const tex = {};   // the cut face's colours tell enamel, dentin and pulp apart
+  const colourAt = (m, uv) => { const map = m.material.map; if (!map || !map.image || !uv) return null;
+    let cv = tex[m.uuid]; if (!cv) { const im = map.image; cv = tex[m.uuid] = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; cv.getContext('2d').drawImage(im, 0, 0); }
+    const x = Math.min(cv.width - 1, Math.max(0, Math.floor(uv.x * cv.width))), y = Math.min(cv.height - 1, Math.max(0, Math.floor(uv.y * cv.height)));
+    return cv.getContext('2d').getImageData(x, y, 1, 1).data; };
+  const layerOf = h => { const m = h.object, t = m.userData.mat;
+    if (t === 'Gums') return 'gum';
+    if (t === 'Veins') return 'pulp';
+    if (t === 'Tooth') return h.point.y > v.gumY ? 'enamel' : 'cementum';
+    const px = colourAt(m, h.uv); if (!px) return 'dentin';
+    const [R, G, B] = px; if (R > G * 1.45 && R > 110) return 'pulp'; if ((R + G + B) / 3 > 215) return 'enamel'; return 'dentin'; };
+  v.pick = h => DENT.pickLayer(layerOf(h));
+  v.label = h => { const id = layerOf(h), l = DENT.D.layers.find(x => x.id === id); return l ? (l.t[LANG] || l.t.uz) : ''; };
+  v.apply = () => { const id = ST.lay, on = { gum: ['Gums'], bone: ['Gums'], pdl: ['Gums'], pulp: ['Veins', 'Inner_Tooth'], canal: ['Veins'], enamel: ['Tooth'], cementum: ['Tooth'], dentin: ['Inner_Tooth'] }[id] || [];
+    v.meshes.forEach(m => glow(m, on.includes(m.userData.mat))); };
+  v.ready = true; v.resize(); frame(v, new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(0, -0.15, 0), new THREE.Vector3(1.6, 2.6, 1.6)), new THREE.Vector3(-1, 0.28, 0.75), 1.05);
+  done(v);
+}
+// ---------- the 32 permanent teeth, each named by its FDI number ----------
+async function setupDent(v) {
+  const sc = await loadModel('dentition'); v.root.add(sc); sc.updateMatrixWorld(true);
+  const all = new THREE.Box3().setFromObject(sc), k = 3 / all.getSize(_v).x, c0 = all.getCenter(new THREE.Vector3());
+  sc.scale.setScalar(k); sc.position.copy(c0).multiplyScalar(-k); sc.updateMatrixWorld(true);
+  const T = []; sc.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); T.push({ m, c: new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3()) }); v.meshes.push(m); } });
+  // upper / lower by height; the patient's left from the lower-left teeth (named LL1…LL8 in the model); front from LL1 vs LL8
+  const ys = T.map(t => t.c.y).sort((a, b) => a - b), ymid = (ys[15] + ys[16]) / 2;
+  // the arch is widest from side to side: that is the left-right axis; the front is where the teeth near the midline sit
+  let sxx = 0, szz = 0, sxz = 0; T.forEach(({ c }) => { sxx += c.x * c.x; szz += c.z * c.z; sxz += c.x * c.z; });
+  const th = 0.5 * Math.atan2(2 * sxz, sxx - szz), side = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)), front = new THREE.Vector3(-side.z, 0, side.x);
+  const mid = T.filter(t => Math.abs(t.c.dot(side)) < 0.35); if (mid.reduce((a, t) => a + t.c.dot(front), 0) < 0) front.negate();
+  // the patient's left: the side of the teeth named LL1…LL8 (lower left) in the model
+  const ll = T.filter(t => /^LL\dseam/.test(t.m.name)), leftSign = Math.sign(ll.reduce((a, t) => a + t.c.dot(side), 0)) || 1;
+  const quads = { 1: [], 2: [], 3: [], 4: [] };
+  T.forEach(t => { const up = t.c.y > ymid, left = Math.sign(t.c.dot(side)) === leftSign; quads[up ? (left ? 2 : 1) : (left ? 3 : 4)].push(t); });
+  for (const q in quads) {
+    // a tooth in two pieces: join the two closest pieces (seen from above) until eight remain
+    let G = quads[q].map(t => [t]); const xz = t => new THREE.Vector2(t.c.dot(side), t.c.dot(front));
+    while (G.length > 8) { let best = [0, 1, Infinity]; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) { const d = xz(G[i][0]).distanceTo(xz(G[j][0])); if (d < best[2]) best = [i, j, d]; }
+      G[best[0]] = G[best[0]].concat(G[best[1]]); G.splice(best[1], 1); }
+    G.sort((a, b) => b[0].c.dot(front) - a[0].c.dot(front)).forEach((g, i) => g.forEach(t => { t.fdi = q * 10 + i + 1; }));
+  }
+  T.forEach(t => { t.m.userData.fdi = t.fdi; });
+  v.fdis = [...new Set(T.map(t => t.fdi))].sort();
+  const name = f => { const D = DENT.D, q = Math.floor(f / 10), p = f % 10; return f + ' · ' + (D.quad[q][LANG] || '') + ' ' + (D.posPerm[p - 1][LANG] || ''); };
+  v.pick = h => DENT.pickTooth(h.object.userData.fdi);
+  v.label = h => name(h.object.userData.fdi);
+  v.apply = () => v.meshes.forEach(m => glow(m, m.userData.fdi === ST.tooth));
+  v.ready = true; v.resize(); frame(v, new THREE.Box3().setFromObject(sc), front.clone().add(new THREE.Vector3(0, 0.35, 0)), 0.72);
+  done(v);
+}
+function done(v) { const ld = v.el && v.el.querySelector('.ld'); if (ld) ld.style.display = 'none'; v.sel = undefined; }
+function turnBtn(v) { const b = v.el && v.el.querySelector('[data-v3="turn"]'); if (b) b.classList.toggle('on', v.ctl.autoRotate); }
+// ---------- mounting into the page (it is redrawn on language change), visibility, one loop ----------
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const v = e.target._v; if (v) v.vis = e.isIntersecting; })) : null;
+function mount() {
+  [['tooth', 'v3-tooth'], ['dent', 'v3-dent']].forEach(([kind, id]) => {
+    const el = document.getElementById(id); if (!el) { if (V[kind]) V[kind].vis = false; return; }
+    if (!V[kind]) { V[kind] = make(kind); if (!V[kind]) { el.querySelector('.ld').textContent = DENT.D.ui.no3d[LANG] || ''; return; } }
+    const v = V[kind]; if (v.el === el) return;
+    v.el = el; el._v = v; el.insertBefore(v.r.domElement, el.firstChild); v.vis = !io; if (io) io.observe(el);
+    v.resize(); if (v.ready) done(v);
+    turnBtn(v);
+    el.querySelector('.vb').onclick = e => { const b = e.target.closest('[data-v3]'); if (!b) return;
+      if (b.dataset.v3 === 'turn') { v.ctl.autoRotate = !v.ctl.autoRotate; turnBtn(v); }
+      if (b.dataset.v3 === 'reset' && v.home) { v.ctl.autoRotate = true; turnBtn(v); frame(v, v.home.box, v.home.dir, v.home.k); } };
+  });
+}
+function loop(now) {
+  requestAnimationFrame(loop);
+  for (const k in V) { const v = V[k]; if (!v || !v.vis || !v.ready || !v.el || !v.el.isConnected) continue;
+    if (v.sel !== (v.kind === 'tooth' ? ST.lay : ST.tooth)) { v.sel = v.kind === 'tooth' ? ST.lay : ST.tooth; v.apply(); }
+    v.ctl.update(); v.r.render(v.scene, v.cam); }
+}
+window.MQ3D = { mount, V };
+requestAnimationFrame(loop);
+const rsAll = () => { for (const k in V) if (V[k]) V[k].resize(); };
+addEventListener('resize', rsAll); if (window.ResizeObserver) new ResizeObserver(rsAll).observe(document.getElementById('main'));
+mount();
+</script>
+</body>
+</html>

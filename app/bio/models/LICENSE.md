@@ -44,6 +44,8 @@ the original.
 | `mouth.js` | [Human mouth detailed](https://sketchfab.com/3d-models/human-mouth-detailed-522eda0ec0e3413a914b1b298a791320) | Mince |
 | `diaphragm.js` | [Human Diaphragm](https://sketchfab.com/3d-models/human-diaphragm-b62b76467c6948fbb735c78c0c428d65) | Devden |
 | `skull.js` | [Skull](https://sketchfab.com/3d-models/skull-9118b734cc904d2db5b967a2c1b409f7) (a full set of teeth; replaced *Human skull FREE* by Roxyjungle, a scan of a skull that had lost its front teeth) | Diego Luján García |
+| `tooth3d.js` | [Inside my Tooth](https://sketchfab.com/3d-models/5ebeadf0b40940ca93a4ced5cfe0abb2) (a molar in the gum, cut through the middle; textures shrunk to 512 px, `tools/bio/glbimg.py`) | R-LAB |
+| `dentition.js` | [Permanent Dentition](https://sketchfab.com/3d-models/2f69d7b59c3e4a6a8bcae041bd8e591b) (the 32 permanent teeth, made from CT data; textures shrunk to 512 px) | University of Dundee, School of Dentistry |
 | `spine.js` | [The human spinal column](https://sketchfab.com/3d-models/the-human-spinal-column-bcd9eee09ce044ef98a69c315aa792e2) | scratchi 3D |
 | `ear.js` | [Ear anatomy](https://sketchfab.com/3d-models/ear-anatomy-da5b25e8ef0245658d573f3e44fc8eba) | maryswet9 |
 | `thyroid.js` | [Thyroid](https://sketchfab.com/3d-models/thyroid-b7e522c4f5dc4cea97d04a3d6773e96f) | ShapeShiftingBlob |

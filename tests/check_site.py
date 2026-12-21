@@ -552,6 +552,7 @@ async def body(b):
     check('no JavaScript errors (body, phone)', not errs, str(errs[:3])); await ph.close()
 
 ORGANS_URL = 'file://' + ROOT + '/dist/organs.html'
+DENTAL_URL = 'file://' + ROOT + '/dist/dental.html'
 async def organs(b):
     # the organ atelier (dist/organs.html): a library of 15 realistic organs, hotspots, facts, the cross-section and the guided "how it works"
     pg = await b.new_page(viewport={'width': 1440, 'height': 860}); errs = []
@@ -618,6 +619,48 @@ async def organs(b):
     await ph.screenshot(path=ROOT + '/.shots/organs-phone.png')
     check('no JavaScript errors (organs, phone)', not errs, str(errs[:3])); await ph.close()
 
+async def dental(b):
+    # the dentistry section (dist/dental.html): text in three languages, the 3D tooth and jaw, the 2D diagrams, caries, quiz
+    pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto(DENTAL_URL + '#anat', wait_until='domcontentloaded')
+    await pg.wait_for_function('window.MQ3D && MQ3D.V.tooth && MQ3D.V.tooth.ready', timeout=120000)
+    n = await pg.evaluate("[DENTAL.D.diseases.length, DENTAL.D.treats.length, DENTAL.D.quiz.length, DENTAL.D.sections.length]")
+    check('dental: 13 diseases, 10 treatments, a 10-question quiz, 12 sections in the menu', n == [13, 10, 10, 12] and await pg.locator('#menu a').count() == 12, str(n))
+    await pg.evaluate("MQ3D.V.tooth.ctl.autoRotate = false"); await pg.wait_for_timeout(300)
+    bb = await (await pg.query_selector('#v3-tooth')).bounding_box()
+    await pg.mouse.click(bb['x'] + bb['width'] * 0.5, bb['y'] + bb['height'] * 0.35); await pg.wait_for_timeout(300)
+    check('dental: the 3D tooth opens the layer that is tapped', await pg.evaluate("['enamel','dentin','pulp','gum','cementum'].includes(DENTAL.ST.lay)"), str(await pg.evaluate('DENTAL.ST.lay')))
+    await pg.click('.legend [data-lay="pulp"]'); await pg.wait_for_timeout(100)
+    check('dental: the legend opens a layer', 'Pulpa' in await pg.inner_text('#layInfo'))
+    await pg.click('[data-d3="anat:0"]'); await pg.wait_for_timeout(100)
+    check('dental: the 2D cross-section has every layer', await pg.locator('#toothBox [data-lay]').count() == 8)
+    await pg.click('[data-s="types"]'); await pg.wait_for_function('MQ3D.V.dent && MQ3D.V.dent.ready', timeout=120000)
+    fd = await pg.evaluate("MQ3D.V.dent.fdis.join(',')")
+    check('dental: the 3D jaw names all 32 teeth by FDI number', fd == ','.join(str(q * 10 + i) for q in (1, 2, 3, 4) for i in range(1, 9)), fd)
+    await pg.evaluate("DENTAL.pickTooth(36)"); await pg.wait_for_timeout(100)
+    check('dental: a tooth opens its card (36 = lower left first molar)', 'Pastki chap birinchi molyar' in await pg.inner_text('#toothInfo'))
+    await pg.click('[data-d3="types:0"]'); await pg.click('[data-set="milk"]'); await pg.wait_for_timeout(100)
+    check('dental: the 2D chart shows 20 milk teeth', await pg.locator('#chartBox [data-t]').count() == 20)
+    await pg.click('[data-t="74"]'); await pg.wait_for_timeout(100)
+    check('dental: a milk tooth opens its card', 'sut molyari' in await pg.inner_text('#toothInfo'))
+    await pg.fill('#carR', '4'); await pg.dispatch_event('#carR', 'input'); await pg.wait_for_timeout(100)
+    check('dental: the caries slider reaches pulpitis', 'Pulpit' in await pg.inner_text('#carT'))
+    await pg.click('#d-perio summary'); await pg.wait_for_timeout(100)
+    check('dental: a disease card opens with its treatment', await pg.evaluate("document.getElementById('d-perio').open") and 'skeyling' in (await pg.inner_text('#d-perio')).lower())
+    await pg.click('[data-s="quiz"]'); await pg.click('#quizB [data-o="1"]'); await pg.wait_for_timeout(100)
+    check('dental: the quiz marks the answer', await pg.locator('#quizB .ok').count() == 1)
+    for lang, word in (('ru', 'Пульпит'), ('en', 'Pulpitis')):
+        await pg.click(f'#langs [data-l={lang}]'); await pg.wait_for_timeout(200)
+        check(f'dental ({lang}): the page is translated', word in await pg.inner_text('#main'))
+    await pg.click('#langs [data-l=uz]')
+    check('dental: links to the 3D organ library and the body; no maths link', await pg.get_attribute('#libA', 'href') == 'organs.html#mouth' and await pg.evaluate("!document.getElementById('mathA')"))
+    check('no JavaScript errors (dental)', not errs, str(errs[:3])); await pg.close()
+    ph = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=1); await ph.route('**/*', route)
+    await ph.goto(DENTAL_URL, wait_until='domcontentloaded'); await ph.wait_for_timeout(500)
+    check('dental (phone): no sideways scrolling', await ph.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1)
+    await ph.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -635,6 +678,7 @@ async def main():
         await phone_fit(b)
         await body(b)
         await organs(b)
+        await dental(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

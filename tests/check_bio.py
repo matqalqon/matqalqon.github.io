@@ -97,6 +97,18 @@ for o, c in CONTEXT.items():
 check('the sketched organs are exported (tools/bio/drawn.py)', os.path.exists(os.path.join(MODELS, 'drawn.js')))
 from content.bio.body import SHOW
 for sp, ids in SHOW.items(): check(f'specialist {sp}: shows organs of the body {ids}', sp in [x['id'] for x in SPEC] and bool(ids) and all(i in org_ids for i in ids))
+# the dentistry section (content/bio/dental.py): every text in three languages, Uzbek in Latin script; the models exist
+import content.bio.dental as DT
+def walk(v, where):
+    if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): text3('dental ' + where, v); return 1
+    if isinstance(v, (list, tuple)): return sum(walk(x, f'{where}[{i}]') for i, x in enumerate(v))
+    if isinstance(v, dict): return sum(walk(x, f'{where}.{k}') for k, x in v.items())
+    return 0
+nd = sum(walk(getattr(DT, k), k) for k in ('UI', 'SECTIONS', 'OVERVIEW', 'LAYERS', 'TYPES', 'TEETH_FACTS', 'CARIES', 'DISEASES', 'TREATS', 'DIAG', 'EMERG', 'PREV', 'SPECS', 'JOB', 'HISTORY', 'QUIZ', 'QUAD', 'POS_PERM', 'POS_MILK')) + walk(DT.CROWN_ROOT, 'crownRoot') + walk(DT.XRAY_NOTE, 'xray')
+check('dental: the quiz answers point at an option', all(0 <= a < len(o) for q, o, a, w in DT.QUIZ))
+check('dental: 8 layers, 4 tooth types, 6 caries stages, 32 = 2*(8+4+8+12)/2 teeth', len(DT.LAYERS) == 8 and len(DT.TYPES) == 4 and len(DT.CARIES) == 6 and sum(t[3] for t in DT.TYPES) == 32 and sum(t[4] for t in DT.TYPES) == 20)
+check('dental: the 3D models exist', all(os.path.exists(os.path.join(MODELS, 'detail', m + '.js')) for m in ('tooth3d', 'dentition')))
+print(nd, 'dentistry texts')
 print(len(LIB), 'library pages,', sum(len(e['parts']) for e in LIB), 'parts,', sum(len(e['steps']) for e in LIB), 'steps')
 print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
 sys.exit(1 if bad else 0)
