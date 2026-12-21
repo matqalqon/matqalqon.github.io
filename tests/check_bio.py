@@ -60,7 +60,7 @@ for o in ORG:
 for sh in shapes - set(org_ids): check(f'shape {sh} in body.js has organ data', False)
 for i in range(2, 13): check(f'course topic {i} has organs', any(o['topic'] == i for o in ORG))   # topic 1 (bone tissue) shows the skeleton
 # the organ atelier (organs.html, content/bio/library.py): every page has its model, a real organ, parts with hotspots and texts
-from content.bio.library import LIB, ALSO, TOUR
+from content.bio.library import LIB, ALSO, TOUR, SCAN, SCAN_VESSELS, NOT_IN_LIBRARY, GEN_MODEL, CONTEXT
 MODELS = os.path.join(ROOT, 'app', 'bio', 'models')
 fs = [e['f'] for e in LIB]
 check('library pages are unique', len(set(fs)) == len(fs))
@@ -70,7 +70,7 @@ for e in LIB:
     check(f'{n}: its model app/bio/models/detail/{e["f"]}.js exists', os.path.exists(os.path.join(MODELS, 'detail', e['f'] + '.js')))
     check(f'{n}: has a thumbnail (tools/bio/thumbs.py)', f'"{e["f"]}"' in thumbs)
     check(f'{n}: is an organ of the body', e['org'] in org_ids)
-    check(f'{n}: animation is known', e['anim'] in ('none', 'beat', 'breath', 'wave', 'look', 'spark'))
+    check(f'{n}: animation is known', e['anim'] in ('none', 'beat', 'breath', 'wave', 'look'))
     text3(n + ' title', e['t']); text3(n + ' tag', e['tag'])
     check(f'{n}: 3+ facts', len(e['facts']) >= 3)
     for x in e['facts']: text3(f'{n} fact {x["kind"]}', x['value'])
@@ -83,6 +83,20 @@ for e in LIB:
         check(f'{n}: step part {st["part"]} exists', st['part'] is None or st['part'] in keys); text3(f'{n} step', st['text'])
 for k, f in ALSO.items(): check(f'library link {k} -> {f}', k in org_ids and f in fs)
 for k in TOUR: check(f'tour organ {k} exists', k in org_ids)
+# every other organ has an anatomy page of its own (organs.html builds it): a thumbnail, and where the atlas has only a
+# sketch, a realistic model or real neighbours around it
+rich = {e['org'] for e in LIB}
+for o in org_ids:
+    if o not in rich and o not in NOT_IN_LIBRARY: check(f'anatomy page {o}: has a thumbnail', f'"{o}"' in thumbs)
+for f, ids in SCAN.items(): check(f'scan {f}: a library page, organs of the body {ids}', f in fs and all(i in org_ids for i in ids))
+check('scan vessels are organs of the body', all(i in org_ids for i in SCAN_VESSELS))
+for o, (m, rot) in GEN_MODEL.items():
+    check(f'anatomy page {o}: its model detail/{m}.js exists', o in org_ids and os.path.exists(os.path.join(MODELS, 'detail', m + '.js')) and len(rot) == 3)
+for o, c in CONTEXT.items():
+    check(f'anatomy page {o}: neighbours are organs, a known look {c}', o in org_ids and all(i in org_ids for i in c[0]) and c[1] in ('solid', 'glass') and c[2] > 0 and (len(c) == 3 or len(c[3]) == 3))
+check('the sketched organs are exported (tools/bio/drawn.py)', os.path.exists(os.path.join(MODELS, 'drawn.js')))
+from content.bio.body import SHOW
+for sp, ids in SHOW.items(): check(f'specialist {sp}: shows organs of the body {ids}', sp in [x['id'] for x in SPEC] and bool(ids) and all(i in org_ids for i in ids))
 print(len(LIB), 'library pages,', sum(len(e['parts']) for e in LIB), 'parts,', sum(len(e['steps']) for e in LIB), 'steps')
 print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
 sys.exit(1 if bad else 0)
