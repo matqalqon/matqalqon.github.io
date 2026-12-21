@@ -160,7 +160,7 @@ dent = dict(ui={k: ml(v) for k, v in DT.UI.items()}, sections=[dict(id=a, ic=b, 
             types=[dict(id=a, t=ml(b), fdi=c, nPerm=d, nMilk=e, job=ml(f), roots=ml(g), perm=ml(h), prim=ml(i)) for a, b, c, d, e, f, g, h, i in DT.TYPES],
             teethFacts=[ml(x) for x in DT.TEETH_FACTS], caries=[dict(t=ml(a), d=ml(b)) for a, b in DT.CARIES],
             diseases=[dict(id=x['id'], ic=x['ic'], **{k: ml(x[k]) for k in ('t', 'what', 'cause', 'signs', 'treat', 'prev', 'anim')}) for x in DT.DISEASES],
-            treats=[dict(id=x['id'], ic=x['ic'], t=ml(x['t']), when=ml(x['when']), how=[ml(h) for h in x['how']], after=ml(x['after'])) for x in DT.TREATS],
+            treats=[dict(id=x['id'], ic=x['ic'], t=ml(x['t']), when=ml(x['when']), how=[ml(h) for h in x['how']], after=ml(x['after']), anim=ml(x['anim'])) for x in DT.TREATS],
             diag=[dict(id=a, ic=b, t=ml(c), d=ml(d)) for a, b, c, d in DT.DIAG], xray=ml(DT.XRAY_NOTE),
             emerg=[dict(t=ml(a), s=[ml(x) for x in b]) for a, b in DT.EMERG], prev=[[a, ml(b)] for a, b in DT.PREV],
             specs=[dict(t=ml(a), d=ml(b)) for a, b in DT.SPECS], job=[dict(ic=a, t=ml(b), d=ml(c)) for a, b, c in DT.JOB],
@@ -168,7 +168,7 @@ dent = dict(ui={k: ml(v) for k, v in DT.UI.items()}, sections=[dict(id=a, ic=b, 
             quiz=[dict(q=ml(q), o=[ml(x) for x in o], a=a, w=ml(w)) for q, o, a, w in DT.QUIZ], sources=DT.SOURCES,
             quad={k: ml(v) for k, v in DT.QUAD.items()}, posPerm=[ml(x) for x in DT.POS_PERM], posMilk=[ml(x) for x in DT.POS_MILK])
 w = open(os.path.join(APP, 'bio', 'dental.html')).read()
-w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/')).replace('/*DENTAL*/null', json.dumps(dent, ensure_ascii=False).replace('</', '<\\/'))
+w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/')).replace('/*DSTAGE*/', open(os.path.join(APP, 'bio', 'dental_stage.js')).read().replace('</', '<\\/')).replace('/*DENTAL*/null', json.dumps(dent, ensure_ascii=False).replace('</', '<\\/'))
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'dental.html'), 'w').write(w)
 print('built dental.html', len(w), 'diseases', len(DT.DISEASES), 'treatments', len(DT.TREATS))

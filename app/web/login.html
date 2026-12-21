@@ -80,7 +80,7 @@ let NEXT = params.get('next');
 const keepNext = () => { try { NEXT ? sessionStorage.setItem('mq-next', NEXT) : sessionStorage.removeItem('mq-next'); } catch (e) {} };
 const takeNext = () => { try { const v = sessionStorage.getItem('mq-next'); sessionStorage.removeItem('mq-next'); return v; } catch (e) { return null; } };
 const here = location.origin + location.pathname;
-let sb = null, user = null, prof = null;
+let sb = 'wait', user = null, prof = null;
 
 function errText(e) {
   const m = String((e && e.message) || e || '');
@@ -95,6 +95,7 @@ function render() {
   document.title = 'MatQalqon — ' + (user ? t('profile') : t('in'));
   $('brand').innerHTML = BRAND; $('sub').textContent = t('sub'); $('back').textContent = t('back'); $('foot').textContent = sb ? t('foot') : ''; $('priv').textContent = t('priv');
   const c = $('card');
+  if (sb === 'wait') { c.innerHTML = spinner(); return; }   // still loading (owner, 2026-12-21)
   if (sb === null) { c.innerHTML = `<h1>MatQalqon</h1><p class="lead">${esc(t('noconf'))}</p><a class="btn" href="index.html">${esc(t('openApp'))}</a>`; return; }
   if (sb === undefined) { c.innerHTML = `<h1>MatQalqon</h1><p class="lead">${esc(t('noload'))}</p>`; return; }
   if (!user && location.protocol === 'file:') {   // the Android copy: Google refuses sign-in inside app WebViews
@@ -151,7 +152,7 @@ function goNext() {
 }
 
 (async () => {
-  langBar(render);
+  langBar(render); render();
   sb = await client({ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   if (!sb) { render(); return; }
   // back from Google: the session arrives in the URL (picked up by the client), or an error does
