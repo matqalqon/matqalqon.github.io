@@ -421,13 +421,20 @@ READY = "window.BODY && BODY.LOADED.has('core')"
 async def body(b):
     # the 3D human body (dist/body.html): every organ's card in three languages, every specialist, the tabs,
     # search, hiding systems, male/female, picking on the drawing, the heartbeat, a link, and a phone
-    pg = await b.new_page(viewport={'width': 1440, 'height': 860}); errs = []
-    pg.on('pageerror', lambda e: errs.append(str(e)))
-    await pg.add_init_script("localStorage.removeItem('matqalqon-body2');")
-    await pg.route('**/*', route)
+    # every visit opens a fresh tab (same storage) and closes the old one: leaving a busy 3D page in the same tab can
+    # take longer than a navigation may on CI's software WebGL
+    ctx = await b.new_context(viewport={'width': 1440, 'height': 860}); errs = []
+    await ctx.add_init_script("localStorage.removeItem('matqalqon-body2');")
+    await ctx.route('**/*', route)
+    pg = None
+    async def visit(url):
+        nonlocal pg
+        old, pg = pg, await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        if old: await old.close()
+        await pg.goto(url, wait_until='domcontentloaded', timeout=90000); await pg.wait_for_function(READY, timeout=90000)
     for lang in ('uz', 'ru', 'en'):
-        await pg.evaluate(f"localStorage.setItem('matqalqon-lang', '{lang}')") if lang != 'uz' else None
-        await pg.goto(BODY_URL, wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
+        await pg.evaluate(f"localStorage.setItem('matqalqon-lang', '{lang}')") if pg and lang != 'uz' else None
+        await visit(BODY_URL); await pg.wait_for_timeout(300)
         if lang == 'uz':
             n = await pg.evaluate('BODY.D.org.length')
             sc = await pg.evaluate('BODY.loadAll().then(() => BODY.shapeCheck())')
@@ -445,7 +452,7 @@ async def body(b):
             await pg.click(f'#tabs [data-tab="{tab}"]'); await pg.wait_for_timeout(50)
             check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row').count() >= 4)
     # back to Uzbek for the rest
-    await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await pg.goto(BODY_URL, wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(500)
+    await pg.evaluate("localStorage.setItem('matqalqon-lang', 'uz')"); await visit(BODY_URL); await pg.wait_for_timeout(500)
     if await pg.evaluate('document.documentElement.lang') != 'uz': await pg.click('#langs [data-l="uz"]'); await pg.wait_for_timeout(200)   # as a user would
     await pg.fill('#q', 'сердце'); await pg.wait_for_timeout(50)
     check('body: search finds an organ in another language', await pg.locator('#list [data-org="heart"]').count() == 1)
@@ -523,7 +530,7 @@ async def body(b):
     await pg.screenshot(path=ROOT + '/.shots/body-heart.png')
     await pg.click('#card .x'); await pg.wait_for_timeout(50)
     check('body: ✕ closes the card and brings the whole body back', not await pg.is_visible('#card') and await pg.evaluate('BODY.G.femur.visible && BODY.G.liver.visible'))
-    await pg.goto(BODY_URL + '#nevrolog', wait_until='domcontentloaded'); await pg.wait_for_function(READY, timeout=90000); await pg.wait_for_timeout(300)
+    await visit(BODY_URL + '#nevrolog'); await pg.wait_for_timeout(300)
     check('body: a #specialist link opens its card and lights up its organs', 'Nevrolog' in await pg.inner_text('#card') and await pg.evaluate("BODY.ST.focus && BODY.ST.focus.ids.has('cerebrum')"))
     check('body: the logo goes to the home page', (await pg.get_attribute('#homeA', 'href')).endswith('index.html#home'))
     # 🎬 the tour: the see-through body, the camera flies organ to organ (pelvis -> head) with a caption
@@ -536,7 +543,7 @@ async def body(b):
     check('body: ▶ moves the tour to the next organ', await pg.evaluate("BODY.TOUR.i === 1 && BODY.ST.sel === BODY.D.tour[1]"))
     await pg.click('#tour [data-tstop]'); await pg.wait_for_timeout(200)
     check('body: ✕ ends the tour and brings back the skeleton view', await pg.evaluate("!BODY.TOUR.on && BODY.ST.mode === 'skel' && !BODY.ST.sel") and not await pg.is_visible('#tour'))
-    check('no JavaScript errors (body)', not errs, str(errs[:3])); await pg.close()
+    check('no JavaScript errors (body)', not errs, str(errs[:3])); await ctx.close()
     ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
     ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)
     await ph.goto(BODY_URL + '#liver', wait_until='domcontentloaded'); await ph.wait_for_function(READY, timeout=90000); await ph.wait_for_timeout(800)
