@@ -558,7 +558,7 @@ const CREDIT = {
   pancreas: ['Pancreas', 'CAPTAAINRO', 'pancreas-393c64c5d3644a5ea9a598354ce6e749'],
   mouth: ['Human mouth detailed', 'Mince', 'human-mouth-detailed-522eda0ec0e3413a914b1b298a791320'],
   diaphragm: ['Human Diaphragm', 'Devden', 'human-diaphragm-b62b76467c6948fbb735c78c0c428d65'],
-  skull: ['Human skull FREE', 'Roxyjungle', 'human-skull-free-7081b32caeda47b5a0ef4d039f244b6e'],
+  skull: ['Skull', 'Diego Luján García', 'skull-9118b734cc904d2db5b967a2c1b409f7'],
   spine: ['The human spinal column', 'scratchi 3D', 'the-human-spinal-column-bcd9eee09ce044ef98a69c315aa792e2'],
   ear: ['Ear anatomy', 'maryswet9', 'ear-anatomy-da5b25e8ef0245658d573f3e44fc8eba'] };
 // organ -> model file, the organs whose size it takes (ref), the parts to show (only), a turn to face the viewer (ry)
