@@ -458,6 +458,7 @@ function pivot(id, anchor) {
   const c = b.getCenter(V(0, 0, 0)); if (anchor === 'top') c.y = b.max.y;
   const pv = new THREE.Group(); pv.position.copy(c); g.add(pv);
   [...g.children].filter(ch => ch !== pv).forEach(ch => { ch.position.sub(c); pv.add(ch); });
+  pv.updateMatrixWorld(true);   // at once, so a model fitted to this organ before the next frame sees it in place
   return pv;
 }
 function afterCore() {
@@ -508,6 +509,7 @@ async function realOrgans() {
     sc.rotation.set(0, d.ry || 0, 0); sc.position.set(0, 0, 0); sc.scale.setScalar(1); sc.updateMatrixWorld(true);
     const meshes = []; sc.traverse(o => { if (o.isMesh && keep(o)) meshes.push(o); });
     const mb = new THREE.Box3(); meshes.forEach(o => mb.expandByObject(o));
+    ROOT.updateMatrixWorld(true);   // the heart's pivot may be new and not drawn yet: without this the model lands at the feet (owner's screenshot)
     const tb = new THREE.Box3(); d.fit.forEach(id => G[id] && G[id].traverse(o => { if (o.isMesh && !o.userData.real) tb.expandByObject(o); }));
     if (mb.isEmpty() || tb.isEmpty()) continue;
     const ms = mb.getSize(V(0, 0, 0)), ts = tb.getSize(V(0, 0, 0));
@@ -1098,7 +1100,10 @@ if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 langBar(render);
 render(); applyLook();
 requestAnimationFrame(frame);
-function fromHash() { const h = decodeURIComponent(location.hash.slice(1)); if (ORG[h]) openOrgan(h, { fly: true }); else if (SPEC[h]) openSpec(h); }
+function fromHash() { const h = decodeURIComponent(location.hash.slice(1)), t = /^t(\d+)$/.exec(h);
+  if (t && +t[1] >= 1 && +t[1] <= D.course.length) {   // #t3: a course topic from the home page's Biology topics
+    const n = +t[1]; ST.tab = 'course'; renderTabs(); setFocus({ kind: 'topic', id: n, ids: new Set(topicIds(n)) }); renderList(); return; }
+  if (ORG[h]) openOrgan(h, { fly: true }); else if (SPEC[h]) openSpec(h); }
 fromHash(); addEventListener('hashchange', fromHash);
 $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
