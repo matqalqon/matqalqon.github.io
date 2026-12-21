@@ -2,7 +2,8 @@
 import fs from 'fs'; import { execFileSync } from 'child_process';
 const B = JSON.parse(fs.readFileSync('boxes.json')), M = JSON.parse(fs.readFileSync('map.json'));
 const K = 10, Z0 = 0.1;   // metres -> page units (decimetres), body centred on z = 0
-const RATIO = { skel: 0.45, cerebrum: 0.4, musc: 0.25, skin: 0.3, def: 0.8 };
+const RATIO = { skel: 0.45, cerebrum: 0.4, musc: 0.25, skin: 1, def: 0.8 };   // the skin at the atlas's full detail (owner, 2026-12-21)
+const ONLY = process.env.ONLY;   // e.g. ONLY=skin: repack one pack
 const SKEL = new Set(['skull','mandible','spine','ribs','sternum','clavicle','scapula','humerus','forearm','hand','pelvis','femur','patella','leg','foot']);
 const MUSC = new Set(['masseter','trapezius','deltoid','pectoralis','biceps','triceps','rectus','obliques','latissimus','gluteus','quadriceps','calf','ctx:musc']);
 const packOf = o => MUSC.has(o) ? 'musc' : o === 'skin' ? 'skin' : 'core';
@@ -59,6 +60,7 @@ for (const [key, pids] of Object.entries(groups)) {
 }
 fs.mkdirSync('out', { recursive: true });
 for (const [pk, byR] of Object.entries(packs)) {
+  if (ONLY && pk !== ONLY) continue;
   // gltfpack has one ratio per call: pack each ratio group, then join the GLBs' nodes in the browser (several files per pack)
   let i = 0; const outs = [];
   for (const [r, meshes] of Object.entries(byR)) {

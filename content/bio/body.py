@@ -246,6 +246,23 @@ SPEC = [
        "Studies how immunity recognises and destroys microbes, and develops vaccines.")),
 ]
 
+# whole-body specialists (all=True) still work mostly with some organs: these light up when their card opens
+SHOW = {
+    'anatom': ['skull', 'spine', 'ribs', 'pelvis', 'femur', 'humerus', 'heart', 'cerebrum', 'lungR', 'lungL', 'liver'],
+    'fiziolog': ['heart', 'lungR', 'lungL', 'diaphragm', 'cerebrum', 'nerves', 'kidneys', 'stomach'],
+    'gistolog': ['skin', 'liver', 'stomach', 'smallint', 'quadriceps', 'femur', 'nerves'],
+    'sitolog': ['liver', 'skin', 'smallint', 'lymphnodes', 'thyroid', 'spleen'],
+    'embriolog': ['uterus', 'ovaries', 'tubes', 'testes', 'prostate'],
+    'genetik': ['ovaries', 'testes', 'uterus', 'tubes', 'prostate'],
+    'biokimyogar': ['liver', 'pancreas', 'kidneys', 'thyroid', 'adrenals', 'stomach'],
+    'patolog': ['heart', 'lungR', 'lungL', 'liver', 'kidneys', 'stomach', 'largeint'],
+    'farmakolog': ['liver', 'kidneys', 'stomach', 'smallint', 'heart'],
+    'onkolog': ['lungR', 'lungL', 'breasts', 'prostate', 'largeint', 'stomach', 'liver', 'pancreas', 'skin'],
+    'radiolog': ['skull', 'spine', 'ribs', 'femur', 'lungR', 'lungL', 'heart', 'cerebrum'],
+    'pediatr': ['heart', 'lungR', 'lungL', 'thymus', 'tonsils', 'stomach', 'skin', 'cerebrum'],
+    'terapevt': ['heart', 'lungR', 'lungL', 'stomach', 'liver', 'kidneys', 'thyroid'],
+}
+
 # How to become one (shown on every specialist card; kept general on purpose)
 PATH = dict(
     doc=("Tibbiyot oliygohi (davolash ishi yoki pediatriya), so'ng shu mutaxassislik bo'yicha klinik ordinatura.",
