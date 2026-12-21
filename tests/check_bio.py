@@ -109,6 +109,23 @@ check('dental: the quiz answers point at an option', all(0 <= a < len(o) for q, 
 check('dental: 8 layers, 4 tooth types, 6 caries stages, 32 = 2*(8+4+8+12)/2 teeth', len(DT.LAYERS) == 8 and len(DT.TYPES) == 4 and len(DT.CARIES) == 6 and sum(t[3] for t in DT.TYPES) == 32 and sum(t[4] for t in DT.TYPES) == 20)
 check('dental: the 3D models exist', all(os.path.exists(os.path.join(MODELS, 'detail', m + '.js')) for m in ('tooth3d', 'dentition')))
 print(nd, 'dentistry texts')
+
+# the biology course explorer (content/bio/course.py): texts in three languages; every scene exists in app/bio/plant_stage.js with its labels
+import content.bio.course as BC
+nc = walk(BC.UI, 'course UI') + walk(BC.LAB, 'course LAB') + walk([c['t'] for c in BC.COURSES], 'course titles') + walk(BC.ANAT1, 'anat1') + walk(BC.ANAT_WHY, 'anatWhy')
+PST = open(os.path.join(ROOT, 'app', 'bio', 'plant_stage.js'), encoding='utf-8').read()
+for c in BC.COURSES:
+    check(f"course {c['id']}: year 0-4", c['year'] in range(5))
+    if isinstance(c['topics'], list):
+        check(f"course {c['id']}: has topics", len(c['topics']) > 0)
+        for i, tp in enumerate(c['topics']):
+            nc += walk(tp, f"course {c['id']}.{i+1}")
+            sc = tp.get('scene')
+            if sc and sc != 'punnett':   # the Punnett square is drawn by biology.html
+                check(f"course {c['id']}.{i+1}: scene {sc} in plant_stage.js", re.search(r'\b' + sc + r'\s*[(:]', PST) is not None)
+                check(f"course {c['id']}.{i+1}: labels of {sc} exist", all(k in BC.LAB for k in BC.SCENE_LABELS.get(sc, [])))
+check('course: years 1 to 4 all present', {c['year'] for c in BC.COURSES} >= {1, 2, 3, 4})
+print(nc, 'course texts,', len(BC.COURSES), 'courses')
 print(len(LIB), 'library pages,', sum(len(e['parts']) for e in LIB), 'parts,', sum(len(e['steps']) for e in LIB), 'steps')
 print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
 sys.exit(1 if bad else 0)

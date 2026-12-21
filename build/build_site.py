@@ -49,8 +49,11 @@ mod = ("import * as THREE from 'three';\nimport { OrbitControls } from 'three/ad
        "import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';\n"
        + body('kit.js') + '\n' + body('scenes.js') + '\n' + body('interact.js') + '\nconst F = fmtN;\n' + body('glossary.js') + '\n' + body('app.js') + '\n' + body('account.js') + '\n' + body('voice.js'))
 mod = mod.replace('/*TOPICS*/null', json.dumps(out, ensure_ascii=False)).replace('/*CHS*/null', json.dumps(chs, ensure_ascii=False)).replace('/*OPEN*/null', json.dumps([t['id'] for t in out if t['ch'] <= 3]))
-from content.bio.body import COURSE as _BIOC   # the anatomy course's topics for the home page's Biology subject
-mod = mod.replace('/*BIOC*/null', json.dumps([ml(c) for c in _BIOC], ensure_ascii=False))
+import content.bio.dental as DT0
+import content.bio.course as _BC   # the biology courses by year for the home page's Biology subject (each opens biology.html)
+from content.bio.body import COURSE as _BIOC
+_bioc = [dict(id=c['id'], ic=c['ic'], year=c['year'], t=ml(c['t']), n=len(_BIOC) if c['topics'] == 'anat' else 1 + len(DT0.DISEASES) + len(DT0.TREATS) if c['topics'] == 'dent' else len(c['topics'])) for c in _BC.COURSES]
+mod = mod.replace('/*BIOC*/null', json.dumps(_bioc, ensure_ascii=False))
 mod = mod.replace('</', '<\\/')
 
 t = open(os.path.join(APP, 'quiz', 'template.html')).read()
@@ -172,3 +175,40 @@ w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', o
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'dental.html'), 'w').write(w)
 print('built dental.html', len(w), 'diseases', len(DT.DISEASES), 'treatments', len(DT.TREATS))
+
+# the biology explorer (content/bio/course.py -> biology.html): the university courses by year in the maths layout
+import content.bio.course as BC
+def _anat_topics():
+    out = []
+    for k, title in enumerate(B_COURSE):
+        orgs = [o for o in B_ORG if o['topic'] == k + 1]
+        th = BC.ANAT1 if k == 0 else [(o['t'], tuple(f"{a} {b}" for a, b in zip(o['w'], o['d']))) for o in orgs]
+        out.append(dict(t=title, why=BC.ANAT_WHY[k], th=th, frame=f'body.html#t{k + 1}'))
+    return out
+def _dent_topics():
+    U = DT.UI
+    out = [dict(t=DT.SECTIONS[1][2], why=DT.CROWN_ROOT, th=[(t, d) for _, t, d, _x in DT.LAYERS], dent='tooth', frame2='dental.html#anat')]
+    for x in DT.DISEASES:
+        out.append(dict(t=x['t'], why=x['what'], th=[(U[k], x[k]) for k in ('cause', 'signs', 'treat', 'prev')], dent=x['id'], cap=x['anim']))
+    for x in DT.TREATS:
+        how = tuple('\n'.join(f'{i + 1}. {h[j]}' for i, h in enumerate(x['how'])) for j in range(3))
+        out.append(dict(t=x['t'], why=x['when'], th=[(U['how'], how), (U['after'], x['after'])], dent=x['id'], cap=x['anim']))
+    return out
+def _topic(x):
+    d = dict(t=ml(x['t']), why=ml(x['why']), th=[[ml(h), ml(p)] for h, p in x['th']])
+    for k in ('scene', 'frame', 'frame2', 'dent'):
+        if x.get(k): d[k] = x[k]
+    if x.get('cap'): d['cap'] = ml(x['cap'])
+    return d
+biol = dict(ui={k: ml(v) for k, v in BC.UI.items()}, lab={k: ml(v) for k, v in BC.LAB.items()}, slab=BC.SCENE_LABELS,
+            courses=[dict(id=c['id'], ic=c['ic'], year=c['year'], sem=c['sem'], code=c['code'], src=c['src'], t=ml(c['t']),
+                          topics=[_topic(x) for x in ({'anat': _anat_topics, 'dent': _dent_topics}[c['topics']]() if isinstance(c['topics'], str) else c['topics'])])
+                     for c in BC.COURSES])
+w = open(os.path.join(APP, 'bio', 'biology.html')).read()
+w = (w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/'))
+      .replace('/*DSTAGE*/', open(os.path.join(APP, 'bio', 'dental_stage.js')).read().replace('</', '<\\/'))
+      .replace('/*PSTAGE*/', open(os.path.join(APP, 'bio', 'plant_stage.js')).read().replace('</', '<\\/'))
+      .replace('/*BIOL*/null', json.dumps(biol, ensure_ascii=False).replace('</', '<\\/')))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'biology.html'), 'w').write(w)
+print('built biology.html', len(w), 'courses', len(biol['courses']), 'topics', sum(len(c['topics']) for c in biol['courses']))

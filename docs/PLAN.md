@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-21 (Priority 6: the 3D organ library, the scan, the home page).
+Last updated: 2026-12-21 (Priority 6: the biology course explorer, Botanika in 3D, dentistry one section at a time).
 
 ## How we work (the owner's rules)
 
@@ -201,10 +201,15 @@ The owner sent three O'zMU programs of direction 60510100-Biologiya (Botanika, O
   - **Dentistry section** (`dental.html`, linked from the home page, the body's teeth and dentist cards and the library's mouth page): the tooth and the 32 permanent teeth in 3D (tap a layer or a tooth), 2D cross-section and FDI chart (also milk teeth), caries stage by stage, 13 diseases, 10 treatments, diagnosis, emergencies (IADT), prevention, the profession, history, a 10-question quiz and the sources. Teacher: check the texts against the course.
   - The female body (owner's screenshot): the breasts on the skin are a rounded, medium-small shape (about 6 cm forward, fuller below the nipple line), and the inner thigh muscles no longer show through the natural groin skin (they are drawn a little nearer the middle of each thigh in the female body).
   - Joints (owner: "they are showing circles"): a chosen joint is shown with the bones that meet in it (shoulder: humerus, scapula, clavicle; elbow: humerus, forearm; hip: pelvis, femur; knee: femur, leg bones, patella), its capsule see-through over the bone ends.
+  - **The biology course explorer, `biology.html`** (owner, 2026-12-21: "apply the logic of the maths page", "university topics for years 1 to 4", "no amaliy ishlar, only nazariya", "add Botanika with 2D/3D"): the maths layout for biology. The left list holds years 1–4 → courses → topics (each course can be closed); each topic has the cards *Nima uchun kerak?*, *Nazariya* (slides with ‹ › around the text, sized to the screen, › past the last slide opens the next topic) and *Chizma*, one alone or two side by side. Courses (`content/bio/course.py`): Botanika 1 (12 topics) and 2 (2) from BOT11210, Odam anatomiyasi (12, OAN1204, the drawing is the 3D body at that topic), Sitologiya (3) and Genetika (1, a Punnett square you can change), Metodika 1–2 (24 lectures of BO'M16708, theory only), and Stomatologiya asoslari (24, the dental 3D/2D scenes). Botanika and cytology have 17 3D scenes built in code (`app/bio/plant_stage.js`: plant and animal cell, mitosis, meiosis, tissues, xylem/phloem, root, stem, leaf with photosynthesis, flower, seed, algae, fungi, fern, pine, monocot/dicot, DNA) with labels in three languages. Sitologiya and Genetika have no program from the owner yet (marked *to check*).
+  - **Dentistry page** (same feedback): one section at a time with ‹ › at the bottom instead of one long scroll; a *📚 Kurs (slaydlar)* link opens it as the course in `biology.html`. Admin and login pages show a loading ring instead of early error text; the tooth's layers have their own colours in 3D; every disease and treatment has a 3D scene and a 2D picture.
+  - Checks: `check_bio.py` (course texts, scenes, labels) and the `biology` test in `check_site.py`.
+- [ ] **Teacher:** check the cytology and genetics topics (no program sent yet) and the Botanika theory texts (`content/bio/course.py`).
 - [ ] **Teacher:** check the library's facts and step texts (`content/bio/library.py`).
 - [ ] **Teacher:** check the organ cards (text and facts) and the Uzbek and Russian specialist names.
 - [ ] Phase 2: the other animations and the 12 anatomy topics as lessons.
-- [ ] Phase 3: Botanika. Phase 4: Metodika (teacher tools). Phase 5: the other courses.
+- [x] Phase 3 (first part): Botanika topics with 3D scenes in `biology.html`.
+- [ ] Phase 4: Metodika (teacher tools). Phase 5: the other courses.
 - [ ] **Teacher:** check the rows marked *(to check)* in the year plan and the school grades.
 
 ### Priority 5: Later

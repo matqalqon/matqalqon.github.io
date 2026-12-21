@@ -11,7 +11,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - **Languages:** Uzbek (Latin, default), Russian, English. Every visible string must exist in all three.
 - **Owner / teacher account:** Jamshid Khakimjonov ("Jama"), GitHub `itsjamaspage`.
 - **Live today:** as a public Claude artifact, https://claude.ai/artifact/7dcYYpm7DRX2BmoeR3VCv8 (slug `35b3832d-7eae-4462-a691-e26e83ecc855`).
-- **Biology:** three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them: `docs/BIOLOGY_PLAN.md`. Live so far: the 3D human body, `body.html` (85 clickable organs in 13 systems, cards in three languages with the doctors, surgeons and scientists for each, a 🎬 tour, linked from the home page) and the 3D organ library, `organs.html` (every organ: 18 realistic models with hotspots, facts and *how it works*, the rest real anatomy; a 🩻 scan of each organ's inside) and the dentistry section, `dental.html` (the tooth and the 32 teeth in 3D, 13 diseases and 10 treatments each in 3D and 2D, diagnosis, emergencies, prevention, the profession, history, a quiz, sources; text in `content/bio/dental.py`).
+- **Biology:** three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them: `docs/BIOLOGY_PLAN.md`. Live so far: the 3D human body, `body.html` (85 clickable organs in 13 systems, cards in three languages with the doctors, surgeons and scientists for each, a 🎬 tour, linked from the home page) and the 3D organ library, `organs.html` (every organ: 18 realistic models with hotspots, facts and *how it works*, the rest real anatomy; a 🩻 scan of each organ's inside) and the dentistry section, `dental.html` (the tooth and the 32 teeth in 3D, 13 diseases and 10 treatments each in 3D and 2D, diagnosis, emergencies, prevention, the profession, history, a quiz, sources; text in `content/bio/dental.py`, one section at a time) and the biology course explorer, `biology.html` (years 1–4: Botanika with 3D scenes, anatomy, cytology, genetics, Metodika, dentistry; why, theory slides and a drawing as on the maths page; data in `content/bio/course.py`).
 - **Website:** https://matqalqon.github.io/ (GitHub Pages, deployed by CI). Accounts run on Supabase once `settings/config.js` is filled in (`docs/ACCOUNTS.md`).
 
 ## Each topic has
@@ -58,10 +58,10 @@ app/             runs in the browser
   shell.html     layout and CSS of the 3-column explorer (replaces the quiz page's home screen)
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
   web/           login.html (Google sign-in / profile), admin.html (students, topics, settings), common.js
-  bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section
+  bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
-  bio/           dental.py (the dentistry section, uz/ru/en, with sources), body.py (systems, specialists, the anatomy course) and organs.py (85 organs, uz/ru/en), library.py (the 3D organ library: 15 rich pages, the scan, models and neighbours for the anatomy pages)
+  bio/           dental.py (the dentistry section, uz/ru/en, with sources), body.py (systems, specialists, the anatomy course) and organs.py (85 organs, uz/ru/en), library.py (the 3D organ library: 15 rich pages, the scan, models and neighbours for the anatomy pages), course.py (the biology courses, years 1–4)
   quiz/          the 25 quiz lessons: lessons.py, lessons_extra.py, translations_sem1/2a/2b.py
 build/           build_site.py (-> dist/), build_android.py (-> www/), quiz_data.py, extract_quiz_strings.py
 settings/        the teacher's settings: config.js (Supabase URL + publishable key; empty = no accounts), locks.json (open topics)

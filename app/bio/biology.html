@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MatQalqon — Biologiya</title>
+<meta name="description" content="Biology university courses by year in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Botany with 3D drawings, human anatomy on the 3D body, cytology, genetics, teaching methods and dentistry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light;--bg:#e9ebef;--card:#fff;--ink:#1d2433;--mut:#6b7385;--line:#e2e5eb;--acc:#13a58a;--acc2:#0e8a73;--soft:#e3f5f0}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Outfit,Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 50% 35%,#f7f8fa,#e4e7ec);height:100dvh;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr)}
+body.noside{grid-template-columns:0 minmax(0,1fr)}body.noside #side{display:none}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+#side{display:flex;flex-direction:column;min-height:0;background:var(--card);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;text-decoration:none}
+.brand b{display:block;font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--acc)}.brand small{display:block;font-size:10.5px;letter-spacing:1.6px;color:var(--mut);text-transform:uppercase}
+#langs{display:flex;gap:4px;padding:0 16px 10px}#langs button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:34px;min-height:28px;font-weight:700;font-size:11.5px;color:var(--mut)}#langs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#list{flex:1;overflow:auto;padding:0 10px 20px}
+.yr{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:16px 6px 6px}
+.crs{display:flex;gap:10px;align-items:center;width:100%;border:1px solid var(--line);background:#fafbfc;border-radius:14px;padding:9px 10px;text-align:left;margin:4px 0}
+.crs .ic{font-size:20px;width:26px;text-align:center}.crs b{display:block;font-size:14px;font-weight:700}.crs small{display:block;font-size:11px;color:var(--mut)}.crs .cv{margin-left:auto;color:var(--mut)}
+.crs.on{border-color:var(--acc);background:var(--soft)}
+.crs .tg{display:inline-block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;font-weight:800;border-radius:6px;padding:1px 6px;margin-top:3px}.tg.prog{background:#e3f5f0;color:#0e8a73}.tg.check{background:#fff1d6;color:#a26a00}.tg.extra{background:#eef0ff;color:#5b5bd6}
+.tis{margin:2px 0 8px 14px;border-left:2px solid var(--line);padding-left:6px}
+.ti{display:flex;gap:8px;width:100%;border:1px solid transparent;background:none;border-radius:10px;padding:6px 8px;text-align:left;font-size:13.5px;line-height:1.25}
+.ti em{font-style:normal;color:var(--mut);font-weight:700;min-width:20px}.ti:hover{background:#f3f5f7}.ti.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 10px rgba(20,30,50,.08)}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px 12px}
+.top{display:flex;align-items:flex-start;gap:12px}
+#tog{display:none;border:1px solid var(--line);background:#fff;border-radius:12px;min-width:40px;min-height:40px;font-size:18px}
+.hd{flex:1;min-width:0}.hd .sub{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.hd h1{margin:4px 0 0;font-size:clamp(22px,2.3vw,34px);line-height:1.08;font-weight:800;color:var(--acc2)}
+.chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:20px;padding:2px 9px;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);font-weight:700;margin:6px 4px 0 0}
+.chip.check{border-color:#f2d39a;color:#a26a00;background:#fffaf0}
+.miss{display:flex;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
+.mc{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:8px 40px 8px 12px;font-weight:700;font-size:14px;min-height:44px}
+.mc .i{font-size:18px}.mc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--soft);color:var(--acc2)}
+.mc .pl2{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#f7f8fa;font-weight:800;line-height:1;padding:0;color:var(--mut)}
+.mc .pl2:hover{border-color:var(--acc);color:var(--acc)}
+#panes{flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr))}
+.pane{display:flex;flex-direction:column;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(20,30,50,.06);overflow:hidden;container-type:inline-size}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+.ph .x{margin-left:auto;border:0;background:none;font-size:16px;width:30px;height:30px;border-radius:50%;color:var(--mut)}.ph .x:hover{background:#f1f3f5}
+.pb{flex:1;min-height:0;overflow:auto;padding:18px 22px;font-size:calc(16px * var(--fz,1));line-height:1.5}
+.why p{font-size:1.15em;line-height:1.55;margin:0 0 14px}
+.why h3{font-size:.8em;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.toc{display:flex;flex-direction:column;gap:6px}.toc button{display:flex;gap:10px;text-align:left;border:1px solid var(--line);background:#fafbfc;border-radius:12px;padding:8px 12px;font-size:.95em}
+.toc button b{color:var(--acc);min-width:18px}.toc button:hover{border-color:var(--acc)}
+.go{margin-top:16px;border:0;background:var(--acc);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700}
+/* theory as slides (the maths explorer's logic): whole blocks per page, ‹ page › underneath */
+.pb.th{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.th .in{flex:1;min-height:0;overflow:auto;padding:18px 24px 8px}
+.blk{margin:0 0 16px}.blk h4{margin:0 0 6px;font-size:1.08em;color:var(--acc2)}.blk p{margin:0;white-space:pre-line}
+.blk.pgh{display:none}
+.snav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 14px 12px;border-top:1px solid var(--line)}
+.pgc{grid-column:2;display:flex;align-items:center;gap:10px}
+.pgc button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--acc2)}
+.pgc button:disabled{opacity:.35;cursor:default}.pgc button.nx2{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sn{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:90px;font-size:12px;color:var(--mut);font-weight:700}
+.sn i{display:flex;gap:4px}.sn i b{width:7px;height:7px;border-radius:50%;background:#d6dae1}.sn i b.on{background:var(--acc);width:16px;border-radius:4px}
+/* the drawing */
+.pb.dr{padding:0;display:flex;flex-direction:column}
+.stg{position:relative;flex:1;min-height:260px;background:radial-gradient(600px 400px at 50% 40%,#fbfdf9,#eef3ec);overflow:hidden;touch-action:pan-y}
+.stg canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
+.pls{position:absolute;inset:0;pointer-events:none}
+.pl{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:700;background:rgba(255,255,255,.86);border:1px solid rgba(19,165,138,.35);border-radius:8px;padding:2px 7px;margin:-11px 0 0 8px;color:#18323a;transition:opacity .2s;box-shadow:0 2px 8px rgba(20,30,50,.08)}
+.pl.fl::before{left:auto;right:-9px}.pl::before{content:"";position:absolute;left:-9px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--acc);transform:translateY(-50%);box-shadow:0 0 0 2px #fff}
+.bdg{position:absolute;left:12px;top:12px;z-index:2;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(20,30,50,.1)}
+.hint{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;pointer-events:none}
+.cap2{padding:10px 16px;font-size:.88em;color:var(--mut);border-top:1px solid var(--line)}
+.vt{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:4px}.vt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px;color:var(--mut)}.vt button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.stg > svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+.stg[data-v="3"] > svg{display:none}.stg[data-v="2"] canvas,.stg[data-v="2"] .bdg{display:none}
+.frm{flex:1;min-height:300px;border:0;width:100%;display:block;background:#f4f6f8}
+.lk{display:inline-flex;margin:10px 16px;font-weight:700;color:var(--acc2);text-decoration:none}
+.none{padding:30px;color:var(--mut)}
+.pun{padding:18px 22px;overflow:auto}.pun .sel{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.pun select{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
+.pun table{border-collapse:separate;border-spacing:6px}.pun td,.pun th{width:84px;height:74px;text-align:center;border-radius:14px}
+.pun th{background:#f3f5f7;font-size:18px}.pun td{background:#fafbfc;border:1px solid var(--line);font-weight:800;font-size:17px}
+.pea{display:block;width:30px;height:30px;border-radius:50%;margin:4px auto 0;box-shadow:inset -4px -5px 0 rgba(0,0,0,.12)}
+.ratio{margin-top:12px;font-size:1.05em}.ratio b{color:var(--acc2)}
+/* phones: one column, the list slides in */
+@media (max-width:760px){
+  body{grid-template-columns:minmax(0,1fr)}#side{position:fixed;z-index:20;inset:0 22% 0 0;box-shadow:0 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s}
+  body.side #side{transform:none}body.noside #side{display:flex}#tog{display:block}
+  #main{padding:10px}#panes{grid-template-columns:minmax(0,1fr);overflow:auto}.pane{min-height:70dvh}
+  .miss{flex-wrap:nowrap;overflow:auto}.mc{flex:none}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+  <a class="brand" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <div id="langs"></div>
+  <nav id="list"></nav>
+</aside>
+<main id="main">
+  <div class="top"><button id="tog" aria-label="≡">☰</button><div class="hd" id="hd"></div></div>
+  <div class="miss" id="miss"></div>
+  <div id="panes"></div>
+</main>
+<script>
+/*COMMON*/
+</script>
+<script>
+/*DANIM*/
+</script>
+<script>
+// The biology explorer (dist/biology.html): the university courses by year, in the maths explorer's layout. Text: content/bio/course.py.
+const BIO = /*BIOL*/null;
+const L = { uz: {}, ru: {}, en: {} };
+const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
+const u = k => tx(BIO.ui[k]);
+const lab = k => tx(BIO.lab[k]);
+const ST = { c: 0, k: 0, open: ['why'], pg: 0, view: '3', side: null };
+const CUR = () => BIO.courses[ST.c], TP = () => CUR().topics[ST.k];
+const MISS = [['why', '💡'], ['th', '📖'], ['dr', '🧊']];
+const hasDraw = tp => !!(tp.scene || tp.frame || tp.dent);
+// ---------- the topic list: years, then courses, then topics ----------
+function renderList() {
+  const yrs = [...new Set(BIO.courses.map(c => c.year))].sort((a, b) => (a || 9) - (b || 9));
+  $('list').innerHTML = yrs.map(y => `<div class="yr">${y ? esc(u('year').replace('{n}', y)) : esc(u('extra'))}</div>` + BIO.courses.map((c, ci) => c.year !== y ? '' : (() => {
+    const on = ci === ST.c, info = [c.sem ? u('sem').replace('{n}', c.sem) : '', c.code, `${c.topics.length} ${u('topics')}`].filter(Boolean).join(' · ');
+    return `<button class="crs${on ? ' on' : ''}" data-c="${ci}" aria-expanded="${on}"><span class="ic">${c.ic}</span><span><b>${esc(tx(c.t))}</b><small>${esc(info)}</small><span class="tg ${c.src}">${esc(u(c.src === 'prog' ? 'prog' : c.src))}</span></span><span class="cv">${on ? '▾' : '▸'}</span></button>`
+      + (on ? `<div class="tis">${c.topics.map((t, k) => `<button class="ti${k === ST.k ? ' on' : ''}" data-k="${k}"><em>${k + 1}</em><span>${esc(tx(t.t))}</span></button>`).join('')}</div>` : '');
+  })()).join('')).join('');
+  const on = $('list').querySelector('.ti.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function renderHead() {
+  const c = CUR(), tp = TP();
+  const sub = [c.year ? u('year').replace('{n}', c.year) : u('extra'), c.sem ? u('sem').replace('{n}', c.sem) : '', c.code].filter(Boolean).join(' · ');
+  $('hd').innerHTML = `<div class="sub">${c.ic} ${esc(tx(c.t))} · ${esc(sub)}</div><h1>${ST.k + 1}. ${esc(tx(tp.t))}</h1>`
+    + `<span class="chip${c.src === 'check' ? ' check' : ''}">${esc(u(c.src === 'prog' ? 'prog' : c.src))}</span>`;
+  $('miss').innerHTML = MISS.filter(([m]) => m !== 'dr' || hasDraw(tp)).map(([m, i]) => `<button class="mc${ST.open.includes(m) ? ' on' : ''}" data-m="${m}"><span class="i">${i}</span>${esc(u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : 'why'))}`
+    + `<span class="pl2" data-plus="${m}" role="button" aria-label="${esc(u('add'))}" title="${esc(u('add'))}">+</span></button>`).join('');
+}
+// ---------- the panes ----------
+function renderPanes() {
+  const tp = TP(); ST.open = ST.open.filter(m => m !== 'dr' || hasDraw(tp)); if (!ST.open.length) ST.open = ['why'];
+  const P = $('panes'); P.style.setProperty('--n', ST.open.length);
+  P.innerHTML = ST.open.map(m => `<section class="pane" data-m="${m}"><div class="ph">${MISS.find(x => x[0] === m)[1]} ${esc(u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : 'why'))}<button class="x" data-x="${m}" aria-label="${esc(u('close'))}">✕</button></div>${body(m, tp)}</section>`).join('');
+  if (ST.open.includes('th')) requestAnimationFrame(() => paginate(false));
+  if (ST.open.includes('dr')) mountDraw(tp);
+  fit();
+}
+function body(m, tp) {
+  if (m === 'why') return `<div class="pb why"><p>${esc(tx(tp.why))}</p><h3>${esc(u('theory'))}</h3><div class="toc">${tp.th.map((b, i) => `<button data-toc="${i}"><b>${i + 1}</b><span>${esc(tx(b[0]))}</span></button>`).join('')}</div>`
+    + `<button class="go" data-m="th">📖 ${esc(u('theory'))} ›</button></div>`;
+  if (m === 'th') return `<div class="pb th"><div class="in">${tp.th.map((b, i) => `<div class="blk" data-b="${i}"><h4>${esc(tx(b[0]))}</h4><p>${esc(tx(b[1]))}</p></div>`).join('')}</div>`
+    + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
+  // the drawing
+  if (tp.scene === 'punnett') return `<div class="pb dr"><div class="pun" id="pun">${punnett()}</div></div>`;
+  if (tp.scene) return `<div class="pb dr"><div class="stg" id="stg"><span class="bdg" hidden></span><span class="hint">↻ ${esc(u('drag'))}</span></div></div>`;
+  if (tp.dent) { const d2 = DANIM[tp.dent];
+    return `<div class="pb dr"><div class="stg" id="stg" data-v="${d2 ? ST.view : '3'}">${d2 ? `<div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>${d2()}` : ''}<span class="bdg" hidden></span></div>`
+      + (tp.cap ? `<div class="cap2">▶ ${esc(tx(tp.cap))}</div>` : '') + (tp.frame2 ? `<a class="lk" href="${tp.frame2}">🦷 ${esc(u('open3'))} ›</a>` : '') + `</div>`; }
+  if (tp.frame) return `<div class="pb dr"><iframe class="frm" src="${tp.frame}" loading="lazy" title="3D"></iframe><a class="lk" href="${tp.frame}">🫀 ${esc(u('open3'))} ›</a></div>`;
+  return `<div class="pb"><p class="none">${esc(u('nodraw'))}</p></div>`;
+}
+function mountDraw(tp) {
+  const box = document.querySelector('#panes #stg'); if (!box) return;
+  if (window.MQDRAW) window.MQDRAW.mount(box, tp); else window.MQDRAW_PENDING = [box, tp];
+}
+// the text grows with its pane (as in the maths theory): never smaller, at most 1.35x
+function fit() { document.querySelectorAll('#panes .pane').forEach(p => { const b = p.querySelector('.pb'); if (!b) return;
+  const fz = Math.max(1, Math.min(p.clientWidth / 620, p.clientHeight / 560, 1.35)); b.style.setProperty('--fz', fz.toFixed(3)); }); }
+// ---------- theory as slides ----------
+const PG = { start: [0], n: 1, i: 0, last: false };
+function paginate(keep) {
+  const pb = document.querySelector('#panes .pb.th'); if (!pb) return; const inn = pb.querySelector('.in'), items = [...inn.querySelectorAll('.blk')];
+  const first = keep ? items[PG.start[PG.i]] : null; items.forEach(e => e.classList.remove('pgh'));
+  PG.start = [0]; const avail = inn.clientHeight - 26;
+  if (inn.scrollHeight > inn.clientHeight + 2 && avail > 60) { let top = items[0].offsetTop;
+    for (let k = 1; k < items.length; k++) { const e = items[k]; if (e.offsetTop + e.offsetHeight - top > avail) { PG.start.push(k); top = e.offsetTop; } } }
+  PG.n = PG.start.length;
+  PG.i = PG.last ? PG.n - 1 : first ? Math.max(0, PG.start.filter(s => s <= items.indexOf(first)).length - 1) : Math.min(ST.pg, PG.n - 1); PG.last = false; ST.pg = 0;
+  show();
+}
+function show() {
+  const pb = document.querySelector('#panes .pb.th'); if (!pb) return; const items = [...pb.querySelectorAll('.blk')];
+  const a = PG.start[PG.i], b = PG.i + 1 < PG.n ? PG.start[PG.i + 1] : items.length;
+  items.forEach((e, k) => e.classList.toggle('pgh', k < a || k >= b)); pb.querySelector('.in').scrollTop = 0;
+  const C1 = CUR(), more = PG.i < PG.n - 1, lastT = ST.k >= C1.topics.length - 1;
+  const sp = pb.querySelector('.sp'), sx = pb.querySelector('.sx'), sn = pb.querySelector('.sn');
+  sp.disabled = !PG.i && !ST.k; sx.disabled = !more && lastT; sx.classList.toggle('nx2', !more);
+  const l = more ? `${PG.i + 2} / ${PG.n}` : u('next'); sx.title = l; sx.setAttribute('aria-label', l);
+  sn.innerHTML = `<small>${PG.n > 1 ? `${PG.i + 1} / ${PG.n} ${esc(u('page'))}` : `${ST.k + 1} / ${C1.topics.length}`}</small>` + (PG.n > 1 ? `<i>${PG.start.map((_, k) => `<b class="${k === PG.i ? 'on' : ''}"></b>`).join('')}</i>` : '');
+}
+function step(d) {
+  if (d > 0 && PG.i < PG.n - 1) { PG.i++; show(); return; }
+  if (d < 0 && PG.i > 0) { PG.i--; show(); return; }
+  const k = ST.k + d; if (k < 0 || k >= CUR().topics.length) return;
+  if (d < 0) PG.last = true; go(ST.c, k, true);
+}
+// ---------- Punnett square (genetics): the ratio is counted from the grid itself ----------
+function punnett() {
+  const P = ST.pun || (ST.pun = ['Aa', 'Aa']), g = p => [p[0], p[1]], cell = (a, b) => [a, b].sort((x, y) => x === 'A' ? -1 : y === 'A' ? 1 : 0).join('');
+  const sel = i => `<select data-pun="${i}">${['AA', 'Aa', 'aa'].map(v => `<option${v === P[i] ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+  const cells = []; const rows = g(P[1]).map(b => `<tr><th>${b}</th>${g(P[0]).map(a => { const c = cell(a, b); cells.push(c); return `<td>${c}<span class="pea" style="background:${c.includes('A') ? '#f4d03f' : '#58b368'}"></span></td>`; }).join('')}</tr>`).join('');
+  const cnt = {}; cells.forEach(c => cnt[c] = (cnt[c] || 0) + 1); const Y = cells.filter(c => c.includes('A')).length, G = 4 - Y;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a, red = arr => { const d = arr.filter(Boolean).reduce(gcd); return arr.map(x => x / d); };
+  const gk = ['AA', 'Aa', 'aa'].filter(k => cnt[k]), gr = red(gk.map(k => cnt[k])), pr = red([Y, G]);
+  return `<div class="sel"><b>${esc(u('punnett'))}:</b> ♀ ${sel(0)} × ♂ ${sel(1)}</div><table><tr><th></th>${g(P[0]).map(a => `<th>${a}</th>`).join('')}</tr>${rows}</table>`
+    + `<div class="ratio">${esc(u('ratio'))}: <b>${esc(u('pheno'))}</b> ${[Y ? `${pr[0]} ${esc(u('yellow'))}` : '', G ? `${pr[Y ? 1 : 0] || pr[1]} ${esc(u('green'))}` : ''].filter(Boolean).join(' : ')}`
+    + ` · <b>${esc(u('geno'))}</b> ${gk.map((k, i) => `${gr[i]} ${k}`).join(' : ')}</div>`;
+}
+// ---------- navigation ----------
+function go(c, k, keepOpen) {
+  const same = c === ST.c && k === ST.k; ST.c = c; ST.k = k;
+  if (!keepOpen && !same) ST.open = ['why'];
+  try { history.replaceState(null, '', '#' + CUR().id + '.' + (k + 1)); localStorage.setItem('matqalqon-biol', CUR().id + '.' + (k + 1)); } catch (e) {}
+  render(); document.body.classList.remove('side');
+}
+function render() {
+  document.title = 'MatQalqon — ' + tx(TP().t); $('sub').textContent = u('title');
+  renderList(); renderHead(); renderPanes();
+}
+function openM(m, plus) {
+  if (plus) { if (ST.open.includes(m)) return; ST.open = ST.open.length >= 2 ? [ST.open[0], m] : [...ST.open, m]; }
+  else ST.open = [m];
+  renderHead(); renderPanes();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],.sp,.sx,#tog'); if (!t) return; const d = t.dataset;
+  if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
+  if (d.plus) { e.stopPropagation(); openM(d.plus, true); return; }
+  if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { ST.c = ci; renderList(); return; } go(ci, 0); return; }
+  if (d.k !== undefined) { go(ST.c, +d.k); return; }
+  if (d.x) { ST.open = ST.open.filter(m => m !== d.x); if (!ST.open.length) ST.open = ['why']; renderHead(); renderPanes(); return; }
+  if (d.toc !== undefined) { const i = +d.toc; if (!ST.open.includes('th')) ST.open = ST.open.length >= 2 ? ['th'] : [...ST.open.filter(m => m !== 'why'), 'th']; renderHead(); renderPanes();
+    requestAnimationFrame(() => requestAnimationFrame(() => { PG.i = Math.max(0, PG.start.filter(s => s <= i).length - 1); show(); })); return; }
+  if (d.vt) { ST.view = d.vt; const s = $('stg'); if (s) s.dataset.v = d.vt; document.querySelectorAll('[data-vt]').forEach(b => b.classList.toggle('on', b.dataset.vt === d.vt)); return; }
+  if (t.classList.contains('sp')) { step(-1); return; }
+  if (t.classList.contains('sx')) { step(1); return; }
+  if (d.m) { openM(d.m); return; }
+});
+document.addEventListener('change', e => { const s = e.target.closest('[data-pun]'); if (!s) return; ST.pun[+s.dataset.pun] = s.value; $('pun').innerHTML = punnett(); });
+document.addEventListener('keydown', e => { if (!ST.open.includes('th') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
+let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); paginate(true); }, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => paginate(true));
+// the address: #bot1.3 opens course bot1, topic 3
+function fromHash() {
+  let h = (location.hash || '').slice(1); if (!h) try { h = localStorage.getItem('matqalqon-biol') || ''; } catch (e) {}
+  const [cid, n] = h.split('.'), ci = BIO.courses.findIndex(c => c.id === cid);
+  if (ci >= 0) { ST.c = ci; ST.k = Math.max(0, Math.min(BIO.courses[ci].topics.length - 1, (+n || 1) - 1)); }
+}
+addEventListener('hashchange', () => { fromHash(); ST.open = ['why']; render(); });
+$('brand').innerHTML = BRAND; langBar(() => { render(); if (window.MQDRAW) window.MQDRAW.relabel(); });
+fromHash(); render();
+window.BIOX = { ST, go, openM, step, PG, punnett };
+</script>
+<script type="module">
+// The drawings: the botany and cell scenes (plant_stage.js) and the dentistry scenes (dental_stage.js), one canvas each.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+/*PSTAGE*/
+/*DSTAGE*/
+const lab = k => { const v = BIO.lab[k]; return v ? (v[LANG] || v.uz) : ''; };
+const COL = { enamel: '#cfe0ff', dentin: '#f3d77e', pulp: '#e25563', cementum: '#cf9450', pdl: '#a874d6', bone: '#cbbfa8', gum: '#f28fa6', canal: '#8e2236' };
+let PS = null, DS = null;
+function mount(box, tp) {
+  if (tp.scene) { if (PS === null) PS = plantStage(lab) || false; if (!PS) { box.innerHTML = `<p class="none">${BIO.ui.no3d[LANG]}</p>`; return; } PS.mountIn(box, tp.scene); return; }
+  if (tp.dent) { if (DS === null) DS = dentalStage(COL) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
+}
+window.MQDRAW = { mount, relabel: () => PS && PS.relabel(), get plant() { return PS; }, get dent() { return DS; } };
+if (window.MQDRAW_PENDING) { mount(...window.MQDRAW_PENDING); window.MQDRAW_PENDING = null; }
+</script>
+</body>
+</html>

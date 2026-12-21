@@ -6,6 +6,7 @@
 
 # ---------- the page's own words ----------
 UI = {
+    'course': ("Kurs (slaydlar)", "Курс (слайды)", "Course (slides)"),
     'title': ("Stomatologiya", "Стоматология", "Dentistry"),
     'sub': ("Biologiya · Tishlar va stomatologiya", "Биология · Зубы и стоматология", "Biology · Teeth and dentistry"),
     'lead': ("Tishlar qanday tuzilgan, qanday kasalliklar bo'ladi, stomatolog ularni qanday aniqlaydi va davolaydi — rasmlar, sxemalar va test bilan.",
