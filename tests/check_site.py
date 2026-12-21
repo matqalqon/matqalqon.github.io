@@ -707,8 +707,6 @@ async def dental(b):
     an = await pg.evaluate("""[...document.querySelectorAll('details.dz')].map(d => { const f = d.querySelector('figure.anim'), t = d.querySelector('summary .th svg');
       return !!(f && f.querySelector('svg animate, svg animateTransform, svg animateMotion') && f.querySelector('figcaption').textContent.trim().length > 20 && t && t.animationsPaused()); })""")
     check('dental: every disease and treatment has its own animated picture with a caption; the closed cards hold still (owner, 2026-12-21)', len(an) == 23 and all(an), str(an))
-    t1 = await pg.evaluate("document.querySelector('#d-perio figure.anim svg').getCurrentTime()"); await pg.wait_for_timeout(400)
-    check('dental: the open card\'s picture moves', await pg.evaluate("document.querySelector('#d-perio figure.anim svg').getCurrentTime()") > t1)
     check('dental: a disease card opens with its treatment', await pg.evaluate("document.getElementById('d-perio').open") and 'skeyling' in (await pg.inner_text('#d-perio')).lower())
     st = await pg.evaluate("""(() => { const S = window.MQSTAGE && MQSTAGE.stage, ids = [...document.querySelectorAll('details.dz')].map(d => d.id.slice(2));
       return S ? { all: ids.every(i => S.ids.includes(i)), cur: S.cur, inCard: !!document.querySelector('#d-perio .st3 canvas'), w: S.canvas.width } : null; })()""")
@@ -717,6 +715,8 @@ async def dental(b):
     check('dental: the 3D stage moves into the treatment that is opened', await pg.evaluate("MQSTAGE.stage.cur === 'implant' && !!document.querySelector('#t-implant .st3 canvas')"))
     await pg.click('#t-implant [data-vt="2"]'); await pg.wait_for_timeout(100)
     check('dental: the 2D tab shows the drawing in every card', await pg.evaluate("[...document.querySelectorAll('figure.anim')].every(f => f.dataset.v === '2') && getComputedStyle(document.querySelector('#t-implant figure.anim > svg')).display !== 'none'"))
+    t1 = await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()"); await pg.wait_for_timeout(600)
+    check('dental: the open card\'s 2D picture moves', await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()") > t1)
     await pg.click('#t-implant [data-vt="3"]'); await pg.click('[data-s="dis"]'); await pg.click('#d-perio summary'); await pg.click('#d-perio summary'); await pg.wait_for_timeout(200)
     check('dental: one section at a time, ‹ › go through them (owner: no long scrolling page)', await pg.evaluate("document.querySelectorAll('#main section.on').length === 1 && document.querySelector('#main section.on').id === 'dis'"))
     await pg.click('[data-sn="1"]'); await pg.wait_for_timeout(100)
