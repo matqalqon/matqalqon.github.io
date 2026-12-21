@@ -33,3 +33,6 @@ npx gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress
 Wrap `out.glb` as `app/bio/models/detail/<name>.js` = `(window.MQDETAIL=window.MQDETAIL||{})["<name>"]="<base64>"`,
 then add it to `DETAIL` and `CREDIT` in `app/bio/body.js` (which organs use it, which parts to keep, a turn to face
 the front) and a row to `app/bio/models/LICENSE.md`.
+
+`thumbs.py` renders the organ atelier's list thumbnails from the built page (`python3 build/build_site.py` first) into
+`app/bio/models/thumbs.js`; run it again after adding or changing a model in `content/bio/library.py`.

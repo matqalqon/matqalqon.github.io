@@ -226,6 +226,10 @@ Each gets a card with what they study, the university subject that leads there (
 
 Controls as in the maths app: rotate, zoom, pan, reset view, 2D (front/back/side), layers by depth (skin → muscles → organs → skeleton), on a phone one screen with the card as a bottom sheet.
 
+## 4b. The organ atelier (done, 2026-12-21)
+
+`organs.html`: 15 realistic organs, each with 4–9 parts, 3–4 facts and a step-by-step *how it works*; the body page's 🎬 tour flies through the see-through body, pelvis → head. Data: `content/bio/library.py`.
+
 ## 5. Phases (one pull request each, in this order)
 
 | Phase | What | Done when |

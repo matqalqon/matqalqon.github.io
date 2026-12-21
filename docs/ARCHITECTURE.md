@@ -32,9 +32,10 @@ app/kit.js scenes.js interact.js glossary.js app.js account.js voice.js ►  3. 
 app/web/login.html admin.html + common.js ─────────────────────────────►   4. build the account pages
 settings/config.js, settings/locks.json ───────────────────────────────►   5. copy them next to the pages
 content/bio/*.py + app/bio/body.html, body.js + common.js ─────────────►   6. build body.html (the 3D human body)
+content/bio/library.py + app/bio/organs.html, organs.js ───────────────►   7. build organs.html (the organ atelier)
                                                                          │
                                                                          ▼
-                                    dist/  index.html (one self-contained file), login.html, admin.html, privacy.html, body.html, config.js, locks.json
+                                    dist/  index.html (one self-contained file), login.html, admin.html, privacy.html, body.html, organs.html, config.js, locks.json
                                          │                                    │
                                          │ CI: Browser tests, then            │ build/build_android.py: local fonts and KaTeX,
                                          ▼ Deploy to GitHub Pages             ▼ esbuild bundles three.js + the module (no ES modules on file://)
@@ -100,6 +101,13 @@ content/bio/*.py + app/bio/body.html, body.js + common.js ───────�
 - **Animation:** the heart's pivot scales with a lub-dub pattern at the *Puls* rate (the heart close-up too); the lungs and the diaphragm follow the *Nafas* rate; blood drops move along the vessels and signals along the nerves.
 - **Card:** `openOrgan(id)` and `openSpec(id)`. A `#id` link opens either one (`body.html#heart`, `body.html#kardiolog`). On wide screens the camera is panned so the drawing stays centred beside the card; on phones the card is a bottom sheet and the stage shrinks above it.
 - **For tests:** `window.BODY`.
+- **Tour (🎬):** `startTour()` switches to the see-through view and steps through `D.tour` (from `content/bio/library.py` `TOUR`), each a slow flight (`fly.sp`) with a caption (`#tour`); `D.lib` maps organs to their atelier page.
+
+## The organ atelier (`organs.html`)
+
+- **Data:** `content/bio/library.py`: `LIB`, one `E(...)` per page: the model file `f`, the organ, a title and tagline, the animation (`beat`, `breath`, `wave`, `look`, `spark`, `none`), a turn to face the front, the parts to keep (`only`), facts, parts (`P(key, u, v, side, name, what)`) and the tour steps (`S(part, text)`). The build injects it into `organs.js` as `/*LIB*/` with the organ, system and specialist names from `content/bio/`.
+- **Page (`app/bio/organs.js`):** `show(f)` loads `bio/detail/<f>.js`, scales the model to 2.4 units on the pedestal (`HOLD > PIV > MODEL`), places the hotspots (`placeParts`: a ray from the side, else `snap()` to the closest surface point), and the animation. Tools: rotate, zoom, cross-section (`CUT`, a clipping plane), labels, how it works (`startTour`, `goStep`), reset. Favourites are kept in `localStorage`. On phones the list is a strip of thumbnails above the drawing.
+- **For tests:** `window.ORGANS`.
 
 ## Data
 
