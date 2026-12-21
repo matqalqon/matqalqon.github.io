@@ -46,8 +46,15 @@ const LAYER = { skin: 0, musc: 1, skel: 2, joint: 2 };   // picking: deeper laye
 
 // ---------- stage ----------
 const stage = $('stage');
+// smooth on any device: while frames come slowly, draw fewer pixels (sharpness steps down, never below 0.75)
+const DPR = { v: Math.min(devicePixelRatio || 1, 2), slow: 0 };
+function tuneDPR(ms) {
+  if (document.hidden || ms > 250) return;   // a pause (tab switch, a model being unpacked) is not slowness
+  DPR.slow = ms > 26 ? DPR.slow + 1 : Math.max(0, DPR.slow - 1);
+  if (DPR.slow > 24 && DPR.v > 0.75) { DPR.slow = 0; DPR.v = Math.max(0.75, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
+}
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); }
+try { renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); }
 catch (e) { $('nogl').style.display = 'grid'; $('nogl').textContent = L[LANG].nogl; }
 if (renderer) renderer.localClippingEnabled = true;
 const scene = new THREE.Scene();
@@ -56,7 +63,7 @@ const HOME = { p: new THREE.Vector3(0, 9.2, 34), t: new THREE.Vector3(0, 8.6, 0)
 camera.position.copy(HOME.p);
 let controls = null;
 if (renderer) {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setPixelRatio(DPR.v); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
   stage.prepend(renderer.domElement);
@@ -785,17 +792,19 @@ function pick(ev) {
   for (const h of hits) { const id = h.object.userData.id, l = LAYER[ORG[id].sys] ?? 3; if (l > bl) { bl = l; best = id; } }
   return best;
 }
-let down = null;
+let down = null; const HOV = { e: null, t: 0, run: null };
 if (renderer) {
   const cv = renderer.domElement;
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   cv.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null;
     const id = pick(e); if (id) openOrgan(id, { fromBody: true }); else closeCard(); });
-  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) return; const id = pick(e), tip = $('tip');
+  // hover: raycasting every model is slow, so it runs at most every 90 ms, in the frame loop, on the latest pointer
+  cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons) { HOV.e = null; return; } HOV.e = e; });
+  HOV.run = e => { const id = pick(e), tip = $('tip');
     if (id !== ST.hover) { ST.hover = id; applyLook(); }
     if (id) { const r = stage.getBoundingClientRect(); tip.style.display = 'block'; tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.textContent = tx(ORG[id].t); cv.style.cursor = 'pointer'; }
-    else { tip.style.display = 'none'; cv.style.cursor = ''; } });
-  cv.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; if (ST.hover) { ST.hover = null; applyLook(); } });
+    else { tip.style.display = 'none'; cv.style.cursor = ''; } };
+  cv.addEventListener('pointerleave', () => { HOV.e = null; $('tip').style.display = 'none'; if (ST.hover) { ST.hover = null; applyLook(); } });
 }
 
 // ---------- camera views ----------
@@ -892,7 +901,9 @@ const norm = s => String(s || '').toLowerCase().replace(/[ʻʼ'`’]/g, "'");
 function match(v, q) { return ['uz', 'ru', 'en'].some(l => norm(v[l]).includes(q)); }
 function orgRow(id) { const o = ORG[id]; return `<button class="row ${ST.sel === id ? 'on' : ''}" data-org="${id}"><span class="dot" style="--c:${SYS[o.sys].col}"></span><span class="nm">${esc(tx(o.t))}<small>${esc(o.la)}</small></span></button>`; }
 function specRow(s) { return `<button class="row ${ST.focus && ST.focus.kind === 'spec' && ST.focus.id === s.id ? 'on' : ''}" data-sp="${s.id}"><span class="dot" style="--c:${s.kind === 'doc' ? '#3d8fc4' : s.kind === 'surg' ? '#c45a5a' : '#5a9e4b'}"></span><span class="nm">${esc(tx(s.t))}<small>${esc(tx(s.d))}</small></span></button>`; }
-function renderList() {
+// the list keeps its scroll place when it is redrawn (picking an organ must not make it jump); a new tab or search starts at the top
+function renderList() { const el = $('list'), k = ST.tab + '|' + ST.q, top = renderList.k === k ? el.scrollTop : 0; renderList.k = k; listHTML(); el.scrollTop = top; }
+function listHTML() {
   const el = $('list'), q = norm(ST.q.trim());
   if (q) {
     const os = D.org.filter(o => match(o.t, q) || norm(o.la).includes(q)), ss = D.spec.filter(s => match(s.t, q));
@@ -928,7 +939,6 @@ function renderDock() {
     <label>${esc(u('bpm'))} <input type="range" id="bpm" min="40" max="180" value="${ST.bpm}"><b id="bpmV">${ST.bpm}</b></label>
     <label>${esc(u('rr'))} <input type="range" id="rr" min="6" max="40" value="${ST.rr}"><b id="rrV">${ST.rr}</b></label>`;
   $('life').hidden = !LIFE;
-  $('mathA').textContent = '∫ ' + u('math');
   $('bpm').oninput = e => { ST.bpm = +e.target.value; $('bpmV').textContent = ST.bpm; const h = document.querySelector('[data-life] span'); if (h) h.textContent = ' ' + ST.bpm; };
   $('rr').oninput = e => { ST.rr = +e.target.value; $('rrV').textContent = ST.rr; };
 }
@@ -1045,7 +1055,8 @@ function heartScale(b) { const pul = k => Math.exp(-Math.pow((b - k) / 0.045, 2)
 function frame(now) {
   requestAnimationFrame(frame);
   if (!renderer) return;
-  const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now;
+  const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now; tuneDPR(raw * 1000);
+  if (HOV.e && now - HOV.t > 90) { const e = HOV.e; HOV.e = null; HOV.t = now; HOV.run(e); }
   if (first && stage.clientWidth) { first = false; resize(); camera.position.copy(HOME.p).add(V(14, 4, -6)); controls.update(); if (!ST.sel) view('reset'); }
   if (fly) { fly.k = Math.min(1, fly.k + dt * (fly.sp || 1.6)); const e = 1 - Math.pow(1 - fly.k, 3);
     camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; }

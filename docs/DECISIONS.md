@@ -158,3 +158,10 @@ The constraints behind most choices:
 - **Why:** the owner wants organs to look and move like the first video ("cool designs and animations") and to see how they work, as in the second. A separate page keeps the body page fast and lets a phone show one organ large.
 - **Alternatives:** animated paid models (not redistributable); a video per organ (heavy, not interactive, one language); putting the atelier inside `body.html` (too crowded, especially on phones).
 - **Expected result:** every organ page loads in a few seconds, every hotspot sits on its part, the tour reads in three languages; `tests/check_bio.py` checks the data and the `organs` test in `tests/check_site.py` the page.
+
+## Smooth 3D on slow devices: adaptive pixel ratio, throttled hover (2026-12-21)
+
+- **What:** `body.js` and `organs.js` lower `renderer.setPixelRatio` in 0.25 steps (to 0.75 at least) after about 24 slow frames (over 26 ms), and the body's hover raycast runs from the frame loop at most every 90 ms on the latest pointer position. Antialiasing is on only when `devicePixelRatio < 1.5`; `preserveDrawingBuffer` is off.
+- **Why:** the teacher found the body page laggy. A hover raycast against every model cost about 20 ms per mouse move, and the see-through mode is fill-rate bound (many transparent layers at 2x resolution).
+- **Alternatives:** three-mesh-bvh for fast raycasts (a new dependency; throttling was enough); a fixed low resolution (blurry on fast machines).
+- **Expected result:** smooth frames on school laptops and phones; full sharpness where the GPU can afford it.
