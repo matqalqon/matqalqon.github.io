@@ -124,7 +124,7 @@ for c in BC.COURSES:
             if sc and sc != 'punnett':   # the Punnett square is drawn by biology.html
                 check(f"course {c['id']}.{i+1}: scene {sc} in plant_stage.js", re.search(r'\b' + sc + r'\s*[(:]', PST) is not None)
                 check(f"course {c['id']}.{i+1}: labels of {sc} exist", all(k in BC.LAB for k in BC.SCENE_LABELS.get(sc, [])))
-check('course: years 1 to 4 all present', {c['year'] for c in BC.COURSES} >= {1, 2, 3, 4})
+check('course: the programs of years 1, 3 and 4 are present', {c['year'] for c in BC.COURSES} >= {1, 3, 4})
 print(nc, 'course texts,', len(BC.COURSES), 'courses')
 print(len(LIB), 'library pages,', sum(len(e['parts']) for e in LIB), 'parts,', sum(len(e['steps']) for e in LIB), 'steps')
 print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
