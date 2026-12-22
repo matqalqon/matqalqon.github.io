@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-22 (touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
+Last updated: 2026-12-22 (History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
 
 ## How we work (the owner's rules)
 
@@ -211,6 +211,19 @@ The owner sent three O'zMU programs of direction 60510100-Biologiya (Botanika, O
 - [x] Phase 3 (first part): Botanika topics with 3D scenes in `biology.html`.
 - [ ] Phase 4: Metodika (teacher tools). Phase 5: the other courses.
 - [ ] **Teacher:** check the rows marked *(to check)* in the year plan and the school grades.
+
+### Priority 7: History (the owner, 2026-12-22). **CURRENT**
+The owner's father gave four files: the lectures and programs of *Globallashuv* (15 topics) and *Yangi O'zbekiston tarixi* (YOT, 12 topics). The owner: "Layout should be like the Math layout", "2D-3D animations, you can animated battles", "dont skip explanations", "I need a great quality result".
+- [x] **The history explorer, `history.html`** (home page: *Fanlar → Tarix*; a third subject card): the maths layout. The left list holds the two courses and their topics. Each topic has the missions *Nima uchun*, *Nazariya* (the lecture as slides, ‹ ›), *Animatsiya* and *Test* (quiz with explanations, score kept on the device). A card opens one mission alone, and its "+" puts a second beside it. Text: `content/history/glob.py` and `yot.py` (uz/ru/en, from the lectures; facts beyond the lectures are marked for the teacher).
+- [x] **Animations** (`app/history/hist_stage.js`, one WebGL canvas): every scene plays as numbered steps, with the caption under the picture (◀ ❚❚ ▶, dots, the steps in the right panel), and has a 3D view and a 2D view:
+  - maps of Central Asia, Uzbekistan's 14 regions, the world and a globe (Natural Earth): countries rise and take colour, pins, routes drawn as arcs;
+  - timelines as a road with flags;
+  - diagrams of organisations;
+  - bar charts;
+  - a parliament hemicycle;
+  - four battles (Polytimetus 329 BC, the Indus 1221, Shirak (legend), Ankara 1402), each with armies of riders and foot that move, circle, shoot volleys, fall and change sides step by step, and a staff map in 2D. Their positions are a schematic reading of the cited sources, and the page says so.
+- [x] Checks: the `history` test in `tests/check_site.py` (every scene of all 27 topics plays to its last step).
+- [ ] **Teacher:** check the texts against the lectures, above all the lines marked *(Ma'ruzadan tashqari …)* and topic 12 of Globallashuv (its lecture file was empty, so the text follows the program and lecture 1).
 
 ### Priority 5: Later
 - **Problem generator** (the teacher's top request): 10–20 new, randomised, SymPy-verified practice problems per topic, mixing multiple choice and typed answers. Includes all 10 rows of the integral table (`docs/ROADMAP.md`).

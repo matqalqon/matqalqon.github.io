@@ -318,7 +318,7 @@ async def composer(b):
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    check('home: two subject cards, Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 2 and await pg.locator('#homeP .sjb.math.on').count() == 1
+    check('home: three subject cards (Mathematics, Biology, History), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 3 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
     await pg.click('#homeBT'); await pg.wait_for_timeout(200)
     check('home: Biology lists the university courses by year, each opening the biology explorer', await pg.locator('#homeP .hg.bioT a.hc').count() == 6 and await pg.locator('#homeP .chb').count() == 0
@@ -326,6 +326,9 @@ async def composer(b):
     check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
     check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
+    await pg.click('#homeHT'); await pg.wait_for_timeout(200)
+    check('home: History lists Globallashuv and YOT, each opening the history explorer', await pg.locator('#homeP .hg.histT a.hc').count() == 2
+          and await pg.get_attribute('#homeP .hg.histT a.hc >> nth=1', 'href') == 'history.html#yot.1' and await pg.locator('#homeP .chb').count() == 0)
     await pg.click('#homeM'); await pg.wait_for_timeout(200)
     check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
     await pg.click('#homeM'); await pg.wait_for_timeout(200)
@@ -817,6 +820,72 @@ async def biology(b):
     check('biology (phone): ☰ shows the topic list', await ph.evaluate("document.body.classList.contains('side')"))
     await ph.close()
 
+HISTORY_URL = 'file://' + ROOT + '/dist/history.html'
+async def history(b):
+    # the History subject (dist/history.html, owner 2026-12-22): Globallashuv and YOT in the maths layout; every scene plays as
+    # steps with the caption under the picture, in 3D and 2D; battles are animated
+    pg = await b.new_page(viewport={'width': 1366, 'height': 800}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto(HISTORY_URL + '#glob.1', wait_until='domcontentloaded'); await pg.wait_for_timeout(500)
+    n = await pg.evaluate("HIST.courses.map(c => c.id + ':' + c.topics.length).join(' ')")
+    check('history: two courses, Globallashuv 15 topics and YOT 12', n == 'glob:15 yot:12', n)
+    bad = await pg.evaluate("HIST.courses.flatMap(c => c.topics).filter(t => !(t.th.length >= 3 && t.quiz.length >= 4 && t.sc.length >= 1 && t.why.uz && t.why.ru && t.why.en)).map(t => t.id)")
+    check('history: every topic has a why, at least 3 theory slides, a scene and 4 quiz questions, in three languages', not bad, str(bad))
+    check('history: a topic opens with "why" alone; missions why, theory, animation, quiz', await pg.evaluate("[...document.querySelectorAll('#panes .pane')].map(p => p.dataset.m).join() === 'why' && [...document.querySelectorAll('#missions .ms')].map(b => b.dataset.m).join() === 'why,th,dr,qz'"))
+    await pg.click('#missions [data-plus="th"]'); await pg.wait_for_timeout(300)
+    check('history: "+" puts theory beside it', await pg.evaluate("[...document.querySelectorAll('#panes .pane')].map(p => p.dataset.m).join()") == 'why,th')
+    await pg.set_viewport_size({'width': 1366, 'height': 560}); await pg.wait_for_timeout(400)
+    pages = await pg.evaluate("HISTX.PG.n")
+    check('history: the theory is cut into pages on a short screen, with ‹ ›', pages > 1, str(pages))
+    for _ in range(pages): await pg.click('#panes .sx'); await pg.wait_for_timeout(150)
+    check('history: › past the last page opens the next topic', await pg.evaluate("HISTX.ST.k === 1 && location.hash === '#glob.2'"))
+    await pg.set_viewport_size({'width': 1366, 'height': 800})
+    await pg.click('#missions [data-m="dr"]')
+    await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000); await pg.wait_for_timeout(600)
+    cap = await pg.evaluate("(() => { const s = document.querySelector('#stg').getBoundingClientRect(), c = document.querySelector('#cap').getBoundingClientRect(); return c.top >= s.bottom - 1; })()")
+    check('history: the caption sits under the picture, never over it (owner: text hid the animation)', cap)
+    t1 = await pg.inner_text('#cap .ttl'); await pg.click('#cap .fw'); await pg.wait_for_timeout(500)
+    check('history: ▶▶ moves to the next step and its caption', await pg.evaluate("HISTX.stage.i") == 1 and await pg.inner_text('#cap .ttl') != t1)
+    check('history: the right panel lists the scene steps', await pg.locator('#dsec [data-st]').count() == await pg.evaluate("HISTX.stage.n"))
+    await pg.click('#stg [data-vt="2"]'); await pg.wait_for_timeout(500)
+    check('history: the scene has a 2D view', await pg.evaluate("document.querySelector('#stg').dataset.v === '2' && !!document.querySelector('#stg .h2d svg, #stg .h2d .tl2')"))
+    await pg.click('#stg [data-vt="3"]')
+    # the battles (YOT 10): four choreographies, each with its steps, in 3D and 2D
+    await pg.evaluate("location.hash = '#yot.10'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]')
+    await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000)
+    check('history: YOT 10 has four battles (Polytimetus, the Indus, Shirak, Ankara) and a timeline', await pg.locator('#panes .scs button').count() == 5
+          and 'Politimet' in await pg.inner_text('#panes .scs'))
+    for i, nst in enumerate([6, 5, 4, 4]):
+        await pg.click(f'#panes .scs [data-sc="{i}"]'); await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000); await pg.wait_for_timeout(300)
+        await pg.evaluate(f"HISTX.goStep({nst - 1})"); await pg.wait_for_timeout(1900)
+        check(f'history: battle {i + 1} plays all {nst} steps', await pg.evaluate("HISTX.stage.n") == nst and await pg.evaluate("HISTX.stage.i") == nst - 1)
+        if i == 0: await pg.screenshot(path=ROOT + '/.shots/history_battle.png')
+    await pg.click('#stg [data-vt="2"]'); await pg.wait_for_timeout(600)
+    check('history: a battle in 2D is a staff map with its units', await pg.locator('#stg svg.bat g.un').count() >= 6)
+    await pg.click('#stg [data-vt="3"]')
+    # the quiz
+    await pg.click('#missions [data-m="qz"]'); await pg.wait_for_timeout(200)
+    nq = await pg.locator('#panes .qq').count()
+    for i in range(nq): await pg.click(f'#panes .qq >> nth={i} >> button >> nth=0'); await pg.wait_for_timeout(60)
+    check('history: the quiz explains each answer and gives a score', await pg.locator('#panes .qq.done').count() == nq and 'To\'g\'ri' in await pg.inner_text('#panes .score'))
+    await pg.click('#langs [data-l=ru]'); await pg.wait_for_timeout(300)
+    check('history (ru): the page is translated', 'История' in await pg.inner_text('#side') and 'герои' in (await pg.inner_text('#hd')).lower(), await pg.inner_text('#hd'))
+    await pg.click('#langs [data-l=uz]')
+    # every scene of every topic mounts and plays its last step without errors
+    scs = await pg.evaluate("HIST.courses.flatMap(c => c.topics.map((t, k) => [c.id, k, t.sc.length]))")
+    await pg.click('#missions [data-m="dr"]')
+    for cid, k, ns in scs:
+        await pg.evaluate(f"location.hash = '#{cid}.{k + 1}'"); await pg.wait_for_timeout(80)
+        for si in range(ns):
+            await pg.evaluate(f"HISTX.ST.sc = {si}; HISTX.openM('dr')"); await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000)
+            await pg.evaluate("HISTX.goStep(HISTX.stage.n - 1)"); await pg.wait_for_timeout(120)
+    check('history: all scenes of all 27 topics play to their last step', not errs, str(errs[:3]))
+    check('no JavaScript errors (history)', not errs, str(errs[:3])); await pg.close()
+    ph = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=1); await ph.route('**/*', route)
+    await ph.goto(HISTORY_URL + '#yot.4', wait_until='domcontentloaded'); await ph.wait_for_timeout(500)
+    check('history (phone): no sideways scrolling', await ph.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1)
+    await ph.close()
+
 async def touch_board(b):
     """Classroom touch boards (owner's tutor, 2026-12-22): a 1920 x 1080 touch screen, real touch events, no mouse."""
     async def drag(cdp, x0, y0, x1, y1, n=12):
@@ -885,6 +954,7 @@ async def main():
         await organs(b)
         await dental(b)
         await biology(b)
+        await history(b)
         await touch_board(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')

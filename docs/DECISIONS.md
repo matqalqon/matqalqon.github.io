@@ -279,3 +279,12 @@ The constraints behind most choices:
 
 - **What:** the *Course* tab shows each of the 12 OAN1204 lectures as a card (number, title, what the lecture is for, a link to its slides in `biology.html`, its own organs). Lecture 1 (bone tissue) shows two long bones, lecture 2 (the skeleton) the whole skeleton; before, both listed the same 15 bones and the tab looked like *Systems*.
 - **See-through:** the organs inside are drawn in their own colours at 30 % (before: 8 %, added light), so the mode is clearly visible on a projector.
+
+
+## History: Natural Earth maps and one scene engine for maps, timelines and battles (2026-12-22)
+
+- **What:** `content/history/geo.json`, made once by `tools/history/geo.py` from **Natural Earth** (public domain): country outlines (110m for the world, 50m cut to Central Asia), the region's rivers and lakes, and Uzbekistan's 14 regions (ISO 3166-2). `app/history/hist_stage.js` draws every History scene on one WebGL canvas with three.js. The scene kinds are a map (regional, Uzbekistan, world, globe), a timeline road, a diagram, bars, a hemicycle and battles. Each also has an SVG 2D view.
+- **Why:** the owner asked for the maths layout with 2D/3D animations and animated battles, "realistic or close to it" from the start. Natural Earth is free to use with no credit required, but the page still names it. The map is drawn from data, not from images, so countries can rise and change colour one by one in both views.
+- **Battles:** the units are instanced meshes: a few draw calls for hundreds of riders and foot soldiers. Each unit has a position per step and a mode (circle, rout, thin, leap, swap, fall), so the choreography is data, not code. The positions follow the sources named in the step captions (Arrian, Juvaini, Herodotus/Polyaenus, the lectures). They are schematic, and the page says so.
+- **Alternatives:** Leaflet or MapLibre maps (tiles need a network and a key, and are 2D only); videos or GIFs (not translatable, not steppable, heavy); Cesium (far too heavy for phones).
+- **Expected result:** every topic's lecture can be followed step by step on a projector or a phone, in three languages, offline in the APK like the rest.
