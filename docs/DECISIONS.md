@@ -250,7 +250,8 @@ The constraints behind most choices:
 
 - **What:** the skin layer shows a sculpted male body and a female base mesh with her hair in a bun (Sketchfab, CC BY 4.0, credits in `app/bio/models/LICENSE.md`), fitted onto the BodyParts3D anatomy by `tools/bio/skins.mjs` (same height, centred, arms turned down about the shoulder to the anatomy's pose). The atlas skin stays as the fallback until they load.
 - **Why:** the owner asked for the bodies to look exactly like their reference photos (a tanned, defined male base mesh; a slim female base mesh with nipples, and hair). Reshaping the male atlas skin in the shader could not reach that.
-- **How:** their own material (the skin look, the female morph off, `REAL_SKIN`: no painted nipples, they are modelled). Their shape is not the atlas's, so while the skin is opaque and nothing is chosen, the layers inside are hidden (they could not be seen anyway); choosing an organ, see-through or hiding the skin shows them as before.
+- **Update (2026-12-22, owner's photos):** the female is now "Study Human Female Sculpt" (Uladzislau), who stands flat; the first female model stood on tiptoe and bending her feet in `skins.mjs` deformed them. Her hair is scaled up 12 % so it covers the fuller head, and her scalp under it is painted hair-coloured. The male has genitals again: no downloadable CC BY male base mesh has them, so `maleGenitals()` in `body.js` draws them (adult proportions: ~9 cm, ~3 cm across) on the male skin material. Nipples are painted on both bodies at each chest's front-most point (`uNip`).
+- **How:** their own material (the skin look, the female morph off, `REAL_SKIN`). Their shape is not the atlas's, so while the skin is opaque and nothing is chosen, the layers inside are hidden (they could not be seen anyway); choosing an organ, see-through or hiding the skin shows them as before.
 - **Alternatives:** a stronger shader morph of the atlas skin (tried; the owner rejected it); MakeHuman bodies (CC0, but a heavy export step and no hair).
 
 
@@ -260,3 +261,21 @@ The constraints behind most choices:
 - **Why:** the owner's tutor said the university's big touch screens do not answer touches. In Chromium with real touch events at 1920 x 1080 everything works: taps on buttons, the topic list and mission cards, sliders, turning the 3D drawing, dragging handles, tapping and turning the body. The tests now cover that (`touch_board` in `tests/check_site.py`). Board browsers are often old built-in Android browsers. Those draw the page but run none of the modules, so every button looks dead. That fits "not working" better than a touch problem. The guard says so on the board, and the screen check tells us what the board runs.
 - **Alternatives:** an import-map polyfill (es-module-shims). It would not help on its own, because three.js r187 also needs a recent browser. A classic-script build for old browsers like the Android one (esbuild, `--target=chrome80`) is the next step if the screen check shows an old browser that cannot be updated.
 - **Expected result:** a board either works or tells the class to use current Chrome or Edge, and the report shows the cause.
+
+
+## Dentistry scenes on the real teeth and mouth (2026-12-22)
+
+- **What:** the 3D scenes of malocclusion, bruxism, wisdom tooth, fluorosis, periodontitis, oral cancer, halitosis, orthodontics, whitening and the bridge now use the real models already on the page: the 32-tooth scan (`dentition.js`) and the open mouth with tongue (`mouth.js`). Gums and bone are swept along the arch from each tooth's outline at gum height (`archWall` in `app/bio/dental_stage.js`); every tooth hangs on its own pivot, so it can be crowded, straightened, worn, tilted or replaced. Surface changes are shader hooks on copies of the materials: worn cusps (the cut shows yellow dentin), fluorosis flecks and brown stains, a red-and-white patch on the side of the tongue, a coat on the back of the tongue that the scraper clears.
+- **Why:** the owner: "the animations suck and 3D models are very simple … they should look like real models with related animations." The old scenes used capsules and boxes.
+- **How:** the models load on first use of such a scene (`opt.loadDent`, `opt.loadMouth`); until then, and if they fail, the drawn scenes stay. The others (caries, pulpitis, filling, root canal, crown, …) already used the real cut tooth.
+- **Alternatives:** new Sketchfab models per disease (few are downloadable under CC BY, and each adds ~1 MB); sculpting meshes in code (what the owner rejected).
+
+## Side panels that open and close; links out of the top bar (2026-12-22)
+
+- **What:** `dental.html` and `organs.html` get ◧ ◨ buttons in the header that hide or show the left list and the right panel (kept in `localStorage`), as on the maths page. Their links (*Mouth and teeth 3D*, *Course (slides)*, *Body*, *Body 3D*) moved from the top bar into the right panel.
+- **Why:** the owner asked for the maths page's layout on these pages (photos 17–20).
+
+## Body page: the course tab as lectures (2026-12-22)
+
+- **What:** the *Course* tab shows each of the 12 OAN1204 lectures as a card (number, title, what the lecture is for, a link to its slides in `biology.html`, its own organs). Lecture 1 (bone tissue) shows two long bones, lecture 2 (the skeleton) the whole skeleton; before, both listed the same 15 bones and the tab looked like *Systems*.
+- **See-through:** the organs inside are drawn in their own colours at 30 % (before: 8 %, added light), so the mode is clearly visible on a projector.

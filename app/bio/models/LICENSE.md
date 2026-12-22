@@ -40,7 +40,7 @@ the original.
 | `intestine.js` | [Small and large intestine](https://sketchfab.com/3d-models/small-and-large-intestine-8a1ca8e3ca224cdeb9264674416bde38) | antonia.sundberg |
 | `kidney.js` | [Kidney](https://sketchfab.com/3d-models/kidney-686992c2a7fb456eaa8997b0366f4062) | cgmac |
 | `kidneys2.js` | [Human Kidney](https://sketchfab.com/3d-models/human-kidney-e1476ceb1e3b4412af5418eee9c5ed08) | neshallads |
-| `breast.js` | [Human Female Breast Anatomy](https://sketchfab.com/3d-models/human-female-breast-anatomy-e521ddef44924d67a612d41764779505) | docjana |
+| `breast.js` (body close-up and the organ library's breast page) | [Human Female Breast Anatomy](https://sketchfab.com/3d-models/human-female-breast-anatomy-e521ddef44924d67a612d41764779505) | docjana |
 | `uterus.js` | [Uterus](https://sketchfab.com/3d-models/uterus-0c543295600d4feaa3bf723cc1bb1730) | Beste Zengin |
 | `pancreas.js` | [Pancreas](https://sketchfab.com/3d-models/pancreas-393c64c5d3644a5ea9a598354ce6e749) | CAPTAAINRO |
 | `mouth.js` | [Human mouth detailed](https://sketchfab.com/3d-models/human-mouth-detailed-522eda0ec0e3413a914b1b298a791320) | Mince |
@@ -56,10 +56,11 @@ the original.
 
 ## The realistic outer bodies (`detail/skinM.js`, `detail/skinF.js`)
 
-From Sketchfab, CC BY 4.0, fitted onto the anatomy (height, centre, arms lowered) by `tools/bio/skins.mjs`:
+From Sketchfab, CC BY 4.0, fitted onto the anatomy (height, centre, arms lowered) by `tools/bio/skins.mjs`. The male genitals are
+drawn in `app/bio/body.js` (`maleGenitals`), since none of the male base meshes found has them; the nipples are painted by the shader.
 
 - male: "Male Body" by Alexander Antipov (Dessen), https://sketchfab.com/3d-models/male-body-15a422001834483c9750ce6117d59cc1
-- female: "Realistic Female Body" by Jeferson Camargo Brasil (sidbeyond), https://sketchfab.com/3d-models/realistic-female-body-8713e728ac664913a7683cc2e7cc9d05
+- female: "Study Human Female Sculpt" by Uladzislau, https://sketchfab.com/3d-models/study-human-female-sculpt-854fbf358991477aab518e07556da906 (she stands flat on her feet; the earlier model stood on tiptoe)
 - her hair: "Female Hair Bun" by AlexM777, https://sketchfab.com/3d-models/female-hair-bun-96f38f5e896b41e9b379ca299e8d552c
 
 ## The bone texture (`bone.js`)

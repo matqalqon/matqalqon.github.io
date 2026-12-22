@@ -20,7 +20,7 @@ cp out/*.js ../../app/bio/models/
 ## The realistic outer bodies
 
 `node skins.mjs male.glb female.glb hair.glb` (the three Sketchfab GLBs, see `app/bio/models/LICENSE.md`) fits them onto the
-anatomy and writes `out/skinM.js`, `out/skinF.js`; copy them to `app/bio/models/detail/`.
+anatomy and writes `out/skinM.js`, `out/skinF.js`; copy them to `app/bio/models/detail/`. The pieces of a split body are joined into one mesh; `HAIRK` scales the hair to the head.
 
 ## The close-ups (`app/bio/models/detail/`)
 
