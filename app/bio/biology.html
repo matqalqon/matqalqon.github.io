@@ -325,7 +325,7 @@ function mount(box, tp) {
   if (tp.scene) { if (PS === null) PS = plantStage(lab, POPT) || false; if (!PS) { box.innerHTML = `<p class="none">${BIO.ui.no3d[LANG]}</p>`; return; }
     const S = BIOX.ST; if (tp.real && S.pv === 'real') { const nm = tp.real[Math.min(S.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam, m.cap); }
     else { PS.mountIn(box, tp.scene); PS.set2D(S.flat); } PS.setCut(S.cut); PS.focus(S.part); BIOX.side(); return; }
-  if (tp.dent) { if (DS === null) DS = dentalStage(COL, { load: () => loadDet('tooth3d') }) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
+  if (tp.dent) { if (DS === null) DS = dentalStage(COL, { load: () => loadDet('tooth3d'), loadDent: () => loadDet('dentition'), loadMouth: () => loadDet('mouth') }) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
 }
 window.MQDRAW = { mount, relabel: () => PS && PS.relabel(), get plant() { return PS; }, get dent() { return DS; } };
 if (window.MQDRAW_PENDING) { mount(...window.MQDRAW_PENDING); window.MQDRAW_PENDING = null; }
