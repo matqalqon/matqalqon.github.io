@@ -245,3 +245,11 @@ The constraints behind most choices:
 - **Expected result:** one realistic tooth across the section, and each treatment readable step by step.
 - **Botanika flower (same day):** the ✏️ Sxema flower is rebuilt as a lily cut lengthwise: the back half solid and the front half a faint ghost, six cupped petals with nectar spots, the ovary's cut face with ovules on the central line, a see-through style with the pollen tube growing inside it, and every label anchored in the flower's own frame (before, two labels floated above it). The owner: "3D designs in both photos still bad especially in the 1st photo".
 - **Botanika root and tissues (same day):** the root is one tapered root tip with a cell texture (small dividing cells in the meristem, longer cells up the elongation zone), a translucent cap that sheds cells, root hairs that lengthen up the absorption zone, a side root breaking out, and the central cylinder that ✂ cut reveals with water rising in it. Tissues are one block, each tissue where it lies: skin with a stoma on top, collenchyma and parenchyma inside, a fibre bundle cut across, dividing meristem cells below. In 2D, see-through parts get no ink outline.
+
+## Body page: realistic outer bodies (2026-12-22)
+
+- **What:** the skin layer shows a sculpted male body and a female base mesh with her hair in a bun (Sketchfab, CC BY 4.0, credits in `app/bio/models/LICENSE.md`), fitted onto the BodyParts3D anatomy by `tools/bio/skins.mjs` (same height, centred, arms turned down about the shoulder to the anatomy's pose). The atlas skin stays as the fallback until they load.
+- **Why:** the owner asked for the bodies to look exactly like their reference photos (a tanned, defined male base mesh; a slim female base mesh with nipples, and hair). Reshaping the male atlas skin in the shader could not reach that.
+- **How:** their own material (the skin look, the female morph off, `REAL_SKIN`: no painted nipples, they are modelled). Their shape is not the atlas's, so while the skin is opaque and nothing is chosen, the layers inside are hidden (they could not be seen anyway); choosing an organ, see-through or hiding the skin shows them as before.
+- **Alternatives:** a stronger shader morph of the atlas skin (tried; the owner rejected it); MakeHuman bodies (CC0, but a heavy export step and no hair).
+

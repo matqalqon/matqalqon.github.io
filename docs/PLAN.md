@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-22 (Priority 6: the biology course explorer in the maths layout, Botanika drawings rebuilt with cut, 2D and clickable parts; body page fixes from the owner's photos; dentistry scenes on the realistic tooth, caries in 3D, the filling in steps).
+Last updated: 2026-12-22 (Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
 
 ## How we work (the owner's rules)
 

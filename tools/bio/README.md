@@ -17,6 +17,11 @@ cp out/*.js ../../app/bio/models/
   ankle, the spinal canal); re-measure them if the source or the units change.
 - Licence and credits: `app/bio/models/LICENSE.md`.
 
+## The realistic outer bodies
+
+`node skins.mjs male.glb female.glb hair.glb` (the three Sketchfab GLBs, see `app/bio/models/LICENSE.md`) fits them onto the
+anatomy and writes `out/skinM.js`, `out/skinF.js`; copy them to `app/bio/models/detail/`.
+
 ## The close-ups (`app/bio/models/detail/`)
 
 Realistic models of single organs from Sketchfab: only models marked downloadable with the CC BY 4.0 licence.

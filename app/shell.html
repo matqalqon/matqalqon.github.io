@@ -274,6 +274,12 @@ body.tlocked #params,body.tlocked #reads,body.tlocked #layers,body.tlocked .msec
 body.present #app{grid-template-columns:minmax(0,1fr) 330px}
 body.present #left,body.present .hint,body.present #tgL{display:none}
 @media (min-width:981px){
+ /* one space for the drawing (owner, 2026-12-22): the canvas runs up behind the title, description and chips, so a tall
+    drawing is not cut at a border under them; they stay on top (their empty parts let clicks through to the drawing). --hdH: app.js */
+ #panes .pane.dz #stage{margin-top:calc(-1 * var(--hdH, 0px))}
+ #center>.hd,#center>.desc,#center>.chips,#center>.tbadge{position:relative;z-index:4}
+ #center>.hd,#center>.chips{pointer-events:none}   /* their empty parts let the drawing be turned */
+ #center>.hd>*,#center>.chips>*{pointer-events:auto}
  body.noL #left,body.noR #right{display:none}
  body.noL #app{grid-template-columns:minmax(0,1fr) 352px}
  body.noR #app{grid-template-columns:290px minmax(0,1fr)}

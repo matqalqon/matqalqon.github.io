@@ -140,18 +140,47 @@ function plantStage(lab, opt = {}) {
         divs.forEach((d, i) => { const u = loop(t * 0.5 + i * 0.37, 1), k = seg(u, 0.2, 0.6); d.c.scale.set(1 + 0.25 * Math.sin(k * Math.PI), 1, 1); d.w.visible = u > 0.45 && u < 0.95; d.w.scale.y = seg(u, 0.45, 0.7); }); };
     },
     xylem(S, A) {
-      const H = 2.6, up = [], dn = [];
-      [-0.75, -0.45, -0.15].forEach((x, i) => { const v = cyl(0.12, 0.12, H, T('#e3c48c', 0.35, { side: THREE.DoubleSide }), 20, true); at(v, x, 0, 0); S.add(v);
-        for (let k = 0; k < 13; k++) put(S, at(mesh(new THREE.TorusGeometry(0.12, 0.012, 6, 24), M('#a8743a')), x, -H / 2 + 0.1 + k * 0.2, 0)).rotation.x = Math.PI / 2;
-        for (let k = 0; k < 6; k++) { const d = sph(0.035, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.3 }), 10); S.add(d); up.push({ d, x, o: k / 6 + i * 0.1 }); } });
-      const plates = []; [0.35, 0.7].forEach((x, i) => { S.add(at(cyl(0.11, 0.11, H, T('#9ed27a', 0.35, { side: THREE.DoubleSide }), 20, true), x, 0, 0));
-        for (let k = 0; k < 4; k++) { const p = cyl(0.11, 0.11, 0.015, M('#4f8a2b')); at(p, x, -H / 2 + 0.3 + k * 0.65, 0); S.add(p); plates.push(p); }
-        const cc = cyl(0.04, 0.04, H, M('#c7e9a8'), 10); at(cc, x + 0.16, 0, 0); S.add(cc); for (let k = 0; k < 4; k++) S.add(at(sph(0.03, M('#6a4c93'), 8), x + 0.16, -H / 2 + 0.6 + k * 0.65, 0.03));
-        for (let k = 0; k < 5; k++) { const s = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), M('#ffb703', { emissive: '#fb8500', emissiveIntensity: 0.3 })); S.add(s); dn.push({ s, x, o: k / 5 + i * 0.1 }); } });
-      A('xyl', V3(-0.45, 1.2, 0.12)); A('phl', V3(0.52, 1.2, 0.12)); A('sieve', plates[1]); A('comp', V3(0.51, -0.3, 0.05));
-      S.userData.cam = { pos: [1.6, 0.4, 4.4], target: [0, 0, 0] };
-      return t => { up.forEach(o => { const u = loop(t * 0.25 + o.o, 1); o.d.position.set(o.x, -H / 2 + H * u, 0); });
-        dn.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.s.position.set(o.x, H / 2 - H * u, 0); o.s.rotation.y = t; }); };
+      // a vascular bundle opened lengthwise: on the left the xylem (vessel elements stacked into an open pipe, their walls
+      // thickened by rings and a spiral, pits in the wall; narrow tapered tracheids beside them), on the right the phloem
+      // (sieve-tube elements joined by sieve plates, each with its companion cell and nucleus). Water rises, sugar sinks.
+      const H = 2.8, y0 = -H / 2, up = [], dn = [];
+      const wall = ctex(256, 512, (c, w, h) => { c.fillStyle = '#efd9a6'; c.fillRect(0, 0, w, h);
+        for (let i = 0; i < 160; i++) { const x = rnd() * w, y = rnd() * h; c.fillStyle = 'rgba(150,105,45,.55)'; c.beginPath(); c.ellipse(x, y, 5, 3, 0, 0, 7); c.fill(); c.fillStyle = '#f7e7c0'; c.beginPath(); c.ellipse(x, y, 2.2, 1.2, 0, 0, 7); c.fill(); } });
+      wall.wrapS = wall.wrapT = THREE.RepeatWrapping; wall.repeat.set(2, 3);
+      const wallM = M('#ffffff', { map: wall, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, roughness: 0.6 });
+      const lig = M('#9c6a2c', { roughness: 0.5, clearcoat: 0.4 });
+      // vessels: three elements each, end walls dissolved (only a rim left), so the pipe is open
+      const vx = [-1.15, -0.72];
+      vx.forEach((x, vi) => { const r = 0.19, n = 3, L = H / n;
+        for (let e = 0; e < n; e++) { const yc = y0 + L * (e + 0.5);
+          S.add(at(cyl(r, r, L - 0.02, wallM, 32, true), x, yc, 0));
+          if (e) put(S, at(mesh(new THREE.TorusGeometry(r, 0.022, 8, 32), lig), x, y0 + L * e, 0)).rotation.x = Math.PI / 2;   // the perforation rim
+          if ((e + vi) % 2) { const pts = []; for (let k = 0; k <= 120; k++) { const q = k / 120, a = q * Math.PI * 2 * 7; pts.push(V3(x + Math.cos(a) * r * 0.97, yc - L / 2 + 0.03 + q * (L - 0.06), Math.sin(a) * r * 0.97)); } S.add(tube(pts, 0.012, lig, 240)); }
+          else for (let k = 0; k < 6; k++) put(S, at(mesh(new THREE.TorusGeometry(r * 0.97, 0.013, 6, 32), lig), x, yc - L / 2 + 0.08 + k * (L - 0.16) / 5, 0)).rotation.x = Math.PI / 2; }
+        for (let k = 0; k < 9; k++) { const d = sph(0.04, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.35, roughness: 0.15, clearcoat: 1 }), 16); S.add(d); up.push({ d, x, r: r * 0.5, o: k / 9 + vi * 0.05, a: k * 2.1 }); } });
+      // tracheids: long narrow cells with tapered ends, side by side behind the vessels
+      for (let k = 0; k < 2; k++) { const x = -0.45 + k * 0.0, z = -0.18 + k * 0.36, prof = [];
+        for (let i = 0; i <= 24; i++) { const q = i / 24, rr = 0.075 * Math.min(1, Math.sin(Math.PI * q) * 3); prof.push(new THREE.Vector2(Math.max(0.004, rr), y0 + 0.1 + q * (H - 0.2))); }
+        S.add(at(mesh(new THREE.LatheGeometry(prof, 20), wallM), x, 0, z));
+        for (let i = 0; i < 10; i++) put(S, at(mesh(new THREE.TorusGeometry(0.07, 0.008, 6, 20), lig), x, y0 + 0.4 + i * 0.22, z)).rotation.x = Math.PI / 2; }
+      // phloem: sieve tubes (living, green-grey) with sieve plates; companion cells beside them
+      const plateT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#5f8f3a'; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, 7); c.fill(); c.fillStyle = '#e9f5d8';
+        for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = w / 2 + i * 26 + (j % 2) * 13, y = h / 2 + j * 24; if ((x - w / 2) ** 2 + (y - h / 2) ** 2 < (w / 2 - 16) ** 2) { c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); } } });
+      const plateM = M('#ffffff', { map: plateT, alphaTest: 0, side: THREE.DoubleSide, roughness: 0.5 });
+      const sieveM = M('#b9dc95', { transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false, roughness: 0.35, clearcoat: 0.6 });
+      const plates = [], comps = [];
+      [0.3, 0.82].forEach((x, i) => { const r = 0.16;
+        S.add(at(cyl(r, r, H, sieveM, 32, true), x, 0, 0));
+        for (let k = 1; k < 4; k++) { const p = mesh(new THREE.CircleGeometry(r, 32), plateM); p.rotation.x = -Math.PI / 2; at(p, x, y0 + k * H / 4, 0); S.add(p); plates.push(p); }
+        for (let k = 0; k < 4; k++) { const yc = y0 + (k + 0.5) * H / 4, cc = cap(0.055, H / 4 - 0.2, M('#7fb24f', { transparent: true, opacity: 0.85, roughness: 0.4 })); at(cc, x + r + 0.06, yc, 0.04); S.add(cc); comps.push(cc);
+          S.add(at(sph(0.035, M('#6a4c93', { roughness: 0.3, clearcoat: 0.5 }), 12), x + r + 0.07, yc + 0.05, 0.085)); }
+        for (let k = 0; k < 8; k++) { const s = mesh(new THREE.OctahedronGeometry(0.04), M('#ffb703', { emissive: '#fb8500', emissiveIntensity: 0.35, roughness: 0.2, clearcoat: 1 })); S.add(s); dn.push({ s, x, o: k / 8 + i * 0.07, a: k * 1.7 }); } });
+      // the boundary between them: a strip of dividing cambium cells
+      for (let k = 0; k < 9; k++) S.add(at(rbox(0.09, 0.28, 0.22, 0.03, M('#d8e9b0', { roughness: 0.6 })), 0.02, y0 + 0.17 + k * 0.31, 0));
+      A('xyl', V3(-0.93, -0.75, 0.2)); A('phl', V3(0.56, 1.05, 0.18)); A('sieve', plates[4] || plates[1]); A('comp', comps[2] || comps[0]);
+      S.userData.cam = { pos: [1.7, 0.9, 4.2], target: [-0.15, 0, 0] };
+      return t => { up.forEach(o => { const u = loop(t * 0.22 + o.o, 1), a = o.a + t * 1.5; o.d.position.set(o.x + Math.cos(a) * o.r, y0 + H * u, Math.sin(a) * o.r); o.d.visible = u > 0.02 && u < 0.98; });
+        dn.forEach(o => { const u = loop(t * 0.15 + o.o, 1), a = o.a + t; o.s.position.set(o.x + Math.cos(a) * 0.06, -y0 - H * u, Math.sin(a) * 0.06); o.s.rotation.set(t, t * 1.3, 0); o.s.visible = u > 0.02 && u < 0.98; }); };
     },
     root(S, A) {
       // one root tip, as under a microscope: cap, dividing cells, stretching cells, root hairs, the conducting part with a side root.
@@ -332,20 +361,43 @@ function plantStage(lab, opt = {}) {
         sh.geometry.setDrawRange(0, Math.floor(s * sh.geometry.index.count / 3) * 3); sh.visible = s > 0; mR.position.copy(rc.getPoint(Math.max(0.05, r))); mR.visible = r > 0.2; mS.position.copy(sc.getPoint(Math.max(0.05, s))); mS.visible = s > 0.2; lv.forEach(x => { x.scale.setScalar(Math.max(0.001, l)); x.visible = l > 0; }); };
     },
     algae(S, A) {
+      // Chlamydomonas (one cell, swims with two flagella) above, a Spirogyra filament (ribbon chloroplasts) below
       const ch = new THREE.Group(); S.add(ch);
-      const body = sph(0.4, T('#a7e3a1', 0.45, { roughness: 0.2 }), 28); body.scale.set(1, 1.3, 1); ch.add(body);
-      const cup = mesh(new THREE.SphereGeometry(0.36, 24, 16, 0, Math.PI * 2, Math.PI * 0.35, Math.PI * 0.65), M('#2f8f2f', { side: THREE.DoubleSide })); cup.scale.set(1, 1.3, 1); ch.add(cup);
-      const eye = at(sph(0.05, M('#e63946', { emissive: '#e63946', emissiveIntensity: 0.4 }), 10), 0.32, 0.25, 0.12); ch.add(eye);
-      ch.add(at(sph(0.1, M('#8e6bbf'), 12), 0, 0.12, 0));
-      const fl = [-1, 1].map(() => { const m = mesh(new THREE.BufferGeometry(), M('#4d7c0f')); ch.add(m); return m; });
-      const sp = new THREE.Group(); at(sp, 0, -1.2, 0); S.add(sp);
-      for (let i = 0; i < 4; i++) { put(sp, at(cyl(0.16, 0.16, 0.58, T('#c6f0b8', 0.4, { side: THREE.DoubleSide }), 20, true), -0.9 + i * 0.6, 0, 0)).rotation.z = Math.PI / 2;
-        const pts = []; for (let k = 0; k <= 40; k++) { const a = k / 40 * Math.PI * 4; pts.push(V3(-1.18 + i * 0.6 + k / 40 * 0.56, 0.13 * Math.cos(a), 0.13 * Math.sin(a))); } sp.add(tube(pts, 0.022, M('#2d8a2d'), 60)); }
-      A('flag', V3(0, 0.85, 0)); A('eye', eye); A('cupc', V3(-0.3, -0.25, 0.2)); A('spir', V3(0.3, -1.2, 0.15));
-      S.userData.cam = { pos: [0.6, 0.2, 4.4], target: [0, -0.3, 0] };
-      return t => { ch.position.set(0.5 * Math.sin(t * 0.4), 0.35 + 0.15 * Math.sin(t * 0.8), 0.2 * Math.cos(t * 0.4)); ch.rotation.z = 0.25 * Math.sin(t * 0.4);
-        fl.forEach((m, i) => { const s = i ? 1 : -1, pts = []; for (let k = 0; k <= 12; k++) { const q = k / 12, ph = t * 9 + q * 4; pts.push(V3(s * (0.04 + 0.45 * q * Math.abs(Math.cos(ph * 0.25)) ), 0.5 + 0.55 * q - 0.2 * q * Math.sin(t * 9 * 0.5 + i * 3), 0.05 * Math.sin(ph))); }
-          m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.012, 5); }); sp.rotation.x = t * 0.3; };
+      const wallC = sph(0.42, T('#d9f2d0', 0.28, { roughness: 0.1, clearcoat: 1, side: THREE.DoubleSide }), 40); wallC.scale.set(1, 1.3, 1); ch.add(wallC);
+      // the cup: a thick shell open at the top (its rim inside the wall), grainy green
+      const chlT = noiseTex('#3d9a3a', '#1f5f1f', 1400);
+      const prof = []; for (let k = 0; k <= 20; k++) { const a = Math.PI * (0.38 + 0.62 * k / 20); prof.push(new THREE.Vector2(Math.sin(a) * 0.37, Math.cos(a) * 0.37)); }
+      for (let k = 20; k >= 0; k--) { const a = Math.PI * (0.38 + 0.62 * k / 20); prof.push(new THREE.Vector2(Math.max(0.001, Math.sin(a) * 0.37 - 0.09 * Math.sin(Math.PI * k / 20) - 0.02), Math.cos(a) * 0.37 * 0.8)); }
+      const cup = mesh(new THREE.LatheGeometry(prof, 48), M('#ffffff', { map: chlT, side: THREE.DoubleSide, roughness: 0.45 })); cup.scale.set(1, 1.3, 1); ch.add(cup);
+      const pyr = at(sph(0.075, M('#c9e7a0', { roughness: 0.3, clearcoat: 0.6 }), 16), 0, -0.36, 0); ch.add(pyr);
+      const nuc = at(sph(0.1, M('#8e6bbf', { roughness: 0.3, clearcoat: 0.5 }), 20), 0, 0.08, 0); ch.add(nuc); ch.add(at(sph(0.035, M('#5b3f8c'), 10), 0.02, 0.1, 0.06));
+      const eye = at(sph(0.045, M('#e63946', { emissive: '#e63946', emissiveIntensity: 0.4 }), 12), 0.3, 0.2, 0.17); eye.scale.set(1, 1.5, 0.5); ch.add(eye);
+      const cv = [-1, 1].map(s => { const v = at(sph(0.04, T('#e8f4ff', 0.75, { roughness: 0.05, clearcoat: 1 }), 12), s * 0.09, 0.44, 0.05); ch.add(v); return v; });
+      ch.add(at(sph(0.05, M('#cfe9c4', { roughness: 0.3 }), 12), 0, 0.54, 0));   // the papilla, where the flagella leave the wall
+      const fl = [-1, 1].map(() => { const m = mesh(new THREE.BufferGeometry(), M('#5f8f2a', { roughness: 0.4 })); ch.add(m); return m; });
+      // Spirogyra: cylindrical cells with end walls, two ribbon chloroplasts each, a nucleus held in the middle
+      const sp = new THREE.Group(); at(sp, 0, -1.25, 0); S.add(sp);
+      const ribM = M('#2d8a2d', { side: THREE.DoubleSide, roughness: 0.4, clearcoat: 0.3 }), wallS = T('#c6f0b8', 0.32, { side: THREE.DoubleSide, roughness: 0.1, clearcoat: 1 });
+      const ribbon = (x0, L, r, turns, ph) => { const n = 160, pos = [], idx = []; for (let k = 0; k <= n; k++) { const q = k / n, a = ph + q * Math.PI * 2 * turns, x = x0 + q * L, w = 0.035 * (1 + 0.25 * Math.sin(q * 60));
+          const cy = Math.cos(a), cz = Math.sin(a); pos.push(x - w, r * cy, r * cz, x + w, r * cy, r * cz); if (k) idx.push(2 * k - 2, 2 * k - 1, 2 * k, 2 * k - 1, 2 * k + 1, 2 * k); }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return mesh(g, ribM); };
+      for (let i = 0; i < 4; i++) { const x0 = -1.2 + i * 0.6;
+        put(sp, at(cyl(0.17, 0.17, 0.58, wallS, 32, true), x0 + 0.3, 0, 0)).rotation.z = Math.PI / 2;
+        put(sp, at(mesh(new THREE.CircleGeometry(0.17, 32), T('#a7d89a', 0.45, { side: THREE.DoubleSide })), x0, 0, 0)).rotation.y = Math.PI / 2;
+        sp.add(ribbon(x0 + 0.02, 0.56, 0.145, 1.6, i), ribbon(x0 + 0.02, 0.56, 0.145, 1.6, i + Math.PI));
+        sp.add(at(sph(0.045, M('#8e6bbf', { roughness: 0.3 }), 12), x0 + 0.3, 0, 0));
+        for (let k = 0; k < 6; k++) sp.add(at(sph(0.018, M('#e2f4c4'), 8), x0 + 0.06 + k * 0.09, 0.145 * Math.cos(i + k * 1.7), 0.145 * Math.sin(i + k * 1.7))); }
+      put(sp, at(mesh(new THREE.CircleGeometry(0.17, 32), T('#a7d89a', 0.45, { side: THREE.DoubleSide })), 1.2, 0, 0)).rotation.y = Math.PI / 2;
+      A('flag', V3(0, 0.95, 0)); A('eye', eye); A('cupc', V3(-0.3, -0.25, 0.25)); A('spir', V3(0.3, -1.1, 0.15));
+      S.userData.cam = { pos: [0.6, 0.25, 4.4], target: [0, -0.35, 0] };
+      return t => { ch.position.set(0.45 * Math.sin(t * 0.4), 0.4 + 0.12 * Math.sin(t * 0.8), 0.2 * Math.cos(t * 0.4)); ch.rotation.z = 0.2 * Math.sin(t * 0.4); ch.rotation.y = t * 0.3;
+        const beat = (t * 3) % 1;   // breaststroke: a stiff power stroke backwards, then a curled recovery
+        cv.forEach((v, i) => v.scale.setScalar(0.6 + 0.4 * Math.abs(Math.sin(t * 1.2 + i * 1.6))));
+        fl.forEach((m, i) => { const s = i ? 1 : -1, pts = [], sw = beat < 0.4 ? beat / 0.4 : 1 - (beat - 0.4) / 0.6, curl = beat < 0.4 ? 0.2 : 1;
+          for (let k = 0; k <= 14; k++) { const q = k / 14, a = (0.25 + 2.1 * sw) * q + curl * 1.2 * q * q * (1 - sw);
+            pts.push(V3(s * (0.03 + 0.9 * q * Math.sin(0.15 + sw * 1.3) * (1 - 0.3 * curl * q)), 0.56 + 0.9 * q * Math.cos(0.15 + sw * 1.3) - 0.25 * curl * q * q, 0.05 * Math.sin(a))); }
+          m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.012, 6); });
+        sp.rotation.x = t * 0.3; };
     },
     fungi(S, A) {
       const soil = mesh(new THREE.BoxGeometry(3.2, 1, 1.4), T('#7a5636', 0.35)); at(soil, 0, -0.9, 0); S.add(soil);

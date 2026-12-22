@@ -740,4 +740,7 @@ const h = decodeURIComponent((location.hash || '').slice(1)), hi = TOPICS.findIn
 select(hi >= 0 ? hi : 0, true);
 if (h === 'home' || !h) openHome(!h);   // the account pages' logo links here; the site opens on the home page (owner, 2026-12-21)
 window.addEventListener('hashchange', () => { if (location.hash === '#home') { if ($('homeP').hidden) openHome(); return; } if (!$('homeP').hidden) $('homeP').hidden = true; const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
+// the height of the title, description and chips above the panes: the drawing's canvas runs up behind them (shell.html, --hdH)
+{ const c = $('center'), ps = $('panes'), fitH = () => { const h = Math.max(0, ps.getBoundingClientRect().top - c.getBoundingClientRect().top); c.style.setProperty('--hdH', h + 'px'); };
+  if (c && ps) { fitH(); if (window.ResizeObserver) { const ro = new ResizeObserver(fitH); ro.observe(c); ro.observe(ps); } window.addEventListener('resize', fitH); } }
 window.MQ3 = { stage, select, setParam, get pg() { return { i: PG.i, n: PG.n }; }, thStep, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };
