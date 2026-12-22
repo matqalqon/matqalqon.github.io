@@ -74,7 +74,11 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 #credit{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--mut);z-index:2}#credit a{color:var(--mut)}
 #nogl{position:absolute;inset:0;display:none;place-items:center;padding:30px;text-align:center;color:var(--mut)}
 /* the card */
-#info{padding:20px 20px 16px;overflow:auto}
+#side{display:flex;flex-direction:column;overflow:auto}#info{padding:20px 20px 8px}
+#more{display:flex;gap:8px;padding:10px 20px 16px;border-top:1px solid var(--line);margin-top:auto}
+#more .nav{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600;font-size:14px;text-decoration:none;background:#fff;color:var(--ink)}#more .nav:hover{border-color:var(--acc);color:var(--acc)}
+header .tg{border:1px solid var(--line);background:#fff;border-radius:10px;width:34px;height:30px;font-size:16px;color:var(--mut);cursor:pointer}header .tg.on{background:#f3e6dc;color:var(--ink)}
+#app.noL{grid-template-columns:1fr 330px}#app.noR{grid-template-columns:270px 1fr}#app.noL.noR{grid-template-columns:1fr}#app.noL #lib,#app.noR #side{display:none}
 #info .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--acc)}
 #info h1{font-family:var(--serif);font-weight:500;font-size:34px;margin:6px 0 2px;line-height:1.1}
 #info .tag{font-family:var(--serif);font-style:italic;color:#9a6b58;margin:0 0 10px}
@@ -114,7 +118,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
   #cut{left:50%;top:auto;bottom:74px;transform:translateX(-50%)}#cut input{writing-mode:horizontal-tb;direction:ltr;height:auto;width:180px}
   #note{display:none}
   #steps{bottom:70px;width:calc(100% - 20px)}
-  #info{margin-top:8px}
+  #side{margin-top:8px}
   #info h1{font-size:28px}
 }
 </style>
@@ -122,7 +126,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 <body>
 <header>
   <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
-  <span class="sp"></span><a class="nav" id="bodyA" href="body.html">🧍 Tana</a><div id="langs"></div>
+  <span class="sp"></span><button class="tg on" id="tgL" title="☰">◧</button><button class="tg on" id="tgR" title="ⓘ">◨</button><div id="langs"></div>
 </header>
 <div id="app">
   <aside id="lib" class="panel"><h4><span id="libT"></span><button id="favF" title="♥">♥</button></h4><input id="q" type="search" autocomplete="off"><div id="list"></div></aside>
@@ -135,7 +139,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
     <div id="scanL"></div><div id="nogl"></div>
     <div id="credit"></div>
   </main>
-  <aside id="info" class="panel"></aside>
+  <aside id="side" class="panel"><div id="info"></div><nav id="more"><a class="nav" id="bodyA" href="body.html">🧍 Tana 3D</a></nav></aside>
 </div>
 <script type="module">
 /*COMMON*/

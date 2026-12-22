@@ -22,7 +22,7 @@ const L = {
     scanB: '🔬 Ichini skanerlash', scanX: '✕ Skanni yopish', uni: "Universitet darajasi", ai: "🤖 AI dan so'rash", aiQ: n => `«${n}» haqida talabaga o'zbek tilida tushuntiring: tuzilishi, vazifasi va asosiy kasalliklari.`,
     scanT: 'SKAN', sTis: "a'zo to'qimalari", sArt: 'arteriyalar', sVein: 'venalar', sNerve: 'nervlar',
     weight: 'Vazni', size: "O'lchami", work: 'Ishi', flow: 'Oqim', count: 'Soni', note: 'Qiziq', time: 'Vaqt', fav: 'Sevimlilar', none: "Hech narsa topilmadi.",
-    nogl: "Brauzeringiz 3D grafikani (WebGL) ko'rsata olmaydi.", math: 'Matematika', body: 'Tana 3D', model: '3D model', ana: 'Anatomiya' },
+    nogl: "Brauzeringiz 3D grafikani (WebGL) ko'rsata olmaydi.", math: 'Matematika', body: 'Tana 3D', tgL: "A'zolar ro'yxatini yopish / ochish", tgR: "Ma'lumot panelini yopish / ochish", model: '3D model', ana: 'Anatomiya' },
   ru: { sub: 'Биология · 3D-библиотека органов', lib: 'ВСЕ ОРГАНЫ', q: 'Поиск: сердце, yurak, liver…', load: 'Загружается 3D-модель…',
     rot: 'Вращать', zin: 'Ближе', zout: 'Дальше', cut: 'Разрез', lab: 'Метки', how: 'Работа', reset: 'Сброс', scan: 'Скан',
     noteT: 'Подсказка', noteB: 'Вращайте орган мышью или пальцем. Нажмите на точку — появится название части. «Скан» показывает орган изнутри, как МРТ.',
@@ -30,7 +30,7 @@ const L = {
     scanB: '🔬 Сканировать изнутри', scanX: '✕ Закрыть скан', uni: 'Университетский уровень', ai: '🤖 Спросить ИИ', aiQ: n => `Объясни студенту на русском языке, что такое «${n}»: строение, функции и основные болезни.`,
     scanT: 'СКАН', sTis: 'ткани органа', sArt: 'артерии', sVein: 'вены', sNerve: 'нервы',
     weight: 'Масса', size: 'Размер', work: 'Работа', flow: 'Поток', count: 'Число', note: 'Интересно', time: 'Время', fav: 'Избранное', none: 'Ничего не найдено.',
-    nogl: 'Ваш браузер не может показать 3D-графику (WebGL).', math: 'Математика', body: 'Тело 3D', model: '3D-модель', ana: 'Анатомия' },
+    nogl: 'Ваш браузер не может показать 3D-графику (WebGL).', math: 'Математика', body: 'Тело 3D', tgL: 'Скрыть / показать список органов', tgR: 'Скрыть / показать панель сведений', model: '3D-модель', ana: 'Анатомия' },
   en: { sub: 'Biology · 3D organ library', lib: 'ALL ORGANS', q: 'Search: heart, yurak, мозг…', load: 'Loading the 3D model…',
     rot: 'Rotate', zin: 'Closer', zout: 'Farther', cut: 'Section', lab: 'Labels', how: 'Works', reset: 'Reset', scan: 'Scan',
     noteT: 'Tip', noteB: 'Turn the organ with the mouse or a finger. Press a dot to see the name of that part. "Scan" shows the inside of the organ, like an MRI.',
@@ -38,7 +38,7 @@ const L = {
     scanB: '🔬 Scan the inside', scanX: '✕ Close the scan', uni: 'University level', ai: '🤖 Ask AI', aiQ: n => `Explain to a student in English what the "${n}" is: its structure, its functions and its main diseases.`,
     scanT: 'SCAN', sTis: 'organ tissue', sArt: 'arteries', sVein: 'veins', sNerve: 'nerves',
     weight: 'Weight', size: 'Size', work: 'Work', flow: 'Flow', count: 'Count', note: 'Did you know', time: 'Time', fav: 'Favourites', none: 'Nothing found.',
-    nogl: 'Your browser cannot show 3D graphics (WebGL).', math: 'Maths', body: 'Body 3D', model: '3D model', ana: 'Anatomy' } };
+    nogl: 'Your browser cannot show 3D graphics (WebGL).', math: 'Maths', body: 'Body 3D', tgL: 'Hide / show the organ list', tgR: 'Hide / show the info panel', model: '3D model', ana: 'Anatomy' } };
 const u = k => L[LANG][k];
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const ICON = { weight: '⚖️', size: '📏', work: '⚙️', flow: '🌊', count: '🔢', note: '💡', time: '⏱️' };
@@ -446,7 +446,7 @@ function renderInfo() {
 function render() {
   document.title = 'MatQalqon — ' + (ST.f ? tx(BY[ST.f].t) + ' · ' : '') + u('sub');
   $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND; $('libT').textContent = `${u('lib')} · ${LIB.length}`; $('q').placeholder = u('q');
-  $('bodyA').textContent = '🧍 ' + u('body'); $('loadT').textContent = u('load');
+  $('bodyA').textContent = '🧍 ' + u('body'); $('tgL').title = u('tgL'); $('tgR').title = u('tgR'); $('loadT').textContent = u('load');
   if ($('note')) { $('noteT').textContent = '📌 ' + u('noteT'); $('noteB').textContent = u('noteB'); }
   renderList(); renderTools(); renderInfo(); renderDots();
   if (ST.part) pickPart(ST.part, false);
@@ -483,6 +483,11 @@ $('q').addEventListener('input', ev => { ST.q = ev.target.value; renderList(); }
 $('cutR').addEventListener('input', ev => { ST.cutV0 = +ev.target.value; setCut(); });
 const aiOpen = () => { const x = $('aiSheet'); return !!(x && x.style.display && x.style.display !== 'none'); };   // Escape closes the AI chooser first, alone
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !aiOpen()) { if (ST.play) { stopTour(); renderInfo(); renderTools(); } else pickPart(null, false); } });
+// the side panels open and close like the maths page's (owner, 2026-12-22); the choice is kept
+const PAN = (() => { try { return JSON.parse(localStorage.getItem('mq-organs-panels')) || {}; } catch (e) { return {}; } })();
+const panels = () => { $('app').classList.toggle('noL', !!PAN.l); $('app').classList.toggle('noR', !!PAN.r); $('tgL').classList.toggle('on', !PAN.l); $('tgR').classList.toggle('on', !PAN.r); };
+['l', 'r'].forEach(k => $(k === 'l' ? 'tgL' : 'tgR').onclick = () => { PAN[k] = !PAN[k]; try { localStorage.setItem('mq-organs-panels', JSON.stringify(PAN)); } catch (e) {} panels(); });
+panels();
 addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 // ---------- the loop ----------
 let t0 = performance.now(), clock = 0, beat = 0, breath = 0;

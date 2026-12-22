@@ -314,7 +314,8 @@ NOT_IN_LIBRARY = ['skin']
 # model instead: organ id -> [detail model in app/bio/models/detail/, turn [x, y, z] to face the front]
 GEN_MODEL = {'thyroid': ['thyroid', [0, 1.5708, 0]], 'parathyroid': ['thyroid', [0, 0, 0]],   # from the side: the parathyroids sit on the thyroid's back
              'ovaries': ['pelvisf', [0, 0, 0]], 'tubes': ['pelvisf', [0, 0, 0]], 'shoulderj': ['shoulder', [0, 0, 0]],
-             'tongue': ['mouth', [0, 0, 0]]}
+             'tongue': ['mouth', [0, 0, 0]],
+             'breasts': ['breast', [0, 3.75, 0]]}   # the real dissection: skin, areola, lobes, milk ducts, fat, chest muscle (owner, 2026-12-22: not two red balls)
 # ...or are shown in their place among real neighbours from the atlas (bones solid, or soft organs as glass), cut to a
 # box around the organ (its size times `k` on each side): organ id -> [neighbour ids, 'solid' | 'glass', k, turn [x, y, z] (optional)]
 CONTEXT = {'elbowj': [['humerus', 'forearm'], 'solid', 0.9], 'hipj': [['pelvis', 'femur'], 'solid', 0.7],
