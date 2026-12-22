@@ -703,6 +703,7 @@ async def dental(b):
     check('dental: a milk tooth opens its card', 'sut molyari' in await pg.inner_text('#toothInfo'))
     await pg.click('[data-s="dis"]'); await pg.fill('#carR', '4'); await pg.dispatch_event('#carR', 'input'); await pg.wait_for_timeout(100)
     check('dental: the caries slider reaches pulpitis', 'Pulpit' in await pg.inner_text('#carT'))
+    check('dental: the caries box draws the chosen stage in 3D (owner photo 10)', await pg.evaluate("(() => { const b = document.querySelector('#carBox .car3d'); return !!(b && b.dataset.id === 'car4' && b.querySelector('canvas') && MQSTAGE.stage.ids.includes('car4')); })()"))
     await pg.click('#d-perio summary'); await pg.wait_for_timeout(100)
     an = await pg.evaluate("""[...document.querySelectorAll('details.dz')].map(d => { const f = d.querySelector('figure.anim'), t = d.querySelector('summary .th svg');
       return !!(f && f.querySelector('svg animate, svg animateTransform, svg animateMotion') && f.querySelector('figcaption').textContent.trim().length > 20 && t && t.animationsPaused()); })""")
@@ -713,6 +714,9 @@ async def dental(b):
     check('dental: the open disease card shows its 3D scene; every disease and treatment has one', st and st['all'] and st['cur'] == 'perio' and st['inCard'] and st['w'] > 50, str(st))
     await pg.click('[data-s="treat"]'); await pg.click('#t-implant summary'); await pg.wait_for_timeout(300)
     check('dental: the 3D stage moves into the treatment that is opened', await pg.evaluate("MQSTAGE.stage.cur === 'implant' && !!document.querySelector('#t-implant .st3 canvas')"))
+    await pg.click('#t-filling summary'); await pg.wait_for_timeout(1500)
+    fs = await pg.evaluate("(() => { const b = document.querySelector('#t-filling .st3 .bdg'), li = document.querySelector('#t-filling ol.st li.now'); return [b && !b.hidden ? b.textContent : '', li ? li.textContent : '']; })()")
+    check('dental: the filling plays in numbered steps, its line of the list lit (owner photo 12)', fs[0].startswith('1/5') and fs[1] and fs[1] in fs[0], str(fs))
     await pg.click('#t-implant [data-vt="2"]'); await pg.wait_for_timeout(100)
     check('dental: the 2D tab shows the drawing in every card', await pg.evaluate("[...document.querySelectorAll('figure.anim')].every(f => f.dataset.v === '2') && getComputedStyle(document.querySelector('#t-implant figure.anim > svg')).display !== 'none'"))
     t1 = await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()"); await pg.wait_for_timeout(600)
