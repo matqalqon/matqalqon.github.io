@@ -122,7 +122,7 @@ print('built login.html, admin.html, privacy.html, check.html')
 from content.bio.body import SYS as B_SYS, SPEC as B_SPEC, PATH as B_PATH, COURSE as B_COURSE, SCHOOL as B_SCHOOL, UNI as B_UNI, ORG as B_ORG, SHOW as B_SHOW
 bio = dict(sys=[dict(id=x['id'], col=x['col'], ic=x['ic'], t=ml(x['t']), d=ml(x['d'])) for x in B_SYS],
            spec=[dict(id=x['id'], kind=x['kind'], all=x['all'], show=B_SHOW.get(x['id']), t=ml(x['t']), d=ml(x['d'])) for x in B_SPEC],
-           path={k: ml(v) for k, v in B_PATH.items()}, course=[ml(c) for c in B_COURSE], school=ml(B_SCHOOL), uni=ml(B_UNI),
+           path={k: ml(v) for k, v in B_PATH.items()}, course=[ml(c) for c in B_COURSE], cwhy=[ml(x) for x in _BC.ANAT_WHY], school=ml(B_SCHOOL), uni=ml(B_UNI),
            org=[dict(id=o['id'], sys=o['sys'], also=o['also'], topic=o['topic'], spec=o['spec'], la=o['la'], t=ml(o['t']), w=ml(o['w']), d=ml(o['d']), u=ml(o['u']), f=ml(o['f']) if o['f'] else None) for o in B_ORG])
 from content.bio.library import LIB as B_LIB, ALSO as B_ALSO, TOUR as B_TOUR
 from content.bio.library import NOT_IN_LIBRARY as _SKIP

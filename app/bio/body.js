@@ -15,7 +15,7 @@ const L = {
     introDoc: "Shifokorni tanlang: u davolaydigan a'zolar tanada ajralib ko'rinadi.", introSci: "Tanani o'rganadigan olimlar va ular nima bilan shug'ullanadi.",
     introCourse: "Odam anatomiyasi (OAN1204, 1-kurs, 2-semestr): 12 ta ma'ruza mavzusi. Mavzuni bosing — uning a'zolari ko'rinadi.",
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
-    where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`,
+    where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`, slides: "Ma'ruza slaydlari", nOrg: n => `A'zolar: ${n}`, lecture: "Ma'ruza",
     alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', lib: '🔬 Batafsil 3D', tour: '🎬 Sayohat', tourT: "Tana bo'ylab sayohat: kamera a'zodan a'zoga uchadi", tourStop: 'To\'xtatish', tourEnd: "Sayohat tugadi. Istalgan a'zoni bosing.", ai: '🤖 AI dan so\'rash', dent: "Stomatologiya bo'limi", path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
     front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
@@ -25,7 +25,7 @@ const L = {
     introDoc: 'Выберите врача: органы, которые он лечит, выделятся на теле.', introSci: 'Учёные, изучающие тело, и чем они занимаются.',
     introCourse: 'Анатомия человека (OAN1204, 1 курс, 2 семестр): 12 тем лекций. Нажмите на тему — появятся её органы.',
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
-    where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`,
+    where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`, slides: 'Слайды лекции', nOrg: n => `Органы: ${n}`, lecture: 'Лекция',
     alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', lib: '🔬 Подробно 3D', tour: '🎬 Экскурсия', tourT: 'Экскурсия по телу: камера летит от органа к органу', tourStop: 'Стоп', tourEnd: 'Экскурсия окончена. Нажмите на любой орган.', ai: '🤖 Спросить ИИ', dent: 'Раздел «Стоматология»', path: 'Как стать', wholeBody: 'Работает со всем телом',
     front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
@@ -35,7 +35,7 @@ const L = {
     introDoc: 'Choose a doctor: the organs they treat light up on the body.', introSci: 'The scientists who study the body, and what each of them does.',
     introCourse: 'Human Anatomy (OAN1204, year 1, semester 2): the 12 lecture topics. Press a topic to see its organs.',
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
-    where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`,
+    where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`, slides: 'Lecture slides', nOrg: n => `Organs: ${n}`, lecture: 'Lecture',
     alone: 'Only this', all: 'Show all', listen: '🔊 Listen', lib: '🔬 Details 3D', tour: '🎬 Tour', tourT: 'A tour of the body: the camera flies from organ to organ', tourStop: 'Stop', tourEnd: 'The tour is over. Click any organ.', ai: '🤖 Ask AI', dent: 'The dentistry section', path: 'How to become one', wholeBody: 'Works with the whole body',
     front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
@@ -175,7 +175,7 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   breasts: { c: '#9a3038', c2: '#c25a5e', mx: 0.45, amp: 0.1, f: 30, st: [1, 0.3, 1], bump: 0.006, cav: '#4a1016', ck: 0.8, r: 0.5, cc: 0.3 },
 };
 const GLSL = `
-uniform float uFem, uRS;
+uniform float uFem, uRS, uScalp; uniform vec4 uNip;
 uniform vec3 uC2, uCav, uGlowC; uniform float uMx, uAmp, uF, uBump, uCk, uGlow; uniform vec3 uSt;
 uniform sampler2D uTex; uniform float uTexK, uTexS;
 varying vec3 vWP; varying float vCav; varying vec3 vWN;
@@ -251,7 +251,7 @@ function mat(look, extra = {}, key = '') {
     sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(t.c).lerp(new THREE.Color('#ff9a8a'), 0.25),
     transparent: op < 1, opacity: op, depthWrite: op >= 0.6 }, extra));
   const U = { uFem: FEM, uRS: RS, uTex: { value: BONETEX }, uTexK: { value: 0 }, uTexS: { value: 2.2 }, uC2: { value: new THREE.Color(t.c2) }, uCav: { value: new THREE.Color(t.cav) }, uGlowC: { value: new THREE.Color('#ffffff') },
-    uMx: { value: t.mx }, uAmp: { value: t.amp }, uF: { value: t.f }, uBump: { value: t.bump }, uCk: { value: t.ck }, uGlow: { value: 0 }, uSt: { value: new THREE.Vector3(...t.st) } };
+    uMx: { value: t.mx }, uAmp: { value: t.amp }, uF: { value: t.f }, uBump: { value: t.bump }, uCk: { value: t.ck }, uGlow: { value: 0 }, uSt: { value: new THREE.Vector3(...t.st) }, uNip: { value: new THREE.Vector4(0, 0, 0, 0) }, uScalp: { value: 0 } };
   m.userData.U = U; m.userData.bone = look === 'bone' || key === 'teeth'; m.userData.skin = key.split('~')[0] === 'skin'; MATS.push(m);
   if (m.userData.bone && BONETEX.image) U.uTexK.value = 1;
   m.onBeforeCompile = sh => {
@@ -288,6 +288,17 @@ function mat(look, extra = {}, key = '') {
             float ar = (1.0 - smoothstep(ra * 0.75, ra, r)) * fr, ni = (1.0 - smoothstep(nr * 0.6, nr, r)) * fr;
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.46, 0.42), ar * (0.75 + 0.25 * n3(vWP * 400.0)));
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.36, 0.33), ni); }
+          #else
+          // the realistic bodies: areola and nipple round each breast's apex, found on the mesh (uNip: apex, areola radius)
+          if (uNip.w > 0.0) { vec3 d = vec3(abs(q.x) - uNip.x, q.y - uNip.y, q.z - uNip.z); float r = length(d), ra = uNip.w, nr = ra * 0.3;
+            float ar = 1.0 - smoothstep(ra * 0.8, ra, r), ni = 1.0 - smoothstep(nr * 0.6, nr, r);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.48, 0.44), ar * (0.8 + 0.2 * n3(vWP * 400.0)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.52, 0.37, 0.34), ni); }
+          // the female's scalp under her hair model is hair-coloured, so no bare skin shows between the locks; the
+          // hairline is about 15.95 dm high at the forehead and comes down behind the ears to the nape (uScalp: on)
+          if (uScalp > 0.0) { float hl = 15.85 - 0.8 * smoothstep(0.55, -0.25, q.z), hs = smoothstep(0.0, 0.07, q.y - hl) * smoothstep(14.9, 15.0, q.y);
+            float strand = n3(vec3(vWP.x * 34.0, vWP.y * 5.0, vWP.z * 34.0));
+            diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.025, 0.012, 0.007), vec3(0.06, 0.03, 0.016), strand), hs); }
           #endif
           }
         #endif`)
@@ -411,18 +422,58 @@ const REALSK = {}; let REALP = null;
 function realSkins() {
   if (REALP) return REALP;
   return REALP = Promise.all(['skinM', 'skinF'].map(loadDetail)).then(([sm, sf]) => {
-    const skinM = mat(COL.skin, {}, 'skin'), hairM = mat(['#3a2418', 0.5, 0.15, 1], { sheen: 0.6, sheenColor: new THREE.Color('#a87a5a') }, 'hair'), eyeM = mat(['#2a1a14', 0.25, 0.6, 1], {}, 'realeye'), nailM = mat(['#c99a86', 0.3, 0.5, 1], {}, 'nail');
-    for (const x of [skinM, hairM, eyeM, nailM]) { x.userData.realSkin = 1; x.userData.U.uFem = { value: 0 }; }
+    const skinM = mat(COL.skin, {}, 'skin'), skinFM = mat(COL.skin, {}, 'skin'), hairM = mat(['#3a2418', 0.5, 0.15, 1], { sheen: 0.6, sheenColor: new THREE.Color('#a87a5a') }, 'hair'), eyeM = mat(['#2a1a14', 0.25, 0.6, 1], {}, 'realeye'), nailM = mat(['#c99a86', 0.3, 0.5, 1], {}, 'nail');
+    for (const x of [skinM, skinFM, hairM, eyeM, nailM]) { x.userData.realSkin = 1; x.userData.U.uFem = { value: 0 }; }
     [[sm, 'm'], [sf, 'f']].forEach(([sc, sx]) => { sc.updateMatrixWorld(true); const list = []; sc.traverse(x => { if (x.isMesh) list.push(x); });
       REALSK[sx] = list.map(x => { x.matrixWorld.decompose(x.position, x.quaternion, x.scale); x.removeFromParent();
         x.geometry.computeVertexNormals(); addCav(x.geometry);
         // the parts by place (the packer renames them): the hair crowns the head (wider than 1.2 dm, all above 14.5),
         // the eyes and lashes are a small piece in the face; the rest is skin
         x.geometry.computeBoundingBox(); const b = x.geometry.boundingBox, w = b.max.x - b.min.x;
-        x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : skinM;   // the nails: a small part at hand height
+        x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : sx === 'f' ? skinFM : skinM;   // the nails: a small part at hand height
         x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
-    femSkin(); applyLook();
+    nipples(skinM, 'm', 0.13, 11.4, 12.3); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); femSkin(); applyLook();
   }).catch(e => console.error('body: realistic skin', e));
+}
+// the realistic male body is a base mesh without genitals (owner, 2026-12-22: "why you removed genitals from men?").
+// They are modelled here at adult proportions (flaccid penis about 9 cm long and 3 cm across, scrotum about 6 cm
+// wide), smooth, in the skin's own material, set on the body's surface at the pubis (found by a ray)
+// the nipples of a realistic body: each breast's apex is its front-most point on the chest (x 0.4-1.6 dm from the
+// middle; on the male between 11.4 and 12.3 dm high, the 4th rib space, not the lower edge of the chest muscle); areola radius about 1.3 cm on the male, 1.9 cm on the female (owner: "add nipples")
+function nipples(m, sx, ra, y0, y1) {
+  const body = REALSK[sx].filter(x => x.material === m); let best = null; const v = new THREE.Vector3();
+  G.skin.updateMatrixWorld(true); const toL = new THREE.Matrix4().copy(G.skin.matrixWorld).invert();
+  body.forEach(x => { x.updateMatrixWorld(true); const P = x.geometry.attributes.position;
+    for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(x.matrixWorld).applyMatrix4(toL);
+      if (v.x > 0.4 && v.x < 1.6 && v.y > y0 && v.y < y1 && (!best || v.z > best.z)) best = v.clone(); } });
+  if (best) m.userData.U.uNip.value.set(best.x, best.y, best.z, ra);
+}
+function maleGenitals(skinM) {
+  const body = (REALSK.m || []).filter(x => x.material === skinM); if (!body.length) return;
+  G.skin.updateMatrixWorld(true); const toL = new THREE.Matrix4().copy(G.skin.matrixWorld).invert(), toW = G.skin.matrixWorld;
+  const ray = new THREE.Raycaster(), surf = (x, y) => { const o = new THREE.Vector3(x, y, 6).applyMatrix4(toW), d = new THREE.Vector3(0, 0, -1).transformDirection(toW);
+    ray.set(o, d); const h = ray.intersectObjects(body, false)[0]; return h ? h.point.applyMatrix4(toL).z : null; };
+  const yb = 7.5, zs = surf(0, yb); if (zs === null) return;
+  const zl = surf(0, yb - 0.45) ?? zs - 0.12;
+  // the penis: rings along a hanging curve; the shaft, then the glans a little wider with a soft rim, closed at the tip
+  const C = new THREE.CatmullRomCurve3([new THREE.Vector3(0, yb + 0.02, zs - 0.12), new THREE.Vector3(0, yb - 0.04, zs + 0.12), new THREE.Vector3(0, yb - 0.3, zs + 0.26), new THREE.Vector3(0, yb - 0.62, zs + 0.27), new THREE.Vector3(0, yb - 0.84, zs + 0.22)]);
+  const NS = 48, NR = 28, R = t => t < 0.72 ? 0.135 + 0.01 * Math.sin(t * 9) * 0 : t < 0.76 ? 0.135 + (t - 0.72) / 0.04 * 0.022 : 0.157 * Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.76) / 0.24, 2.2)));
+  const fr = C.computeFrenetFrames(NS, false), P = [], I = [];
+  for (let a = 0; a <= NS; a++) { const t = a / NS, c = C.getPointAt(t), r = Math.max(R(t), 0.004);
+    for (let b = 0; b < NR; b++) { const th = b / NR * Math.PI * 2, n = fr.normals[a], bi = fr.binormals[a];
+      P.push(c.x + r * (Math.cos(th) * n.x + Math.sin(th) * bi.x), c.y + r * (Math.cos(th) * n.y + Math.sin(th) * bi.y), c.z + r * (Math.cos(th) * n.z + Math.sin(th) * bi.z)); } }
+  for (let a = 0; a < NS; a++) for (let b = 0; b < NR; b++) { const q = a * NR + b, w = a * NR + (b + 1) % NR; I.push(q, w, q + NR, w, w + NR, q + NR); }
+  const tip = P.length / 3, e = C.getPointAt(1); P.push(e.x, e.y, e.z); for (let b = 0; b < NR; b++) I.push(NS * NR + b, NS * NR + (b + 1) % NR, tip);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pg.setIndex(I); pg.computeVertexNormals();
+  // the scrotum: two testes under one skin, a soft crease (the raphe) down the middle, hanging behind the penis
+  const sg = new THREE.SphereGeometry(1, 64, 48), sp = sg.attributes.position, v = new THREE.Vector3();
+  for (let k = 0; k < sp.count; k++) { v.fromBufferAttribute(sp, k);
+    const lobe = Math.exp(-Math.pow((Math.abs(v.x) - 0.5) / 0.45, 2)) * Math.max(0, -v.y);
+    v.set(v.x * 0.29, v.y * 0.3 - 0.07 * lobe, v.z * 0.24 - 0.035 * Math.exp(-Math.pow(v.x / 0.12, 2)) * Math.max(0, v.z));
+    sp.setXYZ(k, v.x, v.y, v.z); }
+  sg.computeVertexNormals(); sg.translate(0, yb - 0.5, Math.max(zl, zs - 0.25) + 0.08);
+  [pg, sg].forEach(g => { addCav(g); const x = new THREE.Mesh(g, skinM); x.userData.id = 'skin'; x.userData.realSkin = 'm'; x.userData.det = false; x.userData.gen = 1;
+    G.skin.add(x); MESHES.push(x); REALSK.m.push(x); });
 }
 function femSkin() {
   if (REALSK.m) { const f = FEM.value >= 0.5;
@@ -792,7 +843,10 @@ const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc',
 try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; if (s.mode === 'glass') ST.mode = 'glass'; } catch (e) {}
 const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex, mode: ST.mode })); } catch (e) {} };
 // the organs of a course topic; topic 1 (history, methods, bone tissue) shows the whole skeleton
-const topicIds = n => D.org.filter(o => n === 1 ? o.sys === 'skel' : o.topic === n).map(o => o.id);
+// topic 1 (history and methods; bone tissue) shows bone tissue on two long bones, the thigh and the arm bone (compact
+// and spongy bone, marrow, periosteum); topic 2 (types of bones, the skeleton) has the whole skeleton (owner,
+// 2026-12-22: the topics should not all show the same organs)
+const topicIds = n => n === 1 ? ['femur', 'humerus'] : D.org.filter(o => o.topic === n).map(o => o.id);
 const inSys = (o, sys) => o.sys === sys || o.also.includes(sys);
 const sexOK = id => !SEXED[id] || SEXED[id] === ST.sex;
 // thin structures just under the skin poke through it: hidden while the skin is on (they show again without it)
@@ -828,11 +882,11 @@ function applyLook() {
       if (id === 'breasts') m.visible = solo || glass || (ST.hidden.has('skin') && !ST.hidden.has('musc')) || !!(f && f.has(id));   // drawn as muscle, with the muscles (under the skin: hidden)
       if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
-      const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : near ? 0.28 : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
+      const op = xr ? (o.sys === 'skin' ? 0.09 : f ? 0.07 : 0.3) : near ? 0.28 : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
       mt.opacity = op; mt.depthWrite = op >= 0.6;
-      mt.blending = xr ? THREE.AdditiveBlending : THREE.NormalBlending;
-      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? (solo && NEAR[id] ? 0.6 : 0.35) : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.55) : 0; }
+      mt.blending = xr && o.sys === 'skin' ? THREE.AdditiveBlending : THREE.NormalBlending;   // the skin a glowing glass shell; the organs inside in their own colours, half see-through
+      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? (solo && NEAR[id] ? 0.6 : 0.35) : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.3) : 0; }
       else if (mt.emissive) { mt.emissive.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.emissiveIntensity = on ? 0.22 : hov ? 0.12 : xr ? 0.5 : 0; } });
   }
   for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !cover && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
@@ -992,9 +1046,12 @@ function listHTML() {
   } else if (ST.tab === 'sci') {
     el.innerHTML = `<p class="intro">${esc(u('introSci'))}</p>` + D.spec.filter(s => s.kind === 'sci').map(specRow).join('');
   } else {
+    // the course: one lecture card per topic (number, title, what the lecture is for, its slides, its organs),
+    // unlike the systems list (owner, 2026-12-22: "kurslar is the same as tizimlar")
     el.innerHTML = `<p class="intro">${esc(u('introCourse'))}</p>` + D.course.map((c, i) => {
       const n = i + 1, ids = topicIds(n).filter(sexOK), open = ST.focus && ST.focus.kind === 'topic' && ST.focus.id === n;
-      return `<button class="row ${open ? 'on' : ''}" data-topic="${n}"><span class="dot" style="--c:#0e8a73"></span><span class="nm">${n}. ${esc(tx(c))}</span><span class="n">${ids.length}</span></button>` + (open ? `<div class="sub">${ids.map(orgRow).join('')}</div>` : '');
+      return `<div class="lec ${open ? 'on' : ''}"><button class="lh" data-topic="${n}"><b class="ln">${n}</b><span class="nm"><small>${esc(u('lecture'))} ${n} · ${esc(u('nOrg')(ids.length))}</small>${esc(tx(c))}</span><span class="ar">${open ? '▾' : '▸'}</span></button>`
+        + (open ? `<p class="lw">${esc(tx(D.cwhy[i] || ''))}</p><a class="sl" href="biology.html#oan.${n}">📚 ${esc(u('slides'))} ›</a><div class="sub">${ids.map(orgRow).join('')}</div>` : '') + '</div>';
     }).join('');
   }
 }

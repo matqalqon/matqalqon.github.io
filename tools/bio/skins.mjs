@@ -21,21 +21,50 @@ function crown(parts, d) { let top = -Infinity; for (const p of parts) { const P
   const b = new THREE.Box3(), v = new THREE.Vector3(); for (const p of parts) { const P = p.g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) > top - d) b.expandByPoint(v.fromBufferAttribute(P, i)); }
   return { top, c: b.getCenter(new THREE.Vector3()), w: b.max.x - b.min.x }; }
 // the hair: its own dummy head is put on the body's head (same top, centre and cranium width), the dummy left out
+// the female sculpt's skull is fuller than the hair model's dummy head: the hair is made this much larger, so it lies on
+// the scalp instead of under it (checked in close-up renders of the head)
+const HAIRK = 1.12;
 function hair(body, hp) {
   const head = hp.filter(p => !/hair/i.test(p.name)), hs = hp.filter(p => /hair/i.test(p.name));
   const want = crown(body, 1.0), ratio = 1.0 / want.w;   // the slice as deep as it is wide x ratio, on both heads
   const hb = new THREE.Box3(); head.forEach(p => { p.g.computeBoundingBox(); hb.union(p.g.boundingBox); });
   let lo = 0, hi = hb.max.y - hb.min.y, got;
   for (let n = 0; n < 40; n++) { const d = (lo + hi) / 2; got = crown(head, d); if (d / got.w < ratio) lo = d; else hi = d; }
-  const k = want.w / got.w;
+  const k = want.w / got.w * HAIRK;
   for (const p of hs) { const P = p.g.attributes.position;
     for (let i = 0; i < P.count; i++) P.setXYZ(i, want.c.x + (P.getX(i) - got.c.x) * k, want.top + (P.getY(i) - got.top) * k, want.c.z + (P.getZ(i) - got.c.z) * k); p.name = 'hair'; }
   console.log('hair scale', k.toFixed(5), 'cranium', want.w.toFixed(2)); return hs;
 }
-function fit(parts, out, extra) {
+// the ankle of each leg, at a height read off each model's side profile (the hollow above the heel: about 0.9 dm on
+// the male, 2.1 dm on the female, whose heel is lifted), centred in the leg there; and the angle from it to the toe
+// tip in the side view (0 = straight down, growing toward the front, +z)
+let FOOT = null;   // the male model's angle: the one the female's feet are turned to
+function feet(parts, ankle) {
+  const out = {}, angs = [];
+  for (const side of ['r', 'l']) { const sg = side === 'r' ? 1 : -1, pts = [];
+    for (const p of parts) { const P = p.g.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i) * sg, y = P.getY(i) - Y0; if (x > 0.15 && y < 3.5) pts.push([y, P.getZ(i)]); } }
+    const zs = pts.filter(([y]) => Math.abs(y - ankle) < 0.15).map(t => t[1]), A = { y: ankle + Y0, z: (Math.max(...zs) + Math.min(...zs)) / 2 };
+    let tip = null, far = -1; for (const [py, pz] of pts) { const yy = py + Y0; if (yy > A.y) continue; const r = Math.hypot(pz - A.z, A.y - yy); if (r > far) { far = r; tip = [yy, pz]; } }
+    out[side] = A; angs.push(Math.atan2(tip[1] - A.z, A.y - tip[0])); }
+  out.ang = (angs[0] + angs[1]) / 2; return out;
+}
+function fit(parts, out, extra, ankle) {
   const bb = new THREE.Box3(); parts.forEach(p => { p.g.computeBoundingBox(); bb.union(p.g.boundingBox); });
   const k = H / (bb.max.y - bb.min.y), cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
   for (const p of parts) { const P = p.g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, (P.getX(i) - cx) * k, (P.getY(i) - bb.min.y) * k + Y0, (P.getZ(i) - cz) * k); }
+  // the feet: the female model stands on her toes (owner, 2026-12-22: "make women to stand normally"); each foot is
+  // turned about its ankle until it points like the male model's, then the body is scaled to the height again
+  const ft = ankle ? feet(parts, ankle) : null;
+  if (!ft) {}
+  else if (FOOT === null) FOOT = ft.ang;
+  else { const d = FOOT - ft.ang; console.log(out, 'feet', (ft.ang * 180 / Math.PI).toFixed(1), 'deg ->', (FOOT * 180 / Math.PI).toFixed(1));
+    for (const p of parts) { const P = p.g.attributes.position;
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); if (y > 4) continue; const A = ft[x > 0 ? 'r' : 'l'];
+        const w = 1 - THREE.MathUtils.smoothstep(y, A.y - 0.1, A.y + 0.35); if (w <= 0) continue;
+        const a = d * w, u = P.getZ(i) - A.z, dd = A.y - y;
+        P.setY(i, A.y - (dd * Math.cos(a) - u * Math.sin(a))); P.setZ(i, A.z + u * Math.cos(a) + dd * Math.sin(a)); } }
+    const b2 = new THREE.Box3(); parts.forEach(p => { p.g.computeBoundingBox(); b2.union(p.g.boundingBox); }); const k2 = H / (b2.max.y - b2.min.y);
+    for (const p of parts) { const P = p.g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) * k2, (P.getY(i) - b2.min.y) * k2 + Y0, P.getZ(i) * k2); } }
   // the arm: right of a line from the armpit down and out; its angle measured from the points between elbow and wrist height
   const all = parts.flatMap(p => { const P = p.g.attributes.position, r = []; for (let i = 0; i < P.count; i++) r.push([P.getX(i), P.getY(i)]); return r; });
   const pit = [0.095 * H, 0.73 * H + Y0], slope = 0.27;   // x of the dividing line grows by `slope` per unit down
@@ -58,6 +87,13 @@ function fit(parts, out, extra) {
       P.setXY(i, s * (piv[0] + dx * Math.cos(a) - dy * Math.sin(a)), piv[1] + dx * Math.sin(a) + dy * Math.cos(a));
     } }
   if (extra) parts.push(...extra(parts));
+  // a body sculpt split into pieces (the female one: 4, by the exporter's vertex limit) is joined into one mesh, so its
+  // normals and shading run on across the cuts
+  const big = parts.filter(p => p.name !== 'hair' && (p.g.computeBoundingBox(), p.g.boundingBox.max.y - p.g.boundingBox.min.y) > 8);
+  if (big.length > 1) { const P = [], I = []; for (const p of big) { const g = p.g.index ? p.g : mergeVertices(p.g), o = P.length / 3;
+      const pa = g.attributes.position.array; for (let k = 0; k < pa.length; k++) P.push(pa[k]); const ix = g.index.array; for (let k = 0; k < ix.length; k++) I.push(ix[k] + o); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I);
+    parts.splice(0, parts.length, { name: 'body', g: mergeVertices(g, 1e-4) }, ...parts.filter(p => !big.includes(p))); }
   for (const p of parts) { p.g.computeBoundingBox(); const b = p.g.boundingBox; console.log(' ', p.name, p.g.attributes.position.count, b.min.toArray().map(v => v.toFixed(2)).join(','), b.max.toArray().map(v => v.toFixed(2)).join(',')); }
   // one GLB, a mesh per part, positions and indices only (normals are made in the page)
   const meshes = parts.map(p => { let g = p.g; g.deleteAttribute('normal'); g.deleteAttribute('uv'); for (const k of Object.keys(g.attributes)) if (k !== 'position') g.deleteAttribute(k); g = mergeVertices(g);
@@ -89,4 +125,4 @@ function glb(meshes) {
   return Buffer.concat([h, jh, js, bh, bin]);
 }
 const [male, female, hairF] = process.argv.slice(2);
-fit(await load(male), 'skinM'); const hp = await load(hairF); fit(await load(female), 'skinF', body => hair(body, hp));
+fit(await load(male), 'skinM', null, 0.9); const hp = await load(hairF); fit(await load(female), 'skinF', body => hair(body, hp));   // the female sculpt stands flat: no turn of the feet
