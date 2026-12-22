@@ -222,3 +222,17 @@ The constraints behind most choices:
 - **Why:** the owner (2026-12-22): "I need real flowers here … plants that look like real, not generated flowers. And I want to continue creativity as well."
 - **Alternatives:** only code-built plants (look generated, the complaint); AI image or 3D generation (not real, cannot be checked); photos (no 3D).
 - **Expected result:** each topic opens on a real plant with labels pinned to its parts (by node name, extreme point or box fraction), chips to switch plants, the author and licence under it; the same pipeline as the organ models (gltf-transform metalrough for spec-gloss files, `tools/bio/glbimg.py`, gltfpack).
+
+## Botanika drawings: a cut-away view, a 2D view and clickable parts (2026-12-22)
+
+- **What:** `plant_stage.js` renders with physical materials, an environment map, soft shadows and neutral tone mapping. Every drawing has a ✂ cut (a clipping plane; real models get solid caps drawn with the stencil buffer, so the cut face looks filled, like an MRI slice) and a 2D view (an orthographic camera, toon colours and ink outlines). Labels are buttons: a part pressed in the drawing or in the right panel is lit and described (`content/bio/plant_parts.py`: a text for each part, a "what is happening" for each scene, the stages of mitosis and meiosis). The cell, mitosis, meiosis, stem, leaf and flower were rebuilt (`RoundedBoxGeometry` and canvas textures from three.js, nothing new to install).
+- **Why:** the owner (photos, 2026-12-22): the scheme looked "like some 5th grader did this"; wanted 2D and 3D, an overview of what happens, parts you can press, and an MRI-like view of the inside of every plant.
+- **Alternatives:** clipping without caps (the cut models look hollow); a second renderer for 2D (more code, two canvases); pre-rendered videos (cannot be turned or pressed).
+- **Expected result:** a teacher can open a topic, press a part or a stage, cut the plant open and switch to a flat drawing for the board.
+
+## Body page: the chosen part is lit inside a shared model (2026-12-22)
+
+- **What:** when one realistic model stands for several organs (the windpipe, bronchi and both lungs in one model), the chosen part is lit and the rest becomes a faint ghost: by mesh name, and where one mesh holds two organs, by a clipping plane (left/right lung, windpipe/bronchi). Organs without their own close-up (lower jaw, ovaries, tubes, thyroid, parathyroids, nose) are shown lit inside the faint anatomy of their neighbours (`NEAR` in `body.js`). An organ in two systems (the diaphragm) keeps the list of the system it was chosen from. New close-ups (Sketchfab, CC BY 4.0): *Human Kidney* by neshallads (both kidneys with their vessels) and *Human Female Breast Anatomy* by docjana (lobes, ducts, fat, chest muscle). The thyroid is redrawn as two lobulated lobes and a curved isthmus; the pancreas close-up is glossier.
+- **Why:** the owner (photos, 2026-12-22): the trachea, bronchi and lungs "show the same thing"; the kidneys and breasts looked wrong; the thyroid looked "like sausages" and the parathyroids like "4 balls" with no context; the app jumped from Muscles to Breathing.
+- **Alternatives:** separate models for every organ (not available under a free licence); splitting meshes offline (a lot of manual work per model).
+- **Expected result:** pressing any organ shows where exactly it is, inside what.

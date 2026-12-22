@@ -11,8 +11,8 @@
 <style>
 :root{color-scheme:light;--bg:#e9ebef;--card:#fff;--ink:#1d2433;--mut:#6b7385;--line:#e2e5eb;--acc:#13a58a;--acc2:#0e8a73;--soft:#e3f5f0}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font-family:Outfit,Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 50% 35%,#f7f8fa,#e4e7ec);height:100dvh;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr)}
-body.noside{grid-template-columns:0 minmax(0,1fr)}body.noside #side{display:none}
+body{font-family:Outfit,Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 50% 35%,#f7f8fa,#e4e7ec);height:100dvh;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr) 320px}
+body.noside{grid-template-columns:0 minmax(0,1fr) 320px}body.noside #side{display:none}
 button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 #side{display:flex;flex-direction:column;min-height:0;background:var(--card);border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;text-decoration:none}
@@ -26,15 +26,17 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .crs .tg{display:inline-block;font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;font-weight:800;border-radius:6px;padding:1px 6px;margin-top:3px}.tg.prog{background:#e3f5f0;color:#0e8a73}.tg.check{background:#fff1d6;color:#a26a00}.tg.extra{background:#eef0ff;color:#5b5bd6}
 .tis{margin:2px 0 8px 14px;border-left:2px solid var(--line);padding-left:6px}
 .ti{display:flex;gap:8px;width:100%;border:1px solid transparent;background:none;border-radius:10px;padding:6px 8px;text-align:left;font-size:13.5px;line-height:1.25}
-.ti em{font-style:normal;color:var(--mut);font-weight:700;min-width:20px}.ti:hover{background:#f3f5f7}.ti.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 10px rgba(20,30,50,.08)}
+.ti em{font-style:normal;color:var(--mut);font-weight:800;min-width:24px;height:24px;border-radius:50%;background:#f0f2f5;display:grid;place-items:center;font-size:11.5px;flex:none}.ti.on em{background:var(--acc);color:#fff}.ti:hover{background:#f3f5f7}.ti.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 10px rgba(20,30,50,.08)}
 #main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px 12px}
 .top{display:flex;align-items:flex-start;gap:12px}
 #tog{display:none;border:1px solid var(--line);background:#fff;border-radius:12px;min-width:40px;min-height:40px;font-size:18px}
-.hd{flex:1;min-width:0}.hd .sub{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:700}
-.hd h1{margin:4px 0 0;font-size:clamp(22px,2.3vw,34px);line-height:1.08;font-weight:800;color:var(--acc2)}
+.hd{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
+.tic{grid-row:1/3;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--soft);box-shadow:inset 0 0 0 2px #bfe8dc}.hd .sub{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.hd h1{margin:2px 0 0;font-size:clamp(22px,2.3vw,34px);line-height:1.08;font-weight:800;color:var(--acc2)}
 .chip{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:20px;padding:2px 9px;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);font-weight:700;margin:6px 4px 0 0}
 .chip.check{border-color:#f2d39a;color:#a26a00;background:#fffaf0}
-.miss{display:flex;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
+.miss{display:none;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
+#panes{margin-top:12px}
 .mc{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:8px 40px 8px 12px;font-weight:700;font-size:14px;min-height:44px}
 .mc .i{font-size:18px}.mc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--soft);color:var(--acc2)}
 .mc .pl2{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#f7f8fa;font-weight:800;line-height:1;padding:0;color:var(--mut)}
@@ -84,9 +86,28 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .none{padding:30px;color:var(--mut)}
 .pea{display:block;width:30px;height:30px;border-radius:50%;margin:4px auto 0;box-shadow:inset -4px -5px 0 rgba(0,0,0,.12)}
 .ratio{margin-top:12px;font-size:1.05em}.ratio b{color:var(--acc2)}
+/* the right panel (as on the maths page): missions, the parts of the drawing, what happens */
+#rp{display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--card);border-left:1px solid var(--line);padding:14px 14px 24px}
+.sech{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:6px 2px 6px}.sech i{flex:1;height:1px;background:var(--line)}
+.ms{display:grid;grid-template-columns:36px minmax(0,1fr) 22px;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin:6px 0}
+.ms:hover{border-color:#c9ced8}.ms .mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--mc) 16%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mc) 45%,#fff)}
+.ms b{display:block;font-size:12.5px;letter-spacing:1.1px;text-transform:uppercase;font-weight:800}.ms small{display:block;font-size:11.5px;color:var(--mut);line-height:1.3}
+.ms .ch{color:#b3b9c5;font-size:18px;font-weight:800;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}.ms .ch:hover{background:#f1f3f5;color:var(--acc)}
+.ms.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 10%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--mc) 25%,transparent)}.ms.on b{color:color-mix(in srgb,var(--mc) 75%,#000)}.ms.on .ch{color:var(--mc)}
+.pinfo{border:1px solid #bfe8dc;background:#f2fbf8;border-radius:14px;padding:10px 12px;margin:6px 0 8px;font-size:13.5px;line-height:1.45}.pinfo b{display:block;color:var(--acc2);font-size:14px;margin-bottom:2px}
+.parts{display:flex;flex-direction:column;gap:4px}.parts button{display:flex;gap:9px;align-items:center;text-align:left;border:1px solid var(--line);background:#fafbfc;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+.parts button::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none;box-shadow:0 0 0 2px #fff,0 0 0 3px #bfe8dc}.parts button:hover{border-color:var(--acc)}.parts button.on{border-color:var(--acc);background:var(--soft);color:var(--acc2)}
+.ovw{font-size:13.5px;line-height:1.5;color:#2c3546;margin:4px 2px 8px}
+.stp{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.stp button{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-size:12.5px;line-height:1.35}
+.stp button em{font-style:normal;width:22px;height:22px;border-radius:50%;background:#f0f2f5;display:grid;place-items:center;font-weight:800;font-size:11px}
+.stp button.on{border-color:#7c5cff;background:#f4f1ff}.stp button.on em{background:#7c5cff;color:#fff}.stp button b{display:block;font-size:12.5px}.stp button span{color:var(--mut)}
+.pl{pointer-events:auto;cursor:pointer;font-family:inherit}.pl:hover,.pl.on{background:var(--acc);color:#fff;border-color:var(--acc)}.pl.on::before{background:#fff;box-shadow:0 0 0 2px var(--acc)}
+.tools{position:absolute;right:12px;bottom:40px;z-index:3;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 4px;box-shadow:0 2px 10px rgba(20,30,50,.08)}
+.tools button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;color:var(--mut)}.tools button.on{background:#18323a;border-color:#18323a;color:#fff}
+.tools input{width:110px;accent-color:var(--acc)}.tools input[hidden]{display:none}
 /* phones: one column, the list slides in */
 @media (max-width:760px){
-  body{grid-template-columns:minmax(0,1fr)}#side{position:fixed;z-index:20;inset:0 22% 0 0;box-shadow:0 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s}
+  body{grid-template-columns:minmax(0,1fr);height:auto;min-height:100dvh;overflow:auto}#main{min-height:100dvh}.miss{display:flex}#rp{border-left:0;border-top:1px solid var(--line)}#rp .msec{display:none}.tools{bottom:44px}#side{position:fixed;z-index:20;inset:0 22% 0 0;box-shadow:0 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s}
   body.side #side{transform:none}body.noside #side{display:flex}#tog{display:block}
   #main{padding:10px}#panes{grid-template-columns:minmax(0,1fr);overflow:auto}.pane{min-height:70dvh}
   .miss{flex-wrap:nowrap;overflow:auto}.mc{flex:none}
@@ -104,6 +125,10 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
   <div class="miss" id="miss"></div>
   <div id="panes"></div>
 </main>
+<aside id="rp">
+  <div class="msec"><div class="sech"><span id="msL"></span><i></i></div><div id="missions"></div></div>
+  <div id="dsec"></div>
+</aside>
 <script>
 /*COMMON*/
 </script>
@@ -117,9 +142,10 @@ const L = { uz: {}, ru: {}, en: {} };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const u = k => tx(BIO.ui[k]);
 const lab = k => tx(BIO.lab[k]);
-const ST = { c: 0, k: 0, open: ['why'], pg: 0, view: '3', side: null, pv: 'real', rm: 0 };
+const ST = { c: 0, k: 0, open: ['why'], pg: 0, view: '3', side: null, pv: 'real', rm: 0, part: '', flat: false, cut: null };
 const CUR = () => BIO.courses[ST.c], TP = () => CUR().topics[ST.k];
-const MISS = [['why', '💡'], ['th', '📖'], ['dr', '🧊']];
+const MISS = [['why', '💡', '#ff8a3d'], ['th', '📖', '#13a58a'], ['dr', '🧊', '#3a86ff']];
+const mName = m => u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : 'why');
 const hasDraw = tp => !!(tp.scene || tp.frame || tp.dent);
 // ---------- the topic list: years, then courses, then topics ----------
 function renderList() {
@@ -134,8 +160,10 @@ function renderList() {
 function renderHead() {
   const c = CUR(), tp = TP();
   const sub = [c.year ? u('year').replace('{n}', c.year) : u('extra'), c.sem ? u('sem').replace('{n}', c.sem) : '', c.code].filter(Boolean).join(' · ');
-  $('hd').innerHTML = `<div class="sub">${c.ic} ${esc(tx(c.t))} · ${esc(sub)}</div><h1>${ST.k + 1}. ${esc(tx(tp.t))}</h1>`
-    + `<span class="chip${c.src === 'check' ? ' check' : ''}">${esc(u(c.src === 'prog' ? 'prog' : c.src))}</span>`;
+  $('hd').innerHTML = `<span class="tic">${c.ic}</span><div class="sub">${esc(tx(c.t))} · ${esc(sub)}</div><h1>${ST.k + 1}. ${esc(tx(tp.t))}</h1>`;
+  $('msL').textContent = u('missions');
+  $('missions').innerHTML = MISS.filter(([m]) => m !== 'dr' || hasDraw(tp)).map(([m, i, col]) => `<button class="ms${ST.open.includes(m) ? ' on' : ''}" data-m="${m}" style="--mc:${col}"><span class="mi">${i}</span>`
+    + `<span><b>${esc(mName(m))}</b><small>${esc(u(m + 'S'))}</small></span><span class="ch" data-plus="${m}" role="button" title="${esc(u('add'))}" aria-label="${esc(u('add'))}">${ST.open.includes(m) ? '✓' : '+'}</span></button>`).join('');
   $('miss').innerHTML = MISS.filter(([m]) => m !== 'dr' || hasDraw(tp)).map(([m, i]) => `<button class="mc${ST.open.includes(m) ? ' on' : ''}" data-m="${m}"><span class="i">${i}</span>${esc(u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : 'why'))}`
     + `<span class="pl2" data-plus="${m}" role="button" aria-label="${esc(u('add'))}" title="${esc(u('add'))}">+</span></button>`).join('');
 }
@@ -143,10 +171,10 @@ function renderHead() {
 function renderPanes() {
   const tp = TP(); ST.open = ST.open.filter(m => m !== 'dr' || hasDraw(tp)); if (!ST.open.length) ST.open = ['why'];
   const P = $('panes'); P.style.setProperty('--n', ST.open.length);
-  P.innerHTML = ST.open.map(m => `<section class="pane" data-m="${m}"><div class="ph">${MISS.find(x => x[0] === m)[1]} ${esc(u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : 'why'))}<button class="x" data-x="${m}" aria-label="${esc(u('close'))}">✕</button></div>${body(m, tp)}</section>`).join('');
+  P.innerHTML = ST.open.map(m => `<section class="pane" data-m="${m}"><div class="ph">${MISS.find(x => x[0] === m)[1]} ${esc(mName(m))}<button class="x" data-x="${m}" aria-label="${esc(u('close'))}">✕</button></div>${body(m, tp)}</section>`).join('');
   if (ST.open.includes('th')) requestAnimationFrame(() => paginate(false));
   if (ST.open.includes('dr')) mountDraw(tp);
-  fit();
+  side(); fit();
 }
 function body(m, tp) {
   if (m === 'why') return `<div class="pb why"><p>${esc(tx(tp.why))}</p><h3>${esc(u('theory'))}</h3><div class="toc">${tp.th.map((b, i) => `<button data-toc="${i}"><b>${i + 1}</b><span>${esc(tx(b[0]))}</span></button>`).join('')}</div>`
@@ -155,16 +183,20 @@ function body(m, tp) {
     + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
   // the drawing
   if (tp.scene) return `<div class="pb dr"><div class="stg" id="stg"><span class="bdg" hidden></span><span class="hint">↻ ${esc(u('drag'))}</span>`
-    + (tp.real ? `<div class="vt pv">${[['real', '📷'], ['sx', '✏️']].map(([v, i]) => `<button data-pv="${v}">${i} ${esc(u(v === 'real' ? 'real' : 'scheme'))}</button>`).join('')}</div><div class="rch"></div><div class="crd"></div>` : '') + `</div></div>`;
+    + (tp.real ? `<div class="vt pv">${[['real', '📷'], ['sx', '✏️']].map(([v, i]) => `<button data-pv="${v}">${i} ${esc(u(v === 'real' ? 'real' : 'scheme'))}</button>`).join('')}</div><div class="rch"></div><div class="crd"></div>` : '')
+    + `<div class="tools"><span class="d32">${['3', '2'].map(v => `<button data-fl="${v}">${v}D</button>`).join('')}</span><button data-cut="1">✂ ${esc(u('cut'))}</button><input type="range" min="0" max="100" value="50" class="cutr" aria-label="${esc(u('cut'))}" hidden></div></div></div>`;
   if (tp.dent) { const d2 = DANIM[tp.dent];
     return `<div class="pb dr"><div class="stg" id="stg" data-v="${d2 ? ST.view : '3'}">${d2 ? `<div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>${d2()}` : ''}<span class="bdg" hidden></span></div>`
       + (tp.cap ? `<div class="cap2">▶ ${esc(tx(tp.cap))}</div>` : '') + (tp.frame2 ? `<a class="lk" href="${tp.frame2}">🦷 ${esc(u('open3'))} ›</a>` : '') + `</div>`; }
-  if (tp.frame) return `<div class="pb dr"><iframe class="frm" src="${tp.frame}" loading="lazy" title="3D"></iframe><a class="lk" href="${tp.frame}">🫀 ${esc(u('open3'))} ›</a></div>`;
+  if (tp.frame) return `<div class="pb dr"><iframe class="frm" src="${tp.frame}" loading="lazy" title="3D"></iframe><a class="lk" href="${tp.frame}">🔗 ${esc(u("open3"))} ›</a></div>`;
   return `<div class="pb"><p class="none">${esc(u('nodraw'))}</p></div>`;
 }
 // the real plants: which one is shown (chips when a topic has several) and its credit (the model's author, CC BY 4.0)
 function drawUI(tp) {
-  const box = document.querySelector('#panes #stg'); if (!box || !tp.real) return; const real = ST.pv === 'real', nm = tp.real[Math.min(ST.rm, tp.real.length - 1)], m = BIO.real[nm];
+  const box = document.querySelector('#panes #stg'); if (!box) return; const tl = box.querySelector('.tools');
+  if (tl) { const sx = !tp.real || ST.pv !== 'real'; tl.querySelector('.d32').hidden = !sx; tl.querySelectorAll('[data-fl]').forEach(b => b.classList.toggle('on', (b.dataset.fl === '2') === (ST.flat && sx)));
+    tl.querySelector('[data-cut]').classList.toggle('on', ST.cut != null); const rg = tl.querySelector('.cutr'); rg.hidden = ST.cut == null; if (ST.cut != null) rg.value = Math.round(ST.cut * 100); }
+  if (!tp.real) return; const real = ST.pv === 'real', nm = tp.real[Math.min(ST.rm, tp.real.length - 1)], m = BIO.real[nm];
   box.dataset.pv = ST.pv; box.querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === ST.pv));
   box.querySelector('.rch').innerHTML = real && tp.real.length > 1 ? tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}">${esc(tx(BIO.real[r].t))}</button>`).join('') : '';
   box.querySelector('.crd').innerHTML = real ? `<i>${esc(tx(m.t))}${m.la ? ` · <em>${esc(m.la)}</em>` : ''}</i><a href="https://sketchfab.com/models/${esc(m.cr[2])}" target="_blank" rel="noopener">${esc(m.cr[0])}</a> · ${esc(m.cr[1])} · CC BY 4.0` : '';
@@ -173,6 +205,20 @@ function mountDraw(tp) {
   const box = document.querySelector('#panes #stg'); if (!box) return; drawUI(tp);
   if (window.MQDRAW) window.MQDRAW.mount(box, tp); else window.MQDRAW_PENDING = [box, tp];
 }
+// ---------- the right panel's drawing section: the parts (tap one to read about it), what happens, the stages ----------
+function side() {
+  const tp = TP(), D = $('dsec'), ps = window.MQDRAW && window.MQDRAW.plant;
+  if (!ST.open.includes('dr') || !tp.scene || !ps) { D.innerHTML = tp.scene && !ST.open.includes('dr') ? `<div class="sech"><span>${esc(u('parts'))}</span><i></i></div><p class="ovw">${esc(u('openDr'))}</p>` : ''; return; }
+  const real = tp.real && ST.pv === 'real', parts = [...new Set(ps.parts)].filter(k => k !== 'name'), steps = !real && ps.steps, d = BIO.parts[ST.part];
+  const nm = real ? tp.real[Math.min(ST.rm, tp.real.length - 1)] : '', ov = real ? u('realOv').replace('{n}', tx(BIO.real[nm].t)) : tx(BIO.ov[tp.scene]);
+  D.innerHTML = `<div class="sech"><span>${esc(u('happens'))}</span><i></i></div><p class="ovw">${esc(ov)}</p>`
+    + (steps ? `<div class="sech"><span>${esc(u('stages'))}</span><i></i></div><div class="stp">${steps.map((k, i) => `<button data-st="${i}" class="${i === ps.step ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(lab(k))}</b><span>${esc(tx(BIO.parts[k]))}</span></span></button>`).join('')}</div>` : '')
+    + (parts.length ? `<div class="sech"><span>${esc(u('parts'))}</span><i></i></div>` + (d && parts.includes(ST.part) ? `<div class="pinfo"><b>${esc(lab(ST.part))}</b>${esc(tx(d))}</div>` : `<p class="ovw">${esc(u('tapPart'))}</p>`)
+      + `<div class="parts">${parts.map(k => `<button data-pt="${k}" class="${k === ST.part ? 'on' : ''}">${esc(lab(k))}</button>`).join('')}</div>` : '');
+}
+function pick(k) { ST.part = ST.part === k ? '' : k; const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.focus(ST.part); side();
+  const b = document.querySelector(`#dsec [data-pt="${k}"]`); if (b && ST.part) b.scrollIntoView({ block: 'nearest' }); }
+function stepOn(i) { document.querySelectorAll('#dsec [data-st]').forEach(b => b.classList.toggle('on', +b.dataset.st === i)); }
 // the text grows with its pane (as in the maths theory): never smaller, at most 1.35x
 function fit() { document.querySelectorAll('#panes .pane').forEach(p => { const b = p.querySelector('.pb'); if (!b) return;
   const fz = Math.max(1, Math.min(p.clientWidth / 620, p.clientHeight / 560, 1.35)); b.style.setProperty('--fz', fz.toFixed(3)); }); }
@@ -206,7 +252,7 @@ function step(d) {
 }
 // ---------- navigation ----------
 function go(c, k, keepOpen) {
-  const same = c === ST.c && k === ST.k; ST.c = c; ST.k = k; if (!same) ST.rm = 0;
+  const same = c === ST.c && k === ST.k; ST.c = c; ST.k = k; if (!same) { ST.rm = 0; ST.part = ''; }
   if (!keepOpen && !same) ST.open = ['why'];
   try { history.replaceState(null, '', '#' + CUR().id + '.' + (k + 1)); localStorage.setItem('matqalqon-biol', CUR().id + '.' + (k + 1)); } catch (e) {}
   render(); document.body.classList.remove('side');
@@ -221,8 +267,12 @@ function openM(m, plus) {
   renderHead(); renderPanes();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-pv],[data-rm],.sp,.sx,#tog'); if (!t) return; const d = t.dataset;
-  if (d.pv || d.rm !== undefined) { if (d.pv) ST.pv = d.pv; else ST.rm = +d.rm; mountDraw(TP()); return; }
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-pv],[data-rm],[data-pt],[data-st],[data-fl],[data-cut],.sp,.sx,#tog'); if (!t) return; const d = t.dataset;
+  if (d.pv || d.rm !== undefined) { if (d.pv) ST.pv = d.pv; else ST.rm = +d.rm; ST.part = ''; mountDraw(TP()); side(); return; }
+  if (d.pt) { pick(d.pt); return; }
+  if (d.st !== undefined) { const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.seek(+d.st); stepOn(+d.st); return; }
+  if (d.fl) { ST.flat = d.fl === '2'; const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.set2D(ST.flat); drawUI(TP()); return; }
+  if (d.cut) { ST.cut = ST.cut == null ? 0.5 : null; const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.setCut(ST.cut); drawUI(TP()); return; }
   if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
   if (d.plus) { e.stopPropagation(); openM(d.plus, true); return; }
   if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { ST.c = ci; renderList(); return; } go(ci, 0); return; }
@@ -235,6 +285,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('sx')) { step(1); return; }
   if (d.m) { openM(d.m); return; }
 });
+document.addEventListener('input', e => { if (!e.target.classList.contains('cutr')) return; ST.cut = e.target.value / 100; const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.setCut(ST.cut); });
 document.addEventListener('keydown', e => { if (!ST.open.includes('th') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
 let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); paginate(true); }, 120); });
@@ -246,9 +297,9 @@ function fromHash() {
   if (ci >= 0) { ST.c = ci; ST.k = Math.max(0, Math.min(BIO.courses[ci].topics.length - 1, (+n || 1) - 1)); }
 }
 addEventListener('hashchange', () => { const k0 = ST.c + '.' + ST.k; fromHash(); if (ST.c + '.' + ST.k !== k0) ST.rm = 0; ST.open = ['why']; render(); });
-$('brand').innerHTML = BRAND; langBar(() => { render(); if (window.MQDRAW) window.MQDRAW.relabel(); });
+$('brand').innerHTML = BRAND; langBar(() => { render(); if (window.MQDRAW) window.MQDRAW.relabel(); side(); });
 fromHash(); render();
-window.BIOX = { ST, go, openM, step, PG };
+window.BIOX = { ST, go, openM, step, PG, side, pick, stepOn };
 </script>
 <script type="module">
 // The drawings: the botany and cell scenes (plant_stage.js) and the dentistry scenes (dental_stage.js), one canvas each.
@@ -258,6 +309,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 /*PSTAGE*/
 /*DSTAGE*/
 const lab = k => { const v = BIO.lab[k]; return v ? (v[LANG] || v.uz) : ''; };
@@ -267,12 +319,11 @@ let PS = null, DS = null;
 const GL = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const loadPlant = n => new Promise((ok, no) => { const f = 'p_' + n; if (window.MQDETAIL && window.MQDETAIL[f]) return ok(f); const s = document.createElement('script'); s.src = `bio/detail/${f}.js`; s.onload = () => ok(f); s.onerror = no; document.head.appendChild(s); })
   .then(async f => { await MeshoptDecoder.ready; const bin = Uint8Array.from(atob(window.MQDETAIL[f]), c => c.charCodeAt(0)); return (await new Promise((r, j) => GL.parse(bin.buffer, '', r, j))).scene; });
-const POPT = { load: loadPlant, env: undefined, name: n => { const m = BIO.real[n]; return m ? (m.t[LANG] || m.t.uz) : ''; }, wait: () => BIO.ui.loading[LANG] };
+const POPT = { load: loadPlant, onParts: () => BIOX.side(), onStep: i => BIOX.stepOn(i), onPick: k => BIOX.pick(k), name: n => { const m = BIO.real[n]; return m ? (m.t[LANG] || m.t.uz) : ''; }, wait: () => BIO.ui.loading[LANG] };
 function mount(box, tp) {
   if (tp.scene) { if (PS === null) PS = plantStage(lab, POPT) || false; if (!PS) { box.innerHTML = `<p class="none">${BIO.ui.no3d[LANG]}</p>`; return; }
-    if (POPT.env === undefined) { try { POPT.env = new THREE.PMREMGenerator(PS.renderer).fromScene(new RoomEnvironment(), 0.04).texture; } catch (e) { POPT.env = null; } }
-    if (tp.real && BIOX.ST.pv === 'real') { const nm = tp.real[Math.min(BIOX.ST.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam); }
-    else PS.mountIn(box, tp.scene); return; }
+    const S = BIOX.ST; if (tp.real && S.pv === 'real') { const nm = tp.real[Math.min(S.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam, m.cap); }
+    else { PS.mountIn(box, tp.scene); PS.set2D(S.flat); } PS.setCut(S.cut); PS.focus(S.part); BIOX.side(); return; }
   if (tp.dent) { if (DS === null) DS = dentalStage(COL) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
 }
 window.MQDRAW = { mount, relabel: () => PS && PS.relabel(), get plant() { return PS; }, get dent() { return DS; } };

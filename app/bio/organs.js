@@ -5,7 +5,7 @@
 //    parts, key facts and "how it works" (an animation and a guided tour);
 //  - every other organ is its anatomy mesh from the body (BodyParts3D packs bio/core|musc.js, CC BY-SA; the shapes the
 //    body draws in code come from bio/drawn.js, made by tools/bio/drawn.py) with its card from content/bio/organs.py;
-//  - 🩻 scan: the organ in X-ray on a dark screen, its inner tissues, vessels and nerves lit, a scan line sweeping it.
+//  - 🔬 scan: the organ in X-ray on a dark screen, its inner tissues, vessels and nerves lit, a scan line sweeping it.
 // Thumbnails: bio/thumbs.js (tools/bio/thumbs.py).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -19,7 +19,7 @@ const L = {
     rot: 'Aylantir', zin: 'Yaqin', zout: 'Uzoq', cut: 'Kesim', lab: 'Belgilar', how: 'Ishlashi', reset: 'Joyiga', scan: 'Skan',
     noteT: 'Maslahat', noteB: "A'zoni sichqoncha yoki barmoq bilan aylantiring. Nuqtalarni bosing — qism nomi chiqadi. «Skan» a'zo ichini MRT kabi ko'rsatadi.",
     facts: 'ASOSIY FAKTLAR', parts: 'QISMLARI', does: 'VAZIFASI', who: 'KIM DAVOLAYDI', where: 'QAYERDA', dent: 'Stomatologiya', inBody: "🧍 Tanada ko'rish", play: '▶ Qanday ishlaydi', stop: '⏸ To\'xtatish',
-    scanB: '🩻 Ichini skanerlash', scanX: '✕ Skanni yopish', uni: "Universitet darajasi", ai: "🤖 AI dan so'rash", aiQ: n => `«${n}» haqida talabaga o'zbek tilida tushuntiring: tuzilishi, vazifasi va asosiy kasalliklari.`,
+    scanB: '🔬 Ichini skanerlash', scanX: '✕ Skanni yopish', uni: "Universitet darajasi", ai: "🤖 AI dan so'rash", aiQ: n => `«${n}» haqida talabaga o'zbek tilida tushuntiring: tuzilishi, vazifasi va asosiy kasalliklari.`,
     scanT: 'SKAN', sTis: "a'zo to'qimalari", sArt: 'arteriyalar', sVein: 'venalar', sNerve: 'nervlar',
     weight: 'Vazni', size: "O'lchami", work: 'Ishi', flow: 'Oqim', count: 'Soni', note: 'Qiziq', time: 'Vaqt', fav: 'Sevimlilar', none: "Hech narsa topilmadi.",
     nogl: "Brauzeringiz 3D grafikani (WebGL) ko'rsata olmaydi.", math: 'Matematika', body: 'Tana 3D', model: '3D model', ana: 'Anatomiya' },
@@ -27,7 +27,7 @@ const L = {
     rot: 'Вращать', zin: 'Ближе', zout: 'Дальше', cut: 'Разрез', lab: 'Метки', how: 'Работа', reset: 'Сброс', scan: 'Скан',
     noteT: 'Подсказка', noteB: 'Вращайте орган мышью или пальцем. Нажмите на точку — появится название части. «Скан» показывает орган изнутри, как МРТ.',
     facts: 'ГЛАВНЫЕ ФАКТЫ', parts: 'ЧАСТИ', does: 'ФУНКЦИЯ', who: 'КТО ЛЕЧИТ', where: 'ГДЕ', dent: 'Стоматология', inBody: '🧍 Показать в теле', play: '▶ Как это работает', stop: '⏸ Стоп',
-    scanB: '🩻 Сканировать изнутри', scanX: '✕ Закрыть скан', uni: 'Университетский уровень', ai: '🤖 Спросить ИИ', aiQ: n => `Объясни студенту на русском языке, что такое «${n}»: строение, функции и основные болезни.`,
+    scanB: '🔬 Сканировать изнутри', scanX: '✕ Закрыть скан', uni: 'Университетский уровень', ai: '🤖 Спросить ИИ', aiQ: n => `Объясни студенту на русском языке, что такое «${n}»: строение, функции и основные болезни.`,
     scanT: 'СКАН', sTis: 'ткани органа', sArt: 'артерии', sVein: 'вены', sNerve: 'нервы',
     weight: 'Масса', size: 'Размер', work: 'Работа', flow: 'Поток', count: 'Число', note: 'Интересно', time: 'Время', fav: 'Избранное', none: 'Ничего не найдено.',
     nogl: 'Ваш браузер не может показать 3D-графику (WebGL).', math: 'Математика', body: 'Тело 3D', model: '3D-модель', ana: 'Анатомия' },
@@ -35,7 +35,7 @@ const L = {
     rot: 'Rotate', zin: 'Closer', zout: 'Farther', cut: 'Section', lab: 'Labels', how: 'Works', reset: 'Reset', scan: 'Scan',
     noteT: 'Tip', noteB: 'Turn the organ with the mouse or a finger. Press a dot to see the name of that part. "Scan" shows the inside of the organ, like an MRI.',
     facts: 'KEY FACTS', parts: 'PARTS', does: 'WHAT IT DOES', who: 'WHO TREATS IT', where: 'WHERE', dent: 'Dentistry', inBody: '🧍 See it in the body', play: '▶ How it works', stop: '⏸ Stop',
-    scanB: '🩻 Scan the inside', scanX: '✕ Close the scan', uni: 'University level', ai: '🤖 Ask AI', aiQ: n => `Explain to a student in English what the "${n}" is: its structure, its functions and its main diseases.`,
+    scanB: '🔬 Scan the inside', scanX: '✕ Close the scan', uni: 'University level', ai: '🤖 Ask AI', aiQ: n => `Explain to a student in English what the "${n}" is: its structure, its functions and its main diseases.`,
     scanT: 'SCAN', sTis: 'organ tissue', sArt: 'arteries', sVein: 'veins', sNerve: 'nerves',
     weight: 'Weight', size: 'Size', work: 'Work', flow: 'Flow', count: 'Count', note: 'Did you know', time: 'Time', fav: 'Favourites', none: 'Nothing found.',
     nogl: 'Your browser cannot show 3D graphics (WebGL).', math: 'Maths', body: 'Body 3D', model: '3D model', ana: 'Anatomy' } };
@@ -182,7 +182,7 @@ function tissueMat(key) {
   m.customProgramCacheKey = () => 'tissue-lib';
   return TMAT[key] = m;
 }
-// 🩻 the scan: X-ray light (bright edges, clear inside) on a dark screen, and a scan line sweeping up and down
+// 🔬 the scan: X-ray light (bright edges, clear inside) on a dark screen, and a scan line sweeping up and down
 const XR = { uY0: { value: -1 }, uY1: { value: 1 } };
 function xrayMat(col, k = 1, add = true) {   // add: glowing (vessels); else layers blend towards the colour and never burn to white (tissue)
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, clipping: true,
@@ -242,7 +242,7 @@ async function startScan() {
   MODEL.visible = false; PIV.add(A);   // the realistic model and the atlas never line up exactly: the scan shows the atlas alone
   SCAN = A; SCANF = f; PED.visible = false;
   const has = id => ves.children.some(m => m.userData.id === id);
-  $('scanL').innerHTML = `<b>🩻 ${esc(u('scanT'))}</b><i style="background:#bfe6ff"></i>${esc(u('sTis'))}<br>` + [['arteries', '#ff4d4d', 'sArt'], ['veins', '#4d82ff', 'sVein'], ['nerves', '#ffd84d', 'sNerve']]
+  $('scanL').innerHTML = `<b>🔬 ${esc(u('scanT'))}</b><i style="background:#bfe6ff"></i>${esc(u('sTis'))}<br>` + [['arteries', '#ff4d4d', 'sArt'], ['veins', '#4d82ff', 'sVein'], ['nerves', '#ffd84d', 'sNerve']]
     .filter(([id]) => has(id) || (id === 'arteries' && has('aorta')) || (id === 'veins' && has('venacava')) || (id === 'nerves' && has('spinalcord'))).map(([, c, k]) => `<i style="background:${c}"></i>${esc(u(k))}`).join('<br>');
 }
 function endScanObjects() {
@@ -424,7 +424,7 @@ function renderList() {
   const on = L.querySelector('.row.on'); if (on && !renderList.done) { renderList.done = true; on.scrollIntoView({ block: 'nearest' }); }
 }
 const o_la = e => orgOf(e).la || '';
-const TOOLS = [['rot', '⟳', 'rot'], ['in', '＋', 'zin'], ['out', '－', 'zout'], ['cut', '◐', 'cut'], ['scan', '🩻', 'scan'], ['lab', '◉', 'lab'], ['how', '▶', 'how'], ['reset', '↺', 'reset']];
+const TOOLS = [['rot', '⟳', 'rot'], ['in', '＋', 'zin'], ['out', '－', 'zout'], ['cut', '◐', 'cut'], ['scan', '🔬', 'scan'], ['lab', '◉', 'lab'], ['how', '▶', 'how'], ['reset', '↺', 'reset']];
 function renderTools() {
   const on = { rot: ST.rot, cut: ST.cut, lab: ST.labels, how: ST.play, scan: ST.scan }, e = BY[ST.f] || {};
   $('tools').innerHTML = TOOLS.filter(([k]) => !(k === 'lab' && !(e.parts || []).length) && !(k === 'how' && !(e.steps || []).length && (e.anim || 'none') === 'none')).map(([k, ic, t]) => `<button data-tool="${k}" class="${on[k] ? 'on' : ''}" title="${esc(u(t))}">${ic}<small>${esc(u(t))}</small></button>`).join('');

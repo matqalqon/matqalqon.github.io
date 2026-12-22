@@ -572,6 +572,8 @@ const CREDIT = {
   liver: ['Human liver and gallbladder', 'ElliotSS', 'human-liver-and-gallbladder-6c4e9bd0d49f4828b804259330c0c6c4'],
   intestine: ['Small and large intestine', 'antonia.sundberg', 'small-and-large-intestine-8a1ca8e3ca224cdeb9264674416bde38'],
   kidney: ['Kidney', 'cgmac', 'kidney-686992c2a7fb456eaa8997b0366f4062'],
+  kidneys2: ['Human Kidney', 'neshallads', 'human-kidney-e1476ceb1e3b4412af5418eee9c5ed08'],
+  breast: ['Human Female Breast Anatomy', 'docjana', 'human-female-breast-anatomy-e521ddef44924d67a612d41764779505'],
   uterus: ['Uterus', 'Beste Zengin', 'uterus-0c543295600d4feaa3bf723cc1bb1730'],
   pancreas: ['Pancreas', 'CAPTAAINRO', 'pancreas-393c64c5d3644a5ea9a598354ce6e749'],
   mouth: ['Human mouth detailed', 'Mince', 'human-mouth-detailed-522eda0ec0e3413a914b1b298a791320'],
@@ -582,13 +584,13 @@ const CREDIT = {
 // organ -> model file, the organs whose size it takes (ref), the parts to show (only), a turn to face the viewer (ry)
 const DETAIL = { heart: { f: 'heart' }, cerebrum: { f: 'brain', ref: ['cerebrum', 'cerebellum'], only: /Lobe_Lobe/ },
   cerebellum: { f: 'brain', ref: ['cerebrum', 'cerebellum'], only: /Cerebllum/ },
-  lungR: { f: 'lungs', ref: ['lungR', 'lungL'] }, lungL: { f: 'lungs', ref: ['lungR', 'lungL'] }, bronchi: { f: 'lungs', ref: ['lungR', 'lungL'] },
-  trachea: { f: 'lungs', ref: ['lungR', 'lungL'] }, stomach: { f: 'stomach' }, eye: { f: 'eye', one: true },
+  lungR: { f: 'lungs', ref: ['lungR', 'lungL'], hl: /part02/, pl: [-1, 0, 0, 0, 0, 0] }, lungL: { f: 'lungs', ref: ['lungR', 'lungL'], hl: /part02/, pl: [1, 0, 0, 0, 0, 0] },
+  bronchi: { f: 'lungs', ref: ['lungR', 'lungL'], hl: /part01/, pl: [0, -1, 0, 0, 0.165, 0] }, trachea: { f: 'lungs', ref: ['lungR', 'lungL'], hl: /part01/, pl: [0, 1, 0, 0, 0.165, 0] }, stomach: { f: 'stomach' }, eye: { f: 'eye', one: true },
   liver: { f: 'liver', ry: Math.PI / 2 }, gallbladder: { f: 'liver', ref: ['liver'], ry: Math.PI / 2 },
   smallint: { f: 'intestine', ref: ['smallint', 'largeint'], only: /Tunntarm/ }, largeint: { f: 'intestine', ref: ['smallint', 'largeint'], only: /Tjocktarm/ },
-  kidneys: { f: 'kidney', one: true }, uterus: { f: 'uterus' }, ovaries: { f: 'uterus', ref: ['uterus', 'ovaries', 'tubes'] },
-  tubes: { f: 'uterus', ref: ['uterus', 'ovaries', 'tubes'] }, pancreas: { f: 'pancreas' }, tongue: { f: 'mouth', ref: ['teeth'] }, teeth: { f: 'mouth', ref: ['teeth'] },
-  diaphragm: { f: 'diaphragm' }, skull: { f: 'skull', ref: ['skull', 'mandible'], ry: SKULL_RY }, mandible: { f: 'skull', ref: ['skull', 'mandible'], ry: SKULL_RY },
+  kidneys: { f: 'kidneys2' }, uterus: { f: 'uterus' }, breasts: { f: 'breast', one: true, ry: -Math.PI, ghost: /Body|Julie/, side: 1, k: 1.9 },
+  pancreas: { f: 'pancreas', wet: 1 }, tongue: { f: 'mouth', ref: ['teeth'] }, teeth: { f: 'mouth', ref: ['teeth'] },
+  diaphragm: { f: 'diaphragm' }, skull: { f: 'skull', ref: ['skull', 'mandible'], ry: SKULL_RY },
   ear: { f: 'ear', one: true }, spine: { f: 'spine', only: /Atlas|Axis|_[CTL]\d\d_|Sacrum|Intervertabral/ } };
 const DET = new THREE.Group(); DET.visible = false; ROOT.add(DET);
 const DETF = {};   // file -> Promise of the model's scene
@@ -611,21 +613,42 @@ function showDetail(id) {   // put the close-up of organ id on the stage (null: 
   return loadDetail(d.f).then(sc => {
     if (ST.sel !== id || !ST.focus || ST.focus.kind !== 'organ') return false;
     DET.clear(); const m = sc; m.rotation.set(0, d.ry || 0, 0); m.position.set(0, 0, 0); m.scale.setScalar(1);
+    const gh = []; m.traverse(o => { if (o.userData.gh) gh.push(o); else if (o.isMesh && o.userData.m0) { o.material = o.userData.m0; } }); gh.forEach(o => o.parent.remove(o));
     m.traverse(o => { if (o.isMesh) o.visible = !d.only || d.only.test(o.name) || d.only.test(o.parent && o.parent.name || ''); });
     m.updateMatrixWorld(true);
     // size: as large as the anatomy mesh of the organ(s) it stands for (for a pair, one of the two); place: on that organ
-    const all = new THREE.Box3().setFromObject(m), ref = new THREE.Box3();
+    const sizeOf = o => o.isMesh && o.visible && !(d.ghost && d.ghost.test(o.name)), all = new THREE.Box3(), ref = new THREE.Box3(); m.traverse(o => { if (sizeOf(o)) all.expandByObject(o); });
     (d.ref || [id]).forEach(r => G[r] && G[r].children.length && ref.expandByObject(G[r]));
     if (ref.isEmpty()) return false;
     const rs = ref.getSize(V(0, 0, 0)), ms = all.getSize(V(0, 0, 0));
     const k = (d.one ? Math.max(rs.y, rs.z) : Math.max(rs.x, rs.y, rs.z)) / Math.max(ms.x, ms.y, ms.z);
-    m.scale.setScalar(k); m.updateMatrixWorld(true);
-    const vis = new THREE.Box3(); m.traverse(o => { if (o.isMesh && o.visible) vis.expandByObject(o); });
+    m.scale.setScalar(k * (d.k || 1)); m.updateMatrixWorld(true);
+    const vis = new THREE.Box3(); m.traverse(o => { if (sizeOf(o)) vis.expandByObject(o); });
     const c = (vis.isEmpty() ? all : vis).getCenter(V(0, 0, 0)), rc = ref.getCenter(V(0, 0, 0));
     if (d.one) rc.x = center(id).x;
+    if (d.side) { const bb = new THREE.Box3(); G[id].children.forEach(ch => { const b = new THREE.Box3().setFromObject(ch); if (!b.isEmpty() && b.getCenter(V(0, 0, 0)).x * d.side > 0) bb.union(b); }); if (!bb.isEmpty()) rc.copy(bb.getCenter(V(0, 0, 0))); }
     m.position.sub(c).add(rc); DET.add(m); DET.updateMatrixWorld(true); DET.userData.id = id; DET.userData.k = 1; DET.visible = true;
+    detSplit(m, d);
     applyLook(); return true;
   }).catch(e => { console.error('body: no close-up for', id, e); return false; });
+}
+
+// the chosen part of a model shared by several organs (the windpipe in the lungs' model, one lung of two) is lit; the rest is a ghost
+function ghostMat(m0, cp) { const g = m0.clone(); g.transparent = true; g.opacity = 0.14; g.depthWrite = false; if (g.emissive) g.emissive.set('#000'); g.clippingPlanes = cp || null; return g; }
+function detSplit(m, d) {
+  const meshes = []; m.traverse(o => { if (o.isMesh && o.visible) meshes.push(o); });
+  meshes.forEach(o => { if (!o.userData.m0) o.userData.m0 = o.material; });
+  if (d.wet) meshes.forEach(o => { const w = o.userData.m0.clone(); w.roughness = 0.32; if ('clearcoat' in w) { w.clearcoat = 0.6; w.clearcoatRoughness = 0.25; } w.envMapIntensity = 1.3; o.material = w; });
+  if (d.ghost) meshes.forEach(o => { if (d.ghost.test(o.name)) o.material = ghostMat(o.userData.m0); });
+  if (!d.hl) return;
+  let P = null;
+  if (d.pl) { const n = new THREE.Vector3(d.pl[0], d.pl[1], d.pl[2]).applyQuaternion(m.getWorldQuaternion(new THREE.Quaternion())).normalize();
+    const pt = m.localToWorld(new THREE.Vector3(d.pl[3], d.pl[4], d.pl[5])); P = new THREE.Plane().setFromNormalAndCoplanarPoint(n, pt); }
+  meshes.forEach(o => {
+    if (!d.hl.test(o.name)) { o.material = ghostMat(o.userData.m0); return; }
+    if (!P) return;
+    const lit = o.userData.m0.clone(); lit.clippingPlanes = [P]; if (lit.emissive) { lit.emissive.set('#ffd2b0'); lit.emissiveIntensity = 0.12; } o.material = lit;
+    const back = new THREE.Mesh(o.geometry, ghostMat(o.userData.m0, [P.clone().negate()])); back.userData.gh = 1; back.userData.det = true; o.add(back); });
 }
 
 // --- landmarks measured from the meshes (s = +1 the person's left, -1 the right) ---
@@ -693,9 +716,11 @@ sides(s => {
   put('lymphnodes', vtube([V(0.05, 9.95, -0.3), V(0.08, 11.5, -0.4), V(0.05, 13.0, -0.3), V(0.25, 13.6, -0.05), V(0.38, 13.5, 0.1)], 0.02, 50, 6)); }
 
 // --- thyroid and parathyroids ---
-sides(s => { put('thyroid', deform(ellGeo(V(0, 0, 0), [0.08, 0.2, 0.07]), v => { v.z += 0.04 * (v.y / 0.2) * (v.y / 0.2); }).rotateZ(-s * 0.18).translate(s * 0.17, 13.86, 0.1));
-  [13.96, 13.72].forEach(y => put('parathyroid', ellGeo(V(s * 0.19, y, -0.01), [0.032, 0.028, 0.028]))); });
-put('thyroid', ellGeo(V(0, 13.74, 0.18), [0.13, 0.05, 0.04]));
+sides(s => { const lobe = deform(sph(48), v => { const t = v.y, w = 0.78 + 0.3 * Math.max(0, -t) - 0.18 * Math.max(0, t) ** 2;
+    v.x *= 0.072 * w; v.z *= 0.08 * w; v.y *= 0.2; v.z += 0.05 * t * t - 0.035 * s * v.x / 0.07; });
+  put('thyroid', bumpy(lobe, 0.006, 55).rotateZ(-s * 0.16).translate(s * 0.165, 13.86, 0.1));
+  [13.97, 13.73].forEach(y => put('parathyroid', ellGeo(V(s * 0.18, y, 0.005), [0.03, 0.04, 0.018]))); });
+put('thyroid', vtube([V(-0.15, 13.78, 0.15), V(-0.07, 13.75, 0.205), V(0, 13.745, 0.215), V(0.07, 13.75, 0.205), V(0.15, 13.78, 0.15)], t => 0.04 + 0.012 * Math.sin(t * Math.PI), 40, 16));
 
 // --- the female organs (the model is male: these are drawn) ---
 put('uterus', deform(ellGeo(V(0, 0, 0), [0.22, 0.3, 0.14]), v => { v.x *= 1 - 0.5 * Math.max(0, -v.y / 0.3); v.z *= 1 - 0.25 * Math.max(0, -v.y / 0.3); }).rotateX(0.9).translate(0, 8.62, -0.18));
@@ -763,7 +788,8 @@ function applyLook() {
     g.visible = solo ? f.has(id) && !(DET.visible && DET.userData.id === id)
       : glass ? sexOK(id) && (o.sys === 'skin' || (o.sys !== 'musc' && !ST.hidden.has(o.sys)) || !!(f && f.has(id)))
       : visible(id) || !!(f && f.has(id) && sexOK(id));
-    const faded = !solo && f && !f.has(id), on = ST.sel === id, hov = ST.hover === id && !on && !(glass && o.sys === 'skin'), xr = glass && !(f && f.has(id)) && !hov;
+    const near = solo && ST.sel !== id && NEAR[ST.sel] && NEAR[ST.sel].includes(id);
+    const faded = (!solo && f && !f.has(id)) || near, on = ST.sel === id, hov = ST.hover === id && !on && !(glass && o.sys === 'skin'), xr = glass && !(f && f.has(id)) && !hov;
     g.traverse(m => { if (!m.isMesh) return; const mt = m.material;
       // the outer ear, the nose cartilage and the gums belong under the skin: on the bare skeleton they look stuck on
       if (SOFT(id, m)) m.visible = solo || !ST.hidden.has('skin') || !!(f && f.has(id));
@@ -773,11 +799,11 @@ function applyLook() {
       if (id === 'breasts') m.visible = solo || glass || (ST.hidden.has('skin') && !ST.hidden.has('musc')) || !!(f && f.has(id));   // drawn as muscle, with the muscles (under the skin: hidden)
       if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
-      const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
+      const op = xr ? (o.sys === 'skin' ? 0.05 : f ? 0.05 : 0.08) : near ? 0.28 : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
       mt.opacity = op; mt.depthWrite = op >= 0.6;
       mt.blending = xr ? THREE.AdditiveBlending : THREE.NormalBlending;
-      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? 0.35 : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.55) : 0; }
+      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? (solo && NEAR[id] ? 0.6 : 0.35) : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.55) : 0; }
       else if (mt.emissive) { mt.emissive.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.emissiveIntensity = on ? 0.22 : hov ? 0.12 : xr ? 0.5 : 0; } });
   }
   for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
@@ -891,7 +917,8 @@ function openSpec(id) {
 }
 // a joint is shown with the bones that meet in it (its capsule alone would be only a ball)
 const JOINTB = { shoulderj: ['humerus', 'scapula', 'clavicle'], elbowj: ['humerus', 'forearm'], hipj: ['pelvis', 'femur'], kneej: ['femur', 'leg', 'patella'] };
-const orgIds = id => new Set([id, ...(JOINTB[id] || [])]);
+const NEAR = { nose: ['skull', 'pharynx'], mandible: ['skull'], ovaries: ['uterus', 'tubes'], tubes: ['uterus', 'ovaries'], thyroid: ['larynx', 'trachea'], parathyroid: ['thyroid', 'larynx', 'trachea'] };
+const orgIds = id => new Set([id, ...(JOINTB[id] || []), ...(NEAR[id] || [])]);
 function solo(id) {   // fly to the chosen organ, now alone on the stage; models still loading are framed when they arrive
   if (ST.mode === 'glass') { frameIds([id], 2.4); return; }   // see-through: the organ in its place in the whole body
   const k = JOINTB[id] ? 1.1 : 0.9, go = () => { if (ST.sel === id) frameIds([id], k); };
@@ -914,7 +941,7 @@ function renderTabs() {
 }
 const norm = s => String(s || '').toLowerCase().replace(/[ʻʼ'`’]/g, "'");
 function match(v, q) { return ['uz', 'ru', 'en'].some(l => norm(v[l]).includes(q)); }
-function orgRow(id) { const o = ORG[id]; return `<button class="row ${ST.sel === id ? 'on' : ''}" data-org="${id}"><span class="dot" style="--c:${SYS[o.sys].col}"></span><span class="nm">${esc(tx(o.t))}<small>${esc(o.la)}</small></span></button>`; }
+function orgRow(id, from) { const o = ORG[id]; return `<button class="row ${ST.sel === id ? 'on' : ''}" data-org="${id}"${from ? ` data-from="${from}"` : ''}><span class="dot" style="--c:${SYS[o.sys].col}"></span><span class="nm">${esc(tx(o.t))}<small>${esc(o.la)}</small></span></button>`; }
 function specRow(s) { return `<button class="row ${ST.focus && ST.focus.kind === 'spec' && ST.focus.id === s.id ? 'on' : ''}" data-sp="${s.id}"><span class="dot" style="--c:${s.kind === 'doc' ? '#3d8fc4' : s.kind === 'surg' ? '#c45a5a' : '#5a9e4b'}"></span><span class="nm">${esc(tx(s.t))}<small>${esc(tx(s.d))}</small></span></button>`; }
 // the list keeps its scroll place when it is redrawn (picking an organ must not make it jump); a new tab or search starts at the top
 function renderList() { const el = $('list'), k = ST.tab + '|' + ST.q, top = renderList.k === k ? el.scrollTop : 0; renderList.k = k; listHTML(); el.scrollTop = top; }
@@ -929,7 +956,7 @@ function listHTML() {
     el.innerHTML = `<p class="intro">${esc(u('introSys'))}</p>` + D.sys.map(s => {
       const ids = D.org.filter(o => inSys(o, s.id) && sexOK(o.id)), open = ST.focus && ST.focus.kind === 'sys' && ST.focus.id === s.id;
       return `<div class="row ${open ? 'on' : ''}" style="padding:0"><button class="row" data-sys="${s.id}" style="flex:1"><span class="dot" style="--c:${s.col}"></span><span class="nm">${s.ic} ${esc(tx(s.t))}</span><span class="n">${ids.length}</span></button><button class="eye ${ST.hidden.has(s.id) ? 'off' : ''}" data-eye="${s.id}" title="👁">👁</button></div>`
-        + (open || (ST.sel && inSys(ORG[ST.sel], s.id) && ORG[ST.sel].sys === s.id) ? `<div class="sub">${ids.map(o => orgRow(o.id)).join('')}</div>` : '');
+        + (open || (ST.sel && inSys(ORG[ST.sel], s.id) && (ST.from && inSys(ORG[ST.sel], ST.from) ? ST.from : ORG[ST.sel].sys) === s.id) ? `<div class="sub">${ids.map(o => orgRow(o.id, s.id)).join('')}</div>` : '');
     }).join('');
   } else if (ST.tab === 'doc') {
     el.innerHTML = `<p class="intro">${esc(u('introDoc'))}</p><div class="hd">${esc(u('docs'))}</div>` + D.spec.filter(s => s.kind === 'doc').map(specRow).join('') + `<div class="hd">${esc(u('surgs'))}</div>` + D.spec.filter(s => s.kind === 'surg').map(specRow).join('');
@@ -945,7 +972,7 @@ function listHTML() {
 const LAYERS = [['skel', '🦴', 'lBone'], ['musc', '💪', 'lMusc'], ['skin', '🧍', 'lSkin']];
 function renderDock() {
   const lay = LAYERS.map(([k, ic, t]) => `<button class="lay ${ST.hidden.has(k) ? '' : 'on'}" data-layer="${k}" title="${esc(u(t))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
-  const md = [['skel', '🦴', 'mSkel'], ['glass', '🩻', 'mGlass']].map(([k, ic, t]) => `<button class="mode ${ST.mode === k ? 'on' : ''}" data-mode="${k}" title="${esc(u('modeT'))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
+  const md = [['skel', '🦴', 'mSkel'], ['glass', '👁️', 'mGlass']].map(([k, ic, t]) => `<button class="mode ${ST.mode === k ? 'on' : ''}" data-mode="${k}" title="${esc(u('modeT'))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
   $('dock').innerHTML = `<div class="grp">${md}</div>${ST.mode === 'glass' ? '' : `<div class="grp">${lay}</div>`}<div class="grp"><button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset" title="${esc(u('reset'))}">↺</button></div>
     <div class="grp"><button data-sex="${ST.sex === 'm' ? 'f' : 'm'}" class="sexb" title="${esc(u('male'))} / ${esc(u('female'))}">${ST.sex === 'm' ? '♂' : '♀'}<span> ${esc(u(ST.sex === 'm' ? 'male' : 'female').replace(/^[♂♀]\s*/, ''))}</span> ⇄</button></div>
     <div class="grp"><button data-tour class="${TOUR.on ? 'on' : ''}" title="${esc(u('tourT'))}">${esc(u('tour'))}</button></div>
@@ -977,7 +1004,8 @@ document.addEventListener('click', e => {
   if (d.topic) { const n = +d.topic, on = ST.focus && ST.focus.kind === 'topic' && ST.focus.id === n;
     const ids = new Set(topicIds(n)); if (!on) keep(ids);
     setFocus(on ? null : { kind: 'topic', id: n, ids }); renderList(); return; }
-  if (d.org) { if (TOUR.on) { const id = d.org; TOUR.on = false; $('tour').hidden = true; ST.mode = TOUR.mode; renderDock(); applyLook(); openOrgan(id, { fly: true }); } else openOrgan(d.org, { fly: true }); return; }
+  if (d.org) { ST.from = d.from || (ST.focus && ST.focus.kind === 'sys' ? ST.focus.id : null);
+    if (TOUR.on) { const id = d.org; TOUR.on = false; $('tour').hidden = true; ST.mode = TOUR.mode; renderDock(); applyLook(); openOrgan(id, { fly: true }); } else openOrgan(d.org, { fly: true }); return; }
   if (d.sp) { openSpec(d.sp); return; }
   if (d.v) { view(d.v); return; }
   if (d.sex) { ST.sex = d.sex; save(); if (ANIM.ready) realOrgans(); if (ST.sel && !sexOK(ST.sel)) closeCard(); renderDock(); applyLook(); renderList(); return; }

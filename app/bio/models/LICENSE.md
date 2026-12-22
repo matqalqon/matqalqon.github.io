@@ -39,6 +39,8 @@ the original.
 | `liver.js` | [Human liver and gallbladder](https://sketchfab.com/3d-models/human-liver-and-gallbladder-6c4e9bd0d49f4828b804259330c0c6c4) | ElliotSS |
 | `intestine.js` | [Small and large intestine](https://sketchfab.com/3d-models/small-and-large-intestine-8a1ca8e3ca224cdeb9264674416bde38) | antonia.sundberg |
 | `kidney.js` | [Kidney](https://sketchfab.com/3d-models/kidney-686992c2a7fb456eaa8997b0366f4062) | cgmac |
+| `kidneys2.js` | [Human Kidney](https://sketchfab.com/3d-models/human-kidney-e1476ceb1e3b4412af5418eee9c5ed08) | neshallads |
+| `breast.js` | [Human Female Breast Anatomy](https://sketchfab.com/3d-models/human-female-breast-anatomy-e521ddef44924d67a612d41764779505) | docjana |
 | `uterus.js` | [Uterus](https://sketchfab.com/3d-models/uterus-0c543295600d4feaa3bf723cc1bb1730) | Beste Zengin |
 | `pancreas.js` | [Pancreas](https://sketchfab.com/3d-models/pancreas-393c64c5d3644a5ea9a598354ce6e749) | CAPTAAINRO |
 | `mouth.js` | [Human mouth detailed](https://sketchfab.com/3d-models/human-mouth-detailed-522eda0ec0e3413a914b1b298a791320) | Mince |

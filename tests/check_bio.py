@@ -132,6 +132,12 @@ for k, m in P3.MODELS.items():
     check(f'plant {k}: the model file exists', os.path.exists(os.path.join(MODELS, 'detail', f'p_{k}.js')))
     check(f'plant {k}: credited in LICENSE.md', m['uid'] in LIC)
     check(f'plant {k}: every label has a text', all(key == 'name' or key in BC.LAB for key, a in m['labels']))
+import content.bio.plant_parts as PP
+for sc, keys in BC.SCENE_LABELS.items():
+    for k in keys: check(f'plant part {sc}.{k}: described in uz, ru and en', k in PP.DESC and len(PP.DESC[k]) == 3 and all(x.strip() for x in PP.DESC[k]))
+for sc, v in PP.OV.items(): check(f'scene {sc}: "what is happening" in uz, ru and en', len(v) == 3 and all(x.strip() for x in v))
+for sc, st in PP.STEPS.items(): check(f'scene {sc}: every stage is described', all(k in PP.DESC for k in st))
+for f in ['kidneys2', 'breast']: check(f'body close-up {f}.js exists and is credited', os.path.exists(os.path.join(MODELS, 'detail', f + '.js')) and f'`{f}.js`' in LIC)
 used = {n for c in BC.COURSES if isinstance(c['topics'], list) for tp in c['topics'] for n in tp.get('real', [])}
 check('plants: every real plant of a topic exists, and every model is used', used == set(P3.MODELS))
 print(nc, 'course texts,', len(BC.COURSES), 'courses,', len(P3.MODELS), 'real plants')
