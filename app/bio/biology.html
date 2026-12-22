@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MatQalqon — Biologiya</title>
-<meta name="description" content="Biology university courses by year in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Botany with 3D drawings, human anatomy on the 3D body, cytology, genetics, teaching methods and dentistry.">
+<meta name="description" content="Biology university courses by year in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Botany with 3D drawings, human anatomy on the 3D body, teaching methods and dentistry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
@@ -76,10 +76,6 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .frm{flex:1;min-height:300px;border:0;width:100%;display:block;background:#f4f6f8}
 .lk{display:inline-flex;margin:10px 16px;font-weight:700;color:var(--acc2);text-decoration:none}
 .none{padding:30px;color:var(--mut)}
-.pun{padding:18px 22px;overflow:auto}.pun .sel{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.pun select{font:inherit;font-weight:700;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff}
-.pun table{border-collapse:separate;border-spacing:6px}.pun td,.pun th{width:84px;height:74px;text-align:center;border-radius:14px}
-.pun th{background:#f3f5f7;font-size:18px}.pun td{background:#fafbfc;border:1px solid var(--line);font-weight:800;font-size:17px}
 .pea{display:block;width:30px;height:30px;border-radius:50%;margin:4px auto 0;box-shadow:inset -4px -5px 0 rgba(0,0,0,.12)}
 .ratio{margin-top:12px;font-size:1.05em}.ratio b{color:var(--acc2)}
 /* phones: one column, the list slides in */
@@ -152,7 +148,6 @@ function body(m, tp) {
   if (m === 'th') return `<div class="pb th"><div class="in">${tp.th.map((b, i) => `<div class="blk" data-b="${i}"><h4>${esc(tx(b[0]))}</h4><p>${esc(tx(b[1]))}</p></div>`).join('')}</div>`
     + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
   // the drawing
-  if (tp.scene === 'punnett') return `<div class="pb dr"><div class="pun" id="pun">${punnett()}</div></div>`;
   if (tp.scene) return `<div class="pb dr"><div class="stg" id="stg"><span class="bdg" hidden></span><span class="hint">↻ ${esc(u('drag'))}</span></div></div>`;
   if (tp.dent) { const d2 = DANIM[tp.dent];
     return `<div class="pb dr"><div class="stg" id="stg" data-v="${d2 ? ST.view : '3'}">${d2 ? `<div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>${d2()}` : ''}<span class="bdg" hidden></span></div>`
@@ -195,18 +190,6 @@ function step(d) {
   const k = ST.k + d; if (k < 0 || k >= CUR().topics.length) return;
   if (d < 0) PG.last = true; go(ST.c, k, true);
 }
-// ---------- Punnett square (genetics): the ratio is counted from the grid itself ----------
-function punnett() {
-  const P = ST.pun || (ST.pun = ['Aa', 'Aa']), g = p => [p[0], p[1]], cell = (a, b) => [a, b].sort((x, y) => x === 'A' ? -1 : y === 'A' ? 1 : 0).join('');
-  const sel = i => `<select data-pun="${i}">${['AA', 'Aa', 'aa'].map(v => `<option${v === P[i] ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
-  const cells = []; const rows = g(P[1]).map(b => `<tr><th>${b}</th>${g(P[0]).map(a => { const c = cell(a, b); cells.push(c); return `<td>${c}<span class="pea" style="background:${c.includes('A') ? '#f4d03f' : '#58b368'}"></span></td>`; }).join('')}</tr>`).join('');
-  const cnt = {}; cells.forEach(c => cnt[c] = (cnt[c] || 0) + 1); const Y = cells.filter(c => c.includes('A')).length, G = 4 - Y;
-  const gcd = (a, b) => b ? gcd(b, a % b) : a, red = arr => { const d = arr.filter(Boolean).reduce(gcd); return arr.map(x => x / d); };
-  const gk = ['AA', 'Aa', 'aa'].filter(k => cnt[k]), gr = red(gk.map(k => cnt[k])), pr = red([Y, G]);
-  return `<div class="sel"><b>${esc(u('punnett'))}:</b> ♀ ${sel(0)} × ♂ ${sel(1)}</div><table><tr><th></th>${g(P[0]).map(a => `<th>${a}</th>`).join('')}</tr>${rows}</table>`
-    + `<div class="ratio">${esc(u('ratio'))}: <b>${esc(u('pheno'))}</b> ${[Y ? `${pr[0]} ${esc(u('yellow'))}` : '', G ? `${pr[Y ? 1 : 0] || pr[1]} ${esc(u('green'))}` : ''].filter(Boolean).join(' : ')}`
-    + ` · <b>${esc(u('geno'))}</b> ${gk.map((k, i) => `${gr[i]} ${k}`).join(' : ')}</div>`;
-}
 // ---------- navigation ----------
 function go(c, k, keepOpen) {
   const same = c === ST.c && k === ST.k; ST.c = c; ST.k = k;
@@ -237,7 +220,6 @@ document.addEventListener('click', e => {
   if (t.classList.contains('sx')) { step(1); return; }
   if (d.m) { openM(d.m); return; }
 });
-document.addEventListener('change', e => { const s = e.target.closest('[data-pun]'); if (!s) return; ST.pun[+s.dataset.pun] = s.value; $('pun').innerHTML = punnett(); });
 document.addEventListener('keydown', e => { if (!ST.open.includes('th') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } });
 let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); paginate(true); }, 120); });
@@ -251,7 +233,7 @@ function fromHash() {
 addEventListener('hashchange', () => { fromHash(); ST.open = ['why']; render(); });
 $('brand').innerHTML = BRAND; langBar(() => { render(); if (window.MQDRAW) window.MQDRAW.relabel(); });
 fromHash(); render();
-window.BIOX = { ST, go, openM, step, PG, punnett };
+window.BIOX = { ST, go, openM, step, PG };
 </script>
 <script type="module">
 // The drawings: the botany and cell scenes (plant_stage.js) and the dentistry scenes (dental_stage.js), one canvas each.
