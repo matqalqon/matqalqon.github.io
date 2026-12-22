@@ -57,3 +57,21 @@ def PARL(st, seats=150, **k):
     """A parliament scene: a 3D hemicycle of seats (2D: a half-circle of dots); each step colours groups of seats:
     st[i]['g'] = [(count, colour, (uz, ru, en) label)], the seats filled in order."""
     return dict(k='parl', seats=seats, st=st, **k)
+
+
+def styles(topics, table):
+    """Give each scene its look: table = {topic id: [style of scene 1, scene 2, ...]} (None keeps the default).
+    No kind:style may be used more than twice in one course (owner, 2026-12): different topics look different."""
+    use = {}
+    for t in topics:
+        st = table.get(t['id'], [])
+        scs = t['sc'] if isinstance(t['sc'], list) else [t['sc']]
+        assert len(st) <= len(scs), (t['id'], st)
+        for sc, s in zip(scs, st):
+            if s is None or s == 'battle':
+                continue
+            sc['style'] = s
+            k = sc['k'] + ':' + s
+            use[k] = use.get(k, 0) + 1
+            assert use[k] <= 2, ('style used more than twice', k)
+    return use
