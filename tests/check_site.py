@@ -503,7 +503,7 @@ async def body(b):
         check(f'body ({lang}): every organ card and specialist card is complete', not res, str(res[:5]))
         for tab in ('sys', 'doc', 'sci', 'course'):
             await pg.click(f'#tabs [data-tab="{tab}"]'); await pg.wait_for_timeout(50)
-            check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row').count() >= 4)
+            check(f'body ({lang}): tab {tab} lists rows', await pg.locator('#list .row, #list .lec').count() >= 4)
     await visit(BODY_URL + '#t3'); await pg.wait_for_timeout(300)
     check('body: #t3 (from the home page) opens course topic 3 with its organs picked out', await pg.evaluate("BODY.ST.tab === 'course' && BODY.ST.focus && BODY.ST.focus.kind === 'topic' && BODY.ST.focus.id === 3 && BODY.ST.focus.ids.size > 0"))
     # back to Uzbek for the rest

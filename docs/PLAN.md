@@ -232,3 +232,4 @@ The owner sent three O'zMU programs of direction 60510100-Biologiya (Botanika, O
 - **Code review:** a Codex review bot comments on PRs. Treat its findings as input and verify them.
 
 - 2026-12-22: Botanika drawings show **real plant models** (31, Sketchfab CC BY 4.0, `content/bio/plants3d.py`) with labels on their parts, chips per topic and credits; the animated diagrams stay under ✏️ Sxema. Labels never run past the drawing.
+- 2026-12-22: owner's 20 photos (second batch): male genitals back (drawn), the woman stands flat (new model, credits updated), her hair covers her head, nipples on both bodies; see-through clearly visible; the body page's *Course* tab as lecture cards with their own organs; the organ library's breast page shows the real dissection model; 10 dental scenes rebuilt on the real teeth and mouth; `dental.html` and `organs.html` have ◧ ◨ panel buttons and their links in the right panel; the black-blob icon of *Tish turlari* replaced.
