@@ -170,7 +170,7 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   musc: { c: '#8c2530', c2: '#b0414a', mx: 0.5, amp: 0.13, f: 34, st: [1, 0.12, 1], bump: 0.008, cav: '#3a0a10', ck: 0.9, r: 0.5, cc: 0.35 },
   tendon: { c: '#e8dfcc', c2: '#d6c6a6', st: [1, 0.15, 1], r: 0.35, cc: 0.6 },
   // skin: warm, mottled, fine pores, a rosy tint in its creases; the light scatters under it (FEM_SKIN block in mat())
-  skin: { c: '#d9a58a', c2: '#c98673', mx: 0.5, amp: 0.1, f: 9, bump: 0.0012, cav: '#a0604f', ck: 0.55, r: 0.52, cc: 0.08 },
+  skin: { c: '#d49c7e', c2: '#bf7a62', mx: 0.55, amp: 0.14, f: 9, bump: 0.0016, cav: '#94563f', ck: 0.65, r: 0.46, cc: 0.12 },
   breasts: { c: '#9a3038', c2: '#c25a5e', mx: 0.45, amp: 0.1, f: 30, st: [1, 0.3, 1], bump: 0.006, cav: '#4a1016', ck: 0.8, r: 0.5, cc: 0.3 },
 };
 const GLSL = `
@@ -198,9 +198,9 @@ const FEMV = `uniform float uFem, uRS;
 #else
 #define FSOFT 0.0
 #endif
-// breasts (skin only): a rounded dome, fuller below the nipple line, about 6 cm forward: medium-small
-float femB(vec3 p){ vec2 d = vec2((abs(p.x) - 0.92) / 0.64, (p.y - 11.36) / (p.y > 11.36 ? 1.0 : 0.62));
-  float t = clamp(1.0 - dot(d, d), 0.0, 1.0); return 0.6 * mix(sqrt(t) * smoothstep(0.0, 0.45, t), t * t * (3.0 - 2.0 * t), smoothstep(-0.1, 0.6, d.y)) * smoothstep(0.2, 0.8, p.z) * (1.0 - smoothstep(1.55, 1.8, abs(p.x))); }
+// breasts (skin only): one smooth dome, fuller below the nipple line, about 6 cm forward: medium-small (a soft rim, no fold underneath)
+float femB(vec3 p){ vec2 d = vec2((abs(p.x) - 0.86) / 0.62, (p.y - 11.45) / (p.y > 11.45 ? 1.05 : 0.72));
+  float t = clamp(1.0 - dot(d, d), 0.0, 1.0); return 0.62 * pow(t, 0.8) * smoothstep(0.0, 0.35, t) * smoothstep(0.2, 0.8, p.z) * (1.0 - smoothstep(1.55, 1.8, abs(p.x))); }
 vec3 femP(vec3 p, float soft){
   #ifdef FEM_MUSC
   // the inner thigh muscles: the female groin skin (femGroin) spans the opening a little inside them, so they are
