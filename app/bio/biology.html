@@ -313,18 +313,19 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 /*PSTAGE*/
 /*DSTAGE*/
 const lab = k => { const v = BIO.lab[k]; return v ? (v[LANG] || v.uz) : ''; };
-const COL = { enamel: '#cfe0ff', dentin: '#f3d77e', pulp: '#e25563', cementum: '#cf9450', pdl: '#a874d6', bone: '#cbbfa8', gum: '#f28fa6', canal: '#8e2236' };
+const COL = { enamel: '#eef3f8', dentin: '#f1dfb5', pulp: '#e06070', cementum: '#d9b48a', pdl: '#c79bd9', bone: '#d8ccb3', gum: '#f08aa0', canal: '#9b2a3a' };
 let PS = null, DS = null;
 // the real plants: app/bio/models/detail/p_<name>.js (content/bio/plants3d.py), loaded when first shown
 const GL = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const loadPlant = n => new Promise((ok, no) => { const f = 'p_' + n; if (window.MQDETAIL && window.MQDETAIL[f]) return ok(f); const s = document.createElement('script'); s.src = `bio/detail/${f}.js`; s.onload = () => ok(f); s.onerror = no; document.head.appendChild(s); })
+const loadDet = f => new Promise((ok, no) => { if (window.MQDETAIL && window.MQDETAIL[f]) return ok(f); const s = document.createElement('script'); s.src = `bio/detail/${f}.js`; s.onload = () => ok(f); s.onerror = no; document.head.appendChild(s); })
   .then(async f => { await MeshoptDecoder.ready; const bin = Uint8Array.from(atob(window.MQDETAIL[f]), c => c.charCodeAt(0)); return (await new Promise((r, j) => GL.parse(bin.buffer, '', r, j))).scene; });
+const loadPlant = n => loadDet('p_' + n);
 const POPT = { load: loadPlant, onParts: () => BIOX.side(), onStep: i => BIOX.stepOn(i), onPick: k => BIOX.pick(k), name: n => { const m = BIO.real[n]; return m ? (m.t[LANG] || m.t.uz) : ''; }, wait: () => BIO.ui.loading[LANG] };
 function mount(box, tp) {
   if (tp.scene) { if (PS === null) PS = plantStage(lab, POPT) || false; if (!PS) { box.innerHTML = `<p class="none">${BIO.ui.no3d[LANG]}</p>`; return; }
     const S = BIOX.ST; if (tp.real && S.pv === 'real') { const nm = tp.real[Math.min(S.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam, m.cap); }
     else { PS.mountIn(box, tp.scene); PS.set2D(S.flat); } PS.setCut(S.cut); PS.focus(S.part); BIOX.side(); return; }
-  if (tp.dent) { if (DS === null) DS = dentalStage(COL) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
+  if (tp.dent) { if (DS === null) DS = dentalStage(COL, { load: () => loadDet('tooth3d') }) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
 }
 window.MQDRAW = { mount, relabel: () => PS && PS.relabel(), get plant() { return PS; }, get dent() { return DS; } };
 if (window.MQDRAW_PENDING) { mount(...window.MQDRAW_PENDING); window.MQDRAW_PENDING = null; }

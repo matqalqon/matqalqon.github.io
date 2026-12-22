@@ -66,9 +66,12 @@ dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-siz
 .types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
 .types .box h4{margin:0 0 6px;font-family:var(--serif);font-size:18px;font-weight:600}.types .box p{margin:4px 0;font-size:13.5px}
 /* caries slider */
-.car{display:grid;grid-template-columns:minmax(200px,260px) 1fr;gap:20px;align-items:center;margin-bottom:22px}
+.car{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:20px;align-items:center;margin-bottom:22px}
 #carR{width:100%;accent-color:var(--warm)}
 .stg{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:2px}
+#carBox .st3{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#fdf7f0;box-shadow:0 6px 18px rgba(120,80,50,.12);touch-action:pan-y}#carBox .st3 canvas{width:100%!important;height:100%!important;display:block}
+figure.anim .st3 .bdg,#carBox .st3 .bdg{position:absolute;left:10px;top:10px;right:10px;font:600 13px/1.35 inherit;z-index:2;background:rgba(255,255,255,.92);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;color:#7a3b22;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+ol.st li.now{background:#fff3d6;border-radius:8px;font-weight:600;color:#7a3b22}
 #carT h4{font-family:var(--serif);font-size:20px;margin:0 0 6px;font-weight:600;color:#a4462d}
 /* cards */
 .cards{display:grid;gap:10px}
@@ -155,7 +158,7 @@ const ROOTS = 'M70 172C74 230 85 300 100 370C104 385 120 385 122 370C125 320 135
 const ENAMEL = 'M70 170C60 120 62 70 85 45C100 30 120 40 130 55C140 45 160 45 170 55C180 40 200 30 215 45C238 70 240 120 230 170L218 168C224 125 222 84 206 63C196 53 186 58 172 73C160 63 140 63 128 73C114 58 104 53 94 63C78 84 76 125 82 168Z';
 const PULP = 'M112 122C114 104 126 99 133 110C142 102 158 102 167 110C174 99 186 104 188 122L186 176C186 205 196 262 191 364L186 364C181 292 172 244 160 228C152 221 148 221 140 228C128 244 119 292 114 364L109 364C104 262 114 205 114 176Z';
 // one colour per layer, the same in the legend, the 2D drawing and the 3D model (owner, 2026-12-21: enamel and cementum are different layers)
-const COL = { enamel: '#cfe0ff', dentin: '#f3d77e', pulp: '#e25563', cementum: '#cf9450', pdl: '#a874d6', bone: '#cbbfa8', gum: '#f28fa6', canal: '#8e2236' };
+const COL = { enamel: '#5fb8ff', dentin: '#ffd23f', pulp: '#ff2e4d', cementum: '#ff8a1f', pdl: '#b04dff', bone: '#d9c9a3', gum: '#ff6fa8', canal: '#c4002a' };
 function toothSVG(o = {}) {
   const lay = (id, body) => o.plain ? body : `<g class="lay${ST.lay === id ? ' on' : ''}" data-lay="${id}">${body}</g>`;
   return `<svg viewBox="0 0 300 410" width="100%" class="${!o.plain && ST.lay ? 'focus' : ''}" role="img" aria-label="${esc(u('title'))}">
@@ -224,6 +227,7 @@ function toothInfo() {
 // ---------- the page ----------
 const field = (k, v, c) => `<div class="${c || ''}"><b>${esc(u(k))}</b>${esc(tx(v))}</div>`;
 function render() {
+  setTimeout(() => window.DENTAL && window.DENTAL.car3d && window.DENTAL.car3d(), 0);   // the caries box's 3D, drawn again after the page is
   document.title = 'MatQalqon — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
   $('libA').textContent = u('in3d'); $('bodyA').textContent = u('body'); $('crsA').textContent = '📚 ' + u('course');
   $('menu').innerHTML = D.sections.map(s => `<a href="#${s.id}" data-s="${s.id}"><i>${s.ic}</i>${esc(tx(s.t))}</a>`).join('');
@@ -245,7 +249,7 @@ function render() {
     <div class="types">${D.types.map(t => `<div class="box"><h4>${esc(tx(t.t))}</h4><p><b>${esc(u('count'))}:</b> ${t.nPerm}${t.nMilk ? ' · ' + esc(u('prim').split('·')[0].trim()) + ': ' + t.nMilk : ''}</p><p>${esc(tx(t.job))}</p><p><b>${esc(u('roots'))}:</b> ${esc(tx(t.roots))}</p><p><b>${esc(u('erupt'))}:</b> ${esc(tx(t.perm))}</p></div>`).join('')}</div>
     <h3>💡</h3><div class="box"><ul class="pl">${D.teethFacts.map(p => `<li>${esc(tx(p))}</li>`).join('')}</ul></div></section>
   <section id="dis">${H('dis')}
-    <div class="box car"><div id="carBox">${cariesSVG(ST.car)}</div><div><h3 style="margin-top:0">${esc(u('cariesT'))}</h3><p class="note" style="margin-top:0">${esc(u('cariesHint'))}</p>
+    <div class="box car"><div id="carBox">${carBox()}</div><div><h3 style="margin-top:0">${esc(u('cariesT'))}</h3><p class="note" style="margin-top:0">${esc(u('cariesHint'))}</p>
       <input id="carR" type="range" min="0" max="${D.caries.length - 1}" step="1" value="${ST.car}" aria-label="${esc(u('stage'))}"><div class="stg">${D.caries.map((c, i) => `<span>${i}</span>`).join('')}</div>
       <div id="carT">${carT()}</div></div></div>
     <div class="cards">${D.diseases.map(d => `<details class="cd dz" id="d-${d.id}"><summary><span class="th" aria-hidden="true">${DANIM[d.id] ? DANIM[d.id]() : d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
@@ -294,6 +298,7 @@ function layInfo() {
   const l = D.layers.find(x => x.id === ST.lay); if (!l) return `<p class="note">${esc(u('layerHint'))}</p>`;
   return `<h4>${esc(tx(l.t))}</h4><p>${esc(tx(l.d))}</p><p class="x">💡 ${esc(tx(l.x))}</p>`;
 }
+function carBox() { return window.MQSTAGE ? `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"><span class="bdg" hidden></span></div>` : cariesSVG(ST.car); }
 function carT() { const c = D.caries[ST.car]; return `<h4>${esc(u('stage'))} ${ST.car}: ${esc(tx(c.t))}</h4><p>${esc(tx(c.d))}</p>`; }
 function quiz() {
   const Q = D.quiz, n = Q.length;
@@ -312,7 +317,7 @@ function showSec(id) {
   $('menu').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.s === id));
   const p = document.querySelector('[data-sn="-1"]'), n = document.querySelector('[data-sn="1"]');
   if (p) { p.disabled = !i; n.disabled = i >= secs.length - 1; n.classList.toggle('nx', i < secs.length - 1); $('snT').textContent = `${i + 1} / ${secs.length} · ${tx(D.sections[i].t)}`; }
-  $('main').scrollTop = 0; dispatchEvent(new Event('resize'));
+  $('main').scrollTop = 0; dispatchEvent(new Event('resize')); if (window.DENTAL && window.DENTAL.car3d) setTimeout(window.DENTAL.car3d, 30);
 }
 document.addEventListener('click', ev => {
   const t = ev.target.closest('[data-lay],[data-set],[data-t],[data-o],[data-q],[data-ai],[data-s],[data-d3],[data-vt],[data-sn]'); if (!t) return; const d = t.dataset;
@@ -331,7 +336,7 @@ document.addEventListener('click', ev => {
   if (d.ai) { ev.preventDefault(); aiSheet(u('aiQ') + d.ai); }
 });
 document.addEventListener('keydown', ev => { const t = ev.target.closest && ev.target.closest('[data-t]'); if (t && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); t.click(); } });
-document.addEventListener('input', ev => { if (ev.target.id === 'carR') { ST.car = +ev.target.value; $('carBox').innerHTML = cariesSVG(ST.car); $('carT').innerHTML = carT(); } });
+document.addEventListener('input', ev => { if (ev.target.id === 'carR') { ST.car = +ev.target.value; const b = document.querySelector('.car3d'); if (b) { b.dataset.id = 'car' + ST.car; if (window.DENTAL.car3d) window.DENTAL.car3d(); } else $('carBox').innerHTML = cariesSVG(ST.car); $('carT').innerHTML = carT(); } });
 langBar(() => { const top = $('main').scrollTop; render(); $('main').scrollTop = top; });
 render();
 // open a section, a disease (#d-caries) or a treatment (#t-rct) from the address
@@ -369,12 +374,13 @@ function make(kind) {
   const ray = new THREE.Raycaster(), p = new THREE.Vector2(); let down = null, hovT = 0;
   const hit = e => { const b = r.domElement.getBoundingClientRect(); p.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(p, cam); return ray.intersectObjects(v.meshes.filter(m => m.visible), false)[0]; };
   r.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-  r.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null; const h = hit(e); if (h) v.pick(h); });
+  const showTip = (e, h) => { const tip = v.el && v.el.querySelector('.tip'); if (!tip) return; const t = h && v.label && v.label(h);
+    if (t) { const b = v.el.getBoundingClientRect(); tip.textContent = t; tip.style.left = (e.clientX - b.left) + 'px'; tip.style.top = (e.clientY - b.top) + 'px'; tip.style.display = 'block'; } else tip.style.display = 'none'; return t; };
+  r.domElement.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null; const h = hit(e); if (h) { v.pick(h); showTip(e, h); clearTimeout(v.tipT); if (e.pointerType !== 'mouse') v.tipT = setTimeout(() => showTip(e, null), 2500); } });
   r.domElement.addEventListener('pointermove', e => { if (e.buttons || e.pointerType !== 'mouse' || !v.label) return; const now = performance.now(); if (now - hovT < 90) return; hovT = now;
-    const h = hit(e), tip = v.el && v.el.querySelector('.tip'); if (!tip) return; const t = h && v.label(h);
-    if (t) { const b = v.el.getBoundingClientRect(); tip.textContent = t; tip.style.left = (e.clientX - b.left) + 'px'; tip.style.top = (e.clientY - b.top) + 'px'; tip.style.display = 'block'; r.domElement.style.cursor = 'pointer'; }
-    else { tip.style.display = 'none'; r.domElement.style.cursor = ''; } });
-  r.domElement.addEventListener('pointerleave', () => { const tip = v.el && v.el.querySelector('.tip'); if (tip) tip.style.display = 'none'; });
+    const h = hit(e), t = showTip(e, h); r.domElement.style.cursor = t ? 'pointer' : '';
+    if (v.hover) v.hover(h); });
+  r.domElement.addEventListener('pointerleave', () => { const tip = v.el && v.el.querySelector('.tip'); if (tip) tip.style.display = 'none'; if (v.hover) v.hover(null); });
   (kind === 'tooth' ? setupTooth : setupDent)(v).catch(err => { console.error('dental 3D:', err); const ld = v.el && v.el.querySelector('.ld'); if (ld) ld.textContent = DENT.D.ui.no3d[LANG] || ''; });
   return v;
 }
@@ -406,9 +412,9 @@ function layerColours(v, sc) {
           ${mode === 5 ? 'if (vWP.y > uGum - 0.02) discard; rg = 5.0;' : ''}
           int ri = int(rg + 0.5) - 1; vec3 lc = uC[0];
           for (int i = 0; i < 8; i++) if (i == ri) lc = uC[i];
-          ${mode === 4 ? '' : `diffuseColor.rgb = mix(diffuseColor.rgb, lc, ${mode === 2 ? '0.5' : mode === 5 ? '1.0' : '0.62'});`}
-          if (uSel > 0.5) { if (abs(rg - uSel) < 0.5) { selHi = 1.0; diffuseColor.rgb = mix(diffuseColor.rgb, lc, 0.8); } else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))), 0.55) * 0.78; }`)
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += selHi * (lc * 0.35 + uHi * (0.22 + 0.16 * sin(uT * 4.0)));'); };
+          ${mode === 4 ? '' : `diffuseColor.rgb = mix(diffuseColor.rgb, lc, ${mode === 2 ? '0.72' : mode === 5 ? '1.0' : '0.8'});`}
+          if (uSel > 0.5) { if (abs(rg - uSel) < 0.5) { selHi = 1.0; diffuseColor.rgb = lc; } else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3333))), 0.75) * 0.6; }`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += selHi * (lc * (0.45 + 0.15 * sin(uT * 4.0)));'); };
     mt.customProgramCacheKey = () => 'tooth-layer-' + mode; mt.needsUpdate = true; };
   v.meshes.forEach(m => { const md = MODE[m.userData.mat]; if (md) { if (m.material.emissiveMap) m.material.emissiveMap = null; shade(m.material, md); } });
   // the periodontal ligament: the root's outline, a little larger, seen from behind
@@ -441,6 +447,7 @@ async function setupTooth(v) {
     const px = colourAt(m, h.uv); if (!px) return 'dentin';
     const [R, G, B] = px; if (R > G * 1.45 && R > 110) return y > v.gumY + 0.05 ? 'pulp' : 'canal'; if ((R + G + B) / 3 > 215) return 'enamel'; return 'dentin'; };
   v.pick = h => DENT.pickLayer(layerOf(h));
+  v.hover = h => { const id = h ? layerOf(h) : ST.lay; v.U.uSel.value = id ? LAYS.indexOf(id) + 1 : 0; };
   v.label = h => { const id = layerOf(h), l = DENT.D.layers.find(x => x.id === id); return l ? (l.t[LANG] || l.t.uz) : ''; };
   v.apply = () => { v.U.uSel.value = LAYS.indexOf(ST.lay) + 1;   // the chosen layer lights up, the others dim
     const see = ['cementum', 'pdl', 'canal', 'bone'].includes(ST.lay);   // layers inside the jaw: the gum block turns see-through
@@ -507,14 +514,26 @@ function loop(now) {
 window.MQ3D = { mount, V };
 // ---------- the diseases' and treatments' 3D stage: one canvas, moved into the card that is open ----------
 /*DSTAGE*/
-const STAGE = dentalStage(DENT.COL);
+// the scenes keep natural colours (the bright layer colours are for telling the layers apart in the tooth viewer)
+const NAT = { enamel: '#eef3f8', dentin: '#f1dfb5', pulp: '#e06070', cementum: '#d9b48a', pdl: '#c79bd9', bone: '#d8ccb3', gum: '#f08aa0', canal: '#9b2a3a' };
+// a treatment in steps: the badge shows the step's line of "how it is done", and that line is lit in the card
+const stepText = (id, i) => { const t = DENT.D.treats.find(x => x.id === id); if (!t || !t.how[i]) return '';
+  const b = document.querySelector(`.st3[data-id="${id}"]`), ol = b && b.closest('details') && b.closest('details').querySelector('ol.st');
+  if (ol) ol.querySelectorAll('li').forEach((li, k) => li.classList.toggle('now', k === i));
+  return `${i + 1}/${t.how.length} · ${t.how[i][LANG] || t.how[i].uz}`; };
+const STAGE = dentalStage(NAT, { load: () => loadModel('tooth3d'), stepText }); let CARST = null;
 function openCard(c) {
   if (!STAGE) return; const b = c.open && ST.view === '3' && c.querySelector('.st3'); if (!b) return;
   STAGE.mountIn(b, b.dataset.id);
 }
 if (!STAGE) DENT.setView('2');
 else {
-  window.MQSTAGE = { open: openCard, stage: STAGE };
+  // the caries box: its slider picks the stage drawn in 3D
+  const car = () => { const cb = document.getElementById('carBox'); if (cb && !cb.querySelector('.car3d')) cb.innerHTML = `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"><span class="bdg" hidden></span></div>`;
+    const b = cb && cb.querySelector('.car3d'); if (!b || !b.offsetParent) return;
+    if (!CARST) CARST = dentalStage(NAT, { load: () => loadModel('tooth3d') }) || STAGE;   // its own canvas: the cards keep theirs
+    CARST.mountIn(b, b.dataset.id); };
+  window.MQSTAGE = { open: openCard, stage: STAGE, car }; DENT.car3d = car; car();
   document.addEventListener('toggle', e => { const c = e.target; if (c.matches && c.matches('details.dz') && c.open) openCard(c); }, true);
   document.querySelectorAll('details.dz[open]').forEach(openCard);
 }
