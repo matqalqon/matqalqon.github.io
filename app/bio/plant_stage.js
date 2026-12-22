@@ -207,39 +207,56 @@ function plantStage(lab, opt = {}) {
         const op = 0.5 + 0.5 * Math.sin(t * 0.8); gcs[0].position.x = 0.12 - 0.02 - 0.03 * op; gcs[1].position.x = 0.12 + 0.02 + 0.03 * op; };
     },
     flower(S, A) {
-      // a flower cut in half lengthwise (as in a textbook): petals, sepals, stamens, the pistil with the ovules inside
-      const g = new THREE.Group(); S.add(g); g.position.y = -0.75;
-      const stemM = M('#4f9a3a', { roughness: 0.55 }), petM = M('#f28ab3', { side: THREE.DoubleSide, roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color('#ffd1e3'), clearcoat: 0.1 });
-      const petMap = ctex(128, 256, (c, w, h) => { const gr = c.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#fff4c2'); gr.addColorStop(0.25, '#ffc2da'); gr.addColorStop(1, '#e64a8f'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
-        c.strokeStyle = 'rgba(160,20,80,.35)'; c.lineWidth = 1.2; for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(w / 2, h); c.quadraticCurveTo(w / 2 + i * 6, h * 0.5, w / 2 + i * 9, 0); c.stroke(); } });
-      petM.map = petMap;
-      g.add(at(cyl(0.045, 0.06, 1.0, stemM, 16), 0, -0.5, 0));
-      const rec = at(sph(0.17, M('#6fae4a'), 24), 0, 0.02, 0); rec.scale.set(1, 0.55, 1); g.add(rec);
-      // the back half only: we look into the cut
-      const half = a => Math.cos(a) < -0.05;
-      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 0.2; if (!half(a)) continue; const sp = petal(0.1, 0.36, 0.25, 0.25, M('#5e9e3d', { side: THREE.DoubleSide })); const pv = new THREE.Group(); pv.add(sp); sp.rotation.x = 1.9; pv.rotation.y = a; pv.position.y = 0.02; g.add(pv); }
-      const pets = []; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.45; if (!half(a)) continue; const pt = petal(0.36, 0.95, 0.5, 0.3, petM); const pv = new THREE.Group(); pt.rotation.x = 0.55; pt.position.z = 0.06; pv.add(pt); pv.rotation.y = a; pv.position.y = 0.08; g.add(pv); pets.push(pt); }
-      // pistil: ovary (cut open: a cream wall and green ovules inside), style, stigma
-      const ovW = new THREE.Mesh(new THREE.SphereGeometry(0.2, 40, 24, Math.PI, Math.PI), M('#a8d77f', { side: THREE.DoubleSide })); at(ovW, 0, 0.26, 0); ovW.scale.set(1, 1.35, 1); g.add(ovW);
-      const ovIn = new THREE.Mesh(new THREE.CircleGeometry(0.2, 40, Math.PI / 2, Math.PI), M('#e9f5d3', { side: THREE.DoubleSide })); at(ovIn, 0, 0.26, 0); ovIn.scale.set(1, 1.35, 1); ovIn.rotation.y = 0; g.add(ovIn);
-      const ovl = []; for (let i = 0; i < 5; i++) { const o = at(sph(0.032, M('#fff1c1', { emissive: '#ffd166', emissiveIntensity: 0 }), 14), -0.05 + (i % 2) * 0.1, 0.12 + i * 0.06, 0.01); g.add(o); ovl.push(o);
-        g.add(tube([V3(0, 0.12 + i * 0.06, -0.01), V3(o.position.x * 0.6, o.position.y, 0)], 0.006, M('#8bbf5a'), 6)); }
-      const sty = tube([V3(0, 0.5, 0), V3(0.01, 0.75, 0), V3(0, 1.0, 0)], 0.028, M('#9ccc65'), 16); g.add(sty);
-      const stg = at(blob(0.075, M('#7cb342', { roughness: 0.9 }), 0.25, 5, 3), 0, 1.04, 0); stg.scale.y = 0.6; g.add(stg);
-      const anth = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.2; if (!half(a)) continue; const x = Math.sin(a) * 0.26, z = Math.cos(a) * 0.26;
-        g.add(tube([V3(x * 0.4, 0.08, z * 0.4), V3(x * 0.95, 0.45, z * 0.95), V3(x * 1.15, 0.78, z * 1.15)], 0.011, M('#fff3c4'), 14));
-        const an = at(cap(0.035, 0.07, M('#f4b400', { roughness: 0.8 })), x * 1.15, 0.84, z * 1.15); an.rotation.z = (rnd() - 0.5) * 0.4; g.add(an); anth.push(an); }
-      const pol = []; for (let i = 0; i < 10; i++) { const p = blob(0.02, M('#ffd60a', { emissive: '#ffb703', emissiveIntensity: 0.5 }), 0.3, 6, i); g.add(p); pol.push({ p, a: anth[i % anth.length], o: i / 10 }); }
-      const curve = new THREE.CatmullRomCurve3([V3(0, 1.04, 0.01), V3(0.01, 0.8, 0.02), V3(0, 0.55, 0.02), V3(-0.02, 0.36, 0.02), V3(-0.05, 0.3, 0.02)]);
-      const tb = mesh(new THREE.TubeGeometry(curve, 60, 0.01, 8), M('#ff7b00', { emissive: '#ff7b00', emissiveIntensity: 0.6 })); g.add(tb);
-      A('sep', V3(0.25, -0.05, -0.05)); A('pet', pets[1] || pets[0]); A('stam', anth[1]); A('stig', stg); A('sty', V3(0, 0.75, 0.02)); A('ova', ovl[2]); A('tube', V3(0.01, 0.6, 0.03));
-      S.userData.cam = { pos: [0.25, 0.75, 2.1], target: [0, 0.1, 0] };
-      return t => { const u = loop(t, 9);
-        pol.forEach(o => { const k = seg(u, 0.05 + o.o * 0.15, 0.3 + o.o * 0.15), a = o.a.position; o.p.visible = k > 0 && k < 1 && u < 0.5;
-          o.p.position.set(a.x * (1 - k), a.y + (1.05 - a.y) * k + Math.sin(k * Math.PI) * 0.3, a.z * (1 - k) + 0.02); });
-        const gr = seg(u, 0.4, 0.75); tb.geometry.setDrawRange(0, Math.floor(gr * tb.geometry.index.count / 3) * 3); tb.visible = u > 0.4 && u < 0.97;
-        ovl[2].material.emissiveIntensity = u > 0.75 && u < 0.97 ? 0.6 + 0.4 * Math.sin(t * 8) : 0;
-        pets.forEach((p, i) => p.rotation.x = 0.55 + 0.04 * Math.sin(t + i)); };
+      // a lily-like flower cut lengthwise (as in a textbook): the back half solid, the front half a faint ghost, so the inside reads as part of a whole flower
+      const g = new THREE.Group(); S.add(g); g.position.y = -0.3;
+      const mk = (x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); g.add(o); return o; };   // label anchors ride in the flower's own frame
+      const stemM = M('#4f9a3a', { roughness: 0.55 });
+      const petMap = ctex(128, 256, (c, w, h) => { const gr = c.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#fff6c9'); gr.addColorStop(0.22, '#ffd0e2'); gr.addColorStop(0.7, '#f06aa2'); gr.addColorStop(1, '#d63a7e'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+        c.strokeStyle = 'rgba(150,20,80,.30)'; c.lineWidth = 1.1; for (let i = -7; i <= 7; i++) { c.beginPath(); c.moveTo(w / 2, h); c.quadraticCurveTo(w / 2 + i * 5, h * 0.55, w / 2 + i * 8.5, 0); c.stroke(); }
+        c.fillStyle = 'rgba(160,30,90,.55)'; for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(w / 2 + (rnd() - 0.5) * w * 0.45, h * (0.55 + rnd() * 0.3), 1.2 + rnd() * 1.6, 0, 7); c.fill(); } });
+      const petM = M('#ffffff', { map: petMap, side: THREE.DoubleSide, roughness: 0.45, clearcoat: 0.15 });
+      const ghostM = M('#f7a8c8', { side: THREE.DoubleSide, transparent: true, opacity: 0.13, depthWrite: false, roughness: 0.4 });
+      const back = a => Math.cos(a) < 0.02;   // (sin a, cos a): the camera looks from +z, so the back half is cos a < 0
+      g.add(at(cyl(0.05, 0.065, 0.42, stemM, 18), 0, -0.23, 0));
+      const rec = at(sph(0.15, M('#73b04c', { roughness: 0.6 }), 28), 0, 0.0, 0); rec.scale.set(1.15, 0.6, 1.15); g.add(rec);
+      // sepals: green, under the petals, bent outwards and down
+      let sep0 = null;
+      for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + Math.PI; const bk = back(a); const sp = petal(0.11, 0.42, 0.18, 0.2, bk ? M('#5f9f3d', { side: THREE.DoubleSide, roughness: 0.6 }) : M('#7fbf5a', { side: THREE.DoubleSide, transparent: true, opacity: 0.14, depthWrite: false }));
+        const pv = new THREE.Group(); sp.rotation.x = 2.05; sp.position.z = 0.12; pv.add(sp); pv.rotation.y = a; pv.position.y = -0.02; g.add(pv); if (bk && !sep0) sep0 = sp; }
+      // six petals in two rings: a cup that opens at the tips
+      const pets = [];
+      for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + Math.PI / 2, bk = back(a); const pt = petal(i % 2 ? 0.26 : 0.3, 0.92, 0.3, 0.28, bk ? petM : ghostM);
+        const pv = new THREE.Group(); pt.rotation.x = 0.42 + (i % 2) * 0.08; pt.position.z = 0.1; pv.add(pt); pv.rotation.y = a; pv.position.y = 0.05; g.add(pv); if (bk) pets.push(pt); }
+      // the pistil cut open: green wall, cream inside, ovules on the central line; the style see-through, so the pollen tube shows inside it
+      const OVY = 0.25, OVR = 0.17, OVK = 1.45;
+      const ovW = new THREE.Mesh(new THREE.SphereGeometry(OVR, 40, 24, Math.PI, Math.PI), M('#8cc65a', { side: THREE.DoubleSide, roughness: 0.5 })); at(ovW, 0, OVY, 0); ovW.scale.set(1, OVK, 1); g.add(ovW);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(OVR, 48), M('#b8df8e', { roughness: 0.7 })); at(face, 0, OVY, 0.001); face.scale.set(1, OVK, 1); g.add(face);
+      const loc = new THREE.Mesh(new THREE.CircleGeometry(OVR * 0.72, 48), M('#f3f9e6', { roughness: 0.8 })); at(loc, 0, OVY, 0.003); loc.scale.set(0.8, OVK, 1); g.add(loc);
+      g.add(at(mesh(new THREE.PlaneGeometry(0.018, OVR * 2 * OVK * 0.68), M('#9ccc65')), 0, OVY, 0.005));   // the placenta
+      const ovl = []; for (let i = 0; i < 6; i++) { const s2 = i % 2 ? 1 : -1, y = OVY - 0.15 + Math.floor(i / 2) * 0.13;
+        const o = at(sph(0.034, M('#fff1c1', { emissive: '#ffd166', emissiveIntensity: 0 }), 16), s2 * 0.05, y, 0.03); o.scale.set(1, 1.2, 0.6); g.add(o); ovl.push(o);
+        g.add(tube([V3(0, y, 0.012), V3(s2 * 0.03, y, 0.02)], 0.006, M('#8bbf5a'), 6)); }
+      const STY0 = OVY + OVR * OVK - 0.02, STY1 = 0.98;
+      const sty = tube([V3(0, STY0, 0), V3(0.01, (STY0 + STY1) / 2, 0), V3(0, STY1, 0)], 0.032, M('#a5d36f', { transparent: true, opacity: 0.5, depthWrite: false, roughness: 0.3 }), 18); g.add(sty);
+      const stg = at(blob(0.08, M('#7cb342', { roughness: 0.9 }), 0.3, 6, 3), 0, STY1 + 0.04, 0); stg.scale.set(1.1, 0.6, 1.1); g.add(stg);
+      // six stamens: thin filaments, anthers that swing on their tips
+      const anth = []; for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + Math.PI / 2 + Math.PI / 6; if (!back(a) && Math.abs(Math.sin(a)) < 0.9) continue; const x = Math.sin(a), z = Math.cos(a);
+        g.add(tube([V3(x * 0.07, 0.06, z * 0.07), V3(x * 0.17, 0.42, z * 0.17), V3(x * 0.25, 0.8, z * 0.25)], 0.009, M('#f7f0d0'), 16));
+        const an = at(cap(0.032, 0.13, M('#e8a10f', { roughness: 0.85 })), x * 0.26, 0.84, z * 0.26); an.rotation.set(0, a, 1.35); g.add(an); anth.push(an); }
+      const pol = []; for (let i = 0; i < 12; i++) { const p = blob(0.018, M('#ffd60a', { emissive: '#ffb703', emissiveIntensity: 0.5 }), 0.3, 6, i); g.add(p); pol.push({ p, a: anth[i % anth.length], o: i / 12 }); }
+      const curve = new THREE.CatmullRomCurve3([V3(0, STY1 + 0.03, 0), V3(0.006, 0.8, 0), V3(0, STY0 + 0.05, 0), V3(-0.01, OVY + 0.12, 0.02), V3(ovl[4].position.x * 0.6, ovl[4].position.y + 0.02, 0.035)]);
+      const tb = mesh(new THREE.TubeGeometry(curve, 80, 0.009, 8), M('#ff6a00', { emissive: '#ff6a00', emissiveIntensity: 0.7 })); g.add(tb);
+      const tTip = mk(0, 0, 0);
+      A('sep', sep0); A('pet', pets[1] || pets[0]); A('stam', anth[0]); A('stig', stg); A('sty', mk(0.02, 0.8, 0.03)); A('ova', ovl[2]); A('tube', tTip);
+      S.userData.cam = { pos: [0.3, 0.42, 1.75], target: [0, 0.12, 0], fit: 0.72 };
+      return t => { const u = loop(t, 10);
+        pol.forEach(o => { const k = seg(u, 0.04 + o.o * 0.18, 0.26 + o.o * 0.18), a = o.a.position; o.p.visible = k > 0 && k < 1 && u < 0.5;
+          o.p.position.set(a.x * (1 - k), a.y + (STY1 + 0.07 - a.y) * k + Math.sin(k * Math.PI) * 0.25, a.z * (1 - k) + 0.02); });
+        const gr = seg(u, 0.42, 0.78); tb.geometry.setDrawRange(0, Math.floor(gr * tb.geometry.index.count / 3) * 3); tb.visible = u > 0.42 && u < 0.97;
+        tTip.position.copy(curve.getPoint(Math.max(0.15, gr))); tTip.visible = tb.visible;
+        ovl[4].material.emissiveIntensity = u > 0.78 && u < 0.97 ? 0.6 + 0.4 * Math.sin(t * 8) : 0;
+        anth.forEach((an, i) => an.rotation.z = 1.35 + 0.06 * Math.sin(t * 1.3 + i));
+        pets.forEach((p, i) => p.rotation.x = 0.42 + 0.03 * Math.sin(t * 0.8 + i)); };
     },
     seed(S, A) {
       const soil = mesh(new THREE.BoxGeometry(3, 1.4, 1.2), T('#8d6748', 0.35)); at(soil, 0, -0.75, 0); S.add(soil);
@@ -450,7 +467,7 @@ function plantStage(lab, opt = {}) {
   // the camera looks from the scene's own direction, far enough back that the whole scene fits the pane (wide or narrow)
   const home = () => { const c = (root && root.userData.cam) || { pos: [0.6, 0.5, 4.3], target: [0, 0, 0] }, tg = V3(...c.target), dir = V3(...c.pos).sub(tg), d0 = dir.length();
     let d = d0; if (root) { const sp = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere()), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
-      d = Math.max(c.real ? 1.2 : d0 * 0.8, (sp.radius + sp.center.distanceTo(tg) * 0.5) * (c.real ? 0.9 : 1.08) / Math.sin(Math.min(vf, hf))); }
+      d = Math.max(c.real ? 1.2 : d0 * 0.8, (sp.radius + sp.center.distanceTo(tg) * 0.5) * (c.real ? 0.9 : 1.08) * (c.fit || 1) / Math.sin(Math.min(vf, hf))); }   // c.fit: a scene whose faint parts reach far frames closer
     cam.position.copy(tg).addScaledVector(dir.normalize(), d); ctl.target.copy(tg); ctl.update(); fitFlat(); placeGround(); };
   const placeGround = () => { if (!root) return; root.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(root); ground.position.y = isFinite(b.min.y) ? b.min.y - 0.02 : -1.5; ground.visible = !flat; };
   function shadowsOn(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = !(m.material && m.material.transparent && m.material.opacity < 0.5); m.receiveShadow = false; } }); }

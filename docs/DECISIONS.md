@@ -243,3 +243,4 @@ The constraints behind most choices:
 - **Why:** the owner (photos, 2026-12-22): the scenes should look like the realistic tooth; the highlights were too faint; tooth parts needed names on hover; caries had no 3D; after the filling animation "I don't understand what happened".
 - **Alternatives:** a separate model per disease (none free and consistent); video clips (not interactive, heavy).
 - **Expected result:** one realistic tooth across the section, and each treatment readable step by step.
+- **Botanika flower (same day):** the ✏️ Sxema flower is rebuilt as a lily cut lengthwise: the back half solid and the front half a faint ghost, six cupped petals with nectar spots, the ovary's cut face with ovules on the central line, a see-through style with the pollen tube growing inside it, and every label anchored in the flower's own frame (before, two labels floated above it). The owner: "3D designs in both photos still bad especially in the 1st photo".
