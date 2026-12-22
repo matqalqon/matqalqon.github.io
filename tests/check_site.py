@@ -745,7 +745,7 @@ async def biology(b):
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     await pg.goto(BIOLOGY_URL + '#bot1.1', wait_until='domcontentloaded'); await pg.wait_for_timeout(500)
     n = await pg.evaluate("BIO.courses.map(c => c.id + ':' + c.topics.length).join(' ')")
-    check('biology: 6 courses (Botanika 12 + 12, anatomy 12, teaching 12 + 12, dentistry 24; owner: no cytology or genetics)', n == 'bot1:12 bot2:12 oan:12 met1:12 met2:12 dent:24', n)
+    check('biology: 6 courses (Botanika 12 + 12, anatomy 12, teaching 10 + 12, dentistry 24; owner: no cytology or genetics, no general history of education)', n == 'bot1:12 bot2:12 oan:12 met1:10 met2:12 dent:24', n)
     check('biology: the list groups the courses by year', await pg.locator('#list .yr').count() == 4 and await pg.locator('#list .ti').count() == 12)
     check('biology: a topic opens with "why" alone; no practice mission', await pg.evaluate("[...document.querySelectorAll('#panes .pane')].map(p => p.dataset.m).join() === 'why' && [...document.querySelectorAll('#missions .ms')].map(b => b.dataset.m).join() === 'why,th,dr'"))
     await pg.click('#missions [data-plus="th"]'); await pg.wait_for_timeout(300)

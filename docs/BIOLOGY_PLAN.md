@@ -60,7 +60,7 @@ Own work adds hormones, skin, the immune system, human evolution and the phyloge
 
 ### Biologiya o'qitish metodikasi (years 3–4)
 - **Lectures:**
-  - aims of the subject; the Eastern Renaissance (Farobiy, Beruniy, Ibn Sino) and the Jadids on education;
+  - aims of the subject; (the general history of education, the Eastern Renaissance and the Jadids, is left out: the owner, 2026-12-22, "not related");
   - competencies; the standard (DTS) and school curricula; school textbooks; the system of biological concepts;
   - methods and their classification; non-traditional methods (didactic and role games, computer programs);
   - the lesson: types and structure; laboratory and practical lessons;
