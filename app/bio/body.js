@@ -17,7 +17,7 @@ const L = {
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
     where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`, slides: "Ma'ruza slaydlari", nOrg: n => `A'zolar: ${n}`, lecture: "Ma'ruza",
     alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', lib: '🔬 Batafsil 3D', tour: '🎬 Sayohat', tourT: "Tana bo'ylab sayohat: kamera a'zodan a'zoga uchadi", tourStop: 'To\'xtatish', tourEnd: "Sayohat tugadi. Istalgan a'zoni bosing.", ai: '🤖 AI dan so\'rash', dent: "Stomatologiya bo'limi", path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
-    front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
+    wear: 'Ichki kiyim', wearT: "Ichki kiyim: kiygan yoki yechilgan", front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
     aiQ: (o) => `«${o}» a'zosi haqida o'zbek tilida, talaba uchun tushuntirib bering: tuzilishi, vazifasi va asosiy kasalliklari.`, close: 'Yopish' },
   ru: { sub: 'Биология · Тело человека 3D', tSys: 'Системы', tDoc: 'Врачи', tCourse: 'Курс', tSci: 'Учёные', q: 'Поиск: сердце, yurak, liver…',
@@ -27,7 +27,7 @@ const L = {
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
     where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`, slides: 'Слайды лекции', nOrg: n => `Органы: ${n}`, lecture: 'Лекция',
     alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', lib: '🔬 Подробно 3D', tour: '🎬 Экскурсия', tourT: 'Экскурсия по телу: камера летит от органа к органу', tourStop: 'Стоп', tourEnd: 'Экскурсия окончена. Нажмите на любой орган.', ai: '🤖 Спросить ИИ', dent: 'Раздел «Стоматология»', path: 'Как стать', wholeBody: 'Работает со всем телом',
-    front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
+    wear: 'Бельё', wearT: 'Нижнее бельё: надето или снято', front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
     aiQ: (o) => `Объясни студенту на русском языке, что такое «${o}»: строение, функции и основные болезни.`, close: 'Закрыть' },
   en: { sub: 'Biology · Human body 3D', tSys: 'Systems', tDoc: 'Doctors', tCourse: 'Course', tSci: 'Scientists', q: 'Search: heart, yurak, сердце…',
@@ -37,7 +37,7 @@ const L = {
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
     where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`, slides: 'Lecture slides', nOrg: n => `Organs: ${n}`, lecture: 'Lecture',
     alone: 'Only this', all: 'Show all', listen: '🔊 Listen', lib: '🔬 Details 3D', tour: '🎬 Tour', tourT: 'A tour of the body: the camera flies from organ to organ', tourStop: 'Stop', tourEnd: 'The tour is over. Click any organ.', ai: '🤖 Ask AI', dent: 'The dentistry section', path: 'How to become one', wholeBody: 'Works with the whole body',
-    front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
+    wear: 'Underwear', wearT: 'Underwear: on or off', front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
     aiQ: (o) => `Explain the ${o} to a university student: its structure, what it does and its main diseases.`, close: 'Close' } };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
@@ -47,11 +47,11 @@ const LAYER = { skin: 0, musc: 1, skel: 2, joint: 2 };   // picking: deeper laye
 // ---------- stage ----------
 const stage = $('stage');
 // smooth on any device: while frames come slowly, draw fewer pixels (sharpness steps down, never below 0.75)
-const DPR = { v: Math.min(devicePixelRatio || 1, 2), slow: 0 };
+const DPR = { v: Math.min(devicePixelRatio || 1, 1.5), slow: 0 };
 function tuneDPR(ms) {
   if (document.hidden || ms > 250) return;   // a pause (tab switch, a model being unpacked) is not slowness
   DPR.slow = ms > 26 ? DPR.slow + 1 : Math.max(0, DPR.slow - 1);
-  if (DPR.slow > 24 && DPR.v > 0.75) { DPR.slow = 0; DPR.v = Math.max(0.75, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
+  if (DPR.slow > 12 && DPR.v > 0.75) { DPR.slow = 0; DPR.v = Math.max(0.75, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
 }
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); }
@@ -141,7 +141,7 @@ const COL = {
   kidneys: ['#7e3328', 0.4, 0.55, 1], ureters: ['#e0c26a', 0.45, 0.4, 1], bladder: ['#d9b45a', 0.4, 0.5, 0.92], urethra: ['#e0c26a', 0.45, 0.4, 1],
   testes: ['#d9a0a8', 0.45, 0.5, 1], prostate: ['#b87a8a', 0.45, 0.4, 1], ovaries: ['#e3b0b3', 0.5, 0.4, 1], tubes: ['#d4878f', 0.45, 0.5, 1], uterus: ['#c97880', 0.45, 0.5, 1],
   pituitary: ['#c97a8a', 0.45, 0.4, 1], pineal: ['#c98f86', 0.45, 0.4, 1], thyroid: ['#a8463f', 0.42, 0.5, 1], parathyroid: ['#e5b04a', 0.45, 0.4, 1],
-  adrenals: ['#d9a441', 0.5, 0.4, 1], breasts: ['#9e3a40', 0.5, 0.3, 1], skin: ['#d9a58a', 0.52, 0.08, 1] };
+  adrenals: ['#d9a441', 0.5, 0.4, 1], breasts: ['#e2b46c', 0.45, 0.35, 1], skin: ['#d9a58a', 0.52, 0.08, 1] };
 // Real tissue does not look like plastic: each material gets, in its shader, a fine 3D noise that mottles the colour and
 // bumps the surface (liver lobules, muscle fibres, porous bone), the creases of the mesh darkened (or, on the heart, filled
 // with yellow fat: 'cav' below), and a soft glowing rim when the organ is chosen or under the pointer.
@@ -172,10 +172,10 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   tendon: { c: '#e8dfcc', c2: '#d6c6a6', st: [1, 0.15, 1], r: 0.35, cc: 0.6 },
   // skin: warm, mottled, fine pores, a rosy tint in its creases; the light scatters under it (FEM_SKIN block in mat())
   skin: { c: '#a2684a', c2: '#84502f', mx: 0.5, amp: 0.12, f: 9, bump: 0.0016, cav: '#5a311f', ck: 0.85, r: 0.36, cc: 0.3 },   // a warm tan with a soft sheen (the owner's reference photo)
-  breasts: { c: '#9a3038', c2: '#c25a5e', mx: 0.45, amp: 0.1, f: 30, st: [1, 0.3, 1], bump: 0.006, cav: '#4a1016', ck: 0.8, r: 0.5, cc: 0.3 },
+  breasts: { c: '#e2b46c', c2: '#d98c86', mx: 0.7, amp: 0.1, f: 7, st: [1, 1, 1], bump: 0.004, cav: '#a0603a', ck: 0.6, r: 0.45, cc: 0.35 },   // yellow fat, pink milk-gland lobes
 };
 const GLSL = `
-uniform float uFem, uRS, uScalp; uniform vec4 uNip;
+uniform float uFem, uRS, uScalp; uniform vec4 uNip; uniform vec2 uWear;
 uniform vec3 uC2, uCav, uGlowC; uniform float uMx, uAmp, uF, uBump, uCk, uGlow; uniform vec3 uSt;
 uniform sampler2D uTex; uniform float uTexK, uTexS;
 varying vec3 vWP; varying float vCav; varying vec3 vWN;
@@ -251,7 +251,7 @@ function mat(look, extra = {}, key = '') {
     sheen: 0.25, sheenRoughness: 0.6, sheenColor: new THREE.Color(t.c).lerp(new THREE.Color('#ff9a8a'), 0.25),
     transparent: op < 1, opacity: op, depthWrite: op >= 0.6 }, extra));
   const U = { uFem: FEM, uRS: RS, uTex: { value: BONETEX }, uTexK: { value: 0 }, uTexS: { value: 2.2 }, uC2: { value: new THREE.Color(t.c2) }, uCav: { value: new THREE.Color(t.cav) }, uGlowC: { value: new THREE.Color('#ffffff') },
-    uMx: { value: t.mx }, uAmp: { value: t.amp }, uF: { value: t.f }, uBump: { value: t.bump }, uCk: { value: t.ck }, uGlow: { value: 0 }, uSt: { value: new THREE.Vector3(...t.st) }, uNip: { value: new THREE.Vector4(0, 0, 0, 0) }, uScalp: { value: 0 } };
+    uMx: { value: t.mx }, uAmp: { value: t.amp }, uF: { value: t.f }, uBump: { value: t.bump }, uCk: { value: t.ck }, uGlow: { value: 0 }, uSt: { value: new THREE.Vector3(...t.st) }, uNip: { value: new THREE.Vector4(0, 0, 0, 0) }, uScalp: { value: 0 }, uWear: { value: new THREE.Vector2(0, 0) } };
   m.userData.U = U; m.userData.bone = look === 'bone' || key === 'teeth'; m.userData.skin = key.split('~')[0] === 'skin'; MATS.push(m);
   if (m.userData.bone && BONETEX.image) U.uTexK.value = 1;
   m.onBeforeCompile = sh => {
@@ -261,9 +261,11 @@ function mat(look, extra = {}, key = '') {
     if (m.userData.bone) sh.defines = Object.assign(sh.defines || {}, { BONE_TEX: 1 });
     if (m.userData.skin) sh.defines = Object.assign(sh.defines || {}, { FEM_SKIN: 1 });
     if (m.userData.realSkin) sh.defines = Object.assign(sh.defines || {}, { REAL_SKIN: 1 });
+    if (m.userData.breast) sh.defines = Object.assign(sh.defines || {}, { BREAST: 1 });
     if (m.userData.musc) sh.defines = Object.assign(sh.defines || {}, { FEM_MUSC: 1 });
     sh.fragmentShader = GLSL + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
+        float wearK = 0.0;
         vec3 tp = vWP * uF * uSt; float tn = fbm(tp), tn2 = n3(vWP * uF * 0.21 + 3.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, uC2, smoothstep(0.3, 0.75, tn2) * uMx);
         diffuseColor.rgb *= 1.0 - uAmp + 2.0 * uAmp * tn;
@@ -293,7 +295,15 @@ function mat(look, extra = {}, key = '') {
           if (uNip.w > 0.0) { vec3 d = vec3(abs(q.x) - uNip.x, q.y - uNip.y, q.z - uNip.z); float r = length(d), ra = uNip.w, nr = ra * 0.3;
             float ar = 1.0 - smoothstep(ra * 0.8, ra, r), ni = 1.0 - smoothstep(nr * 0.6, nr, r);
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.48, 0.44), ar * (0.8 + 0.2 * n3(vWP * 400.0)));
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.52, 0.37, 0.34), ni); }
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.52, 0.37, 0.34), ni);
+            #ifdef BREAST
+            // the milk glands: soft uneven clusters of lobules in the fat, thinning towards the edge
+            { vec2 dd = vec2(abs(q.x) - uNip.x, q.y - uNip.y); float rr = length(dd);
+              float win = smoothstep(0.12, 0.22, rr) * (1.0 - smoothstep(0.45, 0.66, rr));
+              float lob = smoothstep(0.52, 0.78, n3(vWP * 16.0) * 0.7 + n3(vWP * 41.0) * 0.3) * win;
+              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.66, 0.3, 0.3), lob * 0.75); }
+            #endif
+            }
           // the female's scalp under her hair model is hair-coloured, so no bare skin shows between the locks; the
           // hairline is about 15.95 dm high at the forehead and comes down behind the ears to the nape (uScalp: on)
           if (uScalp > 0.0) { float hl = 15.85 - 0.8 * smoothstep(0.55, -0.25, q.z), hs = smoothstep(0.0, 0.07, q.y - hl) * smoothstep(14.9, 15.0, q.y);
@@ -302,6 +312,12 @@ function mat(look, extra = {}, key = '') {
           #endif
           }
         #endif`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.82, wearK);`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #ifdef USE_CLEARCOAT
+        material.clearcoat *= 1.0 - wearK;
+        #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float hh = tn * uBump * 60.0; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(hh), dFdy(hh)), faceDirection); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -309,7 +325,7 @@ function mat(look, extra = {}, key = '') {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         #ifdef FEM_SKIN
         // light scattered under the skin: a warm wrap of the diffuse light into the shadow side
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.16, 0.06, 0.04);
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.16, 0.06, 0.04) * (1.0 - wearK);
         #endif`);
   };
   m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? (m.userData.realSkin ? 'tissue-skin-real' : 'tissue-skin') : m.userData.musc ? 'tissue-musc' : 'tissue';
@@ -432,7 +448,7 @@ function realSkins() {
         x.geometry.computeBoundingBox(); const b = x.geometry.boundingBox, w = b.max.x - b.min.x;
         x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : sx === 'f' ? skinFM : skinM;   // the nails: a small part at hand height
         x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
-    nipples(skinM, 'm', 0.13, 11.4, 12.3); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); femSkin(); applyLook();
+    nipples(skinM, 'm', 0.13, 11.4, 12.3); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
   }).catch(e => console.error('body: realistic skin', e));
 }
 // the realistic male body is a base mesh without genitals (owner, 2026-12-22: "why you removed genitals from men?").
@@ -448,6 +464,141 @@ function nipples(m, sx, ra, y0, y1) {
       if (v.x > 0.4 && v.x < 1.6 && v.y > y0 && v.y < y1 && (!best || v.z > best.z)) best = v.clone(); } });
   if (best) m.userData.U.uNip.value.set(best.x, best.y, best.z, ra);
 }
+// the breasts of the reproductive system (owner, 2026-12-22: "why breasts are still look like this?"): not two
+// balls but the realistic female body's own breasts, cut out of her skin (each round its apex, about 8.5 cm across
+// the base, front-facing) and closed behind on the chest wall, in the colours of what is inside a breast: yellow fat
+// with the pinkish milk-gland lobes through it, and the areola
+function breastsFromSkin(m) {
+  const body = (REALSK.f || []).filter(x => x.material === m), A = m.userData.U.uNip.value; if (!body.length || !A.w || !G.breasts) return;
+  const P = [], I = [], v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
+  body.forEach(x => { x.updateMatrix(); nm.getNormalMatrix(x.matrix); const g = x.geometry, pa = g.attributes.position, na = g.attributes.normal, ix = g.index; if (!ix || !na) return;
+    const map = new Int32Array(pa.count).fill(-1);
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(x.matrix); n.fromBufferAttribute(na, i).applyMatrix3(nm).normalize();
+      const r = Math.hypot(Math.abs(v.x) - A.x, (v.y - A.y) * 0.95);
+      // (below: the fold under the breast)
+      if (r < 0.74 && v.z > A.z - 0.8 && v.y > A.y - 0.58) { map[i] = P.length / 3; P.push(v.x, v.y, v.z); } }
+    for (let t = 0; t < ix.count; t += 3) { const a = map[ix.getX(t)], b = map[ix.getX(t + 1)], c = map[ix.getX(t + 2)]; if (a >= 0 && b >= 0 && c >= 0) I.push(a, b, c); } });
+  if (I.length < 300) return;
+  // behind: the chest wall, a flat back a little behind the breast's rim; the rim's edges joined to it
+  const nf = P.length / 3, used = new Uint8Array(nf); I.forEach(i => { used[i] = 1; });
+  let zb = 9; for (let i = 0; i < nf; i++) if (used[i]) zb = Math.min(zb, P[i * 3 + 2]); zb -= 0.03;
+  for (let i = 0; i < nf; i++) P.push(P[i * 3], P[i * 3 + 1], zb);
+  const E = new Map(), nI = I.length;
+  for (let t = 0; t < nI; t += 3) { I.push(I[t] + nf, I[t + 2] + nf, I[t + 1] + nf);
+    for (let k = 0; k < 3; k++) { const a = I[t + k], b = I[t + (k + 1) % 3], key = a < b ? a + ',' + b : b + ',' + a; E.set(key, E.has(key) ? null : [a, b]); } }
+  E.forEach(e => { if (!e) return; const [a, b] = e; I.push(b, a, a + nf, b, a + nf, b + nf); });
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals();
+  const bm = mat('breasts', { side: THREE.DoubleSide }, 'breasts'); bm.userData.skin = true; bm.userData.realSkin = 1;
+  bm.userData.U.uFem = { value: 0 }; bm.userData.breast = 1; bm.customProgramCacheKey = () => 'tissue-breast'; bm.userData.U.uNip = m.userData.U.uNip; bm.userData.U.uC2.value.set('#d98c86');
+  G.breasts.children.slice().forEach(c => { G.breasts.remove(c); const k = MESHES.indexOf(c); if (k >= 0) MESHES.splice(k, 1); });
+  G.breasts.updateMatrixWorld(true); G.skin.updateMatrixWorld(true);
+  const me = put('breasts', geo, bm); me.applyMatrix4(new THREE.Matrix4().copy(G.breasts.matrixWorld).invert().multiply(G.skin.matrixWorld));
+}
+// underwear (the owner, 2026-12-22: "by default make them wear under clothes"; painted cloth "won't work"): real
+// garments, each a thin shell of fabric over the realistic body. A garment is the part of the skin where its field
+// f(p) > 0 (body space, dm), cut along f = 0 inside the triangles so its edges are smooth on any mesh, lifted off the
+// skin by its thickness, the cups padded and smoothed over the nipples, the briefs rounded in front; the edges are
+// turned under to the skin, so the cloth has a hem. Male: boxer briefs with a waistband; female: a bra and briefs.
+function garment(meshes, field, o = {}) {
+  // vertices by key: the mesh's own ('mesh:index') and the midpoints of split edges; each with its field value
+  const P = [], N = [], F = [], I = [], key = new Map(), v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(), res = o.res || 0.07;
+  const addV = (k, x, y, z, nx, ny, nz) => { let i = key.get(k); if (i !== undefined) return i; i = P.length / 3; key.set(k, i);
+    const l = Math.hypot(nx, ny, nz) || 1; P.push(x, y, z); N.push(nx / l, ny / l, nz / l); v.set(x, y, z); n.set(nx / l, ny / l, nz / l); F.push(field(v, n)); return i; };
+  const mid = (a, b, kk) => addV(kk, (P[a * 3] + P[b * 3]) / 2, (P[a * 3 + 1] + P[b * 3 + 1]) / 2, (P[a * 3 + 2] + P[b * 3 + 2]) / 2, N[a * 3] + N[b * 3], N[a * 3 + 1] + N[b * 3 + 1], N[a * 3 + 2] + N[b * 3 + 2]);
+  const cut = (a, b) => { const k = 'c' + Math.min(a, b) + '-' + Math.max(a, b), t = F[a] / (F[a] - F[b]), L = (j, q) => q[a * 3 + j] + (q[b * 3 + j] - q[a * 3 + j]) * t;
+    return addV(k, L(0, P), L(1, P), L(2, P), L(0, N), L(1, N), L(2, N)); };
+  const len = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
+  const ek = (a, b) => 'm' + Math.min(a, b) + '-' + Math.max(a, b);
+  // split every edge longer than res at its middle (the same edge is split the same way in both its triangles, so
+  // no cracks), triangulate the pattern, repeat; then cut along f = 0
+  const tri = (A, B, C, d) => {
+    if (Math.max(F[A], F[B], F[C]) < -0.6) return;
+    const V = [A, B, C], sp = [0, 1, 2].map(k => d < 6 && len(V[k], V[(k + 1) % 3]) > res), ns = sp.filter(Boolean).length;
+    if (ns) { const m = [0, 1, 2].map(k => sp[k] ? mid(V[k], V[(k + 1) % 3], ek(V[k], V[(k + 1) % 3])) : -1);
+      if (ns === 3) { tri(A, m[0], m[2], d + 1); tri(m[0], B, m[1], d + 1); tri(m[2], m[1], C, d + 1); tri(m[0], m[1], m[2], d + 1); return; }
+      const r = ns === 1 ? sp.indexOf(true) : sp.indexOf(false);   // rotate: r is the split edge (one) or the whole edge (two)
+      const P0 = V[r], P1 = V[(r + 1) % 3], P2 = V[(r + 2) % 3];
+      if (ns === 1) { const q = m[r]; tri(P0, q, P2, d + 1); tri(q, P1, P2, d + 1); return; }
+      const q1 = m[(r + 1) % 3], q2 = m[(r + 2) % 3];   // P1-P2 and P2-P0 split, P0-P1 whole
+      tri(q1, P2, q2, d + 1); tri(P0, P1, q1, d + 1); tri(P0, q1, q2, d + 1); return; }
+    const fs = [F[A], F[B], F[C]], T = V, ins = fs.map(x => x > 0), c = ins.filter(Boolean).length; if (!c) return; if (c === 3) { I.push(A, B, C); return; }
+    const poly = []; for (let k = 0; k < 3; k++) { if (ins[k]) poly.push(T[k]); if (ins[k] !== ins[(k + 1) % 3]) poly.push(cut(T[k], T[(k + 1) % 3])); }
+    for (let k = 1; k + 1 < poly.length; k++) I.push(poly[0], poly[k], poly[k + 1]); };
+  meshes.forEach((x, mi) => { x.updateMatrix(); nm.getNormalMatrix(x.matrix); const g = x.geometry, pa = g.attributes.position, na = g.attributes.normal, ix = g.index; if (!ix || !na) return;
+    const w = new THREE.Vector3(), wn = new THREE.Vector3(), id = i => { w.fromBufferAttribute(pa, i).applyMatrix4(x.matrix); wn.fromBufferAttribute(na, i).applyMatrix3(nm); return addV('p' + Math.round(w.x * 1e4) + ',' + Math.round(w.y * 1e4) + ',' + Math.round(w.z * 1e4), w.x, w.y, w.z, wn.x, wn.y, wn.z); };
+    for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2);
+      w.fromBufferAttribute(pa, a).applyMatrix4(x.matrix); if (o.y && (w.y < o.y[0] - 0.6 || w.y > o.y[1] + 0.6)) continue;
+      tri(id(a), id(b), id(c), 0); } });
+  const nv = P.length / 3; if (!I.length) return null;
+  // neighbours, the hem (edges with one face) and the lift: thickness + padding, smoothed where o.smooth says
+  const nb = Array.from({ length: nv }, () => new Set()), E = new Map();
+  for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = I[t + k], b = I[t + (k + 1) % 3]; nb[a].add(b); nb[b].add(a); const kk = a < b ? a + ',' + b : b + ',' + a; E.set(kk, E.has(kk) ? null : [a, b]); }
+  const L = new Float32Array(P), edge = new Uint8Array(nv); E.forEach(e => { if (e) edge[e[0]] = edge[e[1]] = 1; });
+  for (let i = 0; i < nv; i++) { v.fromArray(P, i * 3); const d = (o.th || 0.014) + (o.pad ? o.pad(v) : 0); L[i * 3] += N[i * 3] * d; L[i * 3 + 1] += N[i * 3 + 1] * d; L[i * 3 + 2] += N[i * 3 + 2] * d; }
+  if (o.smooth) for (let it = 0; it < (o.iter || 12); it++) { const S = L.slice();
+    for (let i = 0; i < nv; i++) { if (edge[i]) continue; v.fromArray(P, i * 3); const k = o.smooth(v); if (k <= 0) continue; let sx = 0, sy = 0, sz = 0;
+      nb[i].forEach(j => { sx += S[j * 3]; sy += S[j * 3 + 1]; sz += S[j * 3 + 2]; }); const m = nb[i].size || 1;
+      L[i * 3] += (sx / m - S[i * 3]) * k; L[i * 3 + 1] += (sy / m - S[i * 3 + 1]) * k; L[i * 3 + 2] += (sz / m - S[i * 3 + 2]) * k; } }
+  // the hem: each edge turned under, down to the skin
+  const Q = Array.from(L), J = I.slice(); const under = new Map(), dn = i => { if (!under.has(i)) { under.set(i, Q.length / 3); Q.push(P[i * 3] + N[i * 3] * 0.002, P[i * 3 + 1] + N[i * 3 + 1] * 0.002, P[i * 3 + 2] + N[i * 3 + 2] * 0.002); } return under.get(i); };
+  E.forEach(e => { if (!e) return; const [a, b] = e; J.push(b, a, dn(a), b, dn(a), dn(b)); });
+  // the cloth's own shading follows the skin's smooth normals (the split triangles would show as facets)
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(Q, 3)); geo.setIndex(J); geo.computeVertexNormals();
+  const NA = geo.attributes.normal; if (!o.smooth) for (let i = 0; i < nv; i++) if (!edge[i]) NA.setXYZ(i, N[i * 3], N[i * 3 + 1], N[i * 3 + 2]);
+  return geo;
+}
+function fabric(col, sh = 0.9) {
+  return new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.78, metalness: 0, sheen: sh, sheenRoughness: 0.5, sheenColor: new THREE.Color(col).lerp(new THREE.Color('#ffffff'), 0.35),
+    side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+}
+function underwear(skinM, skinFM) {
+  const add = (sx, geo, mt) => { if (!geo) return; const x = new THREE.Mesh(geo, mt); x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; x.userData.gen = 3;
+    G.skin.add(x); MESHES.push(x); REALSK[sx].push(x); };
+  const sm = s => Math.min(1, Math.max(0, s)), ss = (a, b, x) => { const t = sm((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  // never the arms or hands. In each slice of height the arm's inner side is the innermost skin that faces the body
+  // (x > 0.8 dm out, its normal pointing back in); everything from there outwards is arm
+  const IN = {}, nm = new THREE.Matrix3(), v = new THREE.Vector3(), n = new THREE.Vector3();
+  const slice = (sx, list) => { const t = IN[sx] = new Map(); list.forEach(x => { x.updateMatrix(); nm.getNormalMatrix(x.matrix); const pa = x.geometry.attributes.position, na = x.geometry.attributes.normal;
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(x.matrix); if (Math.abs(v.x) < 0.8 || v.y < 5 || v.y > 14.5) continue; n.fromBufferAttribute(na, i).applyMatrix3(nm).normalize();
+      if (n.x * Math.sign(v.x) > -0.45) continue; const k = Math.round(v.y * 10) * (v.x > 0 ? 1 : -1); t.set(k, Math.min(t.get(k) ?? 9, Math.abs(v.x))); } }); };
+  const armIn = (sx, p) => { const t = IN[sx], k = Math.round(p.y * 10), s = p.x > 0 ? 1 : -1; let m = 9; for (let d = -2; d <= 2; d++) m = Math.min(m, t.get((k + d) * s) ?? 9); return m; };
+  // the torso's side under the arm (facing outwards) is clothed a little past the arm's inner line; the arm's
+  // own front and back are not
+  let SX = 'm'; const arm = (p, n, lim) => { const ax = Math.abs(p.x), ai = armIn(SX, p), out = n.x * Math.sign(p.x);
+    return ax > lim || ax > ai + 0.12 || (ax > ai - 0.03 && out < 0.55); };
+  const M = (REALSK.m || []).filter(x => x.material === skinM && !x.userData.gen);
+  if (M.length) { slice('m', M); SX = 'm';
+    const yt = p => 8.78 + 0.1 * (1 - ss(-0.45, 0.05, p.z));
+    const body = (p, n) => arm(p, n, 1.95) ? -1 : Math.min(p.y - 6.72, yt(p) - 0.25 - p.y);
+    const band = (p, n) => arm(p, n, 1.95) ? -1 : Math.min(p.y - (yt(p) - 0.27), yt(p) - p.y);
+    // the front of the briefs holds the genitals: a soft rounded fullness, about 2 cm at most, under the waistband
+    const bulge = p => 0.2 * Math.exp(-Math.pow(p.x / 0.36, 2) - Math.pow((p.y - 7.35) / 0.42, 2)) * ss(-0.1, 0.4, p.z);
+    add('m', garment(M, body, { th: 0.022, pad: bulge, y: [6.7, 9] }), fabric('#2b3140'));
+    add('m', garment(M, band, { th: 0.032, y: [8.4, 9], res: 0.04 }), fabric('#b9bcc4', 0.5));
+  }
+  const F = (REALSK.f || []).filter(x => x.material === skinFM && !x.userData.gen), A = skinFM.userData.U.uNip.value;
+  if (F.length && A.w) { slice('f', F); SX = 'f';
+    const fr = p => ss(-0.45, 0.05, p.z);
+    const pant = (p, n) => { if (arm(p, n, 1.8)) return -1; const ax = Math.abs(p.x), f = fr(p);
+      const top = 8.52 + 0.14 * ss(0, 1.6, ax) + 0.06 * (1 - f), bot = (7.6 + 0.38 * ss(0.3, 1.7, ax)) * (1 - f) + (7.7 + 0.62 * ss(0.16, 1.6, ax)) * f;
+      return Math.min(p.y - bot, top - p.y); };
+    const bra = (p, n) => { if (arm(p, n, 1.9)) return -1; const ax = Math.abs(p.x), f = ss(0.35, 0.55, p.z), r = Math.hypot(ax - A.x, (p.y - A.y) * 0.95);
+      const top = A.y + 0.34 + 0.26 * ss(-0.25, 0.45, ax - A.x);
+      const cup = f > 0.5 ? Math.min(0.8 - r, top - p.y) : -1;
+      const gore = f > 0.5 ? Math.min(0.25 - ax, p.y - (A.y - 0.7), (A.y - 0.1) - p.y) : -1;
+      const bnd = Math.min(p.y - (A.y - 0.97), (A.y - 0.62) - p.y);
+      const xs = A.x + 0.3 + 0.05 * ss(A.y + 0.4, 13.7, p.y), lo = p.z > 0.2 ? A.y + 0.3 : A.y - 0.7;
+      const st = n.x * Math.sign(p.x) < -0.2 ? -1 : Math.min(0.055 - Math.abs(ax - xs), p.y - lo, 13.94 - p.y);
+      // the side wings: from the band up to the armpit, so the sides are covered as on a real bra
+      const wt = (A.y - 0.62) + 0.9 * ss(-0.45, 0.65, p.z), wing = ax > 0.45 ? Math.min(p.y - (A.y - 0.97), wt - p.y) : -1;
+      return Math.max(cup, gore, bnd, st, wing); };
+    // padded cups: up to 6 mm at the apex, smoothed so the nipples do not show through
+    const pad = p => { const r = Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95); return p.z > A.z - 0.9 ? 0.06 * Math.max(0, 1 - r / 0.8) : 0; };
+    const smo = p => Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95) < 0.6 ? 0.6 : 0;
+    add('f', garment(F, bra, { th: 0.024, pad, smooth: smo, iter: 20, y: [11, 14] }), fabric('#5a2738'));
+    add('f', garment(F, pant, { th: 0.022, y: [7.4, 8.9] }), fabric('#5a2738'));
+  }
+}
 function maleGenitals(skinM) {
   const body = (REALSK.m || []).filter(x => x.material === skinM); if (!body.length) return;
   G.skin.updateMatrixWorld(true); const toL = new THREE.Matrix4().copy(G.skin.matrixWorld).invert(), toW = G.skin.matrixWorld;
@@ -456,8 +607,10 @@ function maleGenitals(skinM) {
   const yb = 7.5, zs = surf(0, yb); if (zs === null) return;
   const zl = surf(0, yb - 0.45) ?? zs - 0.12;
   // the penis: rings along a hanging curve; the shaft, then the glans a little wider with a soft rim, closed at the tip
-  const C = new THREE.CatmullRomCurve3([new THREE.Vector3(0, yb + 0.02, zs - 0.12), new THREE.Vector3(0, yb - 0.04, zs + 0.12), new THREE.Vector3(0, yb - 0.3, zs + 0.26), new THREE.Vector3(0, yb - 0.62, zs + 0.27), new THREE.Vector3(0, yb - 0.84, zs + 0.22)]);
-  const NS = 48, NR = 28, R = t => t < 0.72 ? 0.135 + 0.01 * Math.sin(t * 9) * 0 : t < 0.76 ? 0.135 + (t - 0.72) / 0.04 * 0.022 : 0.157 * Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.76) / 0.24, 2.2)));
+  // (owner, 2026-12-22: "why it is disconnected"): it starts inside the body with a wide root that melts into the
+  // pubic skin, and hangs down in front of the scrotum instead of curving out
+  const C = new THREE.CatmullRomCurve3([new THREE.Vector3(0, yb + 0.1, zs - 0.2), new THREE.Vector3(0, yb - 0.02, zs + 0.03), new THREE.Vector3(0, yb - 0.24, zs + 0.13), new THREE.Vector3(0, yb - 0.56, zs + 0.15), new THREE.Vector3(0, yb - 0.8, zs + 0.11)]);
+  const NS = 48, NR = 28, R = t => t < 0.2 ? 0.135 + 0.09 * Math.pow(1 - t / 0.2, 2) : t < 0.72 ? 0.135 : t < 0.76 ? 0.135 + (t - 0.72) / 0.04 * 0.022 : 0.157 * Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.76) / 0.24, 2.2)));
   const fr = C.computeFrenetFrames(NS, false), P = [], I = [];
   for (let a = 0; a <= NS; a++) { const t = a / NS, c = C.getPointAt(t), r = Math.max(R(t), 0.004);
     for (let b = 0; b < NR; b++) { const th = b / NR * Math.PI * 2, n = fr.normals[a], bi = fr.binormals[a];
@@ -471,13 +624,13 @@ function maleGenitals(skinM) {
     const lobe = Math.exp(-Math.pow((Math.abs(v.x) - 0.5) / 0.45, 2)) * Math.max(0, -v.y);
     v.set(v.x * 0.29, v.y * 0.3 - 0.07 * lobe, v.z * 0.24 - 0.035 * Math.exp(-Math.pow(v.x / 0.12, 2)) * Math.max(0, v.z));
     sp.setXYZ(k, v.x, v.y, v.z); }
-  sg.computeVertexNormals(); sg.translate(0, yb - 0.5, Math.max(zl, zs - 0.25) + 0.08);
-  [pg, sg].forEach(g => { addCav(g); const x = new THREE.Mesh(g, skinM); x.userData.id = 'skin'; x.userData.realSkin = 'm'; x.userData.det = false; x.userData.gen = 1;
+  sg.computeVertexNormals(); sg.translate(0, yb - 0.46, Math.max(zl, zs - 0.25) + 0.02);
+  [[pg, 1], [sg, 1]].forEach(([g, k]) => { addCav(g); const x = new THREE.Mesh(g, skinM); x.userData.id = 'skin'; x.userData.realSkin = 'm'; x.userData.det = false; x.userData.gen = k;
     G.skin.add(x); MESHES.push(x); REALSK.m.push(x); });
 }
 function femSkin() {
   if (REALSK.m) { const f = FEM.value >= 0.5;
-    G.skin.children.forEach(x => { x.visible = x.userData.realSkin ? (x.userData.realSkin === 'f') === f : false; }); return; }
+    G.skin.children.forEach(x => { x.visible = x.userData.realSkin ? (x.userData.realSkin === 'f') === f && (!x.userData.gen || (x.userData.gen === 3) === ST.wear) : false; }); return; }
   if (FEM.value > 0 && SKP.length) SKP.splice(0).forEach(m => (femGroin(m) || []).forEach(x => { x.material = m.material; x.userData.t = m.userData.t; G.skin.add(x); MESHES.push(x); }));
   const f = FEM.value >= 0.5; SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; }); }
 const FG = { x: 0.45, y0: 5.9, y1: 8.0, z: -0.7, it: 1500, mv: 0.06, grow: 1, pit: 300, dome: 0.08 };   // the groin region (body dm), the moved limit, the passes
@@ -839,9 +992,9 @@ function animateFlow(time) {
 const shapeCheck = () => ({ missing: D.org.filter(o => !G[o.id].children.length).map(o => o.id), extra: Object.keys(G).filter(id => !ORG[id]) });
 // ---------- state ----------
 let LIFE = false;   // the heartbeat and breathing panel is open
-const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', mode: 'skel', anim: true, bpm: 70, rr: 16, hover: null };
-try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; if (s.mode === 'glass') ST.mode = 'glass'; } catch (e) {}
-const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex, mode: ST.mode })); } catch (e) {} };
+const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', mode: 'skel', anim: true, bpm: 70, rr: 16, hover: null, wear: true };
+try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; if (s.mode === 'glass') ST.mode = 'glass'; if (s.wear === false) ST.wear = false; } catch (e) {}
+const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex, mode: ST.mode, wear: ST.wear })); } catch (e) {} };
 // the organs of a course topic; topic 1 (history, methods, bone tissue) shows the whole skeleton
 // topic 1 (history and methods; bone tissue) shows bone tissue on two long bones, the thigh and the arm bone (compact
 // and spongy bone, marrow, periosteum); topic 2 (types of bones, the skeleton) has the whole skeleton (owner,
@@ -859,6 +1012,7 @@ const SOFT = (id, m) => id === 'ear' || id === 'nose' || (id === 'teeth' && m.us
 // chosen organ (or system) stays solid and glowing in its place, so you see where it sits in the whole body
 const XRAY = '#7cc8ff';
 function applyLook() {
+  DRAW.dirty = true;
   const glass = ST.mode === 'glass', f = focusIds(), solo = !glass && ST.focus && ST.focus.kind === 'organ';
   // load the muscle or skin models the first time they are needed
   D.org.forEach(o => { const want = solo ? f.has(o.id) : visible(o.id) || (f && f.has(o.id) && sexOK(o.id)) || (glass && o.sys === 'skin'); if (want) loadPack(packOf(o.id)); });
@@ -882,11 +1036,11 @@ function applyLook() {
       if (id === 'breasts') m.visible = solo || glass || (ST.hidden.has('skin') && !ST.hidden.has('musc')) || !!(f && f.has(id));   // drawn as muscle, with the muscles (under the skin: hidden)
       if (mt.colorWrite === false) return;   // a picking target only (the plain eyeballs)
       if (mt.userData.op === undefined) mt.userData.op = mt.opacity;
-      const op = xr ? (o.sys === 'skin' ? 0.09 : f ? 0.07 : 0.3) : near ? 0.28 : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
+      const op = xr ? (o.sys === 'skin' ? 0.2 : f ? 0.07 : 0.3) : near ? 0.28 : faded ? Math.min(mt.userData.op, o.sys === 'skin' ? 0.04 : 0.06) : solo || glass ? (solo && JOINTB[id] ? 0.62 : Math.max(mt.userData.op, 0.92)) : mt.userData.op;
       const tr = op < 1; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; }
       mt.opacity = op; mt.depthWrite = op >= 0.6;
-      mt.blending = xr && o.sys === 'skin' ? THREE.AdditiveBlending : THREE.NormalBlending;   // the skin a glowing glass shell; the organs inside in their own colours, half see-through
-      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? (solo && NEAR[id] ? 0.6 : 0.35) : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.3) : 0; }
+      mt.blending = THREE.NormalBlending;   // the skin a glowing glass shell; the organs inside in their own colours, half see-through
+      if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? (solo && NEAR[id] ? 0.6 : 0.35) : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.5 : 0.3) : 0; }
       else if (mt.emissive) { mt.emissive.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.emissiveIntensity = on ? 0.22 : hov ? 0.12 : xr ? 0.5 : 0; } });
   }
   for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !cover && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
@@ -1060,7 +1214,7 @@ function renderDock() {
   const lay = LAYERS.map(([k, ic, t]) => `<button class="lay ${ST.hidden.has(k) ? '' : 'on'}" data-layer="${k}" title="${esc(u(t))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
   const md = [['skel', '🦴', 'mSkel'], ['glass', '👁️', 'mGlass']].map(([k, ic, t]) => `<button class="mode ${ST.mode === k ? 'on' : ''}" data-mode="${k}" title="${esc(u('modeT'))}">${ic}<span> ${esc(u(t))}</span></button>`).join('');
   $('dock').innerHTML = `<div class="grp">${md}</div>${ST.mode === 'glass' ? '' : `<div class="grp">${lay}</div>`}<div class="grp"><button data-v="front">${esc(u('front'))}</button><button data-v="back">${esc(u('back'))}</button><button data-v="side">${esc(u('side'))}</button><button data-v="reset" title="${esc(u('reset'))}">↺</button></div>
-    <div class="grp"><button data-sex="${ST.sex === 'm' ? 'f' : 'm'}" class="sexb" title="${esc(u('male'))} / ${esc(u('female'))}">${ST.sex === 'm' ? '♂' : '♀'}<span> ${esc(u(ST.sex === 'm' ? 'male' : 'female').replace(/^[♂♀]\s*/, ''))}</span> ⇄</button></div>
+    <div class="grp"><button data-wear class="${ST.wear ? 'on' : ''}" title="${esc(u('wearT'))}">${ST.sex === 'f' ? '👙' : '🩲'}<span> ${esc(u('wear'))}</span></button><button data-sex="${ST.sex === 'm' ? 'f' : 'm'}" class="sexb" title="${esc(u('male'))} / ${esc(u('female'))}">${ST.sex === 'm' ? '♂' : '♀'}<span> ${esc(u(ST.sex === 'm' ? 'male' : 'female').replace(/^[♂♀]\s*/, ''))}</span> ⇄</button></div>
     <div class="grp"><button data-tour class="${TOUR.on ? 'on' : ''}" title="${esc(u('tourT'))}">${esc(u('tour'))}</button></div>
     <div class="grp"><button data-life class="${LIFE ? 'on' : ''}" title="${esc(u('lifeT'))}">❤<span> ${ST.bpm}</span></button></div>`;
   $('life').innerHTML = `<b>${esc(u('lifeT'))}</b><button data-anim class="${ST.anim ? 'on' : ''}">${esc(u('anim'))}</button>
@@ -1098,6 +1252,7 @@ document.addEventListener('click', e => {
   if (d.mode) { if (ST.mode === d.mode) return; ST.mode = d.mode; save(); renderDock();
     if (ST.sel) { const id = ST.sel; DET.visible = false; applyLook(); solo(id); } else applyLook(); return; }
   if ('anim' in d) { ST.anim = !ST.anim; renderDock(); return; }
+  if ('wear' in d) { ST.wear = !ST.wear; save(); femSkin(); applyLook(); renderDock(); return; }
   if ('tour' in d) { TOUR.on ? stopTour() : startTour(); return; }
   if (d.tstep) { tourStep(TOUR.i + +d.tstep); return; }
   if ('tstop' in d) { stopTour(); return; }
@@ -1179,6 +1334,12 @@ function lifted(fn) {   // pan the camera (position only) by LIFT for one render
   camera.position.add(_sh); camera.updateMatrixWorld(); fn(); camera.position.sub(_sh); camera.updateMatrixWorld();
 }
 let first = true, t0 = performance.now(), beat = 0, breath = 0, clock = 0;
+// draw only when needed (owner, 2026-12-22: "this section is lagging hard"): every frame while the body is turned, flown
+// or changing shape; 30 frames a second for the heartbeat, a glowing organ or the tour; otherwise only after a change
+const DRAW = { busy: 0, last: 0, dirty: true };
+const poke = () => { DRAW.dirty = true; };
+if (controls) { controls.addEventListener('start', () => { DRAW.busy = 1; }); controls.addEventListener('end', () => { DRAW.busy = performance.now(); }); controls.addEventListener('change', poke); }
+['pointerdown', 'wheel', 'click', 'keydown'].forEach(k => addEventListener(k, poke, { passive: true }));
 // lub-dub over one beat (phase 0..1): the ventricles squeeze, then the atria refill
 function heartScale(b) { const pul = k => Math.exp(-Math.pow((b - k) / 0.045, 2)); return 1 - 0.06 * pul(0.1) - 0.035 * pul(0.32); }
 function frame(now) {
@@ -1187,7 +1348,7 @@ function frame(now) {
   const raw = Math.max(0, (now - t0) / 1000), dt = Math.min(0.05, raw); t0 = now; tuneDPR(raw * 1000);
   if (HOV.e && now - HOV.t > 90) { const e = HOV.e; HOV.e = null; HOV.t = now; HOV.run(e); }
   if (first && stage.clientWidth) { first = false; resize(); camera.position.copy(HOME.p).add(V(14, 4, -6)); controls.update(); if (!ST.sel) view('reset'); }
-  if (fly) { fly.k = Math.min(1, fly.k + dt * (fly.sp || 1.6)); const e = 1 - Math.pow(1 - fly.k, 3);
+  if (fly) { fly.k = Math.min(1, fly.k + Math.min(raw, 0.25) * (fly.sp || 1.6));  /* by real time: a slow device ends the flight on time */ const e = 1 - Math.pow(1 - fly.k, 3);
     camera.position.lerpVectors(fly.p0, fly.p, e); controls.target.lerpVectors(fly.t0, fly.t, e); if (fly.k >= 1) fly = null; }
   if (ST.anim) { beat = (beat + dt * ST.bpm / 60) % 1; breath = (breath + dt * ST.rr / 60) % 1; clock += dt; }
   if (ANIM.ready) {
@@ -1205,6 +1366,14 @@ function frame(now) {
   // the chosen organ breathes a soft glow, so it stands out
   if (ST.sel && G[ST.sel]) { const gl = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(now / 420)); G[ST.sel].traverse(m => { if (!m.isMesh) return; const U = m.material.userData.U; if (U) U.uGlow.value = gl; else if (m.material.emissive && m.material.colorWrite !== false) m.material.emissiveIntensity = gl * 0.6; }); }
   controls.update();
+  const moving = DRAW.busy === 1 || (DRAW.busy > 1 && now - DRAW.busy < 800) || fly || first || FEM.value % 1 !== 0;
+  const live = ST.anim || ST.sel || TOUR.on, gap = now - DRAW.last;
+  // what a drawn frame costs here (the time to the next frame after a draw): on a slow device the page draws less
+  // often, so taps, scrolling and the panels stay quick (a frame never takes more than about a third of the time when still)
+  const fdt = now - (DRAW.prev || now); DRAW.prev = now; if (DRAW.drew) DRAW.cost = DRAW.cost ? DRAW.cost * 0.7 + fdt * 0.3 : fdt; DRAW.drew = false;
+  const c = DRAW.cost || 0, need = moving ? c * 0.6 : DRAW.dirty ? c : live ? Math.max(33, c * 2) : Math.max(500, c * 3);
+  if (gap < need) return;   // still: twice a second at most (models that finish loading appear)
+  DRAW.dirty = false; DRAW.last = now; DRAW.n = (DRAW.n || 0) + 1; DRAW.drew = true;
   lifted(() => renderer.render(scene, camera));
 }
 addEventListener('resize', resize);
@@ -1223,4 +1392,4 @@ $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
 const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack)).then(realSkins);
-window.BODY = { SKF, REALSK, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+window.BODY = { DRAW, applyLook, SKF, REALSK, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
