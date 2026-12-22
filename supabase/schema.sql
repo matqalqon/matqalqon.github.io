@@ -334,3 +334,172 @@ do $$ begin
     execute 'alter publication supabase_realtime add table public.classes';   -- students see their teacher's locks live
   end if;
 end $$;
+
+-- =====================================================================================================
+-- December 22, 2026 (teacher review): surname and name, deleting accounts, homework, notifications.
+-- Safe to run again, like the rest of this file.
+-- =====================================================================================================
+-- surname and name, asked once (before a student joins a class); full_name stays "Surname Name" for the lists
+alter table public.profiles add column if not exists last_name  text not null default '';
+alter table public.profiles add column if not exists first_name text not null default '';
+alter table public.profiles add column if not exists name_ok    boolean not null default false;
+grant update (last_name, first_name, name_ok) on public.profiles to authenticated;
+create or replace function public.set_my_name(p_last text, p_first text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  p_last := btrim(left(coalesce(p_last, ''), 40)); p_first := btrim(left(coalesce(p_first, ''), 40));
+  if p_last = '' or p_first = '' then raise exception 'surname and name are both needed'; end if;
+  update public.profiles set last_name = p_last, first_name = p_first, full_name = p_last || ' ' || p_first, name_ok = true where id = auth.uid();
+end $$;
+
+-- the admin deletes an account (its profile, progress, class places and homework go with it); never one's own
+create or replace function public.admin_delete_user(u uuid) returns void
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then raise exception 'only an admin'; end if;
+  if u = auth.uid() then raise exception 'you cannot delete your own account'; end if;
+  delete from auth.users where id = u;
+end $$;
+
+-- ---------- homework ----------
+-- a homework belongs to one class: the teacher uploads pictures or a PDF, checks the tasks the AI read from it, sets the
+-- topic and the deadline and posts it; students answer typed or on paper (a photo, read the same way) and hand it in.
+-- A missed deadline counts as 0 until the teacher marks a late answer.
+create table if not exists public.homeworks (
+  id          uuid primary key default gen_random_uuid(),
+  class_id    uuid not null references public.classes (id) on delete cascade,
+  author      uuid references auth.users (id) on delete set null,
+  title       text not null default '' check (char_length(title) <= 120),
+  subject     text not null default 'math' check (subject in ('math', 'bio', 'hist', 'other')),
+  topic       text not null default '' check (char_length(topic) <= 160),
+  assigned_on date not null default current_date,
+  due_at      timestamptz not null,
+  tasks       jsonb not null default '[]'::jsonb,      -- [{ "n": 1, "text": "… $x^2$ …" }]
+  source      text[] not null default '{}',           -- storage paths of the uploaded pictures or PDF
+  max_points  int not null default 5 check (max_points between 1 and 100),
+  status      text not null default 'draft' check (status in ('draft', 'posted')),
+  created_at  timestamptz not null default now(),
+  posted_at   timestamptz
+);
+create index if not exists homeworks_class on public.homeworks (class_id, due_at desc);
+create table if not exists public.hw_submissions (
+  homework_id  uuid not null references public.homeworks (id) on delete cascade,
+  student      uuid not null references auth.users (id) on delete cascade,
+  answers      jsonb not null default '[]'::jsonb,    -- [{ "n": 1, "text": "…" }]
+  files        text[] not null default '{}',          -- photos of the answers on paper
+  status       text not null default 'draft' check (status in ('draft', 'submitted')),
+  submitted_at timestamptz,
+  grade        numeric,
+  teacher_note text not null default '',
+  graded_by    uuid references auth.users (id) on delete set null,
+  graded_at    timestamptz,
+  updated_at   timestamptz not null default now(),
+  primary key (homework_id, student)
+);
+-- what the teacher (or a student) corrected in the AI's reading, so the reading can be improved
+create table if not exists public.hw_feedback (
+  id          bigserial primary key,
+  homework_id uuid references public.homeworks (id) on delete set null,
+  author      uuid references auth.users (id) on delete set null default auth.uid(),
+  kind        text not null default 'teacher' check (kind in ('teacher', 'student')),
+  note        text not null default '' check (char_length(note) <= 2000),
+  ai_text     jsonb,
+  fixed_text  jsonb,
+  created_at  timestamptz not null default now()
+);
+-- phones that asked for notifications (Web Push); the hw-push function sends to them
+create table if not exists public.push_subs (
+  endpoint   text primary key,
+  user_id    uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  sub        jsonb not null,
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.hw_class(h uuid) returns uuid
+language sql stable security definer set search_path = public as $$ select class_id from public.homeworks where id = h $$;
+-- a student may change only their own answers; the grade and the note are the teacher's
+create or replace function public.guard_submission() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.updated_at := now();
+  if public.class_role(public.hw_class(new.homework_id)) = 'teacher' then
+    if tg_op = 'INSERT' or new.grade is distinct from old.grade then new.graded_by := auth.uid(); new.graded_at := now(); end if;
+    return new;
+  end if;
+  if new.student <> auth.uid() then raise exception 'not your answer'; end if;
+  if tg_op = 'UPDATE' then new.grade := old.grade; new.teacher_note := old.teacher_note; new.graded_by := old.graded_by; new.graded_at := old.graded_at;
+  else new.grade := null; new.teacher_note := ''; new.graded_by := null; new.graded_at := null; end if;
+  if new.status = 'submitted' and (tg_op = 'INSERT' or old.status <> 'submitted') then new.submitted_at := now(); end if;
+  return new;
+end $$;
+drop trigger if exists hw_submissions_guard on public.hw_submissions;
+create trigger hw_submissions_guard before insert or update on public.hw_submissions for each row execute function public.guard_submission();
+
+alter table public.homeworks      enable row level security;
+alter table public.hw_submissions enable row level security;
+alter table public.hw_feedback    enable row level security;
+alter table public.push_subs      enable row level security;
+drop policy if exists "homeworks: teachers all, students posted" on public.homeworks;
+create policy "homeworks: teachers all, students posted" on public.homeworks
+  for select to authenticated using (public.class_role(class_id) = 'teacher' or (public.class_role(class_id) = 'student' and status = 'posted') or public.is_admin());
+drop policy if exists "homeworks: teachers write" on public.homeworks;
+create policy "homeworks: teachers write" on public.homeworks
+  for all to authenticated using (public.class_role(class_id) = 'teacher') with check (public.class_role(class_id) = 'teacher');
+drop policy if exists "hw_submissions: own or the class's teachers" on public.hw_submissions;
+create policy "hw_submissions: own or the class's teachers" on public.hw_submissions
+  for select to authenticated using (student = auth.uid() or public.class_role(public.hw_class(homework_id)) = 'teacher');
+drop policy if exists "hw_submissions: write own or teacher" on public.hw_submissions;
+create policy "hw_submissions: write own or teacher" on public.hw_submissions
+  for insert to authenticated with check ((student = auth.uid() and public.class_role(public.hw_class(homework_id)) is not null)
+    or public.class_role(public.hw_class(homework_id)) = 'teacher');
+drop policy if exists "hw_submissions: update own or teacher" on public.hw_submissions;
+create policy "hw_submissions: update own or teacher" on public.hw_submissions
+  for update to authenticated using (student = auth.uid() or public.class_role(public.hw_class(homework_id)) = 'teacher')
+  with check (student = auth.uid() or public.class_role(public.hw_class(homework_id)) = 'teacher');
+drop policy if exists "hw_feedback: write own, admin reads" on public.hw_feedback;
+create policy "hw_feedback: write own, admin reads" on public.hw_feedback
+  for insert to authenticated with check (author = auth.uid());
+drop policy if exists "hw_feedback: read own or admin" on public.hw_feedback;
+create policy "hw_feedback: read own or admin" on public.hw_feedback
+  for select to authenticated using (author = auth.uid() or public.is_admin());
+drop policy if exists "push_subs: own" on public.push_subs;
+create policy "push_subs: own" on public.push_subs
+  for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+grant select, insert, update, delete on public.homeworks to authenticated;
+grant select, insert, update on public.hw_submissions to authenticated;
+grant select, insert on public.hw_feedback to authenticated;
+grant usage on sequence public.hw_feedback_id_seq to authenticated;
+grant select, insert, update, delete on public.push_subs to authenticated;
+revoke execute on function public.set_my_name(text, text), public.admin_delete_user(uuid) from public, anon;
+grant execute on function public.set_my_name(text, text), public.admin_delete_user(uuid), public.hw_class(uuid) to authenticated;
+
+-- the files: a private bucket; <class>/<homework>/src/… are the teacher's, <class>/<homework>/<student id>/… a student's
+insert into storage.buckets (id, name, public, file_size_limit) values ('homework', 'homework', false, 15728640)
+  on conflict (id) do nothing;
+create or replace function public.hw_file_ok(p text, w boolean) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare f text[] := string_to_array(p, '/'); c uuid; r text;
+begin
+  if array_length(f, 1) < 4 then return false; end if;
+  begin c := f[1]::uuid; exception when others then return false; end;
+  r := public.class_role(c);
+  if r = 'teacher' then return true; end if;
+  if r is null then return false; end if;
+  return f[3] = auth.uid()::text or (not w and f[3] = 'src');
+end $$;
+grant execute on function public.hw_file_ok(text, boolean) to authenticated;
+drop policy if exists "homework files: read" on storage.objects;
+create policy "homework files: read" on storage.objects for select to authenticated using (bucket_id = 'homework' and public.hw_file_ok(name, false));
+drop policy if exists "homework files: upload" on storage.objects;
+create policy "homework files: upload" on storage.objects for insert to authenticated with check (bucket_id = 'homework' and public.hw_file_ok(name, true));
+drop policy if exists "homework files: delete" on storage.objects;
+create policy "homework files: delete" on storage.objects for delete to authenticated using (bucket_id = 'homework' and public.hw_file_ok(name, true));
+
+-- students see a new homework at once (in the app, and as a notification while it is open)
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'homeworks') then
+    execute 'alter publication supabase_realtime add table public.homeworks';
+  end if;
+end $$;

@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-22 (History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
+Last updated: 2026-12-22 (the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
 
 ## How we work (the owner's rules)
 
@@ -224,6 +224,17 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   - four battles (Polytimetus 329 BC, the Indus 1221, Shirak (legend), Ankara 1402), each with armies of riders and foot that move, circle, shoot volleys, fall and change sides step by step, and a staff map in 2D. Their positions are a schematic reading of the cited sources, and the page says so.
 - [x] Checks: the `history` test in `tests/check_site.py` (every scene of all 27 topics plays to its last step).
 - [ ] **Teacher:** check the texts against the lectures, above all the lines marked *(Ma'ruzadan tashqari …)* and topic 12 of Globallashuv (its lecture file was empty, so the text follows the program and lecture 1).
+
+### Priority 8: The teacher's review of 2026-12-22 (19 photos and a recorded talk). **CURRENT**
+- [x] **Formulas in one line.** The function box shows the formula as maths (`fnTex` in `app/kit.js`: `(-1)^n` is written $(-1)^{n}$, fractions as fractions, never programmer signs); readouts keep `|z| = r = √(a²+b²)` on one line with the value below; KaTeX never breaks a formula after `+`.
+- [x] **One design for every subject's topic list.** Biology and History on the home page use the maths chapter rows (course, year, progress, topics).
+- [x] **Teacher locks that work.** A teacher of the active class is in teacher mode from the start; the lock card offers *Open for the students*; biology and history topics can be closed too (`x:bio:…`, `x:hist:…` in the same list), and a closed one shows the lock card on their pages.
+- [x] **Admin panel.** No author name; *Topics* lists Mathematics, Biology and History (the build's current list, `SUBJC`); a 🗑 bin removes a student from a class, and for the admin deletes the account (`admin_delete_user`); a *Homework* tab before *Settings*.
+- [x] **One settings page**, opened as a page of its own (`#settings`), drawn again once the account has loaded (the two home pages and two settings in the photos were the same page before and after the sign-in loaded). A class teacher renews the codes, renames or deletes the class there.
+- [x] **Surname and name, once,** in the join box before the first class (`set_my_name`).
+- [x] **Homework** (`app/web/hw.js`, `homework.html`, the panel's *Homework* tab; tables in `supabase/schema.sql`; `supabase/functions/hw-read` and `hw-push`): the teacher uploads pictures or a PDF, the AI writes out the tasks, the teacher confirms or fixes them and writes what was wrong (saved in `hw_feedback`, and the AI reads again with it); topic, date, deadline, points; post; students are notified; they answer typed or by photo (read by the AI, checked by the student) and hand in; a missed deadline counts 0 until the teacher marks it.
+- [ ] **Owner, once (docs/ACCOUNTS.md → Homework):** run `supabase/schema.sql` again; deploy `hw-read` with the Anthropic key as a Supabase secret; for phone notifications, make the VAPID keys, deploy `hw-push`, put the public key in `settings/config.js`. Until then homework works with typed tasks and notifications while the site is open.
+- [ ] Sketchfab models are CC BY: their credits must stay visible on the pages that use them (they are).
 
 ### Priority 5: Later
 - **Problem generator** (the teacher's top request): 10–20 new, randomised, SymPy-verified practice problems per topic, mixing multiple choice and typed answers. Includes all 10 rows of the integral table (`docs/ROADMAP.md`).

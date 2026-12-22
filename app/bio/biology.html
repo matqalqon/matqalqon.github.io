@@ -7,7 +7,8 @@
 <meta name="description" content="Biology university courses by year in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Botany with 3D drawings, human anatomy on the 3D body, teaching methods and dentistry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
+<script src="config.js"></script>
 <style>
 :root{color-scheme:light;--bg:#e9ebef;--card:#fff;--ink:#1d2433;--mut:#6b7385;--line:#e2e5eb;--acc:#13a58a;--acc2:#0e8a73;--soft:#e3f5f0}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -169,6 +170,9 @@ function renderHead() {
 }
 // ---------- the panes ----------
 function renderPanes() {
+  { const lid = 'bio:' + CUR().id + '.' + (ST.k + 1); seenSubMark(lid); const lk = lockCardHtml(lid);
+    if (lk && !SUBLK.teacher) { $('panes').style.setProperty('--n', 1); $('panes').innerHTML = lk; return; }
+    if (lk && $('hd') && !$('hd').querySelector('.lkTeach')) $('hd').insertAdjacentHTML('beforeend', lk); }
   const tp = TP(); ST.open = ST.open.filter(m => m !== 'dr' || hasDraw(tp)); if (!ST.open.length) ST.open = ['why'];
   const P = $('panes'); P.style.setProperty('--n', ST.open.length);
   P.innerHTML = ST.open.map(m => `<section class="pane" data-m="${m}"><div class="ph">${MISS.find(x => x[0] === m)[1]} ${esc(mName(m))}<button class="x" data-x="${m}" aria-label="${esc(u('close'))}">✕</button></div>${body(m, tp)}</section>`).join('');
@@ -299,6 +303,7 @@ function fromHash() {
 addEventListener('hashchange', () => { const k0 = ST.c + '.' + ST.k; fromHash(); if (ST.c + '.' + ST.k !== k0) ST.rm = 0; ST.open = ['why']; render(); });
 $('brand').innerHTML = BRAND; langBar(() => { render(); if (window.MQDRAW) window.MQDRAW.relabel(); side(); });
 fromHash(); render();
+subjectLocks(() => render());   // the teacher's closed topics (accounts on the website)
 window.BIOX = { ST, go, openM, step, PG, side, pick, stepOn };
 </script>
 <script type="module">

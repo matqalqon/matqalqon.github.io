@@ -75,6 +75,25 @@ Guests can still use every open topic unless you turn on "only signed-in users".
    - Reload: the ⚙ **Admin** button appears. Every later role change can be made in the admin panel.
 6. **Tell students:** "open the site → 👤 Kirish → Google bilan kirish, then write your group". Watch them appear under *Admin → Students*.
 
+## Homework (2026-12-22)
+
+Homework lives in the same Supabase project. Three steps, once:
+
+1. **Tables and file storage.** *SQL Editor* → paste all of `supabase/schema.sql` again → *Run*. It adds the tables `homeworks`, `hw_submissions`, `hw_feedback`, `push_subs`, the private storage bucket `homework`, and the functions `set_my_name` and `admin_delete_user`. It is safe to run again.
+2. **The AI that reads pictures and PDFs** (`supabase/functions/hw-read`). It needs an Anthropic API key, kept only in Supabase:
+   - install the Supabase command line (`npm i -g supabase`), then `supabase login` and `supabase link --project-ref zjykkrzcqdcxmgnocsfv`;
+   - `supabase secrets set ANTHROPIC_API_KEY=…` (the key from console.anthropic.com; never in the repository or a chat);
+   - `supabase functions deploy hw-read`.
+   Until this is done the teacher types the tasks and students type their answers; everything else works.
+3. **Phone notifications when the site is closed** (`supabase/functions/hw-push`, Web Push, optional):
+   - `npx web-push generate-vapid-keys` prints a public and a private key;
+   - `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:<your address>`;
+   - `supabase functions deploy hw-push`;
+   - put the **public** key into `settings/config.js` as `vapidPublicKey` (it is public by design).
+   Students then press *🔔 Turn on notifications* once on the homework page. Without this step, students still see a notification while the site is open.
+
+How it works: the teacher gives homework in the panel (*Homework* tab of a class), students open *📚 Homework* on the home page (`homework.html`). Files are stored under `<class>/<homework>/src/…` (the teacher's) and `<class>/<homework>/<student>/…` (a student's); the storage rules let a class's teachers read all of them and a student only the tasks and their own. A missed deadline shows 0 until the teacher gives a mark; nothing is locked, so a student can still hand in late.
+
 ## Keeping it online 24/7
 
 - **GitHub Pages** is always on.

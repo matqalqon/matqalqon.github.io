@@ -111,15 +111,17 @@ print('built index.html', len(t), 'topics', len(out))
 mini = [dict(id=x['id'], ch=x['ch'], t=x['t']) for x in out]
 common = open(os.path.join(APP, 'web', 'common.js')).read()
 icon = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(APP, 'quiz', 'template.html')).read()).group(0)   # the same tab icon on every page
-for name in ('login.html', 'admin.html', 'privacy.html', 'check.html'):   # check.html: the screen check for classroom boards
+hwjs = open(os.path.join(APP, 'web', 'hw.js')).read()   # homework: the teacher's tab in admin.html, the student's homework.html
+for name in ('login.html', 'admin.html', 'privacy.html', 'check.html', 'homework.html'):   # check.html: the screen check for classroom boards
     w = open(os.path.join(APP, 'web', name)).read()
-    for a, b in (('/*COMMON*/', common), ('/*TOPICS*/null', json.dumps(mini, ensure_ascii=False)), ('/*CHS*/null', json.dumps(chs, ensure_ascii=False)), ('/*SUPA*/', SUPA)):
+    for a, b in (('/*COMMON*/', common), ('/*TOPICS*/null', json.dumps(mini, ensure_ascii=False)), ('/*CHS*/null', json.dumps(chs, ensure_ascii=False)), ('/*SUPA*/', SUPA), ('/*HW*/', hwjs)):
         w = w.replace(a, b)
     w = w.replace('</title>', '</title>\n' + icon, 1)
     open(os.path.join(DIST, name), 'w').write(w)
 for f in ('config.js', 'locks.json'):
     shutil.copy(os.path.join(ROOT, 'settings', f), os.path.join(DIST, f))
-print('built login.html, admin.html, privacy.html, check.html')
+shutil.copy(os.path.join(APP, 'web', 'sw.js'), os.path.join(DIST, 'sw.js'))   # homework notifications (Web Push)
+print('built login.html, admin.html, privacy.html, check.html, homework.html, sw.js')
 
 # the 3D human body (content/bio -> body.html; docs/BIOLOGY_PLAN.md)
 from content.bio.body import SYS as B_SYS, SPEC as B_SPEC, PATH as B_PATH, COURSE as B_COURSE, SCHOOL as B_SCHOOL, UNI as B_UNI, ORG as B_ORG, SHOW as B_SHOW
@@ -214,7 +216,7 @@ biol = dict(dsteps={k: [ml(x) for x in v] for k, v in DS.STEPS.items()}, dparts=
                           topics=[_topic(x) for x in ({'anat': _anat_topics, 'dent': _dent_topics}[c['topics']]() if isinstance(c['topics'], str) else c['topics'])])
                      for c in BC.COURSES])
 w = open(os.path.join(APP, 'bio', 'biology.html')).read()
-w = (w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/'))
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/'))
       .replace('/*DSTAGE*/', open(os.path.join(APP, 'bio', 'dental_stage.js')).read().replace('</', '<\\/'))
       .replace('/*PSTAGE*/', open(os.path.join(APP, 'bio', 'plant_stage.js')).read().replace('</', '<\\/'))
       .replace('/*BIOL*/null', json.dumps(biol, ensure_ascii=False).replace('</', '<\\/')))
@@ -254,11 +256,21 @@ hist = dict(geo=json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.jso
             courses=[dict(id='glob', ic='🌐', t=ml(("Globallashuv", 'Глобализация', 'Globalisation')), topics=[_htopic(x) for x in _HG.TOPICS]),
                      dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
 w = open(os.path.join(APP, 'history', 'history.html')).read()
-w = (w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('</', '<\\/'))
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'history.html'), 'w').write(w)
 print('built history.html', len(w), 'topics', sum(len(c['topics']) for c in hist['courses']))
+
+# every subject's courses and topic titles, for the home page (one design for all subjects: chapters/courses that open
+# their topics, owner 2026-12-22) and the panel's Topics tab (each topic of every subject can be opened or closed)
+subjc = dict(bio=[dict(id=c['id'], ic=c['ic'], year=c['year'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in biol['courses']],
+             hist=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in hist['courses']])
+for name in ('index.html', 'admin.html', 'settings.html'):
+    f = os.path.join(DIST, name)
+    if os.path.exists(f):
+        w = open(f).read(); open(f, 'w').write(w.replace('/*SUBJC*/null', json.dumps(subjc, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+print('subjects catalogue:', {k: sum(len(c['topics']) for c in v) for k, v in subjc.items()})
 
 # the old-browser guard (app/web/guard.js), inline at the top of every page: a browser that cannot run the pages' modules
 # shows a bar that says so, instead of a page whose buttons look dead (classroom touch boards, 2026-12-22)

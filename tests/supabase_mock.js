@@ -2,7 +2,8 @@
 // State lives in localStorage ('__mock') so it survives page loads; role rules follow supabase/schema.sql loosely.
 const K = '__mock';
 const load = () => { const s = JSON.parse(localStorage.getItem(K) || 'null') || { users: [], profiles: [], progress: [], cfg: { id: 1, open: ['1.1', '2.1', '2.2'], require_login: false }, session: null, calls: [] };
-  if (!s.classes) Object.assign(s, { classes: [], class_members: [], class_secrets: [], n: 0 }); return s; };
+  if (!s.classes) Object.assign(s, { classes: [], class_members: [], class_secrets: [], n: 0 });
+  if (!s.homeworks) Object.assign(s, { homeworks: [], hw_submissions: [], hw_feedback: [], push_subs: [], files: [] }); return s; };
 const store = f => { const s = load(); const r = f(s); localStorage.setItem(K, JSON.stringify(s)); return r; };
 const chans = [];   // [table, callback]
 const notify = (table, row) => setTimeout(() => chans.forEach(([t, c]) => t === table && c({ new: JSON.parse(JSON.stringify(row)) })), 0);
@@ -21,13 +22,37 @@ function query(table) {
   const run = () => store(s => {
     s.calls.push(table + ':' + q.op);
     if (s.noClasses && /^class/.test(table)) return { data: null, error: { message: 'relation does not exist' } };   // before supabase/schema.sql is run again
-    let list = rows(s, table).filter(r => q.filters.every(([k, v]) => String(r[k]) === String(v)));
+    let list = rows(s, table).filter(r => q.filters.every(([k, v, op]) => op === 'in' ? v.map(String).includes(String(r[k])) : String(r[k]) === String(v)));
     const p = me(s);
     if (table === 'profiles' && q.op === 'select') list = list.filter(r => p && (r.id === p.id || staff(s) || teaches(s, r.id)));
     if (table === 'progress' && q.op === 'select') list = list.filter(r => p && (r.user_id === p.id || staff(s) || teaches(s, r.user_id)));
     if (table === 'classes' && q.op === 'select') list = list.filter(r => p && (crole(s, r.id, p.id) || p.role === 'admin'));
     if (table === 'class_members' && q.op === 'select') list = list.filter(r => p && (r.user_id === p.id || crole(s, r.class_id, p.id) === 'teacher' || p.role === 'admin'));
     if (table === 'class_secrets' && q.op === 'select') list = list.filter(r => p && crole(s, r.class_id, p.id) === 'teacher');
+    // homework (supabase/schema.sql): a class's teachers see all of it, its students only what is posted; answers: one's own or the class teacher's
+    const hwc = h => (s.homeworks.find(x => x.id === h) || {}).class_id;
+    if (table === 'homeworks' && q.op === 'select') list = list.filter(r => p && (crole(s, r.class_id, p.id) === 'teacher' || (crole(s, r.class_id, p.id) === 'student' && r.status === 'posted')));
+    if (table === 'hw_submissions' && q.op === 'select') list = list.filter(r => p && (r.student === p.id || crole(s, hwc(r.homework_id), p.id) === 'teacher'));
+    if (q.op === 'insert' || (q.op === 'upsert' && table !== 'progress')) {
+      if (!p) return { data: null, error: { message: 'rls' } };
+      const rowsIn = (Array.isArray(q.patch) ? q.patch : [q.patch]).map(x => JSON.parse(JSON.stringify(x))), out = [];
+      for (const r of rowsIn) {
+        if (table === 'homeworks' && crole(s, r.class_id, p.id) !== 'teacher') return { data: null, error: { message: 'rls homeworks' } };
+        if (table === 'hw_submissions') { const tch = crole(s, hwc(r.homework_id), p.id) === 'teacher';
+          if (!tch && r.student !== p.id) return { data: null, error: { message: 'rls hw_submissions' } };
+          const ex = s.hw_submissions.find(x => x.homework_id === r.homework_id && x.student === r.student);
+          if (!tch) { delete r.grade; delete r.teacher_note; if (r.status === 'submitted' && (!ex || ex.status !== 'submitted')) r.submitted_at = new Date().toISOString(); }
+          if (ex) { Object.assign(ex, r); out.push(ex); } else { const n = Object.assign({ answers: [], files: [], status: 'draft', grade: null, teacher_note: '', submitted_at: null }, r); s.hw_submissions.push(n); out.push(n); }
+          continue; }
+        const key = { homeworks: 'id', push_subs: 'endpoint' }[table], ex = key && s[table].find(x => x[key] === r[key]);
+        if (ex) { Object.assign(ex, r); out.push(ex); } else { if (table === 'homeworks') r.created_at = new Date().toISOString(); s[table].push(r); out.push(r); }
+      }
+      if (table === 'homeworks') out.forEach(r => notify('homeworks', r));
+      list = out;
+    }
+    if (q.op === 'delete') { const gone = new Set(list.filter(r => table !== 'homeworks' || (p && crole(s, r.class_id, p.id) === 'teacher')));
+      s[table] = s[table].filter(r => !gone.has(r)); if (table === 'homeworks') s.hw_submissions = s.hw_submissions.filter(x => s.homeworks.some(h => h.id === x.homework_id)); list = [...gone]; }
+    if (table === 'hw_submissions' && q.op === 'update') list = list.filter(r => p && (r.student === p.id || crole(s, hwc(r.homework_id), p.id) === 'teacher'));
     if (q.op === 'update') {
       if (table === 'site_config' && !staff(s)) list = [];
       if (table === 'classes') { list = list.filter(r => p && crole(s, r.id, p.id) === 'teacher'); list.forEach(r => notify('classes', Object.assign({}, r, q.patch))); }
@@ -36,7 +61,7 @@ function query(table) {
       list.forEach(r => Object.assign(r, q.patch));
       if (table === 'site_config') notify('site_config', s.cfg);
     }
-    if (q.op === 'upsert') { if (!p) return { data: null, error: { message: 'rls' } };
+    if (q.op === 'upsert' && table === 'progress') { if (!p) return { data: null, error: { message: 'rls' } };
       const ex = s.progress.find(r => r.user_id === q.patch.user_id); if (ex) Object.assign(ex, q.patch); else s.progress.push(q.patch); list = [q.patch]; }
     const data = JSON.parse(JSON.stringify(list));
     if (q.one === 'single') return data.length === 1 ? { data: data[0], error: null } : { data: null, error: { message: 'not one row' } };
@@ -44,7 +69,8 @@ function query(table) {
     return { data, error: null };
   });
   const b = {
-    select() { return b; }, eq(k, v) { q.filters.push([k, v]); return b; },
+    select() { return b; }, eq(k, v) { q.filters.push([k, v]); return b; }, in(k, v) { q.filters.push([k, v, 'in']); return b; }, order() { return b; },
+    insert(p) { q.op = 'insert'; q.patch = p; return b; }, delete() { q.op = 'delete'; return b; },
     update(p) { q.op = 'update'; q.patch = p; return b; }, upsert(p) { q.op = 'upsert'; q.patch = p; return b; },
     single() { q.one = 'single'; return b; }, maybeSingle() { q.one = 'maybe'; return b; },
     then(res, rej) { return Promise.resolve().then(run).then(res, rej); } };
@@ -92,7 +118,18 @@ export function createClient() {
       if (n === 'remove_member') { if (crole(s, a.c, p.id) !== 'teacher') return err('only a teacher of this class');
         if (s.classes.find(x => x.id === a.c).owner === a.u) return err('the owner cannot be removed');
         s.class_members = s.class_members.filter(x => !(x.class_id === a.c && x.user_id === a.u)); const q2 = s.profiles.find(x => x.id === a.u); if (q2 && q2.active_class === a.c) q2.active_class = null; return ok(null); }
+      if (n === 'set_my_name') { const l = String(a.p_last || '').trim(), f = String(a.p_first || '').trim(); if (!l || !f) return err('surname and name are both needed');
+        Object.assign(p, { last_name: l, first_name: f, full_name: l + ' ' + f, name_ok: true }); return ok(null); }
+      if (n === 'admin_delete_user') { if (p.role !== 'admin') return err('only an admin'); if (a.u === p.id) return err('you cannot delete your own account');
+        s.users = s.users.filter(x => x.id !== a.u); s.profiles = s.profiles.filter(x => x.id !== a.u); s.progress = s.progress.filter(x => x.user_id !== a.u); s.class_members = s.class_members.filter(x => x.user_id !== a.u); return ok(null); }
+      if (n === 'class_role') return ok(crole(s, a.c, p.id));
       return err('unknown function ' + n); }),
+    // storage: the paths are recorded; a signed URL is a data: URL. functions: hw-read answers from localStorage '__mockAI'
+    // ({items, note}); without it the function is "not deployed" (404), as before the owner sets it up
+    storage: { from: () => ({ upload: async (path) => { store(s => s.files.push(path)); return { data: { path }, error: null }; },
+      createSignedUrl: async path => ({ data: { signedUrl: 'data:text/plain,' + encodeURIComponent(path) }, error: null }) }) },
+    functions: { invoke: async (name, { body }) => { store(s => s.calls.push('fn:' + name + ':' + JSON.stringify(body || {}))); const r = JSON.parse(localStorage.getItem('__mockAI') || 'null');
+      if (name === 'hw-read' && r) return { data: r, error: null }; return { data: null, error: { message: 'Function not found (404)' } }; } },
     channel: () => { let tb = ''; const c = { on(_e, f, cb) { tb = f.table; chans.push([tb, cb]); return c; }, subscribe() { return c; } }; return c; },
     auth: {
       getSession: async () => ({ data: { session: load().session } }),

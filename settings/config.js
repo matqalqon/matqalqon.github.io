@@ -5,5 +5,7 @@
 // Empty values run the website without accounts (locks then come from settings/locks.json).
 window.MQ_CONFIG = {
   supabaseUrl: 'https://zjykkrzcqdcxmgnocsfv.supabase.co',
-  supabaseAnonKey: 'sb_publishable_dCnctOddHAKkjoAY9UeytQ_z8lHpsWx'
+  supabaseAnonKey: 'sb_publishable_dCnctOddHAKkjoAY9UeytQ_z8lHpsWx',
+  // Web Push public key for homework notifications on phones (docs/ACCOUNTS.md → Homework). Public by design; the private key stays in Supabase secrets.
+  vapidPublicKey: '',
 };

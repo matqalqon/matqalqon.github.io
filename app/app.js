@@ -3,7 +3,7 @@ const B = window.MQB;
 window.MQ = { lang: () => B.LANG, dec: () => B.LANG === 'en' ? '.' : ',' };
 const TOPICS = /*TOPICS*/null, CHS = /*CHS*/null, DEFAULT_OPEN = /*OPEN*/null;
 const U = {
- uz: { brandSub: 'Hisob (Calculus) · 3D', teacher: "O'qituvchi", teacherOn: "O'qituvchi rejimi", nextT: 'Keyingi mavzuni ochish', lockedS: 'Hali ochilmagan', lockedH: 'Bu mavzu hali yopiq', lockedP: "O'qituvchi bu mavzuni darsda ochadi. Hozircha ochiq mavzularni takrorlang.", closedForSt: 'Talabalar uchun yopiq', openForSt: 'Talabalarga ochiq', openT: 'Talabalarga ochish', lockT: 'Yopish', lockCh: 'Bobni yopish', openCh: 'Bobni ochish', closedT: 'Yopildi', openedT: 'Ochildi', noSave: "Faqat shu qurilmada o'zgardi: saqlash uchun claude.ai havolasida tizimga kirgan holda oching.", saveFail: 'Saqlanmadi — internetni tekshiring.', noDb: "O'qituvchi rejimi claude.ai havolasida, tizimga kirgan holda ishlaydi.", teacherOk: "O'qituvchi rejimi yoqildi: qulf belgilarini bosing.", onlyTeacher: "Bu tugma faqat o'qituvchi uchun.", allOpen: 'Hamma mavzular ochiq.', lay: 'Chiziqlar', lreset: 'tiklash', lhint: "Nomini bosing — faqat o'sha chiziq ajralib turadi. Sahnadagi chiziqni ushlab suring — chetga suriladi.", ch: 'bob', pg: p => `darslik, ${p}-bet`, sil: 'sillabus', ov: "Ko'rsatkichlar", ms: 'Missiyalar',
+ uz: { brandSub: 'Matematika · 3D', teacher: "O'qituvchi", teacherOn: "O'qituvchi rejimi", nextT: 'Keyingi mavzuni ochish', lockedS: 'Hali ochilmagan', lockedH: 'Bu mavzu hali yopiq', lockT: "Siz bu sinfning o'qituvchisisiz: mavzuni talabalar uchun shu yerdan ochishingiz mumkin.", lockO: 'Talabalar uchun ochish', lockedP: "O'qituvchi bu mavzuni darsda ochadi. Hozircha ochiq mavzularni takrorlang.", closedForSt: 'Talabalar uchun yopiq', openForSt: 'Talabalarga ochiq', openT: 'Talabalarga ochish', lockT: 'Yopish', lockCh: 'Bobni yopish', openCh: 'Bobni ochish', closedT: 'Yopildi', openedT: 'Ochildi', noSave: "Faqat shu qurilmada o'zgardi: saqlash uchun claude.ai havolasida tizimga kirgan holda oching.", saveFail: 'Saqlanmadi — internetni tekshiring.', noDb: "O'qituvchi rejimi claude.ai havolasida, tizimga kirgan holda ishlaydi.", teacherOk: "O'qituvchi rejimi yoqildi: qulf belgilarini bosing.", onlyTeacher: "Bu tugma faqat o'qituvchi uchun.", allOpen: 'Hamma mavzular ochiq.', lay: 'Chiziqlar', lreset: 'tiklash', lhint: "Nomini bosing — faqat o'sha chiziq ajralib turadi. Sahnadagi chiziqni ushlab suring — chetga suriladi.", ch: 'bob', pg: p => `darslik, ${p}-bet`, sil: 'sillabus', ov: "Ko'rsatkichlar", ms: 'Missiyalar',
    why: 'Nima uchun kerak?', whyS: n => `${n} nima uchun kerak?`, onDz: 'Chizmada', usesS: 'Qayerda ishlatiladi?', whyAll: 'Butun mavzu haqida: tarixi va qo\'llanilishi', why_d: 'Tarixi va hayotda qayerda ishlatiladi', hist: 'Qachon va nima uchun yaratilgan?', uses: 'Hayotda qayerda ishlatiladi?', short: 'Qisqacha', listenS: 'Tinglash', th: 'Nazariya', th_d: 'Asosiy formulalar', ex: '5 ta misol', ex_d: 'Qadamma-qadam yechim', pr: 'Amaliy mashq', pr_d: 'Test darslari va AI bilan yangi misollar',
    reset: "Joyiga qaytarish", play: 'Ijro', pause: "To'xtat", spin: 'Aylantir', pres: 'Taqdimot', exitp: 'Chiqish', menu: 'Mavzular', sel: 'TANLANGAN',
    hint: "Rangli nuqtalarni (atrofida halqa bor) ushlab suring — sonlar o'zgaradi. Qiymatni qo'lda ham yozish mumkin: 0,8 yoki 1/3, pi/2. Bo'sh joyni suring — sahna aylanadi. Klaviatura: ← → mavzu, Probel — ijro, F — taqdimot.", drag: 'Nuqtalarni suring',
@@ -16,7 +16,7 @@ const U = {
    dz: 'Chizma', dz_d: "Sahna: aylantiring, nuqtalarni suring", besideM: "Yoniga ochish", max2: m => `Bir vaqtda 2 ta missiya: «${m}» yopildi`, hideL: "Mavzular ro'yxatini yopish", showL: "Mavzular ro'yxatini ochish", hideR: 'Missiyalar panelini yopish', showR: 'Missiyalar panelini ochish', closeP: 'Yopish', rotL: 'Gorizontal', rotH: "Telefonni yon tomonga buring", rotP: "Gorizontal holatda chizma va matn yonma-yon, kompyuterdagidek ko'rinadi.", rotGo: "Gorizontal ko'rinish", rotNo: 'Keyinroq', rotFail: "Telefonni qo'lda yon tomonga buring (ekranni avto-burish yoqilgan bo'lsin).",
    rvT: "Qiymatni yozing va Enter bosing: 3+2i, √13, π/3 yoki 60°", rbad: "Qiymatni o'qib bo'lmadi. Misollar: 3+2i, −1,5, √13, π/3, 60°, 2(cos 60° + i sin 60°)", rclamp: (k, a, b) => `${k}: ${a} … ${b} oralig'ida qoldi`,
    aigenS: (t, inc, exc) => `"${t}" mavzusining quyidagi bo'limlari bo'yicha har xil qiyinlikdagi 5 ta yangi misol tuz: ${inc}.` + (exc ? ` Bu bo'limlardan misol berma (ular hali o'tilmagan): ${exc}.` : '') + ` Har biri uchun: shart, qadamma-qadam qisqa yechim va javob. O'zbek tilida, formulalar LaTeX ($...$) bilan.` },
- ru: { brandSub: 'Математический анализ · 3D', teacher: 'Преподаватель', teacherOn: 'Режим преподавателя', nextT: 'Открыть следующую тему', lockedS: 'Ещё закрыта', lockedH: 'Эта тема пока закрыта', lockedP: 'Преподаватель откроет её на занятии. А пока повторите открытые темы.', closedForSt: 'Закрыта для студентов', openForSt: 'Открыта студентам', openT: 'Открыть студентам', lockT: 'Закрыть', lockCh: 'Закрыть главу', openCh: 'Открыть главу', closedT: 'Закрыто', openedT: 'Открыто', noSave: 'Изменено только на этом устройстве: чтобы сохранить, откройте по ссылке claude.ai, войдя в аккаунт.', saveFail: 'Не сохранено — проверьте интернет.', noDb: 'Режим преподавателя работает по ссылке claude.ai после входа в аккаунт.', teacherOk: 'Режим преподавателя включён: нажимайте на замки.', onlyTeacher: 'Эта кнопка только для преподавателя.', allOpen: 'Все темы открыты.', lay: 'Кривые', lreset: 'сбросить', lhint: 'Нажмите на название — выделится только эта кривая. Кривую в сцене можно взять и отодвинуть в сторону.', ch: 'глава', pg: p => `учебник, с. ${p}`, sil: 'силлабус', ov: 'Показатели', ms: 'Миссии',
+ ru: { brandSub: 'Математика · 3D', teacher: 'Преподаватель', teacherOn: 'Режим преподавателя', nextT: 'Открыть следующую тему', lockedS: 'Ещё закрыта', lockedH: 'Эта тема пока закрыта', lockT: 'Вы преподаватель этого класса: откройте тему для студентов здесь.', lockO: 'Открыть для студентов', lockedP: 'Преподаватель откроет её на занятии. А пока повторите открытые темы.', closedForSt: 'Закрыта для студентов', openForSt: 'Открыта студентам', openT: 'Открыть студентам', lockT: 'Закрыть', lockCh: 'Закрыть главу', openCh: 'Открыть главу', closedT: 'Закрыто', openedT: 'Открыто', noSave: 'Изменено только на этом устройстве: чтобы сохранить, откройте по ссылке claude.ai, войдя в аккаунт.', saveFail: 'Не сохранено — проверьте интернет.', noDb: 'Режим преподавателя работает по ссылке claude.ai после входа в аккаунт.', teacherOk: 'Режим преподавателя включён: нажимайте на замки.', onlyTeacher: 'Эта кнопка только для преподавателя.', allOpen: 'Все темы открыты.', lay: 'Кривые', lreset: 'сбросить', lhint: 'Нажмите на название — выделится только эта кривая. Кривую в сцене можно взять и отодвинуть в сторону.', ch: 'глава', pg: p => `учебник, с. ${p}`, sil: 'силлабус', ov: 'Показатели', ms: 'Миссии',
    why: 'Зачем это нужно?', whyS: n => `Зачем нужен пункт ${n}?`, onDz: 'На чертеже', usesS: 'Где применяется?', whyAll: 'О теме в целом: история и применения', why_d: 'История и где применяется', hist: 'Когда и зачем появилось?', uses: 'Где применяется в жизни?', short: 'Коротко', listenS: 'Слушать', th: 'Теория', th_d: 'Основные формулы', ex: '5 примеров', ex_d: 'Решение по шагам', pr: 'Практика', pr_d: 'Тестовые уроки и новые примеры от ИИ',
    reset: 'Вернуть вид', play: 'Пуск', pause: 'Пауза', spin: 'Вращать', pres: 'Презентация', exitp: 'Выход', menu: 'Темы', sel: 'ВЫБРАНО',
    hint: 'Тяните цветные точки (с ореолом) — числа меняются. Значение можно ввести вручную: 0,8 или 1/3, pi/2. Пустое место — вращение сцены. Клавиши: ← → тема, Пробел — пуск, F — презентация.', drag: 'Тяните точки',
@@ -29,7 +29,7 @@ const U = {
    dz: 'Чертёж', dz_d: 'Сцена: вращайте, тяните точки', besideM: 'Открыть рядом', max2: m => `Одновременно 2 миссии: «${m}» закрыта`, hideL: 'Скрыть список тем', showL: 'Показать список тем', hideR: 'Скрыть панель миссий', showR: 'Показать панель миссий', closeP: 'Закрыть', rotL: 'Горизонт.', rotH: 'Поверните телефон горизонтально', rotP: 'В горизонтальном положении чертёж и текст стоят рядом, как на компьютере.', rotGo: 'Горизонтальный вид', rotNo: 'Позже', rotFail: 'Поверните телефон вручную (автоповорот экрана должен быть включён).',
    rvT: 'Введите значение и нажмите Enter: 3+2i, √13, π/3 или 60°', rbad: 'Не удалось прочитать значение. Примеры: 3+2i, −1,5, √13, π/3, 60°, 2(cos 60° + i sin 60°)', rclamp: (k, a, b) => `${k}: оставлено в пределах ${a} … ${b}`,
    aigenS: (t, inc, exc) => `Составь 5 новых примеров разной сложности по следующим пунктам темы «${t}»: ${inc}.` + (exc ? ` Не давай примеров по этим пунктам (они ещё не пройдены): ${exc}.` : '') + ` Для каждого: условие, краткое решение по шагам и ответ. На русском, формулы в LaTeX ($...$).` },
- en: { brandSub: 'Calculus · 3D', teacher: 'Teacher', teacherOn: 'Teacher mode', nextT: 'Open next topic', lockedS: 'Not open yet', lockedH: 'This topic is still locked', lockedP: 'Your teacher will open it in class. Meanwhile, review the open topics.', closedForSt: 'Locked for students', openForSt: 'Open to students', openT: 'Open to students', lockT: 'Lock', lockCh: 'Lock chapter', openCh: 'Open chapter', closedT: 'Locked', openedT: 'Opened', noSave: 'Changed on this device only: to save, open the claude.ai link while signed in.', saveFail: 'Not saved. Check the internet connection.', noDb: 'Teacher mode works on the claude.ai link while signed in.', teacherOk: 'Teacher mode is on: tap the lock icons.', onlyTeacher: 'This button is for the teacher only.', allOpen: 'All topics are open.', lay: 'Curves', lreset: 'reset', lhint: 'Tap a name to highlight only that curve. Grab a curve in the scene and drag it aside.', ch: 'chapter', pg: p => `textbook p. ${p}`, sil: 'syllabus', ov: 'Overview', ms: 'Missions',
+ en: { brandSub: 'Mathematics · 3D', teacher: 'Teacher', teacherOn: 'Teacher mode', nextT: 'Open next topic', lockedS: 'Not open yet', lockedH: 'This topic is still locked', lockT: 'You teach this class: you can open the topic for your students here.', lockO: 'Open for the students', lockedP: 'Your teacher will open it in class. Meanwhile, review the open topics.', closedForSt: 'Locked for students', openForSt: 'Open to students', openT: 'Open to students', lockT: 'Lock', lockCh: 'Lock chapter', openCh: 'Open chapter', closedT: 'Locked', openedT: 'Opened', noSave: 'Changed on this device only: to save, open the claude.ai link while signed in.', saveFail: 'Not saved. Check the internet connection.', noDb: 'Teacher mode works on the claude.ai link while signed in.', teacherOk: 'Teacher mode is on: tap the lock icons.', onlyTeacher: 'This button is for the teacher only.', allOpen: 'All topics are open.', lay: 'Curves', lreset: 'reset', lhint: 'Tap a name to highlight only that curve. Grab a curve in the scene and drag it aside.', ch: 'chapter', pg: p => `textbook p. ${p}`, sil: 'syllabus', ov: 'Overview', ms: 'Missions',
    why: 'Why do we need it?', whyS: n => `Why ${n}?`, onDz: 'On the drawing', usesS: 'Where is it used?', whyAll: 'About the whole topic: history and uses', why_d: 'Its history and where it is used', hist: 'When and why was it created?', uses: 'Where is it used in real life?', short: 'In short', listenS: 'Listen', th: 'Theory', th_d: 'Key formulas', ex: '5 examples', ex_d: 'Step-by-step solutions', pr: 'Practice', pr_d: 'Quiz lessons and new problems from AI',
    reset: 'Reset view', play: 'Play', pause: 'Pause', spin: 'Spin', pres: 'Present', exitp: 'Exit', menu: 'Topics', sel: 'SELECTED',
    hint: 'Drag the coloured points (with a halo) and the numbers change. You can also type a value: 0.8 or 1/3, pi/2. Drag empty space to rotate; scroll or pinch to zoom. Keys: ← → topic, Space play, F present.', drag: 'Drag the points',
@@ -229,40 +229,54 @@ function thStep(d) {   // next or previous page; past the ends, the next or prev
 const HT = {
   uz: { cont: 'Davom etish', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
     cls: 'Sinfim', noCls: "Sinfga qo'shilish", noClsP: "O'qituvchi aytgan kod bilan", mkP: "yoki o'z sinfingizni yarating", tP: n => `o'qituvchi · kod ${n}`, sP: 'talaba', frz: 'muzlatilgan',
-    panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami",
+    panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami, sinflar", hw: 'Uy vazifalari', hwP: "Muddatlar, topshirish va baholar",
     subj: 'Fanlar', math: 'Matematika', mathP: 'Hisob · 7 bob, 32 mavzu', bio: 'Odam tanasi 3D', bioP: "80 dan ortiq a'zo, shifokorlar va olimlar", lib: "3D a'zolar kutubxonasi", libP: "Barcha a'zolar 3D ko'rinishda: qismlari, faktlar, ichki tuzilishi (skaner)", bioH: 'Biologiya', mathH: 'Matematika', bioS: "1–4-kurs: Botanika, anatomiya, metodika · 3D tana, a'zolar, tishlar", bioC: "Universitet kurslari yillar bo'yicha, matematika kabi: nima uchun kerak, nazariya (slaydlar) va 3D chizma.", yr: n => n ? `${n}-kurs` : "Qo'shimcha", dent: 'Stomatologiya', dentP: "Tishlar 3D: tuzilishi, turlari, kasalliklar, davolash, test", histH: 'Tarix', histS: "Globallashuv · Yangi O'zbekiston tarixi · xaritalar va janglar", histC: "Ikki fan matematika kabi: nima uchun kerak, nazariya (slaydlar), 3D va 2D animatsiya (xaritalar, janglar, vaqt chizig'i) va test.", histN: 'mavzu' },
   ru: { cont: 'Продолжить', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
     cls: 'Мой класс', noCls: 'Присоединиться к классу', noClsP: 'По коду от преподавателя', mkP: 'или создайте свой класс', tP: n => `преподаватель · код ${n}`, sP: 'студент', frz: 'заморожен',
-    panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста',
+    panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста, классы', hw: 'Домашние задания', hwP: 'Сроки, сдача и оценки',
     subj: 'Предметы', math: 'Математика', mathP: 'Hisob · 7 глав, 32 темы', bio: 'Тело человека 3D', bioP: 'Более 80 органов, врачи и учёные', lib: 'Библиотека органов в 3D', libP: 'Все органы в 3D: части, факты, внутреннее строение (скан)', bioH: 'Биология', mathH: 'Математика', bioS: '1–4 курс: ботаника, анатомия, методика · 3D-тело, органы, зубы', bioC: 'Университетские курсы по годам, как в математике: зачем это нужно, теория (слайды) и 3D-чертёж.', yr: n => n ? `${n} курс` : 'Дополнительно', dent: 'Стоматология', dentP: 'Зубы в 3D: строение, виды, болезни, лечение, тест', histH: 'История', histS: 'Глобализация · История Нового Узбекистана · карты и битвы', histC: 'Два предмета, как в математике: зачем это нужно, теория (слайды), 3D- и 2D-анимация (карты, битвы, лента времени) и тест.', histN: 'тем' },
   en: { cont: 'Continue', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
     cls: 'My class', noCls: 'Join a class', noClsP: 'With the code from your teacher', mkP: 'or create your own class', tP: n => `teacher · code ${n}`, sP: 'student', frz: 'frozen',
-    panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size',
+    panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size, classes', hw: 'Homework', hwP: 'Deadlines, hand-in and grades',
     subj: 'Subjects', math: 'Mathematics', mathP: 'Hisob · 7 chapters, 32 topics', bio: 'The human body in 3D', bioP: 'More than 80 organs, doctors and scientists', lib: '3D organ library', libP: 'Every organ in 3D: parts, facts, inner structure (scan)', bioH: 'Biology', mathH: 'Mathematics', bioS: 'Years 1–4: botany, anatomy, teaching · 3D body, organs, teeth', bioC: 'University courses by year, laid out like the maths: why it matters, theory as slides and a 3D drawing.', yr: n => n ? `Year ${n}` : 'Extra', dent: 'Dentistry', dentP: 'Teeth in 3D: structure, types, diseases, treatment, quiz', histH: 'History', histS: 'Globalisation · History of New Uzbekistan · maps and battles', histC: 'Two subjects laid out like the maths: why it matters, theory as slides, 3D and 2D animation (maps, battles, timelines) and a quiz.', histN: 'topics' } };
 const ht = k => HT[B.LANG][k];
 // the biology page (body.html) is built next to index.html on the website and in the APK, not in the claude.ai copy
 const HAS_BODY = !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
 let homeCh = null;   // the chapter unfolded on the home page (the current topic's at first)
 const HISTC = /*HISTC*/null;   // the History subjects (content/history), each opens the history explorer (history.html)
-const BIOC = /*BIOC*/null;   // the biology courses by year (content/bio/course.py), each opens the biology explorer (biology.html)
+const BIOC = /*BIOC*/null;
+const SUBJC = /*SUBJC*/null;   // every subject's courses with their topic titles (build: biology and history), for the home rows
+// topics seen in the biology and history explorers (they keep 'bio:<course>.<k>' / 'hist:<course>.<k>', matqalqon-seen-sub)
+const seenSub = () => { try { return JSON.parse(localStorage.getItem('matqalqon-seen-sub') || '{}') || {}; } catch (e) { return {}; } };
+let homeCo = null;
+const subPct = kind => { const L = (SUBJC && SUBJC[kind]) || [], all = L.reduce((n, c) => n + c.topics.length, 0), sn = seenSub(); return all ? Math.round(Object.keys(sn).filter(k => k.startsWith(kind + ':')).length / all * 100) : 0; };   // the open course row of the biology or history subject
+// a course row in the maths chapters' design (owner, 2026-12-22: every subject looks like Mathematics): icon, name, progress, n / total; open, its topics
+function courseRows(kind, page) {
+  const L = (SUBJC && SUBJC[kind]) || [], seen = seenSub();
+  return L.map(c => { const n = c.topics.filter((_, k) => seen[kind + ':' + c.id + '.' + (k + 1)]).length, open = homeCo === kind + ':' + c.id;
+    const sub = kind === 'bio' && c.year ? ht('yr')(c.year) : '';
+    return `<section class="hch${open ? ' open' : ''}"><button class="chb" data-co="${kind}:${c.id}" aria-expanded="${open}"><span class="rn">${c.ic}</span><span class="nm">${B.esc(tx(c.t))}${sub ? `<small>${B.esc(sub)}</small>` : ''}</span><i><em style="width:${Math.round(n / Math.max(1, c.topics.length) * 100)}%"></em></i><span class="ct">${n} / ${c.topics.length}</span><span class="cv">${open ? '▾' : '▸'}</span></button>`
+      + (open ? `<div class="hg">${c.topics.map((t, k) => { const id = kind + ':' + c.id + '.' + (k + 1), lk = subLocked(id) && !LOCK.teacher;
+        return `<a class="hc${lk ? ' lk' : ''}${seen[id] ? ' sn' : ''}" href="${page}#${c.id}.${k + 1}"><b>${k + 1}</b><span>${B.esc(tx(t))}</span><em>${lk ? '🔒' : seen[id] ? '✓' : ''}</em></a>`; }).join('')}</div>` : '') + `</section>`; }).join('');
+}   // the biology courses by year (content/bio/course.py), each opens the biology explorer (biology.html)
 const SUBJ = { get v() { try { const v = localStorage.getItem('matqalqon-subj'); return v === 'bio' || v === 'hist' || v === 'none' ? v : 'math'; } catch (e) { return 'math'; } }, set v(x) { try { localStorage.setItem('matqalqon-subj', x); } catch (e) {} } };
 function renderHome() {
   const t = TOPICS[cur], chs = [...new Set(TOPICS.map(x => x.ch))], seen = B.S.seen || {}, nSeen = TOPICS.filter(x => seen[x.id]).length;
   let A = null; try { A = ACC; } catch (e) {}   // account.js (website accounts) may not have started yet
-  const acc = A && A.sb, user = acc && A.user, cls = user && A.cls;
+  const acc = A && A.sb && A.ready, user = acc && A.user, cls = user && A.cls;
   if (homeCh === null) homeCh = t.ch;
   const tile = (id, ic, h, p, extra) => `<button class="tile${extra || ''}" id="${id}"><span class="ic">${ic}</span><span class="tx"><b></b><small></small></span>${p === null ? '' : '<span class="ar">›</span>'}</button>`;
   $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
     + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx"><small>${ht('cont')}</small><b>§ ${t.id} · ${B.esc(tx(t.t))}</b><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i><small>${ht('expl')(nSeen)}</small></span></button>`
-    + (acc ? tile('homeK', '👥') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
+    + (acc ? tile('homeK', '👥') : '') + (user ? tile('homeW', '📚') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
     // the subjects (owner, 2026-12-21): a card for each; the chosen one shows its own topics below it
     + (HAS_BODY ? `<h3 class="hsec">${ht('subj')}</h3><div class="subj2">`
       + `<button class="sjb math${SUBJ.v === 'math' ? ' on' : ''}" id="homeM" data-subj="math" aria-pressed="${SUBJ.v === 'math'}"><span class="ic">∫</span><span class="tx"><b>${ht('mathH')}</b><small>${ht('mathP')}</small><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i></span><span class="ar">${SUBJ.v === 'math' ? '▾' : '▸'}</span></button>`
-      + `<button class="sjb bio${SUBJ.v === 'bio' ? ' on' : ''}" id="homeBT" data-subj="bio" aria-pressed="${SUBJ.v === 'bio'}"><span class="ic">🧬</span><span class="tx"><b>${ht('bioH')}</b><small>${ht('bioS')}</small></span><span class="ar">${SUBJ.v === 'bio' ? '▾' : '▸'}</span></button>`
-      + (HISTC ? `<button class="sjb hist${SUBJ.v === 'hist' ? ' on' : ''}" id="homeHT" data-subj="hist" aria-pressed="${SUBJ.v === 'hist'}"><span class="ic">🏛️</span><span class="tx"><b>${ht('histH')}</b><small>${ht('histS')}</small></span><span class="ar">${SUBJ.v === 'hist' ? '▾' : '▸'}</span></button>` : '') + `</div>` : '')
-    + (HAS_BODY && HISTC && SUBJ.v === 'hist' ? `<h3 class="hsec">🏛️ ${ht('histH')} · ${ht('topics')}</h3><p class="hnote">${ht('histC')}</p><div class="hg histT">${HISTC.map(c => `<a class="hc" href="history.html#${c.id}.1"><b>${c.ic}</b><span>${B.esc(tx(c.t))}<small style="display:block;opacity:.7;font-size:11px">${c.n} ${B.esc(ht('histN'))}</small></span><em>›</em></a>`).join('')}</div>` : '')
+      + `<button class="sjb bio${SUBJ.v === 'bio' ? ' on' : ''}" id="homeBT" data-subj="bio" aria-pressed="${SUBJ.v === 'bio'}"><span class="ic">🧬</span><span class="tx"><b>${ht('bioH')}</b><small>${ht('bioS')}</small><i><em style="width:${subPct('bio')}%"></em></i></span><span class="ar">${SUBJ.v === 'bio' ? '▾' : '▸'}</span></button>`
+      + (HISTC ? `<button class="sjb hist${SUBJ.v === 'hist' ? ' on' : ''}" id="homeHT" data-subj="hist" aria-pressed="${SUBJ.v === 'hist'}"><span class="ic">🏛️</span><span class="tx"><b>${ht('histH')}</b><small>${ht('histS')}</small><i><em style="width:${subPct('hist')}%"></em></i></span><span class="ar">${SUBJ.v === 'hist' ? '▾' : '▸'}</span></button>` : '') + `</div>` : '')
+    + (HAS_BODY && HISTC && SUBJ.v === 'hist' ? `<h3 class="hsec">🏛️ ${ht('histH')} · ${ht('topics')}</h3><p class="hnote">${ht('histC')}</p>` + courseRows('hist', 'history.html') : '')
     + (HAS_BODY && SUBJ.v === 'bio' ? `<section class="sj bio"><div class="tiles"><a class="tile" id="homeBio" href="body.html"><span class="ic">🧠</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeLib" href="organs.html"><span class="ic">🔬</span><span class="tx"><b>${ht('lib')}</b><small>${ht('libP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeDent" href="dental.html"><span class="ic">🦷</span><span class="tx"><b>${ht('dent')}</b><small>${ht('dentP')}</small></span><span class="ar">›</span></a></div></section>`
-      + `<h3 class="hsec">🧬 ${ht('bioH')} · ${ht('topics')}</h3><p class="hnote">${ht('bioC')}</p><div class="hg bioT">${(BIOC || []).map(c => `<a class="hc" href="biology.html#${c.id}.1"><b>${c.ic}</b><span>${B.esc(tx(c.t))}<small style="display:block;opacity:.7;font-size:11px">${B.esc(ht('yr')(c.year))} · ${c.n} ${B.esc(ht('topics').toLowerCase())}</small></span><em>›</em></a>`).join('')}</div>` : '')
+      + `<h3 class="hsec">🧬 ${ht('bioH')} · ${ht('topics')}</h3><p class="hnote">${ht('bioC')}</p>` + courseRows('bio', 'biology.html') : '')
     + (HAS_BODY && SUBJ.v !== 'math' ? '' : `<h3 class="hsec">∫ ${ht('math')} · ${ht('topics')}</h3>`
     + chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length, open = ch === homeCh;
       return `<section class="hch${open ? ' open' : ''}"><button class="chb" data-ch="${ch}" aria-expanded="${open}"><span class="rn">${ROMAN[ch]}</span><span class="nm">${B.esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><span class="ct">${n} / ${ids.length}</span><span class="cv">${open ? '▾' : '▸'}</span></button>`
@@ -274,6 +288,7 @@ function renderHome() {
     else put('homeK', ht('noCls'), ht('noClsP') + ', ' + ht('mkP'));
     put('homeP2', user ? ht('panel') : ht('signIn'), user ? ht('panelP') : ht('signInP'));
   }
+  put('homeW', ht('hw'), ht('hwP'));
   put('homeS', ht('set'), ht('setP'));
 }
 function openHome(first) { homeCh = null; renderHome(); $('homeP').hidden = false; $('homeP').scrollTop = 0; if (location.hash !== '#home') try { history[first ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + '#home'); } catch (e) {} document.body.classList.remove('menu'); $('homeX').focus(); }
@@ -281,12 +296,14 @@ function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') 
 $('homeP').addEventListener('click', e => {
   const sb = e.target.closest('.sjb'); if (sb) { SUBJ.v = SUBJ.v === sb.dataset.subj ? 'none' : sb.dataset.subj; renderHome(); return; }   // a subject card shows its topics; pressed again, it hides them (owner, 2026-12-21)
   if (e.target.closest('#homeX') || e.target.closest('#homeC')) { closeHome(); return; }
-  if (e.target.closest('#homeS')) { closeHome(); openSettings(); return; }
+  if (e.target.closest('#homeS')) { openSettings(); return; }
+  if (e.target.closest('#homeW')) { location.href = 'homework.html'; return; }
   if (e.target.closest('#homeP2')) { let A = null; try { A = ACC; } catch (_) {} location.href = A && A.user ? 'admin.html' : 'login.html?go=google&next=home'; return; }
   if (e.target.closest('#homeK')) { let A = null; try { A = ACC; } catch (_) {}
     if (A && A.cls && (A.mem.find(m => m.class_id === A.cls.id) || {}).role === 'teacher') { location.href = 'admin.html?class=' + encodeURIComponent(A.cls.id); return; }
     if (A && A.cls) { closeHome(); openSettings(); return; }
     closeHome(); if (B.joinBox) B.joinBox(); return; }
+  const co = e.target.closest('.chb[data-co]'); if (co) { homeCo = homeCo === co.dataset.co ? null : co.dataset.co; renderHome(); return; }
   const ch = e.target.closest('.chb'); if (ch) { homeCh = +ch.dataset.ch === homeCh ? 0 : +ch.dataset.ch; renderHome(); return; }
   const c = e.target.closest('.hc'); if (c) { closeHome(); select(+c.dataset.i); }
 });
@@ -324,8 +341,16 @@ function renderHead() {
 function formulaBox() {   // a scene with a typed formula (teacher review #8), e.g. 2.1 aₙ = …
   const F_ = curSc.formula; if (!F_) return '';
   return `<div class="prm frm"><label><span>${B.esc(F_.l)}</span></label><input class="fx" value="${B.esc(curSc.ftext || F_.v)}" spellcheck="false" autocomplete="off" aria-label="${B.esc(F_.l)}" title="${B.esc(u('fhint'))}">`
-    + `<div class="popts fps">${F_.presets.map(p => `<button data-f="${B.esc(p)}" class="${p === (curSc.ftext || F_.v) ? 'on' : ''}">${B.esc(p)}</button>`).join('')}</div></div>`;
+    + `<div class="fxp" aria-hidden="true">${fxTex(curSc.ftext || F_.v)}</div>`
+    + `<div class="popts fps">${F_.presets.map(p => `<button data-f="${B.esc(p)}" class="${p === (curSc.ftext || F_.v) ? 'on' : ''}" title="${B.esc(p)}">${fxTex(p, 1)}</button>`).join('')}</div></div>`;
 }
+// a typed formula shown as it is written in class (teacher review 2026-12-22): (−1)ⁿ, fractions, a dot for ×; the field keeps the typed text
+function fxTex(text, small) {
+  let t = fnTex(text); if (!t || !window.katex) return B.esc(text); if (small) t = t.replace(/\\dfrac/g, '\\frac');
+  try { return katex.renderToString(t, { throwOnError: false, displayMode: false }); } catch (e) { return B.esc(text); }
+}
+// readout labels: √(…) gets its bar over the whole radicand and the label never breaks inside a formula
+function rich(s) { return B.esc(s).replace(/√\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, '√<span class="ov">$1</span>'); }
 function applyFormula(text, inp) {
   const f = compileFn(text); let ok = !!f;
   if (ok) { let good = 0; for (let n = 1; n <= 60; n++) { const v = f(n); if (typeof v === 'number' && isFinite(v)) good++; } ok = good >= 10; }
@@ -364,6 +389,7 @@ function commitNum(inp) {
   if (curSc.params.some(x => x.show)) renderParams();
 }
 $('params').addEventListener('change', e => { if (e.target.classList.contains('fx')) applyFormula(e.target.value, e.target); });
+$('params').addEventListener('input', e => { if (!e.target.classList.contains('fx')) return; const pv = e.target.parentElement.querySelector('.fxp'); if (pv) pv.innerHTML = fxTex(e.target.value); });
 $('params').addEventListener('change', e => { const t = e.target; if (t.classList.contains('num') && t.value !== t.dataset.shown) commitNum(t); });
 $('params').addEventListener('keydown', e => { if (e.target.classList.contains('num') && e.key === 'Enter') { e.preventDefault(); commitNum(e.target); e.target.blur(); } });
 $('params').addEventListener('focusin', e => { if (e.target.classList.contains('num')) e.target.select(); });
@@ -418,8 +444,8 @@ function renderReads() {
   const rows = curSc.read(stage.params);
   $('reads').innerHTML = rows.map(([k, v, f, set], i) => {
     const seg = (f === null || f === undefined || !isFinite(f)) ? '' : `<span class="sg">${Array.from({ length: 12 }, (_, j) => `<i class="${j < Math.round(Math.max(0, Math.min(1, f)) * 12) ? 'f' : ''}"></i>`).join('')}</span>`;
-    const val = B.esc(fixDec(tx(v))), lab = B.esc(fixDec(tx(k)));
-    return `<div class="rd${set ? ' ed' : ''}"><span class="ic">${'αβγδεζηθ'[i] || '·'}</span><span class="k">${lab}${qm(fixDec(tx(k)))}</span>`
+    const val = B.esc(fixDec(tx(v))), lab = B.esc(fixDec(tx(k))), lg = fixDec(tx(k)).length > 15;
+    return `<div class="rd${set ? ' ed' : ''}${lg ? ' lg' : ''}"><span class="ic">${'αβγδεζηθ'[i] || '·'}</span><span class="k"><span class="mt">${curSc.ftext && String(tx(k)).endsWith(curSc.ftext) ? rich(String(tx(k)).slice(0, -curSc.ftext.length)) + fxTex(curSc.ftext, 1) : rich(fixDec(tx(k)))}</span>${qm(fixDec(tx(k)))}</span>`
       + (set ? `<input class="rv" data-i="${i}" value="${val}" spellcheck="false" autocomplete="off" aria-label="${lab}" title="${B.esc(u('rvT'))}">` : `<span class="v">${val}</span>`) + `${seg}</div>`;
   }).join('');
 }
@@ -480,13 +506,18 @@ $('menuBtn').onclick = () => document.body.classList.toggle('menu'); $('scrim').
 // ----- teacher locks: closed topics are hidden from students until the teacher opens them -----
 const LOCK = { open: new Set(DEFAULT_OPEN), teacher: false, db: null, saving: false, pending: null, taught: null };   // taught: subsections the teacher has taught, shared with students
 function isLocked(id) { return !LOCK.open.has(id); }
+// biology and history topics are open unless the teacher closes them: a closed one is kept in the same list as 'x:<subject>:<course>.<k>'
+function subLocked(id) { return LOCK.open.has('x:' + id); }
 try { const c = JSON.parse(localStorage.getItem('matqalqon-locks') || 'null'); if (c && Array.isArray(c.open)) LOCK.open = new Set(c.open); } catch (e) {}
 function taughtSet(list) { if (!Array.isArray(list)) return; LOCK.taught = new Set(list); if (TG.n && isTaught(TOPICS[cur].id, TG.n)) TG.done = true; renderList(); }
 function lockSet(open) { LOCK.open = new Set(open); try { localStorage.setItem('matqalqon-locks', JSON.stringify({ open: [...LOCK.open] })); } catch (e) {} renderList(); lockView(); }
 function lockView() {
   const t = TOPICS[cur], lk = isLocked(t.id), hide = lk && !LOCK.teacher;
   document.body.classList.toggle('tlocked', hide); document.body.classList.toggle('teacher', LOCK.teacher);
-  $('lockCard').innerHTML = hide ? `<div class="lc"><div class="lci">🔒</div><h3>${u('lockedH')}</h3><p>${u('lockedP')}</p></div>` : '';
+  // a teacher of the class sees the button that opens the topic (teacher review 2026-12-22: "I am a teacher and still can't open it")
+  const may = hide && B.canTeach && B.canTeach();
+  $('lockCard').innerHTML = hide ? `<div class="lc"><div class="lci">🔒</div><h3>${u('lockedH')}</h3><p>${may ? u('lockT') : u('lockedP')}</p>${may ? `<button class="nextB" id="lcOpen">🔓 ${u('lockO')}</button>` : ''}</div>` : '';
+  if (may) $('lcOpen').onclick = async () => { if (!LOCK.teacher) await $('keyB').onclick(); if (LOCK.teacher) toggleLock([t.id], false); };
   $('tBadge').textContent = LOCK.teacher && lk ? '🔒 ' + u('closedForSt') : (LOCK.teacher ? '🔓 ' + u('openForSt') : '');
   $('tBadge').className = 'tbadge' + (LOCK.teacher ? (lk ? ' cl' : ' op') : '');
   $('keyB').classList.toggle('on', LOCK.teacher); $('keyL').textContent = LOCK.teacher ? u('teacherOn') : u('teacher');
@@ -506,11 +537,11 @@ function toggleLock(ids, close) {
   if (!LOCK.teacher) return; const o = new Set(LOCK.open);
   if (close === undefined) close = !isLocked(ids[0]);
   ids.forEach(id => close ? o.delete(id) : o.add(id));
-  saveLocks(TOPICS.map(t => t.id).filter(id => o.has(id)));
+  saveLocks(TOPICS.map(t => t.id).filter(id => o.has(id)).concat([...o].filter(x => x.startsWith('x:'))));
   B.toast((close ? '🔒 ' + u('closedT') : '🔓 ' + u('openedT')) + ': ' + (ids.length > 1 ? ids[0] + ' … ' + ids[ids.length - 1] : '§ ' + ids[0]));
 }
 $('keyB').onclick = async () => {
-  if (LOCK.teacher) { LOCK.teacher = false; try { localStorage.removeItem('matqalqon-teacher'); } catch (e) {} renderList(); lockView(); return; }
+  if (LOCK.teacher) { LOCK.teacher = false; try { localStorage.setItem('matqalqon-teacher', '0'); } catch (e) {} renderList(); lockView(); return; }
   if (!LOCK.db) { B.toast(u('noDb')); return; }
   try { await LOCK.db.doc('config/teacher').set({ ts: Date.now() }); LOCK.teacher = true; try { localStorage.setItem('matqalqon-teacher', '1'); } catch (e) {} B.toast('🔑 ' + u('teacherOk')); }
   catch (e) { B.toast(u('onlyTeacher')); }
@@ -723,11 +754,12 @@ function renderSettings() {
     + (secs().length ? `<section><h4>${su('tg')} · § ${t.id}</h4><p>${B.esc(su('tgP')(nT))}</p><div class="acts"><button id="setTg" ${nT ? '' : 'disabled'}>${su('tgB')}</button></div></section>` : '');
   if (B.accPanel) B.accPanel($('setAcc'));
 }
-function openSettings() { renderSettings(); $('setP').hidden = false; document.body.classList.remove('menu'); $('setX').focus(); }
-function closeSettings() { $('setP').hidden = true; }
-$('setB').onclick = openSettings; $('setB2').onclick = openSettings; $('setX').onclick = closeSettings;
+// one settings page, opened as a page of its own (#settings), never a box over the lesson (teacher review 2026-12-22)
+function openSettings(first) { renderSettings(); $('homeP').hidden = true; $('setP').hidden = false; $('setP').scrollTop = 0; document.body.classList.remove('menu');
+  if (location.hash !== '#settings') try { history[first ? 'replaceState' : 'pushState'](null, '', location.pathname + location.search + '#settings'); } catch (e) {} $('setX').focus(); }
+function closeSettings() { $('setP').hidden = true; if (location.hash === '#settings') try { history.replaceState(null, '', location.pathname + location.search + '#' + TOPICS[cur].id); } catch (e) {} }
+$('setB').onclick = () => openSettings(); $('setB2').onclick = () => openSettings(); $('setX').onclick = closeSettings;
 $('setP').addEventListener('click', e => {
-  if (e.target.id === 'setP') { closeSettings(); return; }
   const sg = e.target.closest('.seg button');
   if (sg) { const g = sg.parentElement.dataset.g, v = sg.dataset.v;
     if (g === 'lang') { const lb = document.querySelector(`.brand .lang button[data-l="${v}"]`); if (lb) lb.click(); setTimeout(renderSettings, 0); }
@@ -741,8 +773,8 @@ B.onHome = () => { statics(); if (B.LANG !== lastLang) { lastLang = B.LANG; sele
 statics();
 const h = decodeURIComponent((location.hash || '').slice(1)), hi = TOPICS.findIndex(t => t.id === h);
 select(hi >= 0 ? hi : 0, true);
-if (h === 'home' || !h) openHome(!h);   // the account pages' logo links here; the site opens on the home page (owner, 2026-12-21)
-window.addEventListener('hashchange', () => { if (location.hash === '#home') { if ($('homeP').hidden) openHome(); return; } if (!$('homeP').hidden) $('homeP').hidden = true; const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
+if (h === 'home' || !h) openHome(!h); else if (h === 'settings') openSettings(true);   // the account pages' logo links here; the site opens on the home page (owner, 2026-12-21)
+window.addEventListener('hashchange', () => { if (location.hash === '#settings') { if ($('setP').hidden) openSettings(); return; } if (!$('setP').hidden) $('setP').hidden = true; if (location.hash === '#home') { if ($('homeP').hidden) openHome(); return; } if (!$('homeP').hidden) $('homeP').hidden = true; const i = TOPICS.findIndex(t => t.id === location.hash.slice(1)); if (i >= 0 && i !== cur) select(i, true); });
 // the height of the title, description and chips above the panes: the drawing's canvas runs up behind them (shell.html, --hdH)
 { const c = $('center'), ps = $('panes'), fitH = () => { const h = Math.max(0, ps.getBoundingClientRect().top - c.getBoundingClientRect().top); c.style.setProperty('--hdH', h + 'px'); };
   if (c && ps) { fitH(); if (window.ResizeObserver) { const ro = new ResizeObserver(fitH); ro.observe(c); ro.observe(ps); } window.addEventListener('resize', fitH); } }
