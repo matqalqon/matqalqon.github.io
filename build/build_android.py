@@ -36,6 +36,7 @@ def page(name):
 
 for name in ('index.html', 'login.html', 'admin.html', 'privacy.html', 'body.html', 'organs.html', 'dental.html', 'biology.html'):
     page(name)
+shutil.copy(os.path.join(ROOT, 'dist', 'check.html'), WWW + '/check.html')   # the screen check (plain script, nothing to bundle)
 shutil.copy(os.path.join(ROOT, 'settings', 'config.js'), WWW + '/config.js')
 shutil.copytree(os.path.join(ROOT, 'app', 'bio', 'models'), WWW + '/bio', dirs_exist_ok=True)   # the anatomy models
 print('fonts', len(faces))

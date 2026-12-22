@@ -108,7 +108,7 @@ print('built index.html', len(t), 'topics', len(out))
 mini = [dict(id=x['id'], ch=x['ch'], t=x['t']) for x in out]
 common = open(os.path.join(APP, 'web', 'common.js')).read()
 icon = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(APP, 'quiz', 'template.html')).read()).group(0)   # the same tab icon on every page
-for name in ('login.html', 'admin.html', 'privacy.html'):
+for name in ('login.html', 'admin.html', 'privacy.html', 'check.html'):   # check.html: the screen check for classroom boards
     w = open(os.path.join(APP, 'web', name)).read()
     for a, b in (('/*COMMON*/', common), ('/*TOPICS*/null', json.dumps(mini, ensure_ascii=False)), ('/*CHS*/null', json.dumps(chs, ensure_ascii=False)), ('/*SUPA*/', SUPA)):
         w = w.replace(a, b)
@@ -116,7 +116,7 @@ for name in ('login.html', 'admin.html', 'privacy.html'):
     open(os.path.join(DIST, name), 'w').write(w)
 for f in ('config.js', 'locks.json'):
     shutil.copy(os.path.join(ROOT, 'settings', f), os.path.join(DIST, f))
-print('built login.html, admin.html, privacy.html')
+print('built login.html, admin.html, privacy.html, check.html')
 
 # the 3D human body (content/bio -> body.html; docs/BIOLOGY_PLAN.md)
 from content.bio.body import SYS as B_SYS, SPEC as B_SPEC, PATH as B_PATH, COURSE as B_COURSE, SCHOOL as B_SCHOOL, UNI as B_UNI, ORG as B_ORG, SHOW as B_SHOW
@@ -214,3 +214,13 @@ w = (w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', 
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'biology.html'), 'w').write(w)
 print('built biology.html', len(w), 'courses', len(biol['courses']), 'topics', sum(len(c['topics']) for c in biol['courses']))
+
+# the old-browser guard (app/web/guard.js), inline at the top of every page: a browser that cannot run the pages' modules
+# shows a bar that says so, instead of a page whose buttons look dead (classroom touch boards, 2026-12-22)
+guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('</', '<\\/') + '</script>'
+for name in sorted(os.listdir(DIST)):
+    if name.endswith('.html') and name != 'check.html':
+        f = os.path.join(DIST, name); w = open(f).read()
+        assert '<meta charset="utf-8">' in w, name
+        open(f, 'w').write(w.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + guard, 1))
+print('old-browser guard on every page')

@@ -804,6 +804,54 @@ async def biology(b):
     check('biology (phone): ☰ shows the topic list', await ph.evaluate("document.body.classList.contains('side')"))
     await ph.close()
 
+async def touch_board(b):
+    """Classroom touch boards (owner's tutor, 2026-12-22): a 1920 x 1080 touch screen, real touch events, no mouse."""
+    async def drag(cdp, x0, y0, x1, y1, n=12):
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x0, 'y': y0}]})
+        for i in range(1, n + 1):
+            await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': x0 + (x1 - x0) * i / n, 'y': y0 + (y1 - y0) * i / n}]}); await asyncio.sleep(0.02)
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    ctx = await b.new_context(viewport={'width': 1920, 'height': 1080}, has_touch=True)
+    pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(2500); cdp = await ctx.new_cdp_session(pg)
+    check('board: the page sees a touch screen (coarse pointer, no hover)', await pg.evaluate("matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches"))
+    check('board: no old-browser bar in a current browser', await pg.locator('#mqOld').count() == 0)
+    await pg.tap('.ms[data-m="why"] .ch'); await pg.wait_for_timeout(600)
+    check('board: a tap on a mission card opens it', await pg.evaluate("[...document.querySelectorAll('.pane.on')].map(p => p.dataset.m).join()") == 'dz')
+    r = await pg.evaluate("(() => { const c = document.querySelector('#stage canvas').getBoundingClientRect(); return [c.x, c.y, c.width, c.height]; })()")
+    s0 = await pg.evaluate("MQ3.stage.snapshot()"); x, y = r[0] + r[2] * .2, r[1] + r[3] * .5
+    await drag(cdp, x, y, x + 300, y + 60); await pg.wait_for_timeout(400)
+    check('board: a finger drag turns the 3D drawing', s0 != await pg.evaluate("MQ3.stage.snapshot()"))
+    h = (await pg.evaluate("MQ3.stage.handlePts().filter(h => h.inside)") or [None])[0]; p0 = await pg.evaluate("JSON.stringify(MQ3.stage.params)")
+    if check('board: the drawing has a handle on screen', h):
+        await drag(cdp, h['x'], h['y'], h['x'] + 120, h['y'] - 80); await pg.wait_for_timeout(400)
+        check('board: a finger drags a handle', p0 != await pg.evaluate("JSON.stringify(MQ3.stage.params)"))
+    sl = await pg.evaluate("(() => { const e = document.querySelector('#params input[type=range]'); const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, e.value]; })()")
+    await drag(cdp, sl[0] + sl[2] * .2, sl[1] + sl[3] / 2, sl[0] + sl[2] * .85, sl[1] + sl[3] / 2); await pg.wait_for_timeout(300)
+    check('board: a finger moves a slider', await pg.evaluate("document.querySelector('#params input[type=range]').value") != sl[4])
+    await pg.tap('#list .ti >> nth=3'); await pg.wait_for_timeout(800)
+    check('board: a tap in the topic list opens the topic', await pg.evaluate("location.hash") != '#1.1')
+    check('board: no page errors', not errs, errs)
+    # the body page with a finger: a tap chooses an organ, a drag turns the body
+    await pg.goto(BODY_URL); await pg.wait_for_function("window.BODY", timeout=60000); await pg.wait_for_timeout(8000)
+    r = await pg.evaluate("(() => { const c = document.querySelector('canvas').getBoundingClientRect(); return [c.x, c.y, c.width, c.height]; })()")
+    cx, cy = r[0] + r[2] / 2, r[1] + r[3] * .42
+    await pg.touchscreen.tap(cx, cy); await pg.wait_for_timeout(800)
+    check('board: a tap on the body chooses a part', await pg.evaluate("!!BODY.ST.sel"))
+    az = await pg.evaluate("BODY.controls.getAzimuthalAngle()"); await drag(cdp, cx - 200, cy, cx + 150, cy); await pg.wait_for_timeout(500)
+    check('board: a finger drag turns the body', abs(az - await pg.evaluate("BODY.controls.getAzimuthalAngle()")) > .05)
+    await ctx.close()
+    # an old browser (no import maps): the page says so instead of looking dead
+    pg = await b.new_page(viewport={'width': 1280, 'height': 800}); await pg.route('**/*', route)
+    await pg.add_init_script("HTMLScriptElement.supports = () => false")
+    await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(800)
+    check('old browser: a bar says the browser cannot run the page, with the screen check', await pg.locator('#mqOld a[href="check.html"]').count() == 1)
+    await pg.close()
+    pg = await b.new_page(viewport={'width': 1280, 'height': 800}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto('file://' + ROOT + '/dist/check.html'); await pg.wait_for_timeout(500)
+    check('screen check page: browser table and the touch pad', await pg.locator('#tab tr').count() > 10 and await pg.locator('#pad').count() == 1 and not errs, errs)
+    await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -824,6 +872,7 @@ async def main():
         await organs(b)
         await dental(b)
         await biology(b)
+        await touch_board(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

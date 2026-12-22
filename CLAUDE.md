@@ -57,7 +57,7 @@ app/             runs in the browser
   account.js     website accounts (Supabase): account chip, sign-in gate, teacher mode by role, live locks, progress sync
   shell.html     layout and CSS of the 3-column explorer (replaces the quiz page's home screen)
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
-  web/           login.html (Google sign-in / profile), admin.html (students, topics, settings), common.js
+  web/           login.html (Google sign-in / profile), admin.html (students, topics, settings), common.js, check.html (screen check for touch boards), guard.js (old-browser bar on every page)
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
