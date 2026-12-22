@@ -550,8 +550,9 @@ async def body(b):
     check('body: the realistic heart sits in the chest, not at the feet (owner, 2026-12-21)', abs(hy[0] - hy[1]) < 0.6, str(hy))
     # the see-through view: a glass body, every organ a faint glow, the chosen organ solid in its place with its card
     await pg.click('#dock [data-mode="glass"]'); await pg.wait_for_timeout(100)
-    check('body: the see-through view keeps the whole body faint and glowing', await pg.evaluate(
-        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity < 0.3 && m.material.blending === 2)"))
+    # (owner, 2026-12-22: "i cant see see-through body") the organs half see-through in their own colours, the skin a glowing glass shell
+    check('body: the see-through view shows the organs half see-through in their colours inside a glowing skin', await pg.evaluate(
+        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity <= 0.35 && m.material.opacity >= 0.2 && m.material.blending === 1) && BODY.G.skin.children.some(m => m.isMesh && m.material.blending === 2)"))
     await pg.evaluate("BODY.openOrgan('liver')"); await pg.wait_for_timeout(300)
     check('body: see-through: the chosen organ is solid and lit in its place, the rest stays around it', await pg.evaluate(
         "BODY.ST.sel === 'liver' && BODY.G.liver.visible && BODY.G.femur.visible && !BODY.DET.visible && BODY.G.liver.getObjectsByProperty('isMesh', true).filter(m => m.material.colorWrite !== false).every(m => m.material.opacity >= 0.9 && m.material.blending === 1)")
