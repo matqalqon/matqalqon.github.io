@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MatQalqon — Tarix</title>
+<meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D and 2D animated maps, timelines and battles, and quizzes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light;--bg:#e9ebef;--card:#fff;--ink:#1d2433;--mut:#6b7385;--line:#e2e5eb;--acc:#b07d2b;--acc2:#8a5f19;--soft:#f7efe1;--grn:#13a58a}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Outfit,Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 50% 35%,#f9f7f3,#e7e4dd);height:100dvh;overflow:hidden;display:grid;grid-template-columns:300px minmax(0,1fr) 320px}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+#side{display:flex;flex-direction:column;min-height:0;background:var(--card);border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;text-decoration:none}
+.brand b{display:block;font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--grn)}.brand small{display:block;font-size:10.5px;letter-spacing:1.6px;color:var(--mut);text-transform:uppercase}
+#langs{display:flex;gap:4px;padding:0 16px 10px}#langs button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:34px;min-height:28px;font-weight:700;font-size:11.5px;color:var(--mut)}#langs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+#list{flex:1;overflow:auto;padding:0 10px 20px}
+.crs{display:flex;gap:10px;align-items:center;width:100%;border:1px solid var(--line);background:#fafbfc;border-radius:14px;padding:9px 10px;text-align:left;margin:10px 0 4px}
+.crs .ic{font-size:20px;width:26px;text-align:center}.crs b{display:block;font-size:14px;font-weight:700}.crs small{display:block;font-size:11px;color:var(--mut)}.crs .cv{margin-left:auto;color:var(--mut)}
+.crs.on{border-color:var(--acc);background:var(--soft)}
+.tis{margin:2px 0 8px 14px;border-left:2px solid var(--line);padding-left:6px}
+.ti{display:flex;gap:8px;width:100%;border:1px solid transparent;background:none;border-radius:10px;padding:6px 8px;text-align:left;font-size:13.5px;line-height:1.25}
+.ti em{font-style:normal;color:var(--mut);font-weight:800;min-width:24px;height:24px;border-radius:50%;background:#f0f2f5;display:grid;place-items:center;font-size:11.5px;flex:none}.ti.on em{background:var(--acc);color:#fff}.ti:hover{background:#f6f4ef}.ti.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 10px rgba(20,30,50,.08)}
+.ti .tq{margin-left:auto;font-size:11px;color:var(--grn);font-weight:800}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px 16px 12px}
+.top{display:flex;align-items:flex-start;gap:12px}
+#tog{display:none;border:1px solid var(--line);background:#fff;border-radius:12px;min-width:40px;min-height:40px;font-size:18px}
+.hd{flex:1;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
+.tic{grid-row:1/3;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:var(--soft);box-shadow:inset 0 0 0 2px #ead7b4}.hd .sub{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.hd h1{margin:2px 0 0;font-size:clamp(20px,2.1vw,32px);line-height:1.1;font-weight:800;color:var(--acc2)}
+.miss{display:none;gap:8px;margin:12px 0 10px;flex-wrap:wrap}
+.mc{position:relative;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:16px;padding:8px 40px 8px 12px;font-weight:700;font-size:14px;min-height:44px}
+.mc .i{font-size:18px}.mc.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--soft);color:var(--acc2)}
+.mc .pl2{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#f7f8fa;font-weight:800;line-height:1;padding:0;color:var(--mut)}
+#panes{margin-top:12px;flex:1;min-height:0;display:grid;gap:12px;grid-template-columns:repeat(var(--n,1),minmax(0,1fr))}
+.pane{display:flex;flex-direction:column;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(20,30,50,.06);overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 16px;border-bottom:1px solid var(--line);font-weight:800;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+.ph .x{margin-left:auto;border:0;background:none;font-size:16px;width:30px;height:30px;border-radius:50%;color:var(--mut)}.ph .x:hover{background:#f1f3f5}
+.pb{flex:1;min-height:0;overflow:auto;padding:18px 22px;font-size:calc(16px * var(--fz,1));line-height:1.5}
+.why p{font-size:1.15em;line-height:1.55;margin:0 0 14px}
+.why h3{font-size:.8em;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
+.toc{display:flex;flex-direction:column;gap:6px}.toc button{display:flex;gap:10px;text-align:left;border:1px solid var(--line);background:#fafbfc;border-radius:12px;padding:8px 12px;font-size:.95em}
+.toc button b{color:var(--acc);min-width:18px}.toc button:hover{border-color:var(--acc)}
+.gos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.go{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700}.go.g2{background:#fff;color:var(--acc2);border:1px solid var(--acc)}
+.pb.th{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.th .in{flex:1;min-height:0;overflow:auto;padding:18px 24px 8px}
+.blk{margin:0 0 16px}.blk h4{margin:0 0 6px;font-size:1.08em;color:var(--acc2)}.blk p{margin:0;white-space:pre-line}
+.blk.pgh{display:none}
+.snav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 14px 12px;border-top:1px solid var(--line)}
+.pgc{grid-column:2;display:flex;align-items:center;gap:10px}
+.pgc button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--acc2)}
+.pgc button:disabled{opacity:.35;cursor:default}.pgc button.nx2{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sn{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:90px;font-size:12px;color:var(--mut);font-weight:700}
+.sn i{display:flex;gap:4px}.sn i b{width:7px;height:7px;border-radius:50%;background:#d6dae1}.sn i b.on{background:var(--acc);width:16px;border-radius:4px}
+/* ---------- the animation pane: scene chips, the picture, the caption and controls under it (never over it) ---------- */
+.pb.dr{padding:0;display:flex;flex-direction:column;overflow:hidden}
+.scs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.scs button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fafbfc;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#3a4252;white-space:nowrap}
+.scs button.on{background:#2b2116;border-color:#2b2116;color:#fff}
+.stg{position:relative;flex:1;min-height:240px;overflow:hidden;background:#dfe6ea;touch-action:pan-y}
+.stg canvas.h3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
+.hls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hl{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .25s;will-change:transform}
+.hl.ctry{font-size:12.5px;font-weight:800;color:#1e2a33;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;transform-origin:0 0;margin:-8px 0 0 0}.hl.ctry{translate:-50% 0}
+.hl.pin{translate:-50% -100%;background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:1px solid #f0c3c9}
+.hl.tlc{translate:-50% -100%;display:flex;flex-direction:column;align-items:center;max-width:210px;white-space:normal;text-align:center;background:rgba(255,255,255,.92);border:1px solid #e3d6bd;border-radius:12px;padding:6px 10px;box-shadow:0 4px 14px rgba(40,30,10,.12);font-size:12px}
+.hl.tlc .ic{font-size:18px;line-height:1}.hl.tlc b{color:var(--acc2);font-size:12.5px}.hl.tlc .tt{font-weight:600;color:#2b3340;line-height:1.25}
+.hl.tlc.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(176,125,43,.25),0 6px 20px rgba(40,30,10,.2);z-index:2;font-size:13.5px}
+.hl.nd{translate:-50% -50%;display:flex;align-items:center;gap:6px;max-width:170px;white-space:normal;text-align:center;font-size:12.5px;font-weight:700;color:#253040;line-height:1.2}.hl.nd .ic{font-size:16px}.hl.nd.on{color:#111}
+.hl.val{translate:-50% -100%;font-size:15px;color:#1d2433;text-shadow:0 0 4px #fff}.hl.bn{translate:-50% 0;font-size:11px;font-weight:700;color:#3a4252;max-width:96px;white-space:normal;text-align:center;line-height:1.2}
+.hl.unit{translate:-50% -100%;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.9);border-radius:7px;padding:2px 7px;color:#222;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px rgba(0,0,0,.15)}.hl.unit i{width:9px;height:9px;border-radius:2px}
+.hl.unit.swap{outline:2px solid #1f8f68}
+.hl.place{translate:-50% -100%;font-size:12px;font-weight:800;color:#5a3d16;text-shadow:0 0 3px #fff,0 0 5px #fff}
+.hl.unit.u, .hl.unit{z-index:1}
+.hl.leg{translate:-50% 0;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;max-width:520px;white-space:normal;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 10px;font-size:12px}.hl.leg span{display:flex;align-items:center;gap:5px}.hl.leg i{width:10px;height:10px;border-radius:50%}
+.hl.unit:not(.a):not(.b){}
+.h2d{position:absolute;inset:0;display:none;background:#f3efe6;overflow:auto}
+.stg[data-v="2"] .h2d{display:block}.stg[data-v="2"] canvas.h3d,.stg[data-v="2"] .hls{display:none}
+.h2d > svg{width:100%;height:100%;display:block}.h2d > svg.map{background:#a9d3ea}
+.vt{position:absolute;right:10px;top:10px;z-index:3;display:flex;gap:4px}.vt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px;color:var(--mut)}.vt button.on{background:#2b2116;border-color:#2b2116;color:#fff}
+.sxn{position:absolute;left:10px;top:10px;z-index:3;font-size:11px;font-weight:700;color:#5a4a2a;background:rgba(255,249,236,.92);border:1px solid #ecd9ae;border-radius:999px;padding:3px 10px}
+.hint{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--mut);background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:2}
+.stg[data-v="2"] .hint{display:none}
+.cap{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 14px 12px;border-top:1px solid var(--line);background:#fffdf8}
+.ctl{grid-row:1/3;display:flex;align-items:center;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;color:var(--acc2)}.ctl button.pp{background:var(--acc);color:#fff;border-color:var(--acc);width:46px;height:46px;font-size:17px}
+.ctl button:disabled{opacity:.35}
+.cap .ttl{display:flex;align-items:baseline;gap:8px;min-width:0}.cap .ttl em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:1px;color:#fff;background:var(--acc);border-radius:999px;padding:1px 8px;flex:none}.cap .ttl b{font-size:1.02em;color:#2b2116}
+.cap .txt{font-size:.94em;line-height:1.45;color:#2f3744;max-height:7.5em;overflow:auto}.cap .src{display:block;font-size:.8em;color:var(--mut);margin-top:2px;font-style:italic}
+.cap .dots{grid-column:1/3;display:flex;gap:4px;justify-content:center;margin-top:4px}.cap .dots b{width:8px;height:8px;border-radius:50%;background:#e1dccf;cursor:pointer}.cap .dots b.on{background:var(--acc);width:20px;border-radius:5px}.cap .dots b.past{background:#d9c49a}
+.none{padding:30px;color:var(--mut)}
+/* 2D drawings */
+svg.map .ctr path{fill:#ebe3cb;stroke:#8a7a5a;stroke-width:.8;vector-effect:non-scaling-stroke;transition:fill .7s}
+svg.map .ctr path.rg{fill:transparent;stroke:#a89c80;stroke-dasharray:3 3}
+svg.map .ctr path.rv{fill:none;stroke:#4f9fd1;stroke-width:1.6}svg.map .ctr path.lk{fill:#8cc0dd;stroke:none}
+svg.map.world .ctr path{stroke-width:.5}
+svg.map text.cn{font:800 9px Outfit,sans-serif;fill:#1e2a33;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px;animation:fin .6s both}
+svg.map.world text.cn{font-size:16px}
+svg.map g.pn{animation:pdrop .6s both}svg.map g.pn circle{fill:#d1495b;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}svg.map g.pn text{font:700 8px Outfit,sans-serif;text-anchor:middle;fill:#3a0a10;paint-order:stroke;stroke:#fff;stroke-width:3px}
+svg.map.world g.pn text{font-size:15px}
+svg.map path.ar{fill:none;stroke:#f4a261;stroke-width:2.2;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes fin{from{opacity:0}}@keyframes pdrop{from{opacity:0;transform:translateY(-14px)}}
+svg.map g.pn{transform-box:fill-box}
+.tl2{display:flex;gap:0;align-items:stretch;padding:30px 20px;min-width:max-content;height:100%;position:relative}
+.tl2::before{content:"";position:absolute;left:0;right:0;top:92px;height:4px;background:#d9cbb0}
+.tlx{position:relative;width:190px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 10px;cursor:pointer;opacity:.6;transition:opacity .3s,transform .3s}
+.tlx .dt{font-weight:800;color:var(--acc2);font-size:13px;height:34px;display:flex;align-items:flex-end}
+.tlx .dot{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#fff;border:3px solid var(--c);margin:8px 0 10px;z-index:1}
+.tlx b{font-size:14px}.tlx .dd{font-size:12.5px;color:#4a5262;margin-top:4px;line-height:1.35}
+.tlx.past{opacity:.85}.tlx.on{opacity:1;transform:translateY(-4px)}.tlx.on .dot{background:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent)}
+svg.sch line{stroke:#c3cad4;stroke-width:3;transition:stroke .5s}svg.sch line.on{stroke:#f4a261;stroke-width:4}
+.nb{width:176px;height:52px;display:flex;align-items:center;gap:6px;justify-content:center;text-align:center;border-radius:14px;background:#e4e8ee;color:#6b7385;font:700 12px/1.15 Outfit,sans-serif;padding:4px 8px;border:2px solid transparent;transition:all .5s;box-sizing:border-box}
+.nb i{font-style:normal;font-size:16px}.nb.on{background:color-mix(in srgb,var(--c) 18%,#fff);border-color:var(--c);color:#1d2433;box-shadow:0 4px 14px color-mix(in srgb,var(--c) 30%,transparent)}
+svg.bars .gl{stroke:#e2e5eb}svg.bars .ax{stroke:#9aa3b2;stroke-width:2}svg.bars .un{font:700 13px Outfit,sans-serif;fill:#6b7385}
+svg.bars rect{transition:y .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d)}svg.bars .v{font:800 13px Outfit,sans-serif;text-anchor:middle;fill:#1d2433;opacity:0;transition:opacity .4s .7s}svg.bars .bg.on .v{opacity:1}
+.bl{font:700 11.5px/1.2 Outfit,sans-serif;text-align:center;color:#3a4252}
+.pl2d{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:10px}.pl2d svg{width:min(100%,640px);height:auto}
+svg.parl circle{transition:fill .5s}.leg2{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;margin-top:8px}.leg2 span{display:flex;align-items:center;gap:6px}.leg2 i{width:11px;height:11px;border-radius:50%}
+svg.bat .wt{fill:none;stroke:#5a9bc8;stroke-linecap:round;stroke-linejoin:round;opacity:.9}svg.bat .cl{stroke:#7a6a53;stroke-width:6;stroke-dasharray:14 8}svg.bat .ct{fill:#e8d3a8;stroke:#a07f4f;stroke-width:6}svg.bat .th{fill:#6b8f55;opacity:.75}
+svg.bat .pt{font:800 20px Outfit,sans-serif;text-anchor:middle;fill:#5a3d16}
+svg.bat g.un{transition:transform 1.4s cubic-bezier(.4,.1,.2,1),opacity 1s}svg.bat g.un > g{transition:transform 1.2s}
+svg.bat g.un rect{stroke:#222;stroke-width:3}svg.bat g.un path{fill:none;stroke:#222;stroke-width:3}svg.bat g.un.a rect{fill:#7fd1ae}svg.bat g.un.b rect{fill:#ef9a9a}
+svg.bat g.un.thin{opacity:.45}svg.bat g.un.rout rect{stroke-dasharray:8 6}svg.bat .orb{fill:none;stroke:#1f8f68;stroke-width:3;stroke-dasharray:10 8;animation:spin 6s linear infinite;transform-box:fill-box;transform-origin:center}
+svg.bat .hs{font:900 26px Outfit,sans-serif;text-anchor:middle;fill:#222}svg.bat .ul{font:800 17px Outfit,sans-serif;text-anchor:middle;fill:#1d2433;paint-order:stroke;stroke:#fff;stroke-width:5px}
+svg.bat path.ma{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s forwards;opacity:.9}svg.bat path.ma.a{stroke:#1f8f68}svg.bat path.ma.b{stroke:#b23a3a}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* quiz */
+.qz{max-width:760px}.qq{margin:0 0 18px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:#fcfbf8}.qq h4{margin:0 0 10px;font-size:1.02em}
+.qq .op{display:flex;flex-direction:column;gap:6px}.qq .op button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:.95em}
+.qq .op button:hover:not(:disabled){border-color:var(--acc)}.qq .op button.ok{border-color:#13a58a;background:#e3f5f0;font-weight:700}.qq .op button.no{border-color:#e05d7b;background:#fde8ec}
+.qq .op button:disabled{cursor:default}.qq .why2{margin-top:8px;font-size:.9em;color:#3b4554;display:none}.qq.done .why2{display:block}
+.score{font-weight:800;color:var(--acc2);margin-bottom:12px}.again{border:1px solid var(--acc);background:#fff;color:var(--acc2);border-radius:999px;padding:8px 16px;font-weight:700}
+/* the right panel: missions and the steps of the scene that is playing */
+#rp{display:flex;flex-direction:column;min-height:0;overflow:auto;background:var(--card);border-left:1px solid var(--line);padding:14px 14px 24px}
+.sech{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:6px 2px 6px}.sech i{flex:1;height:1px;background:var(--line)}
+.ms{display:grid;grid-template-columns:36px minmax(0,1fr) 22px;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin:6px 0}
+.ms:hover{border-color:#c9ced8}.ms .mi{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:color-mix(in srgb,var(--mc) 16%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mc) 45%,#fff)}
+.ms b{display:block;font-size:12.5px;letter-spacing:1.1px;text-transform:uppercase;font-weight:800}.ms small{display:block;font-size:11.5px;color:var(--mut);line-height:1.3}
+.ms .ch{color:#b3b9c5;font-size:18px;font-weight:800;border-radius:50%;width:22px;height:22px;display:grid;place-items:center}.ms .ch:hover{background:#f1f3f5;color:var(--acc)}
+.ms.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 10%,#fff);box-shadow:0 0 0 2px color-mix(in srgb,var(--mc) 25%,transparent)}.ms.on b{color:color-mix(in srgb,var(--mc) 75%,#000)}.ms.on .ch{color:var(--mc)}
+.stp{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.stp button{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 9px;font-size:12.5px;line-height:1.35}
+.stp button em{font-style:normal;width:22px;height:22px;border-radius:50%;background:#f0f2f5;display:grid;place-items:center;font-weight:800;font-size:11px}
+.stp button.on{border-color:var(--acc);background:var(--soft)}.stp button.on em{background:var(--acc);color:#fff}.stp button b{display:block;font-size:12.5px}
+.ovw{font-size:13px;line-height:1.5;color:#4a5262;margin:4px 2px 8px}
+@media (max-width:760px){
+  body{grid-template-columns:minmax(0,1fr);height:auto;min-height:100dvh;overflow:auto}#main{min-height:100dvh}.miss{display:flex}#rp{border-left:0;border-top:1px solid var(--line)}#rp .msec{display:none}#side{position:fixed;z-index:20;inset:0 22% 0 0;box-shadow:0 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s}
+  body.side #side{transform:none}#tog{display:block}
+  #main{padding:10px}#panes{grid-template-columns:minmax(0,1fr);overflow:auto}.pane{min-height:78dvh}
+  .miss{flex-wrap:nowrap;overflow:auto}.mc{flex:none}.cap{grid-template-columns:1fr}.ctl{grid-row:auto;justify-content:center}
+  .cap .dots{grid-column:auto}.sxn{top:auto;bottom:8px;max-width:70%}.hint{display:none}.stg{min-height:52dvh}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+  <a class="brand" href="index.html#home"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <div id="langs"></div>
+  <nav id="list"></nav>
+</aside>
+<main id="main">
+  <div class="top"><button id="tog" aria-label="≡">☰</button><div class="hd" id="hd"></div></div>
+  <div class="miss" id="miss"></div>
+  <div id="panes"></div>
+</main>
+<aside id="rp">
+  <div class="msec"><div class="sech"><span id="msL"></span><i></i></div><div id="missions"></div></div>
+  <div id="dsec"></div>
+</aside>
+<script>
+/*COMMON*/
+</script>
+<script>
+// The history explorer (dist/history.html): Globallashuv and Yangi O'zbekiston tarixi in the maths explorer's layout.
+// Text: content/history/glob.py and yot.py (uz, ru, en). Scenes: hist_stage.js (inlined below).
+const HIST = /*HIST*/null;
+const L = { uz: {}, ru: {}, en: {} };
+const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
+const W = (uz, ru, en) => ({ uz, ru, en });
+const UI = {
+  title: W('Tarix', 'История', 'History'), missions: W('Vazifalar', 'Задания', 'Missions'), why: W('Nima uchun', 'Зачем', 'Why'), theory: W('Nazariya', 'Теория', 'Theory'),
+  draw: W('Animatsiya', 'Анимация', 'Animation'), quiz: W('Test', 'Тест', 'Quiz'), whyS: W('Mavzu nima haqida va nega muhim', 'О чём тема и почему это важно', 'What the topic is about and why it matters'),
+  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W("Xarita, jang, vaqt chizig'i: 3D va 2D", 'Карта, битва, лента времени: 3D и 2D', 'Maps, battles, timelines: 3D and 2D'),
+  quizS: W("O'zingizni tekshiring", 'Проверьте себя', 'Check yourself'), add: W('Yoniga qo\'shish', 'Добавить рядом', 'Add beside'), close: W('Yopish', 'Закрыть', 'Close'),
+  prev: W('Oldingi', 'Назад', 'Previous'), next: W('Keyingi mavzu', 'Следующая тема', 'Next topic'), page: W('sahifa', 'стр.', 'page'), topics: W('mavzu', 'тем', 'topics'),
+  step: W('Qadam', 'Шаг', 'Step'), play: W('Ijro', 'Пуск', 'Play'), pause: W('Pauza', 'Пауза', 'Pause'), drag: W('aylantiring, yaqinlashtiring', 'вращайте, приближайте', 'drag to turn, pinch to zoom'),
+  steps: W('Qadamlar', 'Шаги', 'Steps'), scenes: W('Sahnalar', 'Сцены', 'Scenes'), openDr: W("Animatsiyani oching: qadamlar shu yerda ko'rinadi.", 'Откройте анимацию: шаги появятся здесь.', 'Open the animation: its steps appear here.'),
+  scheme: W('Sxema: joylashuv manbalarga ko\'ra taxminiy', 'Схема: расположение по источникам, приблизительно', 'Schematic: positions follow the sources, approximately'),
+  score: W("To'g'ri javoblar", 'Правильных ответов', 'Correct answers'), again: W('Qaytadan', 'Заново', 'Try again'), no3d: W("Bu qurilmada 3D ishlamadi: 2D ko'rinish ochildi.", 'На этом устройстве 3D не работает: открыт 2D.', '3D does not run on this device: showing 2D.'),
+  goDr: W('Animatsiyani ko\'rish', 'Смотреть анимацию', 'Watch the animation'), goQz: W('Testni yechish', 'Пройти тест', 'Take the quiz'),
+  k: { tl: W("Vaqt chizig'i", 'Лента времени', 'Timeline'), map: W('Xarita', 'Карта', 'Map'), sch: W('Sxema', 'Схема', 'Diagram'), bars: W('Raqamlar', 'Цифры', 'Numbers'), parl: W('Parlament', 'Парламент', 'Parliament'), bat: W('Jang', 'Битва', 'Battle'), globe: W('Globus', 'Глобус', 'Globe') }
+};
+const u = k => tx(UI[k]);
+const ST = { c: 0, k: 0, open: ['why'], pg: 0, sc: 0, view: '3', play: false, quiz: {} };
+const CUR = () => HIST.courses[ST.c], TP = () => CUR().topics[ST.k];
+const MISS = [['why', '💡', '#ff8a3d'], ['th', '📖', '#b07d2b'], ['dr', '🎬', '#3a86ff'], ['qz', '❓', '#13a58a']];
+const mName = m => u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : m === 'qz' ? 'quiz' : 'why');
+const KIC = { tl: '🕰️', map: '🗺️', sch: '🧩', bars: '📊', parl: '🏛️', bat: '⚔️' };
+// ---------- the list: two subjects, then their topics ----------
+function renderList() {
+  $('list').innerHTML = HIST.courses.map((c, ci) => { const on = ci === ST.c;
+    return `<button class="crs${on ? ' on' : ''}" data-c="${ci}" aria-expanded="${on}"><span class="ic">${c.ic}</span><span><b>${esc(tx(c.t))}</b><small>${c.topics.length} ${esc(u('topics'))}</small></span><span class="cv">${on ? '▾' : '▸'}</span></button>`
+      + (on ? `<div class="tis">${c.topics.map((t, k) => { const q = ST.quiz[c.id + k]; return `<button class="ti${k === ST.k ? ' on' : ''}" data-k="${k}"><em>${k + 1}</em><span>${esc(tx(t.t))}</span>${q ? `<span class="tq">${q}</span>` : ''}</button>`; }).join('')}</div>` : ''); }).join('');
+  const on = $('list').querySelector('.ti.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function renderHead() {
+  const c = CUR(), tp = TP();
+  $('hd').innerHTML = `<span class="tic">${tp.ic}</span><div class="sub">${esc(tx(c.t))} · ${ST.k + 1} / ${c.topics.length}</div><h1>${esc(tx(tp.t))}</h1>`;
+  $('msL').textContent = u('missions');
+  $('missions').innerHTML = MISS.map(([m, i, col]) => `<button class="ms${ST.open.includes(m) ? ' on' : ''}" data-m="${m}" style="--mc:${col}"><span class="mi">${i}</span>`
+    + `<span><b>${esc(mName(m))}</b><small>${esc(u(m === 'dr' ? 'drS' : m === 'qz' ? 'quizS' : m + 'S'))}</small></span><span class="ch" data-plus="${m}" role="button" title="${esc(u('add'))}" aria-label="${esc(u('add'))}">${ST.open.includes(m) ? '✓' : '+'}</span></button>`).join('');
+  $('miss').innerHTML = MISS.map(([m, i]) => `<button class="mc${ST.open.includes(m) ? ' on' : ''}" data-m="${m}"><span class="i">${i}</span>${esc(mName(m))}<span class="pl2" data-plus="${m}" role="button" aria-label="${esc(u('add'))}">+</span></button>`).join('');
+}
+// ---------- the panes ----------
+function renderPanes() {
+  const tp = TP(), P = $('panes'); P.style.setProperty('--n', ST.open.length);
+  P.innerHTML = ST.open.map(m => `<section class="pane" data-m="${m}"><div class="ph">${MISS.find(x => x[0] === m)[1]} ${esc(mName(m))}<button class="x" data-x="${m}" aria-label="${esc(u('close'))}">✕</button></div>${body(m, tp)}</section>`).join('');
+  if (ST.open.includes('th')) requestAnimationFrame(() => paginate(false));
+  if (ST.open.includes('dr')) mountDraw(); else stopPlay();
+  side(); fit();
+}
+// a scene chip's name: the battle's name; a kind used twice gets a number
+const BN = { polytimetus: W('Politimet', 'Политимет', 'Polytimetus'), indus: W('Sind daryosi', 'Река Инд', 'The Indus'), shiroq: W('Shiroq', 'Ширак', 'Shirak'), ankara: W('Anqara', 'Анкара', 'Ankara') };
+function chip(scs, i) { const s = scs[i], kk = s.view === 'globe' ? 'globe' : s.k; if (s.k === 'bat') return tx(BN[s.b] || UI.k.bat);
+  const same = scs.filter(x => (x.view === 'globe' ? 'globe' : x.k) === kk); return tx(UI.k[kk]) + (same.length > 1 ? ' ' + (same.indexOf(s) + 1) : ''); }
+const scTitle = sc => sc.k === 'tl' ? tx(sc.ev[0].t) + ' … ' + tx(sc.ev[sc.ev.length - 1].t) : tx((sc.st[0] || {}).t);
+function body(m, tp) {
+  if (m === 'why') return `<div class="pb why"><p>${esc(tx(tp.why))}</p><h3>${esc(u('theory'))}</h3><div class="toc">${tp.th.map((b, i) => `<button data-toc="${i}"><b>${i + 1}</b><span>${esc(tx(b[0]))}</span></button>`).join('')}</div>`
+    + `<div class="gos"><button class="go" data-m="th">📖 ${esc(u('theory'))} ›</button><button class="go g2" data-m="dr">🎬 ${esc(u('goDr'))}</button><button class="go g2" data-m="qz">❓ ${esc(u('goQz'))}</button></div></div>`;
+  if (m === 'th') return `<div class="pb th"><div class="in">${tp.th.map((b, i) => `<div class="blk" data-b="${i}"><h4>${esc(tx(b[0]))}</h4><p>${esc(tx(b[1]))}</p></div>`).join('')}</div>`
+    + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
+  if (m === 'qz') return `<div class="pb"><div class="qz">${quizBody(tp)}</div></div>`;
+  const scs = tp.sc, sc = scs[Math.min(ST.sc, scs.length - 1)];
+  return `<div class="pb dr">${scs.length > 1 ? `<div class="scs">${scs.map((s, i) => `<button data-sc="${i}" class="${s === sc ? 'on' : ''}" title="${esc(scTitle(s))}">${KIC[s.k] || '•'} ${esc(chip(scs, i))}</button>`).join('')}</div>` : ''}`
+    + `<div class="stg" id="stg" data-v="${ST.view}"><div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>`
+    + (sc.k === 'bat' ? `<span class="sxn">⚠ ${esc(u('scheme'))}</span>` : '') + `<span class="hint">↻ ${esc(u('drag'))}</span></div>`
+    + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
+}
+// the steps of a scene: a timeline's steps are its events
+const steps = sc => sc.k === 'tl' ? sc.ev.map(e => ({ t: W(e.date + ' · ' + e.t.uz, e.date + ' · ' + e.t.ru, e.date + ' · ' + e.t.en), d: e.d })) : sc.st;
+function caption(i) {
+  const cap = $('cap'); if (!cap) return; const sc = curScene(), ss = steps(sc), s = ss[i] || {};
+  cap.querySelector('.ttl').innerHTML = `<em>${esc(u('step'))} ${i + 1} / ${ss.length}</em><b>${esc(tx(s.t))}</b>`;
+  cap.querySelector('.txt').innerHTML = esc(tx(s.d)) + (s.src ? `<span class="src">${esc(tx(s.src))}</span>` : '');
+  cap.querySelector('.dots').innerHTML = ss.map((_, k) => `<b data-dot="${k}" class="${k === i ? 'on' : k < i ? 'past' : ''}"></b>`).join('');
+  cap.querySelector('.bk').disabled = i <= 0; cap.querySelector('.fw').disabled = i >= ss.length - 1;
+  document.querySelectorAll('#dsec [data-st]').forEach(b => b.classList.toggle('on', +b.dataset.st === i));
+}
+const curScene = () => TP().sc[Math.min(ST.sc, TP().sc.length - 1)];
+// ---------- the animation ----------
+let STAGE = null, IDX = 0, PT = 0;
+function mountDraw() {
+  const box = document.querySelector('#panes #stg'); if (!box) return; const sc = curScene(); IDX = 0;
+  if (window.MQHIST && STAGE === null) STAGE = window.MQHIST() || false;
+  if (!STAGE) { if (window.MQHIST || window.MQHIST_FAIL) { box.dataset.v = '2'; ST.view = '2'; flat2D(box, sc); } else window.MQHIST_PENDING = true; caption(0); return; }
+  STAGE.mount(box, sc); setPlay(ST.play);
+}
+// with no WebGL the 2D view still works: hist_stage draws it, so this is only used when three.js failed to load
+function flat2D(box, sc) { box.innerHTML += `<p class="none">${esc(u('no3d'))}</p>`; }
+function onStep(i, n) { IDX = i; caption(i); }
+function goStep(i) { if (STAGE) STAGE.go(i); }
+function stopPlay() { clearTimeout(PT); }
+function setPlay(on) {
+  ST.play = on; stopPlay(); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
+  if (!on || !STAGE) return; const ss = steps(curScene()); const s = ss[IDX] || {}, read = 3500 + tx(s.d).length * 45;
+  PT = setTimeout(() => { if (!ST.play) return; if (IDX >= ss.length - 1) { setPlay(false); return; } goStep(IDX + 1); setPlay(true); }, Math.min(14000, read));
+}
+// ---------- the right panel: the scene's steps ----------
+function side() {
+  const D = $('dsec'); if (!ST.open.includes('dr')) { D.innerHTML = `<div class="sech"><span>${esc(u('steps'))}</span><i></i></div><p class="ovw">${esc(u('openDr'))}</p>`; return; }
+  const ss = steps(curScene());
+  D.innerHTML = `<div class="sech"><span>${esc(u('steps'))}</span><i></i></div><div class="stp">${ss.map((s, i) => `<button data-st="${i}" class="${i === IDX ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(tx(s.t))}</b></span></button>`).join('')}</div>`;
+}
+// ---------- the quiz ----------
+const QA = {};
+function quizBody(tp) {
+  const key = CUR().id + ST.k, a = QA[key] || {}, n = Object.keys(a).length, ok = Object.keys(a).filter(i => a[i] === tp.quiz[i].ok).length;
+  return (n === tp.quiz.length ? `<div class="score">${esc(u('score'))}: ${ok} / ${tp.quiz.length} <button class="again" data-again="1">↺ ${esc(u('again'))}</button></div>` : '')
+    + tp.quiz.map((q, i) => { const ch = a[i], done = ch !== undefined;
+      return `<div class="qq${done ? ' done' : ''}"><h4>${i + 1}. ${esc(tx(q.q))}</h4><div class="op">${order(q.a.length, key + i).map(j => `<button data-qi="${i}" data-qa="${j}" ${done ? 'disabled' : ''} class="${done && j === q.ok ? 'ok' : done && j === ch ? 'no' : ''}">${esc(tx(q.a[j]))}</button>`).join('')}</div><div class="why2">${done ? (ch === q.ok ? '✅ ' : '❌ ') : ''}${esc(tx(q.why))}</div></div>`; }).join('');
+}
+// the answers are shown in a fixed shuffled order per question (the right one is listed first in the data)
+function order(n, seed) { let h = 0; for (const c of String(seed)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function answer(i, j) {
+  const tp = TP(), key = CUR().id + ST.k; QA[key] = QA[key] || {}; if (QA[key][i] !== undefined) return; QA[key][i] = j;
+  const n = Object.keys(QA[key]).length; if (n === tp.quiz.length) { const ok = Object.keys(QA[key]).filter(x => QA[key][x] === tp.quiz[x].ok).length; ST.quiz[key] = ok + '/' + n; try { localStorage.setItem('matqalqon-histq', JSON.stringify(ST.quiz)); } catch (e) {} renderList(); }
+  const p = document.querySelector('#panes .pane[data-m="qz"] .qz'); if (p) { const y = p.parentElement.scrollTop; p.innerHTML = quizBody(tp); p.parentElement.scrollTop = y; }
+}
+// the text grows with its pane: never smaller, at most 1.35x
+function fit() { document.querySelectorAll('#panes .pane').forEach(p => { const b = p.querySelector('.pb'); if (!b) return;
+  const fz = Math.max(1, Math.min(p.clientWidth / 620, p.clientHeight / 560, 1.35)); b.style.setProperty('--fz', fz.toFixed(3)); }); }
+// ---------- theory as slides ----------
+const PG = { start: [0], n: 1, i: 0, last: false };
+function paginate(keep) {
+  const pb = document.querySelector('#panes .pb.th'); if (!pb) return; const inn = pb.querySelector('.in'), items = [...inn.querySelectorAll('.blk')];
+  const first = keep ? items[PG.start[PG.i]] : null; items.forEach(e => e.classList.remove('pgh'));
+  PG.start = [0]; const avail = inn.clientHeight - 26;
+  if (inn.scrollHeight > inn.clientHeight + 2 && avail > 60) { let top = items[0].offsetTop;
+    for (let k = 1; k < items.length; k++) { const e = items[k]; if (e.offsetTop + e.offsetHeight - top > avail) { PG.start.push(k); top = e.offsetTop; } } }
+  PG.n = PG.start.length;
+  PG.i = PG.last ? PG.n - 1 : first ? Math.max(0, PG.start.filter(s => s <= items.indexOf(first)).length - 1) : Math.min(ST.pg, PG.n - 1); PG.last = false; ST.pg = 0;
+  show();
+}
+function show() {
+  const pb = document.querySelector('#panes .pb.th'); if (!pb) return; const items = [...pb.querySelectorAll('.blk')];
+  const a = PG.start[PG.i], b = PG.i + 1 < PG.n ? PG.start[PG.i + 1] : items.length;
+  items.forEach((e, k) => e.classList.toggle('pgh', k < a || k >= b)); pb.querySelector('.in').scrollTop = 0;
+  const C1 = CUR(), more = PG.i < PG.n - 1, lastT = ST.k >= C1.topics.length - 1;
+  const sp = pb.querySelector('.sp'), sx = pb.querySelector('.sx'), sn = pb.querySelector('.sn');
+  sp.disabled = !PG.i && !ST.k; sx.disabled = !more && lastT; sx.classList.toggle('nx2', !more);
+  const l = more ? `${PG.i + 2} / ${PG.n}` : u('next'); sx.title = l; sx.setAttribute('aria-label', l);
+  sn.innerHTML = `<small>${PG.n > 1 ? `${PG.i + 1} / ${PG.n} ${esc(u('page'))}` : `${ST.k + 1} / ${C1.topics.length}`}</small>` + (PG.n > 1 ? `<i>${PG.start.map((_, k) => `<b class="${k === PG.i ? 'on' : ''}"></b>`).join('')}</i>` : '');
+}
+function step(d) {
+  if (d > 0 && PG.i < PG.n - 1) { PG.i++; show(); return; }
+  if (d < 0 && PG.i > 0) { PG.i--; show(); return; }
+  const k = ST.k + d; if (k < 0 || k >= CUR().topics.length) return;
+  if (d < 0) PG.last = true; go(ST.c, k, true);
+}
+// ---------- navigation ----------
+function go(c, k, keepOpen) {
+  const same = c === ST.c && k === ST.k; ST.c = c; ST.k = k; if (!same) { ST.sc = 0; ST.play = false; }
+  if (!keepOpen && !same) ST.open = ['why'];
+  try { history.replaceState(null, '', '#' + CUR().id + '.' + (k + 1)); localStorage.setItem('matqalqon-hist', CUR().id + '.' + (k + 1)); } catch (e) {}
+  render(); document.body.classList.remove('side');
+}
+function render() { document.title = 'MatQalqon — ' + tx(TP().t); $('sub').textContent = u('title'); renderList(); renderHead(); renderPanes(); }
+function openM(m, plus) {
+  if (plus) { if (ST.open.includes(m)) return; ST.open = ST.open.length >= 2 ? [ST.open[0], m] : [...ST.open, m]; }
+  else ST.open = [m];
+  renderHead(); renderPanes();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-sc],[data-st],[data-dot],[data-qi],[data-again],.sp,.sx,.bk,.fw,.pp,#tog'); if (!t) return; const d = t.dataset;
+  if (d.qi !== undefined) { answer(+d.qi, +d.qa); return; }
+  if (d.again) { delete QA[CUR().id + ST.k]; renderPanes(); return; }
+  if (d.sc !== undefined) { ST.sc = +d.sc; ST.play = false; renderPanes(); return; }
+  if (d.st !== undefined) { goStep(+d.st); setPlay(false); return; }
+  if (d.dot !== undefined) { goStep(+d.dot); setPlay(false); return; }
+  if (t.classList.contains('bk')) { goStep(IDX - 1); setPlay(false); return; }
+  if (t.classList.contains('fw')) { goStep(IDX + 1); setPlay(false); return; }
+  if (t.classList.contains('pp')) { if (!ST.play && IDX >= steps(curScene()).length - 1) goStep(0); setPlay(!ST.play); return; }
+  if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
+  if (d.plus) { e.stopPropagation(); openM(d.plus, true); return; }
+  if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { renderList(); return; } go(ci, 0); return; }
+  if (d.k !== undefined) { go(ST.c, +d.k); return; }
+  if (d.x) { ST.open = ST.open.filter(m => m !== d.x); if (!ST.open.length) ST.open = ['why']; renderHead(); renderPanes(); return; }
+  if (d.toc !== undefined) { const i = +d.toc; if (!ST.open.includes('th')) ST.open = ST.open.length >= 2 ? ['th'] : [...ST.open.filter(m => m !== 'why'), 'th']; renderHead(); renderPanes();
+    requestAnimationFrame(() => requestAnimationFrame(() => { PG.i = Math.max(0, PG.start.filter(s => s <= i).length - 1); show(); })); return; }
+  if (d.vt) { ST.view = d.vt; const s = $('stg'); if (s) s.dataset.v = d.vt; document.querySelectorAll('[data-vt]').forEach(b => b.classList.toggle('on', b.dataset.vt === d.vt));
+    const on = document.querySelector('#stg .h2d .tlx.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' }); return; }
+  if (t.classList.contains('sp')) { step(-1); return; }
+  if (t.classList.contains('sx')) { step(1); return; }
+  if (d.m) { openM(d.m); return; }
+});
+document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (ST.open.includes('th')) { if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } return; }
+  if (ST.open.includes('dr')) { if (e.key === 'ArrowRight') { goStep(IDX + 1); setPlay(false); } if (e.key === 'ArrowLeft') { goStep(IDX - 1); setPlay(false); } if (e.key === ' ') { e.preventDefault(); setPlay(!ST.play); } } });
+let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); paginate(true); }, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => paginate(true));
+// the address: #glob.3 opens Globallashuv, topic 3
+function fromHash() {
+  let h = (location.hash || '').slice(1); if (!h) try { h = localStorage.getItem('matqalqon-hist') || ''; } catch (e) {}
+  const [cid, n] = h.split('.'), ci = HIST.courses.findIndex(c => c.id === cid);
+  if (ci >= 0) { ST.c = ci; ST.k = Math.max(0, Math.min(HIST.courses[ci].topics.length - 1, (+n || 1) - 1)); }
+}
+try { ST.quiz = JSON.parse(localStorage.getItem('matqalqon-histq') || '{}') || {}; } catch (e) {}
+addEventListener('hashchange', () => { fromHash(); ST.sc = 0; ST.open = ['why']; render(); });
+$('brand').innerHTML = BRAND; langBar(() => { render(); });
+fromHash(); render();
+window.HISTX = { ST, go, openM, step, PG, goStep, setPlay, onStep, get stage() { return STAGE; } };
+</script>
+<script type="module">
+// The animations: hist_stage.js, one WebGL canvas reused by every scene.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+/*HSTAGE*/
+window.MQHIST = () => histStage({ geo: HIST.geo, lang: () => LANG, cnames: HIST.cnames, onStep: (i, n) => HISTX.onStep(i, n) });
+if (window.MQHIST_PENDING) { window.MQHIST_PENDING = false; if (HISTX.ST.open.includes('dr')) { const s = HISTX; s.openM && s.go(s.ST.c, s.ST.k, true); } }
+</script>
+</body>
+</html>

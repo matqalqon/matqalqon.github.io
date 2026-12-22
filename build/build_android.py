@@ -34,7 +34,7 @@ def page(name):
     open(WWW + '/' + name, 'w').write(t)
     print('apk', name, len(t))
 
-for name in ('index.html', 'login.html', 'admin.html', 'privacy.html', 'body.html', 'organs.html', 'dental.html', 'biology.html'):
+for name in ('index.html', 'login.html', 'admin.html', 'privacy.html', 'body.html', 'organs.html', 'dental.html', 'biology.html', 'history.html'):
     page(name)
 shutil.copy(os.path.join(ROOT, 'dist', 'check.html'), WWW + '/check.html')   # the screen check (plain script, nothing to bundle)
 shutil.copy(os.path.join(ROOT, 'settings', 'config.js'), WWW + '/config.js')

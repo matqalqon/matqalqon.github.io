@@ -54,6 +54,9 @@ import content.bio.course as _BC   # the biology courses by year for the home pa
 from content.bio.body import COURSE as _BIOC
 _bioc = [dict(id=c['id'], ic=c['ic'], year=c['year'], t=ml(c['t']), n=len(_BIOC) if c['topics'] == 'anat' else 1 + len(DT0.DISEASES) + len(DT0.TREATS) if c['topics'] == 'dent' else len(c['topics'])) for c in _BC.COURSES]
 mod = mod.replace('/*BIOC*/null', json.dumps(_bioc, ensure_ascii=False))
+import content.history.glob as _HG0, content.history.yot as _HY0   # the History subject's two courses for the home page
+mod = mod.replace('/*HISTC*/null', json.dumps([dict(id='glob', ic='🌐', t=ml(("Globallashuv", 'Глобализация', 'Globalisation')), n=len(_HG0.TOPICS)),
+                                               dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), n=len(_HY0.TOPICS))], ensure_ascii=False))
 mod = mod.replace('</', '<\\/')
 
 t = open(os.path.join(APP, 'quiz', 'template.html')).read()
@@ -218,6 +221,44 @@ w = (w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', 
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'biology.html'), 'w').write(w)
 print('built biology.html', len(w), 'courses', len(biol['courses']), 'topics', sum(len(c['topics']) for c in biol['courses']))
+
+# the History subject (content/history -> history.html): Globallashuv and Yangi O'zbekiston tarixi in the maths layout,
+# each topic with theory slides, animated scenes (app/history/hist_stage.js, 3D and 2D) and a quiz
+import content.history.glob as _HG, content.history.yot as _HY
+def _hj(v):   # (uz, ru, en) tuples -> {uz, ru, en}; other tuples -> lists
+    if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): return ml(v)
+    if isinstance(v, (tuple, list)): return [_hj(x) for x in v]
+    if isinstance(v, dict): return {k: _hj(x) for k, x in v.items()}
+    return v
+def _hsc(sc):
+    sc = _hj(sc)
+    if sc.get('k') == 'tl': return sc
+    nm = dict(sc.get('names') or {})
+    for st in sc.get('st', []): nm.update(st.pop('names', None) or {})
+    if nm: sc['names'] = nm
+    return sc
+def _htopic(x):
+    return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[[ml(h), ml(p)] for h, p in x['th']],
+                sc=[_hsc(s) for s in (x['sc'] if isinstance(x['sc'], list) else [x['sc']])], quiz=[_hj(q) for q in x['quiz']])
+_CN = {'AFG': ("Afg'oniston", 'Афганистан', 'Afghanistan'), 'AUS': ('Avstraliya', 'Австралия', 'Australia'), 'AUT': ('Avstriya', 'Австрия', 'Austria'),
+       'AZE': ('Ozarbayjon', 'Азербайджан', 'Azerbaijan'), 'BEL': ('Belgiya', 'Бельгия', 'Belgium'), 'CHN': ('Xitoy', 'Китай', 'China'), 'DEU': ('Germaniya', 'Германия', 'Germany'),
+       'ESP': ('Ispaniya', 'Испания', 'Spain'), 'FRA': ('Fransiya', 'Франция', 'France'), 'GBR': ('Buyuk Britaniya', 'Великобритания', 'United Kingdom'), 'GEO': ('Gruziya', 'Грузия', 'Georgia'),
+       'GRC': ('Gretsiya', 'Греция', 'Greece'), 'HUN': ('Vengriya', 'Венгрия', 'Hungary'), 'IDN': ('Indoneziya', 'Индонезия', 'Indonesia'), 'IND': ('Hindiston', 'Индия', 'India'),
+       'IRN': ('Eron', 'Иран', 'Iran'), 'ITA': ('Italiya', 'Италия', 'Italy'), 'JPN': ('Yaponiya', 'Япония', 'Japan'), 'KAZ': ("Qozog'iston", 'Казахстан', 'Kazakhstan'),
+       'KGZ': ("Qirg'iziston", 'Кыргызстан', 'Kyrgyzstan'), 'KOR': ('Janubiy Koreya', 'Южная Корея', 'South Korea'), 'MNG': "Mo'g'uliston Монголия Mongolia".split(' '),
+       'MYS': ('Malayziya', 'Малайзия', 'Malaysia'), 'NLD': ('Niderlandiya', 'Нидерланды', 'Netherlands'), 'PAK': ('Pokiston', 'Пакистан', 'Pakistan'), 'POL': ('Polsha', 'Польша', 'Poland'),
+       'RUS': ('Rossiya', 'Россия', 'Russia'), 'SGP': ('Singapur', 'Сингапур', 'Singapore'), 'TJK': ('Tojikiston', 'Таджикистан', 'Tajikistan'), 'TKM': ('Turkmaniston', 'Туркменистан', 'Turkmenistan'),
+       'TUR': ('Turkiya', 'Турция', 'Türkiye'), 'USA': ('AQSH', 'США', 'USA'), 'UZB': ("O'zbekiston", 'Узбекистан', 'Uzbekistan'), 'VNM': ('Vyetnam', 'Вьетнам', 'Vietnam'),
+       'ARM': ('Armaniston', 'Армения', 'Armenia'), 'SAU': ('Saudiya Arabistoni', 'Саудовская Аравия', 'Saudi Arabia'), 'IRQ': ('Iroq', 'Ирак', 'Iraq'), 'ARE': ('BAA', 'ОАЭ', 'UAE')}
+hist = dict(geo=json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.json'))), cnames={k: ml(tuple(v)) for k, v in _CN.items()},
+            courses=[dict(id='glob', ic='🌐', t=ml(("Globallashuv", 'Глобализация', 'Globalisation')), topics=[_htopic(x) for x in _HG.TOPICS]),
+                     dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
+w = open(os.path.join(APP, 'history', 'history.html')).read()
+w = (w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('</', '<\\/'))
+      .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'history.html'), 'w').write(w)
+print('built history.html', len(w), 'topics', sum(len(c['topics']) for c in hist['courses']))
 
 # the old-browser guard (app/web/guard.js), inline at the top of every page: a browser that cannot run the pages' modules
 # shows a bar that says so, instead of a page whose buttons look dead (classroom touch boards, 2026-12-22)
