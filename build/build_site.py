@@ -256,7 +256,7 @@ hist = dict(geo=json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.jso
             courses=[dict(id='glob', ic='🌐', t=ml(("Globallashuv", 'Глобализация', 'Globalisation')), topics=[_htopic(x) for x in _HG.TOPICS]),
                      dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
 w = open(os.path.join(APP, 'history', 'history.html')).read()
-w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('</', '<\\/'))
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read()).replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'history.html'), 'w').write(w)

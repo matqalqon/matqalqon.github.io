@@ -60,7 +60,7 @@ app/             runs in the browser
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
   web/           login.html (Google sign-in / profile), admin.html (students, topics, homework, settings), homework.html + hw.js + sw.js (homework), common.js, check.html (screen check for touch boards), guard.js (old-browser bar on every page)
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
-  history/       history.html + hist_stage.js: the History explorer (Globallashuv, YOT) and its 3D/2D scenes (maps, timelines, battles)
+  history/       history.html + hist_stage.js + hist_styles.js: the History explorer (Globallashuv, YOT), its 3D/2D scenes (maps, timelines, battles) and their looks (no look more than twice a course)
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
   history/       glob.py, yot.py (the History topics), base.py (helpers), geo.json (maps, Natural Earth)

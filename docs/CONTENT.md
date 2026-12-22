@@ -21,6 +21,22 @@ T(id='2.5', ch=2, pg=57, les=[], sc='deriv', col='#1aa58b',
 M('2.5', hist=(uz, ru, en), uses=[(uz, ru, en) × 4], ex=[2 examples with chk])
 ```
 
+## History (`content/history/`)
+
+Topics are `T(id, ic, t, why, th, sc, quiz)`; scenes are `MAP`, `TL`, `SCH`, `BARS`, `PARL`, `BAT` (`base.py`). Each course ends with `STYLES = styles(TOPICS, {...})`, which gives each scene its look; a look (`kind:style`) may be used at most twice in a course. Quiz questions ask about events, causes and people, not dates (the teacher: students forget dates).
+
+Battle colours (`BATS` in `app/history/hist_stage.js`), what each army wore as far as sources show it. **Teacher, please check the ones marked uncertain:**
+
+| Army | Colour | Source |
+|---|---|---|
+| Macedonians (and the Maracanda garrison) | purple and crimson, bronze | paint traces on the Alexander Sarcophagus |
+| Sogdians and Saka | ochre and brown, pointed caps | the Saka on the Persepolis Apadana reliefs |
+| Persians of Darius I | yellow and blue robes | the glazed-brick archers of Susa |
+| Mongols | dark lacquered leather | Rashid al-Din's miniatures |
+| Khwarazmians | blue cloth and mail | uncertain |
+| Ottomans, 1402 | red | uncertain |
+| Temur's army | blue | uncertain (the Zafarnama miniatures are later) |
+
 ## Verification
 
 `python3 tests/check_maths.py` runs every `chk` (167 examples plus the lesson checks) and must print `0 failed`; it also checks the 225 quiz questions. Use exact numbers (`Rational`), real or positive symbols where needed, and a complex symbol (`symbols('w')`) for complex roots.

@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-22 (the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
+Last updated: 2026-12-22 (History: the teacher's review, a look of its own for every scene, real parliament and battles, quizzes about events; the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
 
 ## How we work (the owner's rules)
 
@@ -223,6 +223,13 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   - a parliament hemicycle;
   - four battles (Polytimetus 329 BC, the Indus 1221, Shirak (legend), Ankara 1402), each with armies of riders and foot that move, circle, shoot volleys, fall and change sides step by step, and a staff map in 2D. Their positions are a schematic reading of the cited sources, and the page says so.
 - [x] Checks: the `history` test in `tests/check_site.py` (every scene of all 27 topics plays to its last step).
+- [x] **The teacher's history review (19 photos, 2026-12-22):**
+  - quizzes ask about events, causes and people, not dates: 55 questions rewritten from the lectures' own facts;
+  - no two topics look alike: every scene has a look (`style`), and no look is used more than twice in a course (`styles()` in `content/history/base.py` fails the build otherwise; a `check_site` test too). The looks are in `app/history/hist_styles.js`: timelines as a calendar, a gallery, a helix, a scroll, stones, a train, rock strata and pillars; diagrams as planets round a sun, a bridge, a tree, a temple, a path through stations, gears and rivers; charts as bubbles, a city at dusk, coins, jars, rings, medals and a mountain climb; maps as a museum table, an atlas, the Earth at night, a hologram, a parchment, hexagons and a globe with an atmosphere;
+  - maps: an arc always ends at a named, coloured country (glob 7); flat maps fade at the edges and the camera stays inside them (glob 9);
+  - YOT 5: a real chamber (tiers of desks, chairs in each group's colour, deputies taking their seats row by row, the presidium, the rostrum, the flag, a ballot box);
+  - YOT 10 battles: 4.5-second steps; archers shoot only within bow range at the nearest enemy, never at the city; horse archers ride round the enemy at a distance, never through the river or through the enemy; Maracanda is a walled city held by Alexander's Macedonian garrison (Arrian IV.3), in the Macedonians' colour, and the caption says so; soldiers with helmets, shields, spears or bows, horses with legs, trees, grass; each army in the colours of its time (sources and the uncertain ones in `docs/CONTENT.md`).
+- [ ] **Teacher:** check the battle colours marked uncertain in `docs/CONTENT.md`.
 - [ ] **Teacher:** check the texts against the lectures, above all the lines marked *(Ma'ruzadan tashqari …)* and topic 12 of Globallashuv (its lecture file was empty, so the text follows the program and lecture 1).
 
 ### Priority 8: The teacher's review of 2026-12-22 (19 photos and a recorded talk). **CURRENT**
