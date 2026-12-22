@@ -535,13 +535,13 @@ async def body(b):
     except Exception: pass
     check('body: the female body has its own shape (smaller, reshaped) and breasts drawn as muscle', await pg.evaluate(
         "BODY.FEM.value === 1 && BODY.G.femur.parent.scale.x < 0.95 && BODY.G.breasts.children.length >= 1 && !BODY.G.prostate.visible"))
-    fem = await pg.evaluate("BODY.loadAll().then(() => BODY.SKF.map(([m, f, p]) => [m.visible, f.visible, p.visible, m.geometry.index.count, f.geometry.index.count, p.geometry.index.count]))")
-    check(f'body: the female skin is natural (male parts cut out, a smooth patch shown, the male skin hidden) {fem}',
-          len(fem) >= 1 and all(not a and b and c and 0 < m - f < m * 0.1 and p > 0 for a, b, c, m, f, p in fem))
+    # the realistic outer bodies (tools/bio/skins.mjs) replace the atlas skin: hers shown (with her hair), his and the atlas skin hidden
+    fem = await pg.evaluate("BODY.loadAll().then(() => [BODY.REALSK.f.length, BODY.REALSK.f.every(x => x.visible), BODY.REALSK.m.every(x => !x.visible), BODY.SKF.every(([m, f, p]) => !m.visible && !f.visible && !p.visible), BODY.REALSK.f.some(x => x.geometry.boundingBox.min.y > 14.5 && x.material.userData.realSkin)])")
+    check(f'body: the female is the realistic female body with hair (his and the atlas skin hidden) {fem}', fem[0] >= 3 and all(fem[1:]))
     await pg.click('[data-sex="m"]')
     try: await pg.wait_for_function('BODY.FEM.value === 0', timeout=60000)
     except Exception: pass
-    check('body: the male skin is back unchanged', await pg.evaluate("BODY.SKF.every(([m, f, p]) => m.visible && !f.visible && !p.visible)"))
+    check('body: the male body is back (his realistic skin shown, hers hidden)', await pg.evaluate("BODY.REALSK.m.every(x => x.visible) && BODY.REALSK.f.every(x => !x.visible)"))
     try: await pg.wait_for_function("BODY.REALDONE.has('heart') && BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.real)", timeout=60000); real = True
     except Exception: real = False
     check('body: the realistic heart model sits inside the whole body (the anatomy mesh stays as a pointer target)', real and await pg.evaluate(

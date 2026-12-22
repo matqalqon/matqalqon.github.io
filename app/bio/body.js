@@ -147,6 +147,7 @@ const COL = {
 // with yellow fat: 'cav' below), and a soft glowing rim when the organ is chosen or under the pointer.
 const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx its share, amp mottling, f noise frequency (per dm),
                 // st stretch (fibres), bump, cav crease colour, ck crease strength
+  hair: { c2: '#1f130c', mx: 0.6, amp: 0.22, f: 30, st: [3, 0.25, 3], bump: 0.004, cav: '#120b07', ck: 0.8 },   // dark brown, streaked along the strands (the realistic female's hair)
   bone: { c2: '#c4a878', mx: 0.35, amp: 0.08, f: 16, bump: 0.016, cav: '#4a3826', ck: 1.25 },
   'spine~disc': { c: '#a9c9cf', c2: '#d9e6e6', r: 0.4, cc: 0.4 }, 'ribs~cart': { c: '#b7d3d6', c2: '#dfeaea', r: 0.4, cc: 0.4 },
   'heart~myo': { c: '#561416', c2: '#7a2422', mx: 0.5, amp: 0.14, f: 28, st: [1, 0.35, 1], bump: 0.007, cav: '#d9b55e', ck: 1.8, r: 0.42, cc: 0.6 },
@@ -170,7 +171,7 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   musc: { c: '#8c2530', c2: '#b0414a', mx: 0.5, amp: 0.13, f: 34, st: [1, 0.12, 1], bump: 0.008, cav: '#3a0a10', ck: 0.9, r: 0.5, cc: 0.35 },
   tendon: { c: '#e8dfcc', c2: '#d6c6a6', st: [1, 0.15, 1], r: 0.35, cc: 0.6 },
   // skin: warm, mottled, fine pores, a rosy tint in its creases; the light scatters under it (FEM_SKIN block in mat())
-  skin: { c: '#d49c7e', c2: '#bf7a62', mx: 0.55, amp: 0.14, f: 9, bump: 0.0016, cav: '#94563f', ck: 0.65, r: 0.46, cc: 0.12 },
+  skin: { c: '#a2684a', c2: '#84502f', mx: 0.5, amp: 0.12, f: 9, bump: 0.0016, cav: '#5a311f', ck: 0.85, r: 0.36, cc: 0.3 },   // a warm tan with a soft sheen (the owner's reference photo)
   breasts: { c: '#9a3038', c2: '#c25a5e', mx: 0.45, amp: 0.1, f: 30, st: [1, 0.3, 1], bump: 0.006, cav: '#4a1016', ck: 0.8, r: 0.5, cc: 0.3 },
 };
 const GLSL = `
@@ -198,9 +199,9 @@ const FEMV = `uniform float uFem, uRS;
 #else
 #define FSOFT 0.0
 #endif
-// breasts (skin only): one smooth dome, fuller below the nipple line, about 6 cm forward: medium-small (a soft rim, no fold underneath)
-float femB(vec3 p){ vec2 d = vec2((abs(p.x) - 0.86) / 0.62, (p.y - 11.45) / (p.y > 11.45 ? 1.05 : 0.72));
-  float t = clamp(1.0 - dot(d, d), 0.0, 1.0); return 0.62 * pow(t, 0.8) * smoothstep(0.0, 0.35, t) * smoothstep(0.2, 0.8, p.z) * (1.0 - smoothstep(1.55, 1.8, abs(p.x))); }
+// breasts (skin only): small, round and set high, as on a female base mesh (the owner's reference, 2026-12-22): a round dome, no sag
+float femB(vec3 p){ vec2 d = vec2((abs(p.x) - 0.84) / 0.56, (p.y - 11.8) / (p.y > 11.8 ? 0.78 : 0.74));
+  float t = clamp(1.0 - dot(d, d), 0.0, 1.0); return 0.5 * sqrt(t) * smoothstep(0.0, 0.3, t) * smoothstep(0.2, 0.8, p.z) * (1.0 - smoothstep(1.55, 1.8, abs(p.x))); }
 vec3 femP(vec3 p, float soft){
   #ifdef FEM_MUSC
   // the inner thigh muscles: the female groin skin (femGroin) spans the opening a little inside them, so they are
@@ -208,12 +209,12 @@ vec3 femP(vec3 p, float soft){
   { float w = uFem * (1.0 - smoothstep(0.38, 0.62, abs(p.x))) * smoothstep(5.2, 5.8, p.y) * (1.0 - smoothstep(7.3, 7.8, p.y)) * smoothstep(-0.6, -0.2, p.z);
     vec2 c = vec2(sign(p.x) * 0.62, -0.05); p.xz = c + (p.xz - c) * (1.0 - 0.3 * w); }
   #endif
-  float h = soft * femB(p); p.z += uFem * h; p.y -= uFem * 0.12 * h;
+  float h = soft * femB(p); p.z += uFem * h;
   // (the female groin: natural skin without the male parts, made once on the CPU, see femGroin)
   float ax = abs(p.x), arm = smoothstep(1.5, 1.8, ax) * step(6.2, p.y);
-  float chest = smoothstep(10.4, 11.6, p.y), hip = exp(-pow((p.y - 8.6) / 1.25, 2.0)), waist = exp(-pow((p.y - 10.3) / 0.5, 2.0));
-  float k = mix(1.0 - 0.075 * chest + 0.14 * hip - 0.08 * waist, 1.0, smoothstep(13.9, 14.5, p.y));
-  float x = mix(p.x * k, p.x * 0.93 + sign(p.x) * 0.2 * hip, arm);
+  float chest = smoothstep(10.4, 11.6, p.y), hip = exp(-pow((p.y - 8.6) / 1.25, 2.0)), waist = exp(-pow((p.y - 10.2) / 0.65, 2.0));
+  float k = mix(1.0 - 0.13 * chest + 0.2 * hip - 0.17 * waist, 1.0, smoothstep(13.9, 14.5, p.y));
+  float x = mix(p.x * k, p.x * 0.9 + sign(p.x) * 0.26 * hip, arm);
   p.x = mix(p.x, x, uFem);
   return p;
 }
@@ -256,9 +257,10 @@ function mat(look, extra = {}, key = '') {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute float cav;\nvarying vec3 vWP; varying float vCav; varying vec3 vWN;\n' + FEMV + sh.vertexShader.replace('#include <beginnormal_vertex>', FEM_NORMAL).replace('#include <begin_vertex>',
-      FEM_BEGIN + '\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+      FEM_BEGIN + '\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vCav = cav;\n#ifdef FEM_SKIN\nif (uFem > 0.0) { vec3 wb = (modelMatrix * vec4(position, 1.0)).xyz / uRS; vCav *= 1.0 - uFem * smoothstep(0.0, 0.08, femB(wb + vec3(0.0, 0.25, 0.0)) + femB(wb)); }   // the male chest crease would show under the breasts\n#endif\nvWN = normalize(mat3(modelMatrix) * objectNormal);');
     if (m.userData.bone) sh.defines = Object.assign(sh.defines || {}, { BONE_TEX: 1 });
     if (m.userData.skin) sh.defines = Object.assign(sh.defines || {}, { FEM_SKIN: 1 });
+    if (m.userData.realSkin) sh.defines = Object.assign(sh.defines || {}, { REAL_SKIN: 1 });
     if (m.userData.musc) sh.defines = Object.assign(sh.defines || {}, { FEM_MUSC: 1 });
     sh.fragmentShader = GLSL + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -277,7 +279,17 @@ function mat(look, extra = {}, key = '') {
           float rosy = smoothstep(13.2, 14.6, q.y) * 0.5 + (1.0 - smoothstep(0.4, 1.2, q.y)) * 0.4 + smoothstep(2.4, 2.9, abs(q.x)) * 0.35
             + exp(-pow((q.y - 3.9) / 0.35, 2.0)) * 0.3 * smoothstep(0.2, 0.6, q.z);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.86, 0.82), clamp(rosy, 0.0, 0.6));
-          diffuseColor.rgb *= 0.94 + 0.08 * pore; }
+          diffuseColor.rgb *= 0.94 + 0.08 * pore;
+          // nipples and areolae (the owner, 2026-12-22): on the front of the chest, larger on the female breast's apex
+          // (the realistic bodies have their own, modelled: REAL_SKIN)
+          #ifndef REAL_SKIN
+          { vec2 nc = vec2(mix(0.88, 0.84, uFem), mix(11.72, 11.8, uFem)); float ra = mix(0.12, 0.17, uFem), nr = mix(0.035, 0.05, uFem);
+            float r = length(vec2(abs(q.x) - nc.x, q.y - nc.y)), fr = smoothstep(0.15, 0.45, q.z);
+            float ar = (1.0 - smoothstep(ra * 0.75, ra, r)) * fr, ni = (1.0 - smoothstep(nr * 0.6, nr, r)) * fr;
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.46, 0.42), ar * (0.75 + 0.25 * n3(vWP * 400.0)));
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.36, 0.33), ni); }
+          #endif
+          }
         #endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float hh = tn * uBump * 60.0; normal = tPerturb(-vViewPosition, normal, vec2(dFdx(hh), dFdy(hh)), faceDirection); }`)
@@ -289,7 +301,7 @@ function mat(look, extra = {}, key = '') {
         reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(0.16, 0.06, 0.04);
         #endif`);
   };
-  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? 'tissue-skin' : m.userData.musc ? 'tissue-musc' : 'tissue';
+  m.customProgramCacheKey = () => m.userData.bone ? 'tissue-bone' : m.userData.skin ? (m.userData.realSkin ? 'tissue-skin-real' : 'tissue-skin') : m.userData.musc ? 'tissue-musc' : 'tissue';
   return m;
 }
 // creases: for each vertex, how far its neighbours sit above it along the normal (concave = positive), smoothed twice
@@ -391,7 +403,30 @@ function femGroin(m) {
   for (const x of [fm, pm2]) { x.position.copy(m.position); x.quaternion.copy(m.quaternion); x.scale.copy(m.scale); x.userData.id = 'skin'; x.userData.t = m.userData.t; x.visible = false; }
   SKF.push([m, fm, pm2]); return [fm, pm2];
 }
+// The realistic outer bodies (the owner's references, 2026-12-22): a sculpted male body and a female base mesh with
+// her hair up in a bun, all three CC BY 4.0 from Sketchfab (app/bio/models/LICENSE.md), fitted onto the anatomy by
+// tools/bio/skins.mjs (the same height, the arms lowered to its pose). Once loaded they replace the atlas skin; the
+// female one has her own shape, so the shader's female morph is off for them (uFem 0) and their nipples are modelled.
+const REALSK = {}; let REALP = null;
+function realSkins() {
+  if (REALP) return REALP;
+  return REALP = Promise.all(['skinM', 'skinF'].map(loadDetail)).then(([sm, sf]) => {
+    const skinM = mat(COL.skin, {}, 'skin'), hairM = mat(['#3a2418', 0.5, 0.15, 1], { sheen: 0.6, sheenColor: new THREE.Color('#a87a5a') }, 'hair'), eyeM = mat(['#2a1a14', 0.25, 0.6, 1], {}, 'realeye'), nailM = mat(['#c99a86', 0.3, 0.5, 1], {}, 'nail');
+    for (const x of [skinM, hairM, eyeM, nailM]) { x.userData.realSkin = 1; x.userData.U.uFem = { value: 0 }; }
+    [[sm, 'm'], [sf, 'f']].forEach(([sc, sx]) => { sc.updateMatrixWorld(true); const list = []; sc.traverse(x => { if (x.isMesh) list.push(x); });
+      REALSK[sx] = list.map(x => { x.matrixWorld.decompose(x.position, x.quaternion, x.scale); x.removeFromParent();
+        x.geometry.computeVertexNormals(); addCav(x.geometry);
+        // the parts by place (the packer renames them): the hair crowns the head (wider than 1.2 dm, all above 14.5),
+        // the eyes and lashes are a small piece in the face; the rest is skin
+        x.geometry.computeBoundingBox(); const b = x.geometry.boundingBox, w = b.max.x - b.min.x;
+        x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : skinM;   // the nails: a small part at hand height
+        x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
+    femSkin(); applyLook();
+  }).catch(e => console.error('body: realistic skin', e));
+}
 function femSkin() {
+  if (REALSK.m) { const f = FEM.value >= 0.5;
+    G.skin.children.forEach(x => { x.visible = x.userData.realSkin ? (x.userData.realSkin === 'f') === f : false; }); return; }
   if (FEM.value > 0 && SKP.length) SKP.splice(0).forEach(m => (femGroin(m) || []).forEach(x => { x.material = m.material; x.userData.t = m.userData.t; G.skin.add(x); MESHES.push(x); }));
   const f = FEM.value >= 0.5; SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; }); }
 const FG = { x: 0.45, y0: 5.9, y1: 8.0, z: -0.7, it: 1500, mv: 0.06, grow: 1, pit: 300, dome: 0.08 };   // the groin region (body dm), the moved limit, the passes
@@ -432,6 +467,7 @@ function loadPack(name) {
     delete window.MQBODY[name]; LOADED.add(name);
     if (name === 'core') { const l = $('load'); if (l) l.remove(); }
     if (name === 'core') afterCore();
+    if (name === 'skin') realSkins();
     applyLook();
   }).catch(e => { console.error('body: could not load', name, e); });
 }
@@ -733,16 +769,12 @@ sides(s => { put('breasts', deform(ellGeo(V(0, 0, 0), [0.56, 0.52, 0.4]), v => {
 });
 const SEXED = { testes: 'm', prostate: 'm', ovaries: 'f', tubes: 'f', uterus: 'f', breasts: 'f' };
 
-// blood: small red and blue drops moving along the limb vessels; nerve signals: bright dots running down the nerves
+// blood: small red and blue drops moving along the limb vessels (the nerve-signal dots were taken out: the owner, 2026-12-22)
 const DROPS = (() => {
   const n = FLOW.length * 14, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   FLOW.forEach((f, i) => { const c = new THREE.Color(f.art ? '#ff5a5a' : '#6d8cff'); for (let k = 0; k < 14; k++) c.toArray(col, (i * 14 + k) * 3); });
   const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.09, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false }));
-  ROOT.add(pts); return pts; })();
-const SPARK = (() => {
-  const n = NERVE_P.length * 3 + 3, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.16, color: '#fff6b0', transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending }));
   ROOT.add(pts); return pts; })();
 function animateFlow(time) {
   const showA = G.arteries.visible, showV = G.veins.visible, p = DROPS.geometry.attributes.position;
@@ -750,12 +782,6 @@ function animateFlow(time) {
   if (DROPS.visible) FLOW.forEach((f, i) => { const on = f.art ? showA : showV;
     for (let k = 0; k < 14; k++) { const t = (k / 14 + time * (ST.bpm / 60) * 0.12) % 1, q = femJS(f.c.getPointAt(t)); if (on) p.setXYZ(i * 14 + k, q.x, q.y, q.z); else p.setXYZ(i * 14 + k, 0, -99, 0); } });
   p.needsUpdate = true;
-  const sp = SPARK.geometry.attributes.position, showN = G.nerves.visible, showC = G.spinalcord.visible;
-  SPARK.visible = ST.anim && (showN || showC);
-  if (SPARK.visible) { let j = 0;
-    for (let k = 0; k < 3; k++) { const t = (k / 3 + time * 0.35) % 1, q = femJS(SPC.getPointAt(t)); showC ? sp.setXYZ(j++, q.x, q.y, q.z) : sp.setXYZ(j++, 0, -99, 0); }
-    NERVE_P.forEach(c => { for (let k = 0; k < 3; k++) { const t = (k / 3 + time * 0.3) % 1, q = femJS(c.getPointAt(t)); showN ? sp.setXYZ(j++, q.x, q.y, q.z) : sp.setXYZ(j++, 0, -99, 0); } });
-    sp.needsUpdate = true; }
 }
 
 // ---------- check every organ in the data has a shape, and the reverse (complete once all packs are loaded) ----------
@@ -782,12 +808,15 @@ function applyLook() {
   const glass = ST.mode === 'glass', f = focusIds(), solo = !glass && ST.focus && ST.focus.kind === 'organ';
   // load the muscle or skin models the first time they are needed
   D.org.forEach(o => { const want = solo ? f.has(o.id) : visible(o.id) || (f && f.has(o.id) && sexOK(o.id)) || (glass && o.sys === 'skin'); if (want) loadPack(packOf(o.id)); });
+  // the realistic skin, opaque and nothing chosen: nothing inside can be seen (and, its own shape, it would not cover the atlas exactly)
+  const cover = !!REALSK.m && !solo && !glass && !f && !ST.hidden.has('skin');
   for (const id in G) {
     const g = G[id], o = ORG[id];
     // a chosen organ is shown alone: every other organ is switched off
     g.visible = solo ? f.has(id) && !(DET.visible && DET.userData.id === id)
       : glass ? sexOK(id) && (o.sys === 'skin' || (o.sys !== 'musc' && !ST.hidden.has(o.sys)) || !!(f && f.has(id)))
       : visible(id) || !!(f && f.has(id) && sexOK(id));
+    if (cover && o.sys !== 'skin') g.visible = false;
     const near = solo && ST.sel !== id && NEAR[ST.sel] && NEAR[ST.sel].includes(id);
     const faded = (!solo && f && !f.has(id)) || near, on = ST.sel === id, hov = ST.hover === id && !on && !(glass && o.sys === 'skin'), xr = glass && !(f && f.has(id)) && !hov;
     g.traverse(m => { if (!m.isMesh) return; const mt = m.material;
@@ -806,7 +835,7 @@ function applyLook() {
       if (mt.userData.U) { mt.userData.U.uGlowC.value.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.userData.U.uGlow.value = on ? (solo && NEAR[id] ? 0.6 : 0.35) : hov ? 0.3 : xr ? (o.sys === 'skin' ? 0.9 : 0.55) : 0; }
       else if (mt.emissive) { mt.emissive.set(on ? SYS[o.sys].col : xr ? XRAY : '#ffffff'); mt.emissiveIntensity = on ? 0.22 : hov ? 0.12 : xr ? 0.5 : 0; } });
   }
-  for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
+  for (const k in CTX) { const c = CTX[k], show = !solo && !glass && !cover && !ST.hidden.has(c.sys) && (c.sys !== 'rep' || ST.sex === 'm');
     c.list.forEach(m => { m.visible = show; const op = f ? 0.05 : 1, tr = op < 1;
       if (m.material.transparent !== tr) { m.material.transparent = tr; m.material.needsUpdate = true; } m.material.opacity = op; m.material.depthWrite = !tr; }); }
   G.urethra && G.urethra.traverse(m => { if (m.isMesh && m.material.colorWrite !== false) { const cp = ST.sex === 'f' ? [UCLIP] : null; if (m.material.clippingPlanes !== cp) { m.material.clippingPlanes = cp; m.material.needsUpdate = true; } } });
@@ -1136,5 +1165,5 @@ fromHash(); addEventListener('hashchange', fromHash);
 $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
-const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack));
-window.BODY = { SKF, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack)).then(realSkins);
+window.BODY = { SKF, REALSK, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };

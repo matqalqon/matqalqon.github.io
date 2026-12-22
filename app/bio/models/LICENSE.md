@@ -54,6 +54,14 @@ the original.
 | `pelvisf.js` | [Female Reproductive System](https://sketchfab.com/3d-models/female-reproductive-system-c4d5e725198d4a1997c641d548bb20ce) | Stanford Medicine EdTech |
 | `shoulder.js` | [Shoulder joint](https://sketchfab.com/3d-models/shoulder-joint-d3191cc41b9c4c94b393e1c26c4f0b02) | arloopa |
 
+## The realistic outer bodies (`detail/skinM.js`, `detail/skinF.js`)
+
+From Sketchfab, CC BY 4.0, fitted onto the anatomy (height, centre, arms lowered) by `tools/bio/skins.mjs`:
+
+- male: "Male Body" by Alexander Antipov (Dessen), https://sketchfab.com/3d-models/male-body-15a422001834483c9750ce6117d59cc1
+- female: "Realistic Female Body" by Jeferson Camargo Brasil (sidbeyond), https://sketchfab.com/3d-models/realistic-female-body-8713e728ac664913a7683cc2e7cc9d05
+- her hair: "Female Hair Bun" by AlexM777, https://sketchfab.com/3d-models/female-hair-bun-96f38f5e896b41e9b379ca299e8d552c
+
 ## The bone texture (`bone.js`)
 
 A small seamless tile of real bone surface, cut from the texture of [*Human skull FREE*](https://sketchfab.com/3d-models/human-skull-free-7081b32caeda47b5a0ef4d039f244b6e) by Roxyjungle (CC BY 4.0),
