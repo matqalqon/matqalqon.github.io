@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MatQalqon — Ekran tekshiruvi</title>
+<!-- The screen check (owner's tutor, 2026-12-22: "on the university's big touch screens the app does not answer touches").
+     Open it on the board: it shows the browser, what it supports, and which events a touch sends, so the cause can be
+     found. Plain old JavaScript on purpose (var, no modules), so it runs on old browsers too. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#1d2433;background:#f4f5f8;padding:20px}
+h1{font-size:26px;margin:0 0 4px}p.sub{color:#6b7385;margin:0 0 16px;font-size:15px}
+.langs{float:right}.langs button{font:700 14px system-ui,sans-serif;border:1px solid #d5d9e0;background:#fff;border-radius:10px;padding:6px 12px;margin-left:4px}
+.grid{display:flex;flex-wrap:wrap;gap:16px}
+.card{background:#fff;border:1px solid #e2e5eb;border-radius:18px;padding:16px 18px;flex:1 1 420px;min-width:300px}
+.card h2{font-size:18px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}td{padding:5px 6px;border-bottom:1px solid #eef0f3;vertical-align:top}td:first-child{color:#6b7385;width:46%}
+.ok{color:#0e8a73;font-weight:700}.no{color:#d23c3c;font-weight:700}
+#pad{position:relative;height:300px;border-radius:16px;background:repeating-linear-gradient(45deg,#eef6f3,#eef6f3 14px,#e4f0ec 14px,#e4f0ec 28px);touch-action:none;overflow:hidden;border:2px dashed #9cd3c4}
+#pad span{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#0e8a73;opacity:.75;pointer-events:none}
+#padL{position:absolute;left:12px;top:10px;color:#3d6b5f;font-weight:700}
+#log{font:13px/1.5 ui-monospace,Consolas,monospace;background:#1d2433;color:#cfe9df;border-radius:12px;padding:10px 12px;height:220px;overflow:auto;margin-top:10px;white-space:pre-wrap}
+.row{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.row button{font:700 17px system-ui,sans-serif;border:0;border-radius:14px;padding:14px 22px;background:#0e8a73;color:#fff}
+.row input[type=range]{flex:1;min-width:200px;height:40px}
+#rep{width:100%;height:120px;font:12.5px ui-monospace,Consolas,monospace;margin-top:10px;border-radius:12px;border:1px solid #d5d9e0;padding:8px}
+a{color:#0e8a73;font-weight:700}
+</style>
+</head>
+<body>
+<div class="langs"><button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div>
+<h1 id="h1"></h1><p class="sub" id="sub"></p>
+<div class="grid">
+ <div class="card"><h2 id="h2a"></h2><table id="tab"></table></div>
+ <div class="card"><h2 id="h2b"></h2>
+  <div id="pad"><div id="padL"></div></div>
+  <div class="row"><button id="btn"></button><b id="btnN">0</b><input type="range" id="rng" min="0" max="100" value="50"><b id="rngV">50</b></div>
+  <div id="log"></div>
+ </div>
+</div>
+<div class="card" style="margin-top:16px"><h2 id="h2c"></h2><p id="repT" class="sub"></p><textarea id="rep" readonly></textarea>
+ <p><a href="index.html" id="back"></a></p></div>
+<script>
+var T = {
+  h1: ['Ekran tekshiruvi', 'Проверка экрана', 'Screen check'],
+  sub: ['Bu sahifani sensorli ekranda oching: brauzer nimani qo\'llashi va teginish qanday hodisalar yuborishi ko\'rinadi.', 'Откройте эту страницу на сенсорном экране: видно, что поддерживает браузер и какие события посылает касание.', 'Open this page on the touch screen: it shows what the browser supports and which events a touch sends.'],
+  h2a: ['Brauzer', 'Браузер', 'Browser'], h2b: ['Teginib ko\'ring', 'Попробуйте касанием', 'Try it with a finger'],
+  padL: ['Shu yerga teging va barmoqni suring', 'Коснитесь здесь и проведите пальцем', 'Touch here and slide your finger'],
+  btn: ['Tugmani bosing', 'Нажмите кнопку', 'Press the button'],
+  h2c: ['Hisobot', 'Отчёт', 'Report'],
+  repT: ['Pad ustida teginib ko\'rgandan keyin bu matnni (yoki ekran rasmini) dasturchiga yuboring.', 'После касаний на поле отправьте этот текст (или снимок экрана) разработчику.', 'After touching the pad, send this text (or a photo of the screen) to the developer.'],
+  back: ['← MatQalqon', '← MatQalqon', '← MatQalqon'],
+  yes: ['ha', 'да', 'yes'], no: ['yo\'q', 'нет', 'no']
+};
+var L = 0; try { L = Math.max(0, ['uz', 'ru', 'en'].indexOf(localStorage.getItem('matqalqon-lang'))); } catch (e) {}
+function $(id) { return document.getElementById(id); }
+function yn(v) { return '<span class="' + (v ? 'ok' : 'no') + '">' + T[v ? 'yes' : 'no'][L] + '</span>'; }
+function mm(q) { return !!(window.matchMedia && matchMedia(q).matches); }
+function gl(v) { try { var c = document.createElement('canvas'); return !!c.getContext(v); } catch (e) { return false; } }
+var INFO;
+function info() {
+  var ua = navigator.userAgent, m = ua.match(/(Edg|OPR|YaBrowser|Chrome|Firefox|Version)\/(\d+)/);
+  INFO = [
+    ['Browser', m ? (m[1] === 'Version' ? 'Safari' : m[1]) + ' ' + m[2] : '?'],
+    ['User agent', ua],
+    ['Screen', screen.width + ' x ' + screen.height + ', window ' + innerWidth + ' x ' + innerHeight + ', DPR ' + (window.devicePixelRatio || 1)],
+    ['maxTouchPoints', String(navigator.maxTouchPoints || 0)],
+    ['PointerEvent', !!window.PointerEvent], ['TouchEvent', 'ontouchstart' in window],
+    ['(pointer: coarse)', mm('(pointer: coarse)')], ['(any-pointer: coarse)', mm('(any-pointer: coarse)')], ['(hover: hover)', mm('(hover: hover)')],
+    ['WebGL', gl('webgl')], ['WebGL2', gl('webgl2')],
+    ['import maps (3D)', !!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))],
+    ['ES modules', 'noModule' in document.createElement('script')],
+    ['CSS container queries', !!(window.CSS && CSS.supports && CSS.supports('container-type: inline-size'))],
+    ['In a frame', window.top !== window]
+  ];
+  $('tab').innerHTML = INFO.map(function (r) { var v = typeof r[1] === 'boolean' ? yn(r[1]) : String(r[1]).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); return '<tr><td>' + r[0] + '</td><td>' + v + '</td></tr>'; }).join('');
+}
+function texts() { for (var k in T) if ($(k)) $(k).textContent = T[k][L]; info(); report(); }
+var LOG = [], SEEN = {}, clicks = 0;
+function log(s) { LOG.unshift(s); if (LOG.length > 40) LOG.pop(); $('log').textContent = LOG.join('\n'); report(); }
+function ev(e) {
+  var k = e.type + (e.pointerType ? ' (' + e.pointerType + ')' : ''); SEEN[k] = (SEEN[k] || 0) + 1;
+  var p = e.touches && e.touches[0] ? e.touches[0] : e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e;
+  if (e.type !== 'pointermove' && e.type !== 'touchmove' && e.type !== 'mousemove') log(k + (e.button !== undefined ? ' button=' + e.button : '') + (e.isPrimary !== undefined ? ' primary=' + e.isPrimary : ''));
+  if (p && p.clientX !== undefined && (e.type.indexOf('down') > 0 || e.type.indexOf('start') > 0 || e.type.indexOf('move') > 0)) { var r = $('pad').getBoundingClientRect(), d = document.createElement('span');
+    d.style.left = (p.clientX - r.left) + 'px'; d.style.top = (p.clientY - r.top) + 'px'; $('pad').appendChild(d); setTimeout(function () { d.parentNode && d.parentNode.removeChild(d); }, 700); }
+}
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'touchstart', 'touchmove', 'touchend', 'touchcancel', 'mousedown', 'mousemove', 'mouseup', 'click', 'contextmenu']
+  .forEach(function (t) { $('pad').addEventListener(t, ev, { passive: true }); });
+$('btn').addEventListener('click', function (e) { clicks++; $('btnN').textContent = clicks; SEEN['button click'] = clicks; log('button click #' + clicks); });
+$('rng').addEventListener('input', function () { $('rngV').textContent = this.value; SEEN['slider input'] = (SEEN['slider input'] || 0) + 1; report(); });
+function report() { if (!INFO) return; $('rep').value = INFO.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n') + '\nEvents seen: ' + JSON.stringify(SEEN); }
+[].forEach.call(document.querySelectorAll('.langs button'), function (b) { b.addEventListener('click', function () { L = ['uz', 'ru', 'en'].indexOf(b.getAttribute('data-l')); try { localStorage.setItem('matqalqon-lang', b.getAttribute('data-l')); } catch (e) {} texts(); }); });
+window.addEventListener('error', function (e) { log('JS error: ' + e.message); });
+texts();
+</script>
+</body>
+</html>
