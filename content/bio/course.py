@@ -621,8 +621,10 @@ MET_WHY = B("Bo'lajak biologiya o'qituvchisi uchun: maktabda bu mavzuni qanday o
             "Для будущего учителя биологии: как преподавать это в школе. Текст — содержание темы по программе НУУз (BO'M16708).",
             "For the future biology teacher: how to teach this at school. The text is the topic's content in the O'zMU program (BO'M16708).")
 
+from content.bio.metodika import MET_TH   # the theory slides of each topic (after the program's own text)
 def met(lo, hi):
-    return [dict(t=t, why=MET_WHY, th=[(B("Dastur mazmuni", "Содержание программы", "In the program"), p) for p in ps]) for t, ps in MET[lo:hi]]
+    return [dict(t=t, why=MET_WHY, th=[(B("Dastur mazmuni", "Содержание программы", "In the program"), p) for p in ps] + MET_TH.get(lo + k, []))
+            for k, (t, ps) in enumerate(MET[lo:hi])]
 
 # ---------------------------------------------------------------- the courses (anatomy and dentistry topics are filled by the build)
 COURSES = [
