@@ -200,9 +200,9 @@ def _topic(x):
         if x.get(k): d[k] = x[k]
     if x.get('cap'): d['cap'] = ml(x['cap'])
     return d
-from content.bio import plants3d as _P3D
-biol = dict(ui={k: ml(v) for k, v in BC.UI.items()}, lab={k: ml(v) for k, v in BC.LAB.items()}, slab=BC.SCENE_LABELS,
-            real={k: dict(t=ml(m['t']), la=m['la'], cr=[m['title'], m['author'], m['uid']], labels=m['labels'], turn=m['turn'], cam=m['cam']) for k, m in _P3D.MODELS.items()},
+from content.bio import plants3d as _P3D, plant_parts as _PP
+biol = dict(ui={k: ml(v) for k, v in BC.UI.items()}, lab={k: ml(v) for k, v in BC.LAB.items()}, slab=BC.SCENE_LABELS, parts={k: ml(v) for k, v in _PP.DESC.items()}, ov={k: ml(v) for k, v in _PP.OV.items()},
+            real={k: dict(t=ml(m['t']), la=m['la'], cr=[m['title'], m['author'], m['uid']], labels=m['labels'], turn=m['turn'], cam=m['cam'], cap=m['cap']) for k, m in _P3D.MODELS.items()},
             courses=[dict(id=c['id'], ic=c['ic'], year=c['year'], sem=c['sem'], code=c['code'], src=c['src'], t=ml(c['t']),
                           topics=[_topic(x) for x in ({'anat': _anat_topics, 'dent': _dent_topics}[c['topics']]() if isinstance(c['topics'], str) else c['topics'])])
                      for c in BC.COURSES])

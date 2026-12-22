@@ -13,7 +13,7 @@ TOP = ('name', {'d': [0, 1, 0]})
 
 # cam: where the camera looks from (the model is centred, about 1.25 in radius)
 def M(uid, title, author, t, la, labels=(TOP,), turn=0, cam=(0.3, 0.55, 2.7)):
-    return dict(uid=uid, title=title, author=author, t=t, la=la, labels=list(labels), turn=turn, cam=list(cam))
+    return dict(uid=uid, title=title, author=author, t=t, la=la, labels=list(labels), turn=turn, cam=list(cam), cap='#e9dfc4')
 
 MODELS = dict(
     cell=M('0640c7a14f41400fbdac382c7de1d776', 'Plant Cell | Biology', 'Oliver',
@@ -93,7 +93,14 @@ MODELS = dict(
 )
 
 # Botanika module 1: the real models by the topic's scene (mitosis, tissues, xylem and algae have no real model: microscope level)
-BY_SCENE = dict(cell=['cell'], root=['carrot', 'seedling'], stem=['birch'], leaf=['maple'], flower=['lily', 'flowanat'],
+# the colour of the cut face in the ✂ Cut view (the inside of the organ, as on a real cut); None: no face, the model's own
+# insides show (the cell: its organelles)
+for _k, _c in dict(cell=None, carrot='#f39a3c', pumpkin='#f6b04a', tomato='#e8553a', acorn='#ead6a6', walnut='#e2c79a', pinecone='#b0835a',
+                   boletus='#f6eedc', bean='#efe2bd', birch='#e7d1a6', lily='#f7e4ee', lilies='#f7e4ee', rose='#f6dbe3', tulip='#f8d8cf',
+                   poppy='#f3d2c4', cotton='#fbfaf6', maple='#b9d79a', magnolia='#f3ead6').items():
+    MODELS[_k]['cap'] = _c
+
+BY_SCENE = dict(cell=['cell'], root=['carrot', 'seedling'], stem=['birch'], leaf=['maple'], flower=['flowanat', 'lily'],
                 seed=['bean', 'seedling'], fungi=['boletus'], fern=['fern'])
 # Botanika module 2: the real plants of each lecture (1-12), from the orders and families the program names
 BOT2 = [['araucaria', 'pinecone'], ['pinetree', 'pinecone'], ['lilies', 'lily'], ['magnolia', 'poppy'], ['carnation'],

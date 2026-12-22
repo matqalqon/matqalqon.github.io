@@ -57,9 +57,9 @@ SECTIONS = [
     ('types', '🗂', ("Tish turlari", "Виды зубов", "Types of teeth")),
     ('dis', '⚠️', ("Kasalliklar", "Заболевания", "Diseases")),
     ('treat', '🛠', ("Davolash", "Лечение", "Treatments")),
-    ('diag', '🩻', ("Tashxis", "Диагностика", "Diagnosis")),
+    ('diag', '🔬', ("Tashxis", "Диагностика", "Diagnosis")),
     ('emerg', '🚑', ("Shoshilinch holatlar", "Неотложные случаи", "Emergencies")),
-    ('prev', '🪥', ("Profilaktika", "Профилактика", "Prevention")),
+    ('prev', '🛡️', ("Profilaktika", "Профилактика", "Prevention")),
     ('work', '👩‍⚕️', ("Stomatolog kasbi", "Профессия стоматолога", "The profession")),
     ('hist', '📜', ("Tarix", "История", "History")),
     ('quiz', '✅', ("Test", "Тест", "Quiz")),
@@ -575,7 +575,7 @@ EMERG = [
 
 # ---------- prevention ----------
 PREV = [
-    ('🪥', ("Kuniga 2 marta, 2 daqiqadan, ftorli pasta (1000–1500 ppm ftor) bilan tozalang — ayniqsa yotishdan oldin.",
+    ('🦷', ("Kuniga 2 marta, 2 daqiqadan, ftorli pasta (1000–1500 ppm ftor) bilan tozalang — ayniqsa yotishdan oldin.",
             "Чистите зубы 2 раза в день по 2 минуты фторсодержащей пастой (1000–1500 ppm фтора) — особенно перед сном.",
             "Brush twice a day for 2 minutes with fluoride toothpaste (1000–1500 ppm fluoride) — especially before bed.")),
     ('💧', ("Tozalagandan keyin pastani tupuring, lekin suv bilan chaymang — ftor tishda qolsin (NHS tavsiyasi).",

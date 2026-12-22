@@ -58,10 +58,10 @@ app/             runs in the browser
   shell.html     layout and CSS of the 3-column explorer (replaces the quiz page's home screen)
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
   web/           login.html (Google sign-in / profile), admin.html (students, topics, settings), common.js
-  bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
+  bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
-  bio/           dental.py (the dentistry section, uz/ru/en, with sources), body.py (systems, specialists, the anatomy course) and organs.py (85 organs, uz/ru/en), library.py (the 3D organ library: 15 rich pages, the scan, models and neighbours for the anatomy pages), course.py (the biology courses, years 1–4), botany2.py (Botanika module 2) and plants3d.py (the real plant models)
+  bio/           plant_parts.py (Botanika drawing parts, overviews, stages), dental.py (the dentistry section, uz/ru/en, with sources), body.py (systems, specialists, the anatomy course) and organs.py (85 organs, uz/ru/en), library.py (the 3D organ library: 15 rich pages, the scan, models and neighbours for the anatomy pages), course.py (the biology courses, years 1–4), botany2.py (Botanika module 2) and plants3d.py (the real plant models)
   quiz/          the 25 quiz lessons: lessons.py, lessons_extra.py, translations_sem1/2a/2b.py
 build/           build_site.py (-> dist/), build_android.py (-> www/), quiz_data.py, extract_quiz_strings.py
 settings/        the teacher's settings: config.js (Supabase URL + publishable key; empty = no accounts), locks.json (open topics)

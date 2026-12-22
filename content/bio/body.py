@@ -36,7 +36,7 @@ SYS = [
          d=("Tanani mikroblardan himoya qiladi va to'qimalardagi ortiqcha suyuqlikni (limfani) qonga qaytaradi.",
             "Защищает тело от микробов и возвращает лишнюю жидкость тканей (лимфу) в кровь.",
             "Defends the body against microbes and returns extra tissue fluid (lymph) to the blood.")),
-    dict(id='resp', col='#e98aa0', ic='🫁', t=("Nafas olish", "Дыхание", "Breathing"),
+    dict(id='resp', col='#e98aa0', ic='💨', t=("Nafas olish", "Дыхание", "Breathing"),
          d=("Havoni o'pkaga o'tkazadi: qon kislorod oladi va karbonat angidridni beradi.",
             "Проводит воздух в лёгкие: кровь получает кислород и отдаёт углекислый газ.",
             "Brings air into the lungs, where the blood takes up oxygen and gives off carbon dioxide.")),

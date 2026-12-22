@@ -31,6 +31,19 @@ UI = dict(
     add=("Yoniga qo'shish", "Добавить рядом", "Add beside"),
     close=("Yopish", "Закрыть", "Close"),
     real=("Haqiqiy", "Настоящее", "Real"),
+    missions=("Missiyalar", "Миссии", "Missions"),
+    whyS=("Qisqacha va nazariya rejasi", "Кратко и план теории", "In short, and the theory plan"),
+    thS=("Slaydlar: sahifama-sahifa", "Слайды по страницам", "Slides, page by page"),
+    drS=("3D: aylantiring, qismni bosing", "3D: вращайте, нажмите на часть", "3D: turn it, tap a part"),
+    parts=("Chizmadagi qismlar", "Части на чертеже", "Parts in the drawing"),
+    happens=("Nima bo'lyapti", "Что происходит", "What is happening"),
+    stages=("Bosqichlar", "Стадии", "Stages"),
+    tapPart=("Qism haqida o'qish uchun uni chizmada yoki shu ro'yxatda bosing.", "Нажмите часть на чертеже или в списке, чтобы прочитать о ней.", "Tap a part in the drawing or in this list to read about it."),
+    openDr=("Chizmani oching: qismlar va animatsiya shu yerda tushuntiriladi.", "Откройте чертёж: части и анимация объясняются здесь.", "Open the drawing: its parts and animation are explained here."),
+    realOv=("Haqiqiy {n} (3D skaner yoki aniq model). Aylantiring, yaqinlashtiring, yorliqni bosing; ✂ Kesim bilan ichini ko'ring.",
+            "Настоящий объект: {n} (3D-скан или точная модель). Вращайте, приближайте, нажмите подпись; ✂ Разрез покажет, что внутри.",
+            "A real {n} (a 3D scan or an accurate model). Turn it, zoom, tap a label; ✂ Cut shows the inside."),
+    cut=("Kesim", "Разрез", "Cut"),
     scheme=("Sxema", "Схема", "Diagram"),
     loading=("Yuklanmoqda…", "Загрузка…", "Loading…"),
     no3d=("3D bu qurilmada ishlamadi.", "3D не работает на этом устройстве.", "3D does not work on this device."),
@@ -123,7 +136,7 @@ LAB = dict(
 )
 # the labels each scene shows (the keys of LAB; the scene code places each one on its part)
 SCENE_LABELS = dict(
-    cell=['wall', 'memb', 'vac', 'nuc', 'chl', 'mito', 'cyto'],
+    cell=['wall', 'memb', 'vac', 'nuc', 'nucl', 'chl', 'mito', 'er', 'golgi', 'ribo', 'cyto'],
     acell=['memb', 'nuc', 'mito', 'er', 'golgi', 'lyso', 'centr', 'cyto'],
     mitosis=['chrom', 'spin', 'plate'],
     meiosis=['chrom', 'spin'],
@@ -615,9 +628,9 @@ def met(lo, hi):
 COURSES = [
     dict(id='bot1', ic='🌿', year=1, sem=1, code='BOT11210', src='prog', t=B("Botanika, 1-modul", "Ботаника, модуль 1", "Botany, module 1"), topics=BOT1),
     dict(id='bot2', ic='🌲', year=1, sem=2, code='BOT11210', src='prog', t=B("Botanika, 2-modul", "Ботаника, модуль 2", "Botany, module 2"), topics=BOT2),
-    dict(id='oan', ic='🫀', year=1, sem=2, code='OAN1204', src='prog', t=B("Odam anatomiyasi", "Анатомия человека", "Human anatomy"), topics='anat'),
-    dict(id='met1', ic='🧑‍🏫', year=3, sem=6, code="BO'M16708", src='prog', t=B("Biologiya o'qitish metodikasi, 1-qism", "Методика преподавания биологии, часть 1", "Teaching biology, part 1"), topics=met(0, 12)),
-    dict(id='met2', ic='🧑‍🏫', year=4, sem=7, code="BO'M16708", src='prog', t=B("Biologiya o'qitish metodikasi, 2-qism", "Методика преподавания биологии, часть 2", "Teaching biology, part 2"), topics=met(12, 24)),
+    dict(id='oan', ic='🧠', year=1, sem=2, code='OAN1204', src='prog', t=B("Odam anatomiyasi", "Анатомия человека", "Human anatomy"), topics='anat'),
+    dict(id='met1', ic='📚', year=3, sem=6, code="BO'M16708", src='prog', t=B("Biologiya o'qitish metodikasi, 1-qism", "Методика преподавания биологии, часть 1", "Teaching biology, part 1"), topics=met(0, 12)),
+    dict(id='met2', ic='🎓', year=4, sem=7, code="BO'M16708", src='prog', t=B("Biologiya o'qitish metodikasi, 2-qism", "Методика преподавания биологии, часть 2", "Teaching biology, part 2"), topics=met(12, 24)),
     dict(id='dent', ic='🦷', year=0, sem=0, code='', src='extra', t=B("Stomatologiya asoslari", "Основы стоматологии", "Basics of dentistry"), topics='dent'),
 ]
 
