@@ -121,14 +121,16 @@ header .tg{border:1px solid var(--line);background:#fff;border-radius:10px;width
   #side{margin-top:8px}
   #info h1{font-size:28px}
 }
+/* the panel toggles sit in the panels' inner top corners (owner, 2026-12-22); with a panel closed, in the gutter it leaves */
+#app{position:relative}#app > .tg{position:absolute;top:22px;z-index:6;width:30px;height:28px;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:15px;color:var(--mut);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}#app > .tg.on{background:#f6efe9;color:var(--ink)}#tgL{left:22px}#tgR{right:22px}#lib,#side{padding-top:44px!important}#app.noL{padding-left:44px}#app.noR{padding-right:44px}#app.noL #tgL{left:8px}#app.noR #tgR{right:8px}@media (max-width:900px){#app > .tg{display:none}#lib,#side{padding-top:10px!important}#app.noL,#app.noR{padding-left:8px;padding-right:8px}}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
-  <span class="sp"></span><button class="tg on" id="tgL" title="☰">◧</button><button class="tg on" id="tgR" title="ⓘ">◨</button><div id="langs"></div>
+  <span class="sp"></span><div id="langs"></div>
 </header>
-<div id="app">
+<div id="app"><button class="tg on" id="tgL" title="☰">◧</button><button class="tg on" id="tgR" title="ⓘ">◨</button>
   <aside id="lib" class="panel"><h4><span id="libT"></span><button id="favF" title="♥">♥</button></h4><input id="q" type="search" autocomplete="off"><div id="list"></div></aside>
   <main id="stage">
     <div id="load"><div><i></i><span id="loadT">3D…</span></div></div>

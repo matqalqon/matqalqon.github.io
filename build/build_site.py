@@ -157,6 +157,7 @@ open(os.path.join(DIST, 'organs.html'), 'w').write(w)
 print('built organs.html', len(w), 'library', len(B_LIB), '+', len(B_ORG) - len(B_LIB) - len(B_SKIP), 'anatomy pages')
 # the dentistry section (content/bio/dental.py -> dental.html): tooth structure, chart, diseases, treatment, quiz
 import content.bio.dental as DT
+import content.bio.dental_steps as DS
 dent = dict(ui={k: ml(v) for k, v in DT.UI.items()}, sections=[dict(id=a, ic=b, t=ml(c)) for a, b, c in DT.SECTIONS],
             stats=[dict(v=dict(uz=a, ru=b, en=c), t=ml(t)) for a, b, c, t in DT.STATS], overview=[ml(x) for x in DT.OVERVIEW], crownRoot=ml(DT.CROWN_ROOT),
             layers=[dict(id=a, t=ml(b), d=ml(c), x=ml(d)) for a, b, c, d in DT.LAYERS],
@@ -169,7 +170,8 @@ dent = dict(ui={k: ml(v) for k, v in DT.UI.items()}, sections=[dict(id=a, ic=b, 
             specs=[dict(t=ml(a), d=ml(b)) for a, b in DT.SPECS], job=[dict(ic=a, t=ml(b), d=ml(c)) for a, b, c in DT.JOB],
             history=[dict(y=dict(uz=a, ru=b, en=c), t=ml(t)) for a, b, c, t in DT.HISTORY],
             quiz=[dict(q=ml(q), o=[ml(x) for x in o], a=a, w=ml(w)) for q, o, a, w in DT.QUIZ], sources=DT.SOURCES,
-            quad={k: ml(v) for k, v in DT.QUAD.items()}, posPerm=[ml(x) for x in DT.POS_PERM], posMilk=[ml(x) for x in DT.POS_MILK])
+            quad={k: ml(v) for k, v in DT.QUAD.items()}, posPerm=[ml(x) for x in DT.POS_PERM], posMilk=[ml(x) for x in DT.POS_MILK],
+            steps={k: [ml(x) for x in v] for k, v in DS.STEPS.items()}, parts={k: dict(t=ml(a), d=ml(b)) for k, (a, b) in DS.PARTS.items()})
 w = open(os.path.join(APP, 'bio', 'dental.html')).read()
 w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/')).replace('/*DSTAGE*/', open(os.path.join(APP, 'bio', 'dental_stage.js')).read().replace('</', '<\\/')).replace('/*DENTAL*/null', json.dumps(dent, ensure_ascii=False).replace('</', '<\\/'))
 w = w.replace('</title>', '</title>\n' + icon, 1)
@@ -201,7 +203,9 @@ def _topic(x):
     if x.get('cap'): d['cap'] = ml(x['cap'])
     return d
 from content.bio import plants3d as _P3D, plant_parts as _PP
-biol = dict(ui={k: ml(v) for k, v in BC.UI.items()}, lab={k: ml(v) for k, v in BC.LAB.items()}, slab=BC.SCENE_LABELS, parts={k: ml(v) for k, v in _PP.DESC.items()}, ov={k: ml(v) for k, v in _PP.OV.items()},
+_dparts = {k: dict(t=ml(a), d=ml(b)) for k, (a, b) in DS.PARTS.items()}
+_dparts.update({a: dict(t=ml(b), d=ml(c)) for a, b, c, d in DT.LAYERS if a not in _dparts})
+biol = dict(dsteps={k: [ml(x) for x in v] for k, v in DS.STEPS.items()}, dparts=_dparts, ui={k: ml(v) for k, v in BC.UI.items()}, lab={k: ml(v) for k, v in BC.LAB.items()}, slab=BC.SCENE_LABELS, parts={k: ml(v) for k, v in _PP.DESC.items()}, ov={k: ml(v) for k, v in _PP.OV.items()},
             real={k: dict(t=ml(m['t']), la=m['la'], cr=[m['title'], m['author'], m['uid']], labels=m['labels'], turn=m['turn'], cam=m['cam'], cap=m['cap']) for k, m in _P3D.MODELS.items()},
             courses=[dict(id=c['id'], ic=c['ic'], year=c['year'], sem=c['sem'], code=c['code'], src=c['src'], t=ml(c['t']),
                           topics=[_topic(x) for x in ({'anat': _anat_topics, 'dent': _dent_topics}[c['topics']]() if isinstance(c['topics'], str) else c['topics'])])

@@ -91,7 +91,7 @@ figure.anim{margin:0 0 10px;grid-column:1;grid-row:1 / span 2;position:sticky;to
 figure.anim .vt{display:flex;gap:4px;margin-bottom:6px}figure.anim .vt button{border:1px solid var(--line,#e6d8c8);background:#fff;border-radius:999px;padding:3px 12px;font:600 12px inherit;cursor:pointer;color:var(--mut)}figure.anim .vt button.on{background:var(--acc,#2fb3a0);border-color:transparent;color:#fff}
 figure.anim .st3{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#fdf7f0;box-shadow:0 6px 18px rgba(120,80,50,.12);touch-action:pan-y}figure.anim .st3 canvas{width:100%!important;height:100%!important;display:block;cursor:grab}
 figure.anim .bdg{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);border-radius:999px;padding:2px 10px;font:700 13px inherit}
-figure.anim[data-v="3"] > svg{display:none}figure.anim[data-v="2"] .st3{display:none}
+figure.anim[data-v="3"] > svg{display:none}figure.anim[data-v="2"] .st3,figure.anim[data-v="2"] .dcap{display:none}
 figure.anim figcaption{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.4}
 @media (max-width:700px){.dzb{display:block}figure.anim{max-width:420px;position:static}}details.cd summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:2px}
 details.cd summary::after{content:'＋';margin-left:auto;color:var(--mut)}details.cd[open] summary::after{content:'－'}
@@ -133,14 +133,16 @@ ol.src{font-size:13.5px;line-height:1.55;color:#4b4139;padding-left:22px}
   header .home small{display:none}
 }
 @media (max-width:600px){header{padding:8px 10px;gap:6px}header .home div{display:none}header .nav{padding:4px 9px;font-size:12px}}
+/* the panel toggles sit in the panels' inner top corners (owner, 2026-12-22); with a panel closed, in the gutter it leaves */
+#app{position:relative}#app > .tg{position:absolute;top:22px;z-index:6;width:30px;height:28px;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:15px;color:var(--mut);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}#app > .tg.on{background:#f6efe9;color:var(--ink)}#tgL{left:22px}#tgR{right:22px}#menu,#side{padding-top:44px!important}#app.noL{padding-left:44px}#app.noR{padding-right:44px}#app.noL #tgL{left:8px}#app.noR #tgR{right:8px}@media (max-width:860px){#app > .tg{display:none}#menu,#side{padding-top:10px!important}#app.noL,#app.noR{padding-left:8px;padding-right:8px}}
 </style>
 </head>
 <body>
 <header>
   <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
-  <span class="sp"></span><button class="tg on" id="tgL">◧</button><button class="tg on" id="tgR">◨</button><div id="langs"></div>
+  <span class="sp"></span><div id="langs"></div>
 </header>
-<div id="app">
+<div id="app"><button class="tg on" id="tgL" title="☰">◧</button><button class="tg on" id="tgR" title="ⓘ">◨</button>
   <nav id="menu" class="panel"></nav>
   <main id="main" class="panel"></main>
   <aside id="side" class="panel"><h4 id="sideT"></h4><a class="go" id="libA" href="organs.html#mouth"></a><a class="go" id="crsA" href="biology.html#dent.1"></a><a class="go" id="bodyA" href="body.html#stomatolog"></a></aside>
@@ -282,7 +284,7 @@ function fig(x) {
   if (!DANIM[x.id]) return '';
   const k = ST.view === '2' ? '2' : '3';
   return `<figure class="anim" data-v="${k}"><div class="vt" role="group">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === k ? 'on' : ''}">${v}D</button>`).join('')}</div>`
-    + `<div class="st3" data-id="${x.id}" aria-label="3D"><span class="bdg" hidden></span></div>${DANIM[x.id]()}<figcaption>▶ ${esc(tx(x.anim))}</figcaption></figure>`;
+    + `<div class="st3" data-id="${x.id}" aria-label="3D"></div>${DANIM[x.id]()}<figcaption>▶ ${esc(tx(x.anim))}</figcaption></figure>`;
 }
 // 3D or 2D, for every card at once (the choice is kept while the page is open)
 function setView(v) { ST.view = v; document.querySelectorAll('figure.anim').forEach(f => { f.dataset.v = v; f.querySelectorAll('[data-vt]').forEach(b => b.classList.toggle('on', b.dataset.vt === v)); }); }
@@ -306,7 +308,7 @@ function layInfo() {
   const l = D.layers.find(x => x.id === ST.lay); if (!l) return `<p class="note">${esc(u('layerHint'))}</p>`;
   return `<h4>${esc(tx(l.t))}</h4><p>${esc(tx(l.d))}</p><p class="x">💡 ${esc(tx(l.x))}</p>`;
 }
-function carBox() { return window.MQSTAGE ? `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"><span class="bdg" hidden></span></div>` : cariesSVG(ST.car); }
+function carBox() { return window.MQSTAGE ? `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"></div>` : cariesSVG(ST.car); }
 function carT() { const c = D.caries[ST.car]; return `<h4>${esc(u('stage'))} ${ST.car}: ${esc(tx(c.t))}</h4><p>${esc(tx(c.d))}</p>`; }
 function quiz() {
   const Q = D.quiz, n = Q.length;
@@ -524,23 +526,24 @@ window.MQ3D = { mount, V };
 /*DSTAGE*/
 // the scenes keep natural colours (the bright layer colours are for telling the layers apart in the tooth viewer)
 const NAT = { enamel: '#eef3f8', dentin: '#f1dfb5', pulp: '#e06070', cementum: '#d9b48a', pdl: '#c79bd9', bone: '#d8ccb3', gum: '#f08aa0', canal: '#9b2a3a' };
-// a treatment in steps: the badge shows the step's line of "how it is done", and that line is lit in the card
-const stepText = (id, i) => { const t = DENT.D.treats.find(x => x.id === id); if (!t || !t.how[i]) return '';
-  const b = document.querySelector(`.st3[data-id="${id}"]`), ol = b && b.closest('details') && b.closest('details').querySelector('ol.st');
-  if (ol) ol.querySelectorAll('li').forEach((li, k) => li.classList.toggle('now', k === i));
-  return `${i + 1}/${t.how.length} · ${t.how[i][LANG] || t.how[i].uz}`; };
-const STAGE = dentalStage(NAT, { load: () => loadModel('tooth3d'), loadDent: () => loadModel('dentition'), loadMouth: () => loadModel('mouth'), stepText }); let CARST = null;
+// each scene plays in steps: the line under the picture says what happens (content/bio/dental_steps.py); in a treatment's
+// card the same step of "how it is done" is lit. Resting the pointer on a part names it.
+const tl = o => (o ? (o[LANG] || o.uz) : '');
+const partName = k => { const p = DENT.D.parts && DENT.D.parts[k]; if (p) return { t: tl(p.t), d: tl(p.d) };
+  const l = DENT.D.layers.find(x => x.id === k); return l ? { t: tl(l.t), d: tl(l.d) } : null; };
+const onStep = (id, i, box) => { const ol = box && box.closest('details') && box.closest('details').querySelector('ol.st');
+  if (ol) ol.querySelectorAll('li').forEach((li, k) => li.classList.toggle('now', k === i)); };
+const STAGE = dentalStage(NAT, { load: () => loadModel('tooth3d'), loadDent: () => loadModel('dentition'), loadMouth: () => loadModel('mouth'),
+  lang: () => LANG, steps: id => (DENT.D.steps[id] || []).map(tl), name: partName, onStep, wait: () => ({ uz: 'Model yuklanmoqda…', ru: 'Загрузка модели…', en: 'Loading the model…' })[LANG] });
 function openCard(c) {
   if (!STAGE) return; const b = c.open && ST.view === '3' && c.querySelector('.st3'); if (!b) return;
   STAGE.mountIn(b, b.dataset.id);
 }
 if (!STAGE) DENT.setView('2');
 else {
-  // the caries box: its slider picks the stage drawn in 3D
-  const car = () => { const cb = document.getElementById('carBox'); if (cb && !cb.querySelector('.car3d')) cb.innerHTML = `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"><span class="bdg" hidden></span></div>`;
-    const b = cb && cb.querySelector('.car3d'); if (!b || !b.offsetParent) return;
-    if (!CARST) CARST = dentalStage(NAT, { load: () => loadModel('tooth3d') }) || STAGE;   // its own canvas: the cards keep theirs
-    CARST.mountIn(b, b.dataset.id); };
+  // the caries box: its slider picks the stage drawn in 3D (a view of its own: the open cards keep theirs)
+  const car = () => { const cb = document.getElementById('carBox'); if (cb && !cb.querySelector('.car3d')) cb.innerHTML = `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"></div>`;
+    const b = cb && cb.querySelector('.car3d'); if (!b) return; STAGE.mountIn(b, b.dataset.id); };
   window.MQSTAGE = { open: openCard, stage: STAGE, car }; DENT.car3d = car; car();
   document.addEventListener('toggle', e => { const c = e.target; if (c.matches && c.matches('details.dz') && c.open) openCard(c); }, true);
   document.querySelectorAll('details.dz[open]').forEach(openCard);
