@@ -227,15 +227,15 @@ function thStep(d) {   // next or previous page; past the ends, the next or prev
 }
 // the home page (owner, 2026-12-20): the logo opens it; every chapter and topic as cards, "continue", the panel and settings
 const HT = {
-  uz: { sub: 'Hisob (Calculus) · S. S. Sadaddinova', cont: 'Davom etish', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
+  uz: { cont: 'Davom etish', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
     cls: 'Sinfim', noCls: "Sinfga qo'shilish", noClsP: "O'qituvchi aytgan kod bilan", mkP: "yoki o'z sinfingizni yarating", tP: n => `o'qituvchi · kod ${n}`, sP: 'talaba', frz: 'muzlatilgan',
     panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami",
     subj: 'Fanlar', math: 'Matematika', mathP: 'Hisob · 7 bob, 32 mavzu', bio: 'Odam tanasi 3D', bioP: "80 dan ortiq a'zo, shifokorlar va olimlar", lib: "3D a'zolar kutubxonasi", libP: "Barcha a'zolar 3D ko'rinishda: qismlari, faktlar, ichki tuzilishi (skaner)", bioH: 'Biologiya', mathH: 'Matematika', bioS: "1–4-kurs: Botanika, anatomiya, metodika · 3D tana, a'zolar, tishlar", bioC: "Universitet kurslari yillar bo'yicha, matematika kabi: nima uchun kerak, nazariya (slaydlar) va 3D chizma.", yr: n => n ? `${n}-kurs` : "Qo'shimcha", dent: 'Stomatologiya', dentP: "Tishlar 3D: tuzilishi, turlari, kasalliklar, davolash, test" },
-  ru: { sub: 'Hisob (Calculus) · С. С. Сададдинова', cont: 'Продолжить', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
+  ru: { cont: 'Продолжить', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
     cls: 'Мой класс', noCls: 'Присоединиться к классу', noClsP: 'По коду от преподавателя', mkP: 'или создайте свой класс', tP: n => `преподаватель · код ${n}`, sP: 'студент', frz: 'заморожен',
     panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста',
     subj: 'Предметы', math: 'Математика', mathP: 'Hisob · 7 глав, 32 темы', bio: 'Тело человека 3D', bioP: 'Более 80 органов, врачи и учёные', lib: 'Библиотека органов в 3D', libP: 'Все органы в 3D: части, факты, внутреннее строение (скан)', bioH: 'Биология', mathH: 'Математика', bioS: '1–4 курс: ботаника, анатомия, методика · 3D-тело, органы, зубы', bioC: 'Университетские курсы по годам, как в математике: зачем это нужно, теория (слайды) и 3D-чертёж.', yr: n => n ? `${n} курс` : 'Дополнительно', dent: 'Стоматология', dentP: 'Зубы в 3D: строение, виды, болезни, лечение, тест' },
-  en: { sub: 'Hisob (Calculus) · S. S. Sadaddinova', cont: 'Continue', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
+  en: { cont: 'Continue', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
     cls: 'My class', noCls: 'Join a class', noClsP: 'With the code from your teacher', mkP: 'or create your own class', tP: n => `teacher · code ${n}`, sP: 'student', frz: 'frozen',
     panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size',
     subj: 'Subjects', math: 'Mathematics', mathP: 'Hisob · 7 chapters, 32 topics', bio: 'The human body in 3D', bioP: 'More than 80 organs, doctors and scientists', lib: '3D organ library', libP: 'Every organ in 3D: parts, facts, inner structure (scan)', bioH: 'Biology', mathH: 'Mathematics', bioS: 'Years 1–4: botany, anatomy, teaching · 3D body, organs, teeth', bioC: 'University courses by year, laid out like the maths: why it matters, theory as slides and a 3D drawing.', yr: n => n ? `Year ${n}` : 'Extra', dent: 'Dentistry', dentP: 'Teeth in 3D: structure, types, diseases, treatment, quiz' } };
@@ -251,7 +251,7 @@ function renderHome() {
   const acc = A && A.sb, user = acc && A.user, cls = user && A.cls;
   if (homeCh === null) homeCh = t.ch;
   const tile = (id, ic, h, p, extra) => `<button class="tile${extra || ''}" id="${id}"><span class="ic">${ic}</span><span class="tx"><b></b><small></small></span>${p === null ? '' : '<span class="ar">›</span>'}</button>`;
-  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b><small>${B.esc(ht('sub'))}</small></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
+  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
     + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx"><small>${ht('cont')}</small><b>§ ${t.id} · ${B.esc(tx(t.t))}</b><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i><small>${ht('expl')(nSeen)}</small></span></button>`
     + (acc ? tile('homeK', '👥') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
     // the subjects (owner, 2026-12-21): a card for each; the chosen one shows its own topics below it
