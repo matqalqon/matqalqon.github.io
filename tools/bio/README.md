@@ -40,3 +40,10 @@ the front) and a row to `app/bio/models/LICENSE.md`.
 `app/bio/models/thumbs.js`; run it again after adding or changing a model in `content/bio/library.py`.
 
 - `glbimg.py` — shrinks the textures inside a GLB (to 512 px JPEG, PNG only with real transparency; drops empty emissive maps) before `gltfpack -cc -kn -vpf`, which keeps images as they are. Used for the dentistry models (`tooth3d.js`, `dentition.js`).
+
+## The real plants (`content/bio/plants3d.py`)
+
+Found with the Sketchfab API (`downloadable=true&license=by`), downloaded one every ~25 s (rate limit), then:
+`gltf-transform metalrough` for models with spec-gloss materials (three.js shows them black or grey otherwise),
+`glbimg.py in out 1024` (512 for the big ones), `gltfpack -cc -kn -vpf -si <ratio>` (add `-sa` for scans whose UV seams
+stop simplification), and base64-wrapped as `(window.MQDETAIL=…)["p_<name>"]`. Credits go into `app/bio/models/LICENSE.md`.

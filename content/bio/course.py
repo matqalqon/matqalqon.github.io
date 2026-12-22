@@ -30,6 +30,9 @@ UI = dict(
     nodraw=("Bu mavzuda chizma yo'q: nazariya va metodika.", "В этой теме нет чертежа: теория и методика.", "This topic has no drawing: theory and method."),
     add=("Yoniga qo'shish", "Добавить рядом", "Add beside"),
     close=("Yopish", "Закрыть", "Close"),
+    real=("Haqiqiy", "Настоящее", "Real"),
+    scheme=("Sxema", "Схема", "Diagram"),
+    loading=("Yuklanmoqda…", "Загрузка…", "Loading…"),
     no3d=("3D bu qurilmada ishlamadi.", "3D не работает на этом устройстве.", "3D does not work on this device."),
 )
 
@@ -657,3 +660,10 @@ LAB.update(
     ph_ana2=("II anafaza: xromatidalar ajraladi", "Анафаза II: хроматиды расходятся", "Anaphase II: chromatids separate"),
     ph_four=("To'rtta gaploid hujayra", "Четыре гаплоидные клетки", "Four haploid cells"),
 )
+
+# the real plants (3D models) of the Botanika topics: content/bio/plants3d.py
+from content.bio import plants3d as _P3
+for _tp in BOT1:
+    if _tp.get('scene') in _P3.BY_SCENE: _tp['real'] = _P3.BY_SCENE[_tp['scene']]
+for _tp, _r in zip(BOT2, _P3.BOT2): _tp['real'] = _r
+LAB.update(_P3.LAB)
