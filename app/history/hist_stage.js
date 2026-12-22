@@ -169,8 +169,8 @@ function histStage(o) {
     let camDist = globe ? 30 : sc.view === 'world' ? 80 : 25;
     function focus(f, dur) {
       const [lo, la, z] = f || (globe ? [64, 41, 1] : [(v.lon0 + v.lon1) / 2, (v.lat0 + v.lat1) / 2, 1]);
-      if (globe) { const d = 22 / (z || 1) + 9, dir = W3(lo, la).normalize(); camAt(dir.multiplyScalar(d).add(new THREE.Vector3(0, d * .12, 0)), new THREE.Vector3(), dur); return; }
-      const t = W3(lo, la), d = camDist / (z || 1); camAt(new THREE.Vector3(t.x, d * .82, t.z + d * .62), t, dur);
+      if (globe) { const d = (22 / (z || 1) + 9) * Math.max(1, Math.min(1.8, 1.1 / cam.aspect)), dir = W3(lo, la).normalize(); camAt(dir.multiplyScalar(d).add(new THREE.Vector3(0, d * .12, 0)), new THREE.Vector3(), dur); return; }
+      const t = W3(lo, la), d = camDist / (z || 1) * Math.max(1, Math.min(2, 1.3 / cam.aspect)); camAt(new THREE.Vector3(t.x, d * .82, t.z + d * .62), t, dur);
     }
     function go(i, dur = 1400) {
       const st = sc.st[i] || {}; let hi = Object.assign({}, st.hi || {});
@@ -540,7 +540,7 @@ function histStage(o) {
       const P2 = []; U.forEach(x => { const a = x.u.at[i]; if (a) P2.push([a[0], a[1]]); }); if (B.city && i < 2) P2.push([B.city[0], B.city[1]]);
       (B.arrows[i] || []).forEach(a => { P2.push([a[1], a[2]], [a[3], a[4]]); });
       const xs = P2.map(p => p[0]), zs = P2.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-      const r = Math.max(22, (Math.max(...xs) - Math.min(...xs)) * .62, (Math.max(...zs) - Math.min(...zs)) * .9) + 8;
+      const r = (Math.max(22, (Math.max(...xs) - Math.min(...xs)) * .62, (Math.max(...zs) - Math.min(...zs)) * .9) + 8) * Math.max(1, Math.min(2.2, 1.45 / cam.aspect));   // a tall phone screen: step back
       camAt(new THREE.Vector3(cx - r * .3, r * 1.05, cz + r * 1.25), new THREE.Vector3(cx, 0, cz), prev < 0 ? 0 : dur);
     }
     // volleys: little arrows flying in arcs from the archers to the nearest enemy

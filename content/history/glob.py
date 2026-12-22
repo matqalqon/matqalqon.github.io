@@ -1999,6 +1999,12 @@ T(id='glob12', ic='🪆',
       [L("Strategik hamkorlikni chuqurlashtirish to'g'risidagi deklaratsiya", "Декларация об углублении стратегического партнёрства", "A declaration on deepening strategic partnership"),
        L("MDH bitimi", "Соглашение о СНГ", "The CIS agreement"), L("Do'stlik shartnomasi", "Договор о дружбе", "A friendship treaty"), L("Bojxona ittifoqi", "Таможенный союз", "A customs union")], 0,
       L("1-ma'ruza.", "Лекция 1.", "Lecture 1.")),
+    Q(L("1-ma'ruzaga ko'ra muvozanatli tashqi siyosatning asosiy qoidasi qaysi?", "Какое главное правило сбалансированной внешней политики называет лекция 1?", "Which main rule of a balanced foreign policy does lecture 1 name?"),
+      [L("Harbiy-siyosiy bloklarga qo'shilmaslik va hududda xorijiy harbiy bazalar joylashtirmaslik", "Не вступать в военно-политические блоки и не размещать иностранные военные базы", "Join no military-political blocs and host no foreign military bases"),
+       L("Faqat bitta davlat bilan ittifoq tuzish", "Союз только с одним государством", "An alliance with one country only"),
+       L("Barcha harbiy bloklarga a'zo bo'lish", "Членство во всех военных блоках", "Membership of every military bloc"),
+       L("Tashqi savdodan voz kechish", "Отказ от внешней торговли", "Giving up foreign trade")], 0,
+      L("Shu qoida bilan O'zbekiston Rossiya, Xitoy va G'arb bilan bir vaqtda hamkorlik qiladi.", "С этим правилом Узбекистан сотрудничает одновременно с Россией, Китаем и Западом.", "With this rule Uzbekistan works with Russia, China and the West at the same time.")),
   ])
 
 # keep the programme order (glob12 was written last: its lecture text is empty)
