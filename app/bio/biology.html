@@ -80,7 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .crd i{display:block;font-style:normal;font-weight:800;font-size:13px;color:#18323a}.crd em{font-weight:600;color:var(--mut)}.crd a{color:inherit}
 @media (max-width:600px){.stg .rch{max-width:calc(100% - 24px);top:52px}.stg .crd{max-width:calc(100% - 24px);bottom:44px}}
 .stg > svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
-.stg[data-v="3"] > svg{display:none}.stg[data-v="2"] canvas,.stg[data-v="2"] .bdg{display:none}
+.stg[data-v="3"] > svg{display:none}.stg[data-v="2"] canvas,.stg[data-v="2"] .bdg,.stg[data-v="2"] + .dcap{display:none}.pb.dr > .dcap{margin:8px 12px 0}
 .frm{flex:1;min-height:300px;border:0;width:100%;display:block;background:#f4f6f8}
 .lk{display:inline-flex;margin:10px 16px;font-weight:700;color:var(--acc2);text-decoration:none}
 .none{padding:30px;color:var(--mut)}
@@ -186,7 +186,7 @@ function body(m, tp) {
     + (tp.real ? `<div class="vt pv">${[['real', '📷'], ['sx', '✏️']].map(([v, i]) => `<button data-pv="${v}">${i} ${esc(u(v === 'real' ? 'real' : 'scheme'))}</button>`).join('')}</div><div class="rch"></div><div class="crd"></div>` : '')
     + `<div class="tools"><span class="d32">${['3', '2'].map(v => `<button data-fl="${v}">${v}D</button>`).join('')}</span><button data-cut="1">✂ ${esc(u('cut'))}</button><input type="range" min="0" max="100" value="50" class="cutr" aria-label="${esc(u('cut'))}" hidden></div></div></div>`;
   if (tp.dent) { const d2 = DANIM[tp.dent];
-    return `<div class="pb dr"><div class="stg" id="stg" data-v="${d2 ? ST.view : '3'}">${d2 ? `<div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>${d2()}` : ''}<span class="bdg" hidden></span></div>`
+    return `<div class="pb dr"><div class="stg" id="stg" data-v="${d2 ? ST.view : '3'}">${d2 ? `<div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>${d2()}` : ''}</div>`
       + (tp.cap ? `<div class="cap2">▶ ${esc(tx(tp.cap))}</div>` : '') + (tp.frame2 ? `<a class="lk" href="${tp.frame2}">🦷 ${esc(u('open3'))} ›</a>` : '') + `</div>`; }
   if (tp.frame) return `<div class="pb dr"><iframe class="frm" src="${tp.frame}" loading="lazy" title="3D"></iframe><a class="lk" href="${tp.frame}">🔗 ${esc(u("open3"))} ›</a></div>`;
   return `<div class="pb"><p class="none">${esc(u('nodraw'))}</p></div>`;
@@ -325,7 +325,8 @@ function mount(box, tp) {
   if (tp.scene) { if (PS === null) PS = plantStage(lab, POPT) || false; if (!PS) { box.innerHTML = `<p class="none">${BIO.ui.no3d[LANG]}</p>`; return; }
     const S = BIOX.ST; if (tp.real && S.pv === 'real') { const nm = tp.real[Math.min(S.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam, m.cap); }
     else { PS.mountIn(box, tp.scene); PS.set2D(S.flat); } PS.setCut(S.cut); PS.focus(S.part); BIOX.side(); return; }
-  if (tp.dent) { if (DS === null) DS = dentalStage(COL, { load: () => loadDet('tooth3d'), loadDent: () => loadDet('dentition'), loadMouth: () => loadDet('mouth') }) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
+  if (tp.dent) { if (DS === null) DS = dentalStage(COL, { load: () => loadDet('tooth3d'), loadDent: () => loadDet('dentition'), loadMouth: () => loadDet('mouth'), lang: () => LANG, wait: () => BIO.ui.loading[LANG],
+    steps: id => (BIO.dsteps[id] || []).map(tx), name: k => { const p = BIO.dparts[k]; return p ? { t: tx(p.t), d: tx(p.d) } : null; } }) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }
 }
 window.MQDRAW = { mount, relabel: () => PS && PS.relabel(), get plant() { return PS; }, get dent() { return DS; } };
 if (window.MQDRAW_PENDING) { mount(...window.MQDRAW_PENDING); window.MQDRAW_PENDING = null; }

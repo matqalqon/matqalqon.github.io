@@ -541,18 +541,19 @@ async def body(b):
     await pg.click('[data-sex="m"]')
     try: await pg.wait_for_function('BODY.FEM.value === 0', timeout=60000)
     except Exception: pass
-    check('body: the male body is back (his realistic skin shown, hers hidden)', await pg.evaluate("BODY.REALSK.m.every(x => x.visible) && BODY.REALSK.f.every(x => !x.visible)"))
+    check('body: the male body is back (his realistic skin shown, under his underwear by default, hers hidden)', await pg.evaluate("BODY.REALSK.m.every(x => x.visible === (!x.userData.gen || x.userData.gen === 3)) && BODY.REALSK.f.every(x => !x.visible)"))
     try: await pg.wait_for_function("BODY.REALDONE.has('heart') && BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.real)", timeout=60000); real = True
     except Exception: real = False
     check('body: the realistic heart model sits inside the whole body (the anatomy mesh stays as a pointer target)', real and await pg.evaluate(
         "BODY.G.heart.getObjectsByProperty('isMesh', true).some(m => m.userData.ghost)"))
-    hy = await pg.evaluate("(() => { const b = new BODY.camera.position.constructor(); const m = BODY.G.heart.getObjectsByProperty('isMesh', true).find(m => m.userData.real); m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox.getCenter(b).applyMatrix4(m.matrixWorld); const g = BODY.G.heart.getObjectsByProperty('isMesh', true).find(m => m.userData.ghost); g.geometry.computeBoundingBox(); const d = g.geometry.boundingBox.getCenter(new b.constructor()).applyMatrix4(g.matrixWorld); return [c.y, d.y]; })()")
+    hy = await pg.evaluate("(() => { const b = new BODY.camera.position.constructor(); const m = BODY.G.heart.getObjectsByProperty('isMesh', true).find(m => m.userData.real); m.updateWorldMatrix(true, false); m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox.getCenter(b).applyMatrix4(m.matrixWorld); const g = BODY.G.heart.getObjectsByProperty('isMesh', true).find(m => m.userData.ghost); g.updateWorldMatrix(true, false); g.geometry.computeBoundingBox(); const d = g.geometry.boundingBox.getCenter(new b.constructor()).applyMatrix4(g.matrixWorld); return [c.y, d.y]; })()")
     check('body: the realistic heart sits in the chest, not at the feet (owner, 2026-12-21)', abs(hy[0] - hy[1]) < 0.6, str(hy))
     # the see-through view: a glass body, every organ a faint glow, the chosen organ solid in its place with its card
     await pg.click('#dock [data-mode="glass"]'); await pg.wait_for_timeout(100)
-    # (owner, 2026-12-22: "i cant see see-through body") the organs half see-through in their own colours, the skin a glowing glass shell
-    check('body: the see-through view shows the organs half see-through in their colours inside a glowing skin', await pg.evaluate(
-        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity <= 0.35 && m.material.opacity >= 0.2 && m.material.blending === 1) && BODY.G.skin.children.some(m => m.isMesh && m.material.blending === 2)"))
+    # (owner, 2026-12-22: "i cant see see-through body") the organs half see-through in their own colours;
+    # (owner, 2026-12-22) the skin is the same body as the skinned view, as faint glass
+    check('body: the see-through view shows the organs half see-through in their colours inside the same body as faint glass', await pg.evaluate(
+        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity <= 0.35 && m.material.opacity >= 0.2 && m.material.blending === 1) && BODY.REALSK.m.some(x => x.visible && x.material.transparent && x.material.opacity <= 0.25)"))
     await pg.evaluate("BODY.openOrgan('liver')"); await pg.wait_for_timeout(300)
     check('body: see-through: the chosen organ is solid and lit in its place, the rest stays around it', await pg.evaluate(
         "BODY.ST.sel === 'liver' && BODY.G.liver.visible && BODY.G.femur.visible && !BODY.DET.visible && BODY.G.liver.getObjectsByProperty('isMesh', true).filter(m => m.material.colorWrite !== false).every(m => m.material.opacity >= 0.9 && m.material.blending === 1)")
@@ -711,13 +712,24 @@ async def dental(b):
     check('dental: every disease and treatment has its own animated picture with a caption; the closed cards hold still (owner, 2026-12-21)', len(an) == 23 and all(an), str(an))
     check('dental: a disease card opens with its treatment', await pg.evaluate("document.getElementById('d-perio').open") and 'skeyling' in (await pg.inner_text('#d-perio')).lower())
     st = await pg.evaluate("""(() => { const S = window.MQSTAGE && MQSTAGE.stage, ids = [...document.querySelectorAll('details.dz')].map(d => d.id.slice(2));
-      return S ? { all: ids.every(i => S.ids.includes(i)), cur: S.cur, inCard: !!document.querySelector('#d-perio .st3 canvas'), w: S.canvas.width } : null; })()""")
-    check('dental: the open disease card shows its 3D scene; every disease and treatment has one', st and st['all'] and st['cur'] == 'perio' and st['inCard'] and st['w'] > 50, str(st))
+      return S ? { all: ids.every(i => S.ids.includes(i)), cur: S.cur, inCard: !!document.querySelector('#d-perio .st3 canvas'), cap: (document.querySelector('#d-perio .dcap .dtx') || {}).textContent || '' } : null; })()""")
+    check('dental: the open disease card shows its 3D scene; every disease and treatment has one', st and st['all'] and st['cur'] == 'perio' and st['inCard'], str(st))
+    await pg.wait_for_function("(() => { const t = document.querySelector('#d-perio .dcap .dtx'); return t && t.textContent.length > 20; })()", timeout=60000)
+    check('dental: a disease plays in steps, each explained under the picture, not over it (owner photos 11-12)', await pg.evaluate("""(() => { const c = document.querySelector('#d-perio .dcap'), b = document.querySelector('#d-perio .st3');
+      return !!c && !c.hidden && c.previousElementSibling === b && c.querySelector('.dno').textContent === '1 / 4' && c.querySelectorAll('.dbar i').length === 4; })()"""))
+    await pg.click('#d-perio .dcap .dnx'); await pg.wait_for_timeout(300)
+    check('dental: ▶ goes to the next step and its text', await pg.evaluate("document.querySelector('#d-perio .dno').textContent.startsWith('2 /')"))
     await pg.click('[data-s="treat"]'); await pg.click('#t-implant summary'); await pg.wait_for_timeout(300)
-    check('dental: the 3D stage moves into the treatment that is opened', await pg.evaluate("MQSTAGE.stage.cur === 'implant' && !!document.querySelector('#t-implant .st3 canvas')"))
-    await pg.click('#t-filling summary'); await pg.wait_for_timeout(1500)
-    fs = await pg.evaluate("(() => { const b = document.querySelector('#t-filling .st3 .bdg'), li = document.querySelector('#t-filling ol.st li.now'); return [b && !b.hidden ? b.textContent : '', li ? li.textContent : '']; })()")
-    check('dental: the filling plays in numbered steps, its line of the list lit (owner photo 12)', fs[0].startswith('1/5') and fs[1] and fs[1] in fs[0], str(fs))
+    check('dental: the treatment that is opened gets its own 3D view', await pg.evaluate("MQSTAGE.stage.cur === 'implant' && !!document.querySelector('#t-implant .st3 canvas')"))
+    await pg.click('#t-filling summary'); await pg.wait_for_function("(() => { const t = document.querySelector('#t-filling .dcap .dno'); return t && t.textContent === '1 / 5'; })()", timeout=60000)
+    check('dental: several open cards all stay drawn (owner photos 8, 15)', await pg.evaluate("MQSTAGE.stage.views.filter(v => v.root && v.box.isConnected).length >= 2"))
+    fs = await pg.evaluate("(() => { const li = document.querySelector('#t-filling ol.st li.now'); return [document.querySelector('#t-filling .dcap .dtx').textContent, li ? li.textContent : '']; })()")
+    check('dental: the filling plays in numbered steps, its line of the list lit (owner photo 12)', len(fs[0]) > 20 and fs[1], str(fs))
+    nm = await pg.evaluate("""(() => { const v = MQSTAGE.stage.views.find(x => x.id === 'filling'), b = v.box.getBoundingClientRect(), out = new Set();
+      for (let y = 0.15; y < 0.95; y += 0.06) for (let x = 0.15; x < 0.9; x += 0.08) { v.cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + b.width * x, clientY: b.top + b.height * y, bubbles: true }));
+        v.cv.dispatchEvent(new PointerEvent('pointerup', { clientX: b.left + b.width * x, clientY: b.top + b.height * y, bubbles: true })); const t = v.tip; if (!t.hidden) out.add(t.querySelector('b').textContent); }
+      return [...out]; })()""")
+    check('dental: touching a part of the 3D tooth names it (owner photo 10)', 'Dentin' in nm and any(x in nm for x in ('Milk (gingiva)', 'Alveolyar suyak')), str(nm))
     await pg.click('#t-implant [data-vt="2"]'); await pg.wait_for_timeout(100)
     check('dental: the 2D tab shows the drawing in every card', await pg.evaluate("[...document.querySelectorAll('figure.anim')].every(f => f.dataset.v === '2') && getComputedStyle(document.querySelector('#t-implant figure.anim > svg')).display !== 'none'"))
     t1 = await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()"); await pg.wait_for_timeout(600)
