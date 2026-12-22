@@ -125,7 +125,16 @@ for c in BC.COURSES:
                 check(f"course {c['id']}.{i+1}: scene {sc} in plant_stage.js", re.search(r'\b' + sc + r'\s*[(:]', PST) is not None)
                 check(f"course {c['id']}.{i+1}: labels of {sc} exist", all(k in BC.LAB for k in BC.SCENE_LABELS.get(sc, [])))
 check('course: the programs of years 1, 3 and 4 are present', {c['year'] for c in BC.COURSES} >= {1, 3, 4})
-print(nc, 'course texts,', len(BC.COURSES), 'courses')
+import content.bio.plants3d as P3
+LIC = open(os.path.join(ROOT, 'app', 'bio', 'models', 'LICENSE.md'), encoding='utf-8').read()
+for k, m in P3.MODELS.items():
+    nc += walk(m['t'], f'plant {k}')
+    check(f'plant {k}: the model file exists', os.path.exists(os.path.join(MODELS, 'detail', f'p_{k}.js')))
+    check(f'plant {k}: credited in LICENSE.md', m['uid'] in LIC)
+    check(f'plant {k}: every label has a text', all(key == 'name' or key in BC.LAB for key, a in m['labels']))
+used = {n for c in BC.COURSES if isinstance(c['topics'], list) for tp in c['topics'] for n in tp.get('real', [])}
+check('plants: every real plant of a topic exists, and every model is used', used == set(P3.MODELS))
+print(nc, 'course texts,', len(BC.COURSES), 'courses,', len(P3.MODELS), 'real plants')
 print(len(LIB), 'library pages,', sum(len(e['parts']) for e in LIB), 'parts,', sum(len(e['steps']) for e in LIB), 'steps')
 print(len(SYS), 'systems,', len(SPEC), 'specialists,', len(ORG), 'organs,', len(bad), 'failed')
 sys.exit(1 if bad else 0)

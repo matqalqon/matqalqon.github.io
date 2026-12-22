@@ -2,8 +2,10 @@
 // moved into the drawing pane of the open topic. Every scene is built in code from simple shapes (no model files), animated
 // in a loop that follows the topic's theory, and labelled: each label is pinned to its part and follows it as the scene turns.
 // The build inlines this file into biology.html's module script (/*PSTAGE*/), where THREE and OrbitControls are imported.
-// plantStage(lab) : lab(key) gives a label's text in the current language (content/bio/course.py LAB).
-function plantStage(lab) {
+// plantStage(lab, opt) : lab(key) gives a label's text in the current language (content/bio/course.py LAB).
+// opt.load(name) -> Promise of a real plant model (a glTF scene, content/bio/plants3d.py); opt.env: an environment map for it;
+// opt.name(name) its plant name; opt.wait() the "loading" text. showReal(box, name, labels, turn) shows one ("Haqiqiy" view).
+function plantStage(lab, opt = {}) {
   const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const M = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, metalness: 0 }, o));
   const T = (c, op, o = {}) => M(c, Object.assign({ transparent: true, opacity: op, depthWrite: false }, o));
@@ -329,18 +331,48 @@ function plantStage(lab) {
   // the camera looks from the scene's own direction, far enough back that the whole scene fits the pane (wide or narrow)
   const home = () => { const c = (root && root.userData.cam) || { pos: [0.6, 0.5, 4.3], target: [0, 0, 0] }, tg = V3(...c.target), dir = V3(...c.pos).sub(tg), d0 = dir.length();
     let d = d0; if (root) { const sp = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere()), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
-      d = Math.max(d0 * 0.8, (sp.radius + sp.center.distanceTo(tg) * 0.5) * 1.08 / Math.sin(Math.min(vf, hf))); }
+      d = Math.max(c.real ? 1.2 : d0 * 0.8, (sp.radius + sp.center.distanceTo(tg) * 0.5) * (c.real ? 0.9 : 1.08) / Math.sin(Math.min(vf, hf))); }
     cam.position.copy(tg).addScaledVector(dir.normalize(), d); ctl.target.copy(tg); ctl.update(); };
+  function clear() {
+    if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { for (const t of Object.values(m)) if (t && t.isTexture) t.dispose(); m.dispose(); }); }); }
+    root = new THREE.Group(); scene.add(root); anchors = []; upd = null;
+  }
   function set(id) {
-    if (id === cur) return; cur = id;
-    if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); }
-    root = new THREE.Group(); anchors = [];
+    if (id === cur || !id) return; tok++; clear(); cur = id; scene.environment = null;
     const Afn = (k, o) => anchors.push({ k, o });
-    upd = SC[id] ? SC[id](root, Afn) : null; scene.add(root); home(); t0 = performance.now(); labels();
+    upd = SC[id] ? SC[id](root, Afn) : null; home(); t0 = performance.now(); labels();
   }
   function labels() {
     if (!lbox) return; lbox.innerHTML = '';
-    anchors.forEach(a => { a.w = 0; const d = document.createElement('span'); d.className = 'pl'; d.textContent = lab(a.k); d.dataset.k = a.k; lbox.appendChild(d); a.el = d; });
+    anchors.forEach(a => { a.w = 0; const d = document.createElement('span'); d.className = 'pl'; d.textContent = a.k === 'name' ? (opt.name ? opt.name(cur.slice(5)) : '') : lab(a.k); d.dataset.k = a.k; lbox.appendChild(d); a.el = d; });
+  }
+  // ---------------------------------------------------------------- the real plants (Sketchfab models, CC BY 4.0)
+  // The model is centred and scaled to the stage; each label's dot is a point of the model itself (plants3d.py: n, d, p).
+  let tok = 0;
+  function anchorAt(model, A) {
+    const pts = [], v = new THREE.Vector3(), want = A.n ? A.n.toLowerCase() : '';
+    model.traverse(o => { if (!o.isMesh) return;
+      if (want) { let x = o, hit = false; while (x && !hit) { hit = (x.name || '').toLowerCase().includes(want); x = x.parent; } if (!hit) return; }
+      const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 20000));
+      for (let i = 0; i < P.count; i += st) pts.push(v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).clone()); });
+    if (!pts.length) return null;
+    if (A.d) { const d = V3(...A.d).normalize(); return pts.reduce((b, q) => q.dot(d) > b.dot(d) ? q : b); }
+    let t; if (A.p) { const bx = new THREE.Box3().setFromPoints(pts), sz = bx.getSize(V3(0, 0, 0)); t = bx.min.clone().add(V3(sz.x * A.p[0], sz.y * A.p[1], sz.z * A.p[2])); }
+    else t = pts.reduce((m, q) => m.add(q), V3(0, 0, 0)).multiplyScalar(1 / pts.length);
+    return pts.reduce((b, q) => q.distanceToSquared(t) < b.distanceToSquared(t) ? q : b);
+  }
+  function showReal(box, name, spec, turn, camAt) {
+    if (el !== box) mountIn(box, null);
+    if (cur === 'real:' + name) return; const my = ++tok; clear(); cur = 'real:' + name; scene.environment = opt.env || null;
+    root.userData.badge = opt.wait ? opt.wait() : '…'; labels(); resize();
+    opt.load(name).then(model => {
+      if (my !== tok) return;
+      const sp = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere()), k = 1.25 / (sp.radius || 1);
+      const g = new THREE.Group(); g.add(model); model.position.copy(sp.center).multiplyScalar(-1); g.scale.setScalar(k); g.rotation.y = turn || 0;
+      root.add(g); root.userData.badge = ''; root.userData.cam = { pos: camAt || [0.3, 0.55, 2.7], target: [0, 0, 0], real: 1 }; root.updateMatrixWorld(true);
+      spec.forEach(([key, A]) => { const q = anchorAt(model, A); if (q) anchors.push({ k: key, o: q }); });
+      home(); labels();
+    }).catch(() => { if (my === tok) root.userData.badge = '⚠'; });
   }
   function resize() { if (!el) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const a0 = cam.aspect; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (Math.abs(a0 - cam.aspect) > 0.05 && !held) home(); }
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.target === el) vis = e.isIntersecting; })) : null;
@@ -359,9 +391,10 @@ function plantStage(lab) {
     anchors.forEach(a => { if (!a.el) return; if (a.o.isObject3D) a.o.getWorldPosition(_v); else _v.copy(a.o).applyMatrix4(root.matrixWorld);
       _v.project(cam); const ok = _v.z < 1 && (!a.o.isObject3D || a.o.visible);
       const x = (_v.x + 1) / 2 * w, y = (1 - _v.y) / 2 * h, fl = x + (a.w || (a.w = a.el.offsetWidth)) + 14 > w;   // near the right edge the label goes to the left of its dot
-      a.el.classList.toggle('fl', fl); a.el.style.transform = `translate(${(fl ? x - a.w - 16 : x).toFixed(1)}px,${y.toFixed(1)}px)`; a.el.style.opacity = ok ? '' : '0'; });
+      const lx = Math.max(-6, Math.min(fl ? x - a.w - 16 : x, w - a.w - 14)), ly = Math.max(root.userData.cam && root.userData.cam.real ? 58 : 12, Math.min(y, h - 12));   // never past the pane's edges
+      a.el.classList.toggle('fl', fl); a.el.style.transform = `translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`; a.el.style.opacity = ok ? '' : '0'; });
     const bd = el.querySelector('.bdg'); if (bd) { bd.textContent = root.userData.badge || ''; bd.hidden = !root.userData.badge; }
   }
   requestAnimationFrame(frame); addEventListener('resize', resize);
-  return { mountIn, resize, set, relabel: labels, ids: Object.keys(SC), get cur() { return cur; }, canvas: r.domElement };
+  return { mountIn, showReal, resize, set, relabel: labels, renderer: r, ids: Object.keys(SC), get cur() { return cur; }, canvas: r.domElement };
 }

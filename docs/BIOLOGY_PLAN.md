@@ -255,3 +255,5 @@ The courses of years 1–4 in the layout of the maths page: a list (years → co
 - The school grades in the school table, against the current curriculum.
 - The Uzbek and Russian names of the specialists.
 - Every organ card's text once phase 1 is live (a review table like `docs/TEACHER_REVIEW.md`).
+
+- 2026-12-22: Botanika drawings show **real plant models** (31, Sketchfab CC BY 4.0, `content/bio/plants3d.py`) with labels on their parts, chips per topic and credits; the animated diagrams stay under ✏️ Sxema. Labels never run past the drawing.

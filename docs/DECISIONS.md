@@ -215,3 +215,10 @@ The constraints behind most choices:
 - **Why:** these are textbook diagrams (a leaf section, a dividing cell), not photographs: few free realistic models exist, they would be heavy, and diagrams built in code can show exactly the parts the program names and animate the process (mitosis phases, water in the xylem).
 - **Alternatives:** Sketchfab models (licences, size, wrong parts), 2D pictures only (the owner asked for 3D).
 - **Expected result:** a light page (about 340 kB) where each topic's parts are labelled in three languages and move.
+
+## Real plant models in the Botanika drawings (Sketchfab, CC BY 4.0)
+
+- **What:** 31 real plant models (scans and careful models: lily, tulip, sunflower, maize, pine cone, carrot, a plant cell, …) shown as the "📷 Real" view of each Botanika topic's drawing; the animated code-built scene stays as "✏️ Diagram". Catalogue: `content/bio/plants3d.py`; files `app/bio/models/detail/p_*.js`.
+- **Why:** the owner (2026-12-22): "I need real flowers here … plants that look like real, not generated flowers. And I want to continue creativity as well."
+- **Alternatives:** only code-built plants (look generated, the complaint); AI image or 3D generation (not real, cannot be checked); photos (no 3D).
+- **Expected result:** each topic opens on a real plant with labels pinned to its parts (by node name, extreme point or box fraction), chips to switch plants, the author and licence under it; the same pipeline as the organ models (gltf-transform metalrough for spec-gloss files, `tools/bio/glbimg.py`, gltfpack).

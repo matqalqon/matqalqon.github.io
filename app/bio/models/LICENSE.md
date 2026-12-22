@@ -64,3 +64,46 @@ glands, ovaries, tubes, uterus, breasts, thyroid, parathyroids), as the body pag
 `tools/bio/drawn.py` so the library can show them without running the body page. MatQalqon's own work, under the same
 licence as the rest of MatQalqon. Where a realistic model or real neighbours exist, the library shows those instead
 (`content/bio/library.py`, `GEN_MODEL` and `CONTEXT`).
+
+
+## The real plants of the Botanika course (`detail/p_*.js`)
+
+Each file is one model from [Sketchfab](https://sketchfab.com), licensed by its author under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Changes made:** materials converted to metal/roughness where
+needed (gltf-transform), textures shrunk to 512–1024 px (`tools/bio/glbimg.py`), meshes simplified and compressed
+(gltfpack) and wrapped as base64 in a script. `biology.html` centres and scales each model and pins labels to its parts;
+the drawing names the model, its author and the licence, and links to the original (`content/bio/plants3d.py`).
+
+| File | Model | Author |
+|---|---|---|
+| `p_cell.js` | [Plant Cell / Biology](https://sketchfab.com/models/0640c7a14f41400fbdac382c7de1d776) | Oliver |
+| `p_carrot.js` | [Carrot(3d Scan)](https://sketchfab.com/models/896181392c1f4e2d9316bf2eeafc3042) | tanophotogrammetry |
+| `p_seedling.js` | [Bean Sprouting Scan 01 (Low Poly)](https://sketchfab.com/models/83d907b3dbd848af8fb20620464a6ba3) | Marcos Silva |
+| `p_bean.js` | [Bean Sprouting Scan 02 (Low Poly)](https://sketchfab.com/models/b1a34a492ced415295202543af6b408c) | Marcos Silva |
+| `p_birch.js` | [Спил карельской березы. Karelian burch](https://sketchfab.com/models/e09d8d458271431397ace0fffd33dfb6) | DigitalLab of PetrSU |
+| `p_maple.js` | [Maple Leaf scan](https://sketchfab.com/models/0d2d197c89fb4135915cee9c9b1d91a1) | Seth Hamer |
+| `p_lily.js` | [Lily Blossom](https://sketchfab.com/models/4f70f8d256074a3c93aa4a72e34a95b6) | Aron Mimietz |
+| `p_flowanat.js` | [Anatomy of a Flower](https://sketchfab.com/models/4ce0afd091d742e286a0de156e183d95) | arloopa |
+| `p_boletus.js` | [Mushroom (Boletus Edulis) - 3December](https://sketchfab.com/models/a73854935d294308827c9f575c52fe1c) | Šimon Ustal |
+| `p_fern.js` | [fern grass 01](https://sketchfab.com/models/b0a96490483a48d2877d2ed8abc9e436) | POLYSCAN |
+| `p_araucaria.js` | [Bunya Pine (Araucaria bidwillii) - Game-ready](https://sketchfab.com/models/361a8ebd39a1437f83d817551173843d) | revenorror |
+| `p_pinetree.js` | [Pine tree](https://sketchfab.com/models/e52769d653cd4e52a4acff3041961e65) | Andriy Shekh |
+| `p_pinecone.js` | [Pine Cone from Turkey](https://sketchfab.com/models/55372cc6491d438db509bd17b016c75c) | Nik |
+| `p_lilies.js` | [Lilies](https://sketchfab.com/models/45755df496804cb7a36f6f32305b57a7) | sligocreatures |
+| `p_magnolia.js` | [Magnolia flower](https://sketchfab.com/models/8a727d0248394df9aee7e40c7c7171c5) | georgiyhazankin |
+| `p_poppy.js` | [Poppy Flower](https://sketchfab.com/models/5b710bb4db224ccc969ee384718bbca4) | LadyHothead |
+| `p_carnation.js` | [Single flower / Carnation * red](https://sketchfab.com/models/1f051fc353e746869844ca45412c850b) | GardenBee |
+| `p_walnut.js` | [Walnut](https://sketchfab.com/models/adf00f118e02477fbfbe23dd813c10bf) | yanix |
+| `p_acorn.js` | [Acorn](https://sketchfab.com/models/84ad040b23644329aa142e502a1d4b14) | 3DScanworx |
+| `p_cotton.js` | [A ripe opened cotton boll](https://sketchfab.com/models/b802e36426634ee7a271f68d84527d0e) | euzaxavier |
+| `p_pumpkin.js` | [Pumpkin](https://sketchfab.com/models/5866a5b13bac4a01918d2b1eb80ad2ff) | Maurice Svay |
+| `p_rose.js` | [Rose scan](https://sketchfab.com/models/ac1065a7331a4532b5548dcf70599e57) | Marco De Simone |
+| `p_pea.js` | [Pea Plant](https://sketchfab.com/models/782c72ae75934a6d8b437c81feee0855) | mj.artsi |
+| `p_sunflower.js` | [Sunflower](https://sketchfab.com/models/3a9514b8df044abe809432201b8f1c6e) | zvanstone |
+| `p_chamomile.js` | [Chamomile](https://sketchfab.com/models/31df46bbac484e3aa549032d8f321b6d) | Cosmic_dust |
+| `p_tomato.js` | [Tomato Plant](https://sketchfab.com/models/e0b559690e384fc0a9f3a05913f609c4) | zvanstone |
+| `p_basil.js` | [basil plant](https://sketchfab.com/models/87c379e4860a42f8a86e56419a73f6c7) | gaja |
+| `p_tulip.js` | [Tulip Flower](https://sketchfab.com/models/8b865189c6ca4013a39cb25076241494) | Ra_in_coat |
+| `p_maize.js` | [Maize Corn Plant](https://sketchfab.com/models/5fd3b104d8104519b061469c365d4974) | gilles.schaeck |
+| `p_datepalm.js` | [Date Palm](https://sketchfab.com/models/11acf710e6c149daa8d6fb8cdc5d087f) | evolveduk |
+| `p_cattail.js` | [Cattail Plant](https://sketchfab.com/models/c50630051edd4a7daa9708f6b31c021f) | SXuno |
