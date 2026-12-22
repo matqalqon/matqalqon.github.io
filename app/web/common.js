@@ -96,3 +96,37 @@ function aiSheet(question) {
     const a = e.target.closest('#aiSP a'); if (a) { copyText($('aiSQ').value.trim() || question); $('aiSMsg').textContent = AIP[+a.dataset.i][2] ? T.copied : ''; }
   };
 }
+// ---------- the biology and history explorers (owner, 2026-12-22) ----------
+// a topic that was opened counts as seen for the home page's progress ('bio:<course>.<k>', 'hist:<course>.<k>')
+function seenSubMark(id) { try { const s = JSON.parse(localStorage.getItem('matqalqon-seen-sub') || '{}') || {}; if (!s[id]) { s[id] = 1; localStorage.setItem('matqalqon-seen-sub', JSON.stringify(s)); } } catch (e) {} }
+// the teacher's closed topics: the active class's list (or the site's), where a closed biology/history topic is 'x:<id>';
+// a teacher of the class (or the site's teacher/admin without a class) sees every topic and a note that it is closed for students
+const SUBLK = { closed: new Set(), teacher: false };
+const LKW = { uz: ['Bu mavzu hali yopiq', "O'qituvchi uni darsda ochadi. Hozircha ochiq mavzularni takrorlang.", "🔒 Talabalar uchun yopiq (panelda ochiladi)"],
+  ru: ['Эта тема пока закрыта', 'Преподаватель откроет её на занятии. А пока повторите открытые темы.', '🔒 Закрыта для студентов (открывается в панели)'],
+  en: ['This topic is still closed', 'Your teacher opens it in class. Meanwhile, review the open topics.', '🔒 Closed for students (open it in the panel)'] };
+const subClosed = id => SUBLK.closed.has('x:' + id);
+function lockCardHtml(id) {
+  if (!subClosed(id)) return '';
+  const w = LKW[LANG] || LKW.uz;
+  return SUBLK.teacher ? `<div class="lkTeach">${esc(w[2])}</div>` : `<div class="lkCard"><div style="font-size:42px">🔒</div><h3>${esc(w[0])}</h3><p>${esc(w[1])}</p></div>`;
+}
+async function subjectLocks(onChange) {
+  if (!document.getElementById('lkCss')) { const st = document.createElement('style'); st.id = 'lkCss';
+    st.textContent = '.lkCard{max-width:420px;margin:40px auto;text-align:center;background:#fff;border:1px solid #e3e8ef;border-radius:20px;padding:26px 22px;box-shadow:0 12px 34px rgba(16,24,40,.08)}.lkCard h3{margin:8px 0 6px}.lkCard p{color:#5b6577;margin:0}'
+      + '.lkTeach{display:inline-block;margin:0 0 8px;padding:5px 12px;border-radius:999px;background:#fff4e5;color:#9a5b00;font-weight:700;font-size:12.5px}'; document.head.appendChild(st); }
+  const sb = await client(); if (!sb) return;
+  try {
+    const { data: { session } } = await sb.auth.getSession(); const user = session && session.user;
+    let open = null, prof = null, role = null;
+    if (user) { const r = await sb.from('profiles').select('role,active_class').eq('id', user.id).maybeSingle(); prof = r.data; }
+    if (prof && prof.active_class) {
+      const c = await sb.from('classes').select('open').eq('id', prof.active_class).maybeSingle(); if (c.data) open = c.data.open;
+      const m = await sb.from('class_members').select('role').eq('class_id', prof.active_class).eq('user_id', user.id).maybeSingle(); role = m.data && m.data.role;
+      SUBLK.teacher = role === 'teacher';
+    }
+    if (!open) { const c = await sb.from('site_config').select('open').eq('id', 1).maybeSingle(); if (c.data) open = c.data.open; SUBLK.teacher = !!prof && ['teacher', 'admin'].includes(prof.role); }
+    SUBLK.closed = new Set((open || []).filter(x => typeof x === 'string' && x.startsWith('x:')));
+    onChange && onChange();
+  } catch (e) {}
+}

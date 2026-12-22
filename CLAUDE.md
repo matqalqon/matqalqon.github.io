@@ -58,7 +58,7 @@ app/             runs in the browser
   account.js     website accounts (Supabase): account chip, sign-in gate, teacher mode by role, live locks, progress sync
   shell.html     layout and CSS of the 3-column explorer (replaces the quiz page's home screen)
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
-  web/           login.html (Google sign-in / profile), admin.html (students, topics, settings), common.js, check.html (screen check for touch boards), guard.js (old-browser bar on every page)
+  web/           login.html (Google sign-in / profile), admin.html (students, topics, homework, settings), homework.html + hw.js + sw.js (homework), common.js, check.html (screen check for touch boards), guard.js (old-browser bar on every page)
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
   history/       history.html + hist_stage.js: the History explorer (Globallashuv, YOT) and its 3D/2D scenes (maps, timelines, battles)
 content/         the textbook (Python data + SymPy checks)
@@ -69,7 +69,7 @@ content/         the textbook (Python data + SymPy checks)
 build/           build_site.py (-> dist/), build_android.py (-> www/), quiz_data.py, extract_quiz_strings.py
 settings/        the teacher's settings: config.js (Supabase URL + publishable key; empty = no accounts), locks.json (open topics)
 tests/           check_maths.py, check_site.py, check_accounts.py (CI gates), helpers.py, supabase_mock.js, tools/ (diagnostics)
-supabase/        schema.sql: tables, roles, row-level security (run once in the Supabase SQL editor)
+supabase/        schema.sql: tables, roles, row-level security (run once in the Supabase SQL editor); functions/: hw-read (Claude reads homework), hw-push (notifications)
 android/         Android Studio project (WebView wrapper, voice + clipboard bridge)
 docs/            plan, architecture, decisions, CI, deployment, accounts, locks, content, AI/voice, Android, roadmap
 tools/icon/      the app icon

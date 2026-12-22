@@ -7,7 +7,8 @@
 <meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D and 2D animated maps, timelines and battles, and quizzes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
+<script src="config.js"></script>
 <style>
 :root{color-scheme:light;--bg:#e9ebef;--card:#fff;--ink:#1d2433;--mut:#6b7385;--line:#e2e5eb;--acc:#b07d2b;--acc2:#8a5f19;--soft:#f7efe1;--grn:#13a58a}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -215,6 +216,9 @@ function renderHead() {
 }
 // ---------- the panes ----------
 function renderPanes() {
+  { const lid = 'hist:' + CUR().id + '.' + (ST.k + 1); seenSubMark(lid); const lk = lockCardHtml(lid);
+    if (lk && !SUBLK.teacher) { stopPlay(); $('panes').style.setProperty('--n', 1); $('panes').innerHTML = lk; return; }
+    if (lk && $('hd') && !$('hd').querySelector('.lkTeach')) $('hd').insertAdjacentHTML('beforeend', lk); }
   const tp = TP(), P = $('panes'); P.style.setProperty('--n', ST.open.length);
   P.innerHTML = ST.open.map(m => `<section class="pane" data-m="${m}"><div class="ph">${MISS.find(x => x[0] === m)[1]} ${esc(mName(m))}<button class="x" data-x="${m}" aria-label="${esc(u('close'))}">✕</button></div>${body(m, tp)}</section>`).join('');
   if (ST.open.includes('th')) requestAnimationFrame(() => paginate(false));
@@ -370,6 +374,7 @@ try { ST.quiz = JSON.parse(localStorage.getItem('matqalqon-histq') || '{}') || {
 addEventListener('hashchange', () => { fromHash(); ST.sc = 0; ST.open = ['why']; render(); });
 $('brand').innerHTML = BRAND; langBar(() => { render(); });
 fromHash(); render();
+subjectLocks(() => render());   // the teacher's closed topics (accounts on the website)
 window.HISTX = { ST, go, openM, step, PG, goStep, setPlay, onStep, get stage() { return STAGE; } };
 </script>
 <script type="module">

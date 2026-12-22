@@ -468,3 +468,50 @@ export function parseC(text) {
   if (!isFinite(v[0]) || !isFinite(v[1])) throw 'nan';
   return { re: Math.abs(v[0]) < 1e-12 ? 0 : v[0], im: Math.abs(v[1]) < 1e-12 ? 0 : v[1] };
 }
+
+// ---------- a typed formula as LaTeX, as it is written in class (teacher review 2026-12-22): (-1)^n → (−1)ⁿ, n/(2n+1) → a fraction ----------
+// The same grammar as compileFn: numbers (decimal comma or dot), the variable, + − * / ^, ( ), sqrt sin cos tan atan log exp abs, pi, e.
+// Returns null when the text cannot be read (the caller then shows the text as it is).
+export function fnTex(text) {
+  const s = String(text || '').replace(/[−–]/g, '-').replace(/×|·/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/\btg\b/g, 'tan').replace(/\bln\b/g, 'log');
+  const T = s.match(/\d+(?:[.,]\d+)?|[a-z]+|[-+*/^()]|\S/gi) || []; let p = 0;
+  const peek = () => T[p], eat = x => { if (T[p] !== x) throw 0; p++; };
+  const FN = ['sqrt', 'sin', 'cos', 'tan', 'atan', 'log', 'exp', 'abs'];
+  function expr() { let a = term(); while (peek() === '+' || peek() === '-') { const o = T[p++]; a = { k: o, a, b: term() }; } return a; }
+  function term() { let a = unary();
+    for (;;) { const t = peek();
+      if (t === '*' || t === '/') { p++; a = { k: t, a, b: unary() }; }
+      else if (t !== undefined && (t === '(' || /^[a-z\d]/i.test(t))) a = { k: '*', a, b: unary(), im: 1 };
+      else return a; } }
+  function unary() { if (peek() === '-') { p++; return { k: 'neg', a: unary() }; } if (peek() === '+') { p++; return unary(); } return power(); }
+  function power() { const a = atom(); if (peek() === '^') { p++; return { k: '^', a, b: unary() }; } return a; }
+  function atom() { const t = T[p++]; if (t === undefined) throw 0;
+    if (t === '(') { const e = expr(); eat(')'); return { k: '()', a: e }; }
+    if (/^\d/.test(t)) return { k: 'num', v: t };
+    if (FN.includes(t.toLowerCase())) { const a = atom(); return { k: 'fn', f: t.toLowerCase(), a: a.k === '()' ? a.a : a }; }
+    if (/^[a-z]+$/i.test(t)) return { k: 'id', v: t };
+    throw 0; }
+  const strip = n => n.k === '()' ? n.a : n, par = x => '\\left(' + x + '\\right)';
+  const dec = v => (window.MQ && window.MQ.dec && window.MQ.dec() === '.') ? v.replace(',', '.') : v.replace(/[.,]/, '{,}');
+  function tx(n) {
+    switch (n.k) {
+      case 'num': return dec(n.v);
+      case 'id': return n.v === 'pi' ? '\\pi' : n.v;
+      case '()': return par(tx(n.a));
+      case '+': return tx(n.a) + '+' + tx(n.b);
+      case '-': { const b = n.b.k === '+' || n.b.k === '-' ? par(tx(n.b)) : tx(n.b); return tx(n.a) + '-' + b; }
+      case 'neg': return '-' + (n.a.k === '+' || n.a.k === '-' ? par(tx(n.a)) : tx(n.a));
+      case '/': return '\\dfrac{' + tx(strip(n.a)) + '}{' + tx(strip(n.b)) + '}';
+      case '*': { const a = tx(n.a), b = tx(n.b), bare = /^[a-z(\\]/i.test(b) && !/^\\dfrac/.test(b) && (n.a.k === 'num' || n.im) && n.b.k !== 'num';
+        return a + (bare ? (/^[a-z]/i.test(b) && /[a-z]$/i.test(a) ? '\\,' : '') : '\\cdot ') + b; }
+      case '^': { const base = ['+', '-', '*', '/', 'neg', '^'].includes(n.a.k) ? par(tx(n.a)) : tx(n.a); return '{' + base + '}^{' + tx(strip(n.b)) + '}'; }
+      case 'fn': { const a = tx(n.a);
+        if (n.f === 'sqrt') return '\\sqrt{' + a + '}'; if (n.f === 'abs') return '\\left|' + a + '\\right|';
+        if (n.f === 'exp') return 'e^{' + a + '}';
+        const nm = { sin: '\\sin', cos: '\\cos', tan: '\\operatorname{tg}', atan: '\\operatorname{arctg}', log: '\\ln' }[n.f];
+        return nm + (n.a.k === 'id' || n.a.k === 'num' ? '\\,' + a : par(a)); }
+    }
+    throw 0;
+  }
+  try { const n = expr(); if (p < T.length) return null; return tx(n); } catch (e) { return null; }
+}

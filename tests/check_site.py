@@ -321,14 +321,16 @@ async def composer(b):
     check('home: three subject cards (Mathematics, Biology, History), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 3 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
     await pg.click('#homeBT'); await pg.wait_for_timeout(200)
-    check('home: Biology lists the university courses by year, each opening the biology explorer', await pg.locator('#homeP .hg.bioT a.hc').count() == 6 and await pg.locator('#homeP .chb').count() == 0
-          and await pg.get_attribute('#homeP .hg.bioT a.hc >> nth=2', 'href') == 'biology.html#oan.1')
+    await pg.click('#homeP .chb[data-co="bio:oan"]'); await pg.wait_for_timeout(200)
+    check('home: Biology lists the university courses in the maths design, each topic opening the biology explorer', await pg.locator('#homeP .chb[data-co^="bio:"]').count() == 6 and await pg.locator('#homeP .chb:not([data-co])').count() == 0
+          and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'biology.html#oan.1')
     check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
     check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
     await pg.click('#homeHT'); await pg.wait_for_timeout(200)
-    check('home: History lists Globallashuv and YOT, each opening the history explorer', await pg.locator('#homeP .hg.histT a.hc').count() == 2
-          and await pg.get_attribute('#homeP .hg.histT a.hc >> nth=1', 'href') == 'history.html#yot.1' and await pg.locator('#homeP .chb').count() == 0)
+    await pg.click('#homeP .chb[data-co="hist:yot"]'); await pg.wait_for_timeout(200)
+    check('home: History lists Globallashuv and YOT in the maths design, each topic opening the history explorer', await pg.locator('#homeP .chb[data-co^="hist:"]').count() == 2
+          and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'history.html#yot.1' and await pg.locator('#homeP .chb:not([data-co])').count() == 0)
     await pg.click('#homeM'); await pg.wait_for_timeout(200)
     check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
     await pg.click('#homeM'); await pg.wait_for_timeout(200)
