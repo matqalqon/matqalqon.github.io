@@ -101,19 +101,43 @@ function plantStage(lab, opt = {}) {
     mitosis(S, A) { return divide(S, A, false); },
     meiosis(S, A) { return divide(S, A, true); },
     tissue(S, A) {
-      const g = new THREE.Group(); S.add(g);
-      const ep = M('#cdeac0'), xs = [-1.05, -0.75, -0.45, -0.15, 0.15, 0.45, 0.75, 1.05];
-      xs.forEach((x, i) => [-0.3, 0, 0.3].forEach(z => { if (i === 3 && z === 0 || i === 4 && z === 0) return; g.add(at(mesh(new THREE.BoxGeometry(0.29, 0.14, 0.29), ep), x, 0.62, z)); }));
-      const gc = [-1, 1].map(s => { const c = mesh(new THREE.TorusGeometry(0.11, 0.05, 10, 20, Math.PI), M('#5cb85c')); c.rotation.set(Math.PI / 2, 0, s > 0 ? 0 : Math.PI); c.position.set(0, 0.64, 0); g.add(c); return c; });
-      const cut = mesh(new THREE.BoxGeometry(2.45, 0.03, 0.92), T('#b6e3a8', 0.5)); at(cut, 0, 0.7, 0); g.add(cut);
-      const pm = M('#e8f5d0'); for (let i = 0; i < 7; i++) for (let k = 0; k < 2; k++) for (let z = -1; z <= 1; z++) g.add(at(sph(0.13, pm, 14), -0.9 + i * 0.3 + (k % 2) * 0.12, 0.38 - k * 0.24, z * 0.3));
-      const cm = M('#bfe08a'); for (let i = 0; i < 3; i++) for (let z = -1; z <= 1; z++) { const b = mesh(new THREE.BoxGeometry(0.24, 0.22, 0.24), cm); at(b, -1.05 + i * 0.26 * 0, -0.15 - i * 0.24, z * 0.3); g.add(b);
-        const e = new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry), new THREE.LineBasicMaterial({ color: '#6c8f2e' })); e.position.copy(b.position); g.add(e); }
-      const sm = M('#c9a46a', { roughness: 0.8 }); for (let i = 0; i < 9; i++) put(g, at(cyl(0.05, 0.05, 0.75, sm, 10), 0.35 + (i % 3) * 0.12, -0.4, -0.15 + (i / 3 | 0) * 0.12)).rotation.z = Math.PI / 2;
-      const mer = []; const mm = M('#f0a6b5'); for (let i = 0; i < 10; i++) for (let z = -1; z <= 1; z++) { const c = mesh(new THREE.BoxGeometry(0.11, 0.11, 0.11), mm); at(c, -0.5 + i * 0.12, -0.78, z * 0.12); g.add(c); mer.push(c); }
-      A('epi', V3(-0.9, 0.7, 0.3)); A('stoma', V3(0, 0.72, 0)); A('guard', gc[1]); A('par', V3(0.6, 0.3, 0.3)); A('coll', V3(-1.05, -0.4, 0.3)); A('scl', V3(0.6, -0.4, 0.2)); A('mer', V3(0, -0.8, 0.15));
-      return t => { const o = 0.5 + 0.5 * Math.sin(t * 0.9); gc[0].position.z = -0.03 - 0.05 * o; gc[1].position.z = 0.03 + 0.05 * o;
-        mer.forEach((c, i) => c.scale.setScalar(0.85 + 0.15 * Math.sin(t * 3 + i))); };
+      // one block of plant tissue, every tissue where it really lies: skin with a pore on top, collenchyma and parenchyma inside,
+      // a bundle of fibres cut across (their thick walls face the viewer) and the small dividing cells of the meristem at the bottom
+      const g = new THREE.Group(); S.add(g); const Z = [-0.3, 0, 0.3];
+      const front = (arr) => arr.reduce((m, o) => (!m || o.position.z > m.position.z + 0.01 || (Math.abs(o.position.z - m.position.z) < 0.01 && o.position.x < m.position.x)) ? o : m, null);
+      // epidermis: flat, tightly fitting, see-through cells under a waxy cuticle
+      const epM = M('#e3f4d6', { transparent: true, opacity: 0.85, roughness: 0.25, clearcoat: 0.6 }), epi = [];
+      for (let i = 0; i < 8; i++) for (const z of Z) { const x = -1.05 + i * 0.3; if (Math.abs(x) < 0.2 && z === 0) continue; const c = rbox(0.28, 0.12, 0.28, 0.035, epM); at(c, x, 0.68, z); g.add(c); epi.push(c); }
+      g.add(at(rbox(2.44, 0.02, 0.9, 0.01, M('#f4ffe0', { transparent: true, opacity: 0.35, roughness: 0.1, clearcoat: 1 })), 0, 0.755, 0));
+      // the stoma: two bean-shaped guard cells with chloroplasts; the pore between them opens and closes
+      const gcM = M('#63b84f', { roughness: 0.45 }), gc = [-1, 1].map(sx => { const c = mesh(new THREE.TorusGeometry(0.1, 0.045, 12, 24, Math.PI), gcM); c.rotation.set(Math.PI / 2, 0, sx > 0 ? 0 : Math.PI); c.scale.set(1, 1.6, 1); c.position.set(0, 0.69, 0); g.add(c);
+        for (let k = 0; k < 4; k++) { const d = sph(0.014, M('#2e7d32'), 6); const an = (k + 0.5) / 4 * Math.PI; d.position.set(Math.cos(an) * 0.1, Math.sin(an) * 0.1, -0.04); c.add(d); } return c; });
+      const pore = at(mesh(new THREE.CircleGeometry(0.06, 24), M('#2b3a24')), 0, 0.66, 0); pore.rotation.x = -Math.PI / 2; g.add(pore);
+      // collenchyma (left): living support cells with thickened corners
+      const coM = M('#c3e38f', { roughness: 0.5 }), coll = [];
+      for (let i = 0; i < 3; i++) for (let r = 0; r < 2; r++) for (const z of Z) { const c = rbox(0.27, 0.22, 0.27, 0.07, coM); at(c, -1.05 + i * 0.29, 0.46 - r * 0.24, z); g.add(c); coll.push(c);
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.24, 0.19, 0.24)), new THREE.LineBasicMaterial({ color: '#5f8a2c' })); e.position.copy(c.position); g.add(e); }
+      // parenchyma (middle): big, thin-walled, rounded cells with air spaces; each with a nucleus and chloroplasts
+      const paM = M('#eef8dc', { transparent: true, opacity: 0.9, roughness: 0.35 }), par = [];
+      for (let i = 0; i < 6; i++) for (let r = 0; r < 4; r++) for (const z of Z) { const x = -0.18 + i * 0.25 + (r % 2) * 0.12, y = 0.46 - r * 0.25; if (x > 1.12 || (x > 0.3 && y < 0.05 && y > -0.35)) continue;
+        const c = blob(0.125, paM, 0.07, 2, i * 7 + r * 3 + z * 10 + 1); c.scale.set(1, 0.95, 1); at(c, x, y, z); g.add(c); par.push(c);
+        const n = sph(0.03, M('#9b7bd0'), 8); n.position.set(0.04, 0.02, 0.07); c.add(n);
+        for (let k = 0; k < 3; k++) { const d = sph(0.018, M('#43a047'), 6); d.scale.set(1, 0.5, 1); d.position.set(-0.07 + k * 0.05, -0.05 + k * 0.03, 0.08); c.add(d); } }
+      for (let i = 0; i < 3; i++) for (let r = 0; r < 2; r++) for (const z of Z) { const c = blob(0.125, paM, 0.07, 2, 50 + i + r * 3); at(c, -1.05 + i * 0.29, -0.06 - r * 0.25, z); g.add(c); par.push(c); }
+      // sclerenchyma (right): a bundle of long dead fibres, walls so thick the hollow inside is a pinhole; cut across, facing us
+      const scM = M('#c9a46a', { roughness: 0.75 }), luM = M('#5a4128'), scl = [];
+      for (let i = 0; i < 6; i++) for (let r = 0; r < 4; r++) { const x = 0.42 + i * 0.12 + (r % 2) * 0.06, y = -0.02 - r * 0.1; if (x > 1.15) continue;
+        const f = cyl(0.058, 0.058, 0.9, scM, 6); f.rotation.x = Math.PI / 2; at(f, x, y, 0); g.add(f); scl.push(f);
+        const lu = cyl(0.014, 0.014, 0.905, luM, 6); lu.rotation.x = Math.PI / 2; at(lu, x, y, 0); g.add(lu); }
+      // meristem (bottom): small, cube-like cells packed tight, each with a big nucleus; some are dividing
+      const meM = M('#f4a9b8', { roughness: 0.5 }), mer = [];
+      for (let i = 0; i < 18; i++) for (let r = 0; r < 2; r++) for (const z of [-0.33, -0.2, -0.07, 0.07, 0.2, 0.33]) { const c = rbox(0.12, 0.12, 0.12, 0.025, meM); at(c, -1.1 + i * 0.13, -0.66 - r * 0.13, z); g.add(c); mer.push(c);
+        if (z > 0.3) { const n = sph(0.035, M('#7b1fa2'), 10); n.position.z = 0.04; c.add(n); } }
+      const divs = mer.filter((c, i) => c.position.z > 0.3 && i % 5 === 0).map(c => { const w = mesh(new THREE.PlaneGeometry(0.002, 0.11), M('#8e244d')); w.scale.x = 0; w.rotation.y = Math.PI / 2; w.position.set(0, 0, 0.061); c.add(w); return { c, w }; });
+      A('epi', front(epi.filter(c => c.position.x < -0.5))); A('stoma', pore); A('guard', gc[1]); A('par', front(par.filter(c => c.position.x > 0 && c.position.y > 0.2))); A('coll', front(coll)); A('scl', front(scl)); A('mer', front(mer.filter(c => c.position.x > -0.2)));
+      S.userData.cam = { pos: [0.9, 1.1, 3.4], target: [0, 0, 0] };
+      return t => { const o = 0.5 + 0.5 * Math.sin(t * 0.9); gc[0].position.z = -0.012 - 0.03 * o; gc[1].position.z = 0.012 + 0.03 * o; pore.scale.set(0.35 + 0.75 * o, 0.35 + 0.75 * o, 1);
+        divs.forEach((d, i) => { const u = loop(t * 0.5 + i * 0.37, 1), k = seg(u, 0.2, 0.6); d.c.scale.set(1 + 0.25 * Math.sin(k * Math.PI), 1, 1); d.w.visible = u > 0.45 && u < 0.95; d.w.scale.y = seg(u, 0.45, 0.7); }); };
     },
     xylem(S, A) {
       const H = 2.6, up = [], dn = [];
@@ -130,17 +154,47 @@ function plantStage(lab, opt = {}) {
         dn.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.s.position.set(o.x, H / 2 - H * u, 0); o.s.rotation.y = t; }); };
     },
     root(S, A) {
-      const prof = []; for (let i = 0; i <= 30; i++) { const y = -1.3 + i * 0.09; prof.push(new THREE.Vector2(Math.min(0.24, 0.05 + 0.6 * Math.sqrt(Math.max(0, y + 1.3)) * 0.3), y)); }
-      const zones = [[-1.3, -1.05, '#c48b5a'], [-1.05, -0.7, '#f2a7b8'], [-0.7, -0.2, '#f6e7c8'], [-0.2, 0.55, '#efe3c2'], [0.55, 1.4, '#d9c39c']];
+      // one root tip, as under a microscope: cap, dividing cells, stretching cells, root hairs, the conducting part with a side root.
+      // The texture draws the cells: tiny and dense in the meristem, longer and longer in the elongation zone.
+      const Y0 = -1.3, Y1 = 1.4, L = Y1 - Y0, R = 0.24, dome = k => Math.sqrt(Math.max(0, 1 - (1 - k) * (1 - k))), zs = { cap: -1.12, div: -0.85, el: -0.3, abs: 0.55 };
+      const vOf = y => (y - Y0) / L;
+      const tex = ctex(256, 1024, (c, w, h) => {
+        const band = (y0, y1, col) => { c.fillStyle = col; c.fillRect(0, (1 - vOf(y1)) * h, w, (vOf(y1) - vOf(y0)) * h + 1); };
+        band(Y0, zs.div, '#f4b6c2'); band(zs.div, zs.el, '#f7e2c4'); band(zs.el, zs.abs, '#f3e8cc'); band(zs.abs, Y1, '#e3cfa6');
+        const g2 = c.createLinearGradient(0, (1 - vOf(zs.div + 0.12)) * h, 0, (1 - vOf(zs.div - 0.12)) * h); g2.addColorStop(0, 'rgba(247,226,196,0)'); g2.addColorStop(1, 'rgba(244,182,194,1)');
+        c.fillStyle = g2; c.fillRect(0, (1 - vOf(zs.div + 0.12)) * h, w, (0.24 / L) * h);
+        let v = 0; const cw = w / 26;
+        while (v < 1) { const y = Y0 + v * L, rh = y < zs.div ? 5 : y < zs.el ? 5 + 18 * ((y - zs.div) / (zs.el - zs.div)) : 23; const py = (1 - v) * h - rh;
+          for (let i = 0; i < 26; i++) { const ox = (Math.floor(v * 400) % 2) * cw / 2; c.strokeStyle = 'rgba(120,70,40,.28)'; c.lineWidth = 1; c.beginPath(); c.roundRect(i * cw + ox + 0.6, py + 0.6, cw - 1.2, rh - 1.2, 2); c.stroke();
+            if (y < zs.div && y > zs.cap - 0.02) { c.fillStyle = 'rgba(120,30,70,.55)'; c.beginPath(); c.arc(i * cw + ox + cw / 2, py + rh / 2, 1.6, 0, 7); c.fill(); } }
+          v += rh / h; } });
+      tex.wrapS = THREE.RepeatWrapping;
+      const prof = []; for (let i = 0; i <= 90; i++) { const y = Y0 + i / 90 * L, k = Math.min(1, (y - Y0) / 0.8); prof.push(new THREE.Vector2(i ? R * dome(k) : 0, y)); }
       const root = new THREE.Group(); S.add(root);
-      zones.forEach(([a, b, c]) => { const p = prof.filter(v => v.y >= a - 0.001 && v.y <= b + 0.001); if (p.length > 1) root.add(mesh(new THREE.LatheGeometry(p, 28), M(c, { side: THREE.DoubleSide }))); });
-      const hairs = []; for (let i = 0; i < 70; i++) { const y = -0.15 + rnd() * 0.65, a = rnd() * 6.3, l = 0.25 + rnd() * 0.3; const h = cyl(0.008, 0.008, l, M('#fff8e6'), 5); h.position.set(Math.cos(a) * (0.24 + l / 2), y, Math.sin(a) * (0.24 + l / 2)); h.rotation.set(0, -a, Math.PI / 2); root.add(h); hairs.push(h); }
-      root.add(tube([V3(0.2, 0.9, 0), V3(0.5, 0.8, 0.1), V3(0.85, 0.55, 0.15)], 0.05, M('#d9c39c'), 20));
-      const W = []; for (let i = 0; i < 18; i++) { const d = sph(0.025, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.3 }), 8); S.add(d); W.push({ d, a: rnd() * 6.3, y: -0.1 + rnd() * 0.55, o: rnd() }); }
-      A('cap', V3(0.08, -1.25, 0.08)); A('zdiv', V3(0.2, -0.88, 0.1)); A('zel', V3(0.24, -0.45, 0.1)); A('zabs', hairs[5]); A('zcon', V3(0.24, 1.0, 0.1));
-      S.userData.cam = { pos: [1.4, 0.3, 4.2], target: [0, -0.1, 0] };
-      return t => { W.forEach(o => { const u = loop(t * 0.4 + o.o, 1), r = 0.75 - 0.75 * u; o.d.position.set(Math.cos(o.a) * r, o.y + (u > 0.7 ? (u - 0.7) * 2 : 0), Math.sin(o.a) * r); o.d.visible = u < 0.95; });
-        root.position.y = -0.04 * Math.sin(t * 0.5); };
+      const body = mesh(new THREE.LatheGeometry(prof, 48), M('#ffffff', { map: tex, roughness: 0.55, clearcoat: 0.2 })); root.add(body);
+      // the central cylinder (xylem and phloem) inside: the cut shows it
+      const sp = []; for (let i = 0; i <= 40; i++) { const y = zs.div + 0.1 + i / 40 * (Y1 - zs.div - 0.1), k = Math.min(1, (y - zs.div - 0.1) / 0.25); sp.push(new THREE.Vector2(i ? 0.075 * dome(k) : 0, y)); }
+      root.add(mesh(new THREE.LatheGeometry(sp, 32), M('#d9a93a', { roughness: 0.5 })));
+      // the root cap: a translucent hood over the tip that wears away and is renewed
+      const cp = []; for (let i = 0; i <= 24; i++) { const y = Y0 - 0.04 + i / 24 * (zs.cap - Y0 + 0.06), k = Math.min(1, (y - Y0 + 0.04) / 0.84); cp.push(new THREE.Vector2(i ? (R + 0.02) * dome(k) : 0, y)); }
+      const capM = mesh(new THREE.LatheGeometry(cp, 40), M('#b9784a', { transparent: true, opacity: 0.7, roughness: 0.8, side: THREE.DoubleSide, depthWrite: false })); root.add(capM);
+      const shed = []; for (let i = 0; i < 6; i++) { const c = sph(0.025, M('#b9784a', { transparent: true }), 10); root.add(c); shed.push({ c, a: rnd() * 6.3, o: i / 6 }); }
+      // root hairs: outgrowths of single skin cells, longer the higher (older) they are
+      const hairM = M('#fffaf0', { roughness: 0.4, transparent: true, opacity: 0.92 }); const hairs = [];
+      for (let i = 0; i < 140; i++) { const y = zs.el + 0.04 + rnd() * (zs.abs - zs.el - 0.06), a = rnd() * 6.283, l = 0.06 + 0.42 * ((y - zs.el) / (zs.abs - zs.el)) * (0.7 + rnd() * 0.3);
+        const d = V3(Math.cos(a), 0, Math.sin(a)), p0 = d.clone().multiplyScalar(R * 0.96).setY(y);
+        const h = tube([p0, p0.clone().addScaledVector(d, l * 0.5).setY(y - 0.015), p0.clone().addScaledVector(d, l).setY(y - 0.05 * l)], 0.0055, hairM, 6); root.add(h); hairs.push({ h, a, y, l }); }
+      // a side root: it starts inside, at the central cylinder, and breaks out through the cortex
+      root.add(tube([V3(0.04, 0.85, 0), V3(0.26, 0.78, 0.05), V3(0.55, 0.62, 0.1), V3(0.85, 0.42, 0.14)], 0.045, M('#e3cfa6', { roughness: 0.6 }), 24));
+      const W = []; for (let i = 0; i < 22; i++) { const d = sph(0.022, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.35 }), 8); root.add(d); const hh = hairs[Math.floor(rnd() * hairs.length)]; W.push({ d, hh, o: rnd() }); }
+      const mk = (y, k = 1) => { const o = new THREE.Object3D(); o.position.set(R * 0.72 * k, y, R * 0.72 * k); root.add(o); return o; };
+      A('cap', mk(Y0 + 0.06, 0.6)); A('zdiv', mk((zs.cap + zs.div) / 2)); A('zel', mk((zs.div + zs.el) / 2)); A('zabs', hairs.reduce((m, o) => (o.a > 0.3 && o.a < 1.2 && o.l > (m ? m.l : 0)) ? o : m, null).h); A('zcon', mk(1.05));
+      S.userData.cam = { pos: [1.2, 0.2, 3.6], target: [0, 0, 0] };
+      return t => {
+        W.forEach(o => { const u = loop(t * 0.35 + o.o, 1), { a, y, l } = o.hh; let r, yy;
+          if (u < 0.45) { r = R + l * (1 - u / 0.45); yy = y; } else if (u < 0.7) { r = R - (R - 0.06) * (u - 0.45) / 0.25; yy = y; } else { r = 0.04; yy = y + (u - 0.7) * 2.6; }
+          o.d.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); o.d.visible = yy < Y1 - 0.05; });
+        shed.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.c.position.set(Math.cos(o.a) * (0.16 + u * 0.25), Y0 + 0.08 - u * 0.25, Math.sin(o.a) * (0.16 + u * 0.25)); o.c.material.opacity = 0.8 * (1 - u); }); };
     },
     stem(S, A) {
       // a piece of a tree trunk with a wedge cut out: on the cut faces the layers as they look on a real cut
@@ -505,7 +559,7 @@ function plantStage(lab, opt = {}) {
     if (on && !flatMats) { flatMats = new Map(); const add = [];
       root.traverse(o => { if (!o.isMesh || o.userData.ol) return; const m0 = o.material; flatMats.set(o, m0); const c = m0.color ? m0.color.clone() : new THREE.Color('#999');
         o.material = new THREE.MeshToonMaterial({ color: c, map: m0.map || null, transparent: m0.transparent, opacity: m0.opacity, side: m0.side, depthWrite: m0.depthWrite, clippingPlanes: m0.clippingPlanes });
-        if ((!m0.transparent || m0.opacity > 0.5) && m0.side !== THREE.DoubleSide && m0.side !== THREE.BackSide) add.push(o); });
+        if (!m0.transparent && m0.side !== THREE.DoubleSide && m0.side !== THREE.BackSide) add.push(o); });
       add.forEach(o => { const h = new THREE.Mesh(o.geometry, ink); h.userData.ol = 1; h.scale.setScalar(1.035); h.renderOrder = -1; o.add(h); }); }
     if (!on && flatMats) { flatMats.forEach((m0, o) => { o.material.dispose(); o.material = m0; }); const rm = []; root.traverse(o => { if (o.userData.ol) rm.push(o); }); rm.forEach(o => o.parent.remove(o)); flatMats = null; }
   }
