@@ -549,7 +549,7 @@ function dentalStage(COL, opt = {}) {
         hood.visible = i === 2 || (i === 3 && f < 0.2); hood.position.copy(S.worldToLocal(D.L.localToWorld(V3(w.c.x, m2.b.max.y - 0.3 * (m2.b.max.y - m2.b.min.y), w.c.z)))); hood.scale.set(1 + 0.15 * push, 0.35 + 0.1 * push, 0.8);
         hood.material.color.set(i === 2 ? '#c8283f' : '#d9475b'); S.userData.badge = i === 0 ? '17–25' : ''; }; },
     // ---------------- fluorosis ----------------
-    fluorosis(S) { S.userData.T = [3.5, 4.5, 5]; const D = teeth(); S.add(D.root); withGums(D); D.root.scale.setScalar(1.45); D.root.position.set(0, 0.05, -0.95); const F = { uF: { value: 0 } }; D.root.updateMatrixWorld(true);
+    fluorosis(S) { S.userData.T = [3.5, 4.5, 5]; const D = teeth(); S.add(D.root); withGums(D); D.root.scale.setScalar(1.2); D.root.position.set(0, 0.05, -0.95); S.userData.cam = [0.5, 0.35, 5.3]; const F = { uF: { value: 0 } }; D.root.updateMatrixWorld(true);
       const wy = y => D.root.localToWorld(V3(0, y, 0)).y;
       D.T.forEach(t => { const h = t.b.max.y - t.b.min.y, neck = { uN: { value: wy(t.up ? t.b.min.y + 0.45 * h : t.b.max.y - 0.45 * h) }, uS: { value: t.up ? 1 : -1 } }; t.m.userData.part = 'stain';
         hook(t.m.material, Object.assign(neck, F), `{ float crown = smoothstep(0.0, 0.05, (uN - vW.y) * uS); vec3 q = vW * 9.0; float n = fbm(q);
@@ -609,7 +609,7 @@ function dentalStage(COL, opt = {}) {
     bridge(S) { S.userData.T = [3.5, 4.5, 4, 4.5]; const D = teeth(); S.add(D.root); D.U.visible = false; D.L.add(archWall(D.lo, false, { mat: gumMat() }));
       const side = D.lo.filter(t => t.c.x > 0).sort((x, y) => y.a - x.a), gap = side[2], abut = [side[1], side[3]]; gap.p.visible = false;
       const por = M('#f7f3ea', { roughness: 0.18, clearcoat: 1 });
-      D.root.rotation.y = -1.15; D.root.scale.setScalar(1.3); D.root.updateMatrixWorld(true); S.userData.cam = [0.3, 2.4, 4.0];
+      D.root.rotation.y = -1.15; D.root.scale.setScalar(1.15); D.root.updateMatrixWorld(true); S.userData.cam = [0.35, 2.9, 4.9];
       const gc = gap.p.getWorldPosition(V3()); D.root.position.set(-gc.x, -gc.y - 0.1, -gc.z); D.root.updateMatrixWorld(true);
       const cut = new THREE.Plane(V3(0, 1, 0), 0); por.clippingPlanes = [cut];
       const hold = [gap, ...abut].map(t => { const h = new THREE.Group(), m = t.m.clone(); m.material = por; m.userData.part = 'crownP'; m.scale.multiplyScalar(1.03); h.position.copy(t.p.position); h.add(m); D.L.add(h); return { h, y: h.position.y }; });
