@@ -1052,7 +1052,7 @@ function histStage(o) {
   const MAKE = { map: mapScene, tl: tlScene, sch: schScene, bars: barScene, parl: parlScene, bat: batScene };
   let cur = -1;
   function draw2D(i) {
-    if (!flat || !SC) return; const out = SC.flat(i);
+    if (!flat || !SC || !SC.flat || box.dataset.v !== '2') return; const out = SC.flat(i);   // 2D only where WebGL is missing
     // keep the battle map and let its units slide; anything else is redrawn and animates in
     const old = flat.firstElementChild;
     if (out.keep && old && old.dataset.keep === out.keep) { const tmp = document.createElement('div'); tmp.innerHTML = out.html; const nw = tmp.firstElementChild;

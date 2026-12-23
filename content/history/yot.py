@@ -537,6 +537,8 @@ _REG = [('UZ-TK', "Toshkent shahri", "город Ташкент", "Tashkent city
         ('UZ-QA', "Qashqadaryo", "Кашкадарьинская", "Kashkadarya"), ('UZ-NW', "Navoiy", "Навоийская", "Navoi"), ('UZ-NG', "Namangan", "Наманганская", "Namangan"),
         ('UZ-SA', "Samarqand", "Самаркандская", "Samarkand"), ('UZ-SU', "Surxondaryo", "Сурхандарьинская", "Surkhandarya"), ('UZ-SI', "Sirdaryo", "Сырдарьинская", "Syrdarya"),
         ('UZ-TO', "Toshkent viloyati", "Ташкентская", "Tashkent region"), ('UZ-FA', "Farg'ona", "Ферганская", "Fergana"), ('UZ-XO', "Xorazm", "Хорезмская", "Khorezm")]
+_UZ_ALL = [r[0] for r in _REG]
+_UZ_NO_QR = [i for i in _UZ_ALL if i != 'UZ-QR']
 T(id='yot4', ic='🇺🇿',
   t=L("Mustaqillik - oliy qadriyat", "Независимость — высшая ценность", "Independence, the highest value"),
   why=L("1991 yil 31 avgustda Oliy Kengashning navbatdan tashqari oltinchi sessiyasi O'zbekistonning davlat mustaqilligini e'lon qildi. "
@@ -646,21 +648,127 @@ T(id='yot4', ic='🇺🇿',
        "out carefully, step by step.")),
   ],
   sc=[MAP('uz', [
-        ST(L("Mustaqil O'zbekiston", "Независимый Узбекистан", "Independent Uzbekistan"),
-           L("1991 yil 31 avgust: dunyo xaritasida yana bir mustaqil davlat paydo bo'ldi.", "31 августа 1991 года: на карте мира появилось ещё одно независимое государство.",
-             "31 August 1991: one more independent state appeared on the world map."), hi={'*': '#0099b5'}, focus=(64.5, 41.4, 1)),
-        ST(L("Poytaxt - Toshkent", "Столица — Ташкент", "The capital, Tashkent"), L("Toshkent shahri - davlat poytaxti.", "Город Ташкент — столица государства.", "Tashkent city is the capital."),
-           hi={'UZ-TK': '#c9a227'}, pins=[(69.28, 41.31, L("Toshkent", "Ташкент", "Tashkent"))], focus=(69.3, 41.2, 2.6)),
+        ST(L("1924 yil: O'zbekiston SSR tuzildi", "1924 год: образована Узбекская ССР", "1924: the Uzbek SSR is formed"),
+           L("1924 yil 27 oktyabrda milliy-hududiy chegaralanish natijasida O'zbekiston SSR tuzildi. Uning tarkibida Tojikiston ASSR ham bor edi, "
+             "poytaxt - Samarqand. Qoraqalpog'iston bu paytda respublika tarkibida emas edi. Chegaralar bugungi chiziqlar bilan, taxminiy ko'rsatilgan.",
+             "27 октября 1924 года в результате национально-территориального размежевания образована Узбекская ССР. В её составе была и "
+             "Таджикская АССР, столица — Самарканд. Каракалпакстан тогда в республику не входил. Границы показаны приблизительно, сегодняшними линиями.",
+             "On 27 October 1924 the national-territorial delimitation created the Uzbek SSR. The Tajik ASSR was part of it, and the capital was "
+             "Samarkand. Karakalpakstan was not yet part of the republic. The borders are shown approximately, with today's lines."),
+           show=_UZ_NO_QR + ['TJK'], all=True, cap=(66.96, 39.65, L("Poytaxt: Samarqand", "Столица: Самарканд", "Capital: Samarkand")), focus=(67.0, 39.9, .9)),
+        ST(L("1929-1930: Tojikiston ajraldi, poytaxt Toshkentga", "1929–1930: Таджикистан отделился, столица — Ташкент", "1929-1930: Tajikistan separates, Tashkent becomes the capital"),
+           L("1929 yilda Tojikiston ASSR alohida ittifoqdosh respublika - Tojikiston SSR bo'ldi, Xo'jand okrugi ham unga o'tdi. 1930 yilda "
+             "O'zbekiston SSR poytaxti Samarqanddan Toshkentga ko'chirildi.",
+             "В 1929 году Таджикская АССР стала отдельной союзной республикой — Таджикской ССР, к ней отошёл и Ходжентский округ. В 1930 году "
+             "столицу Узбекской ССР перенесли из Самарканда в Ташкент.",
+             "In 1929 the Tajik ASSR became a separate union republic, the Tajik SSR, and the Khujand district passed to it. In 1930 the capital "
+             "of the Uzbek SSR moved from Samarkand to Tashkent."),
+           show=_UZ_NO_QR, all=True, cap=(69.28, 41.31, L("Poytaxt: Toshkent", "Столица: Ташкент", "Capital: Tashkent")), focus=(66.5, 40.4, 1)),
+        ST(L("1936 yil: Qoraqalpog'iston qo'shildi", "1936 год: присоединение Каракалпакстана", "1936: Karakalpakstan joins"),
+           L("1936 yilda Qoraqalpog'iston ASSR O'zbekiston SSR tarkibiga kirdi. Shundan beri respublika hududi bugungi shakliga yaqin. Keyingi "
+             "yillardagi kichik chegara o'zgarishlarini o'qituvchi tekshirsin.",
+             "В 1936 году Каракалпакская АССР вошла в состав Узбекской ССР. С тех пор территория республики близка к нынешней. Небольшие "
+             "изменения границ в последующие годы — проверить преподавателю.",
+             "In 1936 the Karakalpak ASSR became part of the Uzbek SSR. Since then the republic's land has been close to today's. Small border "
+             "changes in later years are for the teacher to check."),
+           show=_UZ_ALL, all=True, lift=['UZ-QR'], cap=(69.28, 41.31, L("Poytaxt: Toshkent", "Столица: Ташкент", "Capital: Tashkent")), focus=(64.5, 41.2, 1)),
+        ST(L("1991 yil: Mustaqil O'zbekiston", "1991 год: независимый Узбекистан", "1991: independent Uzbekistan"),
+           L("1991 yil 31 avgust: dunyo xaritasida yana bir mustaqil davlat paydo bo'ldi - O'zbekiston Respublikasi. Uning tarkibida "
+             "Qoraqalpog'iston Respublikasi, 12 viloyat va poytaxt Toshkent shahri bor.",
+             "31 августа 1991 года на карте мира появилось ещё одно независимое государство — Республика Узбекистан. В её составе Республика "
+             "Каракалпакстан, 12 областей и столица — город Ташкент.",
+             "31 August 1991: one more independent state appeared on the world map, the Republic of Uzbekistan. It is made up of the Republic of "
+             "Karakalpakstan, 12 regions and the capital, Tashkent city."),
+           show=_UZ_ALL, all=True, allnames=True, cap=(69.28, 41.31, L("Poytaxt: Toshkent", "Столица: Ташкент", "Capital: Tashkent")), focus=(64.5, 40.9, 1)),
+        ST(L("Poytaxt - Toshkent", "Столица — Ташкент", "The capital, Tashkent"),
+           L("Toshkent - mamlakatning eng katta shahri va poytaxti. 2009 yilda shaharning 2200 yilligi nishonlandi. Balandligi 375 metr bo'lgan "
+             "Toshkent teleminorasi 1985 yilda qurib bitkazilgan.",
+             "Ташкент — крупнейший город и столица страны. В 2009 году отмечалось 2200-летие города. Ташкентская телебашня высотой 375 метров "
+             "достроена в 1985 году.",
+             "Tashkent is the country's largest city and its capital. Its 2200th anniversary was marked in 2009. The Tashkent TV tower, 375 metres "
+             "tall, was completed in 1985."),
+           lift=['UZ-TK'], city=True, focus=(69.3, 41.3, 2.6)),
         ST(L("Qoraqalpog'iston Respublikasi", "Республика Каракалпакстан", "The Republic of Karakalpakstan"),
-           L("Qonunning 1-moddasi: O'zbekiston o'z tarkibidagi Qoraqalpog'iston Respublikasi bilan birga mustaqil, demokratik davlat.",
-             "Статья 1 Закона: Узбекистан вместе с входящей в его состав Республикой Каракалпакстан — независимое демократическое государство.",
-             "Article 1 of the Law: Uzbekistan, together with the Republic of Karakalpakstan within it, is an independent democratic state."),
-           hi={'UZ-QR': '#3a86ff'}, pins=[(59.6, 42.46, L("Nukus", "Нукус", "Nukus"))], focus=(58.8, 43.0, 1.5)),
-        ST(L("12 viloyat", "12 областей", "12 regions"), L("Viloyatlar birin-ketin yonadi: Andijondan Qashqadaryogacha.", "Области загораются по очереди: от Андижанской до Кашкадарьинской.",
-             "The regions light up one by one, from Andijan to Kashkadarya."), seq=[r[0] for r in _REG[2:]], names={r[0]: L(r[1], r[2], r[3]) for r in _REG}, focus=(64.5, 41.0, 1)),
-        ST(L("Farg'ona vodiysi", "Ферганская долина", "The Fergana valley"), L("Andijon, Namangan va Farg'ona viloyatlari - eng zich aholili hudud.",
-             "Андижанская, Наманганская и Ферганская области — самый густонаселённый край.", "Andijan, Namangan and Fergana: the most densely peopled land."),
-           hi={'UZ-AN': '#e76f51', 'UZ-NG': '#f4a261', 'UZ-FA': '#e9c46a'}, focus=(71.6, 40.8, 3)),
+           L("Qonunning 1-moddasi: O'zbekiston o'z tarkibidagi Qoraqalpog'iston Respublikasi bilan birga mustaqil, demokratik davlat. "
+             "Qoraqalpog'iston mamlakat hududining qariyb 37 foizini egallaydi; poytaxti Nukusda 1966 yilda I. Savitskiy asos solgan san'at muzeyi bor.",
+             "Статья 1 Закона: Узбекистан вместе с входящей в его состав Республикой Каракалпакстан — независимое демократическое государство. "
+             "Каракалпакстан занимает около 37% территории страны; в его столице Нукусе есть музей искусств, основанный И. Савицким в 1966 году.",
+             "Article 1 of the Law: Uzbekistan, together with the Republic of Karakalpakstan within it, is an independent democratic state. "
+             "Karakalpakstan covers about 37% of the country; its capital Nukus has the art museum founded by I. Savitsky in 1966."),
+           lift=['UZ-QR'], focus=(59.4, 43.0, 1.6)),
+        ST(L("Farg'ona vodiysi", "Ферганская долина", "The Fergana valley"),
+           L("Andijon, Namangan va Farg'ona viloyatlari birga Farg'ona vodiysini tashkil qiladi. Vodiyni har tomondan tog'lar o'rab turadi; bu - "
+             "mamlakatning eng zich aholili hududi. Zahiriddin Muhammad Bobur 1483 yilda Andijonda tug'ilgan; Marg'ilon ipagi va Rishton "
+             "kulolchiligi mashhur.",
+             "Андижанская, Наманганская и Ферганская области вместе образуют Ферганскую долину. Долину со всех сторон окружают горы; это самый "
+             "густонаселённый край страны. Захириддин Мухаммад Бабур родился в Андижане в 1483 году; знамениты маргиланский шёлк и риштанская керамика.",
+             "The Andijan, Namangan and Fergana regions together make up the Fergana valley. Mountains surround it on every side; it is the most "
+             "densely peopled part of the country. Zahiriddin Muhammad Babur was born in Andijan in 1483; Margilan silk and Rishtan pottery are famous."),
+           lift=['UZ-AN', 'UZ-NG', 'UZ-FA'], seqd=True, grp=(71.6, 41.25, L("Farg'ona vodiysi", "Ферганская долина", "The Fergana valley")), focus=(71.6, 40.8, 3)),
+        ST(L("Voha: Qashqadaryo va Surxondaryo", "Оазис: Кашкадарья и Сурхандарья", "The oasis: Kashkadarya and Surkhandarya"),
+           L("Janubdagi Qashqadaryo va Surxondaryo viloyatlari - qadimiy vohalar. Amir Temur 1336 yilda Shahrisabz (Kesh) yonida tug'ilgan, "
+             "Shahrisabzning tarixiy markazi YuNESKO ro'yxatida. Termiz shahrining 2500 yilligi 2002 yilda nishonlangan.",
+             "Кашкадарьинская и Сурхандарьинская области на юге — древние оазисы. Амир Темур родился в 1336 году близ Шахрисабза (Кеша), "
+             "исторический центр Шахрисабза — в списке ЮНЕСКО. 2500-летие Термеза отмечалось в 2002 году.",
+             "The southern Kashkadarya and Surkhandarya regions are ancient oases. Amir Temur was born in 1336 near Shahrisabz (Kesh), whose "
+             "historic centre is on the UNESCO list. Termez marked its 2500th anniversary in 2002."),
+           lift=['UZ-QA', 'UZ-SU'], seqd=True, grp=(66.6, 37.6, L("Voha", "Оазис", "The oasis")), focus=(66.9, 38.4, 2.3)),
+        ST(L("Toshkent viloyati", "Ташкентская область", "The Tashkent region"),
+           L("Poytaxtni o'rab turgan viloyat. Chimyon tog'lari va Chorvoq suv ombori - sevimli dam olish maskanlari; Olmaliq kon-metallurgiya "
+             "kombinati mis va boshqa metallar beradi.",
+             "Область вокруг столицы. Чимганские горы и Чарвакское водохранилище — любимые места отдыха; Алмалыкский горно-металлургический "
+             "комбинат даёт медь и другие металлы.",
+             "The region around the capital. The Chimgan mountains and the Charvak reservoir are favourite places to rest; the Almalyk "
+             "mining and metallurgical plant produces copper and other metals."),
+           lift=['UZ-TO'], focus=(70.0, 41.2, 3)),
+        ST(L("Sirdaryo viloyati", "Сырдарьинская область", "The Syrdarya region"),
+           L("Viloyat Sirdaryo daryosi nomi bilan atalgan, markazi - Guliston. Uning yerlari Mirzacho'lda: sho'r cho'l kanallar bilan "
+             "sug'orilib, paxta va g'alla dalalariga aylantirilgan.",
+             "Область названа по реке Сырдарье, центр — Гулистан. Её земли — в Голодной степи (Мирзачуль): солончаковую степь оросили "
+             "каналами и превратили в поля хлопка и зерна.",
+             "The region is named after the Syr Darya river; its centre is Guliston. Its land lies in the Hungry Steppe (Mirzachul): the salty "
+             "steppe was watered by canals and turned into cotton and grain fields."),
+           lift=['UZ-SI'], focus=(68.7, 40.5, 3.6)),
+        ST(L("Jizzax viloyati", "Джизакская область", "The Jizzakh region"),
+           L("Jizzax yonidagi tor dara - \"Temur darvozasi\" - qadimdan Samarqandga boradigan yo'l edi. Zomin tog'lari va archazorlari "
+             "mashhur dam olish maskani.",
+             "Узкое ущелье у Джизака — «Ворота Тамерлана» — с древности было дорогой на Самарканд. Зааминские горы и арчовые леса — "
+             "известное место отдыха.",
+             "The narrow gorge near Jizzakh, \"Tamerlane's Gate\", has been the road to Samarkand since ancient times. The Zaamin mountains and "
+             "juniper forests are a well-known place to rest."),
+           lift=['UZ-JI'], focus=(67.9, 40.2, 2.8)),
+        ST(L("Samarqand viloyati", "Самаркандская область", "The Samarkand region"),
+           L("Samarqand - dunyoning eng qadimiy shaharlaridan biri: 2007 yilda uning 2750 yilligi nishonlandi. Registon maydoni va XV asrda "
+             "qurilgan Ulug'bek rasadxonasi shu yerda; shahar YuNESKO ro'yxatida \"Madaniyatlar chorrahasi\" nomi bilan.",
+             "Самарканд — один из древнейших городов мира: в 2007 году отмечалось его 2750-летие. Здесь площадь Регистан и обсерватория "
+             "Улугбека XV века; город в списке ЮНЕСКО как «Перекрёсток культур».",
+             "Samarkand is one of the oldest cities in the world: its 2750th anniversary was marked in 2007. The Registan square and Ulugh Beg's "
+             "15th-century observatory are here; the city is on the UNESCO list as the \"Crossroads of Cultures\"."),
+           lift=['UZ-SA'], focus=(66.5, 39.7, 3)),
+        ST(L("Buxoro viloyati", "Бухарская область", "The Bukhara region"),
+           L("Buxoroning 2500 yilligi 1997 yilda nishonlandi; shaharning tarixiy markazi 1993 yildan YuNESKO ro'yxatida. X asrda qurilgan "
+             "Ismoil Somoniy maqbarasi va 1127 yilda qurilgan Minorai Kalon shu yerda.",
+             "2500-летие Бухары отмечалось в 1997 году; исторический центр города — в списке ЮНЕСКО с 1993 года. Здесь мавзолей Исмаила "
+             "Самани X века и минарет Калян, построенный в 1127 году.",
+             "Bukhara marked its 2500th anniversary in 1997; its historic centre has been on the UNESCO list since 1993. The 10th-century "
+             "mausoleum of Ismail Samani and the Kalyan minaret, built in 1127, are here."),
+           lift=['UZ-BU'], focus=(63.8, 40.0, 2)),
+        ST(L("Navoiy viloyati", "Навоийская область", "The Navoi region"),
+           L("Alisher Navoiy nomi bilan atalgan. Navoiy shahriga 1958 yilda asos solingan, viloyat 1982 yilda tashkil topgan. Qizilqumdagi "
+             "Muruntov - dunyodagi eng katta ochiq oltin konlaridan biri.",
+             "Названа именем Алишера Навои. Город Навои основан в 1958 году, область образована в 1982 году. Мурунтау в Кызылкуме — один "
+             "из крупнейших в мире открытых золотых рудников.",
+             "Named after Alisher Navoi. The city of Navoi was founded in 1958 and the region formed in 1982. Muruntau in the Kyzylkum is one "
+             "of the largest open-pit gold mines in the world."),
+           lift=['UZ-NW'], focus=(64.2, 41.6, 2)),
+        ST(L("Xorazm viloyati", "Хорезмская область", "The Khorezm region"),
+           L("Qadimiy Xorazm davlati o'lkasi, markazi - Urganch. Xivadagi Ichan qal'a 1990 yilda O'zbekistonda birinchi bo'lib YuNESKO "
+             "ro'yxatiga kiritilgan. Algebra asoschisi al-Xorazmiy shu o'lkadan.",
+             "Земля древнего Хорезма, центр — Ургенч. Ичан-Кала в Хиве в 1990 году первой в Узбекистане внесена в список ЮНЕСКО. Отсюда родом "
+             "аль-Хорезми, основатель алгебры.",
+             "The land of ancient Khorezm; its centre is Urgench. Itchan Kala in Khiva was the first site in Uzbekistan put on the UNESCO list, "
+             "in 1990. Al-Khwarizmi, the founder of algebra, came from here."),
+           lift=['UZ-XO'], focus=(60.7, 41.4, 3.4)),
       ], names={r[0]: L(r[1], r[2], r[3]) for r in _REG}),
       BARS('%', [(L("Qatnashdi", "Участвовали", "Turnout"), 94.1), (L("Mustaqillik uchun", "За независимость", "For independence"), 98.2),
                  (L("Prezident: I. Karimov", "Президент: И. Каримов", "President: I. Karimov"), 86.0)], [
@@ -2224,7 +2332,7 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
-    'yot4': ['table', 'donut'],          'yot5': ['vote'],                   'yot6': ['train', 'globe', 'dash'],
+    'yot4': ['wood', 'donut'],             'yot5': ['vote'],                   'yot6': ['train', 'pop', 'dash'],  
     'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['gears', 'rank'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'rivers', 'scroll'], 'yot12': ['tree', 'helix'],
 })

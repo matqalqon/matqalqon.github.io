@@ -1703,6 +1703,114 @@
     return barsOut(s, go, tick, sc, { min: 6, far: 700 });
   };
 
+  // =============================================================================================== MAP: Uzbekistan in wood
+  // owner, 2026-12-23 (photos of a backlit wooden map and a political map): each region is its own piece of wood, cut along its
+  // border and lit from below, so light leaks through the seams; a step lifts its regions, their light turns to their own colour
+  // and a spark runs round their border. Steps can show the republic of another year: st.show lists the pieces that were the
+  // republic then (plus 'TJK' for 1924-29), st.cap puts its capital. look 'pop' is the bright political map, 'wood' the wooden one.
+  STY.map = {};
+  function uzBoard(sc, look) {
+    const pop = look === 'pop', S = 2, K = Math.cos(41 * PI / 180), C0 = [64.5, 41.2];
+    const X = lon => (lon - C0[0]) * K * S, Z = lat => -(lat - C0[1]) * S, W3 = (lon, lat, y = 0) => new THREE.Vector3(X(lon), y, Z(lat));
+    const s = stage(pop ? '#bfe1f2' : '#15100c', 0, 0); s.fog = null;
+    s.background = pop ? skyTex('#d9eef8', '#9fcde6') : skyTex('#231811', '#0b0806'); if (!pop) dim(s, .5, 1.1); else dim(s, .75, 1.6);
+    const lang = { uz: 0, ru: 1, en: 2 }[o.lang()] || 0, nm = id => { const n = sc.names && sc.names[id]; return n ? tx(n) : (UZN[id] ? tx(UZN[id]) : id); };
+    // the board: neighbours engraved on it (dark wood) or painted (pale)
+    const B = { l0: 51.5, l1: 77.5, a0: 34.2, a1: 48.2 }, BW = X(B.l1) - X(B.l0), BH = Z(B.a0) - Z(B.a1);
+    const boardT = canvasTex(2048, Math.round(2048 * BH / BW), (g, w, h) => {
+      const cx = lon => (lon - B.l0) / (B.l1 - B.l0) * w, cy = lat => (B.a1 - lat) / (B.a1 - B.a0) * h;
+      if (pop) { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#a8d5ec'); gr.addColorStop(1, '#86c1e0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+      else { g.drawImage(woodTex('#3a271a', '#1c120b').userData.c, 0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, w, h); }
+      for (const c of GEO.ca) { if (c.id === 'UZB') continue; g.beginPath(); c.r.forEach(r => { g.moveTo(cx(r[0][0]), cy(r[0][1])); r.forEach(p => g.lineTo(cx(p[0]), cy(p[1]))); g.closePath(); });
+        g.fillStyle = pop ? '#f3efe4' : 'rgba(120,85,50,.35)'; g.fill(); g.strokeStyle = pop ? '#9aa5ad' : 'rgba(255,200,130,.25)'; g.lineWidth = 3; g.stroke(); }
+      g.strokeStyle = pop ? 'rgba(80,140,190,.6)' : 'rgba(120,170,230,.35)'; g.lineCap = 'round';
+      for (const k in GEO.rivers) { g.lineWidth = ['amu', 'syr'].includes(k) ? 6 : 3; for (const ln of GEO.rivers[k]) { g.beginPath(); ln.forEach((p, i) => i ? g.lineTo(cx(p[0]), cy(p[1])) : g.moveTo(cx(p[0]), cy(p[1]))); g.stroke(); } }
+      g.fillStyle = pop ? '#7fbde0' : 'rgba(60,110,170,.45)'; for (const lk of GEO.lakes) { g.beginPath(); lk.r.forEach((p, i) => i ? g.lineTo(cx(p[0]), cy(p[1])) : g.moveTo(cx(p[0]), cy(p[1]))); g.fill(); }
+      // the neighbours' names, cut into the board
+      g.textAlign = 'center'; g.font = `700 ${Math.round(w * .022)}px ${pop ? FONT : SERIF}`; g.fillStyle = pop ? 'rgba(60,70,80,.55)' : 'rgba(255,215,160,.35)';
+      [['KAZ', 66, 46.4], ['KGZ', 74.8, 41.6], ['TJK', 70.6, 38.4], ['TKM', 59.2, 39.2], ['AFG', 66.5, 35.6]].forEach(([id, lo, la]) => g.fillText((UZN[id] ? tx(UZN[id]) : id).toUpperCase(), cx(lo), cy(la)));
+    });
+    const board = new THREE.Mesh(new RoundedBoxGeometry(BW + 1.2, .6, BH + 1.2, 3, .25), [0, 1, 2, 3, 4, 5].map(k => k === 2 ? new THREE.MeshStandardMaterial({ map: boardT, roughness: .7 }) : mat(pop ? '#e7e2d6' : '#2a1c12', { roughness: .6 })));
+    board.position.set(X((B.l0 + B.l1) / 2), -.3, Z((B.a0 + B.a1) / 2)); board.receiveShadow = true; s.add(board);
+    // the pieces
+    const TONES = pop ? ['#f6bd60', '#84a59d', '#f28482', '#90be6d', '#f9c74f', '#577590', '#e76f51', '#43aa8b', '#bc6c25', '#7b9acc', '#f4a261', '#b5838d', '#2a9d8f', '#e9c46a', '#9d4edd']
+      : ['#b07a45', '#9a6535', '#c08a52', '#8a5a30', '#a8743f', '#bf9160', '#94643a', '#b8834a', '#a06a3a', '#c79a62', '#8f5f34', '#b27d48', '#9c6b3d', '#c2925a', '#a7784a'];
+    const LED = ['#ffb347', '#6fd3ff', '#ff6b8b', '#9dff7a', '#ffd166', '#7c9cff', '#ff8a3d', '#3dffc8', '#f7a1ff', '#ffe066', '#66e0ff', '#ff9f68', '#b4ff66', '#ff7aa8', '#8affd6'];
+    const grain = woodTex('#a8743f', '#5a3a1e'); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.repeat.set(.09, .09);
+    const IDS = GEO.uzr.map(c => c.id).concat(['TJK']), PC = {};
+    IDS.forEach((id, k) => {
+      const c = id === 'TJK' ? GEO.ca.find(x => x.id === 'TJK') : GEO.uzr.find(x => x.id === id); if (!c) return;
+      const shapes = []; let big = [];
+      c.r.forEach(r => { if (r.length < 3) return; if (r.length > big.length) big = r; const sh = new THREE.Shape(); r.forEach((p, i) => { const x = X(p[0]), y = -Z(p[1]); i ? sh.lineTo(x, y) : sh.moveTo(x, y); }); shapes.push(sh); });
+      const tall = id === 'UZ-TK' ? .95 : .55, geo = new THREE.ExtrudeGeometry(shapes, { depth: tall, bevelEnabled: true, bevelThickness: .05, bevelSize: .04, bevelSegments: 2, curveSegments: 1 }); geo.rotateX(-PI / 2);
+      geo.computeBoundingBox(); const bb = geo.boundingBox, cxm = (bb.min.x + bb.max.x) / 2, czm = (bb.min.z + bb.max.z) / 2;
+      const sh = id === 'UZ-TK' ? .9 : .975; geo.translate(-cxm, 0, -czm); geo.scale(sh, 1, sh); geo.translate(cxm, 0, czm);
+      const m = pop ? new THREE.MeshStandardMaterial({ color: col(TONES[k % TONES.length]), roughness: .45, emissive: 0x000000 })
+        : new THREE.MeshStandardMaterial({ map: grain, color: col(TONES[k % TONES.length]), roughness: .5, emissive: 0x000000 });
+      const mesh = new THREE.Mesh(geo, m); mesh.castShadow = mesh.receiveShadow = true; s.add(mesh);
+      // the light under it, seen through the seams
+      const ug = new THREE.Mesh(new THREE.ShapeGeometry(shapes), new THREE.MeshBasicMaterial({ color: col('#2a1a08'), transparent: true, opacity: 1 })); ug.geometry.rotateX(-PI / 2); ug.position.y = .02; s.add(ug);
+      const at = c.lx != null ? [c.lx, c.ly] : id === 'TJK' ? [70.6, 38.7] : (() => { let x = 0, y = 0; big.forEach(p => { x += p[0]; y += p[1]; }); return [x / big.length, y / big.length]; })();
+      const path = big.map(p => W3(p[0], p[1])), L = lab(`<b>${esc(nm(id))}</b>`, W3(at[0], at[1], 1.4), 'rg'); L.a = 0;
+      PC[id] = { mesh, ug, m, at, path, L, led: LED[k % LED.length], y: 0, on: false, gone: id === 'TJK', base: m.color.clone() };
+      if (id === 'TJK') { mesh.visible = ug.visible = false; }
+    });
+    // sparks that run round the borders of the lit regions
+    const sparks = Array.from({ length: 4 }, () => { const g2 = glow('#ffffff', 1.1, .95); g2.visible = false; s.add(g2); return { g: g2, p: null, ph: Math.random() }; });
+    // the capital: a gold star on a pin
+    const starSh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .22 : .5, a = PI / 2 + i * PI / 5; i ? starSh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : starSh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+    const star = new THREE.Mesh(new THREE.ExtrudeGeometry(starSh, { depth: .12, bevelEnabled: false }), new THREE.MeshStandardMaterial({ color: 0xffd34d, metalness: .8, roughness: .25, emissive: 0x664400 })); star.visible = false; s.add(star);
+    const capL = lab('', new THREE.Vector3(), 'rg cap'); capL.a = 0;
+    // Tashkent: a beam of light, rings that spread, and the TV tower (375 m) rising from the city
+    const TK = W3(69.28, 41.31), beam = new THREE.Mesh(new THREE.CylinderGeometry(.18, .5, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    beam.position.copy(TK).add(new THREE.Vector3(0, 7, 0)); s.add(beam);
+    const rings = [0, 1, 2].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 48), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); r.rotation.x = -PI / 2; r.position.copy(TK).add(new THREE.Vector3(0, 1.05, 0)); s.add(r); return r; });
+    const tower = new THREE.Group(), steel = mat('#d9dde2', { metalness: .7, roughness: .3 });
+    { const mast = new THREE.Mesh(new THREE.CylinderGeometry(.03, .1, 3.2, 10), steel); mast.position.y = 1.6; [0, 1, 2].forEach(k => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(.025, .04, 1.4, 6), steel); const a = k * 2 * PI / 3; leg.position.set(Math.cos(a) * .22, .6, Math.sin(a) * .22); leg.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); tower.add(leg); });
+      const pod = new THREE.Mesh(new THREE.SphereGeometry(.16, 16, 10), mat('#3a7bd5', { metalness: .5, roughness: .25, emissive: 0x112244 })); pod.scale.y = .7; pod.position.y = 2.1;
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(.02, .8, 6), mat('#ff4444', { emissive: 0x660000 })); tip.position.y = 3.6; tower.add(mast, pod, tip); }
+    tower.position.copy(TK).add(new THREE.Vector3(0, .95, 0)); tower.scale.setScalar(.001); s.add(tower);
+    const GL = lab('', new THREE.Vector3(), 'rg grp'); GL.a = 0;   // a group's name (Farg'ona vodiysi, ...)
+    let cur = -1, tkOn = 0, live = [], pinsNow = [];
+    const pinMesh = () => { const g = new THREE.Group(), h = new THREE.Mesh(new THREE.SphereGeometry(.28, 16, 12), mat('#e63946', { roughness: .3, emissive: 0x440000 })), n = new THREE.Mesh(new THREE.ConeGeometry(.12, .9, 10), mat('#e63946')); h.position.y = 1; n.rotation.x = PI; n.position.y = .45; g.add(h, n); g.traverse(m => { m.castShadow = true; }); return g; };
+    function go(i, dur = 1500) {
+      const st = Object.assign({}, sc.st[i] || {}), d = dur ? 1 : 0; cur = i;
+      // steps written for the older map: hi colours regions ('*' = all), pins mark places
+      if (!st.lift && st.hi) { st.lift = Object.keys(st.hi).filter(k => k !== '*'); if (st.hi['*']) st.all = true; }
+      const show = st.show ? new Set(st.show) : null, lift = new Set(st.lift || (st.seq ? [].concat(st.seq) : []));
+      pinsNow.forEach(q => { s.remove(q.m); q.L.a = 0; q.L.on = false; }); pinsNow = (st.pins || []).map(([lo, la, n2]) => { const m = pinMesh(); m.position.copy(W3(lo, la, 1)); s.add(m); const L = lab(`📍 ${esc(tx(n2))}`, W3(lo, la, 2.2), 'pin'); return { m, L }; });
+      Object.entries(PC).forEach(([id, p]) => {
+        const inn = show ? show.has(id) : id !== 'TJK', up = lift.has(id) || (st.all && inn);
+        const y0 = p.y, y1 = !inn ? -1.2 : up ? (id === 'UZ-TK' && st.city ? .9 : .45) : 0, c0 = p.m.emissive.clone(), lc = col(p.led), wantE = up && !st.all ? lc.clone().multiplyScalar(pop ? .1 : .07) : new THREE.Color(0);
+        const g0 = p.ug.material.color.clone(), g1 = !inn ? col('#000000') : up ? lc : col(pop ? '#ffffff' : (st.all ? p.led : '#3a2a10')).multiplyScalar(st.all && !up ? .45 : 1);
+        if (inn) { p.mesh.visible = p.ug.visible = true; }
+        tween(d ? 1100 : 1, k => { p.y = y0 + (y1 - y0) * k; p.mesh.position.y = p.y; p.m.emissive.lerpColors(c0, wantE, k); p.ug.material.color.lerpColors(g0, g1, k); p.ug.material.opacity = inn ? 1 : 1 - k; }, d ? (st.seqd ? [...lift].indexOf(id) * 250 : 0) : 0,
+          () => { if (!inn) { p.mesh.visible = p.ug.visible = false; } });
+        p.L.a = (lift.has(id) && !st.nolab) || (st.allnames && inn && id !== 'UZ-TK') ? 1 : 0; p.L.p = W3(p.at[0], p.at[1], 1.4 + (up ? .5 : 0)); p.L.e.classList.toggle('on', up);
+      });
+      live = [...lift].filter(id => PC[id]).slice(0, 4); sparks.forEach((sp, k) => { sp.p = live[k] ? PC[live[k]] : null; sp.g.visible = !!sp.p; if (sp.p) sp.g.material.color = col(sp.p.led); });
+      // the capital of that year
+      if (st.cap) { const [lo, la, n2] = st.cap; star.visible = true; const to = W3(lo, la, 1.8); if (d && capL.a) { const fr = star.position.clone(); tween(1200, k => { star.position.lerpVectors(fr, to, k); star.position.y = to.y + Math.sin(k * PI) * 2; }); } else star.position.copy(to);
+        capL.e.innerHTML = `⭐ ${esc(tx(n2))}`; capL.p = () => star.position.clone().add(new THREE.Vector3(0, .9, 0)); capL.a = 1; } else { star.visible = false; capL.a = 0; }
+      if (st.grp) { GL.e.innerHTML = esc(tx(st.grp[2])); GL.p = W3(st.grp[0], st.grp[1], 2); GL.a = 1; } else GL.a = 0;
+      // Tashkent's reveal
+      const tw0 = tkOn, tw1 = st.city ? 1 : 0; if (tw0 !== tw1) tween(d ? 1400 : 1, k => { tkOn = tw0 + (tw1 - tw0) * k; tower.scale.setScalar(Math.max(.001, tkOn * .55)); beam.material.opacity = .28 * tkOn; });
+      // the camera: the whole country, or the step's focus (lon, lat, zoom)
+      const f = st.focus || [64.5, 40.8, 1], tg = W3(f[0], f[1]), dist = 25 / Math.pow(f[2] || 1, pop ? .45 : .7);
+      camAt(tg.clone().add(new THREE.Vector3(0, dist * .9, dist * .45)), tg, dur ? 1500 : 0);
+    }
+    function tick(t) {
+      sparks.forEach((sp, k) => { if (!sp.p) return; const P2 = sp.p.path, n2 = P2.length; if (n2 < 2) return; const q = ((t * .12 + k * .25 + sp.ph) % 1) * n2, a = Math.floor(q), b = (a + 1) % n2, f = q - a;
+        sp.g.position.lerpVectors(P2[a], P2[b], f); sp.g.position.y = sp.p.y + .7; sp.g.scale.setScalar(1 + Math.sin(t * 9) * .15); });
+      if (star.visible) star.rotation.y = t * 1.2;
+      if (tkOn > .01) rings.forEach((r, k) => { const q = (t * .45 + k / 3) % 1; r.scale.setScalar(.3 + q * 2.6); r.material.opacity = (1 - q) * .8 * tkOn; }); else rings.forEach(r => { r.material.opacity = 0; });
+    }
+    star.rotation.x = -PI / 2;
+    return { s, go, tick, n: sc.st.length, min: 6, far: 220, dark: !pop };
+  }
+  STY.map.wood = sc => uzBoard(sc, 'wood');
+  STY.map.pop = sc => uzBoard(sc, 'pop');
+
   // =============================================================================================== MAP LOOKS
   // one map engine (mapScene), six looks: the museum table, a modern atlas, the Earth at night, a hologram, an old parchment,
   // hexagon tiles, and the globe. A look sets the paint, the raised countries, the pins and the arcs.
