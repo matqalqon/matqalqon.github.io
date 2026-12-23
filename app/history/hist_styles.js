@@ -1069,7 +1069,7 @@
     const flat = i => { const p = PH(i); if (p === 'parl') return parlSVG(sc, i); const at = ORD.indexOf(p);
       const nodes = ORD.map((q, k) => { const x = 70 + k * 143, on = k === at, past = k < at; return `<g style="opacity:${on || past ? 1 : .45}"><circle cx="${x}" cy="120" r="${on ? 46 : 34}" fill="${on ? '#1a5e94' : past ? '#cfe3f3' : '#eef1f4'}" stroke="#1a5e94" stroke-width="3"/><text x="${x}" y="${on ? 136 : 131}" font-size="${on ? 42 : 30}" text-anchor="middle">${ICON[q]}</text><text x="${x}" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#1b2633">${esc(tx((sc.st[ORD.indexOf(q)] || {}).t || ''))}</text></g>`; }).join('');
       return { html: `<svg class="vote" viewBox="0 0 1000 240" style="width:100%;height:100%;background:#f7f9fb"><line x1="70" y1="120" x2="928" y2="120" stroke="#cfd8e3" stroke-width="6"/><line x1="70" y1="120" x2="${70 + at * 143}" y2="120" stroke="#1a5e94" stroke-width="6"/>${nodes}</svg>` }; };
-    const O = schOut(s, go, tickF, sc, { min: .2, far: 120000, flat }); O.zoom = 1; return O;
+    const O = schOut(s, go, tickF, sc, { min: .2, far: 120000, flat }); O.zoom = 1; O.lim = true; return O;   // its own zoom limits per phase (LIM)
   };
 
   // ------------------------------------------------------------------------------------------- diagram: planets round a sun

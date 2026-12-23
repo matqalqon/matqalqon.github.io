@@ -89,13 +89,18 @@ function histStage(o) {
   }
   // the camera each step asks for, a little further out than the scene says (owner 2026-12-23: slides open zoomed out, so what is on
   // the desk is seen), times the zoom the reader chose: once they zoom in or out, the next steps keep that zoom
-  let ZOOM = 1, WANT = 0;
+  // owner 2026-12-23: "don't let the users go outside the borders of the world": on every slide the reader may zoom out to 1.45 times
+  // the step's own view at most, and may move the view no further than 0.7 of that distance from what the step shows (a scene with
+  // its own limits, SC.lim, or a field box, SC.box, keeps those instead)
+  let ZOOM = 1, WANT = 0, MX0 = 1e9, ANCH = null, ANR = 0, CAMMOVE = 0;
   function camAt(pos, tgt, dur = 1400) {
-    const f = (SC && SC.zoom != null ? SC.zoom : 1.15) * ZOOM, d = pos.clone().sub(tgt), L = d.length(), mx = ctl.maxDistance || 1e9, mn = ctl.minDistance || 0;
+    const z = SC && SC.zoom != null ? SC.zoom : 1.15, f = z * ZOOM, d = pos.clone().sub(tgt), L = d.length(), mn = ctl.minDistance || 0;
+    if (SC && !SC.lim) { ctl.maxDistance = Math.min(MX0, Math.max(L * z * 1.45, mn * 1.5)); ANCH = SC.box ? null : tgt.clone(); ANR = L * z * .7; }
+    const mx = ctl.maxDistance || 1e9;
     WANT = clamp(L * f, mn, mx); pos = tgt.clone().add(d.setLength(WANT));
     if (!dur) { cam.position.copy(pos); ctl.target.copy(tgt); return; }
-    const p0 = cam.position.clone(), t0 = ctl.target.clone();
-    tween(dur, k => { cam.position.lerpVectors(p0, pos, k); ctl.target.lerpVectors(t0, tgt, k); });
+    const p0 = cam.position.clone(), t0 = ctl.target.clone(); CAMMOVE++;
+    tween(dur, k => { cam.position.lerpVectors(p0, pos, k); ctl.target.lerpVectors(t0, tgt, k); }, 0, () => { CAMMOVE = Math.max(0, CAMMOVE - 1); });
   }
   const mat = (c, o2 = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .75, metalness: .05 }, o2));
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.c = c; return t; }
@@ -1077,7 +1082,7 @@ function histStage(o) {
       vm.count = c; vm.instanceMatrix.needsUpdate = true;
       hud(now);
     }
-    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 700, max: 190, box: [-90, 90, -65, 65] };
+    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 700, max: 170, box: [-65, 65, -48, 48] };
   }
   // the 2D battle: a staff map seen from above, units as blocks with the usual symbols, arrows for the moves
   function batSVG(sc, i) {
@@ -1125,8 +1130,9 @@ function histStage(o) {
     box.querySelectorAll('.h3d,.hls,.h2d').forEach(e => e.remove());
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov); flat = document.createElement('div'); flat.className = 'h2d'; box.appendChild(flat);
     cam = new THREE.PerspectiveCamera(40, 1.6, .1, 1000); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI * .49;
-    ctl.addEventListener('end', () => setTimeout(() => { if (!WANT) return; const r = cam.position.distanceTo(ctl.target) / WANT; if (Math.abs(r - 1) > .04) { ZOOM = clamp(ZOOM * r, .25, 6); WANT = cam.position.distanceTo(ctl.target); } }, 300));
-    const mk = (STY[sc.k] && STY[sc.k][sc.style]) || MAKE[sc.k] || schScene; SC = mk(sc); SC.view = sc.view; scene = SC.s; cam.far = SC.far || 600; ctl.minDistance = SC.min || 4; ctl.maxDistance = SC.max || (SC.far || 600) * .6;
+    ctl.addEventListener('end', () => setTimeout(() => { if (!WANT) return; const r = cam.position.distanceTo(ctl.target) / WANT; if (Math.abs(r - 1) > .04) { ZOOM = clamp(ZOOM * r, .25, 1.45); WANT = cam.position.distanceTo(ctl.target); } }, 300));
+    const mk = (STY[sc.k] && STY[sc.k][sc.style]) || MAKE[sc.k] || schScene; SC = mk(sc); SC.view = sc.view; scene = SC.s; cam.far = SC.far || 600; ctl.minDistance = SC.min || 4; ctl.maxDistance = MX0 = SC.max || (SC.far || 600) * .6; ANCH = null; CAMMOVE = 0;
+    ctl.addEventListener('change', () => { if (!ANCH || CAMMOVE || SC.lim) return; const t = ctl.target, dv = t.clone().sub(ANCH); if (dv.length() <= ANR) return; dv.setLength(ANR); const nt = ANCH.clone().add(dv), sh = nt.clone().sub(t); t.copy(nt); cam.position.add(sh); });
     // a scene may keep the view on its field: the target stays in box [x0, x1, z0, z1] (owner 2026-12-23: no zooming out of the battle)
     if (SC.box) { const [x0, x1, z0, z1] = SC.box; ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, x0, x1), cz = clamp(t.z, z0, z1); if (cx !== t.x || cz !== t.z) { const dx = cx - t.x, dz = cz - t.z; t.x = cx; t.z = cz; cam.position.x += dx; cam.position.z += dz; } }); }
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
