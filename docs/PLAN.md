@@ -264,7 +264,7 @@ lie where they fell, panels on their army's side, the Tatar card moves to Temur,
 Temur on a long hill with the lake behind; sarissa phalanx, peltasts, xyston riders; texts follow the steps); yot.4 numbers in one column;
 yot.5 commission members sit with their hands on the table, the woman's hair black.
 
-History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics is the current work:
+History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics is finished (both semesters); next: Botany and dentistry, then Cell architecture:
     # Owner's queue (2026-12-23)
     ## Battles (yot.10) - follow each step's text exactly
     - [x] zoom/pan limits all slides
@@ -300,7 +300,7 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
       orange and empty; the course list's open dropdown must close on a second click.
     - Dentistry: replace the purple and yellow balls with proper things on every page; "next" must advance past slide 1.
     - A small Biology section "Cell architecture": plant cell, animal cell, white blood cell, neuron, DNA (the owner's video).
-    ## Physics (owner 2026-12-23, two videos) — IN PROGRESS (History is finished)
+    ## Physics (owner 2026-12-23, two videos) — DONE (both semesters, 30 lectures)
     - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
       apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.
     - [x] `physics.html`: the textbook stage (`app/physics/phys_stage.js`), missions why / theory / experiment / examples / quiz.
@@ -309,9 +309,12 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
       (`apps_elec.js`, `elec.py`: Coulomb and field lines, capacitor, DC circuit, Lorentz force and motor, Biot–Savart and solenoid, induction).
     - [x] Home card ⚛️, admin Topics (open/close each lecture), homework subject, Android copy; `tests/check_physics.py` (every example
       checked, units known to the build, apparatus steps = lecture steps) in the Maths job; `physics(b)` in `check_site.py`.
-    - [ ] Semester 2 (12 lectures: oscillations, EM oscillations, waves, EM waves, interference, diffraction, dispersion and polarisation,
-      quantum optics, solids and bands, semiconductors, p–n junction, the nucleus), `content/physics/sem2.py`.
-    - [ ] Page-turn animation between lectures.
+    - [x] Semester 2, all 12 lectures (`content/physics/sem2.py` = `waves.py` 1–6 + `quant.py` 7–12), each with its own apparatus on a light
+      desk with a felt mat: spring pendulum, LC circuit, wave tank, dipole antenna, Young's slits, grating (`apps_waves.js`); prism and
+      polariser, photocell and the Bohr atom, crystal energy bands, silicon lattice with donors and acceptors, p–n diode, nucleus and
+      decays (`apps_quant.js`).
+    - [x] Page turn between lectures: the old page lifts at the spine, curls over and lands; then the new apparatus is drawn upward
+      out of the page (skipped with reduced motion).
     - **Teacher:** the theory and the dates of discoveries were written from standard textbooks (Savelyev, Trofimova, Halliday); please check.
 
     ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23

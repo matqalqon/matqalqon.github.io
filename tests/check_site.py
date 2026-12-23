@@ -957,7 +957,7 @@ async def physics(b):
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     await pg.goto(PHYSICS_URL + '#s1.1', wait_until='domcontentloaded'); await pg.wait_for_timeout(500)
     n = await pg.evaluate("PHYS.courses.map(c => c.id + ':' + c.topics.length).join(' ')")
-    check('physics: semester 1 has its 18 lectures', n.startswith('s1:18'), n)
+    check('physics: semester 1 has its 18 lectures and semester 2 its 12', n == 's1:18 s2:12', n)
     bad = await pg.evaluate("PHYS.courses.flatMap(c => c.topics).filter(t => !(t.th.length >= 4 && t.ex.length >= 3 && t.quiz.length >= 5 && t.why.uz && t.why.ru && t.why.en && t.sc && t.sc.st.length)).map(t => t.id)")
     check('physics: every lecture has a why, theory slides, worked examples, a quiz and an apparatus, in three languages', not bad, str(bad))
     check('physics: a lecture opens with "why" alone; missions why, theory, drawing, examples, quiz', await pg.evaluate("[...document.querySelectorAll('#panes .pane')].map(p => p.dataset.m).join() === 'why'")

@@ -18,8 +18,8 @@ function physStage(o) {
   const W3 = (uz, ru, en) => ({ uz, ru, en });
   // numbers and units on the apparatus in the reader's language (decimal comma in uz/ru; the same unit names as the build's [unit])
   const UNIT = { m: ['m', 'м'], km: ['km', 'км'], cm: ['sm', 'см'], s: ['s', 'с'], kg: ['kg', 'кг'], g: ['g', 'г'], N: ['N', 'Н'], J: ['J', 'Дж'], W: ['Vt', 'Вт'], Pa: ['Pa', 'Па'], kPa: ['kPa', 'кПа'], K: ['K', 'К'],
-    mol: ['mol', 'моль'], V: ['V', 'В'], A: ['A', 'А'], mA: ['mA', 'мА'], 'Ω': ['Om', 'Ом'], C: ['Kl', 'Кл'], F: ['F', 'Ф'], 'μF': ['mkF', 'мкФ'], T: ['Tl', 'Тл'], mT: ['mTl', 'мТл'], Wb: ['Vb', 'Вб'], H: ['Gn', 'Гн'], Hz: ['Gs', 'Гц'],
-    eV: ['eV', 'эВ'], MeV: ['MeV', 'МэВ'], rad: ['rad', 'рад'], nm: ['nm', 'нм'], mm: ['mm', 'мм'], L: ['l', 'л'], h: ['soat', 'ч'], min: ['min', 'мин'], u: ['m.a.b.', 'а.е.м.'] };
+    mol: ['mol', 'моль'], V: ['V', 'В'], A: ['A', 'А'], mA: ['mA', 'мА'], 'Ω': ['Om', 'Ом'], C: ['Kl', 'Кл'], F: ['F', 'Ф'], 'μF': ['mkF', 'мкФ'], T: ['Tl', 'Тл'], mT: ['mTl', 'мТл'], Wb: ['Vb', 'Вб'], H: ['Gn', 'Гн'], Hz: ['Gts', 'Гц'],
+    eV: ['eV', 'эВ'], MeV: ['MeV', 'МэВ'], rad: ['rad', 'рад'], nm: ['nm', 'нм'], 'μm': ['mkm', 'мкм'], 'μA': ['mkA', 'мкА'], fm: ['fm', 'фм'], pm: ['pm', 'пм'], mm: ['mm', 'мм'], L: ['l', 'л'], h: ['soat', 'ч'], min: ['min', 'мин'], u: ['m.a.b.', 'а.е.м.'] };
   const un = s => { const li = o.lang() === 'uz' ? 0 : o.lang() === 'ru' ? 1 : 2; if (li === 2) return s; return s.replace(/[^/·()²³⁻¹\s]+/g, t => UNIT[t] ? UNIT[t][li] : t); };
   const num = (x, d = 2) => { const s = (+x).toFixed(d); return o.lang() === 'en' ? s : s.replace('.', ','); };
   // ---------------------------------------------------------------------------------------------------- the frame loop
@@ -258,7 +258,26 @@ function physStage(o) {
     // the flap sits over the answer box: the page's canvas y -> world z
     const z = -PD / 2 + (d.flapY - 10) / 1500 * PD; BK.fl.position.set(-PW / 2 - .1, pageY(PW / 2) + .02, z);
   }
+  // the page turn between lectures: a sheet hinged at the spine curls over (owner: "a page turn between topics")
+  const snap = t => { if (!t || !t.userData.c) return null; const s = t.userData.c, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
+  function turnPage(dir, oldC, G) {
+    const front = new THREE.CanvasTexture(dir > 0 ? oldC : BK.RT.userData.c), back = dir > 0 ? BK.LT : (() => { const t = new THREE.CanvasTexture(oldC); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return t; })();
+    [front, back].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
+    const g = new THREE.PlaneGeometry(PW, PD, 40, 1); g.rotateX(-Math.PI / 2); const P = g.attributes.position, D = []; for (let i = 0; i < P.count; i++) D.push(P.getX(i) + PW / 2);
+    const sheet = new THREE.Group(), mF = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: front, roughness: .92, side: THREE.FrontSide })), mB = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: back, roughness: .92, side: THREE.BackSide }));
+    mF.castShadow = true; sheet.add(mF, mB); scene.add(sheet);
+    // the sheet's shape for a turn angle th (0 = on the right page, π = on the left): an arc that curls while it is up
+    const shape = k => { const th = dir > 0 ? Math.PI * k : Math.PI * (1 - k), curl = -1.1 * Math.sin(Math.PI * k) * (dir > 0 ? 1 : -1), N = 40, xs = [0], ys = [0];
+      for (let j = 1; j <= N; j++) { const d = PW * j / N, a = th + curl * (d / PW) * (d / PW); xs.push(xs[j - 1] + Math.cos(a) * PW / N); ys.push(ys[j - 1] + Math.sin(a) * PW / N); }
+      for (let i = 0; i < P.count; i++) { const j = Math.round(D[i] / PW * N); P.setX(i, xs[j]); P.setY(i, PY + .03 + ys[j] + .02 * Math.sin(Math.PI * k)); } P.needsUpdate = true; g.computeVertexNormals(); };
+    shape(0); G.visible = false; if (ov) ov.style.opacity = '0';
+    tween(1100, k => shape(k), 0, () => { scene.remove(sheet); g.dispose(); front.dispose(); if (dir < 0) back.dispose(); [mF, mB].forEach(m => m.material.dispose());
+      // the apparatus rises out of the right page as a sketch drawn upward
+      G.visible = true; G.scale.set(1, .02, 1); tween(700, e => { G.scale.y = Math.max(.02, e); if (ov) ov.style.opacity = String(e); }); });
+  }
+  let lastPg = null;
   function mount(el, sc) {
+    const pg = o.order ? o.order() : 0, same = el.__sc === sc, oldC = BK && !same && lastPg != null ? snap(pg >= lastPg ? BK.RT : BK.LT) : null, dir = lastPg != null && pg < lastPg ? -1 : 1; lastPg = pg;
     box = el; box.__sc = sc; stop(); tw = []; LB = []; cur = -1; INKS.length = 0;
     if (scene) scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (!x || !x.dispose) return; if (x.map) x.map.dispose(); x.dispose(); }); });
     box.querySelectorAll('.h3d,.hls').forEach(e => e.remove());
@@ -290,6 +309,7 @@ function physStage(o) {
       else if (A.click) A.click(rc); };
     size(); if (RO) { RO.disconnect(); RO.observe(box); }
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
+    if (oldC && !(o.still && o.still())) turnPage(dir, oldC, G);
   }
   const api = {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },

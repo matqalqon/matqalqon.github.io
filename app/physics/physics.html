@@ -332,7 +332,7 @@ import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 /*PSTAGE*/
 window.MQPHYS = () => physStage({ lang: () => LANG, sem: () => PHYSX.ST.c + 1, course: () => tx(PHYS.courses[PHYSX.ST.c].t), topic: () => PHYS.courses[PHYSX.ST.c].topics[PHYSX.ST.k],
-  pageNo: () => PHYSX.ST.k + 1, lectureNo: () => (PHYSX.ST.k + 1) + '-' + tx(UI.lect), onStep: (i, n) => PHYSX.onStep(i, n) });
+  pageNo: () => PHYSX.ST.k + 1, order: () => PHYSX.ST.c * 100 + PHYSX.ST.k, still: () => matchMedia('(prefers-reduced-motion: reduce)').matches, lectureNo: () => (PHYSX.ST.k + 1) + '-' + tx(UI.lect), onStep: (i, n) => PHYSX.onStep(i, n) });
 if (window.MQPHYS_PENDING) { window.MQPHYS_PENDING = false; if (PHYSX.ST.open.includes('dr')) PHYSX.go(PHYSX.ST.c, PHYSX.ST.k, true); }
 </script>
 </body>
