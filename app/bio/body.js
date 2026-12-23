@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const D = /*BODY*/null;
@@ -628,11 +629,15 @@ function maleGenitals(skinM) {
   [[pg, 1], [sg, 1]].forEach(([g, k]) => { addCav(g); const x = new THREE.Mesh(g, skinM); x.userData.id = 'skin'; x.userData.realSkin = 'm'; x.userData.det = false; x.userData.gen = k;
     G.skin.add(x); MESHES.push(x); REALSK.m.push(x); });
 }
+// the skin shown: the realistic body (owner's choice) over the skeleton, but in the see-through view the atlas's own skin
+// (BodyParts3D), made around this skeleton, so the glass shell holds the bones exactly (owner, 2026-12-23: the realistic
+// body, its legs set wider than the atlas's, read as four legs through the glass)
 function femSkin() {
-  if (REALSK.m) { const f = FEM.value >= 0.5;
-    G.skin.children.forEach(x => { x.visible = x.userData.realSkin ? (x.userData.realSkin === 'f') === f && (!x.userData.gen || (x.userData.gen === 3) === ST.wear) : false; }); return; }
-  if (FEM.value > 0 && SKP.length) SKP.splice(0).forEach(m => (femGroin(m) || []).forEach(x => { x.material = m.material; x.userData.t = m.userData.t; G.skin.add(x); MESHES.push(x); }));
-  const f = FEM.value >= 0.5; SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; }); }
+  const f = FEM.value >= 0.5, atlas = !REALSK.m || ST.mode === 'glass';
+  if (atlas && FEM.value > 0 && SKP.length) SKP.splice(0).forEach(m => (femGroin(m) || []).forEach(x => { x.material = m.material; x.userData.t = m.userData.t; G.skin.add(x); MESHES.push(x); }));
+  G.skin.children.forEach(x => { x.visible = x.userData.realSkin ? !atlas && (x.userData.realSkin === 'f') === f && (!x.userData.gen || (x.userData.gen === 3) === ST.wear) : atlas; });
+  if (atlas) SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; });
+}
 const FG = { x: 0.45, y0: 5.9, y1: 8.0, z: -0.7, it: 1500, mv: 0.06, grow: 1, pit: 300, dome: 0.08 };   // the groin region (body dm), the moved limit, the passes
 const TMATS = {};   // organ~tissue -> material
 function tmat(id, t) {
@@ -688,9 +693,28 @@ function addModel(root) {
       m.material = tmat(id, t);
       CTX[id] = CTX[id] || { sys, list: [] }; CTX[id].list.push(m); ROOT.add(m); continue; }
     m.material = tmat(id, t); m.userData.id = id; m.userData.t = t; G[id].add(m); MESHES.push(m);
-    if (id === 'skin') { SKP.push(m); femSkin(); }
+    if (id === 'skin') { SKP.push(m); femSkin(); } else lodLater(m);
   }
 }
+// smooth on slow devices (owner, 2026-12-23: "the 3D body overview is very laggy"): every large model also gets a light
+// copy (meshoptimizer: about a third of its triangles, the shape kept within half a percent of its size; the same vertices,
+// only a new index), made a few at a time while the page is idle. The light copies are drawn while the whole body is in
+// view or the body is being turned; the full models when you come close or choose an organ
+const LOD = { q: [], list: [], lo: false, busy: false };
+function lodLater(m) { if (m.geometry.index && m.geometry.index.count > 9000 && !m.geometry.morphAttributes.position) { LOD.q.push(m); lodRun(); } }
+function lodRun() {
+  if (LOD.busy || !LOD.q.length) return; LOD.busy = true;
+  const idle = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 30));
+  MeshoptSimplifier.ready.then(() => idle(function step(dl) {
+    while (LOD.q.length && dl.timeRemaining() > 4) { const m = LOD.q.shift(), g = m.geometry, P = g.attributes.position, f = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) { f[3 * i] = P.getX(i); f[3 * i + 1] = P.getY(i); f[3 * i + 2] = P.getZ(i); }
+      try { const ix = g.index.array, [out] = MeshoptSimplifier.simplify(ix, f, 3, Math.floor(ix.length * 0.33 / 3) * 3, 0.005);
+        if (out.length < ix.length * 0.8) { const lo = new THREE.BufferGeometry(); for (const k in g.attributes) lo.setAttribute(k, g.attributes[k]);
+          lo.setIndex(new THREE.BufferAttribute(ix.BYTES_PER_ELEMENT === 2 ? new Uint16Array(out) : out, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); lo.boundingSphere = g.boundingSphere; lo.boundingBox = g.boundingBox;
+          m.userData.hi = g; m.userData.lo = lo; LOD.list.push(m); if (LOD.lo) m.geometry = lo; } } catch (e) { console.warn('body: lod', e); } }
+    if (LOD.q.length) idle(step); else LOD.busy = false; }));
+}
+function lodSet(lo) { if (LOD.lo === lo) return; LOD.lo = lo; LOD.list.forEach(m => { m.geometry = lo ? m.userData.lo : m.userData.hi; }); DRAW.dirty = true; }
 // heartbeat and breathing: scale the heart about its centre and the lungs about their tops
 const ANIM = {};
 function pivot(id, anchor) {
@@ -1012,7 +1036,7 @@ const SOFT = (id, m) => id === 'ear' || id === 'nose' || (id === 'teeth' && m.us
 // chosen organ (or system) stays solid and glowing in its place, so you see where it sits in the whole body
 const XRAY = '#7cc8ff';
 function applyLook() {
-  DRAW.dirty = true;
+  DRAW.dirty = true; femSkin();
   const glass = ST.mode === 'glass', f = focusIds(), solo = !glass && ST.focus && ST.focus.kind === 'organ';
   // load the muscle or skin models the first time they are needed
   D.org.forEach(o => { const want = solo ? f.has(o.id) : visible(o.id) || (f && f.has(o.id) && sexOK(o.id)) || (glass && o.sys === 'skin'); if (want) loadPack(packOf(o.id)); });
@@ -1367,6 +1391,7 @@ function frame(now) {
   if (ST.sel && G[ST.sel]) { const gl = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(now / 420)); G[ST.sel].traverse(m => { if (!m.isMesh) return; const U = m.material.userData.U; if (U) U.uGlow.value = gl; else if (m.material.emissive && m.material.colorWrite !== false) m.material.emissiveIntensity = gl * 0.6; }); }
   controls.update();
   const moving = DRAW.busy === 1 || (DRAW.busy > 1 && now - DRAW.busy < 800) || fly || first || FEM.value % 1 !== 0;
+  lodSet(DRAW.busy === 1 || (!ST.sel && !(ST.focus && ST.focus.kind === 'organ') && camera.position.distanceTo(controls.target) > 16));
   const live = ST.anim || ST.sel || TOUR.on, gap = now - DRAW.last;
   // what a drawn frame costs here (the time to the next frame after a draw): on a slow device the page draws less
   // often, so taps, scrolling and the panels stay quick (a frame never takes more than about a third of the time when still)
@@ -1392,4 +1417,4 @@ $('homeA').href = 'index.html#home';
 // for tests and tools: tests/check_site.py (body)
 const ready = loadPack('core');
 const loadAll = () => Promise.all(['core', 'musc', 'skin'].map(loadPack)).then(realSkins);
-window.BODY = { DRAW, applyLook, SKF, REALSK, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
+window.BODY = { DRAW, LOD, applyLook, SKF, REALSK, TOUR, startTour, stopTour, tourStep, D, G, DET, DETAIL, REALDONE, FEM, heartScale, beat: () => beat, get controls() { return controls; }, ST, ORG, SPEC, ANIM, ready, loadAll, shapeCheck, LOADED, openOrgan, openSpec, setFocus, pick: (x, y) => pick({ clientX: x, clientY: y }), camera, scene, renderer };
