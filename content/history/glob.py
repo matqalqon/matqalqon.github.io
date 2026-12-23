@@ -1427,15 +1427,15 @@ T(id='glob11', ic='🕌',
        "History opened, and the memory of the victims of repression was restored.")),
     (L("YuNESKO ro'yxati", "Список ЮНЕСКО", "The UNESCO list"),
      L("Ma'ruza: Xivadagi Ichan qal'a (1990), Buxoroning tarixiy markazi (1993), Shahrisabzdagi Temur va temuriylar davri yodgorliklari "
-       "(2001) va Samarqand markazidagi yodgorliklar (2002) Jahon merosi ro'yxatiga kiritilgan. O'zbekiston YuNESKOga 1993 yilda a'zo bo'ldi "
+       "(2001) va Samarqand markazidagi yodgorliklar (2002) Jahon merosi ro'yxatiga kiritilgan (YuNESKO ro'yxatida: Shahrisabz 2000, Samarqand 2001 - o'qituvchi tekshirsin). O'zbekiston YuNESKOga 1993 yilda a'zo bo'ldi "
        "va sohadagi asosiy xalqaro hujjatlarga qo'shildi. Shu yil Jahon turizm tashkilotiga ham a'zo bo'ldi; 1994 yilda BMT va YuNESKO "
        "ko'magida \"Ipak yo'li\" xalqaro seminari o'tkazildi.",
        "Лекция: Ичан-кала в Хиве (1990), исторический центр Бухары (1993), памятники эпохи Темура и Темуридов в Шахрисабзе (2001) и "
-       "памятники центра Самарканда (2002) внесены в Список всемирного наследия. Узбекистан вступил в ЮНЕСКО в 1993 году и присоединился "
+       "памятники центра Самарканда (2002) внесены в Список всемирного наследия (по списку ЮНЕСКО: Шахрисабз — 2000, Самарканд — 2001; учителю проверить). Узбекистан вступил в ЮНЕСКО в 1993 году и присоединился "
        "к основным международным документам отрасли. В том же году он вступил во Всемирную туристскую организацию; в 1994 году при "
        "поддержке ООН и ЮНЕСКО прошёл международный семинар «Шёлковый путь».",
        "The lecture: Itchan Kala in Khiva (1990), the historic centre of Bukhara (1993), the monuments of the Temur and Timurid era in "
-       "Shahrisabz (2001) and the monuments of central Samarkand (2002) are on the World Heritage List. Uzbekistan joined UNESCO in 1993 "
+       "Shahrisabz (2001) and the monuments of central Samarkand (2002) are on the World Heritage List (UNESCO's list gives Shahrisabz 2000 and Samarkand 2001; for the teacher to check). Uzbekistan joined UNESCO in 1993 "
        "and signed the field's main international instruments. That year it also joined the World Tourism Organisation; in 1994 a \"Silk "
        "Road\" seminar was held with UN and UNESCO support.")),
     (L("Milliy ro'yxat raqamlarda", "Национальный список в цифрах", "The national register in numbers"),
@@ -1470,20 +1470,25 @@ T(id='glob11', ic='🕌',
        "to tourism: from 1 February 2019 citizens of 76 countries may enter visa-free for 30 days.")),
   ],
   sc=[MAP('uz', [
-        ST(L("Jahon merosi xaritada", "Всемирное наследие на карте", "World heritage on the map"), L("To'rt shahar YuNESKO ro'yxatida.", "Четыре города в списке ЮНЕСКО.",
-           "Four cities on the UNESCO list."), focus=(63.5, 40.5, 1.2)),
-        ST(L("1990: Xiva, Ichan qal'a", "1990: Хива, Ичан-кала", "1990: Khiva, Itchan Kala"), L("Birinchi bo'lib ro'yxatga kirgan.", "Внесена первой.", "The first to be listed."),
-           pins=[_p(60.36, 41.38, "Ichan qal'a", "Ичан-кала", "Itchan Kala")], focus=(60.4, 41.4, 2.6)),
-        ST(L("1993: Buxoro", "1993: Бухара", "1993: Bukhara"), L("Tarixiy markaz.", "Исторический центр.", "The historic centre."),
+        ST(L("Jahon merosi", "Всемирное наследие", "World heritage"), L("YuNESKO Jahon merosi ro'yxatida O'zbekistonning to'rtta tarixiy shahar markazi bor: Xiva, Buxoro, Shahrisabz va Samarqand. O'zbekiston YuNESKOga 1993 yilda a'zo bo'ldi; ro'yxatga kirish yodgorlikni butun insoniyat merosi deb tan olish va uni asrash majburiyatini anglatadi.",
+           "В Списке всемирного наследия ЮНЕСКО четыре исторических центра Узбекистана: Хива, Бухара, Шахрисабз и Самарканд. Узбекистан вступил в ЮНЕСКО в 1993 году; включение в список означает признание памятника наследием всего человечества и обязательство его сохранять.",
+           "UNESCO's World Heritage List holds four historic city centres of Uzbekistan: Khiva, Bukhara, Shahrisabz and Samarkand. Uzbekistan joined UNESCO in 1993; a place on the list recognises a site as the heritage of all humanity and binds the country to preserve it."), focus=(63.5, 40.5, 1.2)),
+        ST(L("1990: Xiva, Ichan qal'a", "1990: Хива, Ичан-кала", "1990: Khiva, Itchan Kala"), L("Xivaning ichki shahri - Ichan qal'a - 1990 yilda O'zbekistondan birinchi bo'lib ro'yxatga kirdi. Uni balandligi 10 metrga yaqin xom g'isht devor o'rab turadi; ichida Juma masjidi, madrasalar, maqbaralar va XIX asr boshida Olloqulixon qurdirgan saroylar saqlangan.",
+           "Внутренний город Хивы — Ичан-кала — в 1990 году первым из Узбекистана вошёл в список. Его окружает стена из сырцового кирпича высотой около 10 метров; внутри сохранились Джума-мечеть, медресе, мавзолеи и дворцы, построенные в начале XIX века Аллакули-ханом.",
+           "Khiva's inner town, Itchan Kala, was the first site of Uzbekistan to be listed, in 1990. A mud-brick wall about 10 metres high surrounds it; inside stand the Juma Mosque, madrasas, mausoleums and the palaces built by Allakuli Khan early in the 19th century."),
+           pins=[_p(60.36, 41.38, "Ichan qal'a 1990", "Ичан-кала 1990", "Itchan Kala 1990")], focus=(60.4, 41.4, 2.6)),
+        ST(L("1993: Buxoro", "1993: Бухара", "1993: Bukhara"), L("Buxoroning tarixiy markazi 1993 yilda ro'yxatga kirdi: shahar 2000 yildan ortiq yoshda. Unda X asrdagi Ismoil Somoniy maqbarasi, 1127 yilda qurilgan Minorai Kalon va Poi Kalon majmuasi, Ark qal'asi turibdi - O'rta Osiyo shahar qurilishining eng yaxlit namunalaridan biri.",
+           "Исторический центр Бухары внесён в список в 1993 году: городу более 2000 лет. Здесь стоят мавзолей Исмаила Самани X века, минарет Калян 1127 года и ансамбль Пои-Калян, крепость Арк — один из самых цельных образцов среднеазиатского города.",
+           "The historic centre of Bukhara was listed in 1993: the city is more than 2,000 years old. It holds the 10th-century Samanid Mausoleum, the Kalon Minaret of 1127 with the Poi Kalon ensemble and the Ark fortress, one of the most complete examples of a Central Asian city."),
            pins=[_p(60.36, 41.38, "Xiva 1990", "Хива 1990", "Khiva 1990"), _p(64.42, 39.77, "Buxoro 1993", "Бухара 1993", "Bukhara 1993")], focus=(62.4, 40.6, 1.6)),
-        ST(L("2001: Shahrisabz", "2001: Шахрисабз", "2001: Shahrisabz"), L("Temur va temuriylar davri yodgorliklari.", "Памятники эпохи Темура и Темуридов.",
-           "Monuments of the Temur and Timurid era."),
-           pins=[_p(60.36, 41.38, "Xiva 1990", "Хива 1990", "Khiva 1990"), _p(64.42, 39.77, "Buxoro 1993", "Бухара 1993", "Bukhara 1993"),
-                 _p(66.83, 39.05, "Shahrisabz 2001", "Шахрисабз 2001", "Shahrisabz 2001")], focus=(63.5, 40.2, 1.3)),
-        ST(L("2002: Samarqand", "2002: Самарканд", "2002: Samarkand"), L("Markazdagi tarixiy yodgorliklar - \"madaniyatlar chorrahasi\".", "Исторические памятники центра.",
-           "The historic monuments of the centre."),
-           pins=[_p(60.36, 41.38, "Xiva 1990", "Хива 1990", "Khiva 1990"), _p(64.42, 39.77, "Buxoro 1993", "Бухара 1993", "Bukhara 1993"),
-                 _p(66.83, 39.05, "Shahrisabz 2001", "Шахрисабз 2001", "Shahrisabz 2001"), _p(66.96, 39.65, "Samarqand 2002", "Самарканд 2002", "Samarkand 2002")], focus=(63.5, 40.2, 1.3)),
+        ST(L("2000: Shahrisabz", "2000: Шахрисабз", "2000: Shahrisabz"), L("Shahrisabzning tarixiy markazi 2000 yilda ro'yxatga kirdi. Amir Temur 1336 yilda shu yerda tug'ilgan; u 1380 yilda Oqsaroy saroyini qurdira boshlagan, uning ulkan peshtoqi qoldiqlari hozir ham turibdi. Dorus-Saodat va Dorut-Tilovat majmualari ham temuriylar davriga oid. (Ma'ruzada 2001 yil deb berilgan.)",
+           "Исторический центр Шахрисабза внесён в список в 2000 году. Здесь в 1336 году родился Амир Темур; в 1380 году он начал строить дворец Ак-Сарай, остатки его огромного портала стоят и сегодня. Комплексы Дорус-Саодат и Дорут-Тиловат также эпохи Тимуридов. (В лекции указан 2001 год.)",
+           "The historic centre of Shahrisabz was listed in 2000. Amir Temur was born here in 1336; in 1380 he began the Ak-Saray palace, and the remains of its huge portal still stand. The Dorus-Saodat and Dorut-Tilovat ensembles also date from the Timurids. (The lecture gives 2001.)"),
+           pins=[_p(60.36, 41.38, "Xiva 1990", "Хива 1990", "Khiva 1990"), _p(64.42, 39.77, "Buxoro 1993", "Бухара 1993", "Bukhara 1993"), _p(66.83, 39.05, "Shahrisabz 2000", "Шахрисабз 2000", "Shahrisabz 2000")], focus=(63.5, 40.2, 1.3)),
+        ST(L("2001: Samarqand", "2001: Самарканд", "2001: Samarkand"), L("\"Samarqand - madaniyatlar chorrahasi\" 2001 yilda ro'yxatga kirdi: qadimiy Afrosiyob, Registon maydoni, Bibixonim masjidi, Shohi Zinda, Go'ri Amir va Ulug'bek rasadxonasi. Shahar 2750 yildan ortiq tarixga ega. (Ma'ruzada 2002 yil deb berilgan.)",
+           "«Самарканд — перекрёсток культур» внесён в список в 2001 году: древний Афрасиаб, площадь Регистан, мечеть Биби-Ханым, Шахи-Зинда, Гур-Эмир и обсерватория Улугбека. Городу более 2750 лет. (В лекции указан 2002 год.)",
+           "\"Samarkand - Crossroad of Cultures\" was listed in 2001: ancient Afrasiab, Registan Square, the Bibi-Khanym Mosque, Shah-i-Zinda, Gur-e-Amir and Ulugh Beg's observatory. The city is more than 2,750 years old. (The lecture gives 2002.)"),
+           pins=[_p(60.36, 41.38, "Xiva 1990", "Хива 1990", "Khiva 1990"), _p(64.42, 39.77, "Buxoro 1993", "Бухара 1993", "Bukhara 1993"), _p(66.83, 39.05, "Shahrisabz 2000", "Шахрисабз 2000", "Shahrisabz 2000"), _p(66.96, 39.65, "Samarqand 2001", "Самарканд 2001", "Samarkand 2001")], focus=(63.5, 40.2, 1.3)),
       ]),
       BARS(L("obyekt", "объектов", "sites"), [
         (L("Arxeologiya", "Археология", "Archaeology"), 4748), (L("Arxitektura", "Архитектура", "Architecture"), 2250),
@@ -1496,8 +1501,8 @@ T(id='glob11', ic='🕌',
         "Which Uzbek site was the first on the UNESCO list?"),
       [L("Xivadagi Ichan qal'a", "Ичан-кала в Хиве", "Itchan Kala in Khiva"), L("Samarqand markazi", "Центр Самарканда", "Central Samarkand"),
        L("Shahrisabz", "Шахрисабз", "Shahrisabz"), L("Toshkent", "Ташкент", "Tashkent")], 0,
-      L("1990 yilda; Buxoro 1993, Shahrisabz 2001, Samarqand 2002.", "В 1990 году; Бухара — 1993, Шахрисабз — 2001, Самарканд — 2002.",
-        "In 1990; Bukhara 1993, Shahrisabz 2001, Samarkand 2002.")),
+      L("1990 yilda; Buxoro 1993, Shahrisabz 2000, Samarqand 2001.", "В 1990 году; Бухара — 1993, Шахрисабз — 2000, Самарканд — 2001.",
+        "In 1990; Bukhara 1993, Shahrisabz 2000, Samarkand 2001.")),
     Q(L("Milliy reestrga kiritilgan obyektlarga nisbatan qanday qoida bor?", "Какое правило действует для объектов национального реестра?", "What rule applies to sites in the national register?"),
       [L("Ularni garovga yoki ipotekaga qo'yib bo'lmaydi", "Их нельзя закладывать или отдавать в ипотеку", "They cannot be pledged or mortgaged"),
        L("Ularni buzish mumkin", "Их можно сносить", "They may be demolished"),
@@ -2028,12 +2033,12 @@ T(id='glob12', ic='🪆',
        "student's task is to assess, analytically, the current state and prospects of the relationship.")),
   ],
   sc=[TL([
-        EV('1992.03.20', L("Diplomatik munosabatlar", "Дипотношения", "Diplomatic relations"), L("O'rnatildi.", "Установлены.", "Established."), '🤝', '#3a86ff'),
-        EV('1992.05.30', L("Do'stlik shartnomasi", "Договор о дружбе", "Friendship treaty"), L("Toshkentda imzolandi.", "Подписан в Ташкенте.", "Signed in Tashkent."), '📜', '#3a86ff'),
-        EV('2004.06.16', L("Strategik hamkorlik", "Стратегическое партнёрство", "Strategic partnership"), L("Shartnoma (1-ma'ruza).", "Договор (лекция 1).", "Treaty (lecture 1)."), '📜', '#c9a227'),
-        EV('2005.11.14', L("Ittifoqchilik", "Союзнические отношения", "Allied relations"), L("Shartnoma (1-ma'ruza).", "Договор (лекция 1).", "Treaty (lecture 1)."), '🛡️', '#9b2226'),
-        EV('2012.06.04', L("Deklaratsiya", "Декларация", "Declaration"), L("Strategik hamkorlikni chuqurlashtirish.", "Об углублении стратегического партнёрства.", "Deepening strategic partnership."), '📘', '#c9a227'),
-        EV('2020.12', L("YeOII kuzatuvchisi", "Наблюдатель ЕАЭС", "EAEU observer"), L("Ma'ruzadan tashqari.", "Вне лекции.", "Beyond the lecture."), '👁️', '#7c5cff'),
+        EV('1992.03.20', L("Diplomatik munosabatlar", "Дипотношения", "Diplomatic relations"), L("1992 yil 20 martda O'zbekiston va Rossiya Federatsiyasi o'rtasida diplomatik munosabatlar o'rnatildi: ikki mustaqil davlat bir-birini teng huquqli sherik sifatida tan oldi va elchixonalar ochildi.", "20 марта 1992 года Узбекистан и Российская Федерация установили дипломатические отношения: два независимых государства признали друг друга равноправными партнёрами и открыли посольства.", "On 20 March 1992 Uzbekistan and the Russian Federation established diplomatic relations: two independent states recognised each other as equal partners and opened embassies."), '🤝', '#3a86ff'),
+        EV('1992.05.30', L("Do'stlik shartnomasi", "Договор о дружбе", "Friendship treaty"), L("1992 yil 30 mayda Toshkentda davlatlararo munosabatlar asoslari, do'stlik va hamkorlik to'g'risidagi shartnoma imzolandi - ikki davlat munosabatlarining huquqiy poydevori: suverenitet, hududiy yaxlitlik va ichki ishlarga aralashmaslikni hurmat qilish.", "30 мая 1992 года в Ташкенте подписан Договор об основах межгосударственных отношений, дружбе и сотрудничестве — правовой фундамент отношений: уважение суверенитета, территориальной целостности и невмешательство во внутренние дела.", "On 30 May 1992 the Treaty on the Foundations of Interstate Relations, Friendship and Cooperation was signed in Tashkent: the legal foundation of the relationship, built on respect for sovereignty, territorial integrity and non-interference."), '📜', '#3a86ff'),
+        EV('2004.06.16', L("Strategik hamkorlik", "Стратегическое партнёрство", "Strategic partnership"), L("2004 yil 16 iyunda Strategik sheriklik to'g'risidagi shartnoma imzolandi: siyosat, iqtisod, xavfsizlik va madaniyatda uzoq muddatli hamkorlik, yoqilg'i-energetika va transport loyihalari.", "16 июня 2004 года подписан Договор о стратегическом партнёрстве: долгосрочное сотрудничество в политике, экономике, безопасности и культуре, проекты в энергетике и транспорте.", "On 16 June 2004 the Treaty on Strategic Partnership was signed: long-term cooperation in politics, the economy, security and culture, with energy and transport projects."), '📜', '#c9a227'),
+        EV('2005.11.14', L("Ittifoqchilik", "Союзнические отношения", "Allied relations"), L("2005 yil 14 noyabrda Moskvada Ittifoqchilik munosabatlari to'g'risidagi shartnoma imzolandi: tomonlardan biriga tajovuz bo'lsa, o'zaro yordam ko'rsatish va xavfsizlikda yaqin hamkorlik.", "14 ноября 2005 года в Москве подписан Договор о союзнических отношениях: взаимная помощь при агрессии против одной из сторон и тесное сотрудничество в безопасности.", "On 14 November 2005 the Treaty on Allied Relations was signed in Moscow: mutual help if either side is attacked, and close cooperation on security."), '🛡️', '#9b2226'),
+        EV('2012.06.04', L("Deklaratsiya", "Декларация", "Declaration"), L("2012 yil 4 iyunda prezidentlar strategik sheriklikni chuqurlashtirish to'g'risidagi deklaratsiyani imzoladi; shu hujjatlar - 2004, 2005 va 2012 yillardagi - bugungi munosabatlarning asosidir.", "4 июня 2012 года президенты подписали Декларацию об углублении стратегического партнёрства; документы 2004, 2005 и 2012 годов — основа нынешних отношений.", "On 4 June 2012 the presidents signed the Declaration on Deepening the Strategic Partnership; the 2004, 2005 and 2012 documents are the basis of today's relations."), '📘', '#c9a227'),
+        EV('2020.12', L("YeOII kuzatuvchisi", "Наблюдатель ЕАЭС", "EAEU observer"), L("2020 yil dekabrda O'zbekiston Yevroosiyo iqtisodiy ittifoqida kuzatuvchi maqomini oldi: a'zo bo'lmasdan, ittifoq yig'ilishlarida qatnashish va savdo qoidalari bilan tanishish imkoniyati. (Ma'ruzadan tashqari; o'qituvchi tekshirsin.)", "В декабре 2020 года Узбекистан получил статус наблюдателя в Евразийском экономическом союзе: без членства — участие в заседаниях и знакомство с торговыми правилами. (Вне лекции; учителю проверить.)", "In December 2020 Uzbekistan became an observer of the Eurasian Economic Union: without membership, it takes part in meetings and learns the union's trade rules. (Beyond the lecture; for the teacher to check.)"), '👁️', '#7c5cff'),
       ]),
       MAP('world', [
         ST(L("Ikki mamlakat", "Две страны", "Two countries"), L("Moskva va Toshkent.", "Москва и Ташкент.", "Moscow and Tashkent."), hi={'UZB': '#13a58a', 'RUS': '#3a86ff'},
@@ -2090,9 +2095,9 @@ TOPICS.sort(key=lambda t: int(t['id'][4:]))
 
 # each scene's look (no look more than twice in the course; app/history/hist_styles.js)
 STYLES = styles(TOPICS, {
-    'glob1': ['table', 'road', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['parch', 'city'],
-    'glob4': ['orbit', 'coins'],             'glob5': ['jars', 'atlas'],         'glob6': ['coins', 'holo'],
-    'glob7': ['night', 'gallery'],           'glob8': ['hex', 'jars'],           'glob9': ['table', 'bubbles', 'helix'],
-    'glob10': ['orbit', 'holo'],             'glob11': ['parch', 'donut'],       'glob12': ['scroll', 'atlas', 'bridge'],
-    'glob13': ['globe', 'city', 'stones'],   'glob14': ['night', 'tree'],        'glob15': ['hex', 'bars', 'train'],
+    'glob1': ['table', 'pillars', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
+    'glob4': ['assembly', 'coins'],             'glob5': ['port', 'atlas'],         'glob6': ['cash', 'holo'],
+    'glob7': ['plaza', 'gallery'],           'glob8': ['route', 'jars'],           'glob9': ['plaza', 'bubbles', 'helix'],
+    'glob10': ['fort', 'holo'],             'glob11': ['heritage', 'donut'],       'glob12': ['strata', 'atlas', 'bridge'],
+    'glob13': ['globe', 'city', 'stones'],   'glob14': ['route', 'tree'],        'glob15': ['amu', 'bars', 'train'],
 })

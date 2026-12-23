@@ -268,30 +268,31 @@ Still to do, in order (history first; Physics only after history is finished):
     # Owner's queue (2026-12-23)
     ## Battles (yot.10) - follow each step's text exactly
     - [x] zoom/pan limits all slides
-    - panels on the side of their army (all battles); swap card moves (Tatars -> Temur)
-    - Polytimetus: Macedonians left, Sogdians right; consistent names; castle on rocks, only big "Marokanda" label;
+    - [x] panels on the side of their army (all battles); swap card moves (Tatars -> Temur)
+    - [x] Polytimetus: Macedonians left, Sogdians right; consistent names; castle on rocks, only big "Marokanda" label;
       better trees/grass/water; phalanx with sarissas, xyston riders, peltasts; Sogdian foot (no hoplites); strict formations;
       step3 circle not through blue; step4 red to river, blue follows; step5 red across river, ambush from all sides; step6 few blue run to city
-    - deaths: fall realistically, stay where they fell, no respawn, both sides lose
-    - Indus: no collisions; Mongols lose men; longer river; leap into water not ground; camera centred
-    - Shirak: Darius from left straight; Shirak orange; camera centred
-    - Ankara: Temur on a long hill, longer lake; Bayezid climbs; step18 title "Betrayal in Bayezid's army"; Tatar card to Temur;
+    - [x] deaths: fall realistically, stay where they fell, no respawn, both sides lose
+    - [x] Indus: no collisions; Mongols lose men; longer river; leap into water not ground; camera centred
+    - [x] Shirak: Darius from left straight; Shirak orange; camera centred
+    - [x] Ankara: Temur on a long hill, longer lake; Bayezid climbs; step18 title "Betrayal in Bayezid's army"; Tatar card to Temur;
       step19 fight + deaths then Serbs flee; Tatars attack; Bayezid army bigger
-    - gallery (yot.10 timeline): light hides the picture; realistic pictures per window
+    - gallery (yot.10 timeline): realistic pictures per window — still waiting: Wikimedia answers 429 to this session and Sketchfab has no scans of these monuments
     ## Other
-    - yot.4 board: % labels not aligned with bars
-    - yot.5: hands; woman's hair black
+    - [x] yot.4 board: % labels not aligned with bars
+    - [x] yot.5: hands; woman's hair black
     - [x] yot.7 medals: year + competition shown, brighter gold/silver/bronze, count-up numbers
     - [x] yot.7 stamps: after the lens passes, remove it and move to the next stamp
     - [x] yot.11 map: Kokand khanate, Caspian sea name (and the desk no longer shows through the paper when zoomed in)
-    - yot.11 school: a real school (Sketchfab), chalkboard writing Jadid ideas one by one; what kind of independence
+    - [x] yot.11 school: a real classroom (Sketchfab), chalk writes the Jadid ideas one by one on its board, arrows to the awakening and to independence; the last step says what kind (autonomy in 1917, full independence in 1991); longer, sourced step texts
     - [x] yot.11 texts longer: 1906 papers, 1913 Behbudiy, slide 17 Qodiriy/Cho'lpon/Fitrat (where/why killed); slide 18 emblem not "UZ", text "Yangi va Mustaqil davlat barpo etildi"
     - [x] yot.12: trees bad -> tall real tree (Sketchfab), remove back trees
     - [x] yot.9: the gears became a mountain climbed in five camps, two climbers, real oaks, clouds, the flag of Uzbekistan on the summit; long sourced texts
     - [x] yot.6: the real CHS2 locomotive and coaches (Sketchfab), real oaks behind the line only, signs never mirrored, dates written out
       ("18 noyabr 1991 yil") on signs and on every timeline card, big topic icons over the stations, bigger labels
     - [x] stage: a tween started inside another tween was dropped (the Afrosiyob train never appeared); now kept
-    - from earlier: yot.5 route/CEC/hall, yot.1 places; yot.10 gallery paintings (Wikimedia rate-limited: retry)
+    - [x] from earlier: yot.5 route (no yellow line or beams), the hall (seats rise to 120, then 150 split 135 + 15, lamps in each group's colour, a tally board, a speaker at the rostrum, darker); yot.1 places (the Kalon minaret of Bukhara, a Sketchfab scan, on an old-town hill with flat roofs and blue domes); every ball-and-stick tree is now the real oak
+    - from earlier: yot.10 gallery paintings (Wikimedia rate-limited: retry)
 
     ## Botany and dentistry (owner 2026-12-23, 16 photos) — after History and Physics
     - Botany module 1 and 2: every topic gets real step animations, not only 3D views (cell, mitosis, tissues, xylem/phloem, root,
@@ -305,20 +306,20 @@ Still to do, in order (history first; Physics only after history is finished):
 
     ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23
     Next task after the current queue: check every Globallashuv topic and slide one by one; no design or animation repeated; no 2D toggle left (2D button still shows on glob topics); zoom limits on every slide; not dark, not zoomed out; fewer maps (maps are used too often in Globallashuv).
-    - glob.1: world zoomable out on the CA map; old flag-pole timeline (replace).
-    - glob.3: dark wooden-table world map; remove 2D.
-    - glob.4: solar system: planets → flags/emblems of the organizations (UN, EU, OSCE, WTO, SCO, UNWTO); realistic background; better animation.
-    - glob.5: old cylinders (GSP) — new design.
-    - glob.6: coins → count USD banknotes; better background.
-    - glob.7: dark night world map, zoomed out — replace.
-    - glob.8: hex map, zoomed out — remove the map, something related instead.
-    - glob.9: map again — replace.
-    - glob.10: solar system again — new creative design.
-    - glob.11: map again (parchment) — replace.
-    - glob.12: scroll + desk → other design and desk; zoom limits; longer texts: diplomatic relations with whom, friendship treaty with whom (Russia; facts to check).
-    - glob.13: old earth model → the real Earth (as yot.8); better animations.
-    - glob.14: dark zoomed-out night map → replace with a creative design.
-    - glob.15: hex map → creative layout that tells the story.
+    - ✅ glob.1: zoom bounded on every slide (camAt limits); the timeline is now a colonnade rising one column per event.
+    - ✅ glob.3: Tashkent airport: a split-flap departures board names the partners, white airliners (Sketchfab, CC BY) take off west or east.
+    - ✅ glob.4: a summit hall: horseshoe table, desk flags, and each organisation's banner unrolling on the wall (UN globe and olive branches, EU twelve stars; the others by name).
+    - ✅ glob.5: GSP/GSP+ goods as shipping containers lowered by a gantry crane on a quay.
+    - ✅ glob.6: banded bundles of dollar notes on a bright marble bank counter.
+    - ✅ glob.7: a stone square of country banners round Uzbekistan; arcs fly as comets between them.
+    - ✅ glob.8: railways laid across a green steppe between stations, trains running.
+    - ✅ glob.9: banner square (as glob.7, a different course look count: 2).
+    - ✅ glob.10: a fortress on the steppe: Central Asia the keep, each organisation a watchtower with banner and beacon, walls rising between allies.
+    - ✅ glob.11: a brick courtyard by a pool under the Kalon minaret; a carved stele rises per UNESCO site, with longer texts. **Teacher:** the lecture gives Shahrisabz 2001 and Samarkand 2002; UNESCO's list gives 2000 and 2001 — the steps and quiz now use UNESCO's years and note the lecture's.
+    - ✅ glob.12: timeline as rock strata; long texts for 1992 (relations, 20 March; friendship treaty, 30 May, Tashkent), 2004, 2005, 2012, 2020 (EAEU observer: teacher to check).
+    - ✅ glob.13: the same NASA Earth as yot.8.
+    - ✅ glob.14: railways and trains (Uzbekistan's links east and west).
+    - ✅ glob.15: railways, the Amu Darya and the Friendship Bridge at Termez (1982).
 
     ## AFTER History is fully finished (not before): Physics
     - File: /root/.claude/uploads/61b4d303-4c91-5a0a-8468-bb8c8e955505/50b53786-Fizika_kunduzgi.docx (topics list). Copy into its own untrusted dir and read with python -I.
