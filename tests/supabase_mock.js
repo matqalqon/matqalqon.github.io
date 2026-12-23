@@ -145,7 +145,7 @@ export function createClient() {
           s.calls.push('oauth:' + provider + ':' + JSON.stringify((options && options.queryParams) || {}));
           let u = s.users.find(x => x.email === g.email);
           if (!u) { u = { id: 'u' + (s.users.length + 1), email: g.email }; s.users.push(u);
-            s.profiles.push({ id: u.id, email: g.email, full_name: g.name || '', student_group: '', role: 'student', created_at: new Date().toISOString(), last_seen: null }); }
+            s.profiles.push({ id: u.id, email: g.email, full_name: g.name || '', student_group: '', role: 'student', kind: '', created_at: new Date().toISOString(), last_seen: null }); }
           s.session = { user: { id: u.id, email: g.email } }; });
         back(to + '#access_token=mock&token_type=bearer');
         return { data: { provider, url: 'https://accounts.google.com/mock' }, error: null }; },

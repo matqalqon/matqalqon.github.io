@@ -503,3 +503,15 @@ do $$ begin
     execute 'alter publication supabase_realtime add table public.homeworks';
   end if;
 end $$;
+
+-- =====================================================================================================
+-- "Who are you?" asked once on the first sign-in: kind = '' (not asked yet), 'student' or 'teacher'.
+-- Choosing 'teacher' gives no rights: it is a request an admin approves in the admin panel (role stays
+-- 'student' until then; only an admin changes roles, see guard_profile). Safe to run again.
+-- =====================================================================================================
+alter table public.profiles add column if not exists kind text not null default '';
+do $$ begin
+  alter table public.profiles add constraint profiles_kind_check check (kind in ('', 'student', 'teacher'));
+exception when duplicate_object then null; end $$;
+update public.profiles set kind = 'teacher' where role in ('teacher', 'admin') and kind = '';   -- staff already chosen
+grant update (kind) on public.profiles to authenticated;

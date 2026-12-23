@@ -34,7 +34,7 @@ input:focus{outline:2px solid rgba(19,165,138,.35);border-color:var(--acc)}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0 4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw}#toast.bad{background:var(--bad)}
 .foot{color:var(--mut);font-size:12px;margin-top:16px;text-align:center;max-width:420px}.foot a{color:var(--acc2);font-weight:700}
-.code{font:800 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px;text-align:center;background:#f2f5f8;border:2px dashed #c9d2dc;border-radius:16px;padding:16px;margin:12px 0 0;user-select:all}
+.kind{display:flex;gap:10px;margin:10px 0 4px}.kind .btn{flex:1}.code{font:800 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px;text-align:center;background:#f2f5f8;border:2px dashed #c9d2dc;border-radius:16px;padding:16px;margin:12px 0 0;user-select:all}
 .codeIn{display:flex;gap:6px}.codeIn input{-webkit-text-security:disc;text-transform:uppercase;letter-spacing:2px}.codeIn input.show{-webkit-text-security:none}.codeIn button{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font:700 13px Outfit,sans-serif;cursor:pointer}
 h2{font-size:18px;margin:0 0 4px}
 .home{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.home b{color:var(--ink)}
@@ -51,7 +51,7 @@ const L = {
   uz: { sub: 'Hisob (Calculus) · 3D', in: 'Kirish', hIn: 'MatQalqonga kiring', pIn: "Google hisobingiz bilan kiring: parol kerak emas. Natijalaringiz har qanday qurilmada saqlanib qoladi.",
     apkH: 'Ilovada kirish hozircha yo\'q', apkP: "Google ilovalar ichida kirishga ruxsat bermaydi. Natijalaringiz shu telefonda saqlanadi. Hisobingizga kirish uchun saytni brauzerda oching.", apkB: 'Saytni ochish ›',
     google: 'Google bilan kirish', asAcct: e => `${e} sifatida kirish`, other: 'Boshqa Google hisobi', noAcc: "Google hisobingiz yo'qmi? Uni accounts.google.com da bepul ochish mumkin (Android telefonda u allaqachon bor).",
-    name: 'Ism va familiya', group: 'Guruh', opt: "(ixtiyoriy)", hint: "Ism-familiyangiz to'g'ri ekanini tekshiring va guruhingizni yozing: o'qituvchi sizni shu bo'yicha topadi.",
+    name: 'Ism va familiya', group: 'Guruh', opt: "(ixtiyoriy)", kH: 'Siz kimsiz?', kP: "Bir marta so'raladi. O'qituvchilarni admin tasdiqlaydi.", kS: '🎓 Talabaman', kT: "👩‍🏫 O'qituvchiman", kWait: "O'qituvchi bo'lish so'rovingiz adminga yuborildi. Tasdiqlangach, o'qituvchi rejimi ochiladi. Hozir ham Sozlamalarda sinf yaratib, uni o'qitishingiz mumkin.", kSent: "So'rov yuborildi", kPend: "o'qituvchi so'rovi kutilmoqda", hint: "Ism-familiyangiz to'g'ri ekanini tekshiring va guruhingizni yozing: o'qituvchi sizni shu bo'yicha topadi.",
     openApp: 'MatQalqonni ochish ›', adminP: '⚙ Boshqaruv paneli', profile: "Ma'lumotlarim", saveP: 'Saqlash', saved: 'Saqlandi',
     eName: 'Ism va familiyani yozing.', eRate: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.", eNet: "Internet bilan aloqa yo'q.", eGoogle: "Google orqali kirib bo'lmadi. Qayta urinib ko'ring.",
     priv: 'Maxfiylik siyosati',
@@ -66,7 +66,7 @@ const L = {
   ru: { sub: 'Математический анализ · 3D', in: 'Вход', hIn: 'Войдите в MatQalqon', pIn: 'Войдите через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве.',
     apkH: 'Вход в приложении пока недоступен', apkP: 'Google не разрешает вход внутри приложений. Ваши результаты сохраняются на этом телефоне. Чтобы войти в аккаунт, откройте сайт в браузере.', apkB: 'Открыть сайт ›',
     google: 'Войти через Google', asAcct: e => `Войти как ${e}`, other: 'Другой аккаунт Google', noAcc: 'Нет аккаунта Google? Его можно бесплатно создать на accounts.google.com (на Android-телефоне он уже есть).',
-    name: 'Имя и фамилия', group: 'Группа', opt: '(необязательно)', hint: 'Проверьте имя и фамилию и укажите группу: по ним вас найдёт преподаватель.',
+    name: 'Имя и фамилия', group: 'Группа', opt: '(необязательно)', kH: 'Кто вы?', kP: 'Спрашиваем один раз. Преподавателей подтверждает админ.', kS: '🎓 Я студент', kT: '👩‍🏫 Я преподаватель', kWait: 'Запрос на роль преподавателя отправлен админу. После подтверждения откроется режим преподавателя. Уже сейчас можно создать класс в настройках и вести его.', kSent: 'Запрос отправлен', kPend: 'ждёт подтверждения преподавателя', hint: 'Проверьте имя и фамилию и укажите группу: по ним вас найдёт преподаватель.',
     openApp: 'Открыть MatQalqon ›', adminP: '⚙ Панель управления', profile: 'Мои данные', saveP: 'Сохранить', saved: 'Сохранено',
     eName: 'Напишите имя и фамилию.', eRate: 'Слишком много попыток. Попробуйте чуть позже.', eNet: 'Нет связи с интернетом.', eGoogle: 'Не удалось войти через Google. Попробуйте ещё раз.',
     priv: 'Политика конфиденциальности',
@@ -81,7 +81,7 @@ const L = {
   en: { sub: 'Calculus · 3D', in: 'Sign in', hIn: 'Sign in to MatQalqon', pIn: 'Sign in with your Google account: no password needed. Your progress is kept on every device.',
     apkH: 'Sign-in is not available in the app yet', apkP: 'Google does not allow signing in inside apps. Your progress is kept on this phone. To use your account, open the website in a browser.', apkB: 'Open the website ›',
     google: 'Continue with Google', asAcct: e => `Continue as ${e}`, other: 'Another Google account', noAcc: 'No Google account? You can create one free at accounts.google.com (an Android phone already has one).',
-    name: 'Full name', group: 'Group', opt: '(optional)', hint: 'Check that your full name is right and add your group, so your teacher can find you.',
+    name: 'Full name', group: 'Group', opt: '(optional)', kH: 'Who are you?', kP: 'Asked once. An admin confirms teachers.', kS: "🎓 I'm a student", kT: "👩‍🏫 I'm a teacher", kWait: 'Your teacher request went to the admin. Once it is approved, teacher mode opens. Meanwhile you can already create a class in Settings and teach it.', kSent: 'Request sent', kPend: 'teacher request pending', hint: 'Check that your full name is right and add your group, so your teacher can find you.',
     openApp: 'Open MatQalqon ›', adminP: '⚙ Admin panel', profile: 'My details', saveP: 'Save', saved: 'Saved',
     eName: 'Please write your full name.', eRate: 'Too many attempts. Please try again a little later.', eNet: 'No internet connection.', eGoogle: 'Could not sign in with Google. Please try again.',
     priv: 'Privacy policy',
@@ -173,9 +173,17 @@ function render() {
   }
   // profile
   const role = prof ? prof.role : 'student', staff = role === 'teacher' || role === 'admin', nm = (prof && prof.full_name) || (user && user.email) || '';
-  const needInfo = !prof || !prof.full_name || !prof.student_group;
-  c.innerHTML = `<div class="who"><div class="av">${esc((nm.trim()[0] || '?').toUpperCase())}</div><div><b>${esc(nm)}</b><span>${esc(user.email)}</span><br><span class="role ${esc(role)}">${esc(t('roles')[role] || role)}</span></div></div>
-    ${needInfo && !staff ? `<p class="note hint">${t('hint')}</p>` : ''}
+  const askKind = !staff && prof && prof.kind === '', wantsT = !staff && prof && prof.kind === 'teacher';   // kind undefined: the column is not there yet, ask nothing
+  const needInfo = !prof || !prof.full_name || (!prof.student_group && !wantsT);
+  if (askKind) {   // "Who are you?" once, before anything else
+    c.innerHTML = `<div class="who"><div class="av">${esc((nm.trim()[0] || '?').toUpperCase())}</div><div><b>${esc(nm)}</b><span>${esc(user.email)}</span></div></div>
+      <h2>${t('kH')}</h2><p class="note">${t('kP')}</p><div class="kind"><button class="btn" id="kS">${t('kS')}</button><button class="btn sec" id="kT">${t('kT')}</button></div><div class="msg" id="msg"></div>`;
+    const pick = (b, k) => busy(b, async () => { const { error } = await sb.from('profiles').update({ kind: k }).eq('id', user.id); if (error) throw error;
+      await loadProfile(); if (k === 'teacher') toast(t('kSent')); if (!goNext()) render(); });
+    $('kS').onclick = () => pick($('kS'), 'student'); $('kT').onclick = () => pick($('kT'), 'teacher'); return;
+  }
+  c.innerHTML = `<div class="who"><div class="av">${esc((nm.trim()[0] || '?').toUpperCase())}</div><div><b>${esc(nm)}</b><span>${esc(user.email)}</span><br><span class="role ${esc(role)}">${esc(t('roles')[role] || role)}</span>${wantsT ? ` <small>· ${esc(t('kPend'))}</small>` : ''}</div></div>
+    ${wantsT ? `<p class="note hint">${t('kWait')}</p>` : needInfo && !staff ? `<p class="note hint">${t('hint')}</p>` : ''}
     <a class="btn" href="index.html">${t('openApp')}</a>${staff ? `<a class="btn sec" href="admin.html">${t('adminP')}</a>` : ''}
     <hr><form id="pf"><label for="nm">${t('name')}</label><input id="nm" autocomplete="name" maxlength="80" value="${esc(prof ? prof.full_name : '')}">
     <label for="gr">${t('group')} <small>${t('opt')}</small></label><input id="gr" maxlength="40" placeholder="KI-123" value="${esc(prof ? prof.student_group : '')}">
@@ -197,18 +205,20 @@ function render() {
 }
 
 async function loadProfile() {
-  const { data } = await sb.from('profiles').select('id,email,full_name,student_group,role').eq('id', user.id).maybeSingle();
-  prof = data || null;
+  let r = await sb.from('profiles').select('id,email,full_name,student_group,role,kind').eq('id', user.id).maybeSingle();
+  if (r.error) r = await sb.from('profiles').select('id,email,full_name,student_group,role').eq('id', user.id).maybeSingle();   // the kind column not added yet
+  prof = r.data || null;
 }
 // after a sign-in: go where ?next= asked, otherwise show the profile (name and group to check)
 function goNext() {
   const staff = prof && (prof.role === 'teacher' || prof.role === 'admin');
+  if (!staff && prof && prof.kind === '') return false;   // "Who are you?" first
   if (NEXT === 'teacher' && staff) { try { localStorage.setItem('matqalqon-teacher', '1'); } catch (e) {} location.href = 'index.html'; return true; }
   if (NEXT === 'admin') { location.href = staff ? 'admin.html' : 'index.html'; return true; }
   if (NEXT === 'teacher') { location.href = 'index.html'; return true; }
   if (NEXT === 'homework') { location.href = 'homework.html'; return true; }
-  if (NEXT === 'join') { if (staff || (prof && prof.full_name && prof.student_group)) { location.href = 'index.html#join'; return true; } }   // a class link: back to the join box
-  if (NEXT === 'home') { if (staff || (prof && prof.full_name && prof.student_group)) { location.href = 'index.html'; return true; } }   // from the app's welcome screen: back to the lesson, unless the name or group still has to be checked
+  if (NEXT === 'join') { if (staff || (prof && prof.full_name && (prof.student_group || prof.kind === 'teacher'))) { location.href = 'index.html#join'; return true; } }   // a class link: back to the join box
+  if (NEXT === 'home') { if (staff || (prof && prof.full_name && (prof.student_group || prof.kind === 'teacher'))) { location.href = 'index.html'; return true; } }   // from the app's welcome screen: back to the lesson, unless the name or group still has to be checked
   return false;
 }
 
