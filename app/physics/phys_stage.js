@@ -292,7 +292,7 @@ function physStage(o) {
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
   }
   const api = {
-    mount, get n() { return SCN ? SCN.st.length : 0; }, get i() { return cur; },
+    mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
     go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; paint(i); A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length); },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },

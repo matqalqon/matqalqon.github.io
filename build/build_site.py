@@ -309,7 +309,8 @@ print('built physics.html', len(w), 'topics', sum(len(c['topics']) for c in phys
 # every subject's courses and topic titles, for the home page (one design for all subjects: chapters/courses that open
 # their topics, owner 2026-12-22) and the panel's Topics tab (each topic of every subject can be opened or closed)
 subjc = dict(bio=[dict(id=c['id'], ic=c['ic'], year=c['year'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in biol['courses']],
-             hist=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in hist['courses']])
+             hist=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in hist['courses']],
+             phys=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in phys['courses']])
 for name in ('index.html', 'admin.html', 'settings.html'):
     f = os.path.join(DIST, name)
     if os.path.exists(f):

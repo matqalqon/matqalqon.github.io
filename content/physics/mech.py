@@ -753,7 +753,7 @@ TOPICS.append(T(
         EX(L("Mars orbitasining katta yarim o'qi 1,524 a.b. (astronomik birlik). Marsdagi yil necha Yer yiliga teng?",
              'Большая полуось орбиты Марса 1,524 а.е. Сколько земных лет длится год на Марсе?',
              'The semi-major axis of Mars’s orbit is 1.524 AU. How many Earth years is a Martian year?'),
-           [L("Yer uchun T = 1 yil, a = 1 a.b.: T² = a³", 'Для Земли T = 1 год, a = 1 а.е.: T² = a³', 'For the Earth T = 1 yr and a = 1 AU, so T² = a³'), 'T = a^(3/2) = 1,524^1,5 ≈ 1,88 [yr]'],
+           [L("Yer uchun T = 1 yil, a = 1 a.b.: T² = a³", 'Для Земли T = 1 год, a = 1 а.е.: T² = a³', 'For the Earth T = 1 yr and a = 1 AU, so T² = a³'), 'T = √(a³) = √(1,524³) ≈ 1,88 [yr]'],
            L('T ≈ 1,88 yil', 'T ≈ 1,88 года', 'T ≈ 1.88 years'), lambda: close(1.524 ** 1.5, 1.881, 1e-3)),
     ],
     [
@@ -772,7 +772,7 @@ TOPICS.append(T(
           L("v₁ = √(gR) ≈ 7,9 km/s; 11,2 km/s — ikkinchi kosmik tezlik.", 'v₁ = √(gR) ≈ 7,9 км/с; 11,2 км/с — вторая космическая.', 'v₁ = √(gR) ≈ 7.9 km/s; 11.2 km/s is the second cosmic velocity.')),
         Q(L("Orbita yarim o'qi 4 marta katta sayyoraning davri:", 'Период планеты с вчетверо большей полуосью орбиты:', 'A planet whose orbit is four times larger has a period:'),
           [L('8 marta katta', 'в 8 раз больше', '8 times longer'), L('4 marta katta', 'в 4 раза больше', '4 times longer'), L('16 marta katta', 'в 16 раз больше', '16 times longer'), L('2 marta katta', 'в 2 раза больше', '2 times longer')], 0,
-          L("T ∝ a^(3/2): 4^1,5 = 8.", 'T ∝ a^(3/2): 4^1,5 = 8.', 'T ∝ a^(3/2): 4^1.5 = 8.')),
+          L("T ∝ √(a³): √(4³) = 8.", 'T ∝ √(a³): √(4³) = 8.', 'T ∝ √(a³): √(4³) = 8.')),
     ]))
 
 # ------------------------------------------------------------------------------------------------- M8

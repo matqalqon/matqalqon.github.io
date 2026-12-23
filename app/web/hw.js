@@ -20,7 +20,7 @@ const HWL = {
     check: "Javoblar to'g'ri yozilganini yana bir bor tekshiring. Hammasi to'g'rimi?", ok: "✓ Hammasi to'g'ri, topshirish", handIn: '📨 Topshirish', handInC: "O'qituvchiga topshirilsinmi?", handD: "Topshirildi: o'qituvchiga yuborildi",
     redo: '✏ Qayta ishlash', subd: 'Topshirilgan', saveD: 'Qoralama saqlandi', tnote: "O'qituvchi izohi", notify: '🔔 Bildirishnomalarni yoqish', notOn: 'Bildirishnomalar yoqildi',
     newHw: n => `Yangi uy vazifasi: ${n}`, signIn: "Uy vazifalarini ko'rish uchun tizimga kiring.", offDb: "Uy vazifalari hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini qayta ishga tushiring.",
-    noCls: "Uy vazifasi berish uchun avval sinf yarating (Sinflar).", subjs: { math: 'Matematika', bio: 'Biologiya', hist: 'Tarix', other: 'Boshqa' }, files0: 'Fayllar', fileN: n => `${n} ta fayl` },
+    noCls: "Uy vazifasi berish uchun avval sinf yarating (Sinflar).", subjs: { math: 'Matematika', bio: 'Biologiya', hist: 'Tarix', phys: 'Fizika', other: 'Boshqa' }, files0: 'Fayllar', fileN: n => `${n} ta fayl` },
   ru: { h: 'Домашние задания', new: '＋ Новое задание', none: 'Заданий пока нет.', cls: 'Класс', ttl: 'Название', ttlPh: 'Например: Домашнее задание 1', subj: 'Предмет', topic: 'Тема', topicPh: 'Выберите или впишите тему',
     given: 'Дата выдачи', due: 'Срок сдачи', pts: 'Максимум баллов', files: 'Фото задания или PDF', filesP: 'Загрузите фото написанного задания (можно несколько) или PDF.',
     read: '🤖 Прочитать с ИИ', reading: 'Читаю…', tasks: 'Задачи', addT: '＋ Добавить задачу', rmT: 'Удалить', taskPh: 'Текст задачи. Формулы в $...$, например $x^{2}+1$',
@@ -37,7 +37,7 @@ const HWL = {
     check: 'Ещё раз проверьте, что ответы записаны верно. Всё правильно?', ok: '✓ Всё верно, сдать', handIn: '📨 Сдать', handInC: 'Сдать преподавателю?', handD: 'Сдано: отправлено преподавателю',
     redo: '✏ Переделать', subd: 'Сдано', saveD: 'Черновик сохранён', tnote: 'Комментарий преподавателя', notify: '🔔 Включить уведомления', notOn: 'Уведомления включены',
     newHw: n => `Новое задание: ${n}`, signIn: 'Войдите, чтобы увидеть домашние задания.', offDb: 'Домашние задания ещё не включены: в Supabase → SQL Editor запустите supabase/schema.sql ещё раз.',
-    noCls: 'Чтобы задать задание, сначала создайте класс (Классы).', subjs: { math: 'Математика', bio: 'Биология', hist: 'История', other: 'Другое' }, files0: 'Файлы', fileN: n => `файлов: ${n}` },
+    noCls: 'Чтобы задать задание, сначала создайте класс (Классы).', subjs: { math: 'Математика', bio: 'Биология', hist: 'История', phys: 'Физика', other: 'Другое' }, files0: 'Файлы', fileN: n => `файлов: ${n}` },
   en: { h: 'Homework', new: '＋ New homework', none: 'No homework yet.', cls: 'Class', ttl: 'Title', ttlPh: 'E.g. Homework 1', subj: 'Subject', topic: 'Topic', topicPh: 'Choose or type the topic',
     given: 'Given on', due: 'Deadline', pts: 'Maximum points', files: 'Photo of the tasks or a PDF', filesP: 'Upload a photo of the written homework (several are fine) or a PDF.',
     read: '🤖 Read with AI', reading: 'Reading…', tasks: 'Tasks', addT: '＋ Add a task', rmT: 'Remove', taskPh: 'The task. Formulas inside $...$, e.g. $x^{2}+1$',
@@ -54,7 +54,7 @@ const HWL = {
     check: 'Check once more that your answers are written correctly. Is everything right?', ok: '✓ All correct, hand in', handIn: '📨 Hand in', handInC: 'Hand in to the teacher?', handD: 'Handed in: sent to the teacher',
     redo: '✏ Redo', subd: 'Handed in', saveD: 'Draft saved', tnote: "Teacher's note", notify: '🔔 Turn on notifications', notOn: 'Notifications are on',
     newHw: n => `New homework: ${n}`, signIn: 'Sign in to see your homework.', offDb: 'Homework is not switched on yet: in Supabase → SQL Editor, run supabase/schema.sql again.',
-    noCls: 'Create a class first to give homework (Classes).', subjs: { math: 'Mathematics', bio: 'Biology', hist: 'History', other: 'Other' }, files0: 'Files', fileN: n => `${n} file(s)` },
+    noCls: 'Create a class first to give homework (Classes).', subjs: { math: 'Mathematics', bio: 'Biology', hist: 'History', phys: 'Physics', other: 'Other' }, files0: 'Files', fileN: n => `${n} file(s)` },
 };
 const hwt = (k, ...a) => { const v = HWL[LANG][k]; return typeof v === 'function' ? v(...a) : v; };
 // text with $…$ formulas: set as text (never markup), then KaTeX renders the formulas

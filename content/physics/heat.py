@@ -23,14 +23,14 @@ TOPICS.append(T(
     [
         (L("MKN ning asosiy qoidalari", 'Основные положения МКТ', 'The basic ideas of kinetic theory'),
          L("1) Modda molekula va atomlardan iborat; 2) ular tinimsiz, tartibsiz harakatlanadi; 3) ular bir-biri bilan o'zaro ta'sirlashadi. "
-           "Tartibsiz harakatning isboti — broun harakati (R. Braun, 1827) va diffuziya. 1 mol moddada N_A = 6,022·10²³ ta zarra (Avogadro doimiysi). "
-           "Modda miqdori ν = N/N_A = m/M, bunda M — molyar massa.",
+           "Tartibsiz harakatning isboti — broun harakati (R. Braun, 1827) va diffuziya. 1 mol moddada Nₐ = 6,022·10²³ ta zarra (Avogadro doimiysi). "
+           "Modda miqdori ν = N/Nₐ = m/M, bunda M — molyar massa.",
            '1) Вещество состоит из молекул и атомов; 2) они непрерывно и хаотически движутся; 3) они взаимодействуют друг с другом. '
-           'Доказательство хаотического движения — броуновское движение (Р. Броун, 1827) и диффузия. В 1 моле вещества N_A = 6,022·10²³ частиц (постоянная Авогадро). '
-           'Количество вещества ν = N/N_A = m/M, где M — молярная масса.',
+           'Доказательство хаотического движения — броуновское движение (Р. Броун, 1827) и диффузия. В 1 моле вещества Nₐ = 6,022·10²³ частиц (постоянная Авогадро). '
+           'Количество вещества ν = N/Nₐ = m/M, где M — молярная масса.',
            '1) Matter consists of molecules and atoms; 2) they move ceaselessly and at random; 3) they interact with one another. '
-           'The evidence for random motion is Brownian motion (R. Brown, 1827) and diffusion. One mole holds N_A = 6.022·10²³ particles (the Avogadro constant). '
-           'The amount of substance is ν = N/N_A = m/M, where M is the molar mass.')),
+           'The evidence for random motion is Brownian motion (R. Brown, 1827) and diffusion. One mole holds Nₐ = 6.022·10²³ particles (the Avogadro constant). '
+           'The amount of substance is ν = N/Nₐ = m/M, where M is the molar mass.')),
         (L("Ideal gaz va bosim", 'Идеальный газ и давление', 'The ideal gas and pressure'),
          L("Ideal gaz — molekulalari moddiy nuqtalar, faqat urilishda o'zaro ta'sirlashadigan va devor bilan elastik to'qnashadigan gaz modeli. Siyrak gazlar unga yaqin. "
            "Bosim — molekulalar zarbalarining o'rtacha kuchi birlik yuzaga: MKN ning asosiy tenglamasi p = ⅓·n·m₀·⟨v²⟩ = ⅔·n·⟨E⟩, bunda n — konsentratsiya (1/m³), "
@@ -49,19 +49,19 @@ TOPICS.append(T(
            'Absolute temperature measures the mean kinetic energy of the molecules: ⟨E⟩ = 3/2·kT, with the Boltzmann constant k = 1.38·10⁻²³ J/K. Hence p = nkT. '
            'Each degree of freedom gets kT/2 on average; a monatomic gas has i = 3, a diatomic one i = 5. T = 0 K (−273.15 °C) is absolute zero.')),
         (L("Klapeyron–Mendeleyev tenglamasi", 'Уравнение Клапейрона — Менделеева', 'The Clapeyron–Mendeleev equation'),
-         L("p = nkT dan N = νN_A ni qo'yib: pV = νRT, R = kN_A = 8,31 J/(mol·K) — universal gaz doimiysi. Xususiy hollar: T = const da pV = const (Boyl–Mariott), "
+         L("p = nkT dan N = νNₐ ni qo'yib: pV = νRT, R = kNₐ = 8,31 J/(mol·K) — universal gaz doimiysi. Xususiy hollar: T = const da pV = const (Boyl–Mariott), "
            "p = const da V/T = const (Gey-Lyussak), V = const da p/T = const (Sharl). Normal sharoitda (0 °C, 101 325 Pa) 1 mol gaz 22,4 l hajmni egallaydi.",
-           'Подставив N = νN_A в p = nkT, получаем pV = νRT, R = kN_A = 8,31 Дж/(моль·К) — универсальная газовая постоянная. Частные случаи: при T = const pV = const (Бойль — Мариотт), '
+           'Подставив N = νNₐ в p = nkT, получаем pV = νRT, R = kNₐ = 8,31 Дж/(моль·К) — универсальная газовая постоянная. Частные случаи: при T = const pV = const (Бойль — Мариотт), '
            'при p = const V/T = const (Гей-Люссак), при V = const p/T = const (Шарль). При нормальных условиях (0 °C, 101 325 Па) 1 моль газа занимает 22,4 л.',
-           'Putting N = νN_A into p = nkT gives pV = νRT, where R = kN_A = 8.31 J/(mol·K) is the gas constant. Special cases: at constant T, pV = const (Boyle–Mariotte); '
+           'Putting N = νNₐ into p = nkT gives pV = νRT, where R = kNₐ = 8.31 J/(mol·K) is the gas constant. Special cases: at constant T, pV = const (Boyle–Mariotte); '
            'at constant p, V/T = const (Gay-Lussac); at constant V, p/T = const (Charles). At standard conditions (0 °C, 101 325 Pa) one mole of gas fills 22.4 L.')),
         (L("Maksvell taqsimoti", 'Распределение Максвелла', 'The Maxwell distribution'),
          L("Gaz molekulalari har xil tezlikda harakatlanadi, lekin ularning tezliklar bo'yicha taqsimoti barqaror: f(v) ∝ v²·exp(−m₀v²/2kT) (Dj. K. Maksvell, 1860). "
-           "Eng ehtimolli tezlik v_eh = √(2kT/m₀), o'rtacha ⟨v⟩ = √(8kT/πm₀), o'rtacha kvadratik v_kv = √(3kT/m₀). Harorat ortsa, egri chiziq o'ngga siljiydi va pasayadi, "
-           "uning ostidagi yuza (molekulalar soni) esa o'zgarmaydi. Azot uchun 300 K da v_kv ≈ 517 m/s.",
+           "Eng ehtimolli tezlik vₚ = √(2kT/m₀), o'rtacha ⟨v⟩ = √(8kT/πm₀), o'rtacha kvadratik vₖᵥ = √(3kT/m₀). Harorat ortsa, egri chiziq o'ngga siljiydi va pasayadi, "
+           "uning ostidagi yuza (molekulalar soni) esa o'zgarmaydi. Azot uchun 300 K da vₖᵥ ≈ 517 m/s.",
            'Молекулы газа движутся с разными скоростями, но их распределение по скоростям устойчиво: f(v) ∝ v²·exp(−m₀v²/2kT) (Дж. К. Максвелл, 1860). '
-           'Наиболее вероятная скорость v_в = √(2kT/m₀), средняя ⟨v⟩ = √(8kT/πm₀), среднеквадратичная v_кв = √(3kT/m₀). С ростом температуры кривая сдвигается вправо и опускается, '
-           'а площадь под ней (число молекул) не меняется. Для азота при 300 К v_кв ≈ 517 м/с.',
+           'Наиболее вероятная скорость vₚ = √(2kT/m₀), средняя ⟨v⟩ = √(8kT/πm₀), среднеквадратичная vₖᵥ = √(3kT/m₀). С ростом температуры кривая сдвигается вправо и опускается, '
+           'а площадь под ней (число молекул) не меняется. Для азота при 300 К vₖᵥ ≈ 517 м/с.',
            'Gas molecules move at different speeds, but their distribution of speeds is stable: f(v) ∝ v²·exp(−m₀v²/2kT) (J. C. Maxwell, 1860). '
            'The most probable speed is √(2kT/m₀), the mean ⟨v⟩ = √(8kT/πm₀), the root-mean-square √(3kT/m₀). As the temperature rises the curve shifts right and flattens, '
            'while the area under it (the number of molecules) stays the same. For nitrogen at 300 K the rms speed is ≈ 517 m/s.')),
@@ -117,8 +117,8 @@ TOPICS.append(T(
         EX(L("Azot molekulasining (M = 0,028 kg/mol) 300 K dagi o'rtacha kvadratik tezligini toping.",
              'Найдите среднеквадратичную скорость молекулы азота (M = 0,028 кг/моль) при 300 К.',
              'Find the rms speed of a nitrogen molecule (M = 0.028 kg/mol) at 300 K.'),
-           ['v_kv = √(3kT/m₀) = √(3RT/M)', 'v_kv = √(3 · 8,31 · 300 / 0,028) ≈ 517 [m/s]'],
-           L('v_kv ≈ 517 m/s', 'v_кв ≈ 517 м/с', 'v_rms ≈ 517 m/s'), lambda: close(sqrt(3 * Rg * 300 / 0.028), 517, 2e-3)),
+           ['vₖᵥ = √(3kT/m₀) = √(3RT/M)', 'vₖᵥ = √(3 · 8,31 · 300 / 0,028) ≈ 517 [m/s]'],
+           L('vₖᵥ ≈ 517 m/s', 'vₖᵥ ≈ 517 м/с', 'vₖᵥ ≈ 517 m/s'), lambda: close(sqrt(3 * Rg * 300 / 0.028), 517, 2e-3)),
         EX(L("Xona havosi: p = 100 kPa, T = 290 K. 1 m³ dagi molekulalar sonini toping.",
              'Воздух в комнате: p = 100 кПа, T = 290 К. Найдите число молекул в 1 м³.',
              'Room air: p = 100 kPa, T = 290 K. Find the number of molecules in 1 m³.'),
@@ -133,10 +133,10 @@ TOPICS.append(T(
     [
         Q(L("Bolsman doimiysi taxminan:", 'Постоянная Больцмана примерно:', 'The Boltzmann constant is about:'),
           [L('1,38·10⁻²³ J/K', '1,38·10⁻²³ Дж/К', '1.38·10⁻²³ J/K'), L('8,31 J/(mol·K)', '8,31 Дж/(моль·К)', '8.31 J/(mol·K)'), L('6,02·10²³ 1/mol', '6,02·10²³ 1/моль', '6.02·10²³ 1/mol'), L('6,67·10⁻¹¹', '6,67·10⁻¹¹', '6.67·10⁻¹¹')], 0,
-          L("k = R/N_A = 1,38·10⁻²³ J/K.", 'k = R/N_A = 1,38·10⁻²³ Дж/К.', 'k = R/N_A = 1.38·10⁻²³ J/K.')),
+          L("k = R/Nₐ = 1,38·10⁻²³ J/K.", 'k = R/Nₐ = 1,38·10⁻²³ Дж/К.', 'k = R/Nₐ = 1.38·10⁻²³ J/K.')),
         Q(L("Harorat 4 marta ortsa, molekulalarning o'rtacha kvadratik tezligi:", 'Если температура вырастет в 4 раза, среднеквадратичная скорость молекул:', 'If the temperature grows four times, the rms speed:'),
           [L('2 marta ortadi', 'вырастет вдвое', 'doubles'), L('4 marta ortadi', 'вырастет в 4 раза', 'grows four times'), L('16 marta ortadi', 'вырастет в 16 раз', 'grows 16 times'), L("o'zgarmaydi", 'не изменится', 'stays the same')], 0,
-          L("v_kv = √(3kT/m₀) ∝ √T: √4 = 2.", 'v_кв = √(3kT/m₀) ∝ √T: √4 = 2.', 'v_rms = √(3kT/m₀) ∝ √T: √4 = 2.')),
+          L("vₖᵥ = √(3kT/m₀) ∝ √T: √4 = 2.", 'vₖᵥ = √(3kT/m₀) ∝ √T: √4 = 2.', 'vₖᵥ = √(3kT/m₀) ∝ √T: √4 = 2.')),
         Q(L("T = const da qaysi qonun bajariladi?", 'Какой закон выполняется при T = const?', 'Which law holds at constant T?'),
           [L('Boyl–Mariott: pV = const', 'Бойля — Мариотта: pV = const', 'Boyle–Mariotte: pV = const'), L('Sharl: p/T = const', 'Шарля: p/T = const', 'Charles: p/T = const'), L('Gey-Lyussak: V/T = const', 'Гей-Люссака: V/T = const', 'Gay-Lussac: V/T = const'), L('Arximed', 'Архимеда', 'Archimedes')], 0,
           L("Izotermik jarayonda bosim hajmga teskari proporsional.", 'В изотермическом процессе давление обратно пропорционально объёму.', 'In an isothermal process the pressure is inversely proportional to the volume.')),
@@ -145,7 +145,7 @@ TOPICS.append(T(
           L("MKN: bosim — birlik yuzaga zarbalarning o'rtacha kuchi.", 'МКТ: давление — средняя сила ударов на единицу площади.', 'Kinetic theory: pressure is the mean force of impacts per unit area.')),
         Q(L("Maksvell egri chizig'i harorat ortganda:", 'Кривая Максвелла при росте температуры:', 'When the temperature rises, Maxwell’s curve:'),
           [L("o'ngga siljiydi va pasayadi", 'сдвигается вправо и опускается', 'shifts right and flattens'), L('chapga siljiydi', 'сдвигается влево', 'shifts left'), L("o'zgarmaydi", 'не меняется', 'stays the same'), L('baland va tor bo\'ladi', 'становится выше и уже', 'gets taller and narrower')], 0,
-          L("v_eh = √(2kT/m₀) ortadi, yuza (molekulalar soni) o'zgarmaydi — cho'qqi pasayadi.", 'v_в = √(2kT/m₀) растёт, площадь (число молекул) не меняется — пик опускается.', 'The most probable speed √(2kT/m₀) grows while the area (number of molecules) is fixed, so the peak drops.')),
+          L("vₚ = √(2kT/m₀) ortadi, yuza (molekulalar soni) o'zgarmaydi — cho'qqi pasayadi.", 'vₚ = √(2kT/m₀) растёт, площадь (число молекул) не меняется — пик опускается.', 'The most probable speed √(2kT/m₀) grows while the area (number of molecules) is fixed, so the peak drops.')),
     ]))
 
 # ------------------------------------------------------------------------------------------------- M10
@@ -444,11 +444,11 @@ TOPICS.append(T(
            'pV = const, a hyperbola on the p–V diagram. In practice it is a slow process in which the gas exchanges heat with a thermostat (a water bath).')),
         (L("Adiabatik jarayon (Q = 0)", 'Адиабатный процесс (Q = 0)', 'Adiabatic process (Q = 0)'),
          L("Issiqlik almashinmaydi (yaxshi izolyatsiya yoki juda tez jarayon): Q = 0, A = −ΔU. Siqilganda gaz qiziydi, kengayganda soviydi. "
-           "Puasson tenglamasi: pV^γ = const, TV^(γ−1) = const. Adiabata izotermadan tikroq. Dizel dvigatelida havo ~16–20 marta siqilib, 500–700 °C gacha qiziydi.",
+           "Puasson tenglamasi: p·Vᵞ = const, T·Vᵞ⁻¹ = const. Adiabata izotermadan tikroq. Dizel dvigatelida havo ~16–20 marta siqilib, 500–700 °C gacha qiziydi.",
            'Теплообмена нет (хорошая изоляция или очень быстрый процесс): Q = 0, A = −ΔU. При сжатии газ нагревается, при расширении охлаждается. '
-           'Уравнение Пуассона: pV^γ = const, TV^(γ−1) = const. Адиабата круче изотермы. В дизеле воздух сжимают в ~16–20 раз, и он нагревается до 500–700 °C.',
+           'Уравнение Пуассона: p·Vᵞ = const, T·Vᵞ⁻¹ = const. Адиабата круче изотермы. В дизеле воздух сжимают в ~16–20 раз, и он нагревается до 500–700 °C.',
            'No heat is exchanged (good insulation or a very fast process): Q = 0 and A = −ΔU. Compressed, the gas heats up; expanding, it cools. '
-           'Poisson’s equation: pV^γ = const, TV^(γ−1) = const. An adiabat is steeper than an isotherm. In a diesel engine air is compressed ~16–20 times and reaches 500–700 °C.')),
+           'Poisson’s equation: p·Vᵞ = const, T·Vᵞ⁻¹ = const. An adiabat is steeper than an isotherm. In a diesel engine air is compressed ~16–20 times and reaches 500–700 °C.')),
     ],
     PAGE('Q = ΔU + A',
          [('Q', L('olingan issiqlik, J', 'полученная теплота, Дж', 'heat taken in, J')), ('ΔU', L("ichki energiya o'zgarishi, J", 'изменение внутренней энергии, Дж', 'change of internal energy, J')),
@@ -501,7 +501,7 @@ TOPICS.append(T(
         EX(L("Dizel silindrida havo (γ = 1,4) 27 °C dan adiabatik ravishda 16 marta siqildi. Oxirgi harorat qancha?",
              'В цилиндре дизеля воздух (γ = 1,4) при 27 °C адиабатно сжали в 16 раз. Какой стала температура?',
              'In a diesel cylinder air (γ = 1.4) at 27 °C is compressed adiabatically 16 times. What is its final temperature?'),
-           ['T₁V₁^(γ−1) = T₂V₂^(γ−1)  ⇒  T₂ = T₁ · 16^0,4', 'T₂ = 300 · 3,03 ≈ 909 [K] ≈ 636 [°C]'],
+           ['T₁·V₁ᵞ⁻¹ = T₂·V₂ᵞ⁻¹  ⇒  T₂ = T₁ · 16⁰ᐧ⁴ = T₁ · ⁵√256', 'T₂ = 300 · 3,03 ≈ 909 [K] ≈ 636 [°C]'],
            L('T₂ ≈ 909 K (636 °C)', 'T₂ ≈ 909 К (636 °C)', 'T₂ ≈ 909 K (636 °C)'), lambda: close(300 * 16 ** 0.4, 909, 1e-3)),
         EX(L("1 mol gaz 300 K da izotermik ravishda ikki marta kengaydi. Gaz bajargan ish va olingan issiqlikni toping.",
              '1 моль газа при 300 К изотермически расширился вдвое. Найдите работу газа и полученную теплоту.',

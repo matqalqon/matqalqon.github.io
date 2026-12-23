@@ -72,7 +72,7 @@ const TOPICS = /*TOPICS*/null, CHS = /*CHS*/null, SUBJC = /*SUBJC*/null;   // SU
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const L = {
   uz: { sub: 'Boshqaruv paneli', toApp: 'Ilovaga ›', loading: 'Yuklanmoqda…', needIn: 'Boshqaruv paneli uchun tizimga kiring.', signIn: 'Kirish', notStaff: "Bu sahifa faqat o'qituvchi va admin uchun.",
-    tHomework: 'Uy vazifalari', subjB: 'Biologiya', subjBD: '1–4-kurs: Botanika, anatomiya, metodika, stomatologiya', subjH: 'Tarix', subjHD: "Globallashuv · Yangi O'zbekiston tarixi", subjX: (o, n) => `${o} / ${n} ochiq`, xP: "Biologiya va tarix mavzulari sukut bo'yicha ochiq: yopilganini talabalar ko'rmaydi.", delU: "Hisobni o'chirish", delUC: n => `${n} hisobi butunlay o'chirilsinmi? Natijalari ham o'chadi.`, delUD: "Hisob o'chirildi", tStudents: 'Talabalar', tTopics: 'Mavzular', tSettings: 'Sozlamalar',
+    tHomework: 'Uy vazifalari', subjB: 'Biologiya', subjBD: '1–4-kurs: Botanika, anatomiya, metodika, stomatologiya', subjH: 'Tarix', subjHD: "Globallashuv · Yangi O'zbekiston tarixi", subjP: 'Fizika', subjPD: "2 semestr: mexanika, issiqlik, elektr, to'lqinlar, optika, kvant", subjX: (o, n) => `${o} / ${n} ochiq`, xP: "Biologiya, tarix va fizika mavzulari sukut bo'yicha ochiq: yopilganini talabalar ko'rmaydi.", delU: "Hisobni o'chirish", delUC: n => `${n} hisobi butunlay o'chirilsinmi? Natijalari ham o'chadi.`, delUD: "Hisob o'chirildi", tStudents: 'Talabalar', tTopics: 'Mavzular', tSettings: 'Sozlamalar',
     sUsers: 'Hisoblar', sActive: 'Oxirgi 7 kunda faol', sStaff: "O'qituvchi / admin", sOpen: 'Ochiq mavzular',
     sStudents: 'Talabalar', sTeachers: "O'qituvchilar", sAdmins: 'Adminlar', sClasses: 'Sinflar', cClass: 'Sinf', clsT: "sinf o'qituvchisi",
     subj: 'Matematika', subjD: '7 bob, 32 mavzu', subjN: n => `${n} / 32 ochiq`,
@@ -88,7 +88,7 @@ const L = {
     hHelp: 'Foydalanuvchilarni boshqarish', pHelp: "Rol: Talaba → oddiy hisob; O'qituvchi → mavzularni ochadi va natijalarni ko'radi; Admin → rollarni ham o'zgartiradi; Bloklangan → natijalari saqlanmaydi, «faqat kirganlar» rejimida saytni ko'rmaydi. Hisobni butunlay o'chirish: Supabase → Authentication → Users.",
     you: '(siz)', notCls: "Bu sahifa shu sinfning o'qituvchisi uchun.", cCode: 'Sinf kodi', sMembers: "Sinf a'zolari", rm: 'Chiqarish', rmC: n => `${n} sinfdan chiqarilsinmi?`, rmD: 'Chiqarildi', cRoleT: "O'qituvchi", cRoleS: 'Talaba', cOwn: 'yaratuvchi', roleD: "Rol o'zgardi", hand: '👑 Topshirish', handC: n => `Sinfni ${n} ga topshirasizmi? U sinf yaratuvchisi bo'ladi (muzlatish, o'chirish), siz esa o'qituvchi bo'lib qolasiz.`, handD: 'Sinf topshirildi', hTopicsC: 'Sinfingiz uchun mavzular' },
   ru: { sub: 'Панель управления', toApp: 'В приложение ›', loading: 'Загрузка…', needIn: 'Войдите, чтобы открыть панель управления.', signIn: 'Войти', notStaff: 'Эта страница только для преподавателя и админа.',
-    tHomework: 'Домашние задания', subjB: 'Биология', subjBD: '1–4 курсы: ботаника, анатомия, методика, стоматология', subjH: 'История', subjHD: 'Глобализация · История Нового Узбекистана', subjX: (o, n) => `открыто ${o} / ${n}`, xP: 'Темы биологии и истории по умолчанию открыты: закрытые студенты не видят.', delU: 'Удалить аккаунт', delUC: n => `Удалить аккаунт ${n} полностью? Его результаты тоже удалятся.`, delUD: 'Аккаунт удалён', tStudents: 'Студенты', tTopics: 'Темы', tSettings: 'Настройки',
+    tHomework: 'Домашние задания', subjB: 'Биология', subjBD: '1–4 курсы: ботаника, анатомия, методика, стоматология', subjH: 'История', subjHD: 'Глобализация · История Нового Узбекистана', subjP: 'Физика', subjPD: '2 семестра: механика, теплота, электричество, волны, оптика, кванты', subjX: (o, n) => `открыто ${o} / ${n}`, xP: 'Темы биологии, истории и физики по умолчанию открыты: закрытые студенты не видят.', delU: 'Удалить аккаунт', delUC: n => `Удалить аккаунт ${n} полностью? Его результаты тоже удалятся.`, delUD: 'Аккаунт удалён', tStudents: 'Студенты', tTopics: 'Темы', tSettings: 'Настройки',
     sUsers: 'Аккаунтов', sActive: 'Активны за 7 дней', sStaff: 'Преподаватели / админы', sOpen: 'Открытых тем',
     sStudents: 'Студентов', sTeachers: 'Преподавателей', sAdmins: 'Админов', sClasses: 'Классов', cClass: 'Класс', clsT: 'преподаватель класса',
     subj: 'Математика', subjD: '7 глав, 32 темы', subjN: n => `открыто ${n} / 32`,
@@ -104,7 +104,7 @@ const L = {
     hHelp: 'Управление пользователями', pHelp: 'Роли: Студент — обычный аккаунт; Преподаватель — открывает темы и видит результаты; Админ — ещё и меняет роли; Заблокирован — результаты не сохраняются, в режиме «только для вошедших» сайт закрыт. Удалить аккаунт полностью: Supabase → Authentication → Users.',
     you: '(вы)', notCls: 'Эта страница для преподавателя этого класса.', cCode: 'Код класса', sMembers: 'Участников класса', rm: 'Исключить', rmC: n => `Исключить ${n} из класса?`, rmD: 'Исключён', cRoleT: 'Преподаватель', cRoleS: 'Студент', cOwn: 'создатель', roleD: 'Роль изменена', hand: '👑 Передать', handC: n => `Передать класс: ${n}? Он(а) станет создателем класса (заморозка, удаление), а вы останетесь преподавателем.`, handD: 'Класс передан', hTopicsC: 'Темы вашего класса' },
   en: { sub: 'Admin panel', toApp: 'Open the app ›', loading: 'Loading…', needIn: 'Sign in to open the admin panel.', signIn: 'Sign in', notStaff: 'This page is for the teacher and admins only.',
-    tHomework: 'Homework', subjB: 'Biology', subjBD: 'Years 1–4: botany, anatomy, methodology, dentistry', subjH: 'History', subjHD: 'Globalisation · History of New Uzbekistan', subjX: (o, n) => `${o} / ${n} open`, xP: 'Biology and history topics are open by default: students do not see the ones you close.', delU: 'Delete the account', delUC: n => `Delete the account of ${n} for good? Their results are deleted too.`, delUD: 'Account deleted', tStudents: 'Students', tTopics: 'Topics', tSettings: 'Settings',
+    tHomework: 'Homework', subjB: 'Biology', subjBD: 'Years 1–4: botany, anatomy, methodology, dentistry', subjH: 'History', subjHD: 'Globalisation · History of New Uzbekistan', subjP: 'Physics', subjPD: '2 semesters: mechanics, heat, electricity, waves, optics, quanta', subjX: (o, n) => `${o} / ${n} open`, xP: 'Biology, history and physics topics are open by default: students do not see the ones you close.', delU: 'Delete the account', delUC: n => `Delete the account of ${n} for good? Their results are deleted too.`, delUD: 'Account deleted', tStudents: 'Students', tTopics: 'Topics', tSettings: 'Settings',
     sUsers: 'Accounts', sActive: 'Active in the last 7 days', sStaff: 'Teachers / admins', sOpen: 'Open topics',
     sStudents: 'Students', sTeachers: 'Teachers', sAdmins: 'Admins', sClasses: 'Classes', cClass: 'Class', clsT: 'class teacher',
     subj: 'Mathematics', subjD: '7 chapters, 32 topics', subjN: n => `${n} / 32 open`,
@@ -121,7 +121,7 @@ const L = {
     you: '(you)', notCls: 'This page is for the teachers of this class.', cCode: 'Class code', sMembers: 'Class members', rm: 'Remove', rmC: n => `Remove ${n} from the class?`, rmD: 'Removed', cRoleT: 'Teacher', cRoleS: 'Student', cOwn: 'creator', roleD: 'Role changed', hand: '👑 Hand over', handC: n => `Hand the class over to ${n}? They become its creator (freeze, delete); you stay a teacher.`, handD: 'Class handed over', hTopicsC: 'Topics for your class' } };
 // ?class=<id>: a class teacher's view (classes, supabase/schema.sql): that class's students, progress and open topics only
 const CLS = new URLSearchParams(location.search).get('class');
-let klass = null, mine = null, subjOpen = false, subjX = { bio: false, hist: false }, nClasses = 0, classesOff = false, allClasses = [];   // mine: a student's or class teacher's own panel
+let klass = null, mine = null, subjOpen = false, subjX = { bio: false, hist: false, phys: false }, nClasses = 0, classesOff = false, allClasses = [];   // mine: a student's or class teacher's own panel
 
 let sb = 'wait', me = null, tab = 'students', users = [], cfg = { open: [], require_login: false }, q = '', fRole = '', fGroup = '', sortK = 'name', sortD = 1;
 const isAdmin = () => me && me.role === 'admin';
@@ -243,7 +243,7 @@ function paneTopics() {
 // the other subjects, always the build's current list of courses and topics (SUBJC)
 function xSubjects(open) {
   if (!SUBJC) return '';
-  return [['bio', '🧬', 'subjB', 'subjBD'], ['hist', '🏛️', 'subjH', 'subjHD']].map(([k, ic, nm, d]) => {
+  return [['bio', '🧬', 'subjB', 'subjBD'], ['hist', '🏛️', 'subjH', 'subjHD'], ['phys', '⚛️', 'subjP', 'subjPD']].map(([k, ic, nm, d]) => {
     const cs = SUBJC[k] || [], all = cs.reduce((n, c) => n + c.topics.length, 0), closed = cs.reduce((n, c) => n + c.topics.filter((_, j) => open.has('x:' + k + ':' + c.id + '.' + (j + 1))).length, 0);
     return `<button class="subj${subjX[k] ? ' on' : ''}" data-sx="${k}" aria-expanded="${subjX[k]}"><span class="si">${ic}</span><span><b>${t(nm)}</b><small>${esc(t(d))}</small></span><span class="sn">${t('subjX', all - closed, all)}</span><span class="cv">${subjX[k] ? '▾' : '▸'}</span></button>`
       + (subjX[k] ? `<div><p class="d">${esc(t('xP'))}</p>${cs.map((c, ci) => { const ids = c.topics.map((_, j) => 'x:' + k + ':' + c.id + '.' + (j + 1)), allOpen = ids.every(id => !open.has(id));
@@ -339,7 +339,8 @@ async function paneHomework() {
 }
 const hwTopics = () => ({ math: TOPICS.map(x => '§ ' + x.id + ' ' + tx(x.t)),
   bio: SUBJC ? SUBJC.bio.flatMap(c => c.topics.map((x, k) => tx(c.t) + ' · ' + (k + 1) + '. ' + tx(x))) : [],
-  hist: SUBJC ? SUBJC.hist.flatMap(c => c.topics.map((x, k) => tx(c.t) + ' · ' + (k + 1) + '. ' + tx(x))) : [] });
+  hist: SUBJC ? SUBJC.hist.flatMap(c => c.topics.map((x, k) => tx(c.t) + ' · ' + (k + 1) + '. ' + tx(x))) : [],
+  phys: SUBJC && SUBJC.phys ? SUBJC.phys.flatMap(c => c.topics.map((x, k) => tx(c.t) + ' · ' + (k + 1) + '. ' + tx(x))) : [] });
 function paneSettings() {
   $('pane').innerHTML = `<div class="card"><h2>${t('hSet')}</h2><div class="row"><div><b>${t('reqLogin')}</b><small>${t('reqLoginD')}</small></div><span class="sw${cfg.require_login ? ' on' : ''}" role="switch" tabindex="0" aria-checked="${cfg.require_login}" id="rl"></span></div></div>
     <div class="card"><h2>${t('hHelp')}</h2><p class="d">${t('pHelp')}</p></div>`;

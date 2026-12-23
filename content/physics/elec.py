@@ -669,13 +669,13 @@ TOPICS.append(T(
            'Uzbekistan’s mains run at 50 Hz with 220 V rms (an amplitude of ≈ 311 V).')),
         (L("O'zinduksiya va o'zaro induksiya", 'Самоиндукция и взаимоиндукция', 'Self- and mutual induction'),
          L("G'altakdagi tok o'zgarsa, uning o'z oqimi o'zgaradi va o'zinduksiya EYuK hosil bo'ladi: ℰₛ = −L·dI/dt. L — induktivlik (H); solenoid uchun L = μμ₀n²V. "
-           "Shuning uchun g'altakli zanjirda tok birdan emas, asta ortadi: I = (ℰ/R)(1 − e^(−t/τ)), τ = L/R; uzilganda uchqun chiqadi. "
+           "Shuning uchun g'altakli zanjirda tok birdan emas, asta ortadi: I = (ℰ/R)(1 − exp(−t/τ)), τ = L/R; uzilganda uchqun chiqadi. "
            "Bir g'altakdagi tok o'zgarishi ikkinchisida EYuK hosil qiladi — o'zaro induksiya; transformatorlar shunga asoslangan: U₂/U₁ = N₂/N₁.",
            'Если ток в катушке меняется, меняется её собственный поток и возникает ЭДС самоиндукции: ℰₛ = −L·dI/dt. L — индуктивность (Гн); для соленоида L = μμ₀n²V. '
-           'Поэтому в цепи с катушкой ток нарастает не сразу, а постепенно: I = (ℰ/R)(1 − e^(−t/τ)), τ = L/R; при размыкании проскакивает искра. '
+           'Поэтому в цепи с катушкой ток нарастает не сразу, а постепенно: I = (ℰ/R)(1 − exp(−t/τ)), τ = L/R; при размыкании проскакивает искра. '
            'Изменение тока в одной катушке создаёт ЭДС в другой — взаимоиндукция; на ней основаны трансформаторы: U₂/U₁ = N₂/N₁.',
            'When the current in a coil changes, so does its own flux, and a self-induced EMF appears: ℰₛ = −L·dI/dt, where L is the inductance (H); for a solenoid L = μμ₀n²V. '
-           'So in a circuit with a coil the current rises gradually, I = (ℰ/R)(1 − e^(−t/τ)) with τ = L/R, and opening the switch makes a spark. '
+           'So in a circuit with a coil the current rises gradually, I = (ℰ/R)(1 − exp(−t/τ)) with τ = L/R, and opening the switch makes a spark. '
            'A changing current in one coil induces an EMF in another, mutual induction, which is how transformers work: U₂/U₁ = N₂/N₁.')),
         (L("Magnit maydon energiyasi", 'Энергия магнитного поля', 'Magnetic field energy'),
          L("Tokli g'altak maydonida energiya bor: W = L·I²/2. Energiya zichligi w = B²/(2μμ₀) (J/m³). "

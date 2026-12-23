@@ -33,6 +33,8 @@ jobs:
         run: python tests/check_maths.py
       - name: The 3D body's data (organs, specialists, three languages)
         run: python tests/check_bio.py
+      - name: Physics (worked examples, units, apparatus steps, three languages)
+        run: python tests/check_physics.py
 
   # Builds the website (dist/) and the Android copy once. The built files are not committed:
   # Browser tests check this exact build, and Deploy publishes it.
