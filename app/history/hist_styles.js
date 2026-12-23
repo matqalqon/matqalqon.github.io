@@ -679,7 +679,8 @@
   // the real Tashkent (tools/history/tashkent.py): a Sentinel-2 image of 10 August 2025 and the Overture buildings (OpenStreetMap and
   // others), in metres, x east, z south, round the city's centre. Roofs take their colour from the same image; walls get windows by floors.
   const RP = { om: [-846.0, -542.5], cec: [1083.1, 420.5], tv: [753.1, -3988.0], pr: [-5897.4, 2640.7] };   // same as the file's points
-  function realCity(bin) {
+  function realCity(bin, ex) {   // ex = [x, z, r]: no buildings or trees within r of (x, z) (the drawn school stands there)
+    const far = (x, z) => !ex || Math.hypot(x - ex[0], z - ex[1]) > ex[2];
     const dv = new DataView(bin.buffer, bin.byteOffset, bin.byteLength); let o = 4;
     const n1 = dv.getUint32(o, true), n2 = dv.getUint32(o + 4, true); o += 8;
     const S = dv.getFloat32(o, true), ox0 = dv.getFloat32(o + 4, true), oz0 = dv.getFloat32(o + 8, true), ox1 = dv.getFloat32(o + 12, true), oz1 = dv.getFloat32(o + 16, true); o += 20;
@@ -697,6 +698,7 @@
     for (let b = 0; b < cnt; b++) {
       const n = bin[o], h = dv.getUint16(o + 1, true) / 4; o += 3; const pts = [];
       for (let k = 0; k < n; k++) { pts.push(new THREE.Vector2(dv.getInt16(o, true) / 2, dv.getInt16(o + 2, true) / 2)); o += 4; }
+      if (!far(pts[0].x, pts[0].y)) continue;
       if (!THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
       C.set(TONES[b % TONES.length]).multiplyScalar(.9 + ((b * 7919) % 100) / 1000);
       let run = 0;
@@ -731,7 +733,9 @@
     const crownG = new THREE.IcosahedronGeometry(1, 1), trunkG = new THREE.CylinderGeometry(.18, .26, 1, 6).translate(0, .5, 0);
     const crown = new THREE.InstancedMesh(crownG, new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true }), nt), trunk = new THREE.InstancedMesh(trunkG, mat('#5a4330', { roughness: .9 }), nt);
     const M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), CC = new THREE.Color();
-    for (let i = 0; i < nt; i++) { const x = xs[i * 2] / 2, z = xs[i * 2 + 1] / 2, d = bin[o + i] / 255, r = 2.6 + d * 2.6 + ((i * 2654435761) % 100) / 100 * 1.2, hT = 2.2 + d * 2;
+    for (let i = 0; i < nt; i++) { const x = xs[i * 2] / 2, z = xs[i * 2 + 1] / 2, d = far(x, z) ? bin[o + i] / 255 : -1;
+      if (d < 0) { M.makeScale(0, 0, 0); trunk.setMatrixAt(i, M); crown.setMatrixAt(i, M); continue; }
+      const r = 2.6 + d * 2.6 + ((i * 2654435761) % 100) / 100 * 1.2, hT = 2.2 + d * 2;
       M.compose(V.set(x, 0, z), Qn, Sc.set(r * .55, hT + r * .4, r * .55)); trunk.setMatrixAt(i, M);
       M.compose(V.set(x, hT + r * .75, z), Qn.setFromAxisAngle(V.clone().set(0, 1, 0), i), Sc.set(r, r * .9, r)); crown.setMatrixAt(i, M); Qn.identity();
       crown.setColorAt(i, CC.setHSL(.24 + ((i * 7) % 10) / 160, .42, .2 + ((i * 13) % 10) / 90)); }
@@ -740,18 +744,18 @@
   }
   STY.sch.vote = sc => {
     const s = stage('#cfd9e2', 0, 0); s.fog = null; s.background = skyTex('#7fb2e0', '#e7eef4', '#bcd6ec'); s.userData.sun.castShadow = false;
-    // the school stands at its place in the real city (RP.pr); the classroom (at the origin) is far outside the map, under nothing
-    const SX = 40000, RW = k => new THREE.Vector3(SX + RP[k][0] - RP.pr[0], 0, RP[k][1] - RP.pr[1]), OMP = RW('om'), OX = OMP.x, OZ = OMP.z;
+    // the school stands at its place in the real city (RP.pr), at the origin; the classroom is inside it, so the voter walks in
+    const SX = 0, RW = k => new THREE.Vector3(SX + RP[k][0] - RP.pr[0], 0, RP[k][1] - RP.pr[1]), OMP = RW('om'), OX = OMP.x, OZ = OMP.z;
     { const c = document.createElement('div'); c.className = 'hcr'; c.textContent = '3D: Sketchfab, CC BY (hist/m/LICENSE.md) · Copernicus Sentinel-2, 2025 · © OpenStreetMap contributors, Overture Maps'; ov.appendChild(c); }
     const TK = new THREE.Group(); TK.position.set(SX - RP.pr[0], 0, -RP.pr[1]); s.add(TK);
-    rawData('tashkent').then(bin => { TK.add(realCity(bin).g); ready.tashkent = true; }).catch(() => {});
+    rawData('tashkent').then(bin => { TK.add(realCity(bin, [RP.pr[0], RP.pr[1], 80]).g); ready.tashkent = true; }).catch(() => {});
     const ready = {}, waits = [], parts = {};
     const load = (name, fn) => model(name).then(m => { fn(m); ready[name] = true; waits.splice(0).forEach(f => f()); }).catch(() => {});
     const LD = lab(`<b>${esc(tx(VT.ld))}</b>`, () => cam.position.clone().add(cam.getWorldDirection(new THREE.Vector3()).multiplyScalar(3)), 'bn'); LD.a = 1;
     // ---- inside: the classroom on polling day
     const room = new THREE.Group(); s.add(room);
     [[1.2, 2.9, 1.2], [-1.6, 2.9, -1.6], [1.6, 2.9, -2.6], [-1.2, 2.9, 1.8]].forEach(p => { const L2 = new THREE.PointLight(0xfff4e0, 6, 9, 1.4); L2.position.set(...p); room.add(L2); });
-    load('classroom', m => { m.traverse(o => { if (!o.isMesh) return; o.castShadow = false; const b = new THREE.Box3().setFromObject(o);
+    load('classroom', m => { m.traverse(o => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = false; const b = new THREE.Box3().setFromObject(o);
       // the room's own chairs and tables (one mesh each) make way for the polling station
       if (/Object_4002|Object_4004/.test(o.name) || (b.max.y < 1.3 && b.max.x - b.min.x > 4)) o.visible = false; }); room.add(m); });
     // the commission's table: two desks under a blue cloth with the station's name
@@ -764,17 +768,17 @@
     const list = new THREE.Mesh(new THREE.BoxGeometry(.42, .025, .3), new THREE.MeshStandardMaterial({ map: canvasTex(256, 180, (g, w, h) => { g.fillStyle = '#f7f5ef'; g.fillRect(0, 0, w, h); g.fillStyle = '#9aa3ad'; for (let y = 22; y < h; y += 12) g.fillRect(14, y, w - 28, 2); g.fillStyle = '#1a5e94'; g.fillRect(0, 0, w, 12); }) }));
     list.position.set(DX - .4, .79, DZ + .05); room.add(list);
     const pile = new THREE.Mesh(new THREE.BoxGeometry(.21, .06, .3), mat('#fbfaf5')); pile.position.set(DX + .45, .81, DZ + .02); room.add(pile);
-    const stamp = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, .09, 16), mat('#262b33')); stamp.position.set(DX + .75, .82, DZ); room.add(stamp);
+    const stamp = new THREE.Mesh(new THREE.CylinderGeometry(.03, .035, .09, 16), mat('#262b33')); stamp.position.set(DX + 1.3, .82, DZ - .15); room.add(stamp);
     // chairs behind the table
     [DX - .72, DX + .72].forEach(x => { const c = new THREE.Group(); c.position.set(x, 0, DZ - .78); room.add(c); const seat = new THREE.Mesh(new RoundedBoxGeometry(.5, .08, .48, 2, .03), mat('#2a2e35', { roughness: .5 })); seat.position.y = .47;
       const back = new THREE.Mesh(new RoundedBoxGeometry(.48, .55, .07, 2, .03), mat('#2a2e35', { roughness: .5 })); back.position.set(0, .8, -.24); const leg = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .42, 10), mat('#9aa2ab', { metalness: .8, roughness: .3 })); leg.position.y = .22; c.add(seat, back, leg); });
     // the people: two members of the commission at the table, an observer, a voter at a booth
-    const SIT = { upperleg_l: [0, 0, 1.55], upperleg_r: [0, 0, 1.55], lowerleg_l_0: [0, 0, -1.55], lowerleg_r_0: [0, 0, -1.55], upperarm_l_024: [0, 1.15, -.15], upperarm_r_049: [0, 1.15, -.15], lowerarm_l_025: [0, 0, -.6], lowerarm_r_050: [0, 0, -.6], hand_l: [1.5, 0, 0], hand_r: [1.5, 0, 0] };  // upright, thighs level, shins straight down, hands on the knees
-    const STAND = { upperarm_l_024: [0, 1.05, -.1], upperarm_r_049: [0, 1.05, -.1], lowerarm_l_025: [0, 0, -.3], lowerarm_r_050: [0, 0, -.3] };
+    const SIT = { upperleg_l: [0, 0, 1.55], upperleg_r: [0, 0, 1.55], lowerleg_l_0: [0, 0, -1.55], lowerleg_r_0: [0, 0, -1.55], upperarm_l_024: [0, 1.0, .55], upperarm_r_049: [0, 1.0, .55], lowerarm_l_025: [0, 0, -1.05], lowerarm_r_050: [0, 0, -1.05] };  // upright, thighs level, shins down, forearms on the table
+    const STAND = { upperarm_l_024: [0, 1.2, .05], upperarm_r_049: [0, 1.2, .05], lowerarm_l_025: [0, 0, -.25], lowerarm_r_050: [0, 0, -.25] };   // arms down by the sides
     const people = [];
     const person = (name, x, z, ry, p, y = 0) => load(name, m => { m.scale.setScalar(.01); m.position.set(x, y, z); m.rotation.y = ry; pose(m, p); room.add(m); people.push(m); parts[name + x] = m; });
-    person('carla', DX - .72, DZ - .7, 0, SIT, -.42); person('eric', DX + .72, DZ - .7, 0, SIT, -.42);
-    person('claudia', -1.0, 2.3, 2.4, STAND); person('eric', -2.0, -3.0, PI / 2, STAND);
+    person('claudia', DX - .72, DZ - .7, 0, SIT, -.42); person('eric', DX + .72, DZ - .7, 0, SIT, -.42);
+    person('eric', -1.2, 2.6, 2.5, STAND);
     // the booths: three along the whiteboard wall, open to the room, each with real curtains
     const panelM = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: .6 }), alu = mat('#b9c0c8', { metalness: .85, roughness: .3 });
     const BZ = [-2.3, -1.2, -.1], BX = -3.0; let curt = [], mixers = [];
@@ -791,34 +795,108 @@
     const glass = new THREE.Mesh(new THREE.BoxGeometry(.56, .5, .46), new THREE.MeshPhysicalMaterial({ color: 0xf4faff, roughness: .04, metalness: 0, transmission: .9, transparent: true, opacity: .3, thickness: .02, ior: 1.49 })); glass.position.y = .97; boxG.add(glass);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry), new THREE.LineBasicMaterial({ color: 0xcfe0ee, transparent: true, opacity: .8 })); edges.position.copy(glass.position); boxG.add(edges);
     const lid = new THREE.Group(); lid.position.set(0, 1.22, -.23); boxG.add(lid); const lidM = new THREE.Mesh(new THREE.BoxGeometry(.58, .02, .48), new THREE.MeshPhysicalMaterial({ color: 0xeaf4ff, transmission: .8, transparent: true, opacity: .45, roughness: .05 })); lidM.position.z = .23; lid.add(lidM);
-    const slotM = new THREE.Mesh(new THREE.BoxGeometry(.24, .022, .02), mat('#20252c')); slotM.position.set(0, .002, .23); lid.add(slotM);
+    const slotM = new THREE.Mesh(new THREE.BoxGeometry(.25, .024, .018), mat('#0c0f13')); slotM.position.set(0, .002, .23); lid.add(slotM);
     const band = new THREE.Mesh(new THREE.PlaneGeometry(.56, .09), new THREE.MeshBasicMaterial({ map: canvasTex(256, 40, (g, w, h) => { [['#1eb5e6', 0], ['#ffffff', 1], ['#1eaa3a', 2]].forEach(([c, k]) => { g.fillStyle = c; g.fillRect(0, k * h / 3, w, h / 3); }); g.fillStyle = '#ce1126'; g.fillRect(0, h / 3 - 1, w, 2); g.fillRect(0, 2 * h / 3 - 1, w, 2); }) })); band.position.set(0, .78, .262); boxG.add(band);
-    const inside = []; for (let k = 0; k < 40; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.2, .003, .28), mat('#fbfaf5')); b.position.set((Math.random() - .5) * .3, .73 + Math.random() * .12, (Math.random() - .5) * .22); b.rotation.set(Math.random() * .4, Math.random() * 3, Math.random() * .4); boxG.add(b); inside.push(b); }
+    const inside = []; for (let k = 0; k < 40; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.21, .004, .1485), mat('#f6f4ec'));   /* folded ballots */ b.position.set((Math.random() - .5) * .3, .73 + Math.random() * .12, (Math.random() - .5) * .22); b.rotation.set((Math.random() - .5) * .16, Math.random() * 3, (Math.random() - .5) * .16); boxG.add(b); inside.push(b); }
     // the flag on a pole by the box
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.02, .025, 2.6, 12), mat('#c9a227', { metalness: .9, roughness: .25 })); pole.position.set(1.0, 1.3, -3.5); room.add(pole);
-    const fl = flagCloth(1.2, .6); fl.position.set(1.02, 2.25, -3.5); room.add(fl);
-    // the ballot: three candidates, ticked as the pen moves
-    const bc = document.createElement('canvas'); bc.width = 384; bc.height = 540; const btex = new THREE.CanvasTexture(bc); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8; let tick = 0;
-    function drawBallot() { const g = bc.getContext('2d'), w = 384, h = 540; g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(30,181,230,.14)'; for (let y = 0; y < h; y += 6) g.fillRect(0, y, w, 1);
+    const fl = flagCloth(1.2, .6); fl.position.set(1.02, 2.25, -3.5); room.add(fl); fl.userData.wave(.6);   // indoors the flag hangs still
+    // the ballot: three candidates; the voter's tick in the second box. It folds in half (the marks inside) before the box.
+    const BW = .21, BH = .297, TK3 = [[0, 0], [11, 14], [33, -14]];   // the tick's three points, from the box's corner (+6, +20)
+    function drawB(g, c, t) { const w = 384, h = 540; g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(30,181,230,.14)'; for (let y = 0; y < h; y += 6) g.fillRect(0, y, w, 1);
       g.fillStyle = '#1eb5e6'; g.fillRect(0, 0, w, 10); g.fillStyle = '#1eaa3a'; g.fillRect(0, h - 10, w, 10); g.fillStyle = '#1b2633'; g.textAlign = 'center'; fit(g, tx(VT.bl), w - 60, 30, 900); g.fillText(tx(VT.bl), w / 2, 62);
       g.font = `600 16px ${FONT}`; g.fillStyle = '#56606b'; g.fillText('№ 117', w / 2, 88); g.textAlign = 'left';
       for (let k = 0; k < 3; k++) { const y = 120 + k * 118; g.strokeStyle = '#1b2633'; g.lineWidth = 2; g.strokeRect(28, y, w - 56, 96); g.strokeRect(w - 98, y + 26, 44, 44); g.fillStyle = '#1b2633'; g.font = `700 24px ${FONT}`; g.fillText(tx(VT.c) + ' ' + (k + 1), 46, y + 42); g.fillStyle = '#7a838d'; g.font = `400 16px ${FONT}`; g.fillText('— — — — — —', 46, y + 70); }
-      if (tick > 0) { g.strokeStyle = '#1d3fbf'; g.lineWidth = 7; g.lineCap = g.lineJoin = 'round'; g.beginPath(); const P1 = [w - 92, 266], P2 = [w - 78, 280], P3 = [w - 56, 246], t1 = Math.min(1, tick * 2), t2 = Math.max(0, tick * 2 - 1); g.moveTo(...P1); g.lineTo(P1[0] + (P2[0] - P1[0]) * t1, P1[1] + (P2[1] - P1[1]) * t1); if (t2) g.lineTo(P2[0] + (P3[0] - P2[0]) * t2, P2[1] + (P3[1] - P2[1]) * t2); g.stroke(); }
-      g.fillStyle = 'rgba(206,17,38,.75)'; g.beginPath(); g.arc(70, 500, 22, 0, 6.283); g.fill(); btex.needsUpdate = true; }
+      if (t > 0) { const P = TK3.map(([x, y]) => [w - 98 + 6 + x, 120 + c * 118 + 26 + 20 + y]); g.strokeStyle = '#1d3fbf'; g.lineWidth = 6; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(...P[0]);
+        const t1 = Math.min(1, t * 2), t2 = Math.max(0, t * 2 - 1); g.lineTo(P[0][0] + (P[1][0] - P[0][0]) * t1, P[0][1] + (P[1][1] - P[0][1]) * t1); if (t2) g.lineTo(P[1][0] + (P[2][0] - P[1][0]) * t2, P[1][1] + (P[2][1] - P[1][1]) * t2); g.stroke(); } }
+    const tickXY = t => { const P = TK3.map(([x, y]) => [384 - 98 + 6 + x, 120 + 118 + 26 + 20 + y]), t1 = Math.min(1, t * 2), t2 = Math.max(0, t * 2 - 1), q = t < .5 ? [P[0], P[1], t1] : [P[1], P[2], t2];
+      return [q[0][0] + (q[1][0] - q[0][0]) * q[2], q[0][1] + (q[1][1] - q[0][1]) * q[2]]; };
+    const bc = document.createElement('canvas'); bc.width = 384; bc.height = 540; const btex = new THREE.CanvasTexture(bc); btex.colorSpace = THREE.SRGBColorSpace; btex.anisotropy = 8; let tick = 0;
+    function drawBallot() { drawB(bc.getContext('2d'), 1, tick); btex.needsUpdate = true; }
     drawBallot();
-    const ballot = new THREE.Mesh(new THREE.PlaneGeometry(.21, .297), new THREE.MeshStandardMaterial({ map: btex, side: THREE.DoubleSide, roughness: .85 })); ballot.castShadow = true; s.add(ballot);
-    const pen = new THREE.Group(), penB = new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, .14, 12), mat('#1d3fbf', { roughness: .3 })), penT = new THREE.Mesh(new THREE.ConeGeometry(.005, .015, 12), mat('#c0c6cc', { metalness: .9 })); penT.position.y = -.077; penT.rotation.x = PI; pen.add(penB, penT); s.add(pen);
-    const counted = []; for (let k = 0; k < 36; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(.21, .004, .297), mat('#fbfaf5')); b.visible = false; s.add(b); counted.push(b); }
-    // ---- outside: the school on polling day, the city and the TV Tower
+    const backTex = canvasTex(192, 136, (g, w, h) => { g.fillStyle = '#f6f4ec'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 300; i++) g.fillRect(Math.random() * w, Math.random() * h, 1, 1); });
+    const half = (top) => { const gm = new THREE.PlaneGeometry(BW, BH / 2), uv = gm.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * .5 + (top ? .5 : 0)); gm.translate(0, top ? BH / 4 : -BH / 4, 0);
+      const f = new THREE.Mesh(gm, new THREE.MeshStandardMaterial({ map: btex, roughness: .85 })), b = new THREE.Mesh(gm.clone(), new THREE.MeshStandardMaterial({ map: backTex, roughness: .9 })); b.rotation.y = PI; b.position.z = -.0004; f.castShadow = true; const g = new THREE.Group(); g.add(f, b); return g; };
+    const ballot = new THREE.Group(), lowH = half(false), hinge = new THREE.Group(), topH = half(true); hinge.add(topH); ballot.add(lowH, hinge); s.add(ballot);
+    // the fold line is the middle: the top half turns over onto the face, so only the back shows
+    const fold = k => { hinge.rotation.x = k * (PI - .03); hinge.position.z = k * .0012; };
+    // a ballpoint pen: barrel, grip, metal tip and ball, clip and end cap (14 cm), drawn with its tip at the origin
+    const pen = new THREE.Group(); { const P = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; o.castShadow = true; pen.add(o); return o; };
+      const blue = mat('#163a8a', { roughness: .25, metalness: .1 }), rub = mat('#22262c', { roughness: .8 }), chr = mat('#d9dee4', { metalness: .95, roughness: .18 });
+      P(new THREE.ConeGeometry(.0042, .014, 20), chr, .007).rotation.x = PI; P(new THREE.SphereGeometry(.0006, 8, 6), chr, .0002);
+      P(new THREE.CylinderGeometry(.0048, .0042, .032, 20), rub, .03); P(new THREE.CylinderGeometry(.0045, .0048, .085, 20), blue, .088);
+      P(new THREE.CylinderGeometry(.0042, .0045, .012, 20), chr, .136); P(new THREE.SphereGeometry(.0042, 16, 8, 0, PI * 2, 0, PI / 2), chr, .142);
+      const clip = P(new THREE.BoxGeometry(.0028, .046, .0016), chr, .118); clip.position.z = .0055; }
+    pen.visible = false; s.add(pen);
+    const PENLEAN = new THREE.Vector3(.5, 1, .35).normalize();
+    // the counted ballots: unfolded on the table, each with its tick, into the candidates' piles
+    const CNT = [1, 0, 1, 2, 1, 0, 1, 1, 2, 0, 1, 0, 2, 1, 0, 1, 1, 0, 2, 1, 0, 1, 2, 1], NCOUNT = CNT.length;   // an illustration: 11, 8 and 5
+    const markTex = [0, 1, 2].map(c => canvasTex(384, 540, (g) => drawB(g, c, 1)));
+    const counted = CNT.map(c => { const m = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshStandardMaterial({ map: backTex, roughness: .85, side: THREE.DoubleSide })); m.rotation.x = -PI / 2; m.visible = false; m.castShadow = true; s.add(m); m.userData.c = c; return m; });
+    const PILE = [0, 1, 2].map(c => new THREE.Vector3(DX - .82 + c * .82, .786, DZ + .02));
+    const TALLY = PILE.map((p, c) => { const L = lab('', p.clone().add(new THREE.Vector3(0, .3, 0)), 'bn'); L.a = 0; return L; });
+    // ---- outside: the polling station is a school (drawn: clean plaster, big windows, a porch); the classroom is inside it, behind the lobby
     const out = new THREE.Group(); out.position.set(SX, 0, 0); s.add(out);
-    const asphalt = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#6d7277'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 90 + Math.random() * 40; g.fillStyle = `rgb(${v},${v + 4},${v + 8})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }); asphalt.wrapS = asphalt.wrapT = THREE.RepeatWrapping; asphalt.repeat.set(30, 30);
-    const yard = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), new THREE.MeshStandardMaterial({ map: asphalt, roughness: .95 })); yard.rotation.x = -PI / 2; yard.position.set(0, .15, 18); yard.receiveShadow = true; out.add(yard);
+    const FZ = 10, SW = 52, SB = -8, FH = 4.6, NF = 3, SH = FH * NF, DW = 1.6, DH = 3.1;   // the front at z = 10, 52 m wide, three floors
+    const bay = canvasTex(360, 460, (g, w, h) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '120,100,70'},${Math.random() * .06})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+      g.fillStyle = '#f8f4ea'; g.fillRect(0, h - 26, w, 26); g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h - 27, w, 2);
+      const x = 70, y = 110, ww = 220, wh = 250, gr = g.createLinearGradient(x, y, x + ww, y + wh); gr.addColorStop(0, '#9fc3dc'); gr.addColorStop(.45, '#d9e9f3'); gr.addColorStop(.55, '#7ea5c2'); gr.addColorStop(1, '#5b7f9c');
+      g.fillStyle = '#d8d0bf'; g.fillRect(x - 10, y + wh, ww + 20, 14); g.fillStyle = gr; g.fillRect(x, y, ww, wh); g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.strokeRect(x, y, ww, wh);
+      g.lineWidth = 7; g.beginPath(); g.moveTo(x + ww / 2, y); g.lineTo(x + ww / 2, y + wh); g.moveTo(x, y + 70); g.lineTo(x + ww, y + 70); g.stroke(); });
+    bay.wrapS = bay.wrapT = THREE.RepeatWrapping;
+    const plaster = new THREE.MeshStandardMaterial({ color: 0xefe6d2, roughness: .9 }), wallM = (wd, y0, y1) => { const t = bay.clone(); t.needsUpdate = true; t.repeat.set(wd / 3.6, (y1 - y0) / FH); t.offset.set(0, y0 / FH); return new THREE.MeshStandardMaterial({ map: t, roughness: .88 }); };
+    const box = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; out.add(o); return o; };
+    const facade = (x0, x1, y0, y1, z, m2) => box(x1 - x0, y1 - y0, .4, (x0 + x1) / 2, (y0 + y1) / 2, z, [plaster, plaster, plaster, plaster, m2 || wallM(x1 - x0, y0, y1), plaster]);
+    facade(-SW / 2, -DW, 0, SH, FZ); facade(DW, SW / 2, 0, SH, FZ); facade(-DW, DW, DH, SH, FZ);
+    box(SW, SH, .4, 0, SH / 2, SB, [plaster, plaster, plaster, plaster, plaster, wallM(SW, 0, SH)]);
+    [-1, 1].forEach(k => box(.4, SH, FZ - SB, k * SW / 2, SH / 2, (FZ + SB) / 2, [wallM(FZ - SB, 0, SH), wallM(FZ - SB, 0, SH), plaster, plaster, plaster, plaster]));
+    const roofM = mat('#b9b4aa', { roughness: .95 }), trimM = mat('#f8f5ee', { roughness: .7 }), stoneM2 = mat('#8f8a80', { roughness: .9 });
+    box(SW + .3, .5, FZ - SB + .3, 0, SH + .25, (FZ + SB) / 2, roofM); box(SW + .6, .9, .3, 0, SH + .7, FZ + .15, trimM); box(SW + .6, .9, .3, 0, SH + .7, SB - .15, trimM);
+    [-1, 1].forEach(k => { box(.3, .9, FZ - SB + .6, k * (SW / 2 + .15), SH + .7, (FZ + SB) / 2, trimM); box(SW / 2 - DW, .7, .5, k * (SW / 4 + DW / 2), .35, FZ + .1, stoneM2); });
+    for (let f = 1; f < NF; f++) box(SW + .2, .18, .5, 0, f * FH, FZ + .05, trimM);
+    // the porch: steps, a platform, four columns and a canopy
+    const PZ = FZ + 4.2; box(8.4, .32, 4.4, 0, .16, FZ + 2.2, mat('#c9c3b6', { roughness: .8 })); box(8.8, .16, 1.0, 0, .08, PZ + .5, mat('#bdb7aa', { roughness: .8 }));
+    box(8.2, .4, 4.6, 0, DH + .7, FZ + 2.3, trimM); [-3.4, -1.7, 1.7, 3.4].forEach(x => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.2, .23, DH + .5, 20), trimM); c.position.set(x, .32 + (DH + .5) / 2 - .02, PZ - .2); c.castShadow = true; out.add(c); });
+    // the doors: two glass leaves that open as the voter comes in
+    const glassM = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ef, roughness: .05, transmission: .6, transparent: true, opacity: .45 }), aluM = mat('#a9b0b8', { metalness: .85, roughness: .3 });
+    const doors = [-1, 1].map(k => { const h = new THREE.Group(); h.position.set(k * DW, 0, FZ + .05); out.add(h); const lf = new THREE.Mesh(new THREE.BoxGeometry(DW, DH, .05), glassM); lf.position.set(-k * DW / 2, DH / 2, 0); h.add(lf);
+      const fr = new THREE.LineSegments(new THREE.EdgesGeometry(lf.geometry), new THREE.LineBasicMaterial({ color: 0x7d858e })); fr.position.copy(lf.position); h.add(fr); const hd = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .5, 8), aluM); hd.position.set(-k * (DW - .15), 1.1, .06); h.add(hd); return h; });
+    const doorTo = (k, dur) => { const a0 = doors[1].rotation.y; tween(dur, q => { doors[1].rotation.y = a0 + (k * 1.45 - a0) * q; doors[0].rotation.y = -doors[1].rotation.y; }); };
+    // the banner over the porch and one flag by the path
+    const bann = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.4), new THREE.MeshStandardMaterial({ map: canvasTex(1200, 168, (g, w, h) => { g.fillStyle = '#1a5e94'; g.fillRect(0, 0, w, h); g.fillStyle = '#1eaa3a'; g.fillRect(0, h - 16, w, 16); g.fillStyle = '#fff'; g.textAlign = 'center'; fit(g, tx(VT.st) + ' № 117', w * .9, 96, 900); g.fillText(tx(VT.st) + ' № 117', w / 2, 112); }) }));
+    bann.position.set(0, DH + 2.0, FZ + .22); out.add(bann);
+    const opole = new THREE.Mesh(new THREE.CylinderGeometry(.07, .1, 10, 12), mat('#d0d4d8', { metalness: .8, roughness: .3 })); opole.position.set(-9, 5, FZ + 9); out.add(opole);
+    const oflag = flagCloth(3.0, 1.5); oflag.position.set(-8.93, 9.1, FZ + 9); out.add(oflag);
+    // the grounds: lawns round the school, a paved path to the gate, flowerbeds under the windows, trees and a low fence
+    const grass = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#5f8f3a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { const v = Math.random(); g.fillStyle = `hsl(${88 + v * 20},${40 + v * 20}%,${26 + Math.random() * 18}%)`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 3); } });
+    grass.wrapS = grass.wrapT = THREE.RepeatWrapping; grass.repeat.set(40, 40);
+    { const gm = new THREE.MeshStandardMaterial({ map: grass, roughness: 1 }), strip = (x0, x1, z0, z1) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (x0 + uv.getX(i) * (x1 - x0)) / 160, (z0 + uv.getY(i) * (z1 - z0)) / 160);
+        const m = new THREE.Mesh(g, gm); m.rotation.x = -PI / 2; m.position.set((x0 + x1) / 2, .05, (z0 + z1) / 2); m.receiveShadow = true; out.add(m); };
+      strip(-80, 80, FZ, 80); strip(-80, 80, -60, SB); strip(-80, -SW / 2, SB, FZ); strip(SW / 2, 80, SB, FZ); }
+    const tiles = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#c9c1b2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a39a8a'; g.lineWidth = 3; for (let x = 0; x <= w; x += 64) for (let y = 0; y <= h; y += 32) g.strokeRect(x + (y % 64 ? 32 : 0), y, 64, 32); }); tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping; tiles.repeat.set(2, 34);
+    const path = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 66), new THREE.MeshStandardMaterial({ map: tiles, roughness: .9 })); path.rotation.x = -PI / 2; path.position.set(0, .07, PZ + 33); path.receiveShadow = true; out.add(path);
+    { const soil = mat('#5a3e2b', { roughness: 1 }), fl = [], C = ['#d61f45', '#f2557a', '#ffd23f', '#ffffff', '#e8742a', '#c0399a'];
+      [-1, 1].forEach(k => { const bed = new THREE.Mesh(new THREE.BoxGeometry(SW / 2 - 6, .16, 1.6), soil); bed.position.set(k * (SW / 4 + 2.5), .08, FZ + 1.3); out.add(bed);
+        for (let i = 0; i < 380; i++) fl.push([k * (5.6 + Math.random() * (SW / 2 - 6.4)), FZ + .6 + Math.random() * 1.4]); });
+      const fm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.09, 0), new THREE.MeshStandardMaterial({ roughness: .6 }), fl.length), lv = new THREE.InstancedMesh(new THREE.ConeGeometry(.12, .3, 5), mat('#3d6b2a', { roughness: .9 }), fl.length), Mm = new THREE.Matrix4();
+      fl.forEach(([x, z], i) => { Mm.makeTranslation(x, .42 + Math.random() * .1, z); fm.setMatrixAt(i, Mm); fm.setColorAt(i, col(C[i % C.length])); Mm.makeTranslation(x, .28, z); lv.setMatrixAt(i, Mm); }); out.add(fm, lv); }
+    { const pts = []; for (let x = -40; x <= 40; x += 8) { if (Math.abs(x) > 15) { pts.push([x + (Math.random() - .5) * 2, FZ + 16 + Math.random() * 3], [x + (Math.random() - .5) * 2, FZ + 32 + Math.random() * 3]); } }
+      for (let z = SB - 4; z < FZ + 40; z += 9) pts.push([-SW / 2 - 7, z], [SW / 2 + 7, z]); trees(out, pts, 1.25); }
+    { const fz = FZ + 44, pm = mat('#3c4a3f', { metalness: .5, roughness: .5 }); for (let x = -60; x <= 60; x += 2.5) { if (Math.abs(x) < 3) continue; box(.08, 1.3, .08, x, .65, fz, pm); }
+      [-1, 1].forEach(k => { box(57, .06, .06, k * 31.5, 1.15, fz, pm); box(57, .06, .06, k * 31.5, .45, fz, pm); }); }
+    // the sun (shadows for the school and its grounds)
     const sun2 = new THREE.DirectionalLight(0xfff1dc, 2.4); sun2.position.set(SX + 60, 90, 80); sun2.target.position.set(SX, 0, 0); sun2.castShadow = true; sun2.shadow.mapSize.set(2048, 2048); Object.assign(sun2.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 300 }); s.add(sun2, sun2.target);
-    load('sovschool', m => { m.scale.setScalar(12); m.position.set(0, .49 * 12, 0); out.add(m); });
-    // the banner over the porch and two flags
-    const bann = new THREE.Mesh(new THREE.PlaneGeometry(12, 1.6), new THREE.MeshStandardMaterial({ map: canvasTex(1200, 160, (g, w, h) => { g.fillStyle = '#1a5e94'; g.fillRect(0, 0, w, h); g.fillStyle = '#1eaa3a'; g.fillRect(0, h - 16, w, 16); g.fillStyle = '#fff'; g.textAlign = 'center'; fit(g, tx(VT.st) + ' № 117', w * .9, 92, 900); g.fillText(tx(VT.st) + ' № 117', w / 2, 108); }) }));
-    bann.position.set(-2, 7.6, 8.2); out.add(bann);
-    const outFlags = [-12, 8].map(x => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, 9, 12), mat('#d0d4d8', { metalness: .8, roughness: .3 })); p.position.set(x, 4.5, 14); out.add(p); const f = flagCloth(3.2, 1.6); f.position.set(x + .08, 8.0, 14); out.add(f); return f; });
+    // ---- the lobby between the door and the classroom: tiled floor, painted walls, ceiling lights, the station's signs
+    { const lw = 5.6, lz0 = 4.62, lz1 = FZ - .2, lh = 3.4, fl = canvasTex(512, 512, (g, w, h) => { for (let x = 0; x < 8; x++) for (let y = 0; y < 8; y++) { g.fillStyle = (x + y) % 2 ? '#d8d2c6' : '#c4bcae'; g.fillRect(x * 64, y * 64, 64, 64); } g.strokeStyle = 'rgba(0,0,0,.15)'; for (let x = 0; x <= w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.moveTo(0, x); g.lineTo(w, x); g.stroke(); } });
+      fl.wrapS = fl.wrapT = THREE.RepeatWrapping; fl.repeat.set(3, 2);
+      const lf = new THREE.Mesh(new THREE.PlaneGeometry(2 * lw, lz1 - lz0), new THREE.MeshStandardMaterial({ map: fl, roughness: .35 })); lf.rotation.x = -PI / 2; lf.position.set(0, .01, (lz0 + lz1) / 2); out.add(lf);
+      const ce = new THREE.Mesh(new THREE.PlaneGeometry(2 * lw, lz1 - lz0), mat('#f4f2ec')); ce.rotation.x = PI / 2; ce.position.set(0, lh, (lz0 + lz1) / 2); out.add(ce);
+      const wl = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#f3efe6'; g.fillRect(0, 0, w, h); g.fillStyle = '#9fc4b0'; g.fillRect(0, h * .62, w, h * .38); g.fillStyle = '#7da893'; g.fillRect(0, h * .62, w, 5); });
+      [-1, 1].forEach(k => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lz1 - lz0, lh), new THREE.MeshStandardMaterial({ map: wl, roughness: .9 })); m.rotation.y = -k * PI / 2; m.position.set(k * lw, lh / 2, (lz0 + lz1) / 2); out.add(m); });
+      [-1, 1].forEach(k => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lw - DW, lh), new THREE.MeshStandardMaterial({ map: wl, roughness: .9 })); m.rotation.y = PI; m.position.set(k * (lw + DW) / 2, lh / 2, lz1); out.add(m); });
+      [lz0 + 1.3, lz1 - 1.3].forEach(z => { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .6), new THREE.MeshBasicMaterial({ color: 0xffffff })); p.rotation.x = PI / 2; p.position.set(0, lh - .01, z); out.add(p); const L = new THREE.PointLight(0xfff6e6, 5, 8, 1.4); L.position.set(0, lh - .3, z); out.add(L); });
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .5), new THREE.MeshBasicMaterial({ map: canvasTex(640, 200, (g, w, h) => { g.fillStyle = '#1a5e94'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; fit(g, tx(VT.pr) + ' ↓', w * .9, 64, 800); g.fillText(tx(VT.pr) + ' ↓', w / 2, 122); }) }));
+      sign.position.set(0, lh - .45, lz0 + 2.2); sign.rotation.y = PI; out.add(sign); }
     // the protocol's way: the precinct, the district commission, the CEC by the TV Tower
     const TV = RW('tv'), CEC = RW('cec'), toReal = (m, hgt, wid) => { const b = new THREE.Box3().setFromObject(m), k = wid ? wid / (b.max.x - b.min.x) : hgt / (b.max.y - b.min.y); m.scale.multiplyScalar(k); m.position.y -= b.min.y * k; };
     load('tvtower', m => { m.position.copy(TV); toReal(m, 375); m.traverse(q => { if (q.isMesh) q.castShadow = false; }); s.add(m); });   // 375 m
@@ -878,7 +956,7 @@
     const back = new THREE.Mesh(new THREE.PlaneGeometry(22, 12), new THREE.MeshStandardMaterial({ map: woodTex('#6b3f1f', '#3f2210'), roughness: .5 })); back.position.set(0, 6, -10.5); CH.add(back);
     const name = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.3), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(1600, 130, (g, w, h) => { g.fillStyle = '#e8c766'; g.textAlign = 'center'; fit(g, tx(VT.lc), w * .96, 70, 800); g.fillText(tx(VT.lc), w / 2, 90); }) }));
     name.position.set(0, 10.6, -10.45); CH.add(name);
-    const chFlag = flagCloth(5.2, 2.6); chFlag.position.set(-2.6, 7.6, -10.3); CH.add(chFlag);
+    const chFlag = flagCloth(5.2, 2.6); chFlag.position.set(-2.6, 7.6, -10.3); CH.add(chFlag); chFlag.userData.wave(.4);   // on the wall it hangs still (owner 2026-12-23)
     const dome = new THREE.Mesh(new THREE.SphereGeometry(34, 96, 32, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ side: THREE.BackSide, roughness: .7, map: canvasTex(1024, 512, (g, w, h) => {
       g.fillStyle = '#f4efe4'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a227'; g.lineWidth = 3; for (let x = 0; x < w; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 60; y < h; y += 70) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
       const gr = g.createLinearGradient(0, 0, 0, 90); gr.addColorStop(0, '#bfe4ff'); gr.addColorStop(1, 'rgba(191,228,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 90); }) }));
@@ -888,27 +966,60 @@
 
     // ---- the steps
     const PH = i => { const st = sc.st[i] || {}; return st.ph || (st.g ? 'parl' : 'arrive'); };
-    const V3 = (...a) => new THREE.Vector3(...a);
-    const VIEW = { arrive: [V3(SX - 2, 1.7, 30), V3(SX - 2, 5, 0)], desk: [V3(DX, 1.62, DZ + 1.55), V3(DX, .95, DZ - .1)], booth: [V3(BX + .3, 1.7, BZ[1]), V3(BX - .28, .95, BZ[1])],
-      box: [V3(1.25, 1.75, -.85), V3(.1, 1.0, -2.3)], count: [V3(DX + .4, 2.75, DZ + 2.5), V3(DX, .8, DZ - .1)], route: [mid(pins[0].p, CEC, .5, 5200).add(V3(-1200, 0, 5600)), mid(pins[0].p, CEC, .5, 0)], cec: [CEC.clone().add(V3(-420, 520, 1250)), CEC.clone().add(V3(0, 260, -300))], parl: [V3(CX, 13, 30), V3(CX, 2.5, -3)] };
-    let ph = '', held = null, cur = -1;
-    function go(i, dur = 1800) { const p = PH(i), st = sc.st[i] || {}; ph = p; cur = i; const [a, b] = VIEW[p];
-      tw.length = 0;
+    const V3 = (...a) => new THREE.Vector3(...a), IN = { desk: 1, booth: 1, box: 1, count: 1 };
+    const VIEW = { arrive: [V3(SX - 9, 5.5, 52), V3(SX, 5, 2)], desk: [V3(DX, 1.62, DZ + 1.55), V3(DX, .95, DZ - .1)], booth: [V3(BX + .42, 1.62, BZ[1] + .05), V3(BX - .2, 1.0, BZ[1])],
+      box: [V3(.62, 1.62, -1.55), V3(.1, 1.12, -2.3)], count: [V3(DX + .1, 2.45, DZ + 1.45), V3(DX, .76, DZ - .1)], route: [mid(pins[0].p, CEC, .5, 5200).add(V3(-1200, 0, 5600)), mid(pins[0].p, CEC, .5, 0)], cec: [CEC.clone().add(V3(-420, 520, 1250)), CEC.clone().add(V3(0, 260, -300))], parl: [V3(CX, 13, 30), V3(CX, 2.5, -3)] };
+    // how near and far the reader may zoom at each step: inside, never out through the walls (owner 2026-12-23)
+    const LIM = { arrive: [3, 9000], desk: [.35, 2.4], booth: [.2, .95], box: [.3, 1.7], count: [.4, 2.6], route: [300, 40000], cec: [150, 9000], parl: [4, 30] };
+    // the way in: from the yard, up the porch, through the doors, along the lobby, into the classroom
+    const WAY = new THREE.CatmullRomCurve3([VIEW.arrive[0].clone(), V3(-3, 2.4, FZ + 20), V3(-.6, 1.75, FZ + 9), V3(0, 2.0, FZ + 3.6), V3(0, 1.9, FZ + .2), V3(0, 1.75, FZ - 2.6), V3(.7, 1.68, 5.5), V3(1.3, 1.64, 3.6), V3(DX, 1.62, DZ + 1.55)]);
+    let ph = '', held = null, cur = -1, tok = 0;
+    const limits = (p, t) => { if (t !== tok) return; ctl.minDistance = LIM[p][0]; ctl.maxDistance = LIM[p][1]; };
+    function walk(back, endP, endT, dur, done) {   // along the way (or back out); the view looks ahead, then turns to what the step shows
+      doorTo(1, 900); ctl.minDistance = .01; ctl.maxDistance = 1e6; const L = WAY.getLength(), t0 = ctl.target.clone(), p0 = cam.position.clone();
+      tween(dur, k => { const e = k * k * (3 - 2 * k), u = back ? 1 - e : e, p = WAY.getPointAt(u), ahead = WAY.getPointAt(clamp(u + (back ? -1 : 1) * 2.5 / L, 0, 1)).setY(back ? 3.5 : 1.45);
+        const f0 = clamp(e * 6, 0, 1); p.lerp(p0, 1 - f0);
+        cam.position.copy(p); const tail = clamp((e - .78) / .22, 0, 1); ctl.target.copy(ahead).lerp(endT, tail * tail); if (e < .12) ctl.target.lerp(t0, 1 - e / .12);
+        if (tail > 0) cam.position.lerp(endP, tail * tail); }, 0, () => { doorTo(0, 900); WANT = endP.distanceTo(endT); done && done(); });
+    }
+    function go(i, dur = 1800) { const p = PH(i), st = sc.st[i] || {}, was = ph; ph = p; cur = i; const [a, b] = VIEW[p], t = ++tok;
+      tw.length = 0; ctl.minDistance = .01; ctl.maxDistance = 1e6;
+      const T = p === 'route' || p === 'cec' ? Math.max(dur, 3000) : dur;
       // the first step comes down from space onto the real city, to the school's door
-      if (p === 'arrive' && dur) { const A0 = V3(SX + 2500, 26000, 9000), T0 = V3(SX, 0, 0);
+      if (p === 'arrive' && dur && !IN[was]) { const A0 = V3(SX + 2500, 26000, 9000), T0 = V3(SX, 0, 0);
         tween(Math.max(dur, 7500), k => { const e = k * k * (3 - 2 * k), hh = Math.exp(Math.log(A0.y) + (Math.log(a.y) - Math.log(A0.y)) * e), f = 1 - (hh - a.y) / (A0.y - a.y);
-          cam.position.set(A0.x + (a.x - A0.x) * f, hh, A0.z + (a.z - A0.z) * f); ctl.target.lerpVectors(T0, b, f * f); }); }
-      else camAt(a.clone(), b.clone(), p === 'route' || p === 'cec' ? Math.max(dur, 3000) : dur);
+          cam.position.set(A0.x + (a.x - A0.x) * f, hh, A0.z + (a.z - A0.z) * f); ctl.target.lerpVectors(T0, b, f * f); }, 0, () => { WANT = a.distanceTo(b); limits(p, t); }); }
+      else if (dur && ((IN[p] && !IN[was]) || (p === 'arrive' && IN[was]))) {   // walking in or out, never a jump
+        const back = p === 'arrive'; if (!back && was !== 'arrive') { cam.position.copy(VIEW.arrive[0]); ctl.target.copy(VIEW.arrive[1]); }
+        walk(back, a.clone(), b.clone(), 6200, () => { if (IN[p] && p !== 'desk') camAt(a.clone(), b.clone(), 1200); limits(p, t); }); }
+      else { camAt(a.clone(), b.clone(), T); setTimeout(() => limits(p, t), (dur ? T : 0) + 60); }
       held = p === 'desk' ? 'take' : p === 'booth' ? 'mark' : p === 'box' ? 'drop' : null;
-      tick = p === 'booth' ? 0 : p === 'box' ? 1 : 0; drawBallot(); if (p === 'booth') tween(2400, k => { tick = k; drawBallot(); }, 1000);
-      ballot.visible = ['desk', 'booth', 'box'].includes(p);
+      tick = p === 'box' ? 1 : 0; drawBallot(); fold(p === 'box' ? 1 : 0);
+      ballot.visible = ['desk', 'booth', 'box'].includes(p); pen.visible = false;
       if (p === 'desk') { const from = V3(DX + .45, .86, DZ + .02), to = V3(DX + .25, 1.3, DZ + 1.05); ballot.position.copy(from); ballot.rotation.set(-PI / 2, 0, 0); held = 'hand';
         tween(1500, k => { ballot.position.lerpVectors(from, to, k); ballot.rotation.x = -PI / 2 + k * 1.15; }, 700); }
-      if (p === 'booth') { ballot.position.set(BX - .2, 1.017, BZ[1]); ballot.rotation.set(-PI / 2, 0, PI / 2); }
-      if (p === 'box') { const from = V3(.3, 1.4, -1.85), mid = V3(.1, 1.42, -2.07), end = V3(.1, .86, -2.07);
-        tween(2000, k => { if (k < .45) { const q = k / .45; ballot.position.lerpVectors(from, mid, q); ballot.rotation.set(-q * .2, PI / 2, 0); } else { const q = (k - .45) / .55; ballot.position.lerpVectors(mid, end, q * q); ballot.rotation.set(0, PI / 2, q * .2); } }, 700); }
-      counted.forEach((b, k) => { b.visible = p === 'count'; if (p === 'count') { const from = V3(.1, 1.25, -2.3), to = V3(DX - .9 + (k % 3) * .55, .79 + Math.floor(k / 3) * .005, DZ + .05); b.position.copy(from);
-        tween(800, q => { b.position.lerpVectors(from, to, q); b.position.y += Math.sin(q * PI) * .7; b.rotation.set(0, q * 4, 0); }, 500 + k * 90); } });
+      if (p === 'booth') { ballot.position.set(BX - .2, 1.0135, BZ[1]); ballot.rotation.set(-PI / 2, 0, PI / 2); ballot.updateMatrixWorld(true); pen.visible = true;
+        const at = (x, y, lift) => ballot.localToWorld(V3((x / 384 - .5) * BW, (.5 - y / 540) * BH, 0)).add(V3(0, lift, 0)), rest = at(470, 420, .004);
+        const place = (q, lift) => { const [x, y] = tickXY(q); pen.position.copy(at(x, y, lift)); };
+        pen.quaternion.setFromUnitVectors(V3(0, 1, 0), PENLEAN); pen.position.copy(rest);
+        tween(3400, k => { if (k < .25) { const q = k / .25, s0 = tickXY(0); pen.position.lerpVectors(rest, at(s0[0], s0[1], .03 * (1 - q)), q * q * (3 - 2 * q)); }
+          else if (k < .75) { const q = (k - .25) / .5; tick = q; drawBallot(); place(q, Math.sin(q * PI) * .0006); }
+          else { if (tick < 1) { tick = 1; drawBallot(); } const q = (k - .75) / .25, e = tickXY(1); pen.position.lerpVectors(at(e[0], e[1], 0), rest, q); } }, 900,
+          () => tween(900, k => fold(k * k * (3 - 2 * k)), 300)); }
+      if (p === 'box') { // the folded ballot over the slot, edge down, slid through it, then down onto the others
+        const from = V3(.45, 1.42, -1.75), over = V3(.1, 1.232 + .02, -2.3), inBox = V3(.1, 1.232 - .03, -2.3), rest = V3(.06, .9, -2.32);
+        ballot.position.copy(from); ballot.rotation.set(-.5, .4, 0);
+        tween(3600, k => { if (k < .35) { const q = k / .35, e = q * q * (3 - 2 * q); ballot.position.lerpVectors(from, over, e); ballot.position.y += BH / 2 * e + Math.sin(e * PI) * .06; ballot.rotation.set(-.5 * (1 - e), .4 * (1 - e), 0); }
+          else if (k < .7) { const q = (k - .35) / .35; ballot.position.copy(over).setY(over.y + BH / 2 * (1 - q) + (inBox.y - over.y) * q); ballot.rotation.set(0, 0, 0); }
+          else { const q = (k - .7) / .3; ballot.position.lerpVectors(inBox, rest, q * q); ballot.rotation.set(-PI / 2 * q, 0, .3 * q); } }, 700); }
+      // the count: the lid opens, the ballots come out folded, each is opened on the table and laid on its candidate's pile
+      const n3 = [0, 0, 0]; TALLY.forEach((L, c) => { L.a = p === 'count' ? 1 : 0; L.e.innerHTML = `<b>${esc(tx(VT.c))} ${c + 1}</b><br><span style="font-size:22px">0</span>`; });
+      counted.forEach((m, k) => { m.visible = false; if (p !== 'count') return; const c = m.userData.c, from = V3(.1, 1.2, -2.3), open = V3(DX + .05, .80, DZ + .22), to = PILE[c].clone(), h = [...CNT.slice(0, k)].filter(x => x === c).length;
+        to.y += h * .0025; m.material.map = backTex; m.material.needsUpdate = true; m.scale.set(1, .5, 1);
+        tween(1500, q => { m.visible = true; if (q < .45) { const e = q / .45; m.position.lerpVectors(from, open, e); m.position.y += Math.sin(e * PI) * .55; m.rotation.set(-PI / 2, 0, e * 3); }
+          else if (q < .65) { const e = (q - .45) / .2; if (m.material.map === backTex && e > .5) { m.material.map = markTex[c]; m.material.needsUpdate = true; } m.scale.y = .5 + .5 * e; m.position.copy(open); m.rotation.set(-PI / 2, 0, 0); }
+          else { const e = (q - .65) / .35; if (m.material.map !== markTex[c]) { m.material.map = markTex[c]; m.material.needsUpdate = true; } m.scale.y = 1; m.rotation.set(-PI / 2, 0, 0); m.position.lerpVectors(open, to, e * (2 - e)); m.position.y += Math.sin(e * PI) * .06; } }, 700 + k * 230,
+          () => { n3[c]++; TALLY[c].e.innerHTML = `<b>${esc(tx(VT.c))} ${c + 1}</b><br><span style="font-size:22px">${n3[c]}</span>`; }); });
       inside.forEach(b => { b.visible = p !== 'count'; });
       tween(dur ? 700 : 1, k => { lid.rotation.x = (p === 'count' ? -1.6 : 0) * k + lid.rotation.x * (1 - k); });
       pins.forEach((q, k) => { const on = p === 'route' || (p === 'cec' && k === 2); q.L2.a = on ? 1 : 0; tween(600, t => { q.beam.material.opacity = on ? .35 * t : .35 * (1 - t) * q.beam.material.opacity; }); });
@@ -920,25 +1031,23 @@
     const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), upv = new THREE.Vector3();
     let lastT = 0;
     function tickF(t, dt) {
-      const all = ['classroom', 'sovschool', 'tashkent'].every(n => ready[n]); LD.a = all ? 0 : 1;
+      const all = ['classroom', 'tashkent'].every(n => ready[n]); LD.a = all ? 0 : 1;
       // near and far follow the height, so the city is sharp from space and the room from a step away
       { const hh = Math.max(1, cam.position.y), nn = clamp(hh * .0015, .1, 60); if (Math.abs(cam.near - nn) > .02 || cam.far < hh * 8) { cam.near = nn; cam.far = Math.max(4000, hh * 8); cam.updateProjectionMatrix(); } }
-      fl.userData.wave(t); outFlags.forEach(f => f.userData.wave(t + 1));
+      oflag.userData.wave(t * .6);
       // the voter holds the ballot low in the view while walking to the booth
       if (ph === 'desk' && held === 'hand' && !tw.length) { cam.getWorldDirection(fwd); rt.crossVectors(fwd, cam.up).normalize(); upv.crossVectors(rt, fwd).normalize();
         ballot.position.copy(cam.position).add(fwd.clone().multiplyScalar(.5)).add(upv.clone().multiplyScalar(-.24 + Math.sin(t * 2.2) * .004)).add(rt.clone().multiplyScalar(.2)); ballot.quaternion.copy(cam.quaternion); ballot.rotateX(-.65); }
-      pen.visible = ph === 'booth'; if (pen.visible) { const q = clamp(tick, 0, 1), x0 = ballot.position.x, z0 = ballot.position.z; pen.position.set(x0 + .03 - q * .02, 1.1 + Math.sin(q * PI * 3) * .004, z0 + .04 + (q < .5 ? q * .03 : .015 + (q - .5) * -.07)); pen.rotation.set(.35, 0, -.5); }
       // a breath of air in the curtains; the people breathe
       curt.forEach((c, k) => { c.traverse(b => { if (b.isBone && /Curtain00[123]/.test(b.name)) b.rotation.z = Math.sin(t * .9 + k + b.id) * .03; }); });
       people.forEach((m, k) => { m.traverse(b => { if (b.isBone && /^spine_03/.test(b.name)) { b.userData.q0 = b.userData.q0 || b.quaternion.clone(); b.quaternion.copy(b.userData.q0).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.sin(t * 1.3 + k * 2) * .012))); } }); });
-      if (ph === 'parl') chFlag.userData.wave(t + 2);
     }
     // 2D: the voter's way as stations; the chamber's seats for the last steps
     const ICON = { arrive: '🏫', desk: '🪪', booth: '🚪', box: '🗳️', count: '🔢', route: '📨', cec: '🏛️' }, ORD = ['arrive', 'desk', 'booth', 'box', 'count', 'route', 'cec'];
     const flat = i => { const p = PH(i); if (p === 'parl') return parlSVG(sc, i); const at = ORD.indexOf(p);
       const nodes = ORD.map((q, k) => { const x = 70 + k * 143, on = k === at, past = k < at; return `<g style="opacity:${on || past ? 1 : .45}"><circle cx="${x}" cy="120" r="${on ? 46 : 34}" fill="${on ? '#1a5e94' : past ? '#cfe3f3' : '#eef1f4'}" stroke="#1a5e94" stroke-width="3"/><text x="${x}" y="${on ? 136 : 131}" font-size="${on ? 42 : 30}" text-anchor="middle">${ICON[q]}</text><text x="${x}" y="200" font-size="15" font-weight="700" text-anchor="middle" fill="#1b2633">${esc(tx((sc.st[ORD.indexOf(q)] || {}).t || ''))}</text></g>`; }).join('');
       return { html: `<svg class="vote" viewBox="0 0 1000 240" style="width:100%;height:100%;background:#f7f9fb"><line x1="70" y1="120" x2="928" y2="120" stroke="#cfd8e3" stroke-width="6"/><line x1="70" y1="120" x2="${70 + at * 143}" y2="120" stroke="#1a5e94" stroke-width="6"/>${nodes}</svg>` }; };
-    return schOut(s, go, tickF, sc, { min: .2, far: 120000, flat });
+    const O = schOut(s, go, tickF, sc, { min: .2, far: 120000, flat }); O.zoom = 1; return O;
   };
 
   // ------------------------------------------------------------------------------------------- diagram: planets round a sun
