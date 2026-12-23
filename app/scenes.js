@@ -467,8 +467,8 @@ SC.study = {
 // ---------- 2.9 Lagrange interpolation / Shamir secret sharing ----------
 SC.interp = {
   cam: [3.5, 3.5, 10], tgt: [1.5, 1.4, -1.5],
-  params: [0, 1, 2, 3].map(i => ({ k: 'y' + i, l: 'y' + '₀₁₂₃'[i], min: -1, max: 3.5, step: .05, v: [1.2, 2.6, .8, 2.2][i] })),
-  play: { k: 'y2', from: -1, to: 3.5, dur: 6 },
+  params: [{ k: 'np', l: W('tugunlar soni', 'число узлов', 'nodes'), min: 2, max: 4, step: 1, v: 4 }].concat([0, 1, 2, 3].map(i => ({ k: 'y' + i, l: 'y' + '₀₁₂₃'[i], min: -1, max: 3.5, step: .05, v: [1.2, 2.6, .8, 2.2][i] }))),
+  play: { k: 'y1', from: -1, to: 3.5, dur: 6 },   // np nodes x = 0, 1, …: 2 a line (2.9.2), 3 a parabola (2.9.3), 4 a cubic
   init(K) {
     const { P } = K; this.xs = [0, 1, 2, 3]; this.s = 1.3;
     K.axes2({ x: [-.8, 4.3], y: [-2, 4.4], sx: this.s, ticks: false, lx: 'x', ly: 'y' });
@@ -476,17 +476,18 @@ SC.interp = {
     const cols = [COL.org, COL.pur, COL.blue, COL.pink]; this.bas = cols.map(c => K.multi(c, .022)); this.basL = cols.map((c, i) => K.label('y' + '₀₁₂₃'[i] + '·ℓ' + '₀₁₂₃'[i] + '(x)', 'pt'));
     this.sec = K.sphere(.13, COL.gold); this.secl = K.label('', 'pt gold');
   },
-  ell(i, x) { let r = 1; this.xs.forEach((xj, j) => { if (j !== i) r *= (x - xj) / (this.xs[i] - xj); }); return r; },
-  L(p, x) { return this.xs.reduce((s, _, i) => s + p['y' + i] * this.ell(i, x), 0); },
+  ell(i, x, n = 4) { let r = 1; this.xs.slice(0, n).forEach((xj, j) => { if (j !== i) r *= (x - xj) / (this.xs[i] - xj); }); return r; },
+  L(p, x) { const n = p.np || 4; return this.xs.slice(0, n).reduce((s, _, i) => s + p['y' + i] * this.ell(i, x, n), 0); },
   update(K, p) {
     const { P } = K, s = this.s;
     this.curve.userData.set(K.sample(x => this.L(p, x), -.6, 3.6, 160, (x, y) => P(x * s, y), 4.3));
-    this.pts.forEach((m, i) => m.position.copy(P(this.xs[i] * s, p['y' + i])));
-    this.bas.forEach((m, i) => { const d = -1 - i * .9; m.userData.set(K.sample(x => p['y' + i] * this.ell(i, x), -.6, 3.6, 120, (x, y) => P(x * s, y, d), 4.3));
+    const n = p.np || 4;
+    this.pts.forEach((m, i) => { m.position.copy(P(this.xs[i] * s, p['y' + i])); m.visible = i < n; });
+    this.bas.forEach((m, i) => { const d = -1 - i * .9; m.visible = this.basL[i].visible = i < n; m.userData.set(K.sample(x => p['y' + i] * this.ell(i, x, n), -.6, 3.6, 120, (x, y) => P(x * s, y, d), 4.3));
       this.basL[i].position.copy(P(3.9 * s, clamp(p['y' + i] * this.ell(i, 3.6), -1.8, 4), d)); });
     const L0 = this.L(p, 0); this.sec.position.copy(P(0, clamp(L0, -2, 4.3))); this.secl.position.copy(P(-.7, clamp(L0, -2, 4.3))); this.secl.userData.set('L(0)');
   },
-  read(p) { return [[W('sir = L(0)', 'секрет = L(0)', 'secret = L(0)'), F(this.L(p, 0), 3), null], ['L(1,5)', F(this.L(p, 1.5), 3), null], [W('daraja', 'степень', 'degree'), '≤ 3', null]]; }
+  read(p) { return [[W('sir = L(0)', 'секрет = L(0)', 'secret = L(0)'), F(this.L(p, 0), 3), null], ['L(1,5)', F(this.L(p, 1.5), 3), null], [W('daraja', 'степень', 'degree'), '≤ ' + ((p.np || 4) - 1), null]]; }
 };
 
 // ---------- 3.1 antiderivative family F(x)+C as a surface ----------
