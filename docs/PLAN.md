@@ -306,18 +306,18 @@ Still to do, in order (history first; Physics only after history is finished):
 
     ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23
     Next task after the current queue: check every Globallashuv topic and slide one by one; no design or animation repeated; no 2D toggle left (2D button still shows on glob topics); zoom limits on every slide; not dark, not zoomed out; fewer maps (maps are used too often in Globallashuv).
-    - glob.1: world zoomable out on the CA map; old flag-pole timeline (replace).
+    - ✅ glob.1: zoom bounded on every slide (camAt limits); the timeline is now a colonnade rising one column per event.
     - ✅ glob.3: Tashkent airport: a split-flap departures board names the partners, white airliners (Sketchfab, CC BY) take off west or east.
-    - glob.4: solar system: planets → flags/emblems of the organizations (UN, EU, OSCE, WTO, SCO, UNWTO); realistic background; better animation.
-    - glob.5: old cylinders (GSP) — new design.
-    - glob.6: coins → count USD banknotes; better background.
+    - ✅ glob.4: a summit hall: horseshoe table, desk flags, and each organisation's banner unrolling on the wall (UN globe and olive branches, EU twelve stars; the others by name).
+    - ✅ glob.5: GSP/GSP+ goods as shipping containers lowered by a gantry crane on a quay.
+    - ✅ glob.6: banded bundles of dollar notes on a bright marble bank counter.
     - ✅ glob.7: a stone square of country banners round Uzbekistan; arcs fly as comets between them.
     - ✅ glob.8: railways laid across a green steppe between stations, trains running.
     - ✅ glob.9: banner square (as glob.7, a different course look count: 2).
-    - glob.10: solar system again — new creative design.
+    - ✅ glob.10: a fortress on the steppe: Central Asia the keep, each organisation a watchtower with banner and beacon, walls rising between allies.
     - ✅ glob.11: a brick courtyard by a pool under the Kalon minaret; a carved stele rises per UNESCO site, with longer texts. **Teacher:** the lecture gives Shahrisabz 2001 and Samarkand 2002; UNESCO's list gives 2000 and 2001 — the steps and quiz now use UNESCO's years and note the lecture's.
-    - glob.12: scroll + desk → other design and desk; zoom limits; longer texts: diplomatic relations with whom, friendship treaty with whom (Russia; facts to check).
-    - glob.13: old earth model → the real Earth (as yot.8); better animations.
+    - ✅ glob.12: timeline as rock strata; long texts for 1992 (relations, 20 March; friendship treaty, 30 May, Tashkent), 2004, 2005, 2012, 2020 (EAEU observer: teacher to check).
+    - ✅ glob.13: the same NASA Earth as yot.8.
     - ✅ glob.14: railways and trains (Uzbekistan's links east and west).
     - ✅ glob.15: railways, the Amu Darya and the Friendship Bridge at Termez (1982).
 
