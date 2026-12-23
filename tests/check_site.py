@@ -112,12 +112,16 @@ async def lessons(b, ids):
             await pg.click(f'.tplan li[data-s="{len(S) - 1}"]'); await pg.wait_for_timeout(120)
             TH = '.pane[data-m="th"] .pb'
             check(f'{lang} {tid} a subsection in the list opens its theory', (await pg.inner_text(TH + ' .sth')).startswith(S[-1]['n']))
-            check(f'{lang} {tid} a subsection in the list moves the scene', await pg.evaluate('MQ3.stage.params.st') in S[-1]['st'])
+            # a subsection moves the scene to its step, or (a lesson without steps, 2.1) shows its own sequence or function
+            async def scene_at(x):
+                if x['st']: return await pg.evaluate('MQ3.stage.params.st') in x['st']
+                return bool(x.get('f')) and await pg.evaluate('f => MQ3.sc.ftext === MQ3.prettyF(f)', x['f'])
+            check(f'{lang} {tid} a subsection in the list moves the scene', await scene_at(S[-1]))
             for j in range(len(S) - 1, -1, -1):
                 txt = await pg.text_content(TH)   # every page of the subsection (the theory is cut into pages)
                 check(f'{lang} {tid} {S[j]["n"]} theory has text', len(txt) > 400 and (await pg.inner_text(TH + ' .sth')).startswith(S[j]['n']), str(len(txt)))
                 check(f'{lang} {tid} {S[j]["n"]} theory has no undefined/NaN', not BAD.search(txt), (BAD.search(txt) or [''])[0])
-                check(f'{lang} {tid} {S[j]["n"]} scene step', await pg.evaluate('MQ3.stage.params.st') in S[j]['st'])
+                check(f'{lang} {tid} {S[j]["n"]} scene step', await scene_at(S[j]))
                 if j: await pg.evaluate("(() => { const q = s => document.querySelector('.pane[data-m=th] .pb ' + s), n = q('.sth').textContent; for (let k = 0; k < 60 && q('.sth').textContent === n && !q('.sp').disabled; k++) q('.sp').click(); })()"); await pg.wait_for_timeout(80)   # back through its pages to the previous subsection
             await pg.click(TH + ' .tgb'); await pg.wait_for_timeout(80)   # mark the first subsection as taught
             await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(80)
