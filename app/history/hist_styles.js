@@ -1049,13 +1049,90 @@
   };
 
 
+  // ------------------------------------------------------------------------------------------- an ancient coast behind the temple
+  // The owner (2026-12-23): "make it look more like greek ancient city behind, mountainous area and below sea, birds are flying and
+  // green grass, all animated". The temple stands on a grassy plateau over the sea; a city of white houses climbs a coastal hill to its
+  // acropolis, olive trees cover a headland, mountains close the bay; the grass sways, the sea moves, birds circle and flap.
+  function greekLand(s, keep) {
+    const marble = new THREE.MeshStandardMaterial({ map: marbleTex(), roughness: .35 }), SEA = -14, R = Math.random;
+    // the plateau: grass on top, rock below, its edge 45 units behind the temple
+    const gtx = grain(512, 512, '#6f9a45', ['#5d8a3a', '#86ad55', '#4f7a32', '#93b860'], 2600, 5); gtx.wrapS = gtx.wrapT = THREE.RepeatWrapping; gtx.repeat.set(10, 4);
+    const gr = new THREE.Mesh(new THREE.PlaneGeometry(500, 150), new THREE.MeshStandardMaterial({ map: gtx, roughness: 1 })); gr.rotation.x = -PI / 2; gr.position.z = 30; gr.receiveShadow = true; s.add(gr);
+    const rtx = grain(512, 256, '#9b8a6e', ['#7d6d55', '#b3a385', '#6a5c48'], 1800, 7); rtx.wrapS = rtx.wrapT = THREE.RepeatWrapping; rtx.repeat.set(12, 1);
+    const cg = new THREE.PlaneGeometry(500, -SEA + 1, 200, 6), cp = cg.attributes.position; for (let v = 0; v < cp.count; v++) cp.setZ(v, (Math.sin(cp.getX(v) * .37) + Math.sin(cp.getX(v) * 1.3 + cp.getY(v))) * .9 + R() * .6);
+    cg.computeVertexNormals(); const cliff = new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: rtx, roughness: 1 })); cliff.position.set(0, SEA / 2, -45); s.add(cliff);
+    // grass that moves in the wind, poppies and daisies among it
+    const keepOut = (x, z) => keep && Math.abs(x) < keep[0] && Math.abs(z) < keep[1];
+    const bg = new THREE.PlaneGeometry(.14, 1.1, 1, 3); bg.translate(0, .55, 0); { const p = bg.attributes.position; for (let v = 0; v < p.count; v++) p.setX(v, p.getX(v) * (1 - p.getY(v) / 1.15)); }
+    const NB = 16000, blades = new THREE.InstancedMesh(bg, swayMat(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .9 }), .28), NB), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), C = new THREE.Color();
+    for (let i = 0; i < NB; i++) { let x, z; do { x = (R() - .5) * 200; z = -44 + R() * 110; } while (keepOut(x, z)); const k = .35 + R() * .4;
+      M.compose(new THREE.Vector3(x, 0, z), Q.setFromEuler(E.set((R() - .5) * .3, R() * PI, (R() - .5) * .3)), new THREE.Vector3(k * 1.3, k * (.8 + R() * .7), k)); blades.setMatrixAt(i, M); blades.setColorAt(i, C.setHSL(.24 + R() * .07, .5, .28 + R() * .16)); }
+    s.add(blades);
+    const NF = 700, fl = new THREE.InstancedMesh(new THREE.SphereGeometry(.11, 6, 4), new THREE.MeshStandardMaterial({ roughness: .6 }), NF);
+    for (let i = 0; i < NF; i++) { let x, z; do { x = (R() - .5) * 180; z = -42 + R() * 100; } while (keepOut(x, z)); M.compose(new THREE.Vector3(x, .38 + R() * .22, z), Q.identity(), new THREE.Vector3(1, .6, 1)); fl.setMatrixAt(i, M); fl.setColorAt(i, C.set(['#d7322a', '#f2f0e6', '#f2c230', '#c8325a'][i % 4])); }
+    s.add(fl);
+    // the sea: a moving surface, lighter near the shore
+    const wtx = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#1f6f9e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.strokeStyle = R() < .5 ? 'rgba(255,255,255,.16)' : 'rgba(10,50,90,.25)'; g.lineWidth = 1 + R() * 2; const x = R() * w, y = R() * h, l = 6 + R() * 22; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 3, x + l, y); g.stroke(); } });
+    wtx.wrapS = wtx.wrapT = THREE.RepeatWrapping; wtx.repeat.set(40, 18);
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(2400, 1100), new THREE.MeshStandardMaterial({ map: wtx, roughness: .18, metalness: .25 })); sea.rotation.x = -PI / 2; sea.position.set(0, SEA, -560); s.add(sea);
+    const foam = []; const ring = (x, z, r) => { const m = new THREE.Mesh(new THREE.RingGeometry(r, r + 2.2, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(x, SEA + .15, z); s.add(m); foam.push(m); return m; };
+    { const m = new THREE.Mesh(new THREE.PlaneGeometry(500, 3), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(0, SEA + .15, -46.5); s.add(m); foam.push(m); }
+    // a hill rising from the sea: a squashed half-sphere with an uneven slope
+    function hill(x, z, r, h, base, spots) { const g = new THREE.SphereGeometry(1, 64, 24, 0, PI * 2, 0, PI / 2), p = g.attributes.position;
+      for (let v = 0; v < p.count; v++) { const a = Math.atan2(p.getZ(v), p.getX(v)), j = 1 + Math.sin(a * 5) * .06 + Math.sin(a * 11) * .03; p.setXYZ(v, p.getX(v) * r * j, p.getY(v) * h, p.getZ(v) * r * j); }
+      g.computeVertexNormals(); const t = grain(512, 512, base, spots, 2400, 6); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); m.position.set(x, SEA - 1, z); m.receiveShadow = true; s.add(m); ring(x, z, r * .99);
+      return (px, pz) => { const d = Math.hypot(px - x, pz - z) / r; return d >= 1 ? SEA : SEA - 1 + h * Math.sqrt(1 - d * d); }; }
+    // the city on its hill: white houses with tiled roofs, cypresses, and the acropolis temple on top
+    const CX = -95, CZ = -175, CR = 58, hy = hill(CX, CZ, CR, 34, '#a69a73', ['#8f855f', '#b8ad86', '#7d8a55']);
+    const NH = 230, hb = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .8 }), NH), rf = new THREE.InstancedMesh(new THREE.ConeGeometry(.78, .5, 4), new THREE.MeshStandardMaterial({ roughness: .8 }), NH);
+    for (let i = 0; i < NH; i++) { const a = R() * PI * 2, d = 10 + Math.sqrt(R()) * (CR - 16), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d * .8, y = hy(x, z), w = 2.4 + R() * 2.6, hh = 1.8 + R() * 2.4, dd = 2.2 + R() * 2.4, ry = R() * PI;
+      M.compose(new THREE.Vector3(x, y + hh / 2 - .3, z), Q.setFromEuler(E.set(0, ry, 0)), new THREE.Vector3(w, hh, dd)); hb.setMatrixAt(i, M); hb.setColorAt(i, C.setHSL(.1, .2 + R() * .2, .82 + R() * .12));
+      M.compose(new THREE.Vector3(x, y + hh - .3 + .9, z), Q.setFromEuler(E.set(0, ry + PI / 4, 0)), new THREE.Vector3(w * 1.05, 3.2, dd * 1.05)); rf.setMatrixAt(i, M); rf.setColorAt(i, C.setHSL(.04 + R() * .03, .55, .4 + R() * .1)); }
+    hb.castShadow = rf.castShadow = true; s.add(hb, rf);
+    const cyp = new THREE.InstancedMesh(new THREE.ConeGeometry(.9, 7, 8), new THREE.MeshStandardMaterial({ color: 0x2f5a2c, roughness: .9 }), 60);
+    for (let i = 0; i < 60; i++) { const a = R() * PI * 2, d = 8 + R() * (CR - 12), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d * .8; M.compose(new THREE.Vector3(x, hy(x, z) + 3.2, z), Q.identity(), new THREE.Vector3(1, .8 + R() * .5, 1)); cyp.setMatrixAt(i, M); }
+    s.add(cyp);
+    { const top = hy(CX, CZ), g = new THREE.Group(); g.position.set(CX, top - .5, CZ); s.add(g);
+      const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, marble); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
+      add(new THREE.BoxGeometry(30, 3, 20), 0, 1.5, 0); add(new THREE.BoxGeometry(24, 1, 13), 0, 3.5, 0);
+      const colG = new THREE.CylinderGeometry(.55, .62, 7, 14); for (let k = 0; k < 8; k++) [-5.6, 5.6].forEach(z => add(colG, -10.5 + k * 3, 7.5, z)); for (let k = 1; k < 4; k++) [-10.5, 10.5].forEach(x => add(colG, x, 7.5, -5.6 + k * 2.8));
+      add(new THREE.BoxGeometry(23, 1.6, 12.6), 0, 11.8, 0); const sh = new THREE.Shape(); sh.moveTo(-6.6, 0); sh.lineTo(6.6, 0); sh.lineTo(0, 3); sh.closePath();
+      const pd = add(new THREE.ExtrudeGeometry(sh, { depth: 23, bevelEnabled: false }), 11.5, 12.6, 0); pd.rotation.y = -PI / 2;
+      // a theatre cut into the slope, facing the sea
+      const th = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 1.2, 40, 1, false, -PI * .55, PI * 1.1), marble); th.position.set(CX + 30, hy(CX + 30, CZ + 24) + .4, CZ + 24); th.rotation.y = PI * .25; s.add(th);
+      for (let k = 1; k < 6; k++) { const st = new THREE.Mesh(new THREE.CylinderGeometry(16 - k * 2.4, 16 - k * 2.4, 1.2 + k * .8, 40, 1, false, -PI * .55, PI * 1.1), marble); st.position.copy(th.position); st.position.y -= .6 - k * .4; st.rotation.y = th.rotation.y; s.add(st); } }
+    // a headland of olive trees on the right
+    const OX = 120, OZ = -150, OR = 52, oy = hill(OX, OZ, OR, 24, '#8f9a5a', ['#7a8a48', '#a3aa6c', '#6c7a3f']);
+    { const g = new THREE.Group(); s.add(g); const pts = []; for (let i = 0; i < 70; i++) { const a = R() * PI * 2, d = Math.sqrt(R()) * (OR - 8); pts.push([OX + Math.cos(a) * d, OZ + Math.sin(a) * d]); } trees(g, pts, 1.3);
+      g.children.forEach(im => { for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); const p = new THREE.Vector3().setFromMatrixPosition(M); const j = Math.floor(i / (im.count > pts.length ? 3 : 1)); p.y += oy(pts[j][0], pts[j][1]) - SEA - 1 + SEA; M.setPosition(p); im.setMatrixAt(i, M); } im.instanceMatrix.needsUpdate = true; }); }
+    // the mountains across the bay: a ridge with green slopes, grey rock and snow on the peaks
+    const mg = new THREE.PlaneGeometry(2400, 320, 220, 40); mg.rotateX(-PI / 2); const mp = mg.attributes.position, mc = [];
+    for (let v = 0; v < mp.count; v++) { const x = mp.getX(v), z = mp.getZ(v), f = 1 - Math.abs(z) / 160;
+      let y = (Math.sin(x * .011 + 1.3) * .5 + .5) * 70 + (Math.sin(x * .031 + .4) * .5 + .5) * 45 + Math.sin(x * .09) * 8 + Math.sin(x * .2 + z * .1) * 4 + R() * 3; y = SEA + Math.max(0, y * Math.max(0, f) * 1.4 - 8);
+      mp.setY(v, y); const hgt = y - SEA; C.set(hgt > 112 ? '#f4f6f8' : hgt > 70 ? '#8d8a85' : hgt > 25 ? '#6f7d4e' : '#8a9a5c'); C.offsetHSL(0, 0, (R() - .5) * .05); mc.push(C.r, C.g, C.b); }
+    mg.setAttribute('color', new THREE.Float32BufferAttribute(mc, 3)); mg.computeVertexNormals();
+    const mtn = new THREE.Mesh(mg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true })); mtn.position.z = -560; s.add(mtn);
+    const clouds = cloudsOver(s, 9, 95, 330); clouds.forEach(c => { c.position.z -= 200; c.scale.set(110, 46, 1); });
+    // birds: a body and two wings that beat, flying wide loops over the coast
+    const wingS = new THREE.Shape(); wingS.moveTo(0, 0); wingS.lineTo(1.8, .35); wingS.lineTo(2.3, -.15); wingS.lineTo(.4, -.45); wingS.closePath();
+    const wg = new THREE.ShapeGeometry(wingS), bm = new THREE.MeshStandardMaterial({ color: 0x3a3a40, side: THREE.DoubleSide, roughness: .8 });
+    const birds = Array.from({ length: 22 }, (_, k) => { const b = new THREE.Group(), body = new THREE.Mesh(new THREE.CapsuleGeometry(.2, .9, 3, 6), bm); body.rotation.z = PI / 2; b.add(body);
+      const wl = new THREE.Mesh(wg, bm), wr = new THREE.Mesh(wg, bm); wl.rotation.x = -PI / 2; wr.rotation.x = -PI / 2; wr.scale.x = -1; const pl = new THREE.Group(), pr = new THREE.Group(); pl.add(wl); pr.add(wr); pl.rotation.y = PI / 2; pr.rotation.y = PI / 2; b.add(pl, pr);
+      const fl2 = k % 3, sc2 = .9 + R() * .5; b.scale.setScalar(sc2); s.add(b);
+      return { b, pl, pr, r: 35 + fl2 * 30 + R() * 14, cx: [-20, 60, -80][fl2], cz: [-70, -140, -110][fl2], y: 30 + fl2 * 9 + R() * 8, w: (.12 + R() * .06) * (k % 2 ? 1 : -1), ph: R() * PI * 2, fq: 7 + R() * 3 }; });
+    return t => { wtx.offset.set(t * .006, t * .011); foam.forEach((m, k) => m.material.opacity = .3 + .2 * Math.sin(t * 1.4 + k));
+      clouds.forEach((c, k) => { c.position.x += .03 + k % 3 * .01; if (c.position.x > 600) c.position.x = -600; });
+      birds.forEach(x => { const a = x.ph + t * x.w, px = x.cx + Math.cos(a) * x.r, pz = x.cz + Math.sin(a) * x.r * .6; x.b.position.set(px, x.y + Math.sin(t * .7 + x.ph) * 3, pz); x.b.rotation.set(0, -a - (x.w > 0 ? 0 : PI), Math.sin(t * .5 + x.ph) * .25);
+        const f = Math.sin(t * x.fq + x.ph) * .7 * (Math.sin(t * .4 + x.ph) > -.3 ? 1 : .15); x.pl.rotation.x = f; x.pr.rotation.x = -f; }); };
+  }
+
   // ------------------------------------------------------------------------------------------- diagram: a temple of principles
   // the hub is the roof; each principle raises a column under it
   STY.sch.temple = sc => {
-    const s = stage('#efe6d6', 70, 240); s.background = skyTex('#9cc3e6', '#f6efe0'); s.userData.sun.position.set(25, 50, 40);
+    const s = stage('#dfe9f1', 160, 1000); s.background = skyTex('#6fa8dc', '#e8f0f4'); s.userData.sun.position.set(25, 50, 40);
     const hub = hubOf(sc), cols = sc.nodes.filter(n => n !== hub).sort((p, q) => p.x - q.x || q.y - p.y), m = cols.length, gap = 4.6, W = m * gap + 2.4, CH = 9;
     const marble = new THREE.MeshStandardMaterial({ map: marbleTex(), roughness: .32 });
-    const gr = new THREE.Mesh(new THREE.PlaneGeometry(300, 200), new THREE.MeshStandardMaterial({ map: grain(512, 512, '#d8ccb2', ['#c4b493', '#e6dcc6'], 1600, 4), roughness: 1 })); gr.rotation.x = -PI / 2; gr.receiveShadow = true; s.add(gr);
+    const land = greekLand(s, [W / 2 + 3, 6.5]);
     [0, 1, 2].forEach(k => { const st = new THREE.Mesh(new THREE.BoxGeometry(W + 4 - k * 1.3, .6, 9 - k * 1.3), marble); st.position.y = .3 + k * .6; st.receiveShadow = st.castShadow = true; s.add(st); });
     const y0 = 1.8;
     const C = cols.map((nd, j) => { const x = (j - (m - 1) / 2) * gap, g = new THREE.Group(); g.position.set(x, y0, 0); s.add(g); const c = col(nd.col || '#c9a227');
@@ -1063,22 +1140,22 @@
       const sh = new THREE.CylinderGeometry(.8, .92, CH, 24, 1); const shaft = new THREE.Mesh(sh, marble); shaft.position.y = CH / 2 + .5;
       const capc = new THREE.Mesh(new THREE.CylinderGeometry(1.25, .85, .7, 24), new THREE.MeshStandardMaterial({ color: c, metalness: .5, roughness: .3, emissive: c, emissiveIntensity: .2 })); capc.position.y = CH + .85;
       const ab = new THREE.Mesh(new THREE.BoxGeometry(2.4, .4, 2.4), marble); ab.position.y = CH + 1.4; [base, shaft, capc, ab].forEach(q => { q.castShadow = q.receiveShadow = true; g.add(q); });
-      g.scale.y = .02; const L = lab(ndHTML(nd), new THREE.Vector3(x, y0 + (j % 2 ? 6.2 : 1.6), 3.4), 'nd'); L.a = .35;
+      g.scale.y = .02; const L = lab(ndHTML(nd), new THREE.Vector3(x, y0 + (j % 2 ? 7.6 : 1.4), 3.4), 'nd big'); L.a = .6;
       return { nd, g, L, on: false }; });
     const roof = new THREE.Group(); s.add(roof); const RY = y0 + CH + 1.6;
     const arch = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 1.3, 6.4), marble); arch.position.y = .65; roof.add(arch);
     const frz = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, .9, 6.6), new THREE.MeshStandardMaterial({ color: col(hub.col || '#c9a227'), metalness: .4, roughness: .35, emissive: col(hub.col || '#c9a227'), emissiveIntensity: .1 })); frz.position.y = 1.75; roof.add(frz);
     const sh = new THREE.Shape(); sh.moveTo(-(W + 1.6) / 2, 0); sh.lineTo((W + 1.6) / 2, 0); sh.lineTo(0, 3.2); sh.closePath();
     const ped = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 6.8, bevelEnabled: false }), marble); ped.position.set(0, 2.2, -3.4); roof.add(ped); roof.traverse(q => { if (q.isMesh) q.castShadow = true; });
-    const HL = lab(ndHTML(hub), () => roof.position.clone().add(new THREE.Vector3(0, 3.6, 3.6)), 'nd'); HL.a = .6;
+    const HL = lab(ndHTML(hub), () => roof.position.clone().add(new THREE.Vector3(0, 3.6, 3.6)), 'nd big'); HL.a = .7;
     let ry = RY + 8; roof.position.y = ry;
     function go(i, dur = 1400) { const on = onAt(sc, i); let up = 0;
-      C.forEach(c => { const want = on.has(c.nd.id); c.L.a = want ? 1 : .35; c.L.e.classList.toggle('on', want); if (want === c.on) return; c.on = want; const s0 = c.g.scale.y; tween(1400, q => { c.g.scale.y = Math.max(.02, s0 + ((want ? 1 : .02) - s0) * q); }, want ? (up++) * 220 : 0); });
+      C.forEach(c => { const want = on.has(c.nd.id); c.L.a = want ? 1 : .6; c.L.e.classList.toggle('on', want); if (want === c.on) return; c.on = want; const s0 = c.g.scale.y; tween(1400, q => { c.g.scale.y = Math.max(.02, s0 + ((want ? 1 : .02) - s0) * q); }, want ? (up++) * 220 : 0); });
       const lit = C.filter(c => on.has(c.nd.id)).length, hOn = on.has(hub.id), r0 = ry, r1 = RY + (m - lit) / m * 7 + (hOn ? 0 : 3);
       tween(1600, q => { ry = r0 + (r1 - r0) * q; roof.position.y = ry; }, 300); frz.material.emissiveIntensity = hOn ? .45 : .05; HL.a = hOn ? 1 : .5; HL.e.classList.toggle('on', hOn);
-      if (i === 0 || dur === 0) camAt(new THREE.Vector3(-W * .18, 10, W * .9 + 18), new THREE.Vector3(0, 7.5, 0), dur);
+      if (i === 0 || dur === 0) camAt(new THREE.Vector3(-W * .12, 12, W * .9 + 30), new THREE.Vector3(-4, 8.5, -16), dur);
     }
-    return schOut(s, go, null, sc, { min: 8, far: 400 });
+    return schOut(s, go, land, sc, { min: 8, far: 900 });
   };
 
   // ------------------------------------------------------------------------------------------- diagram: a path through stations
