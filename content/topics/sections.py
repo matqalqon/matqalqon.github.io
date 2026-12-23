@@ -1271,10 +1271,106 @@ SEC['3.6'] = [
      (r"$v=2t$, $[1;\,3]$: $s=\,?$", r"$8$")]),
 ]
 
+SEC['3.3'] = [
+ dict(n='3.3.1', st=[], min=20, p={'th': 2.2},
+  goal=S("Universal trigonometrik almashtirish yordamida $\\sin x$ va $\\cos x$ ning ratsional funksiyalarini integrallay olish.",
+         "Уметь интегрировать рациональные функции от $\\sin x$ и $\\cos x$ универсальной тригонометрической подстановкой.",
+         "Integrate rational functions of $\\sin x$ and $\\cos x$ with the universal trigonometric substitution."),
+  body=[
+   ('p', S(r"$\int R(\sin x,\cos x)\,dx$ ($R$ — ratsional funksiya) $t=\operatorname{tg}\dfrac x2$ almashtirish bilan har doim ratsional funksiya integraliga keladi:",
+           r"$\int R(\sin x,\cos x)\,dx$ ($R$ — рациональная функция) подстановкой $t=\operatorname{tg}\dfrac x2$ всегда сводится к интегралу от рациональной функции:",
+           r"$\int R(\sin x,\cos x)\,dx$ ($R$ a rational function) always becomes the integral of a rational function with $t=\operatorname{tg}\dfrac x2$:")),
+   ('f', r"\sin x=\frac{2t}{1+t^2},\qquad \cos x=\frac{1-t^2}{1+t^2},\qquad dx=\frac{2\,dt}{1+t^2}", ''),
+   ('r', S(r"Rasmda: $\theta=2{,}2$: $t=\operatorname{tg}1{,}1\approx1{,}965$, $\dfrac{2t}{1+t^2}\approx0{,}808=\sin\theta$, $\dfrac{1-t^2}{1+t^2}\approx-0{,}589=\cos\theta$.",
+           r"На рисунке: $\theta=2{,}2$: $t=\operatorname{tg}1{,}1\approx1{,}965$, $\dfrac{2t}{1+t^2}\approx0{,}808=\sin\theta$, $\dfrac{1-t^2}{1+t^2}\approx-0{,}589=\cos\theta$.",
+           r"In the picture: $\theta=2{,}2$: $t=\operatorname{tg}1{,}1\approx1{,}965$, $\dfrac{2t}{1+t^2}\approx0{,}808=\sin\theta$, $\dfrac{1-t^2}{1+t^2}\approx-0{,}589=\cos\theta$.")),
+   ('e', S(r"$\int\dfrac{dx}{\sin x}$ ni toping.", r"Найдите $\int\dfrac{dx}{\sin x}$.", r"Find $\int\dfrac{dx}{\sin x}$."),
+         r"$\int\dfrac{1+t^2}{2t}\cdot\dfrac{2\,dt}{1+t^2}=\int\dfrac{dt}{t}=\ln\left|\operatorname{tg}\dfrac x2\right|+C$"),
+   ('e', S(r"$\int\dfrac{dx}{2+\cos x}$ ni toping.", r"Найдите $\int\dfrac{dx}{2+\cos x}$.", r"Find $\int\dfrac{dx}{2+\cos x}$."),
+         r"$\int\dfrac{2\,dt}{3+t^2}=\dfrac{2}{\sqrt3}\operatorname{arctg}\dfrac{\operatorname{tg}(x/2)}{\sqrt3}+C$"),
+  ],
+  q=[(r"$t=\operatorname{tg}\dfrac x2$: $dx=\,?$", r"$\dfrac{2\,dt}{1+t^2}$"),
+     (r"$x=\dfrac\pi2$: $t=\,?$", r"$1$"),
+     (r"$\int\dfrac{dx}{1+\cos x}=\,?$", r"$\operatorname{tg}\dfrac x2+C$"),
+     (r"$t=1$: $\cos x=\,?$", r"$0$")]),
+ dict(n='3.3.2', st=[], min=20, p={'th': 1.0},
+  goal=S("Integral ostidagi funksiyaning simmetriyasiga qarab soddaroq almashtirishni tanlay olish.", "Уметь выбирать более простую подстановку по симметрии подынтегральной функции.", "Choose a simpler substitution from the symmetry of the integrand."),
+  body=[
+   ('p', S(r"Universal almashtirish ko'pincha og'ir hisobga olib keladi. Soddaroq almashtirishlar:",
+           r"Универсальная подстановка часто ведёт к громоздким выкладкам. Более простые подстановки:",
+           r"The universal substitution often leads to heavy work. Simpler substitutions:")),
+   ('f', r"R(-\sin x,\cos x)=-R\ \Rightarrow\ t=\cos x;\qquad R(\sin x,-\cos x)=-R\ \Rightarrow\ t=\sin x", ''),
+   ('f', r"R(-\sin x,-\cos x)=R\ \Rightarrow\ t=\operatorname{tg}x,\quad \sin^2x=\frac{t^2}{1+t^2},\ \cos^2x=\frac{1}{1+t^2},\ dx=\frac{dt}{1+t^2}", ''),
+   ('r', S(r"Rasmda: $\theta=1$: $\sin\theta\approx0{,}841$, $\cos\theta\approx0{,}540$. $\sin$ ning ishorasini almashtirish — nuqtani $Ox$ ga nisbatan aks ettirish.",
+           r"На рисунке: $\theta=1$: $\sin\theta\approx0{,}841$, $\cos\theta\approx0{,}540$. Смена знака $\sin$ — отражение точки относительно $Ox$.",
+           r"In the picture: $\theta=1$: $\sin\theta\approx0{,}841$, $\cos\theta\approx0{,}540$. Changing the sign of $\sin$ reflects the point in $Ox$.")),
+   ('e', S(r"$\int\sin^3x\,dx$ ni toping.", r"Найдите $\int\sin^3x\,dx$.", r"Find $\int\sin^3x\,dx$."),
+         r"$t=\cos x$: $-\int(1-t^2)\,dt=-\cos x+\dfrac{\cos^3x}{3}+C$"),
+   ('e', S(r"$\int\dfrac{dx}{1+\sin^2x}$ ni toping.", r"Найдите $\int\dfrac{dx}{1+\sin^2x}$.", r"Find $\int\dfrac{dx}{1+\sin^2x}$."),
+         r"$t=\operatorname{tg}x$: $\int\dfrac{dt}{1+2t^2}=\dfrac{1}{\sqrt2}\operatorname{arctg}\left(\sqrt2\operatorname{tg}x\right)+C$"),
+  ],
+  q=[(r"$\int\cos^3x\,dx$: $t=\,?$", r"$\sin x$"),
+     (r"$\int\dfrac{dx}{\cos^2x}=\,?$", r"$\operatorname{tg}x+C$"),
+     (r"$\int\sin x\cos^2x\,dx=\,?$", r"$-\dfrac{\cos^3x}{3}+C$"),
+     (r"$\int\dfrac{\sin x}{\cos^2 x}\,dx=\,?$", r"$\dfrac{1}{\cos x}+C$")]),
+ dict(n='3.3.3', st=[], min=20, p={'th': 0.6},
+  goal=S("$\\sin^mx\\cos^nx$ ko'rinishdagi va ko'paytmalarni integrallay olish.", "Уметь интегрировать $\\sin^mx\\cos^nx$ и произведения синусов и косинусов.", "Integrate $\\sin^mx\\cos^nx$ and products of sines and cosines."),
+  body=[
+   ('p', S(r"$m$ yoki $n$ toq bo'lsa, toq darajali ko'paytuvchidan bittasini $dx$ ga «qo'shib», $t=\cos x$ yoki $t=\sin x$ olinadi. Ikkalasi juft bo'lsa, darajani pasaytirish formulalari:",
+           r"Если $m$ или $n$ нечётно, один множитель нечётной степени «вносим» под $dx$ и берём $t=\cos x$ или $t=\sin x$. Если оба чётны — формулы понижения степени:",
+           r"If $m$ or $n$ is odd, take one factor of the odd power into $dx$ and put $t=\cos x$ or $t=\sin x$. If both are even, use the power-reduction formulas:")),
+   ('f', r"\sin^2x=\frac{1-\cos2x}{2},\qquad \cos^2x=\frac{1+\cos2x}{2}", ''),
+   ('f', r"\sin\alpha\cos\beta=\tfrac12\big(\sin(\alpha+\beta)+\sin(\alpha-\beta)\big)", ''),
+   ('r', S(r"Rasmda: $\theta=0{,}6$: $\sin^2\theta\approx0{,}319$ va $\dfrac{1-\cos1{,}2}{2}\approx0{,}319$ — bir xil.",
+           r"На рисунке: $\theta=0{,}6$: $\sin^2\theta\approx0{,}319$ и $\dfrac{1-\cos1{,}2}{2}\approx0{,}319$ — одно и то же.",
+           r"In the picture: $\theta=0{,}6$: $\sin^2\theta\approx0{,}319$ and $\dfrac{1-\cos1{,}2}{2}\approx0{,}319$, the same.")),
+   ('e', S(r"$\int\sin^2x\cos^3x\,dx$ ni toping.", r"Найдите $\int\sin^2x\cos^3x\,dx$.", r"Find $\int\sin^2x\cos^3x\,dx$."),
+         r"$t=\sin x$: $\int t^2(1-t^2)\,dt=\dfrac{\sin^3x}{3}-\dfrac{\sin^5x}{5}+C$"),
+   ('e', S(r"$\int\cos^2x\,dx$ ni toping.", r"Найдите $\int\cos^2x\,dx$.", r"Find $\int\cos^2x\,dx$."), r"$=\dfrac x2+\dfrac{\sin2x}{4}+C$"),
+   ('e', S(r"$\int\sin3x\cos x\,dx$ ni toping.", r"Найдите $\int\sin3x\cos x\,dx$.", r"Find $\int\sin3x\cos x\,dx$."),
+         r"$=\dfrac12\int(\sin4x+\sin2x)\,dx=-\dfrac{\cos4x}{8}-\dfrac{\cos2x}{4}+C$"),
+  ],
+  q=[(r"$\int\sin^2x\,dx=\,?$", r"$\dfrac x2-\dfrac{\sin2x}{4}+C$"),
+     (r"$\int_0^{\pi}\sin^2x\,dx=\,?$", r"$\dfrac\pi2$"),
+     (r"$\int\sin x\cos x\,dx=\,?$", r"$\dfrac{\sin^2x}{2}+C$"),
+     (r"$\int\cos^5x\,dx$: $t=\,?$", r"$\sin x$")]),
+ dict(n='3.3.4', st=[], min=20, p={'th': 0.7853981633974483},
+  goal=S("Irratsional ifodalarni trigonometrik almashtirish bilan integrallay olish.", "Уметь интегрировать иррациональные выражения тригонометрической подстановкой.", "Integrate irrational expressions with a trigonometric substitution."),
+  body=[
+   ('f', r"\sqrt{a^2-x^2}:\ x=a\sin t;\qquad \sqrt{a^2+x^2}:\ x=a\operatorname{tg}t;\qquad \sqrt{x^2-a^2}:\ x=\frac{a}{\cos t}", ''),
+   ('p', S(r"Har bir holda ildiz yo'qoladi: $a^2-a^2\sin^2t=a^2\cos^2t$, $a^2+a^2\operatorname{tg}^2t=\dfrac{a^2}{\cos^2t}$, $\dfrac{a^2}{\cos^2t}-a^2=a^2\operatorname{tg}^2t$.",
+           r"В каждом случае корень исчезает: $a^2-a^2\sin^2t=a^2\cos^2t$, $a^2+a^2\operatorname{tg}^2t=\dfrac{a^2}{\cos^2t}$, $\dfrac{a^2}{\cos^2t}-a^2=a^2\operatorname{tg}^2t$.",
+           r"In each case the root goes away: $a^2-a^2\sin^2t=a^2\cos^2t$, $a^2+a^2\operatorname{tg}^2t=\dfrac{a^2}{\cos^2t}$, $\dfrac{a^2}{\cos^2t}-a^2=a^2\operatorname{tg}^2t$.")),
+   ('r', S(r"Rasmda: $\theta=\dfrac\pi4$: $x=\sin\theta\approx0{,}707$ va $\sqrt{1-x^2}=\cos\theta\approx0{,}707$ — ildiz kosinusning o'zi.",
+           r"На рисунке: $\theta=\dfrac\pi4$: $x=\sin\theta\approx0{,}707$ и $\sqrt{1-x^2}=\cos\theta\approx0{,}707$ — корень есть сам косинус.",
+           r"In the picture: $\theta=\dfrac\pi4$: $x=\sin\theta\approx0{,}707$ and $\sqrt{1-x^2}=\cos\theta\approx0{,}707$: the root is the cosine itself.")),
+   ('e', S(r"$\int\sqrt{1-x^2}\,dx$ ni toping.", r"Найдите $\int\sqrt{1-x^2}\,dx$.", r"Find $\int\sqrt{1-x^2}\,dx$."),
+         r"$x=\sin t$: $\int\cos^2t\,dt=\dfrac12\left(\arcsin x+x\sqrt{1-x^2}\right)+C$"),
+   ('e', S(r"$\int\dfrac{dx}{x^2\sqrt{1+x^2}}$ ni toping.", r"Найдите $\int\dfrac{dx}{x^2\sqrt{1+x^2}}$.", r"Find $\int\dfrac{dx}{x^2\sqrt{1+x^2}}$."),
+         r"$x=\operatorname{tg}t$: $\int\dfrac{\cos t\,dt}{\sin^2t}=-\dfrac{1}{\sin t}+C=-\dfrac{\sqrt{1+x^2}}{x}+C$"),
+  ],
+  q=[(r"$\sqrt{4-x^2}$: $x=\,?$", r"$2\sin t$"),
+     (r"$\int_0^1\sqrt{1-x^2}\,dx=\,?$", r"$\dfrac\pi4$"),
+     (r"$\sqrt{9+x^2}$: $x=\,?$", r"$3\operatorname{tg}t$"),
+     (r"$x=a\sin t$: $dx=\,?$", r"$a\cos t\,dt$")]),
+]
+
 # re-check the numbers quoted in the lessons and the check-question answers (run by tests/check_maths.py)
 _z = Symbol('w')
 fd1_ok = lambda x: diff(Rational(1, 5)*x**3 - x + 1, x) == Rational(3, 5)*x**2 - 1   # the 2.5 scene's f and f'
 SECTION_CHECKS = [
+ ('3.3 trigonometric integrals', lambda: (lambda x, t, ok, z: all(ok(F, f) for F, f in [
+   (log(tan(x/2)), 1/sin(x)), (2/sqrt(3)*atan(tan(x/2)/sqrt(3)), 1/(2 + cos(x))), (tan(x/2), 1/(1 + cos(x))), (-cos(x) + cos(x)**3/3, sin(x)**3),
+   (atan(sqrt(2)*tan(x))/sqrt(2), 1/(1 + sin(x)**2)), (tan(x), 1/cos(x)**2), (-cos(x)**3/3, sin(x)*cos(x)**2), (1/cos(x), sin(x)/cos(x)**2),
+   (sin(x)**3/3 - sin(x)**5/5, sin(x)**2*cos(x)**3), (x/2 + sin(2*x)/4, cos(x)**2), (-cos(4*x)/8 - cos(2*x)/4, sin(3*x)*cos(x)), (x/2 - sin(2*x)/4, sin(x)**2),
+   (sin(x)**2/2, sin(x)*cos(x)), ((asin(z) + z*sqrt(1 - z**2))/2, sqrt(1 - z**2)), (-sqrt(1 + z**2)/z, 1/(z**2*sqrt(1 + z**2)))])
+   and simplify((2*t/(1 + t**2)).subs(t, tan(x/2)) - sin(x)) == 0 and simplify(((1 - t**2)/(1 + t**2)).subs(t, tan(x/2)) - cos(x)) == 0 and simplify(diff(2*atan(t), t) - 2/(1 + t**2)) == 0
+   and tan(pi/4) == 1 and ((1 - t**2)/(1 + t**2)).subs(t, 1) == 0 and abs(N(tan(1.1)) - 1.965) < 5e-4 and abs(N(sin(2.2)) - 0.808) < 5e-4 and abs(N(cos(2.2)) + 0.589) < 5e-4
+   and abs(N(sin(1)) - 0.841) < 5e-4 and abs(N(cos(1)) - 0.540) < 5e-4 and abs(N(sin(0.6)**2) - 0.319) < 5e-4 and abs(N((1 - cos(1.2))/2) - 0.319) < 5e-4
+   and integrate(sin(x)**2, (x, 0, pi)) == pi/2 and integrate(sqrt(1 - z**2), (z, 0, 1)) == pi/4 and abs(N(sin(pi/4)) - 0.707) < 5e-4
+   and simplify(sqrt(4 - (2*sin(t))**2) - 2*cos(t)).subs(t, Rational(1, 3)).evalf() < 1e-12)
+   (Symbol('x'), Symbol('t'), lambda F, f: abs(N((diff(F, Symbol('x')) - f).subs(Symbol('x'), Rational(3, 10)))) < 1e-12 and abs(N((diff(F, Symbol('x')) - f).subs(Symbol('x'), Rational(11, 10)))) < 1e-12
+     if F.has(Symbol('x')) else all(abs(N((diff(F, Symbol('z', positive=True)) - f).subs(Symbol('z', positive=True), v))) < 1e-12 for v in (Rational(3, 10), Rational(7, 10))), Symbol('z', positive=True))),
  ('3.5 improper integrals', lambda: (lambda x, I: I(1/x**2, 1, 30) == Rational(29, 30) and abs(N(Rational(29, 30)) - 0.967) < 5e-4 and I(1/x**2, 1, oo) == 1 and I(1/x, 1, oo) == oo
    and I(x**Rational(-1, 2), 1, 8) == 2*(sqrt(8) - 1) and abs(N(2*(sqrt(8) - 1)) - 3.657) < 5e-4 and I(x**Rational(-1, 2), 0, 1) == 2 and I(exp(-2*x), 0, oo) == Rational(1, 2)
    and integrate(1/(1 + Symbol('y')**2), (Symbol('y'), -oo, oo)) == pi and I(1/x**4, 1, oo) == Rational(1, 3) and I(1/(x**2 + x**4), 1, oo).is_finite
