@@ -325,8 +325,12 @@ async def composer(b):
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    check('home: three subject cards (Mathematics, Biology, History), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 3 and await pg.locator('#homeP .sjb.math.on').count() == 1
+    check('home: four subject cards (Mathematics, Biology, History, Physics), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 4 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
+    await pg.click('#homePT'); await pg.wait_for_timeout(200)
+    check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)
+    await pg.click('#homeP .chb[data-co="phys:s1"]'); await pg.wait_for_timeout(200)
+    check('home: semester 1 lists 18 lectures linked to physics.html', await pg.locator('#homeP a.hc[href^="physics.html#s1."]').count() == 18)
     await pg.click('#homeBT'); await pg.wait_for_timeout(200)
     await pg.click('#homeP .chb[data-co="bio:oan"]'); await pg.wait_for_timeout(200)
     check('home: Biology lists the university courses in the maths design, each topic opening the biology explorer', await pg.locator('#homeP .chb[data-co^="bio:"]').count() == 6 and await pg.locator('#homeP .chb:not([data-co])').count() == 0
@@ -944,9 +948,45 @@ async def touch_board(b):
     check('screen check page: browser table and the touch pad', await pg.locator('#tab tr').count() > 10 and await pg.locator('#pad').count() == 1 and not errs, errs)
     await pg.close()
 
+
+PHYSICS_URL = 'file://' + ROOT + '/dist/physics.html'
+async def physics(b):
+    # the Physics subject (dist/physics.html): each lecture is an open textbook on a desk; the left page holds the formula of the
+    # step and a question under a flap, a pencil-sketch apparatus animates on the right page, step by step
+    pg = await b.new_page(viewport={'width': 1366, 'height': 800}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto(PHYSICS_URL + '#s1.1', wait_until='domcontentloaded'); await pg.wait_for_timeout(500)
+    n = await pg.evaluate("PHYS.courses.map(c => c.id + ':' + c.topics.length).join(' ')")
+    check('physics: semester 1 has its 18 lectures', n.startswith('s1:18'), n)
+    bad = await pg.evaluate("PHYS.courses.flatMap(c => c.topics).filter(t => !(t.th.length >= 4 && t.ex.length >= 3 && t.quiz.length >= 5 && t.why.uz && t.why.ru && t.why.en && t.sc && t.sc.st.length)).map(t => t.id)")
+    check('physics: every lecture has a why, theory slides, worked examples, a quiz and an apparatus, in three languages', not bad, str(bad))
+    check('physics: a lecture opens with "why" alone; missions why, theory, drawing, examples, quiz', await pg.evaluate("[...document.querySelectorAll('#panes .pane')].map(p => p.dataset.m).join() === 'why'")
+          and await pg.evaluate("[...document.querySelectorAll('#missions .ms')].length") >= 4)
+    await pg.click('#missions [data-m="dr"]')
+    await pg.wait_for_function("PHYSX.stage && PHYSX.stage.n > 0", timeout=90000); await pg.wait_for_timeout(800)
+    # every apparatus mounts, has as many steps as its lecture, and plays its last step without an error
+    res = []
+    for ci, k in await pg.evaluate("PHYS.courses.flatMap((c, ci) => c.topics.map((t, k) => [ci, k]))"):
+        await pg.evaluate(f"PHYSX.go({ci}, {k}, true)"); await pg.wait_for_function("PHYSX.stage && PHYSX.stage.n > 0", timeout=60000)
+        await pg.wait_for_timeout(300); r = await pg.evaluate("[PHYSX.stage.n, PHYSX.stage.an]")
+        await pg.evaluate("PHYSX.goG(PHYSX.stage.n - 1)"); await pg.wait_for_timeout(500)
+        if r[0] != r[1]: res.append(f'{ci}.{k + 1}:{r}')
+    check('physics: every apparatus has as many steps as its lecture and plays them all', not res, str(res))
+    check('physics: no page errors in any apparatus', not errs, str(errs[:3]))
+    await pg.evaluate("PHYSX.go(0, 0, true)"); await pg.wait_for_function("PHYSX.stage && PHYSX.stage.n > 0", timeout=60000)
+    t1 = await pg.inner_text('#cap .ttl'); await pg.click('#cap .fw'); await pg.wait_for_timeout(500)
+    check('physics: ▶▶ moves to the next step and its caption', await pg.evaluate("PHYSX.stage.i") == 1 and await pg.inner_text('#cap .ttl') != t1)
+    for i, w in ((1, 'Зачем'), (2, 'Why'), (0, 'Nima uchun')):
+        await pg.locator('#langs button').nth(i).click(); await pg.wait_for_timeout(400)
+        check(f'physics: the language bar switches the page ({w})', w.lower() in (await pg.inner_text('#missions')).lower())
+    await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
+        if '--only' in sys.argv:   # run one part while working on it: check_site.py --only physics
+            await globals()[sys.argv[sys.argv.index('--only') + 1]](b); await b.close()
+            print('check_site:', 'all passed' if not fails else f'{len(fails)} failed'); sys.exit(1 if fails else 0)
         ids = await scenes_and_handles(b)
         await sheets(b, ids)
         await lessons(b, ids)
@@ -965,6 +1005,7 @@ async def main():
         await dental(b)
         await biology(b)
         await history(b)
+        await physics(b)
         await touch_board(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')

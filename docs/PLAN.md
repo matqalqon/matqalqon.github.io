@@ -264,7 +264,7 @@ lie where they fell, panels on their army's side, the Tatar card moves to Temur,
 Temur on a long hill with the lake behind; sarissa phalanx, peltasts, xyston riders; texts follow the steps); yot.4 numbers in one column;
 yot.5 commission members sit with their hands on the table, the woman's hair black.
 
-Still to do, in order (history first; Physics only after history is finished):
+History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics is the current work:
     # Owner's queue (2026-12-23)
     ## Battles (yot.10) - follow each step's text exactly
     - [x] zoom/pan limits all slides
@@ -300,9 +300,19 @@ Still to do, in order (history first; Physics only after history is finished):
       orange and empty; the course list's open dropdown must close on a second click.
     - Dentistry: replace the purple and yellow balls with proper things on every page; "next" must advance past slide 1.
     - A small Biology section "Cell architecture": plant cell, animal cell, white blood cell, neuron, DNA (the owner's video).
-    ## Physics (owner 2026-12-23, two videos) — after History
+    ## Physics (owner 2026-12-23, two videos) — IN PROGRESS (History is finished)
     - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
       apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.
+    - [x] `physics.html`: the textbook stage (`app/physics/phys_stage.js`), missions why / theory / experiment / examples / quiz.
+    - [x] Semester 1, all 18 lectures, each with its own apparatus (none repeated): mechanics 1–8 (`apps_mech.js`, `content/physics/mech.py`),
+      heat 9–12 (`apps_heat.js`, `heat.py`: gas piston, diffusion box, Carnot engine, isoprocess cylinder), electricity and magnetism 13–18
+      (`apps_elec.js`, `elec.py`: Coulomb and field lines, capacitor, DC circuit, Lorentz force and motor, Biot–Savart and solenoid, induction).
+    - [x] Home card ⚛️, admin Topics (open/close each lecture), homework subject, Android copy; `tests/check_physics.py` (every example
+      checked, units known to the build, apparatus steps = lecture steps) in the Maths job; `physics(b)` in `check_site.py`.
+    - [ ] Semester 2 (12 lectures: oscillations, EM oscillations, waves, EM waves, interference, diffraction, dispersion and polarisation,
+      quantum optics, solids and bands, semiconductors, p–n junction, the nucleus), `content/physics/sem2.py`.
+    - [ ] Page-turn animation between lectures.
+    - **Teacher:** the theory and the dates of discoveries were written from standard textbooks (Savelyev, Trofimova, Halliday); please check.
 
     ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23
     Next task after the current queue: check every Globallashuv topic and slide one by one; no design or animation repeated; no 2D toggle left (2D button still shows on glob topics); zoom limits on every slide; not dark, not zoomed out; fewer maps (maps are used too often in Globallashuv).
@@ -321,11 +331,6 @@ Still to do, in order (history first; Physics only after history is finished):
     - ✅ glob.14: railways and trains (Uzbekistan's links east and west).
     - ✅ glob.15: railways, the Amu Darya and the Friendship Bridge at Termez (1982).
 
-    ## AFTER History is fully finished (not before): Physics
-    - File: /root/.claude/uploads/61b4d303-4c91-5a0a-8468-bb8c8e955505/50b53786-Fizika_kunduzgi.docx (topics list). Copy into its own untrusted dir and read with python -I.
-    - Maths-system layout for every topic; 3D animations like biology/maths; no animation/design repeated across topics.
-    - Models from Sketchfab (CC BY, credited) — do NOT build own primitive models.
-    - Apply all owner preferences (memory note owner_preferences).
 
 ## Notes for whoever continues (human or Claude)
 

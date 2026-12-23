@@ -3,7 +3,7 @@
 #   content/topics  -> TOPICS (32 topics with examples, history, uses)   content/quiz -> DATA_ALL
 #   app/quiz/template.html is the base page; app/shell.html replaces its home screen;
 #   app/*.js are joined into one <script type="module"> (see docs/ARCHITECTURE.md).
-import json, re, sys, os, shutil
+import json, glob, re, sys, os, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE); APP = os.path.join(ROOT, 'app'); DIST = os.path.join(ROOT, 'dist')
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
@@ -264,10 +264,53 @@ w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'history.html'), 'w').write(w)
 print('built history.html', len(w), 'topics', sum(len(c['topics']) for c in hist['courses']))
 
+# the Physics subject (content/physics -> physics.html): the Fizika course, 2 semesters, each lecture an open textbook on a desk
+# with a 3D sketch apparatus (app/physics/phys_stage.js + apps_*.js), theory slides, worked examples (checked: tests/check_physics.py) and a quiz.
+# Units in plain formula strings are written in brackets, [m/s], and localised here: uz m/s, km/soat; ru м/с, км/ч; en m/s, km/h.
+import content.physics.sem1 as _PS1
+_PS2 = None
+try:
+    import content.physics.sem2 as _PS2
+except ImportError:
+    pass
+_UNIT = {'m': ('m', 'м'), 'km': ('km', 'км'), 'cm': ('sm', 'см'), 'mm': ('mm', 'мм'), 'nm': ('nm', 'нм'), 'μm': ('mkm', 'мкм'), 's': ('s', 'с'), 'ms': ('ms', 'мс'), 'μs': ('mks', 'мкс'), 'min': ('min', 'мин'), 'h': ('soat', 'ч'),
+         'kg': ('kg', 'кг'), 'g': ('g', 'г'), 'N': ('N', 'Н'), 'J': ('J', 'Дж'), 'kJ': ('kJ', 'кДж'), 'MJ': ('MJ', 'МДж'), 'W': ('Vt', 'Вт'), 'kW': ('kVt', 'кВт'), 'Pa': ('Pa', 'Па'), 'kPa': ('kPa', 'кПа'), 'MPa': ('MPa', 'МПа'),
+         'K': ('K', 'К'), '°C': ('°C', '°C'), 'mol': ('mol', 'моль'), 'V': ('V', 'В'), 'kV': ('kV', 'кВ'), 'mV': ('mV', 'мВ'), 'A': ('A', 'А'), 'mA': ('mA', 'мА'), 'μA': ('mkA', 'мкА'), 'Ω': ('Om', 'Ом'), 'kΩ': ('kOm', 'кОм'),
+         'C': ('Kl', 'Кл'), 'μC': ('mkKl', 'мкКл'), 'nC': ('nKl', 'нКл'), 'F': ('F', 'Ф'), 'μF': ('mkF', 'мкФ'), 'nF': ('nF', 'нФ'), 'pF': ('pF', 'пФ'), 'T': ('Tl', 'Тл'), 'mT': ('mTl', 'мТл'), 'Wb': ('Vb', 'Вб'),
+         'H': ('Gn', 'Гн'), 'mH': ('mGn', 'мГн'), 'Hz': ('Gs', 'Гц'), 'kHz': ('kGs', 'кГц'), 'MHz': ('MGs', 'МГц'), 'eV': ('eV', 'эВ'), 'MeV': ('MeV', 'МэВ'), 'rad': ('rad', 'рад'), 'u': ('m.a.b.', 'а.е.м.'), 'L': ('l', 'л'),
+         'rev': ('ayl', 'об'), 'm³': ('m³', 'м³'), 'cm³': ('sm³', 'см³'), 'm²': ('m²', 'м²'), 'cm²': ('sm²', 'см²'), 'kWh': ('kVt·soat', 'кВт·ч'), 'yr': ('yil', 'лет'), 'day': ('sutka', 'сут')}
+def _unit1(tok, li):
+    if li == 2 or re.fullmatch(r'[\d.,]+', tok): return tok
+    m = re.fullmatch(r'(.+?)([²³⁻¹]*)', tok); base, pw = m.group(1), m.group(2)
+    if tok in _UNIT: return _UNIT[tok][li]
+    if base in _UNIT: return _UNIT[base][li] + pw
+    raise KeyError('unknown unit [' + tok + ']')
+def _units(s, li):
+    return re.sub(r'\[([^\]\s]+)\]', lambda m: re.sub(r'[^/·()]+', lambda t: _unit1(t.group(0), li), m.group(1)), s)
+def _pj(v):   # (uz, ru, en) tuples -> {uz, ru, en} with units localised; dicts and lists recursively; functions dropped
+    if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): d = ml(v); return {k: _units(d[k], i) for i, k in enumerate(L3)}
+    if isinstance(v, str):
+        if '[' in v: d = ml(v); return {k: _units(d[k], i) for i, k in enumerate(L3)}
+        return v
+    if isinstance(v, (tuple, list)): return [_pj(x) for x in v]
+    if isinstance(v, dict): return {k: _pj(x) for k, x in v.items() if not callable(x)}
+    return v
+_pcourses = [dict(id='s1', ic='⚙️', t=ml(("1-semestr: mexanika, issiqlik, elektr", '1-й семестр: механика, теплота, электричество', 'Semester 1: mechanics, heat, electricity')), topics=[_pj(x) for x in _PS1.TOPICS])]
+if _PS2: _pcourses.append(dict(id='s2', ic='🌈', t=ml(("2-semestr: to'lqinlar, optika, kvant, yadro", '2-й семестр: волны, оптика, кванты, ядро', 'Semester 2: waves, optics, quanta, nuclei')), topics=[_pj(x) for x in _PS2.TOPICS]))
+phys = dict(courses=_pcourses)
+_papps = ''.join(open(f).read() for f in sorted(glob.glob(os.path.join(APP, 'physics', 'apps_*.js'))))
+w = open(os.path.join(APP, 'physics', 'physics.html')).read()
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*PSTAGE*/', open(os.path.join(APP, 'physics', 'phys_stage.js')).read().replace('/*PAPPS*/', _papps).replace('</', '<\\/'))
+      .replace('/*PHYS*/null', json.dumps(phys, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'physics.html'), 'w').write(w)
+print('built physics.html', len(w), 'topics', sum(len(c['topics']) for c in phys['courses']))
+
 # every subject's courses and topic titles, for the home page (one design for all subjects: chapters/courses that open
 # their topics, owner 2026-12-22) and the panel's Topics tab (each topic of every subject can be opened or closed)
 subjc = dict(bio=[dict(id=c['id'], ic=c['ic'], year=c['year'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in biol['courses']],
-             hist=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in hist['courses']])
+             hist=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in hist['courses']],
+             phys=[dict(id=c['id'], ic=c['ic'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in phys['courses']])
 for name in ('index.html', 'admin.html', 'settings.html'):
     f = os.path.join(DIST, name)
     if os.path.exists(f):

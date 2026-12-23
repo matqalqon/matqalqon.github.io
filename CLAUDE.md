@@ -13,6 +13,7 @@ MatQalqon is an interactive 3D calculus explorer for first-year cybersecurity st
 - **Live today:** as a public Claude artifact, https://claude.ai/artifact/7dcYYpm7DRX2BmoeR3VCv8 (slug `35b3832d-7eae-4462-a691-e26e83ecc855`).
 - **Biology:** three O'zMU programs (Botanika, Odam anatomiyasi, Metodika) and the plan for them: `docs/BIOLOGY_PLAN.md`. Live so far: the 3D human body, `body.html` (85 clickable organs in 13 systems, cards in three languages with the doctors, surgeons and scientists for each, a 🎬 tour, linked from the home page) and the 3D organ library, `organs.html` (every organ: 18 realistic models with hotspots, facts and *how it works*, the rest real anatomy; a 🩻 scan of each organ's inside) and the dentistry section, `dental.html` (the tooth and the 32 teeth in 3D, 13 diseases and 10 treatments each in 3D and 2D, diagnosis, emergencies, prevention, the profession, history, a quiz, sources; text in `content/bio/dental.py`, one section at a time) and the biology course explorer, `biology.html` (years 1–4: Botanika (both modules) with 3D scenes, anatomy, Metodika, dentistry; why, theory slides and a drawing as on the maths page; data in `content/bio/course.py`; real plant models with pinned labels, `content/bio/plants3d.py`, the animated diagrams beside them).
 - **History:** `history.html` (home: *Fanlar → Tarix*): Globallashuv (15 topics) and Yangi O'zbekiston tarixi (12) in the maths layout, from the lectures the owner's father gave (`content/history/`); why, theory slides, a quiz, and 3D animations played as steps (no 2D view; the reader's zoom is kept between steps) (`app/history/hist_stage.js`: maps from Natural Earth, a globe, timelines, diagrams, four animated battles; `hist_styles.js`: the looks, with maps of Uzbekistan as a backlit wooden board and a bright political map).
+- **Physics:** `physics.html` (home: *Fanlar → Fizika*): the Fizika programme, semester 1 (18 lectures: mechanics, heat, electricity and magnetism) and semester 2 in progress; each lecture is an open textbook on a desk, the formula and a question under a flap on the left page and a pencil-sketch 3D apparatus animating on the right (`app/physics/phys_stage.js` + `apps_*.js`, one apparatus per lecture, none repeated); data in `content/physics/` (checked by `tests/check_physics.py`).
 - **Website:** https://matqalqon.github.io/ (GitHub Pages, deployed by CI). Accounts run on Supabase once `settings/config.js` is filled in (`docs/ACCOUNTS.md`).
 
 ## Each topic has
@@ -35,6 +36,7 @@ pip install -r requirements.txt && playwright install chromium
 python3 tests/check_maths.py                 # all 167 worked examples + lesson checks + 225 quiz questions with SymPy (must print "0 failed", "FAILS: 0")
 python3 build/build_site.py                  # -> dist/ (the website; index.html is one self-contained file)
 python3 build/build_android.py               # -> android/app/src/main/assets/www/ (offline copy; needs dist/)
+python3 tests/check_physics.py               # Physics: every worked example, units, apparatus steps, three languages (must print "0 failed")
 python3 tests/check_bio.py                   # the 3D body's data: organs, specialists, three languages (must print "0 failed")
 python3 tests/check_site.py                  # CI gate: all scenes, every handle, typed values and readouts, mission panes x 3 languages, locks (exits 1 on failure)
 python3 tests/check_accounts.py              # CI gate: Google sign-in (faked), profile, gate, progress sync, admin panel, live locks (fake Supabase)
@@ -60,15 +62,17 @@ app/             runs in the browser
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
   web/           login.html (Google sign-in / profile), admin.html (students, topics, homework, settings), homework.html + hw.js + sw.js (homework), common.js, check.html (screen check for touch boards), guard.js (old-browser bar on every page)
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
+  physics/       physics.html + phys_stage.js (the textbook-on-a-desk stage) + apps_mech/heat/elec.js (the apparatus, one per lecture)
   history/       history.html + hist_stage.js + hist_styles.js: the History explorer (Globallashuv, YOT), its 3D scenes (maps, timelines, battles) and their looks (no look more than twice a course)
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
+  physics/       base.py (T, PAGE, LAB, ST, EX, Q), sem1.py (+ mech.py, heat.py, elec.py): the Fizika lectures
   history/       glob.py, yot.py (the History topics), base.py (helpers), geo.json (maps, Natural Earth), geo_era.json (borders of past years, CShapes 2.0)
   bio/           plant_parts.py (Botanika drawing parts, overviews, stages), dental.py (the dentistry section, uz/ru/en, with sources), body.py (systems, specialists, the anatomy course) and organs.py (85 organs, uz/ru/en), library.py (the 3D organ library: 15 rich pages, the scan, models and neighbours for the anatomy pages), course.py (the biology courses, years 1–4), botany2.py (Botanika module 2), plants3d.py (the real plant models) and metodika.py (the Metodika theory slides)
   quiz/          the 25 quiz lessons: lessons.py, lessons_extra.py, translations_sem1/2a/2b.py
 build/           build_site.py (-> dist/), build_android.py (-> www/), quiz_data.py, extract_quiz_strings.py
 settings/        the teacher's settings: config.js (Supabase URL + publishable key; empty = no accounts), locks.json (open topics)
-tests/           check_maths.py, check_site.py, check_accounts.py (CI gates), helpers.py, supabase_mock.js, tools/ (diagnostics)
+tests/           check_maths.py, check_physics.py, check_site.py, check_accounts.py (CI gates), helpers.py, supabase_mock.js, tools/ (diagnostics)
 supabase/        schema.sql: tables, roles, row-level security (run once in the Supabase SQL editor); functions/: hw-read (Claude reads homework), hw-push (notifications)
 android/         Android Studio project (WebView wrapper, voice + clipboard bridge)
 docs/            plan, architecture, decisions, CI, deployment, accounts, locks, content, AI/voice, Android, roadmap
