@@ -851,18 +851,18 @@ async def history(b):
     check('history: the caption sits under the picture, never over it (owner: text hid the animation)', cap)
     t1 = await pg.inner_text('#cap .ttl'); await pg.click('#cap .fw'); await pg.wait_for_timeout(500)
     check('history: ▶▶ moves to the next step and its caption', await pg.evaluate("HISTX.stage.i") == 1 and await pg.inner_text('#cap .ttl') != t1)
-    check('history: the right panel lists the scene steps', await pg.locator('#dsec [data-st]').count() == await pg.evaluate("HISTX.stage.n"))
+    check('history: the right panel lists all the steps of the topic, one animation (owner: one animation per topic, as slides)', await pg.locator('#dsec [data-st]').count() == await pg.evaluate("HISTX.ALL().length"))
     await pg.click('#stg [data-vt="2"]'); await pg.wait_for_timeout(500)
     check('history: the scene has a 2D view', await pg.evaluate("document.querySelector('#stg').dataset.v === '2' && !!document.querySelector('#stg .h2d svg, #stg .h2d .tl2')"))
     await pg.click('#stg [data-vt="3"]')
     # the battles (YOT 10): four choreographies, each with its steps, in 3D and 2D
     await pg.evaluate("location.hash = '#yot.10'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]')
     await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000)
-    check('history: YOT 10 has four battles (Polytimetus, the Indus, Shirak, Ankara) and a timeline', await pg.locator('#panes .scs button').count() == 5
-          and 'Politimet' in await pg.inner_text('#panes .scs'))
+    check('history: YOT 10 has four battles (Polytimetus, the Indus, Shirak, Ankara) and a timeline, in one list of steps', await pg.locator('#dsec .scg').count() == 5
+          and 'politimet' in (await pg.inner_text('#dsec')).lower())
     for i, nst in enumerate([6, 5, 4, 4]):
-        await pg.click(f'#panes .scs [data-sc="{i}"]'); await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000); await pg.wait_for_timeout(300)
-        await pg.evaluate(f"HISTX.goStep({nst - 1})"); await pg.wait_for_timeout(1900)
+        k = await pg.evaluate(f"HISTX.OFF({i})") + nst - 1
+        await pg.click(f'#dsec [data-st="{k}"]'); await pg.wait_for_timeout(300); await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000); await pg.wait_for_timeout(1900)
         check(f'history: battle {i + 1} plays all {nst} steps', await pg.evaluate("HISTX.stage.n") == nst and await pg.evaluate("HISTX.stage.i") == nst - 1)
         if i == 0: await pg.screenshot(path=ROOT + '/.shots/history_battle.png')
     await pg.click('#stg [data-vt="2"]'); await pg.wait_for_timeout(600)

@@ -255,6 +255,8 @@ _CN = {'AFG': ("Afg'oniston", 'Афганистан', 'Afghanistan'), 'AUS': ('A
 hist = dict(geo=json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.json'))), cnames={k: ml(tuple(v)) for k, v in _CN.items()},
             courses=[dict(id='glob', ic='🌐', t=ml(("Globallashuv", 'Глобализация', 'Globalisation')), topics=[_htopic(x) for x in _HG.TOPICS]),
                      dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
+# real 3D models for the History scenes (Sketchfab, CC BY 4.0; app/history/models/LICENSE.md), loaded per scene as hist/m/<name>.js
+shutil.copytree(os.path.join(APP, 'history', 'models'), os.path.join(DIST, 'hist', 'm'), dirs_exist_ok=True)
 w = open(os.path.join(APP, 'history', 'history.html')).read()
 w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read()).replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))

@@ -52,6 +52,31 @@ function histStage(o) {
     for (const L of LB) { const y = L.y2 != null && L.vis ? L.y2 : L.y; L.y2 = null;
       L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`; L.e.style.opacity = L.vis ? L.a : 0; }
   }
+  // ---------------------------------------------------------------------------------------------------- real models
+  // app/history/models/<name>.js (Sketchfab, CC BY 4.0, meshopt + WebP) sets window.MQHM[name] to a GLB in base64; loaded
+  // only when a scene asks for it. model(name) gives a fresh copy (people keep their own skeleton, so each can take a pose).
+  const GL = new GLTFLoader(); GL.setMeshoptDecoder(MeshoptDecoder); const HM = {};
+  function model(name) {
+    if (!HM[name]) HM[name] = new Promise((ok, no) => {
+      if (window.MQHM && window.MQHM[name]) return ok();
+      const e = document.createElement('script'); e.src = `hist/m/${name}.js`; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).then(async () => { await MeshoptDecoder.ready; const bin = Uint8Array.from(atob(window.MQHM[name]), c => c.charCodeAt(0)); delete window.MQHM[name];
+      const g = await new Promise((r, j) => GL.parse(bin.buffer, '', r, j)); g.scene.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); return g.scene; });
+    return HM[name].then(sc => SkeletonUtils.clone(sc));
+  }
+  // a packed data file (models/<name>.js holds base64), e.g. the real Tashkent: the bytes, loaded once
+  const HR = {};
+  function rawData(name) {
+    if (!HR[name]) HR[name] = new Promise((ok, no) => {
+      if (window.MQHM && window.MQHM[name]) return ok();
+      const e = document.createElement('script'); e.src = `hist/m/${name}.js`; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).then(() => { const b = atob(window.MQHM[name]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete window.MQHM[name]; return u; });
+    return HR[name];
+  }
+  // pose a Renderpeople figure: rot = {bone-name start: [x, y, z]} added to the rest pose (the bones' axes, found by trial:
+  // upperarm y+ lowers the arm from the A-pose, z+ swings it forward; lowerarm z- bends the elbow; upperleg z+ lifts the thigh, lowerleg z- bends the knee)
+  function pose(fig, rot) { if (!fig.userData.rest) { fig.userData.rest = {}; fig.traverse(b => { if (b.isBone) fig.userData.rest[b.name] = b.quaternion.clone(); }); }
+    fig.traverse(b => { if (!b.isBone) return; const r0 = fig.userData.rest[b.name]; b.quaternion.copy(r0); for (const k in rot) if (b.name.startsWith(k)) b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot[k]))); }); }
   // ---------------------------------------------------------------------------------------------------- shared look
   function stage(bg, fogNear, fogFar) {
     const s = new THREE.Scene(); s.background = col(bg); if (fogFar) s.fog = new THREE.Fog(bg, fogNear, fogFar);
@@ -74,6 +99,9 @@ function histStage(o) {
     if (v === 'world' || v === 'globe') return { lon0: -180, lon1: 180, lat0: -58, lat1: 84, kx: 1 / 3, ky: 1 / 3, cx: 0, cy: 13, layer: GEO.world };
     const [a, b, c, d] = GEO.frame, k = Math.cos(40 * Math.PI / 180); return { lon0: a, lon1: c, lat0: b, lat1: d, kx: k, ky: 1, cx: 68, cy: 40, layer: GEO.ca, fine: true };
   }
+  // a step that lists regions in seq without colours: each gets its own colour, so all of them light up in turn
+  const SEQC = ['#e76f51', '#f4a261', '#e9c46a', '#2a9d8f', '#3a86ff', '#7c5cff', '#e05d7b', '#13a58a', '#c9a227', '#1d6fa5', '#b07d2b', '#5e60ce', '#ff8a3d', '#43aa8b'];
+  function seqHi(st) { const hi = Object.assign({}, st.hi || {}); if (Array.isArray(st.seq)) st.seq.forEach((id, n) => { if (!hi[id]) hi[id] = SEQC[n % SEQC.length]; }); return hi; }
   function mapScene(sc) {
     const globe = sc.view === 'globe' || sc.style === 'globe', v = views(globe ? 'globe' : sc.view), uz = sc.view === 'uz', L = LOOK[sc.style] || LOOK[globe ? 'globe' : 'table'];
     const P = (lon, lat) => new THREE.Vector2((lon - v.cx) * v.kx, (lat - v.cy) * v.ky);
@@ -85,16 +113,19 @@ function histStage(o) {
     const bx = globe ? { l0: -180, l1: 180, a0: -90, a1: 90 } : { l0: v.lon0, l1: v.lon1, a0: v.lat0, a1: v.lat1 };
     const cx = lon => (lon - bx.l0) / (bx.l1 - bx.l0) * TW, cy = lat => (bx.a1 - lat) / (bx.a1 - bx.a0) * TH;
     const ring = (g, pts) => { g.moveTo(cx(pts[0][0]), cy(pts[0][1])); for (let i = 1; i < pts.length; i++) g.lineTo(cx(pts[i][0]), cy(pts[i][1])); g.closePath(); };
-    let hiNow = {}, lights = null;
+    let hiNow = {}, lights = null, realBase = null;
     function paint(g, w, h) {
       const sea = g.createLinearGradient(0, 0, 0, h); sea.addColorStop(0, L.sea[0]); sea.addColorStop(1, L.sea[1]); g.fillStyle = sea; g.fillRect(0, 0, w, h);
       if (L.paper) { paperNoise(g, w, h); g.strokeStyle = 'rgba(90,60,30,.10)'; g.lineWidth = 2; for (let y = 20; y < h; y += 26) { g.beginPath(); for (let x = 0; x <= w; x += 40) g.lineTo(x, y + Math.sin(x * .02 + y) * 3); g.stroke(); } }
-      for (const c of layer) { g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = (globe && hiNow[c.id]) || L.land(c.id, uz); g.fill(); }
+      if (L.real) { if (!realBase) { realBase = document.createElement('canvas'); realBase.width = w; realBase.height = h; realEarth(realBase.getContext('2d'), w, h, layer, ring, cx, cy); } g.drawImage(realBase, 0, 0);
+        // a lit country keeps its relief: its colour is laid over the land, not instead of it
+        g.globalAlpha = .72; for (const c of layer.concat(uz ? GEO.uzr : [])) { if (!hiNow[c.id]) continue; g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = hiNow[c.id]; g.fill(); } g.globalAlpha = 1; }
+      else for (const c of layer) { g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = (globe && hiNow[c.id]) || L.land(c.id, uz); g.fill(); }
       if (L.lights) { if (!lights) { lights = document.createElement('canvas'); lights.width = w; lights.height = h; cityLights(lights.getContext('2d'), layer, cx, cy, globe ? 6000 : 4000); } g.drawImage(lights, 0, 0); }
       if (v.fine && !L.lights) { const mt = [[73, 39.4, 3.2], [71, 39, 1.8], [75.5, 41.8, 3.4], [80, 42.5, 4], [86, 43, 3.4], [70.5, 36.5, 2.6], [76, 36, 3.8], [82, 35, 5], [88, 33, 5]];
         for (const [lo, la, r] of mt) { const gr = g.createRadialGradient(cx(lo), cy(la), 0, cx(lo), cy(la), r * TW / (bx.l1 - bx.l0)); gr.addColorStop(0, 'rgba(150,125,90,.24)'); gr.addColorStop(.6, 'rgba(150,125,90,.08)'); gr.addColorStop(1, 'rgba(150,125,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } }
       g.lineJoin = 'round'; g.strokeStyle = L.border; g.lineWidth = v.fine ? 3 : globe ? 1.6 : 2.2; if (L.glowB) { g.shadowColor = L.border; g.shadowBlur = 10; }
-      if (globe) for (const c of layer) { if (!hiNow[c.id]) continue; g.save(); g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 14; g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); g.restore(); }
+      if (globe) for (const c of layer.concat(uz ? GEO.uzr : [])) { if (!hiNow[c.id]) continue; g.save(); g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 14; g.strokeStyle = '#ffffff'; g.lineWidth = 5; g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); g.restore(); }
       for (const c of layer) { g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); } g.shadowBlur = 0;
       if (uz) { g.strokeStyle = L.paper ? 'rgba(84,56,28,.55)' : 'rgba(120,110,90,.55)'; g.lineWidth = 1.6; g.setLineDash([8, 6]); for (const c of GEO.uzr) { g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); } g.setLineDash([]); }
       if (v.fine || globe) { g.strokeStyle = L.river; g.lineCap = 'round';
@@ -110,6 +141,9 @@ function histStage(o) {
     let base, clouds = null, scan = null;
     if (globe) {
       base = new THREE.Mesh(new THREE.SphereGeometry(10, 128, 80), new THREE.MeshStandardMaterial({ map: tex, roughness: .78, metalness: .05 })); s.add(base);
+      // the sea shines where the sun falls on it, the land does not: a roughness map from the land shapes
+      if (L.real) { base.material.roughnessMap = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#4a4a4a'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff'; for (const c of layer) { g.beginPath(); c.r.forEach(r => { g.moveTo((r[0][0] + 180) / 360 * w, (90 - r[0][1]) / 180 * h); r.forEach(p => g.lineTo((p[0] + 180) / 360 * w, (90 - p[1]) / 180 * h)); g.closePath(); }); g.fill(); } });
+        base.material.roughness = 1; base.material.metalness = 0; }
       // the atmosphere: a soft blue rim, brighter at the edge of the disc
       const atm = new THREE.Mesh(new THREE.SphereGeometry(10.9, 64, 48), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
@@ -222,7 +256,7 @@ function histStage(o) {
       const t = W3(clamp(lo, v.lon0 + 8 / (z || 1), v.lon1 - 8 / (z || 1)), clamp(la, v.lat0 + 4 / (z || 1), v.lat1 - 4 / (z || 1))), d = camDist / (z || 1) * Math.max(1, Math.min(2, 1.3 / cam.aspect)); camAt(new THREE.Vector3(t.x, d * .82, t.z + d * .62), t, dur);
     }
     function go(i, dur = 1400) {
-      const st = sc.st[i] || {}; let hi = Object.assign({}, st.hi || {});
+      const st = sc.st[i] || {}; let hi = seqHi(st);
       if (hi['*']) { const c = hi['*']; delete hi['*']; allReg().forEach(id => { if (!hi[id]) hi[id] = c; }); }
       const ends = arcEnds(st, layer, hi); Object.assign(hi, ends);
       const order = Array.isArray(st.seq) ? st.seq.concat(Object.keys(ends)) : Object.keys(hi);
@@ -259,7 +293,7 @@ function histStage(o) {
   function mapSVG(sc, i) {
     const view = sc.view === 'globe' ? 'world' : sc.view, v = views(view), uz = view === 'uz';
     const X = lon => (lon - v.cx) * v.kx * 10, Y = lat => -(lat - v.cy) * v.ky * 10;
-    const st = sc.st[i] || {}; let hi = Object.assign({}, st.hi || {}); if (hi['*']) { const c = hi['*']; delete hi['*']; GEO.uzr.forEach(r => { if (!hi[r.id]) hi[r.id] = c; }); }
+    const st = sc.st[i] || {}; let hi = seqHi(st); if (hi['*']) { const c = hi['*']; delete hi['*']; GEO.uzr.forEach(r => { if (!hi[r.id]) hi[r.id] = c; }); }
     const ends = arcEnds(st, v.layer, hi); Object.assign(hi, ends);
     const key = view; if (!SVGC[key]) {
       const layer = v.layer, w = (v.lon1 - v.lon0) * v.kx * 10, h = (v.lat1 - v.lat0) * v.ky * 10;

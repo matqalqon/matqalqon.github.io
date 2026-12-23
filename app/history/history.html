@@ -58,12 +58,13 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .sn i{display:flex;gap:4px}.sn i b{width:7px;height:7px;border-radius:50%;background:#d6dae1}.sn i b.on{background:var(--acc);width:16px;border-radius:4px}
 /* ---------- the animation pane: scene chips, the picture, the caption and controls under it (never over it) ---------- */
 .pb.dr{padding:0;display:flex;flex-direction:column;overflow:hidden}
-.scs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
+.stp .scg{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut);margin:10px 2px 2px}.scs{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;flex:none}
 .scs button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fafbfc;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;color:#3a4252;white-space:nowrap}
 .scs button.on{background:#2b2116;border-color:#2b2116;color:#fff}
 .stg{position:relative;flex:1;min-height:240px;overflow:hidden;background:#dfe6ea;touch-action:pan-y}
 .stg canvas.h3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
 .hls{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hcr{position:absolute;left:8px;bottom:6px;font:500 9.5px/1.2 system-ui,sans-serif;color:rgba(20,28,40,.75);background:rgba(255,255,255,.6);padding:2px 6px;border-radius:6px;max-width:70%}
 .hl{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .25s;will-change:transform}
 .hl.ctry{font-size:12.5px;font-weight:800;color:#1e2a33;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;transform-origin:0 0;margin:-8px 0 0 0}.hl.ctry{translate:-50% 0}
 .hl.pin{translate:-50% -100%;background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:1px solid #f0c3c9}
@@ -242,20 +243,24 @@ function body(m, tp) {
     + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
   if (m === 'qz') return `<div class="pb"><div class="qz">${quizBody(tp)}</div></div>`;
   const scs = tp.sc, sc = scs[Math.min(ST.sc, scs.length - 1)];
-  return `<div class="pb dr">${scs.length > 1 ? `<div class="scs">${scs.map((s, i) => `<button data-sc="${i}" class="${s === sc ? 'on' : ''}" title="${esc(scTitle(s))}">${KIC[s.k] || '•'} ${esc(chip(scs, i))}</button>`).join('')}</div>` : ''}`
+  return `<div class="pb dr">`   // one animation per topic (owner, 2026-12-23): its scenes follow each other as slides, no tabs
     + `<div class="stg" id="stg" data-v="${ST.view}"><div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>`
     + (sc.k === 'bat' ? `<span class="sxn">⚠ ${esc(u('scheme'))}</span>` : '') + `<span class="hint">↻ ${esc(u('drag'))}</span></div>`
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 // the steps of a scene: a timeline's steps are its events
 const steps = sc => sc.k === 'tl' ? sc.ev.map(e => ({ t: W(e.date + ' · ' + e.t.uz, e.date + ' · ' + e.t.ru, e.date + ' · ' + e.t.en), d: e.d })) : sc.st;
+// all the topic's slides in one row: [scene index, step in that scene, step]
+const ALL = () => TP().sc.flatMap((sc, j) => steps(sc).map((s, i) => ({ j, i, s })));
+const OFF = j => TP().sc.slice(0, j).reduce((n, sc) => n + steps(sc).length, 0);
+const GI = () => OFF(Math.min(ST.sc, TP().sc.length - 1)) + IDX;
 function caption(i) {
-  const cap = $('cap'); if (!cap) return; const sc = curScene(), ss = steps(sc), s = ss[i] || {};
+  const cap = $('cap'); if (!cap) return; const A = ALL(), ss = A.map(x => x.s); i = OFF(Math.min(ST.sc, TP().sc.length - 1)) + i; const s = ss[i] || {};
   cap.querySelector('.ttl').innerHTML = `<em>${esc(u('step'))} ${i + 1} / ${ss.length}</em><b>${esc(tx(s.t))}</b>`;
   cap.querySelector('.txt').innerHTML = esc(tx(s.d)) + (s.src ? `<span class="src">${esc(tx(s.src))}</span>` : '');
   cap.querySelector('.dots').innerHTML = ss.map((_, k) => `<b data-dot="${k}" class="${k === i ? 'on' : k < i ? 'past' : ''}"></b>`).join('');
   cap.querySelector('.bk').disabled = i <= 0; cap.querySelector('.fw').disabled = i >= ss.length - 1;
-  document.querySelectorAll('#dsec [data-st]').forEach(b => b.classList.toggle('on', +b.dataset.st === i));
+  document.querySelectorAll('#dsec [data-st]').forEach(b => b.classList.toggle('on', +b.dataset.st === i)); const ob = document.querySelector('#dsec [data-st].on'); if (ob) ob.scrollIntoView({ block: 'nearest' });
 }
 const curScene = () => TP().sc[Math.min(ST.sc, TP().sc.length - 1)];
 // ---------- the animation ----------
@@ -270,17 +275,23 @@ function mountDraw() {
 function flat2D(box, sc) { box.innerHTML += `<p class="none">${esc(u('no3d'))}</p>`; }
 function onStep(i, n) { IDX = i; caption(i); }
 function goStep(i) { if (STAGE) STAGE.go(i); }
+// a slide of the whole topic: another scene is mounted first, then its step is shown
+function goG(g) {
+  const A = ALL(); if (!A.length) return; g = Math.max(0, Math.min(A.length - 1, g)); const x = A[g];
+  if (x.j !== Math.min(ST.sc, TP().sc.length - 1)) { const pl = ST.play; ST.sc = x.j; ST.play = false; renderPanes(); ST.play = pl; }
+  goStep(x.i); if (!STAGE) { IDX = x.i; caption(x.i); }
+}
 function stopPlay() { clearTimeout(PT); }
 function setPlay(on) {
   ST.play = on; stopPlay(); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
-  if (!on || !STAGE) return; const ss = steps(curScene()); const s = ss[IDX] || {}, read = 3500 + tx(s.d).length * 45;
-  PT = setTimeout(() => { if (!ST.play) return; if (IDX >= ss.length - 1) { setPlay(false); return; } goStep(IDX + 1); setPlay(true); }, Math.min(14000, read));
+  if (!on || !STAGE) return;   // a slide every ~4 s (owner, 2026-12-23); after the last one, back to the first
+  PT = setTimeout(() => { if (!ST.play) return; const n = ALL().length; if (GI() >= n - 1) { setPlay(false); goG(0); return; } goG(GI() + 1); setPlay(true); }, 3800);
 }
 // ---------- the right panel: the scene's steps ----------
 function side() {
   const D = $('dsec'); if (!ST.open.includes('dr')) { D.innerHTML = `<div class="sech"><span>${esc(u('steps'))}</span><i></i></div><p class="ovw">${esc(u('openDr'))}</p>`; return; }
-  const ss = steps(curScene());
-  D.innerHTML = `<div class="sech"><span>${esc(u('steps'))}</span><i></i></div><div class="stp">${ss.map((s, i) => `<button data-st="${i}" class="${i === IDX ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(tx(s.t))}</b></span></button>`).join('')}</div>`;
+  const A = ALL(), g = GI();
+  D.innerHTML = `<div class="sech"><span>${esc(u('steps'))}</span><i></i></div><div class="stp">${A.map((x, k) => (TP().sc.length > 1 && x.i === 0 ? `<div class="scg">${KIC[TP().sc[x.j].k] || '•'} ${esc(chip(TP().sc, x.j))}</div>` : '') + `<button data-st="${k}" class="${k === g ? 'on' : ''}"><em>${k + 1}</em><span><b>${esc(tx(x.s.t))}</b></span></button>`).join('')}</div>`;
 }
 // ---------- the quiz ----------
 const QA = {};
@@ -346,11 +357,11 @@ document.addEventListener('click', e => {
   if (d.qi !== undefined) { answer(+d.qi, +d.qa); return; }
   if (d.again) { delete QA[CUR().id + ST.k]; renderPanes(); return; }
   if (d.sc !== undefined) { ST.sc = +d.sc; ST.play = false; renderPanes(); return; }
-  if (d.st !== undefined) { goStep(+d.st); setPlay(false); return; }
-  if (d.dot !== undefined) { goStep(+d.dot); setPlay(false); return; }
-  if (t.classList.contains('bk')) { goStep(IDX - 1); setPlay(false); return; }
-  if (t.classList.contains('fw')) { goStep(IDX + 1); setPlay(false); return; }
-  if (t.classList.contains('pp')) { if (!ST.play && IDX >= steps(curScene()).length - 1) goStep(0); setPlay(!ST.play); return; }
+  if (d.st !== undefined) { setPlay(false); goG(+d.st); return; }
+  if (d.dot !== undefined) { setPlay(false); goG(+d.dot); return; }
+  if (t.classList.contains('bk')) { setPlay(false); goG(GI() - 1); return; }
+  if (t.classList.contains('fw')) { setPlay(false); goG(GI() + 1); return; }
+  if (t.classList.contains('pp')) { if (!ST.play && GI() >= ALL().length - 1) goG(0); setPlay(!ST.play); return; }
   if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
   if (d.plus) { e.stopPropagation(); openM(d.plus, true); return; }
   if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { renderList(); return; } go(ci, 0); return; }
@@ -366,7 +377,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (ST.open.includes('th')) { if (e.key === 'PageDown' || e.key === 'ArrowRight') { e.preventDefault(); step(1); } if (e.key === 'PageUp' || e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } return; }
-  if (ST.open.includes('dr')) { if (e.key === 'ArrowRight') { goStep(IDX + 1); setPlay(false); } if (e.key === 'ArrowLeft') { goStep(IDX - 1); setPlay(false); } if (e.key === ' ') { e.preventDefault(); setPlay(!ST.play); } } });
+  if (ST.open.includes('dr')) { if (e.key === 'ArrowRight') { setPlay(false); goG(GI() + 1); } if (e.key === 'ArrowLeft') { setPlay(false); goG(GI() - 1); } if (e.key === ' ') { e.preventDefault(); setPlay(!ST.play); } } });
 let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); paginate(true); }, 120); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => paginate(true));
 // the address: #glob.3 opens Globallashuv, topic 3
@@ -380,13 +391,16 @@ addEventListener('hashchange', () => { fromHash(); ST.sc = 0; ST.open = ['why'];
 $('brand').innerHTML = BRAND; langBar(() => { render(); });
 fromHash(); render();
 subjectLocks(() => render());   // the teacher's closed topics (accounts on the website)
-window.HISTX = { ST, go, openM, step, PG, goStep, setPlay, onStep, get stage() { return STAGE; } };
+window.HISTX = { ST, go, openM, step, PG, goStep, goG, ALL, OFF, setPlay, onStep, get stage() { return STAGE; } };
 </script>
 <script type="module">
 // The animations: hist_stage.js, one WebGL canvas reused by every scene.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 /*HSTAGE*/
 window.MQHIST = () => histStage({ geo: HIST.geo, lang: () => LANG, cnames: HIST.cnames, onStep: (i, n) => HISTX.onStep(i, n) });
 if (window.MQHIST_PENDING) { window.MQHIST_PENDING = false; if (HISTX.ST.open.includes('dr')) { const s = HISTX; s.openM && s.go(s.ST.c, s.ST.k, true); } }

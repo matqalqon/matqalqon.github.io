@@ -39,4 +39,5 @@ for name in ('index.html', 'login.html', 'admin.html', 'privacy.html', 'body.htm
 shutil.copy(os.path.join(ROOT, 'dist', 'check.html'), WWW + '/check.html')   # the screen check (plain script, nothing to bundle)
 shutil.copy(os.path.join(ROOT, 'settings', 'config.js'), WWW + '/config.js')
 shutil.copytree(os.path.join(ROOT, 'app', 'bio', 'models'), WWW + '/bio', dirs_exist_ok=True)   # the anatomy models
+shutil.copytree(os.path.join(ROOT, 'app', 'history', 'models'), WWW + '/hist/m', dirs_exist_ok=True)   # the History scenes' models
 print('fonts', len(faces))

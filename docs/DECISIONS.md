@@ -308,3 +308,11 @@ The constraints behind most choices:
 - **Alternatives:** the admin approves each request (built first, PR 59; the owner did not want to approve everyone); a teacher invite code (one more secret to hand out); teachers by e-mail domain (teachers use personal Gmail).
 - **Risk, accepted by the owner:** a student who picks "teacher" sees every student's name, email and progress until the admin demotes them.
 - **Expected result:** teachers are teachers from their first sign-in, without the admin.
+
+## History: real 3D models and the real Tashkent (2026-12-23)
+
+- **What:** the yot.5 scene (a voter on election day) uses real 3D models from Sketchfab under CC BY 4.0 (a classroom, scanned people by Renderpeople, a desk, curtains, a Soviet-era school, the Oliy Majlis building and the Tashkent TV Tower), compressed with gltf-transform (meshopt + WebP) and packed as `app/history/models/<name>.js`, loaded on demand with three.js's GLTFLoader and MeshoptDecoder. The city is the real Tashkent: a Copernicus Sentinel-2 image (10 August 2025, 10 m a pixel) as the ground and the view from space, the Overture Maps buildings (40 866, with their heights or floors) and streets (OpenStreetMap data, ODbL), and trees placed where the image is green. The camera comes down from space to the school; the CEC, the TV Tower and the Oliy Majlis stand at their real places. The parliament's steps happen in a drawn hall of the Legislative Chamber, 150 chairs taking the factions' colours.
+- **Why:** the owner rejected drawn boxes ("too simple"), foreign buildings ("use buildings built in Uzbekistan") and asked for "real Tashkent from the map and from the space". Sentinel-2 is the sharpest free imagery; up close it blurs, so streets and trees are drawn on it from the map data.
+- **Alternatives:** Google/Mapbox 3D tiles (need a key and a network, not usable offline or in the APK, terms forbid caching); OSM tiles (2D only); drawing the city by hand (not real).
+- **Licences:** CC BY credits in `app/history/models/LICENSE.md` and a credit line in the scene; Copernicus credit; ODbL for the derived buildings and streets. The polling station's number and the district commission's place are illustrations.
+- **Expected result:** a scene of about 11 MB (the city 3.6 MB) loaded only when yot.5 opens, offline in the APK; students see their own city.
