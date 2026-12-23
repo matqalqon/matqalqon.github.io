@@ -770,8 +770,13 @@ T(id='yot4', ic='🇺🇿',
              "in 1990. Al-Khwarizmi, the founder of algebra, came from here."),
            lift=['UZ-XO'], focus=(60.7, 41.4, 3.4)),
       ], names={r[0]: L(r[1], r[2], r[3]) for r in _REG}),
-      BARS('%', [(L("Qatnashdi", "Участвовали", "Turnout"), 94.1), (L("Mustaqillik uchun", "За независимость", "For independence"), 98.2),
-                 (L("Prezident: I. Karimov", "Президент: И. Каримов", "President: I. Karimov"), 86.0)], [
+      BARS('%', [(L("Referendumda qatnashdi", "Участвовали в референдуме", "Took part in the referendum"), 94.1),
+                 (L("Mustaqillik uchun", "За независимость", "For independence"), 98.2),
+                 (L("Prezident saylovida", "На выборах президента", "In the presidential election"), 86.0)],
+           sub=[L("ro'yxatdagi saylovchilarning", "от внесённых в списки избирателей", "of registered voters"),
+                L("ovoz berganlarning \"ha\" javobi", "ответили «да» из проголосовавших", "of those who voted said \"yes\""),
+                L("ovozlar I. Karimovga", "голосов за И. Каримова", "of the votes went to I. Karimov")],
+           date=L("1991 yil 29 dekabr", "29 декабря 1991 года", "29 December 1991"), st=[
         ST(L("1991 yil 29 dekabr: referendum", "29 декабря 1991: референдум", "29 December 1991: the referendum"),
            L("Ro'yxatdagilarning 94,1 foizi - 9 898 707 kishi ovoz berdi.", "Проголосовали 94,1% внесённых в списки — 9 898 707 человек.",
              "94.1% of registered voters, 9,898,707 people, voted."), on=[0]),
@@ -2332,7 +2337,7 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
-    'yot4': ['wood', 'donut'],             'yot5': ['vote'],                   'yot6': ['train', 'pop', 'dash'],  
+    'yot4': ['wood', 'tubes'],             'yot5': ['vote'],                   'yot6': ['train', 'pop', 'dash'],  
     'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['gears', 'rank'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'rivers', 'scroll'], 'yot12': ['tree', 'helix'],
 })

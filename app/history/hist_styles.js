@@ -1558,6 +1558,47 @@
     return barsOut(s, go, null, sc, { min: 8 });
   };
 
+  // ------------------------------------------------------------------------------------------- chart: glass columns (a referendum's results)
+  // owner, 2026-12-23: the rings were poor and small. Each number is a glass column on a stone plinth: it fills with colour while its
+  // number counts up; the plinth says in big letters what the number is (sc.sub: of whom); the flag waves behind; bubbles rise.
+  STY.bars.tubes = sc => {
+    const s = stage('#0d1b2a', 0, 0); s.fog = null; s.background = skyTex('#1b3a5c', '#081220', '#10263f'); dim(s, .55, 1.3);
+    const n = sc.data.length, GAP = 9, H = 11, R0 = 2.1, C = ['#0099b5', '#1eb53a', '#e0b13a', '#ce1126'];
+    // a polished stage, a wall with the flag and the date
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(40, 96), new THREE.MeshStandardMaterial({ color: 0x0f2236, roughness: .18, metalness: .4 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; s.add(fl);
+    const flag = flagCloth(22, 11); flag.position.set(-11, 14, -14); s.add(flag);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.18, .22, 22, 16), mat('#d0d4d8', { metalness: .85, roughness: .25 })); pole.position.set(-11.2, 9, -14); s.add(pole);
+    if (sc.date) { const dt = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.2), new THREE.MeshBasicMaterial({ map: canvasTex(1300, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.font = `800 96px ${FONT}`; g.fillText(tx(sc.date), w / 2, 112); }), transparent: true })); dt.position.set(0, 21.5, -14.2); s.add(dt); }
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .04, transmission: .92, thickness: .4, transparent: true, opacity: .35, side: THREE.DoubleSide, depthWrite: false });
+    const ticks = canvasTex(64, 1024, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.75)'; for (let k = 0; k <= 10; k++) { const y = h - k * h / 10; g.fillRect(0, Math.min(h - 3, Math.max(0, y - 2)), k % 5 ? 22 : 44, 4); } });
+    const COL = sc.data.map((d, k) => {
+      const x = (k - (n - 1) / 2) * GAP, c = col(C[k % C.length]), g = new THREE.Group(); g.position.x = x; s.add(g);
+      const plinth = new THREE.Mesh(new RoundedBoxGeometry(6.6, 2.6, 6.6, 3, .2), [0, 1, 2, 3, 4, 5].map(f => f === 4 ? new THREE.MeshStandardMaterial({ roughness: .5, map: canvasTex(660, 260, (q, w, h) => {
+        q.fillStyle = '#e9e4da'; q.fillRect(0, 0, w, h); q.fillStyle = C[k % C.length]; q.fillRect(0, 0, w, 16); q.textAlign = 'center'; q.fillStyle = '#1b2430';
+        fit(q, tx(d[0]), w - 50, 64, 900); q.fillText(tx(d[0]), w / 2, 112); if (sc.sub && sc.sub[k]) { q.fillStyle = '#4a5462'; fit(q, tx(sc.sub[k]), w - 60, 40, 600); q.fillText(tx(sc.sub[k]), w / 2, 190); } }) }) : mat('#e9e4da', { roughness: .5 })));
+      plinth.position.y = 1.3; plinth.castShadow = plinth.receiveShadow = true; g.add(plinth);
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0, H, 48, 1, true), glass); tube.position.y = 2.6 + H / 2; g.add(tube);
+      const cap = new THREE.Mesh(new THREE.TorusGeometry(R0, .14, 10, 48), mat('#d9dde2', { metalness: .9, roughness: .2 })); cap.rotation.x = PI / 2; cap.position.y = 2.6 + H; g.add(cap);
+      const scale = new THREE.Mesh(new THREE.PlaneGeometry(.9, H), new THREE.MeshBasicMaterial({ map: ticks, transparent: true, depthWrite: false })); scale.position.set(-R0 - .05, 2.6 + H / 2, .9); scale.rotation.y = -.5; g.add(scale);
+      const liq = new THREE.Mesh(new THREE.CylinderGeometry(R0 * .93, R0 * .93, 1, 48), new THREE.MeshPhysicalMaterial({ color: c, roughness: .15, clearcoat: 1, emissive: c, emissiveIntensity: .25, transparent: true, opacity: .92 }));
+      liq.geometry.translate(0, .5, 0); liq.position.y = 2.65; liq.scale.y = .001; g.add(liq);
+      const top = new THREE.Mesh(new THREE.CircleGeometry(R0 * .93, 48), new THREE.MeshBasicMaterial({ color: c.clone().lerp(new THREE.Color(1, 1, 1), .5), transparent: true, opacity: .9 })); top.rotation.x = -PI / 2; top.position.y = 2.66; g.add(top);
+      const glw = glow(C[k % C.length], 7, .0); glw.position.y = 2.6; g.add(glw);
+      const bub = Array.from({ length: 14 }, () => { const b = new THREE.Mesh(new THREE.SphereGeometry(.09 + Math.random() * .08, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .6 })); b.userData = { a: Math.random() * 6.28, r: Math.random() * R0 * .7, ph: Math.random() }; g.add(b); return b; });
+      const L = lab('', () => new THREE.Vector3(x, 2.6 + H * COL[k].v / 100 + 1.6, 0), 'val huge'); L.a = 0;
+      return { g, liq, top, glw, bub, L, v: 0, want: d[1], on: false };
+    });
+    function show(cl, v) { cl.v = v; const h = Math.max(.001, H * v / 100); cl.liq.scale.y = h; cl.top.position.y = 2.66 + h; cl.glw.position.y = 2.6 + h; cl.glw.material.opacity = v > 0 ? .55 : 0; cl.L.e.innerHTML = `${esc(numL(v.toFixed(1)))}%`; }
+    function go(i, dur = 1300) { const on = onB(sc, i);
+      COL.forEach((cl, k) => { const want = on.has(k); if (want === cl.on) return; cl.on = want; const a = cl.v, b = want ? cl.want : 0; cl.L.a = want ? 1 : 0;
+        tween(dur ? 2200 : 1, q => show(cl, a + (b - a) * q), dur && want ? 250 : 0); });
+      if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, 13, 30), new THREE.Vector3(0, 8, 0), dur);
+    }
+    function tick(t) { flag.userData.wave(t);
+      COL.forEach(cl => { const h = H * cl.v / 100; cl.bub.forEach(b => { const u = b.userData, q = (t * .25 + u.ph) % 1; b.visible = h > .5; b.position.set(Math.cos(u.a + t) * u.r, 2.7 + q * h, Math.sin(u.a + t) * u.r); }); }); }
+    return barsOut(s, go, tick, sc, { min: 8, far: 300, dark: true });
+  };
+
   // ------------------------------------------------------------------------------------------- chart: an analyst's board
   // data = [(A 1991), (A 2003), (B 1991), (B 2003)]: two quantities in two years. The board draws them as KPI cards, grouped bars
   // and a line, then works out the growth (times, average a year) and the share of B in A; the 3D bars stand in front of it.
