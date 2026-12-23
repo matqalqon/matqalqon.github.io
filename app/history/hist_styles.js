@@ -795,11 +795,27 @@
     [DX - .72, DX + .72].forEach(x => { const c = new THREE.Group(); c.position.set(x, 0, DZ - .78); room.add(c); const seat = new THREE.Mesh(new RoundedBoxGeometry(.5, .08, .48, 2, .03), mat('#2a2e35', { roughness: .5 })); seat.position.y = .47;
       const back = new THREE.Mesh(new RoundedBoxGeometry(.48, .55, .07, 2, .03), mat('#2a2e35', { roughness: .5 })); back.position.set(0, .8, -.24); const leg = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .42, 10), mat('#9aa2ab', { metalness: .8, roughness: .3 })); leg.position.y = .22; c.add(seat, back, leg); });
     // the people: two members of the commission at the table, an observer, a voter at a booth
-    const SIT = { upperleg_l: [0, 0, 1.55], upperleg_r: [0, 0, 1.55], lowerleg_l_0: [0, 0, -1.55], lowerleg_r_0: [0, 0, -1.55], upperarm_l_024: [0, 1.0, .55], upperarm_r_049: [0, 1.0, .55], lowerarm_l_025: [0, 0, -1.05], lowerarm_r_050: [0, 0, -1.05] };  // upright, thighs level, shins down, forearms on the table
+    // seated: thighs level, shins down; the arms were solved on screen (2026-12-23) so the elbows rest on the table beside the body and
+    // the forearms meet in front, hands together, as people sit at a desk. Each figure has its own proportions, so its own angles.
+    const LEGS = { upperleg_l: [0, 0, 1.55], upperleg_r: [0, 0, 1.55], lowerleg_l_0: [0, 0, -1.55], lowerleg_r_0: [0, 0, -1.55] };
+    const SIT = { claudia: Object.assign({ upperarm_l_024: [0, .803, -.5], lowerarm_l_025: [1.061, -.388, -.688], upperarm_r_049: [0, .775, -.492], lowerarm_r_050: [.495, .122, -.802] }, LEGS),
+      eric: Object.assign({ upperarm_l_024: [-.037, .827, -.5], lowerarm_l_025: [.662, .037, -.699], upperarm_r_049: [0, .803, -.5], lowerarm_r_050: [.578, .065, -.709] }, LEGS) };
     const STAND = { upperarm_l_024: [0, 1.2, .05], upperarm_r_049: [0, 1.2, .05], lowerarm_l_025: [0, 0, -.25], lowerarm_r_050: [0, 0, -.25] };   // arms down by the sides
     const people = [];
-    const person = (name, x, z, ry, p, y = 0) => load(name, m => { m.scale.setScalar(.01); m.position.set(x, y, z); m.rotation.y = ry; pose(m, p); room.add(m); people.push(m); parts[name + x] = m; });
-    person('claudia', DX - .72, DZ - .7, 0, SIT, -.42); person('eric', DX + .72, DZ - .7, 0, SIT, -.42);
+    // owner 2026-12-23: the commission member's hair black, not blonde. The figure has one texture; the parts that the head bone uses were
+    // found by painting them (2026-12-23): the scalp (right, middle), the ponytail (centre) and the face (bottom left). The warm hair
+    // colours there are darkened; in the face only the dark brown of the hairline, so the skin keeps its colour.
+    function darkHair(m) { m.traverse(o => { if (!o.isMesh || !o.material.map || o.userData.dark) return; o.userData.dark = 1; const img = o.material.map.image, W = img.width, H = img.height;
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+      [[.775, .36, .945, .56, 0], [.556, .493, .704, .674, 0], [.17, .77, .5, 1, 1]].forEach(([a, b, e, f, face]) => {
+        const x0 = Math.round(a * W), y0 = Math.round(b * H), D = c.getImageData(x0, y0, Math.round((e - a) * W), Math.round((f - b) * H)), d = D.data;
+        for (let i = 0; i < d.length; i += 4) { const r = d[i], gg = d[i + 1], bb = d[i + 2], mx = Math.max(r, gg, bb), mn = Math.min(r, gg, bb); if (mx < 25 || mx === mn) continue;
+          const h = mx === r ? 60 * (((gg - bb) / (mx - mn)) % 6) : mx === gg ? 60 * ((bb - r) / (mx - mn) + 2) : 60 * ((r - gg) / (mx - mn) + 4), sat = (mx - mn) / mx, l = (r + gg + bb) / 765;
+          if (h < 12 || h > 62 || sat < (face ? .25 : .1) || (face && l > .42)) continue; d[i] = 14 + l * 34; d[i + 1] = 13 + l * 32; d[i + 2] = 16 + l * 34; }
+        c.putImageData(D, x0, y0); });
+      const T = new THREE.CanvasTexture(cv), M0 = o.material.map; T.flipY = M0.flipY; T.colorSpace = M0.colorSpace; T.wrapS = M0.wrapS; T.wrapT = M0.wrapT; o.material = o.material.clone(); o.material.map = T; }); }
+    const person = (name, x, z, ry, p, y = 0) => load(name, m => { m.scale.setScalar(.01); m.position.set(x, y, z); m.rotation.y = ry; pose(m, p); if (name === 'claudia') darkHair(m); room.add(m); people.push(m); parts[name + x] = m; });
+    person('claudia', DX - .72, DZ - .7, 0, SIT.claudia, -.42); person('eric', DX + .72, DZ - .7, 0, SIT.eric, -.42);
     person('eric', -1.2, 2.6, 2.5, STAND);
     // the booths: three along the whiteboard wall, open to the room, each with real curtains
     const panelM = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: .6 }), alu = mat('#b9c0c8', { metalness: .85, roughness: .3 });
@@ -1713,7 +1729,7 @@
     const ROWS = sc.data.map((d, k) => { const yc = 1.6 + BH - 5.6 - k * RH - RH / 2 + .6, c = col(C[k % C.length]);
       const bar = new THREE.Mesh(new RoundedBoxGeometry(BL, 2.2, .5, 3, .22).translate(BL / 2, 0, 0), new THREE.MeshPhysicalMaterial({ color: c, roughness: .25, clearcoat: 1, emissive: c, emissiveIntensity: .08 }));
       bar.position.set(X0, yc, .58); bar.scale.x = .001; bar.castShadow = true; s.add(bar);
-      const L = lab('', () => new THREE.Vector3(X0 + BL * Math.max(.06, ROWS[k].v / 100) + 3.7, yc - 1.15, .9), 'val huge'); L.a = 0; L.e.style.color = C[k % C.length]; L.e.style.textShadow = 'none';
+      const L = lab('', new THREE.Vector3(X0 + BL + 4.4, yc - 1.15, .9), 'val huge');   // owner 2026-12-23: the numbers in one column right of the 100 % line, never on the bar L.a = 0; L.e.style.color = C[k % C.length]; L.e.style.textShadow = 'none';
       return { bar, L, v: 0, want: d[1], on: false }; });
     function show(r, v) { r.v = v; r.bar.scale.x = Math.max(.001, v / 100); r.L.e.innerHTML = `${esc(numL(v.toFixed(1)))}%`; }
     function go(i, dur = 1300) { const on = onB(sc, i);

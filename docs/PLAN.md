@@ -257,6 +257,61 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] **The teacher's third photo batch (2026-12-23).** History: no 2D view (the owner: "remove 2D designs entirely from history"); every slide opens zoomed out and keeps the zoom the reader chose; a drag or click in a scene no longer jumps to another step (the pane's `data-m` was read as a mission card; a `check_site` test). yot.1: a Greek-like city on hills, mountains, the sea, birds, grass. yot.2: the book turns without a stall, a detailed desk, longer texts, the flag on the 1991 page. yot.3: starts with how I. Karimov became President, no Fergana events, a real mug, pen and desk. yot.4: Uzbekistan through the years (1924 with Tajikistan, 1929, 1936 with Karakalpakstan, 1991) on a backlit wooden board, Tashkent, Karakalpakstan, the Fergana valley, the oasis and every region with a fact; the referendum as glass columns with captions. yot.5: the classroom inside a drawn school (lawns, flowers, one flag), the voter walks in through the door, zoom limits inside, a pen that writes the tick, the ballot folded through the slot, counting into piles. yot.6: a bright political map.
 - [ ] **Still in the queue (the teacher, 2026-12-23):** yot.4 again (brighter wood, no red tower, fewer dried-land basemaps, a new referendum chart); yot.5 the protocol's route and the CEC building, the city, the chamber (darker, real seats, seated deputies, a speaker), steps 7–10; yot.1 real historic places; yot.6 trees, trains, mirrored years, topic models; yot.2 the frame round the book; yot.3 stickers, texts, light; yot.7 medals; yot.8 a real Earth, space, flags, Africa and Oceania; yot.9 five initiatives, the mountain; battles: no zoom out of the field.
 
+
+### Work queue (2026-12-23)
+Done in this change: the four battles of yot.10 rewritten step by step (armies keep ranks and meet front to front, losses stay, the fallen
+lie where they fell, panels on their army's side, the Tatar card moves to Temur, Jaloliddin leaps into the Indus, Shirak in orange,
+Temur on a long hill with the lake behind; sarissa phalanx, peltasts, xyston riders; texts follow the steps); yot.4 numbers in one column;
+yot.5 commission members sit with their hands on the table, the woman's hair black.
+
+Still to do, in order (history first; Physics only after history is finished):
+    # Owner's queue (2026-12-23)
+    ## Battles (yot.10) - follow each step's text exactly
+    - [x] zoom/pan limits all slides
+    - panels on the side of their army (all battles); swap card moves (Tatars -> Temur)
+    - Polytimetus: Macedonians left, Sogdians right; consistent names; castle on rocks, only big "Marokanda" label;
+      better trees/grass/water; phalanx with sarissas, xyston riders, peltasts; Sogdian foot (no hoplites); strict formations;
+      step3 circle not through blue; step4 red to river, blue follows; step5 red across river, ambush from all sides; step6 few blue run to city
+    - deaths: fall realistically, stay where they fell, no respawn, both sides lose
+    - Indus: no collisions; Mongols lose men; longer river; leap into water not ground; camera centred
+    - Shirak: Darius from left straight; Shirak orange; camera centred
+    - Ankara: Temur on a long hill, longer lake; Bayezid climbs; step18 title "Betrayal in Bayezid's army"; Tatar card to Temur;
+      step19 fight + deaths then Serbs flee; Tatars attack; Bayezid army bigger
+    - gallery (yot.10 timeline): light hides the picture; realistic pictures per window
+    ## Other
+    - yot.4 board: % labels not aligned with bars
+    - yot.5: hands; woman's hair black
+    - yot.7 medals: year + competition shown, brighter gold/silver/bronze, count-up numbers
+    - yot.7 stamps: after the lens passes, remove it and move to the next stamp
+    - yot.11 map: Kokand khanate, Caspian sea name
+    - yot.11 school: a real school (Sketchfab), chalkboard writing Jadid ideas one by one; what kind of independence
+    - yot.11 texts longer: 1906 papers, 1913 Behbudiy, slide 17 Qodiriy/Cho'lpon/Fitrat (where/why killed); slide 18 emblem not "UZ", text "Yangi va Mustaqil davlat barpo etildi"
+    - yot.12: trees bad -> tall real tree (Sketchfab), remove back trees
+    - from earlier: yot.9 (5 initiatives, mountain, UZ flag), yot.6, yot.5 route/CEC/hall, yot.1 places
+
+    ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23
+    Next task after the current queue: check every Globallashuv topic and slide one by one; no design or animation repeated; no 2D toggle left (2D button still shows on glob topics); zoom limits on every slide; not dark, not zoomed out; fewer maps (maps are used too often in Globallashuv).
+    - glob.1: world zoomable out on the CA map; old flag-pole timeline (replace).
+    - glob.3: dark wooden-table world map; remove 2D.
+    - glob.4: solar system: planets → flags/emblems of the organizations (UN, EU, OSCE, WTO, SCO, UNWTO); realistic background; better animation.
+    - glob.5: old cylinders (GSP) — new design.
+    - glob.6: coins → count USD banknotes; better background.
+    - glob.7: dark night world map, zoomed out — replace.
+    - glob.8: hex map, zoomed out — remove the map, something related instead.
+    - glob.9: map again — replace.
+    - glob.10: solar system again — new creative design.
+    - glob.11: map again (parchment) — replace.
+    - glob.12: scroll + desk → other design and desk; zoom limits; longer texts: diplomatic relations with whom, friendship treaty with whom (Russia; facts to check).
+    - glob.13: old earth model → the real Earth (as yot.8); better animations.
+    - glob.14: dark zoomed-out night map → replace with a creative design.
+    - glob.15: hex map → creative layout that tells the story.
+
+    ## AFTER History is fully finished (not before): Physics
+    - File: /root/.claude/uploads/61b4d303-4c91-5a0a-8468-bb8c8e955505/50b53786-Fizika_kunduzgi.docx (topics list). Copy into its own untrusted dir and read with python -I.
+    - Maths-system layout for every topic; 3D animations like biology/maths; no animation/design repeated across topics.
+    - Models from Sketchfab (CC BY, credited) — do NOT build own primitive models.
+    - Apply all owner preferences (memory note owner_preferences).
+
 ## Notes for whoever continues (human or Claude)
 
 - **Local setup:** `npm ci`, `pip install -r requirements.txt`. In a Claude cloud session, Playwright's Chromium is pre-installed for a specific version, so pin the Python package to match (for example `pip install "playwright==1.63.0"` with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`) instead of running `playwright install`.
