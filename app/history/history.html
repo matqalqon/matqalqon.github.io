@@ -70,6 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .hl.pin{translate:-50% -100%;background:#fff;border-radius:8px;padding:2px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:1px solid #f0c3c9}
 .hl.tlc{translate:-50% -100%;display:flex;flex-direction:column;align-items:center;max-width:210px;white-space:normal;text-align:center;background:rgba(255,255,255,.92);border:1px solid #e3d6bd;border-radius:12px;padding:6px 10px;box-shadow:0 4px 14px rgba(40,30,10,.12);font-size:12px}
 .hl.tlc .ic{font-size:18px;line-height:1}.hl.tlc b{color:var(--acc2);font-size:12.5px}.hl.tlc .tt{font-weight:600;color:#2b3340;line-height:1.25}
+.hl.tlc.big{max-width:290px;font-size:15px;padding:9px 14px}.hl.tlc.big .ic{font-size:30px}.hl.tlc.big b{font-size:16px}.hl.tlc.big.on{font-size:17px}
 .hl.tlc.on{border-color:var(--acc);box-shadow:0 0 0 3px rgba(176,125,43,.25),0 6px 20px rgba(40,30,10,.2);z-index:2;font-size:13.5px}
 .hl.nd{translate:-50% -50%;display:flex;align-items:center;gap:6px;max-width:170px;white-space:normal;text-align:center;font-size:12.5px;font-weight:700;color:#253040;line-height:1.2}.hl.nd .ic{font-size:16px}.hl.nd.on{color:#111}
 .hl.val{translate:-50% -100%;font-size:15px;color:#1d2433;text-shadow:0 0 4px #fff}.hl.bn{translate:-50% 0;font-size:11px;font-weight:700;color:#3a4252;max-width:96px;white-space:normal;text-align:center;line-height:1.2}
@@ -250,7 +251,7 @@ function body(m, tp) {
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 // the steps of a scene: a timeline's steps are its events
-const steps = sc => sc.k === 'tl' ? sc.ev.map(e => ({ t: W(e.date + ' · ' + e.t.uz, e.date + ' · ' + e.t.ru, e.date + ' · ' + e.t.en), d: e.d })) : sc.st;
+const steps = sc => sc.k === 'tl' ? sc.ev.map(e => ({ t: W(e.date + ' · ' + e.t.uz, e.date + ' · ' + e.t.ru, e.date + ' · ' + e.t.en), d: e.more || e.d })) : sc.st;
 // all the topic's slides in one row: [scene index, step in that scene, step]
 const ALL = () => TP().sc.flatMap((sc, j) => steps(sc).map((s, i) => ({ j, i, s })));
 const OFF = j => TP().sc.slice(0, j).reduce((n, sc) => n + steps(sc).length, 0);

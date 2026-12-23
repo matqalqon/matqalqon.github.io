@@ -26,7 +26,7 @@ function histStage(o) {
     // slow devices (software WebGL): draw less often rather than freeze the page
     if (cost > 40 && (skip = (skip + 1) % Math.min(4, Math.ceil(cost / 33))) !== 0) return;
     const t0 = performance.now(), dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-    tw = tw.filter(t => { const k = clamp((now - t.s) / t.d, 0, 1); if (now < t.s) return true; t.fn(ease(k), k); if (k >= 1) { if (t.done) t.done(); return false; } return true; });
+    { const run = tw; tw = []; const keep = run.filter(t => { const k = clamp((now - t.s) / t.d, 0, 1); if (now < t.s) return true; t.fn(ease(k), k); if (k >= 1) { if (t.done) t.done(); return false; } return true; }); tw = keep.concat(tw); }   // a tween started inside another one (tw gets new entries while this runs) is kept, not lost
     if (ctl) ctl.update();
     if (SC && SC.tick) SC.tick((now - T0) / 1000, dt);
     R.render(scene, cam); labels();
@@ -126,9 +126,9 @@ function histStage(o) {
     const cx = lon => (lon - bx.l0) / (bx.l1 - bx.l0) * TW, cy = lat => (bx.a1 - lat) / (bx.a1 - bx.a0) * TH;
     const ring = (g, pts) => { g.moveTo(cx(pts[0][0]), cy(pts[0][1])); for (let i = 1; i < pts.length; i++) g.lineTo(cx(pts[i][0]), cy(pts[i][1])); g.closePath(); };
     let hiNow = {}, lights = null, realBase = null, NASA = false, TWK = null, CUR = -1; const SHOOT = [], SUNV = { value: new THREE.Vector3(0, 0, 1) };
-    function paint(g, w, h) {
+    function paint(g, w, h) {   // (owner 2026-12-23: on paper maps the sea is washed blue so it reads as water)
       const sea = g.createLinearGradient(0, 0, 0, h); sea.addColorStop(0, L.sea[0]); sea.addColorStop(1, L.sea[1]); g.fillStyle = sea; g.fillRect(0, 0, w, h);
-      if (L.paper) { paperNoise(g, w, h); g.strokeStyle = 'rgba(90,60,30,.10)'; g.lineWidth = 2; for (let y = 20; y < h; y += 26) { g.beginPath(); for (let x = 0; x <= w; x += 40) g.lineTo(x, y + Math.sin(x * .02 + y) * 3); g.stroke(); } }
+      if (L.paper) { paperNoise(g, w, h); g.fillStyle = 'rgba(60,130,190,.3)'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,60,30,.10)'; g.lineWidth = 2; for (let y = 20; y < h; y += 26) { g.beginPath(); for (let x = 0; x <= w; x += 40) g.lineTo(x, y + Math.sin(x * .02 + y) * 3); g.stroke(); } }
       if (L.real) { if (!realBase && !NASA) { realBase = document.createElement('canvas'); realBase.width = w; realBase.height = h; realEarth(realBase.getContext('2d'), w, h, layer, ring, cx, cy); } g.drawImage(realBase, 0, 0);
         // a lit country keeps its relief: its colour is laid over the land, not instead of it
         g.globalAlpha = .72; for (const c of layer.concat(uz ? GEO.uzr : [])) { if (!hiNow[c.id]) continue; g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = hiNow[c.id]; g.fill(); } g.globalAlpha = 1; }
@@ -160,6 +160,10 @@ function histStage(o) {
       g.strokeStyle = L.grat; g.lineWidth = 1.2;
       for (let lo = -180; lo <= 180; lo += 10) { g.beginPath(); g.moveTo(cx(lo), 0); g.lineTo(cx(lo), h); g.stroke(); }
       for (let la = -80; la <= 80; la += 10) { g.beginPath(); g.moveTo(0, cy(la)); g.lineTo(w, cy(la)); g.stroke(); }
+      // the seas by name (owner 2026-12-23: "Caspian Sea named")
+      if (!globe && bx.l0 < 49 && bx.l1 > 53 && bx.a0 < 40 && bx.a1 > 44) { const li = { uz: 0, ru: 1, en: 2 }[o.lang()] || 0, t = ["Kaspiy dengizi", 'Каспийское море', 'Caspian Sea'][li];
+        g.save(); g.translate(cx(50.6), cy(42.2)); g.rotate(-1.2); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 700 ${v.fine ? 70 : 50}px Georgia, serif`;
+        g.lineWidth = 8; g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeText(t, 0, 0); g.fillStyle = '#1f5f8a'; g.fillText(t, 0, 0); g.restore(); }
       if (L.compass && !globe) compass(g, w * .9, h * .8, Math.min(w, h) * .07);
       if (L.vign && !globe) vignette(g, w, h, L.vign);
     }
@@ -205,7 +209,10 @@ function histStage(o) {
       base = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: L.paper ? 1 : .92 }));
       base.rotation.x = -Math.PI / 2; base.position.set(c.x, 0, -c.y); base.receiveShadow = true; s.add(base);
       if (L.slab) { const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 1.2, h), mat(L.slab)); slab.position.set(c.x, -.61, -c.y); s.add(slab); }
-      if (L.desk) { const d = new THREE.Mesh(new THREE.PlaneGeometry(w * 3, h * 3), new THREE.MeshStandardMaterial({ map: woodTex('#3e2a1a', '#1d120a'), roughness: .6 })); d.material.map.repeat.set(4, 3); d.rotation.x = -Math.PI / 2; d.position.set(c.x, -.08, -c.y); d.receiveShadow = true; s.add(d); }
+      // owner 2026-12-23: name the Kokand khanate. It was abolished in 1876 and became Russia's Fergana province, so on a map of a later
+      // year the province is named with what it had been (an HTML label: painted on the map it showed twice under the raised regions)
+      { const yr = parseInt(sc.era, 10); if (!globe && yr >= 1876 && yr <= 1924 && v.lon0 < 71 && v.lon1 > 73) lab(`<b>${esc(tx({ uz: "Farg'ona viloyati", ru: 'Ферганская область', en: 'Fergana province' }))}</b><br><small>${esc(tx({ uz: "(1876 yilgacha Qo'qon xonligi)", ru: '(до 1876 г. Кокандское ханство)', en: '(the Kokand khanate until 1876)' }))}</small>`, W3(72.8, 42.1, .2), 'place'); }
+      if (L.desk) { const d = new THREE.Mesh(new THREE.PlaneGeometry(w * 3, h * 3), new THREE.MeshStandardMaterial({ map: woodTex('#3e2a1a', '#1d120a'), roughness: .6 })); d.material.map.repeat.set(4, 3); d.rotation.x = -Math.PI / 2; d.position.set(c.x, -.3, -c.y); d.receiveShadow = true; s.add(d); /* .3 under the paper: closer, the desk showed through it when zoomed in */ }
       if (L.platform) { const r = Math.hypot(w, h) * .56, pf = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.02, 1.4, 96), mat('#0b1a22', { metalness: .8, roughness: .35 })); pf.position.set(c.x, -.72, -c.y); s.add(pf);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(r, .18, 8, 128), new THREE.MeshBasicMaterial({ color: 0x40ffe0 })); rim.rotation.x = Math.PI / 2; rim.position.set(c.x, 0, -c.y); s.add(rim);
         scan = new THREE.Mesh(new THREE.PlaneGeometry(w, .5), new THREE.MeshBasicMaterial({ color: 0x80fff0, transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); scan.position.set(c.x, .6, 0); s.add(scan); scan.userData = { z0: -c.y - h / 2, h }; }

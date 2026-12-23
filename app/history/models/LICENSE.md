@@ -16,6 +16,9 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | tvtower.js | Tashkent TV Tower | Q.SARDOR | https://sketchfab.com/3d-models/tashkent-tv-tower-9cd52aa5c2914733ac748a80873e037f |
 | soldier.js | Lowpolymodelsoldier@walking In Place | Creative Mango | https://sketchfab.com/3d-models/lowpolymodelsoldierwalking-in-place-68e372d61fdf4db3931a77bea2565015 |
 | horse.js | Toon Horse with Saddle (Rigged, Animated) | flairetic | https://sketchfab.com/3d-models/toon-horse-with-saddle-rigged-animated-db8fe38f93cb48e7a5c9df446a105f7a |
+| tree.js | Petiolate oak tree | Georgeous | https://sketchfab.com/3d-models/petiolate-oak-tree-748ebed1c5f244bb8f470c4ad5557431 |
+| chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |
+| pcar.js | Passenger Car(Rail) | Lyskilde | https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88 |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 
