@@ -2,4 +2,9 @@
 
 `history/geo.py` makes `content/history/geo.json` (the History maps) from Natural Earth files; run once, the output is committed.
 
+`history/tashkent.py` makes `app/history/models/tashkent.js` (the real Tashkent of topic yot.5): a Sentinel-2 image read from the public
+COGs on AWS, and the buildings and streets of Overture Maps, which the user downloads first as parquet files (bbox 69.13–69.42 E,
+41.20–41.42 N; any Overture reader, e.g. pyarrow on `s3://overturemaps-us-west-2/release/<release>/theme=buildings/type=building/`
+and `theme=transportation/type=segment/`). Run once, the output is committed; credits in `app/history/models/LICENSE.md`.
+
 `icon/` the app icon: `icon.svg` and its PNG sizes. The Android launcher icons in `android/app/src/main/res/mipmap-*/` come from these.

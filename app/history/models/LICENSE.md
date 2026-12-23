@@ -1,0 +1,28 @@
+# Licences of the History scenes' models and data
+
+Every file here is `window.MQHM["<name>"] = "<base64>"`, loaded by `app/history/hist_stage.js` (`model()`, `rawData()`).
+The 3D models come from Sketchfab under **Creative Commons Attribution 4.0** (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+They were compressed (gltf-transform: meshopt, WebP textures, simplified) and some parts are hidden or posed in the scene; nothing else was changed.
+
+| File | Model | Author | Source |
+|---|---|---|---|
+| classroom.js | American School Classroom Interior High-Poly | Dhruv Pachariya | https://sketchfab.com/3d-models/american-school-classroom-interior-high-poly-a40b1d2db84d4842bdfe6954ac16cba6 |
+| eric.js | Eric Rigged 001 | Renderpeople | https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f |
+| carla.js | Carla Rigged 001 | Renderpeople | https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5 |
+| claudia.js | Claudia Rigged 002 | Renderpeople | https://sketchfab.com/3d-models/claudia-rigged-002-3d-rigged-business-women-c659bd0accab47c6bbe390cf822a2b92 |
+| curtains.js | Curtains | CommunicationNode (Starven38) | https://sketchfab.com/3d-models/curtains-e5b01c717dbd4244b861168eddd67375 |
+| desk.js | Office Desk 140x60 | AleixoAlonso | https://sketchfab.com/3d-models/office-desk-140x60-9262f311271c4c4390341e526d3fe103 |
+| sovschool.js | Soviet School – 3D Model | dimmeyster | https://sketchfab.com/3d-models/soviet-school-3d-model-827d4a94d9494a1e822bd362d71de7fc |
+| oliymajlis.js | Oliy Majlis Binosi. | Nurali | https://sketchfab.com/3d-models/oliy-majlis-binosi-8b363859698c4ff99629506d3cff7289 |
+| tvtower.js | Tashkent TV Tower | Q.SARDOR | https://sketchfab.com/3d-models/tashkent-tv-tower-9cd52aa5c2914733ac748a80873e037f |
+
+## tashkent.js: the real city (made by `tools/history/tashkent.py`)
+
+- **Image:** contains modified Copernicus Sentinel-2 data (2025): scene S2A_42TWL_20250810 (L2A, true colour), from the public
+  Sentinel-2 COGs on AWS. Copernicus data are free to use with this credit.
+- **Buildings and streets:** Overture Maps Foundation, release 2026-12-16.0 (buildings, transportation segments), which include
+  data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0, https://opendatacommons.org/licenses/odbl/).
+  The derived database (footprints, heights, road lines in the file) is offered under the same licence.
+- **Trees** are placed by the tool where the image is green; they show where vegetation is, not single real trees.
+- **Places:** the Oliy Majlis, the Central Election Commission and the TV Tower are at their places in Overture's map; the polling
+  station (№ 117) and the district commission are illustrations, not real addresses.
