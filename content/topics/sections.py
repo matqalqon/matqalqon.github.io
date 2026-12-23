@@ -1126,10 +1126,176 @@ SEC['2.8'] = [
      (r"$f=e^x$: gorizontal asimptota / горизонтальная / horizontal?", S("$y=0$ ($x\\to-\\infty$)", "$y=0$ ($x\\to-\\infty$)", "$y=0$ ($x\\to-\\infty$)"))]),
 ]
 
+SEC['3.5'] = [
+ dict(n='3.5.1', st=[], min=40, p={'p': 2.0, 'b': 30.0},
+  goal=S("Chegarasi cheksiz xosmas integralni ta'riflay olish, uni hisoblay olish va yaqinlashishini tekshira olish.",
+         "Уметь определять несобственный интеграл с бесконечным пределом, вычислять его и исследовать сходимость.",
+         "Define an improper integral with an infinite limit, compute it and test whether it converges."),
+  body=[
+   ('d', S(r"$f$ har bir $[a;\,b]$ da integrallanuvchi bo'lsa, $\int_a^{+\infty}f(x)\,dx=\lim\limits_{b\to+\infty}\int_a^bf(x)\,dx$. Limit mavjud va chekli bo'lsa, integral yaqinlashadi, aks holda uzoqlashadi.",
+           r"Если $f$ интегрируема на каждом $[a;\,b]$, то $\int_a^{+\infty}f(x)\,dx=\lim\limits_{b\to+\infty}\int_a^bf(x)\,dx$. Если предел существует и конечен, интеграл сходится, иначе расходится.",
+           r"If $f$ is integrable on every $[a;\,b]$, then $\int_a^{+\infty}f(x)\,dx=\lim\limits_{b\to+\infty}\int_a^bf(x)\,dx$. If the limit exists and is finite, the integral converges; otherwise it diverges.")),
+   ('p', S(r"Xuddi shunday $\int_{-\infty}^bf\,dx$ aniqlanadi, $\int_{-\infty}^{+\infty}f\,dx=\int_{-\infty}^cf\,dx+\int_c^{+\infty}f\,dx$ esa ikkala qismi yaqinlashganda yaqinlashadi.",
+           r"Так же определяется $\int_{-\infty}^bf\,dx$, а $\int_{-\infty}^{+\infty}f\,dx=\int_{-\infty}^cf\,dx+\int_c^{+\infty}f\,dx$ сходится, когда сходятся обе части.",
+           r"$\int_{-\infty}^bf\,dx$ is defined the same way, and $\int_{-\infty}^{+\infty}f\,dx=\int_{-\infty}^cf\,dx+\int_c^{+\infty}f\,dx$ converges when both parts converge.")),
+   ('f', r"\int_1^{+\infty}\frac{dx}{x^p}=\begin{cases}\dfrac{1}{p-1}, & p>1\\ +\infty, & p\le1\end{cases}", ''),
+   ('p', S(r"Taqqoslash alomati: $0\le f(x)\le g(x)$ bo'lsa, $\int_a^{\infty}g$ yaqinlashsa $\int_a^{\infty}f$ ham yaqinlashadi; $\int_a^{\infty}f$ uzoqlashsa, $\int_a^{\infty}g$ ham uzoqlashadi.",
+           r"Признак сравнения: если $0\le f(x)\le g(x)$, то из сходимости $\int_a^{\infty}g$ следует сходимость $\int_a^{\infty}f$, а из расходимости $\int_a^{\infty}f$ — расходимость $\int_a^{\infty}g$.",
+           r"Comparison test: if $0\le f(x)\le g(x)$, then $\int_a^{\infty}g$ converging makes $\int_a^{\infty}f$ converge, and $\int_a^{\infty}f$ diverging makes $\int_a^{\infty}g$ diverge.")),
+   ('r', S(r"Rasmda: $p=2$, $b=30$: $\int_1^{30}\dfrac{dx}{x^2}=1-\dfrac1{30}\approx0{,}967$ — chegarasiz yuz $1$ ga yaqinlashadi. $p$ ni $1$ dan kichik qiling — yuz cheksiz o'sadi.",
+           r"На рисунке: $p=2$, $b=30$: $\int_1^{30}\dfrac{dx}{x^2}=1-\dfrac1{30}\approx0{,}967$ — бесконечная площадь стремится к $1$. Сделайте $p$ меньше $1$ — площадь растёт неограниченно.",
+           r"In the picture: $p=2$, $b=30$: $\int_1^{30}\dfrac{dx}{x^2}=1-\dfrac1{30}\approx0{,}967$, and the unbounded area tends to $1$. Make $p$ less than $1$: the area grows without bound.")),
+   ('e', S(r"$\int_0^{+\infty}e^{-2x}dx$ ni hisoblang.", r"Вычислите $\int_0^{+\infty}e^{-2x}dx$.", r"Compute $\int_0^{+\infty}e^{-2x}dx$."),
+         r"$=\lim\limits_{b\to\infty}\left(-\dfrac{e^{-2x}}{2}\right)\Big|_0^b=\dfrac12$"),
+   ('e', S(r"$\int_{-\infty}^{+\infty}\dfrac{dx}{1+x^2}$ ni hisoblang.", r"Вычислите $\int_{-\infty}^{+\infty}\dfrac{dx}{1+x^2}$.", r"Compute $\int_{-\infty}^{+\infty}\dfrac{dx}{1+x^2}$."),
+         r"$=\operatorname{arctg}x\Big|_{-\infty}^{+\infty}=\dfrac\pi2-\left(-\dfrac\pi2\right)=\pi$"),
+   ('e', S(r"$\int_1^{+\infty}\dfrac{dx}{x^2+x^4}$ yaqinlashadimi?", r"Сходится ли $\int_1^{+\infty}\dfrac{dx}{x^2+x^4}$?", r"Does $\int_1^{+\infty}\dfrac{dx}{x^2+x^4}$ converge?"),
+         S(r"Ha: $\dfrac{1}{x^2+x^4}\le\dfrac1{x^4}$, $p=4>1$", r"Да: $\dfrac{1}{x^2+x^4}\le\dfrac1{x^4}$, $p=4>1$", r"Yes: $\dfrac{1}{x^2+x^4}\le\dfrac1{x^4}$, $p=4>1$")),
+  ],
+  q=[(r"$\int_1^{\infty}\dfrac{dx}{x^3}=\,?$", r"$\dfrac12$"),
+     (r"$\int_1^{\infty}\dfrac{dx}{\sqrt x}$?", S("Uzoqlashadi", "Расходится", "Diverges")),
+     (r"$\int_0^{\infty}e^{-x}dx=\,?$", r"$1$"),
+     (r"$\int_1^{\infty}\dfrac{dx}{x}$?", S("Uzoqlashadi", "Расходится", "Diverges"))]),
+ dict(n='3.5.2', st=[], min=40, p={'p': 0.5, 'b': 8.0},
+  goal=S("Chegaralanmagan funksiyaning xosmas integralini ta'riflay olish va hisoblay olish.",
+         "Уметь определять и вычислять несобственный интеграл от неограниченной функции.",
+         "Define and compute the improper integral of an unbounded function."),
+  body=[
+   ('d', S(r"$f$ $[a;\,b)$ da uzluksiz va $x\to b-0$ da chegaralanmagan bo'lsa, $\int_a^bf(x)\,dx=\lim\limits_{\varepsilon\to+0}\int_a^{b-\varepsilon}f(x)\,dx$. Maxsus nuqta $a$ da yoki ichkarida bo'lsa ham shunday.",
+           r"Если $f$ непрерывна на $[a;\,b)$ и не ограничена при $x\to b-0$, то $\int_a^bf(x)\,dx=\lim\limits_{\varepsilon\to+0}\int_a^{b-\varepsilon}f(x)\,dx$. Так же, если особая точка в $a$ или внутри.",
+           r"If $f$ is continuous on $[a;\,b)$ and unbounded as $x\to b-0$, then $\int_a^bf(x)\,dx=\lim\limits_{\varepsilon\to+0}\int_a^{b-\varepsilon}f(x)\,dx$. The same when the singular point is at $a$ or inside.")),
+   ('f', r"\int_0^{1}\frac{dx}{x^p}=\begin{cases}\dfrac{1}{1-p}, & p<1\\ +\infty, & p\ge1\end{cases}", ''),
+   ('p', S(r"Diqqat: maxsus nuqta ichkarida bo'lsa, integralni ikkiga bo'lish shart. $\int_{-1}^1\dfrac{dx}{x^2}$ ni Nyuton–Leybnits bilan «hisoblash» $-2$ beradi — bu xato, integral uzoqlashadi.",
+           r"Внимание: если особая точка внутри, интеграл надо разбить на два. «Вычисление» $\int_{-1}^1\dfrac{dx}{x^2}$ по Ньютону–Лейбницу даёт $-2$ — это ошибка, интеграл расходится.",
+           r"Careful: if the singular point is inside, split the integral in two. \"Computing\" $\int_{-1}^1\dfrac{dx}{x^2}$ with Newton–Leibniz gives $-2$: that is wrong, the integral diverges.")),
+   ('r', S(r"Rasmda: $p=0{,}5$: $\int_1^b$ uzoqlashadi ($b=8$ da $2(\sqrt8-1)\approx3{,}657$). Teskari holat: $\int_0^1x^{-1/2}dx=2$ yaqinlashadi — $0$ atrofida $p<1$ kerak, cheksizlikda $p>1$.",
+           r"На рисунке: $p=0{,}5$: $\int_1^b$ расходится (при $b=8$ $2(\sqrt8-1)\approx3{,}657$). Обратная картина: $\int_0^1x^{-1/2}dx=2$ сходится — около $0$ нужно $p<1$, на бесконечности $p>1$.",
+           r"In the picture: $p=0{,}5$: $\int_1^b$ diverges ($2(\sqrt8-1)\approx3{,}657$ at $b=8$). The other way round, $\int_0^1x^{-1/2}dx=2$ converges: near $0$ we need $p<1$, at infinity $p>1$.")),
+   ('e', S(r"$\int_0^1\dfrac{dx}{\sqrt{1-x}}$ ni hisoblang.", r"Вычислите $\int_0^1\dfrac{dx}{\sqrt{1-x}}$.", r"Compute $\int_0^1\dfrac{dx}{\sqrt{1-x}}$."),
+         r"$=\lim\limits_{\varepsilon\to0}\left(-2\sqrt{1-x}\right)\Big|_0^{1-\varepsilon}=2$"),
+   ('e', S(r"$\int_0^1\ln x\,dx$ ni hisoblang.", r"Вычислите $\int_0^1\ln x\,dx$.", r"Compute $\int_0^1\ln x\,dx$."),
+         r"$=\lim\limits_{\varepsilon\to0}(x\ln x-x)\Big|_\varepsilon^1=-1$"),
+  ],
+  q=[(r"$\int_0^1\dfrac{dx}{\sqrt[3]{x}}=\,?$", r"$\dfrac32$"),
+     (r"$\int_0^1\dfrac{dx}{x}$?", S("Uzoqlashadi", "Расходится", "Diverges")),
+     (r"$\int_0^4\dfrac{dx}{\sqrt x}=\,?$", r"$4$"),
+     (r"$\int_{-1}^{1}\dfrac{dx}{x^2}$?", S("Uzoqlashadi", "Расходится", "Diverges"))]),
+]
+
+SEC['3.6'] = [
+ dict(n='3.6.1', st=[], min=20, p={'k': 0, 'a': 0},
+  goal=S("Tekis figuralar yuzini aniq integral bilan hisoblay olish.", "Уметь вычислять площади плоских фигур определённым интегралом.", "Compute the areas of plane figures with definite integrals."),
+  body=[
+   ('f', r"S=\int_a^b\big(f_2(x)-f_1(x)\big)\,dx\qquad (f_1\le f_2)", ''),
+   ('p', S(r"Chiziqlar kesishish nuqtalari chegaralarni beradi. Parametrik egri chiziq uchun $S=\int_{t_1}^{t_2}y(t)\,x'(t)\,dt$, qutb koordinatalarida $S=\dfrac12\int_\alpha^\beta r^2(\varphi)\,d\varphi$.",
+           r"Точки пересечения линий дают пределы. Для параметрической кривой $S=\int_{t_1}^{t_2}y(t)\,x'(t)\,dt$, в полярных координатах $S=\dfrac12\int_\alpha^\beta r^2(\varphi)\,d\varphi$.",
+           r"The intersection points give the limits. For a parametric curve $S=\int_{t_1}^{t_2}y(t)\,x'(t)\,dt$; in polar coordinates $S=\dfrac12\int_\alpha^\beta r^2(\varphi)\,d\varphi$.")),
+   ('r', S(r"Rasmda: $y=\sqrt x$, $[0;\,4]$, hali aylantirilmagan. Uning ostidagi yuz $\int_0^4\sqrt x\,dx=\dfrac{16}{3}$.",
+           r"На рисунке: $y=\sqrt x$ на $[0;\,4]$, ещё не повёрнутая. Площадь под ней $\int_0^4\sqrt x\,dx=\dfrac{16}{3}$.",
+           r"In the picture: $y=\sqrt x$ on $[0;\,4]$, not yet turned. The area under it is $\int_0^4\sqrt x\,dx=\dfrac{16}{3}$.")),
+   ('e', S(r"$y=x$ va $y=x^2$ orasidagi yuz.", r"Площадь между $y=x$ и $y=x^2$.", r"The area between $y=x$ and $y=x^2$."), r"$x=0,\ 1$: $S=\int_0^1(x-x^2)\,dx=\dfrac16$"),
+   ('e', S(r"Ellips $x=a\cos t,\ y=b\sin t$ yuzi.", r"Площадь эллипса $x=a\cos t,\ y=b\sin t$.", r"The area of the ellipse $x=a\cos t,\ y=b\sin t$."), r"$S=4\int_0^{\pi/2}b\sin t\cdot a\sin t\,dt=\pi ab$"),
+  ],
+  q=[(r"$y=x^2$, $[0;\,3]$, $Ox$: $S=\,?$", r"$9$"),
+     (r"$y=\sin x$, $[0;\,\pi]$: $S=\,?$", r"$2$"),
+     (r"$r=a$ (doira / круг / disc): $S=\dfrac12\int_0^{2\pi}a^2d\varphi=\,?$", r"$\pi a^2$"),
+     (r"$y=4-x^2$ va $Ox$: $S=\,?$", r"$\dfrac{32}{3}$")]),
+ dict(n='3.6.2', st=[], min=15, p={'k': 2, 'a': 0},
+  goal=S("Egri chiziq yoyi uzunligini hisoblay olish.", "Уметь вычислять длину дуги кривой.", "Compute the arc length of a curve."),
+  body=[
+   ('p', S(r"Yoyni kichik vatarlar bilan almashtiramiz: $\Delta l\approx\sqrt{\Delta x^2+\Delta y^2}=\sqrt{1+\left(\frac{\Delta y}{\Delta x}\right)^2}\,\Delta x$; limitda yoy differensiali $dl=\sqrt{1+y'^2}\,dx$.",
+           r"Заменим дугу малыми хордами: $\Delta l\approx\sqrt{\Delta x^2+\Delta y^2}=\sqrt{1+\left(\frac{\Delta y}{\Delta x}\right)^2}\,\Delta x$; в пределе дифференциал дуги $dl=\sqrt{1+y'^2}\,dx$.",
+           r"Replace the arc by short chords: $\Delta l\approx\sqrt{\Delta x^2+\Delta y^2}=\sqrt{1+\left(\frac{\Delta y}{\Delta x}\right)^2}\,\Delta x$; in the limit the arc differential is $dl=\sqrt{1+y'^2}\,dx$.")),
+   ('f', r"l=\int_a^b\sqrt{1+y'^2}\,dx,\qquad l=\int_{t_1}^{t_2}\sqrt{x'^2+y'^2}\,dt", ''),
+   ('r', S(r"Rasmda: $y=\dfrac{x^2}{4}$, $[0;\,3]$. Uning uzunligi $\int_0^3\sqrt{1+\dfrac{x^2}{4}}\,dx\approx3{,}899$ — vatardan ($\sqrt{9+5{,}0625}\approx3{,}750$) biroz uzun.",
+           r"На рисунке: $y=\dfrac{x^2}{4}$ на $[0;\,3]$. Её длина $\int_0^3\sqrt{1+\dfrac{x^2}{4}}\,dx\approx3{,}899$ — чуть длиннее хорды ($\sqrt{9+5{,}0625}\approx3{,}750$).",
+           r"In the picture: $y=\dfrac{x^2}{4}$ on $[0;\,3]$. Its length is $\int_0^3\sqrt{1+\dfrac{x^2}{4}}\,dx\approx3{,}899$, a little longer than the chord ($\sqrt{9+5{,}0625}\approx3{,}750$).")),
+   ('e', S(r"Aylana $x=R\cos t,\ y=R\sin t$ uzunligi.", r"Длина окружности $x=R\cos t,\ y=R\sin t$.", r"The length of the circle $x=R\cos t,\ y=R\sin t$."), r"$l=\int_0^{2\pi}\sqrt{R^2\sin^2t+R^2\cos^2t}\,dt=2\pi R$"),
+   ('e', S(r"$y=\dfrac23x^{3/2}$, $[0;\,3]$ yoyi uzunligi.", r"Длина дуги $y=\dfrac23x^{3/2}$ на $[0;\,3]$.", r"The arc length of $y=\dfrac23x^{3/2}$ on $[0;\,3]$."), r"$y'=\sqrt x$: $l=\int_0^3\sqrt{1+x}\,dx=\dfrac23(8-1)=\dfrac{14}{3}$"),
+  ],
+  q=[(r"$y=2x$, $[0;\,3]$: $l=\,?$", r"$3\sqrt5$"),
+     (r"$y=\operatorname{ch}x$, $[0;\,1]$: $l=\,?$", r"$\operatorname{sh}1$"),
+     (r"$x=t,\ y=t$, $[0;\,1]$: $l=\,?$", r"$\sqrt2$"),
+     (r"Aylana $R=3$: $l=\,?$", r"$6\pi$")]),
+ dict(n='3.6.3', st=[], min=15, p={'k': 0, 'a': 360},
+  goal=S("Aylanish sirti yuzini hisoblay olish.", "Уметь вычислять площадь поверхности вращения.", "Compute the area of a surface of revolution."),
+  body=[
+   ('f', r"P=2\pi\int_a^b y\sqrt{1+y'^2}\,dx", ''),
+   ('p', S(r"G'oya: yoyning kichik bo'lagi $dl$ aylantirilsa, kengligi $dl$ va radiusi $y$ bo'lgan halqa hosil bo'ladi, uning yuzi $2\pi y\,dl$.",
+           r"Идея: малый кусок дуги $dl$ при вращении даёт поясок ширины $dl$ и радиуса $y$, его площадь $2\pi y\,dl$.",
+           r"Idea: a short piece $dl$ of the arc, turned, gives a band of width $dl$ and radius $y$, with area $2\pi y\,dl$.")),
+   ('r', S(r"Rasmda: $y=\sqrt x$, $[0;\,4]$, to'liq aylantirilgan. Sirt yuzi $2\pi\int_0^4\sqrt{x+\frac14}\,dx=\dfrac{\pi(17\sqrt{17}-1)}{6}\approx36{,}18$.",
+           r"На рисунке: $y=\sqrt x$ на $[0;\,4]$, повёрнута полностью. Площадь поверхности $2\pi\int_0^4\sqrt{x+\frac14}\,dx=\dfrac{\pi(17\sqrt{17}-1)}{6}\approx36{,}18$.",
+           r"In the picture: $y=\sqrt x$ on $[0;\,4]$, turned all the way. The surface area is $2\pi\int_0^4\sqrt{x+\frac14}\,dx=\dfrac{\pi(17\sqrt{17}-1)}{6}\approx36{,}18$.")),
+   ('e', S(r"Radiusi $R$ bo'lgan shar sirti.", r"Площадь сферы радиуса $R$.", r"The area of a sphere of radius $R$."), r"$y=\sqrt{R^2-x^2}$, $y\sqrt{1+y'^2}=R$: $P=2\pi\int_{-R}^{R}R\,dx=4\pi R^2$"),
+   ('e', S(r"$y=x$, $[0;\,1]$ ni aylantirish (konus).", r"Вращение $y=x$ на $[0;\,1]$ (конус).", r"Turning $y=x$ on $[0;\,1]$ (a cone)."), r"$P=2\pi\int_0^1x\sqrt2\,dx=\pi\sqrt2$"),
+  ],
+  q=[(r"Shar $R=2$: $P=\,?$", r"$16\pi$"),
+     (r"$y=1$, $[0;\,3]$ (silindr / цилиндр / cylinder): $P=\,?$", r"$6\pi$"),
+     (r"$y=2x$, $[0;\,1]$: $P=\,?$", r"$2\pi\sqrt5$"),
+     (r"$P$ formulasida $2\pi y$ — bu nima? / что это? / what is it?", S("Aylana uzunligi", "Длина окружности", "The circle's length"))]),
+ dict(n='3.6.4', st=[], min=15, p={'k': 2, 'a': 360},
+  goal=S("Jismlar hajmini ko'ndalang kesim yuzi va aylanish formulasi bilan hisoblay olish.", "Уметь вычислять объёмы тел по площади сечения и по формуле для тел вращения.", "Compute volumes from the area of cross-sections and with the formula for solids of revolution."),
+  body=[
+   ('f', r"V=\int_a^bS(x)\,dx,\qquad V_x=\pi\int_a^by^2\,dx", ''),
+   ('p', S(r"$S(x)$ — $x$ nuqtadagi ko'ndalang kesim yuzi. Aylanish jismida kesim — doira, $S(x)=\pi y^2$.",
+           r"$S(x)$ — площадь поперечного сечения в точке $x$. У тела вращения сечение — круг, $S(x)=\pi y^2$.",
+           r"$S(x)$ is the area of the cross-section at $x$. For a solid of revolution the cross-section is a disc, $S(x)=\pi y^2$.")),
+   ('r', S(r"Rasmda: $y=\dfrac{x^2}{4}$, $[0;\,3]$ aylantirilgan: $V=\pi\int_0^3\dfrac{x^4}{16}dx=\dfrac{243\pi}{80}\approx9{,}543$. Boshqa funksiyani tanlab, hajmni solishtiring.",
+           r"На рисунке: $y=\dfrac{x^2}{4}$ на $[0;\,3]$ повёрнута: $V=\pi\int_0^3\dfrac{x^4}{16}dx=\dfrac{243\pi}{80}\approx9{,}543$. Выберите другую функцию и сравните объёмы.",
+           r"In the picture: $y=\dfrac{x^2}{4}$ on $[0;\,3]$, turned: $V=\pi\int_0^3\dfrac{x^4}{16}dx=\dfrac{243\pi}{80}\approx9{,}543$. Choose another function and compare the volumes.")),
+   ('e', S(r"Konus: $y=\dfrac x2$, $[0;\,6]$.", r"Конус: $y=\dfrac x2$, $[0;\,6]$.", r"A cone: $y=\dfrac x2$, $[0;\,6]$."), r"$V=\pi\int_0^6\dfrac{x^2}{4}dx=18\pi$ $\left(=\dfrac13\pi r^2h,\ r=3,\ h=6\right)$"),
+   ('e', S(r"Shar hajmi.", r"Объём шара.", r"The volume of a ball."), r"$V=\pi\int_{-R}^R(R^2-x^2)\,dx=\dfrac43\pi R^3$"),
+  ],
+  q=[(r"$y=\sqrt x$, $[0;\,4]$: $V=\,?$", r"$8\pi$"),
+     (r"$y=1$, $[0;\,2]$: $V=\,?$", r"$2\pi$"),
+     (r"$y=x$, $[0;\,3]$: $V=\,?$", r"$9\pi$"),
+     (r"Shar $R=3$: $V=\,?$", r"$36\pi$")]),
+ dict(n='3.6.5', st=[], min=15, p={'k': 1, 'a': 180},
+  goal=S("Aniq integralni fizik masalalarga qo'llay olish: ish, massa, yo'l.", "Уметь применять определённый интеграл к физическим задачам: работа, масса, путь.", "Use definite integrals in physics problems: work, mass, distance."),
+  body=[
+   ('f', r"s=\int_{t_1}^{t_2}v(t)\,dt,\qquad A=\int_a^bF(x)\,dx,\qquad m=\int_a^b\rho(x)\,dx", ''),
+   ('p', S(r"Har biri bir xil g'oya: kattalik kichik bo'laklarda deyarli o'zgarmas ($v\,\Delta t$, $F\,\Delta x$, $\rho\,\Delta x$), bo'laklar yig'indisi limitda integralga aylanadi.",
+           r"В каждой — одна идея: на малых кусках величина почти постоянна ($v\,\Delta t$, $F\,\Delta x$, $\rho\,\Delta x$), сумма кусков в пределе становится интегралом.",
+           r"Each is the same idea: on short pieces the quantity is almost constant ($v\,\Delta t$, $F\,\Delta x$, $\rho\,\Delta x$), and the sum of the pieces becomes an integral in the limit.")),
+   ('r', S(r"Rasmda: $y=1+0{,}5\sin1{,}5x$ yarim aylantirilgan. Masalan, bunday jismning massasi $\rho\cdot V$ — hajm o'sha integral bilan topiladi.",
+           r"На рисунке: $y=1+0{,}5\sin1{,}5x$ повёрнута наполовину. Например, масса такого тела $\rho\cdot V$ — объём находится тем же интегралом.",
+           r"In the picture: $y=1+0{,}5\sin1{,}5x$ turned halfway. The mass of such a body, for example, is $\rho\cdot V$, with the volume from the same integral.")),
+   ('e', S(r"Prujinani $0{,}1$ m cho'zish ishi, $F=200x$ N.", r"Работа растяжения пружины на $0{,}1$ м, $F=200x$ Н.", r"The work of stretching a spring by $0{,}1$ m, $F=200x$ N."), r"$A=\int_0^{0{,}1}200x\,dx=100x^2\Big|_0^{0{,}1}=1$ J"),
+   ('e', S(r"$v(t)=3t^2+2$ m/s. $[0;\,2]$ s dagi yo'l.", r"$v(t)=3t^2+2$ м/с. Путь за $[0;\,2]$ с.", r"$v(t)=3t^2+2$ m/s. The distance over $[0;\,2]$ s."), r"$s=\int_0^2(3t^2+2)\,dt=8+4=12$ m"),
+   ('e', S(r"Uzunligi 2 m sterjen, zichligi $\rho=1+x$ kg/m. Massasi.", r"Стержень длиной 2 м, плотность $\rho=1+x$ кг/м. Масса.", r"A 2 m rod with density $\rho=1+x$ kg/m. Its mass."), r"$m=\int_0^2(1+x)\,dx=4$ kg"),
+  ],
+  q=[(r"$v=10$ m/s, 5 s: $s=\,?$", r"$50$ m"),
+     (r"$F=3x^2$ N, $[0;\,2]$ m: $A=\,?$", r"$8$ J"),
+     (r"$\rho=2x$, $[0;\,3]$: $m=\,?$", r"$9$"),
+     (r"$v=2t$, $[1;\,3]$: $s=\,?$", r"$8$")]),
+]
+
 # re-check the numbers quoted in the lessons and the check-question answers (run by tests/check_maths.py)
 _z = Symbol('w')
 fd1_ok = lambda x: diff(Rational(1, 5)*x**3 - x + 1, x) == Rational(3, 5)*x**2 - 1   # the 2.5 scene's f and f'
 SECTION_CHECKS = [
+ ('3.5 improper integrals', lambda: (lambda x, I: I(1/x**2, 1, 30) == Rational(29, 30) and abs(N(Rational(29, 30)) - 0.967) < 5e-4 and I(1/x**2, 1, oo) == 1 and I(1/x, 1, oo) == oo
+   and I(x**Rational(-1, 2), 1, 8) == 2*(sqrt(8) - 1) and abs(N(2*(sqrt(8) - 1)) - 3.657) < 5e-4 and I(x**Rational(-1, 2), 0, 1) == 2 and I(exp(-2*x), 0, oo) == Rational(1, 2)
+   and integrate(1/(1 + Symbol('y')**2), (Symbol('y'), -oo, oo)) == pi and I(1/x**4, 1, oo) == Rational(1, 3) and I(1/(x**2 + x**4), 1, oo).is_finite
+   and I(1/x**3, 1, oo) == Rational(1, 2) and I(1/sqrt(x), 1, oo) == oo and I(exp(-x), 0, oo) == 1 and I(1/sqrt(1 - x), 0, 1) == 2 and I(log(x), 0, 1) == -1
+   and I(x**Rational(-1, 3), 0, 1) == Rational(3, 2) and I(1/x, 0, 1) == oo and I(1/sqrt(x), 0, 4) == 4 and I(1/x**2, 0, 1) == oo
+   and (-1/Symbol('y')).subs(Symbol('y'), 1) - (-1/Symbol('y')).subs(Symbol('y'), -1) == -2)
+   (Symbol('x', positive=True), lambda f, a, b: integrate(f, (Symbol('x', positive=True), a, b)))),
+ ('3.6 applications', lambda: (lambda x, t, I: I(sqrt(x), 0, 4) == Rational(16, 3) and I(x - x**2, 0, 1) == Rational(1, 6) and simplify(4*integrate(sin(t)**2, (t, 0, pi/2))*Symbol('a')*Symbol('b') - pi*Symbol('a')*Symbol('b')) == 0
+   and I(x**2, 0, 3) == 9 and I(sin(x), 0, pi) == 2 and integrate(Symbol('a')**2, (t, 0, 2*pi))/2 == pi*Symbol('a')**2 and I(4 - x**2, -2, 2) == Rational(32, 3)
+   and abs(N(I(sqrt(1 + x**2/4), 0, 3)) - 3.899) < 5e-4 and abs(N(sqrt(9 + Rational(81, 16))) - 3.750) < 5e-4
+   and simplify(integrate(sqrt((Symbol('R', positive=True)*sin(t))**2 + (Symbol('R', positive=True)*cos(t))**2), (t, 0, 2*pi)) - 2*pi*Symbol('R', positive=True)) == 0
+   and I(sqrt(1 + diff(Rational(2, 3)*x**Rational(3, 2), x)**2), 0, 3) == Rational(14, 3) and I(sqrt(1 + 4), 0, 3) == 3*sqrt(5) and simplify(I(sqrt(1 + sinh(x)**2), 0, 1) - sinh(1)) == 0
+   and integrate(sqrt(2), (t, 0, 1)) == sqrt(2) and 2*pi*3 == 6*pi
+   and simplify(2*pi*I(sqrt(x)*sqrt(1 + diff(sqrt(x), x)**2), 0, 4) - pi*(17*sqrt(17) - 1)/6) == 0 and abs(N(pi*(17*sqrt(17) - 1)/6) - 36.18) < 5e-3
+   and simplify(2*pi*integrate(sqrt(4 - t**2)*sqrt(1 + diff(sqrt(4 - t**2), t)**2), (t, -2, 2)) - 16*pi) == 0 and 2*pi*I(x*sqrt(2), 0, 1) == pi*sqrt(2) and 2*pi*I(1, 0, 3) == 6*pi
+   and 2*pi*I(2*x*sqrt(5), 0, 1) == 2*pi*sqrt(5)
+   and pi*I(x**4/16, 0, 3) == 243*pi/80 and abs(N(243*pi/80) - 9.543) < 5e-4 and pi*I(x**2/4, 0, 6) == 18*pi and pi*3**2*6/3 == 18*pi
+   and simplify(pi*integrate(Symbol('R')**2 - t**2, (t, -Symbol('R'), Symbol('R'))) - Rational(4, 3)*pi*Symbol('R')**3) == 0
+   and pi*I(x, 0, 4) == 8*pi and pi*I(1, 0, 2) == 2*pi and pi*I(x**2, 0, 3) == 9*pi and Rational(4, 3)*pi*27 == 36*pi
+   and I(200*x, 0, Rational(1, 10)) == 1 and integrate(3*t**2 + 2, (t, 0, 2)) == 12 and I(1 + x, 0, 2) == 4 and 10*5 == 50 and I(3*x**2, 0, 2) == 8 and I(2*x, 0, 3) == 9 and I(2*x, 1, 3) == 8)
+   (Symbol('x', positive=True), Symbol('t', real=True), lambda f, a, b: integrate(f, (Symbol('x', positive=True), a, b)))),
  ('2.8 studying a function', lambda: (lambda x, f: (lambda d1, d2: d1.subs(x, Rational(-8, 5)) == Rational(117, 25) and abs(N(Rational(117, 25)) - 4.68) < 1e-9 and simplify(factor(d1) - 3*(x - 1)*(x + 1)) == 0 and factor(d1).count(Add) == 2 and d2 == 6*x
      and f.subs(x, -1) == 2 and f.subs(x, 1) == -2 and f.subs(x, -2) == -2 and f.subs(x, 2) == 2 and f.subs(x, 0) == 0 and f.subs(x, 3) == 18 and d2.subs(x, 1) == 6 and d2.subs(x, -1) == -6
      and set(solve(f, x)) == {0, sqrt(3), -sqrt(3)} and f.subs(x, -x) == -f)(diff(f, x), diff(f, x, 2))
