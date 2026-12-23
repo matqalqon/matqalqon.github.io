@@ -194,3 +194,5 @@ TOPICS.append(T(
 # M2-M8 (mechanics) are in content/physics/mech.py
 from content.physics import mech as _mech
 TOPICS.extend(_mech.TOPICS)
+from content.physics import heat as _heat
+TOPICS.extend(_heat.TOPICS)
