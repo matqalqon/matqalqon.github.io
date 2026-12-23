@@ -316,3 +316,32 @@ The constraints behind most choices:
 - **Alternatives:** Google/Mapbox 3D tiles (need a key and a network, not usable offline or in the APK, terms forbid caching); OSM tiles (2D only); drawing the city by hand (not real).
 - **Licences:** CC BY credits in `app/history/models/LICENSE.md` and a credit line in the scene; Copernicus credit; ODbL for the derived buildings and streets. The polling station's number and the district commission's place are illustrations.
 - **Expected result:** a scene of about 11 MB (the city 3.6 MB) loaded only when yot.5 opens, offline in the APK; students see their own city.
+
+## History battles: real soldiers and horses, baked into frames (2026-12-23)
+
+- **What:** the four battles of yot.10 use two Sketchfab models under CC BY 4.0, a low-poly soldier with a walk cycle (Creative Mango) and a horse with walk, gallop and rest cycles (flairetic), packed as `app/history/models/soldier.js` and `horse.js` (meshopt, about 0.45 MB together). In the browser each kind of man (foot or riding; spearman, archer, hero; pointed helmet or not) is baked once into 11–13 frames of plain meshes (`troopKit` in `hist_stage.js`): weapons, shield, saddle cloth and the seated rider are added where the bones stand in each frame. A unit is then one instanced mesh per frame, and each man shows the frame of his own step, so hundreds of men cost a few draws. The tunic takes the side's colour, the shield and saddle cloth the flag's. The drawn figures stay if the models cannot load. Metal in the machine scene (yot.9) reflects a soft room (three.js `RoomEnvironment`), as brass and steel are black with nothing to reflect.
+- **Why:** the owner found the drawn soldiers "too simple" and asked for Sketchfab models. Skinned meshes per man (a skeleton each) would be far too slow for 300 men on a phone; baked frames keep the real shapes and the walk.
+- **Alternatives:** GPU skinning per instance (needs a custom shader and bone textures; more code for the same look); morph-target animation (needs the frames at build time, larger files).
+- **Expected result:** armies of real-looking men and horses that walk and gallop when the battle moves, at the same frame rate as before.
+
+## History maps: the borders of past years from CShapes 2.0 (2026-12-23)
+
+- **What:** `content/history/geo_era.json`, made once by `tools/history/era.py` from CShapes 2.0 (Schvitz, Girardin, Rüegger, Weidmann, Cederman, Gleditsch; ETH Zürich and University of Konstanz, 2022), taken from the R package `cshapes` 2.0 (GPL >= 2). A map scene with `era='1914'` draws that year's states over today's map, each tinted and named, with today's borders faint. The Jadids' map (yot.11) shows 1914: Russian Turkestan, the Emirate of Bukhara and the Khanate of Khiva.
+- **Why:** the owner asked for borders that change with time, from real data. CShapes is a peer-reviewed dataset of every state and dependency from 1886, with the dates each border held; it has the Bukhara and Khiva protectorates.
+- **Alternatives:** aourednik/historical-basemaps (GPL-3.0) was tried first and rejected: its 1914 map has no Bukhara or Khiva at all, and its 1880 polygon of Bukhara leaves out the city of Bukhara. Drawing the borders by hand (not fact-checked). Before 1886 no such dataset is known; maps of earlier periods keep today's borders.
+- **Licence:** the derived file stays a separate data file under the package's GPL (>= 2), with the source named in the file and on the map.
+- **Expected result:** a student sees Uzbekistan's land as it was divided in the Jadids' time, not today's borders.
+
+## Body: light copies of the models while the whole body is in view (2026-12-23)
+
+- **What:** every large model of the 3D body (over 3000 triangles) gets a second index made by meshoptimizer's simplifier (`three/addons/libs/meshopt_simplifier.module.js`, shipped with three.js): about a third of the triangles, the shape within 0.5 % of its size, the same vertex buffers. It is built a few models at a time in idle time. The light copies are drawn while the whole body is in view or being turned; the full models when the camera comes close or an organ is chosen.
+- **Why:** the owner found the overview "very laggy". The overview drew about 725 000 vertices in 179 models every frame, although at that distance the details are smaller than a pixel.
+- **Alternatives:** simplified models made at build time (larger downloads: two copies of every model); a lower pixel ratio alone (already done, blurs the picture without cutting the geometry cost).
+- **Expected result:** turning the whole body is smooth on school laptops and phones; close-ups keep every detail.
+
+## Body: the see-through view uses the atlas's own skin (2026-12-23)
+
+- **What:** in the see-through (glass) view the shell is the BodyParts3D skin, modelled around the same skeleton, instead of the realistic body used in the skeleton view.
+- **Why:** the realistic body is another model whose legs and arms stand wider than the atlas skeleton's; through the glass both pairs of legs showed ("it looks like this person has 4 legs").
+- **Alternatives:** bending the realistic body onto the skeleton (needs rigging, and its proportions still differ).
+- **Expected result:** the glass shell holds the bones exactly.
