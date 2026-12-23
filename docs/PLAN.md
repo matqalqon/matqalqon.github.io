@@ -268,19 +268,19 @@ Still to do, in order (history first; Physics only after history is finished):
     # Owner's queue (2026-12-23)
     ## Battles (yot.10) - follow each step's text exactly
     - [x] zoom/pan limits all slides
-    - panels on the side of their army (all battles); swap card moves (Tatars -> Temur)
-    - Polytimetus: Macedonians left, Sogdians right; consistent names; castle on rocks, only big "Marokanda" label;
+    - [x] panels on the side of their army (all battles); swap card moves (Tatars -> Temur)
+    - [x] Polytimetus: Macedonians left, Sogdians right; consistent names; castle on rocks, only big "Marokanda" label;
       better trees/grass/water; phalanx with sarissas, xyston riders, peltasts; Sogdian foot (no hoplites); strict formations;
       step3 circle not through blue; step4 red to river, blue follows; step5 red across river, ambush from all sides; step6 few blue run to city
-    - deaths: fall realistically, stay where they fell, no respawn, both sides lose
-    - Indus: no collisions; Mongols lose men; longer river; leap into water not ground; camera centred
-    - Shirak: Darius from left straight; Shirak orange; camera centred
-    - Ankara: Temur on a long hill, longer lake; Bayezid climbs; step18 title "Betrayal in Bayezid's army"; Tatar card to Temur;
+    - [x] deaths: fall realistically, stay where they fell, no respawn, both sides lose
+    - [x] Indus: no collisions; Mongols lose men; longer river; leap into water not ground; camera centred
+    - [x] Shirak: Darius from left straight; Shirak orange; camera centred
+    - [x] Ankara: Temur on a long hill, longer lake; Bayezid climbs; step18 title "Betrayal in Bayezid's army"; Tatar card to Temur;
       step19 fight + deaths then Serbs flee; Tatars attack; Bayezid army bigger
-    - gallery (yot.10 timeline): light hides the picture; realistic pictures per window
+    - gallery (yot.10 timeline): realistic pictures per window — still waiting: Wikimedia answers 429 to this session and Sketchfab has no scans of these monuments
     ## Other
-    - yot.4 board: % labels not aligned with bars
-    - yot.5: hands; woman's hair black
+    - [x] yot.4 board: % labels not aligned with bars
+    - [x] yot.5: hands; woman's hair black
     - [x] yot.7 medals: year + competition shown, brighter gold/silver/bronze, count-up numbers
     - [x] yot.7 stamps: after the lens passes, remove it and move to the next stamp
     - [x] yot.11 map: Kokand khanate, Caspian sea name (and the desk no longer shows through the paper when zoomed in)
