@@ -284,14 +284,15 @@ Still to do, in order (history first; Physics only after history is finished):
     - [x] yot.7 medals: year + competition shown, brighter gold/silver/bronze, count-up numbers
     - [x] yot.7 stamps: after the lens passes, remove it and move to the next stamp
     - [x] yot.11 map: Kokand khanate, Caspian sea name (and the desk no longer shows through the paper when zoomed in)
-    - yot.11 school: a real school (Sketchfab), chalkboard writing Jadid ideas one by one; what kind of independence
+    - [x] yot.11 school: a real classroom (Sketchfab), chalk writes the Jadid ideas one by one on its board, arrows to the awakening and to independence; the last step says what kind (autonomy in 1917, full independence in 1991); longer, sourced step texts
     - [x] yot.11 texts longer: 1906 papers, 1913 Behbudiy, slide 17 Qodiriy/Cho'lpon/Fitrat (where/why killed); slide 18 emblem not "UZ", text "Yangi va Mustaqil davlat barpo etildi"
     - [x] yot.12: trees bad -> tall real tree (Sketchfab), remove back trees
     - [x] yot.9: the gears became a mountain climbed in five camps, two climbers, real oaks, clouds, the flag of Uzbekistan on the summit; long sourced texts
     - [x] yot.6: the real CHS2 locomotive and coaches (Sketchfab), real oaks behind the line only, signs never mirrored, dates written out
       ("18 noyabr 1991 yil") on signs and on every timeline card, big topic icons over the stations, bigger labels
     - [x] stage: a tween started inside another tween was dropped (the Afrosiyob train never appeared); now kept
-    - from earlier: yot.5 route/CEC/hall, yot.1 places; yot.10 gallery paintings (Wikimedia rate-limited: retry)
+    - [x] from earlier: yot.5 route (no yellow line or beams), the hall (seats rise to 120, then 150 split 135 + 15, lamps in each group's colour, a tally board, a speaker at the rostrum, darker); yot.1 places (the Kalon minaret of Bukhara, a Sketchfab scan, on an old-town hill with flat roofs and blue domes); every ball-and-stick tree is now the real oak
+    - from earlier: yot.10 gallery paintings (Wikimedia rate-limited: retry)
 
     ## Botany and dentistry (owner 2026-12-23, 16 photos) — after History and Physics
     - Botany module 1 and 2: every topic gets real step animations, not only 3D views (cell, mitosis, tissues, xylem/phloem, root,

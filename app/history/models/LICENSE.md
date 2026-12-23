@@ -17,6 +17,8 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | soldier.js | Lowpolymodelsoldier@walking In Place | Creative Mango | https://sketchfab.com/3d-models/lowpolymodelsoldierwalking-in-place-68e372d61fdf4db3931a77bea2565015 |
 | horse.js | Toon Horse with Saddle (Rigged, Animated) | flairetic | https://sketchfab.com/3d-models/toon-horse-with-saddle-rigged-animated-db8fe38f93cb48e7a5c9df446a105f7a |
 | tree.js | Petiolate oak tree | Georgeous | https://sketchfab.com/3d-models/petiolate-oak-tree-748ebed1c5f244bb8f470c4ad5557431 |
+| kalon.js | Minaret Kalon of Bukhara (simplified, untextured; coloured as baked brick in the page) | antoine.moulin | https://sketchfab.com/3d-models/minaret-kalon-of-bukhara-27153e5e640a4bb39ad202535ae8a684 |
+| jclass.js | Modular Classroom Preview (simplified) | lazarys | https://sketchfab.com/3d-models/modular-classroom-preview-3ecfa670dbd946ec80b49d7df74ab453 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |
 | pcar.js | Passenger Car(Rail) | Lyskilde | https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88 |
 

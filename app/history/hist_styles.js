@@ -376,7 +376,7 @@
     // owner 2026-12-23: real trees, not cones: the oak model (Sketchfab, CC BY), in a row behind the line and scattered further back
     model('tree').then(m0 => { const b = new THREE.Box3().setFromObject(m0), H0 = b.max.y - b.min.y;
       for (let k = 0; k < 34; k++) { const x = X0 + 4 + k * (X1 - X0 - 8) / 33 + (Math.random() - .5) * 3, z = k % 3 ? 15 + Math.random() * 4 : 34 + Math.random() * 30, hh = 7 + Math.random() * 4, m = k ? m0.clone() : m0;
-        m.scale.setScalar(hh / H0); m.position.set(x, -b.min.y * hh / H0, z); m.rotation.y = Math.random() * 6; s.add(m); } }).catch(() => {});
+        m.scale.setScalar(hh / H0); m.position.set(x, gy(x, z) - b.min.y * hh / H0, z); m.rotation.y = Math.random() * 6; s.add(m); } }).catch(() => {});
     const mul = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), mulM, 120), mulT = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .28, 1.8, 6), trunkM, 120);
     for (let k = 0; k < 120; k++) { const x = X0 + Math.random() * (X1 - X0), z = 24 + Math.random() * 60, sc2 = .7 + Math.random() * .7;
       M.compose(new THREE.Vector3(x, 2.4 * sc2, z), new THREE.Quaternion(), new THREE.Vector3(sc2, sc2 * .85, sc2)); mul.setMatrixAt(k, M); M.compose(new THREE.Vector3(x, .9 * sc2, z), new THREE.Quaternion(), new THREE.Vector3(sc2, sc2, sc2)); mulT.setMatrixAt(k, M); }
@@ -723,12 +723,11 @@
     c: W3L("Nomzod", "Кандидат", "Candidate"), pr: W3L("Saylov uchastkasi", "Избирательный участок", "Polling station"), ok: W3L("Okrug saylov komissiyasi", "Окружная избирательная комиссия", "District election commission"),
     mk: W3L("Markaziy saylov komissiyasi", "Центральная избирательная комиссия", "Central Election Commission"), om: W3L("Oliy Majlis", "Олий Мажлис", "Oliy Majlis"),
     pt: W3L("Bayonnoma", "Протокол", "Protocol"), ld: W3L("Modellar yuklanmoqda…", "Загрузка моделей…", "Loading the models…") };
-  function trees(grp, pts, sc = 1) {
-    const n = pts.length, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.18, .28, 3, 7), mat('#5a4330'), n), cg = new THREE.IcosahedronGeometry(1.6, 1), canopy = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true }), n * 3), M2 = new THREE.Matrix4(), Q2 = new THREE.Quaternion();
-    pts.forEach(([x, z], i) => { const k = sc * (.8 + Math.random() * .5); M2.compose(new THREE.Vector3(x, 1.5 * k, z), Q2, new THREE.Vector3(k, k, k)); trunk.setMatrixAt(i, M2);
-      for (let j = 0; j < 3; j++) { M2.compose(new THREE.Vector3(x + (Math.random() - .5) * 1.4 * k, (3.6 + j * .9 + Math.random() * .4) * k, z + (Math.random() - .5) * 1.4 * k), Q2.setFromEuler(new THREE.Euler(Math.random(), Math.random(), 0)), new THREE.Vector3(1, .85, 1).multiplyScalar(k * (1.1 - j * .2)));
-        canopy.setMatrixAt(i * 3 + j, M2); canopy.setColorAt(i * 3 + j, new THREE.Color().setHSL(.25 + Math.random() * .06, .45, .26 + Math.random() * .1)); } });
-    trunk.castShadow = canopy.castShadow = true; grp.add(trunk, canopy); }
+  // trees: the real oak model (Sketchfab, CC BY) at each point, about 6 m tall times sc (owner 2026-12-23: no ball-and-stick trees)
+  function trees(grp, pts, sc = 1, gy = () => 0) {
+    model('tree').then(m0 => { const b = new THREE.Box3().setFromObject(m0), H0 = b.max.y - b.min.y;
+      pts.forEach(([x, z], i) => { const hh = 6 * sc * (.8 + Math.random() * .5), m = i ? m0.clone() : m0; m.scale.setScalar(hh / H0); m.position.set(x, gy(x, z) - b.min.y * hh / H0, z); m.rotation.y = Math.random() * 6; grp.add(m); }); }).catch(() => {});
+  }
   const flagCloth = (w, h) => { const g = new THREE.PlaneGeometry(w, h, 24, 12); g.translate(w / 2, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: canvasTex(600, 300, FLAGS.uz), side: THREE.DoubleSide, roughness: .85 }));
     m.userData.p0 = g.attributes.position.array.slice(); m.castShadow = true; m.userData.wave = t => { const p = g.attributes.position, p0 = m.userData.p0; for (let v = 0; v < p.count; v++) { const x = p0[v * 3]; p.setZ(v, Math.sin(x * 2.2 - t * 3) * .06 * x); p.setY(v, p0[v * 3 + 1] - x * x * .01); } p.needsUpdate = true; g.computeVertexNormals(); }; return m; };
   // the real Tashkent (tools/history/tashkent.py): a Sentinel-2 image of 10 August 2025 and the Overture buildings (OpenStreetMap and
@@ -975,11 +974,11 @@
     load('tvtower', m => { m.position.copy(TV); toReal(m, 375); m.traverse(q => { if (q.isMesh) q.castShadow = false; }); s.add(m); });   // 375 m
     // the district commission's pin is an illustration on the way; the precinct and the CEC are at their real places
     const pins = [[new THREE.Vector3(SX, 0, 0), VT.pr, '#1a5e94'], [new THREE.Vector3(SX, 0, 0).lerp(CEC, .42), VT.ok, '#13a58a'], [CEC, VT.mk, '#c9a227']].map(([p, t, c]) => {
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 520, 32, 1, true), new THREE.MeshBasicMaterial({ color: col(c), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.position.copy(p).add(new THREE.Vector3(0, 260, 0)); s.add(beam);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 520, 32, 1, true), new THREE.MeshBasicMaterial({ color: col(c), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); beam.position.copy(p).add(new THREE.Vector3(0, 260, 0)); beam.visible = false; s.add(beam);
       const L2 = lab(`<b>${esc(tx(t))}</b>`, p.clone().add(new THREE.Vector3(0, 560, 0)), 'bn'); L2.a = 0; return { p, beam, L2 }; });
     const up = (v, y) => v.clone().setY(y), mid = (a, b, f, y) => a.clone().lerp(b, f).setY(y);
     const arc = new THREE.CatmullRomCurve3([up(pins[0].p, 40), mid(pins[0].p, pins[1].p, .5, 700), up(pins[1].p, 260), mid(pins[1].p, pins[2].p, .5, 900), up(pins[2].p, 260)]);
-    const arcM = new THREE.Mesh(new THREE.TubeGeometry(arc, 400, 9, 10), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .95 })); arcM.geometry.setDrawRange(0, 0); s.add(arcM);
+    const arcM = new THREE.Mesh(new THREE.TubeGeometry(arc, 400, 9, 10), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .95 })); arcM.geometry.setDrawRange(0, 0); arcM.visible = false; s.add(arcM);   // owner 2026-12-23: no yellow line; the envelope alone flies the way
     const env = new THREE.Group(), envB = new THREE.Mesh(new THREE.BoxGeometry(110, 72, 4), mat('#f1e2b8', { emissive: col('#ffcf66'), emissiveIntensity: .3 })), envS = new THREE.Mesh(new THREE.CircleGeometry(14, 32), mat('#b3202e')); envS.position.z = 2.1; env.add(envB, envS); env.visible = false; s.add(env);
     const envG = glow('#ffd166', 320, 0); s.add(envG);
     // the CEC's board at the end of the way
@@ -1017,6 +1016,24 @@
       const mq = Q.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), .5)); M.compose(at(p.r - .5, p.a, y + .9), mq, ONE); micI.setMatrixAt(j, M); });
     [deskI, backI, cushI].forEach(m => { m.castShadow = m.receiveShadow = true; CH.add(m); }); CH.add(micI);
     const colNow = seats.map(() => col('#8a6a52'));
+    // owner 2026-12-23: the chamber's steps must move. Each seat keeps its place; a seat that the step's law does not have yet is sunk
+    // into the floor and rises when it comes (120 in 2004, 150 from 2008); a lamp on each desk lights in its faction's colour
+    const base = [deskI, backI, cushI, micI].map(m => seats.map((_, j) => { const mm = new THREE.Matrix4(); m.getMatrixAt(j, mm); return mm; }));
+    const lampI = new THREE.InstancedMesh(new THREE.BoxGeometry(.6, .07, .22), new THREE.MeshBasicMaterial({ color: 0xffffff }), seats.length); CH.add(lampI);
+    seats.forEach((p, j) => { const y = p.k * .42 + .42; Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -p.a - PI / 2); M.compose(at(p.r - .5, p.a, y + .77), Q, ONE); lampI.setMatrixAt(j, M); lampI.setColorAt(j, col('#3a2a20')); });
+    base.push(seats.map((_, j) => { const mm = new THREE.Matrix4(); lampI.getMatrixAt(j, mm); return mm; }));
+    const seatF = seats.map(() => 1), P0 = new THREE.Vector3(), Q0 = new THREE.Quaternion(), S0 = new THREE.Vector3();
+    function seatAt(j, f) { seatF[j] = f; [deskI, backI, cushI, micI, lampI].forEach((m, q) => { base[q][j].decompose(P0, Q0, S0); P0.y -= (1 - f) * 1.6; S0.multiplyScalar(Math.max(.001, f)); M.compose(P0, Q0, S0); m.setMatrixAt(j, M); m.instanceMatrix.needsUpdate = true; }); }
+    // the board on the wall: how many seats, and whose
+    const tallyC = document.createElement('canvas'); tallyC.width = 1024; tallyC.height = 512; const tallyT = new THREE.CanvasTexture(tallyC); tallyT.colorSpace = THREE.SRGBColorSpace;
+    const tally = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshBasicMaterial({ map: tallyT })); tally.position.set(6.2, 5.4, -10.4); CH.add(tally);
+    function drawTally(g) { const c = tallyC.getContext('2d'), w = 1024, h = 512, tot = (g || []).reduce((a, [n]) => a + n, 0); c.fillStyle = '#0b1726'; c.fillRect(0, 0, w, h); c.fillStyle = '#1eb5e6'; c.fillRect(0, 0, w, 10); c.fillStyle = '#1eaa3a'; c.fillRect(0, h - 10, w, 10);
+      c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 190px ${FONT}`; c.fillText(String(tot || ''), w / 2, 200);
+      (g || []).forEach(([n, cc, t], k) => { const y = 310 + k * 100; c.fillStyle = cc; c.fillRect(60, y - 52, 68, 68); c.textAlign = 'left'; c.fillStyle = '#e6eef7'; fit(c, tx(t), w - 190, 76, 800); c.fillText(tx(t), 150, y + 6); });
+      tallyT.needsUpdate = true; }
+    drawTally([]);
+    // the speaker at the rostrum (Renderpeople, CC BY), standing, arms by the sides
+    model('eric').then(m => { m.scale.setScalar(.01); m.position.set(0, 0, -3.35); pose(m, { upperarm_l_024: [0, 1.2, .05], upperarm_r_049: [0, 1.2, .05], lowerarm_l_025: [0, 0, -.25], lowerarm_r_050: [0, 0, -.25] }); CH.add(m); }).catch(() => {});
     // the presidium and the rostrum, the flag, the chamber's name over them
     const pres = new THREE.Mesh(new THREE.BoxGeometry(16, 1.1, 5), stoneM); pres.position.set(0, .55, -6.5); CH.add(pres);
     const pdesk = new THREE.Mesh(new RoundedBoxGeometry(9, 1.0, 1.0, 2, .08), woodM); pdesk.position.set(0, 1.6, -6.2); pdesk.castShadow = true; CH.add(pdesk);
@@ -1035,7 +1052,7 @@
       const gr = g.createLinearGradient(0, 0, 0, 90); gr.addColorStop(0, '#bfe4ff'); gr.addColorStop(1, 'rgba(191,228,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, 90); }) }));
     dome.position.y = 15; CH.add(dome);
     const halo = new THREE.Mesh(new THREE.TorusGeometry(10, .25, 12, 120), new THREE.MeshBasicMaterial({ color: 0xfff1c8 })); halo.rotation.x = PI / 2; halo.position.y = 27; CH.add(halo);
-    CH.add(new THREE.HemisphereLight(0xfff6e8, 0x3a2a20, 1.4)); [[0, 26, 0, 260], [-14, 12, 8, 90], [14, 12, 8, 90], [0, 9, -4, 70]].forEach(([x, y, z, i]) => { const L = new THREE.PointLight(0xfff1dc, i, 60, 1.2); L.position.set(x, y, z); CH.add(L); });
+    CH.add(new THREE.HemisphereLight(0xfff6e8, 0x3a2a20, .85)); [[0, 26, 0, 170], [-14, 12, 8, 60], [14, 12, 8, 60], [0, 9, -4, 70]].forEach(([x, y, z, i]) => { const L = new THREE.PointLight(0xfff1dc, i, 60, 1.2); L.position.set(x, y, z); CH.add(L); });
 
     // ---- the steps
     const PH = i => { const st = sc.st[i] || {}; return st.ph || (st.g ? 'parl' : 'arrive'); };
@@ -1099,7 +1116,13 @@
       env.visible = p === 'route'; envG.material.opacity = p === 'route' ? .9 : 0; arcM.geometry.setDrawRange(0, 0);
       if (p === 'route') tween(4200, k => { const q = arc.getPointAt(Math.min(.999, k)), q2 = arc.getPointAt(Math.min(1, k + .01)); env.position.copy(q); env.lookAt(q2); envG.position.copy(q); arcM.geometry.setDrawRange(0, Math.floor(arcM.geometry.index.count * k / 6) * 6); }, 600);
       scr.material.opacity = 0; if (p === 'cec') tween(1000, k => { scr.material.opacity = k; }, 700);
-      if (p === 'parl') { const outc = []; (st.g || []).forEach(([c, h]) => { for (let k = 0; k < c; k++) outc.push(h); }); seats.forEach((q, j) => { const c0 = colNow[j].clone(), c1 = col(outc[j] || '#8a6a52'); tween(500, k => { colNow[j].lerpColors(c0, c1, k); backI.setColorAt(j, colNow[j]); backI.instanceColor.needsUpdate = true; }, j * 8); }); }
+      if (p === 'parl') { const outc = []; (st.g || []).forEach(([c, h]) => { for (let k = 0; k < c; k++) outc.push(h); }); drawTally(st.g);
+        // seats the law has not created yet stay sunk; new ones rise one after another; each lamp lights in its group's colour
+        const order = seats.map((_, j) => j).sort((x, y) => Math.abs(seats[x].a - PI / 2) - Math.abs(seats[y].a - PI / 2) || seats[x].k - seats[y].k), want = new Array(seats.length).fill(0); order.slice(0, outc.length).forEach(j => { want[j] = 1; });
+        let ci = 0; const colOf = seats.map(() => null); seats.forEach((_, j) => { if (want[j]) colOf[j] = outc[ci++]; });
+        seats.forEach((q, j) => { const f0 = seatF[j], f1 = want[j], c0 = colNow[j].clone(), c1 = col(colOf[j] || '#8a6a52'), lc = col(colOf[j] || '#3a2a20'), l0 = new THREE.Color(); lampI.getColorAt(j, l0);
+          const d = (f1 > f0 ? 600 : 0) + (j % 40) * 22; if (dur === 0) { seatAt(j, f1); colNow[j].copy(c1); backI.setColorAt(j, c1); lampI.setColorAt(j, lc); backI.instanceColor.needsUpdate = lampI.instanceColor.needsUpdate = true; return; }
+          tween(700, k => { if (f0 !== f1) seatAt(j, f0 + (f1 - f0) * k); colNow[j].lerpColors(c0, c1, k); backI.setColorAt(j, colNow[j]); l0.lerp(lc, k); lampI.setColorAt(j, l0); backI.instanceColor.needsUpdate = lampI.instanceColor.needsUpdate = true; }, d); }); }
     }
     const fwd = new THREE.Vector3(), rt = new THREE.Vector3(), upv = new THREE.Vector3();
     let lastT = 0;
@@ -1308,9 +1331,9 @@
 
 
   // ------------------------------------------------------------------------------------------- an ancient coast behind the temple
-  // The owner (2026-12-23): "make it look more like greek ancient city behind, mountainous area and below sea, birds are flying and
-  // green grass, all animated". The temple stands on a grassy plateau over the sea; a city of white houses climbs a coastal hill to its
-  // acropolis, olive trees cover a headland, mountains close the bay; the grass sways, the sea moves, birds circle and flap.
+  // The owner (2026-12-23): "mountainous area and below sea, birds are flying and green grass, all animated", then: real historic
+  // places of Uzbekistan. The temple stands on a grassy plateau over the water; an old town climbs a hill to the Kalon minaret,
+  // trees cover a headland, mountains close the bay; the grass sways, the water moves, birds circle and flap.
   function greekLand(s, keep) {
     const marble = new THREE.MeshStandardMaterial({ map: marbleTex(), roughness: .35 }), SEA = -14, R = Math.random;
     // the plateau: grass on top, rock below, its edge 45 units behind the temple
@@ -1340,29 +1363,30 @@
       for (let v = 0; v < p.count; v++) { const a = Math.atan2(p.getZ(v), p.getX(v)), j = 1 + Math.sin(a * 5) * .06 + Math.sin(a * 11) * .03; p.setXYZ(v, p.getX(v) * r * j, p.getY(v) * h, p.getZ(v) * r * j); }
       g.computeVertexNormals(); const t = grain(512, 512, base, spots, 2400, 6); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, roughness: 1 })); m.position.set(x, SEA - 1, z); m.receiveShadow = true; s.add(m); ring(x, z, r * .99);
       return (px, pz) => { const d = Math.hypot(px - x, pz - z) / r; return d >= 1 ? SEA : SEA - 1 + h * Math.sqrt(1 - d * d); }; }
-    // the city on its hill: white houses with tiled roofs, cypresses, and the acropolis temple on top
-    const CX = -95, CZ = -175, CR = 58, hy = hill(CX, CZ, CR, 34, '#a69a73', ['#8f855f', '#b8ad86', '#7d8a55']);
-    const NH = 230, hb = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .8 }), NH), rf = new THREE.InstancedMesh(new THREE.ConeGeometry(.78, .5, 4), new THREE.MeshStandardMaterial({ roughness: .8 }), NH);
-    for (let i = 0; i < NH; i++) { const a = R() * PI * 2, d = 10 + Math.sqrt(R()) * (CR - 16), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d * .8, y = hy(x, z), w = 2.4 + R() * 2.6, hh = 1.8 + R() * 2.4, dd = 2.2 + R() * 2.4, ry = R() * PI;
-      M.compose(new THREE.Vector3(x, y + hh / 2 - .3, z), Q.setFromEuler(E.set(0, ry, 0)), new THREE.Vector3(w, hh, dd)); hb.setMatrixAt(i, M); hb.setColorAt(i, C.setHSL(.1, .2 + R() * .2, .82 + R() * .12));
-      M.compose(new THREE.Vector3(x, y + hh - .3 + .9, z), Q.setFromEuler(E.set(0, ry + PI / 4, 0)), new THREE.Vector3(w * 1.05, 3.2, dd * 1.05)); rf.setMatrixAt(i, M); rf.setColorAt(i, C.setHSL(.04 + R() * .03, .55, .4 + R() * .1)); }
-    hb.castShadow = rf.castShadow = true; s.add(hb, rf);
-    const cyp = new THREE.InstancedMesh(new THREE.ConeGeometry(.9, 7, 8), new THREE.MeshStandardMaterial({ color: 0x2f5a2c, roughness: .9 }), 60);
-    for (let i = 0; i < 60; i++) { const a = R() * PI * 2, d = 8 + R() * (CR - 12), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d * .8; M.compose(new THREE.Vector3(x, hy(x, z) + 3.2, z), Q.identity(), new THREE.Vector3(1, .8 + R() * .5, 1)); cyp.setMatrixAt(i, M); }
+    // the old town on its hill, as in Bukhara: flat-roofed mud-brick houses, brick domes and a few blue ones, poplars, and on the top
+    // the Kalon minaret (1127, about 46 m; a scan from Sketchfab, CC BY) by its mosque with the blue dome (owner 2026-12-23: real
+    // historic places of Uzbekistan, not a Greek city)
+    const CX = -95, CZ = -175, CR = 58, hy = hill(CX, CZ, CR, 34, '#b39a72', ['#9c8560', '#c4ab82', '#8d8a5a']);
+    const NH = 260, hb = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .95 }), NH), dm = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 10, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ roughness: .7 }), NH);
+    let nd = 0; for (let i = 0; i < NH; i++) { const a = R() * PI * 2, d = 16 + Math.sqrt(R()) * (CR - 20), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d * .8, y = hy(x, z), w = 2.6 + R() * 3, hh = 2 + R() * 2.2, dd = 2.6 + R() * 3, ry = Math.round(R() * 2) * PI / 2 + (R() - .5) * .2;
+      M.compose(new THREE.Vector3(x, y + hh / 2 - .3, z), Q.setFromEuler(E.set(0, ry, 0)), new THREE.Vector3(w, hh, dd)); hb.setMatrixAt(i, M); hb.setColorAt(i, C.setHSL(.085 + R() * .02, .32 + R() * .12, .6 + R() * .14));
+      if (R() < .22) { const r = Math.min(w, dd) * .42; M.compose(new THREE.Vector3(x, y + hh - .3, z), Q.identity(), new THREE.Vector3(r, r * .8, r)); dm.setMatrixAt(nd, M); dm.setColorAt(nd++, R() < .2 ? C.set('#2a9db0') : C.setHSL(.08, .35, .58 + R() * .1)); } }
+    dm.count = nd; hb.castShadow = dm.castShadow = true; s.add(hb, dm);
+    const cyp = new THREE.InstancedMesh(new THREE.ConeGeometry(.7, 9, 8), new THREE.MeshStandardMaterial({ color: 0x3f6a2e, roughness: .9 }), 60);
+    for (let i = 0; i < 60; i++) { const a = R() * PI * 2, d = 14 + R() * (CR - 18), x = CX + Math.cos(a) * d, z = CZ + Math.sin(a) * d * .8; M.compose(new THREE.Vector3(x, hy(x, z) + 4, z), Q.identity(), new THREE.Vector3(1, .8 + R() * .5, 1)); cyp.setMatrixAt(i, M); }
     s.add(cyp);
-    { const top = hy(CX, CZ), g = new THREE.Group(); g.position.set(CX, top - .5, CZ); s.add(g);
-      const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, marble); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
-      add(new THREE.BoxGeometry(30, 3, 20), 0, 1.5, 0); add(new THREE.BoxGeometry(24, 1, 13), 0, 3.5, 0);
-      const colG = new THREE.CylinderGeometry(.55, .62, 7, 14); for (let k = 0; k < 8; k++) [-5.6, 5.6].forEach(z => add(colG, -10.5 + k * 3, 7.5, z)); for (let k = 1; k < 4; k++) [-10.5, 10.5].forEach(x => add(colG, x, 7.5, -5.6 + k * 2.8));
-      add(new THREE.BoxGeometry(23, 1.6, 12.6), 0, 11.8, 0); const sh = new THREE.Shape(); sh.moveTo(-6.6, 0); sh.lineTo(6.6, 0); sh.lineTo(0, 3); sh.closePath();
-      const pd = add(new THREE.ExtrudeGeometry(sh, { depth: 23, bevelEnabled: false }), 11.5, 12.6, 0); pd.rotation.y = -PI / 2;
-      // a theatre cut into the slope, facing the sea
-      const th = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 1.2, 40, 1, false, -PI * .55, PI * 1.1), marble); th.position.set(CX + 30, hy(CX + 30, CZ + 24) + .4, CZ + 24); th.rotation.y = PI * .25; s.add(th);
-      for (let k = 1; k < 6; k++) { const st = new THREE.Mesh(new THREE.CylinderGeometry(16 - k * 2.4, 16 - k * 2.4, 1.2 + k * .8, 40, 1, false, -PI * .55, PI * 1.1), marble); st.position.copy(th.position); st.position.y -= .6 - k * .4; st.rotation.y = th.rotation.y; s.add(st); } }
+    { const top = hy(CX, CZ), g = new THREE.Group(); g.position.set(CX, top - .6, CZ); s.add(g); const brick = new THREE.MeshStandardMaterial({ color: 0xc9a274, roughness: .85 }), blue = new THREE.MeshStandardMaterial({ color: 0x2a9db0, roughness: .35, metalness: .1 });
+      const add = (geo, m, x, y, z) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; g.add(q); return q; };
+      // the mosque: a walled court, a tall portal facing the sea, the blue dome behind it
+      add(new THREE.BoxGeometry(34, 6, 24), brick, 6, 3, -4); add(new THREE.BoxGeometry(12, 13, 3), brick, 6, 6.5, 8.6);
+      add(new THREE.BoxGeometry(6, 9, .4), new THREE.MeshStandardMaterial({ color: 0x1f6f86, roughness: .4 }), 6, 5.2, 10.15);
+      add(new THREE.CylinderGeometry(6, 6, 4, 32), brick, 6, 8, -8); add(new THREE.SphereGeometry(6.2, 32, 16, 0, PI * 2, 0, PI / 2), blue, 6, 10, -8);
+      model('kalon').then(m => { const b = new THREE.Box3().setFromObject(m), k = 46 / (b.max.y - b.min.y); m.scale.setScalar(k); m.position.set(-12 - (b.min.x + b.max.x) / 2 * k, -b.min.y * k, 4 - (b.min.z + b.max.z) / 2 * k);
+        m.traverse(q => { if (q.isMesh) { q.material = brick; q.castShadow = true; } }); g.add(m); }).catch(() => {});
+      const L = lab(`<b>${esc(tx({ uz: 'Minorai Kalon, Buxoro (1127)', ru: 'Минарет Калян, Бухара (1127)', en: 'Kalon Minaret, Bukhara (1127)' }))}</b>`, new THREE.Vector3(CX + 4, top + 52, CZ + 4), 'place'); L.a = 1; }
     // a headland of olive trees on the right
     const OX = 120, OZ = -150, OR = 52, oy = hill(OX, OZ, OR, 24, '#8f9a5a', ['#7a8a48', '#a3aa6c', '#6c7a3f']);
-    { const g = new THREE.Group(); s.add(g); const pts = []; for (let i = 0; i < 70; i++) { const a = R() * PI * 2, d = Math.sqrt(R()) * (OR - 8); pts.push([OX + Math.cos(a) * d, OZ + Math.sin(a) * d]); } trees(g, pts, 1.3);
-      g.children.forEach(im => { for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, M); const p = new THREE.Vector3().setFromMatrixPosition(M); const j = Math.floor(i / (im.count > pts.length ? 3 : 1)); p.y += oy(pts[j][0], pts[j][1]) - SEA - 1 + SEA; M.setPosition(p); im.setMatrixAt(i, M); } im.instanceMatrix.needsUpdate = true; }); }
+    { const g = new THREE.Group(); s.add(g); const pts = []; for (let i = 0; i < 70; i++) { const a = R() * PI * 2, d = Math.sqrt(R()) * (OR - 8); pts.push([OX + Math.cos(a) * d, OZ + Math.sin(a) * d]); } trees(g, pts, 1.3, oy); }
     // the mountains across the bay: a ridge with green slopes, grey rock and snow on the peaks
     const mg = new THREE.PlaneGeometry(2400, 320, 220, 40); mg.rotateX(-PI / 2); const mp = mg.attributes.position, mc = [];
     for (let v = 0; v < mp.count; v++) { const x = mp.getX(v), z = mp.getZ(v), f = 1 - Math.abs(z) / 160;
@@ -1388,7 +1412,7 @@
   // the hub is the roof; each principle raises a column under it
   STY.sch.temple = sc => {
     const s = stage('#dfe9f1', 160, 1000); s.background = skyTex('#6fa8dc', '#e8f0f4'); s.userData.sun.position.set(25, 50, 40);
-    const hub = hubOf(sc), cols = sc.nodes.filter(n => n !== hub).sort((p, q) => p.x - q.x || q.y - p.y), m = cols.length, gap = 4.6, W = m * gap + 2.4, CH = 9;
+    const hub = hubOf(sc), cols = sc.nodes.filter(n => n !== hub).sort((p, q) => p.x - q.x || q.y - p.y), m = cols.length, gap = 6, W = m * gap + 2.4, CH = 9;
     const marble = new THREE.MeshStandardMaterial({ map: marbleTex(), roughness: .32 });
     const land = greekLand(s, [W / 2 + 3, 6.5]);
     [0, 1, 2].forEach(k => { const st = new THREE.Mesh(new THREE.BoxGeometry(W + 4 - k * 1.3, .6, 9 - k * 1.3), marble); st.position.y = .3 + k * .6; st.receiveShadow = st.castShadow = true; s.add(st); });
@@ -1414,6 +1438,67 @@
       if (i === 0 || dur === 0) camAt(new THREE.Vector3(-W * .12, 12, W * .9 + 30), new THREE.Vector3(-4, 8.5, -16), dur);
     }
     return schOut(s, go, land, sc, { min: 8, far: 900 });
+  };
+
+  // ------------------------------------------------------------------------------------------- diagram: chalk on a classroom board
+  // The owner (2026-12-23): a real school with a chalkboard where the ideas are written one by one. A classroom (Sketchfab, CC BY);
+  // on its own board a piece of chalk writes each lit node, then the arrows: the four paths lead to the hub, the hub to the last node.
+  STY.sch.chalk = sc => {
+    const s = stage('#e9e4da', 0, 0); s.fog = null; s.background = new THREE.Color('#d9d2c4'); s.environment = envMap(); s.add(new THREE.HemisphereLight(0xfff7ea, 0x6b5a48, 1.1));
+    const hub = hubOf(sc), last = sc.nodes.find(n => n !== hub && sc.links.some(([a, b]) => a === hub.id && b === n.id)) || null;
+    const left = sc.nodes.filter(n => n !== hub && n !== last);
+    const BWc = 2048, BHc = 1024, cv = document.createElement('canvas'); cv.width = BWc; cv.height = BHc; const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const CHF = `600 VARpx "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`, cf = px => CHF.replace('VAR', px);
+    // what is on the board: each item has a reveal 0..1
+    const P = {}; sc.nodes.forEach(n => { P[n.id] = 0; }); const AR = {}; left.forEach(n => { AR[n.id] = 0; }); let AL = 0;
+    const title = { uz: "Jadidlar g'oyalari", ru: 'Идеи джадидов', en: "The Jadids' ideas" }, sub = { uz: '1917: muxtoriyat  →  1991: mustaqillik', ru: '1917: автономия  →  1991: независимость', en: '1917: autonomy  →  1991: independence' };
+    // the layout: the four paths in two rows at the top, the hub in the middle, the last idea at the bottom; arrows run down
+    const IP = j => [left.length > 2 ? (j % 2 ? 1530 : 520) : 1024, left.length > 2 ? 300 + Math.floor(j / 2) * 130 : 300 + j * 130], HX = 1024, HY = 650, LX = 1024, LY = 860;
+    let head = null;
+    const smudge = document.createElement('canvas'); smudge.width = BWc; smudge.height = BHc; { const q = smudge.getContext('2d'), gr = q.createLinearGradient(0, 0, BWc, BHc); gr.addColorStop(0, '#263d31'); gr.addColorStop(1, '#1c2d25'); q.fillStyle = gr; q.fillRect(0, 0, BWc, BHc);
+      q.fillStyle = 'rgba(255,255,255,.018)'; for (let k = 0; k < 30; k++) { q.beginPath(); q.ellipse(Math.random() * BWc, Math.random() * BHc, 160 + Math.random() * 120, 40 + Math.random() * 30, Math.random() * 3, 0, 6.3); q.fill(); } }
+    const grainPts = Array.from({ length: 3000 }, () => [Math.random() * BWc, Math.random() * BHc]);
+    const reveal = (p, x0, x1, draw, y) => { if (p <= 0) return; g.save(); g.beginPath(); g.rect(x0 - 10, 0, (x1 - x0 + 20) * p, BHc); g.clip(); draw(); g.restore(); if (p < 1) head = [x0 + (x1 - x0) * p, y - 24]; };
+    function size(t, px, maxW) { g.font = cf(px); const w = g.measureText(t).width; return w > maxW ? [px * maxW / w, maxW] : [px, w]; }
+    function txt(t, x, y, px, maxW) { const [p2, w] = size(t, px, maxW); g.font = cf(p2); g.textAlign = 'center'; g.fillText(t, x, y); return w; }
+    function arrow(x0, y0, x1, y1, p) { if (p <= 0) return; const x = x0 + (x1 - x0) * p, y = y0 + (y1 - y0) * p; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke(); if (p > .97) { const a = Math.atan2(y1 - y0, x1 - x0); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 30 * Math.cos(a - .45), y1 - 30 * Math.sin(a - .45)); g.moveTo(x1, y1); g.lineTo(x1 - 30 * Math.cos(a + .45), y1 - 30 * Math.sin(a + .45)); g.stroke(); } else head = [x, y]; }
+    function draw() { head = null; g.drawImage(smudge, 0, 0);
+      g.fillStyle = '#f4f1e8'; g.strokeStyle = '#f4f1e8'; g.lineWidth = 6; g.lineCap = 'round';
+      const tw = txt(tx(title), BWc / 2, 130, 96, 1400); g.fillRect(BWc / 2 - tw / 2 - 20, 160, tw + 40, 5);
+      left.forEach((n, j) => { const [x, y] = IP(j), t = `${j + 1}. ${tx(n.t)}`, [, w] = size(t, 70, 880); reveal(P[n.id], x - w / 2, x + w / 2, () => txt(t, x, y, 70, 880), y); });
+      const [, hw] = size(tx(hub.t), 80, 900);
+      left.forEach((n, j) => { const [x, y] = IP(j); arrow(x + (HX - x) * .12, y + 26, HX + (x - HX) * .18, HY - 100, AR[n.id]); });
+      reveal(P[hub.id], HX - hw / 2, HX + hw / 2, () => { txt(tx(hub.t), HX, HY, 80, 900); g.strokeRect(HX - hw / 2 - 30, HY - 80, hw + 60, 112); }, HY);
+      if (last) { const st = `${tx(last.t)}  (${tx(sub)})`, [, lw] = size(st, 66, 1700); arrow(HX, HY + 36, LX, LY - 70, AL);
+        reveal(P[last.id], LX - lw / 2, LX + lw / 2, () => { txt(st, LX, LY, 66, 1700); g.fillRect(LX - lw / 2, LY + 22, lw, 6); }, LY); }
+      // chalk grain: tiny holes in the strokes (the same every frame, so nothing flickers)
+      g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.8)'; grainPts.forEach(([x, y]) => g.fillRect(x, y, 2, 2)); g.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = 'destination-over'; g.drawImage(smudge, 0, 0); g.globalCompositeOperation = 'source-over';
+      tex.needsUpdate = true; }
+    draw();
+    let board = null, chalk = null, B = null;
+    model('jclass').then(m => { s.add(m); let bb = null; m.traverse(q => { if (q.isMesh && /chalkboard/i.test(q.material.name || '')) { const b = new THREE.Box3().setFromObject(q); bb = bb ? bb.union(b) : b; } });
+      const all = new THREE.Box3().setFromObject(m); if (!bb) bb = new THREE.Box3(new THREE.Vector3(all.max.x - .2, 1, -1.6), new THREE.Vector3(all.max.x - .1, 2.2, 1.6));
+      const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), w = Math.max(sz.z, sz.x) * .94, h = sz.y * .9;
+      board = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 })); board.rotation.y = -PI / 2; board.position.set(bb.min.x - .012, c.y, c.z); s.add(board);
+      B = { c, w, h, x: bb.min.x - .03 };
+      chalk = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .09, 10), mat('#f6f3ea', { roughness: .9 })); chalk.rotation.z = PI / 2; chalk.visible = false; s.add(chalk);
+      const L = new THREE.PointLight(0xfff4e0, 14, 12, 1.4); L.position.set(bb.min.x - 3, 3.2, c.z); s.add(L);
+      go(cur, 0); }).catch(() => {});
+    let cur = 0, tok = 0;
+    function go(i, dur = 1400) { cur = i; const on = onAt(sc, i), t = ++tok;
+      // erase what is no longer lit, then write the new items one after another
+      sc.nodes.forEach(n => { if (!on.has(n.id)) P[n.id] = 0; }); left.forEach(n => { if (!on.has(hub.id)) AR[n.id] = 0; }); if (!last || !on.has(last.id)) AL = 0;
+      const todo = []; left.forEach(n => { if (on.has(n.id) && P[n.id] < 1) todo.push(k => { P[n.id] = k; }); });
+      if (on.has(hub.id)) { left.forEach(n => { if (on.has(n.id) && AR[n.id] < 1) todo.push(k => { AR[n.id] = k; }); }); if (P[hub.id] < 1) todo.push(k => { P[hub.id] = k; }); }
+      if (last && on.has(last.id)) { if (AL < 1) todo.push(k => { AL = k; }); if (P[last.id] < 1) todo.push(k => { P[last.id] = k; }); }
+      if (!dur) { todo.forEach(f => f(1)); draw(); }
+      else todo.forEach((f, k) => tween(900, q => { if (t !== tok) return; f(q); draw(); }, 300 + k * 950));
+      if (B && (i === 0 || dur === 0)) camAt(new THREE.Vector3(B.x - 4.4, 1.5, B.c.z + .5), new THREE.Vector3(B.x, B.c.y - .05, B.c.z), dur);
+    }
+    function tick() { if (!chalk || !B) return; chalk.visible = !!head; if (!head) return; const u = head[0] / BWc - .5, v = .5 - head[1] / BHc;
+      chalk.position.set(B.x - .02, B.c.y + v * B.h, B.c.z - u * B.w); }
+    return schOut(s, go, tick, sc, { min: 1.2, far: 7.5 });
   };
 
   // ------------------------------------------------------------------------------------------- diagram: a path through stations
