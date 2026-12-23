@@ -1910,6 +1910,48 @@
     return barsOut(s, go, tick, sc);
   };
 
+  // ------------------------------------------------------------------------------------------- chart: containers on a dock
+  // Goods shipped: each bar is a block of 20-foot containers (6.1 × 2.6 × 2.4 m) on a sunny quay by the water; a gantry crane
+  // runs along the quay and lowers them one by one, so the block grows as the number does.
+  STY.bars.port = sc => {
+    const s = stage('#e7eff4', 0, 0); s.fog = new THREE.Fog('#d9e7f0', 500, 1400); s.background = skyTex('#4f93d4', '#eef3f6', '#b4d2ec'); dim(s, .75, 1.6);
+    const n = sc.data.length, mx = Math.max(...sc.data.map(d => d[1])), CMAX = 24, PER = 6, CW = 6.1, CH = 2.6, CD = 2.44, gap = 26, W = n * gap;
+    const quay = new THREE.Mesh(new THREE.BoxGeometry(W + 200, 2, 140), new THREE.MeshStandardMaterial({ map: grain(512, 512, '#b7b9b6', ['#a9aba8', '#c6c8c4', '#9c9e9b'], 4000, 4), roughness: .95 })); quay.position.set(0, -1, 58); quay.receiveShadow = true; s.add(quay);
+    const line = new THREE.Mesh(new THREE.BoxGeometry(W + 60, .03, .4), mat('#f2c94c')); line.position.set(0, .02, 9); s.add(line);
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 300), new THREE.MeshStandardMaterial({ color: 0x4fa6cf, roughness: .2, metalness: .15 })); water.rotation.x = -PI / 2; water.position.set(0, -2.2, -165); s.add(water);
+    const ribs = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 10) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 4, h); } g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); });
+    const cg = new THREE.BoxGeometry(CW, CH, CD);
+    const slot = j => { const layer = Math.floor(j / PER), r = j % PER, cx = (r % 3 - 1) * (CW + .25), cz = (Math.floor(r / 3) - .5) * (CD + .25); return [cx, CH / 2 + layer * CH, cz]; };
+    const S = sc.data.map((d, k) => { const c = Math.max(1, Math.round(d[1] / mx * CMAX)), x = (k - (n - 1) / 2) * gap, colr = col(PAL[k % PAL.length]);
+      const im = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ map: ribs, color: colr, roughness: .6, metalness: .2 }), c); im.castShadow = im.receiveShadow = true; im.count = 0; s.add(im);
+      return { im, c, x, f: 0, on: false }; });
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), O = new THREE.Vector3(1, 1, 1);
+    let craneX = 0, craneTo = 0, hookY = 20;
+    function put(st) { const full = Math.floor(st.f), frac = st.f - full, nn = Math.min(st.c, Math.ceil(st.f)); st.im.count = nn;
+      for (let j = 0; j < nn; j++) { const [cx, cy, cz] = slot(j), drop = j === full ? (1 - frac) : 0; V.set(st.x + cx, cy + drop * 16, cz); M.compose(V, Q, O); st.im.setMatrixAt(j, M);
+        if (j === full && frac > 0) { craneTo = st.x + cx; hookY = cy + drop * 16 + CH / 2; } }
+      st.im.instanceMatrix.needsUpdate = true; }
+    // the gantry crane: two legs on rails, a beam, a trolley and a cable
+    const crane = new THREE.Group(); s.add(crane); const steel = mat('#d9822b', { roughness: .5, metalness: .3 });
+    [-9, 9].forEach(z => { [-4, 4].forEach(dx => { const leg = new THREE.Mesh(new THREE.BoxGeometry(.8, 24, .8), steel); leg.position.set(dx, 12, z); leg.castShadow = true; crane.add(leg); }); });
+    [-9, 9].forEach(z => { const tb = new THREE.Mesh(new THREE.BoxGeometry(9, 1.2, 1), steel); tb.position.set(0, 24, z); crane.add(tb); });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 20), steel); beam.position.set(0, 24.5, 0); crane.add(beam);
+    const trolley = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 2.4), mat('#3d4148')); trolley.position.y = 23.4; crane.add(trolley);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 1, 6), mat('#222')); crane.add(cable);
+    const spreader = new THREE.Mesh(new THREE.BoxGeometry(CW, .3, CD), mat('#f2c94c')); crane.add(spreader);
+    [-1, 1].forEach(z => { const rail = new THREE.Mesh(new THREE.BoxGeometry(W + 60, .2, .4), mat('#6a6e74', { metalness: .7 })); rail.position.set(0, .1, z * 9); s.add(rail); });
+    const Ls = barLabels(sc, k => new THREE.Vector3(S[k].x, Math.ceil(S[k].f / PER) * CH + 3, 0), k => new THREE.Vector3(S[k].x, .1, 6));
+    unitLab(sc, new THREE.Vector3(-W / 2 - 4, 18, 0));
+    function go(i, dur = 1300) { const on = onB(sc, i); let order = 0;
+      S.forEach((st, k) => { const want = on.has(k); if (want === st.on) return; st.on = want; const a = st.f, z = want ? st.c : 0;
+        tween(want ? 900 + st.c * 260 : 700, q => { st.f = a + (z - a) * q; put(st); Ls[k].Lv.a = want ? q : 1 - q; Ls[k].Ln.a = want ? .5 + .5 * q : 1 - .5 * q; }, want ? (order++) * 400 : 0); });
+      if (i === 0 || dur === 0) { const [p, t] = frontCam(W, 12, 0, .32); camAt(p, t, dur); }
+    }
+    function tick(t, dt) { craneX += (craneTo - craneX) * Math.min(1, (dt || .016) * 4); crane.position.x = craneX; const hy = clamp(hookY, 2, 22);
+      cable.scale.y = Math.max(.1, 23 - hy - .3); cable.position.y = (23 + hy + .3) / 2; spreader.position.y = hy + .15; }
+    return barsOut(s, go, tick, sc, { min: 15, far: 400 });
+  };
+
   // ------------------------------------------------------------------------------------------- chart: glass jars filling
   STY.bars.jars = sc => {
     const s = stage('#eef1f4', 0, 0); s.fog = null; s.background = skyTex('#e9eef4', '#f8f6f1');
