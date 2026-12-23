@@ -301,9 +301,10 @@ The constraints behind most choices:
 - **Alternatives:** OCR (Tesseract) cannot read handwritten maths or write LaTeX; Mathpix reads maths but not the Uzbek text around it and costs per page; Firebase Cloud Messaging would add a second backend for notifications.
 - **Expected result:** the teacher checks and corrects the reading before posting; corrections and remarks are kept in `hw_feedback` and sent with the next reading. Without the functions deployed, homework still works with typed tasks and answers.
 
-## "Student or teacher?" as a request the admin approves (2026-12-23)
+## "Student or teacher?" asked once, no approval (2026-12-23)
 
-- **What:** the first sign-in asks once whether the person is a student or a teacher (`profiles.kind`); "teacher" is a request shown to the admin in the panel with Approve and Decline.
-- **Why:** teachers signed up as students and the admin had to find and change them by hand. Letting people pick the teacher role themselves is not safe: the role can read every student's data. A request keeps the decision with the admin and makes it one click.
-- **Alternatives:** a teacher invite code (one more secret to hand out and leak); teachers by e-mail domain (the university's teachers use personal Gmail accounts); self-chosen role (unsafe, as above).
-- **Expected result:** no teacher stays a student by accident; nobody becomes a teacher without the admin.
+- **What:** the first sign-in asks once whether the person is a student or a teacher (`profiles.kind`); "teacher" makes the account a teacher at once, through the database function `choose_kind()`, which works only while the question is unanswered.
+- **Why:** teachers signed up as students and the admin had to find and change them by hand. The owner chose trust over approving each teacher. Once only, so an account the admin turns back into a student cannot make itself a teacher again.
+- **Alternatives:** the admin approves each request (built first, PR 59; the owner did not want to approve everyone); a teacher invite code (one more secret to hand out); teachers by e-mail domain (teachers use personal Gmail).
+- **Risk, accepted by the owner:** a student who picks "teacher" sees every student's name, email and progress until the admin demotes them.
+- **Expected result:** teachers are teachers from their first sign-in, without the admin.

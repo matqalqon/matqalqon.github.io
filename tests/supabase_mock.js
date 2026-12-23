@@ -84,6 +84,8 @@ export function createClient() {
     from: query,
     rpc: async (n, a) => store(s => { s.calls.push('rpc:' + n); const p = me(s);
       const err = m => ({ data: null, error: { message: m } }), ok = d => ({ data: d == null ? null : JSON.parse(JSON.stringify(d)), error: null });
+      if (n === 'choose_kind') { if (!p) return err('not signed in'); if (p.kind !== '') return err('already chosen');
+        p.kind = a.k; if (a.k === 'teacher' && p.role === 'student') p.role = 'teacher'; return ok(p.role); }
       if (n === 'touch_last_seen') { if (p) p.last_seen = new Date().toISOString(); return ok(null); }
       if (!p || p.role === 'blocked') return err('not allowed');
       if (n === 'create_class') { const nm = String(a.p_name || '').trim().slice(0, 60); if (!nm) return err('a class needs a name');
