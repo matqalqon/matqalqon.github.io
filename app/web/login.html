@@ -34,6 +34,9 @@ input:focus{outline:2px solid rgba(19,165,138,.35);border-color:var(--acc)}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0 4px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;max-width:90vw}#toast.bad{background:var(--bad)}
 .foot{color:var(--mut);font-size:12px;margin-top:16px;text-align:center;max-width:420px}.foot a{color:var(--acc2);font-weight:700}
+.code{font:800 34px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px;text-align:center;background:#f2f5f8;border:2px dashed #c9d2dc;border-radius:16px;padding:16px;margin:12px 0 0;user-select:all}
+.codeIn{display:flex;gap:6px}.codeIn input{-webkit-text-security:disc;text-transform:uppercase;letter-spacing:2px}.codeIn input.show{-webkit-text-security:none}.codeIn button{flex:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font:700 13px Outfit,sans-serif;cursor:pointer}
+h2{font-size:18px;margin:0 0 4px}
 .home{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.home b{color:var(--ink)}
 </style>
 </head>
@@ -52,6 +55,13 @@ const L = {
     openApp: 'MatQalqonni ochish ›', adminP: '⚙ Boshqaruv paneli', profile: "Ma'lumotlarim", saveP: 'Saqlash', saved: 'Saqlandi',
     eName: 'Ism va familiyani yozing.', eRate: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'ring.", eNet: "Internet bilan aloqa yo'q.", eGoogle: "Google orqali kirib bo'lmadi. Qayta urinib ko'ring.",
     priv: 'Maxfiylik siyosati',
+    bLink: "🖥 Doskada o'qituvchimisiz? Email va kod bilan kiring", bH: 'Doskada kirish', bP: "Email va doska kodingizni yozing. Sessiya 85 daqiqa davom etadi, so'ng doska sizni o'zi chiqaradi.",
+    email: 'Email', code: 'Doska kodi', show: "Ko'rsatish", hide: 'Yashirish', bGo: '85 daqiqaga kirish', bBack: '‹ Google bilan kirish',
+    bWhere: "Kodingiz yo'qmi? Telefon yoki kompyuterda Google bilan kiring va profilda «Doska kodi»ni yarating.",
+    eCode: "Email yoki kod noto'g'ri.", eOff: "Doskada kirish hali yoqilmagan: sayt egasi uni Supabase'da bir marta yoqadi (docs/ACCOUNTS.md).", eFill: 'Email va kodni yozing.',
+    cH: '🖥 Doska kodi', cP: "Sinfdagi doskalar uchun: u yerda Google o'rniga email va shu kod bilan kirasiz. Har bir kirish 85 daqiqa davom etadi va o'zi tugaydi.",
+    cMake: 'Doska kodini yaratish', cNew: "Yangi kod yaratish (eskisi ishlamay qoladi)", cShown: "Doska kodingiz. Hozir saqlab qo'ying (yozib oling yoki telefonda saqlang): u faqat bir marta ko'rsatiladi.",
+    cCopy: 'Nusxalash', cCopied: 'Nusxalandi', cBoard: "Siz doskada kirgansiz. Kodni o'z telefoningiz yoki kompyuteringizda yarating yoki almashtiring.",
     foot: "Hisob faqat MatQalqon uchun: ism, guruh, email va mashq natijalari saqlanadi. O'chirish uchun o'qituvchiga yozing." },
   ru: { sub: 'Математический анализ · 3D', in: 'Вход', hIn: 'Войдите в MatQalqon', pIn: 'Войдите через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве.',
     apkH: 'Вход в приложении пока недоступен', apkP: 'Google не разрешает вход внутри приложений. Ваши результаты сохраняются на этом телефоне. Чтобы войти в аккаунт, откройте сайт в браузере.', apkB: 'Открыть сайт ›',
@@ -60,6 +70,13 @@ const L = {
     openApp: 'Открыть MatQalqon ›', adminP: '⚙ Панель управления', profile: 'Мои данные', saveP: 'Сохранить', saved: 'Сохранено',
     eName: 'Напишите имя и фамилию.', eRate: 'Слишком много попыток. Попробуйте чуть позже.', eNet: 'Нет связи с интернетом.', eGoogle: 'Не удалось войти через Google. Попробуйте ещё раз.',
     priv: 'Политика конфиденциальности',
+    bLink: '🖥 Преподаватель у доски? Войдите по email и коду', bH: 'Вход на доске', bP: 'Введите email и код для доски. Сеанс длится 85 минут, потом доска сама выйдет из аккаунта.',
+    email: 'Email', code: 'Код для доски', show: 'Показать', hide: 'Скрыть', bGo: 'Войти на 85 минут', bBack: '‹ Войти через Google',
+    bWhere: 'Нет кода? На телефоне или компьютере войдите через Google и создайте его в профиле: «Код для доски».',
+    eCode: 'Неверный email или код.', eOff: 'Вход на доске ещё не включён: владелец сайта включает его один раз в Supabase (docs/ACCOUNTS.md).', eFill: 'Введите email и код.',
+    cH: '🖥 Код для доски', cP: 'Для досок в аудиториях: там вы входите по email и этому коду вместо Google. Каждый вход длится 85 минут и заканчивается сам.',
+    cMake: 'Создать код для доски', cNew: 'Создать новый код (старый перестанет работать)', cShown: 'Ваш код для доски. Сохраните его сейчас (запишите или храните в телефоне): он показывается только один раз.',
+    cCopy: 'Копировать', cCopied: 'Скопировано', cBoard: 'Вы вошли на доске. Создайте или смените код на своём телефоне или компьютере.',
     foot: 'Аккаунт нужен только для MatQalqon: хранятся имя, группа, email и результаты практики. Чтобы удалить его, напишите преподавателю.' },
   en: { sub: 'Calculus · 3D', in: 'Sign in', hIn: 'Sign in to MatQalqon', pIn: 'Sign in with your Google account: no password needed. Your progress is kept on every device.',
     apkH: 'Sign-in is not available in the app yet', apkP: 'Google does not allow signing in inside apps. Your progress is kept on this phone. To use your account, open the website in a browser.', apkB: 'Open the website ›',
@@ -68,6 +85,13 @@ const L = {
     openApp: 'Open MatQalqon ›', adminP: '⚙ Admin panel', profile: 'My details', saveP: 'Save', saved: 'Saved',
     eName: 'Please write your full name.', eRate: 'Too many attempts. Please try again a little later.', eNet: 'No internet connection.', eGoogle: 'Could not sign in with Google. Please try again.',
     priv: 'Privacy policy',
+    bLink: '🖥 Teacher at a class board? Sign in with email and code', bH: 'Sign in on a board', bP: 'Type your email and your board code. The session lasts 85 minutes, then this board signs you out by itself.',
+    email: 'Email', code: 'Board code', show: 'Show', hide: 'Hide', bGo: 'Sign in for 85 minutes', bBack: '‹ Sign in with Google instead',
+    bWhere: 'No code yet? On your phone or computer, sign in with Google and make one in your profile: "Board code".',
+    eCode: 'The email or the code is wrong.', eOff: 'Board sign-in is not switched on yet: the site owner turns it on once in Supabase (docs/ACCOUNTS.md).', eFill: 'Type your email and your code.',
+    cH: '🖥 Board code', cP: 'For classroom boards: there you sign in with your email and this code instead of Google. Each board sign-in lasts 85 minutes and ends by itself.',
+    cMake: 'Make a board code', cNew: 'Make a new code (the old one stops working)', cShown: 'Your board code. Save it now (write it down or keep it on your phone): it is shown only this once.',
+    cCopy: 'Copy', cCopied: 'Copied', cBoard: 'You are signed in on a board. Make or change your code on your own phone or computer.',
     foot: 'The account is only for MatQalqon: it keeps your name, group, email and practice results. To delete it, write to your teacher.' } };
 const SITE = 'https://matqalqon.github.io/';   // the website, for the Android copy's link
 // Google's "G" mark, for the sign-in button
@@ -80,12 +104,21 @@ let NEXT = params.get('next');
 const keepNext = () => { try { NEXT ? sessionStorage.setItem('mq-next', NEXT) : sessionStorage.removeItem('mq-next'); } catch (e) {} };
 const takeNext = () => { try { const v = sessionStorage.getItem('mq-next'); sessionStorage.removeItem('mq-next'); return v; } catch (e) { return null; } };
 const here = location.origin + location.pathname;
-let sb = 'wait', user = null, prof = null;
+let sb = 'wait', user = null, prof = null, board = params.get('board') === '1';
+// a board code: 8 letters and digits without the look-alikes 0 O 1 I; it is the account's Supabase password (supabase.auth)
+function mkCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let c = '';
+  do { const r = crypto.getRandomValues(new Uint32Array(8)); c = Array.from(r, x => A[x % A.length]).join(''); } while (!/[0-9]/.test(c) || !/[A-Z]/.test(c));
+  return c;
+}
+const fmtCode = c => c.slice(0, 4) + '-' + c.slice(4);
 
 function errText(e) {
   const m = String((e && e.message) || e || '');
   if (/rate limit|too many/i.test(m) || (e && e.status === 429)) return t('eRate');
   if (/fetch|network/i.test(m)) return t('eNet');
+  if (/invalid login credentials|invalid_credentials/i.test(m)) return t('eCode');
+  if (/email logins are disabled|provider is not enabled|email_provider_disabled|signups? not allowed/i.test(m)) return t('eOff');
   return m || t('eGoogle');
 }
 function showMsg(text, ok) { const m = $('msg'); if (!m) return; m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
@@ -102,11 +135,31 @@ function render() {
     c.innerHTML = `<h1>${t('apkH')}</h1><p class="lead">${t('apkP')}</p><a class="btn" href="${SITE}login.html">${t('apkB')}</a>`;
     return;
   }
+  if (!user && board) {
+    c.innerHTML = `<h1>${t('bH')}</h1><p class="lead">${t('bP')}</p><form id="bf" autocomplete="off">
+      <label for="bem">${t('email')}</label><input id="bem" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="bcd">${t('code')}</label><div class="codeIn"><input id="bcd" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXX-XXXX"><button type="button" id="bsh">${t('show')}</button></div>
+      <button class="btn" id="bgo">${t('bGo')}</button></form><p class="note">${t('bWhere')}</p><button class="lnk" id="bbk">${t('bBack')}</button><div class="msg" id="msg"></div>`;
+    $('bsh').onclick = () => { const i = $('bcd'), sh = i.classList.toggle('show'); $('bsh').textContent = t(sh ? 'hide' : 'show'); };
+    $('bbk').onclick = () => { board = false; history.replaceState(null, '', location.pathname); render(); };
+    $('bf').onsubmit = e => { e.preventDefault();
+      const em = $('bem').value.trim().toLowerCase(), cd = $('bcd').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!em || cd.length < 6) { showMsg(t('eFill')); return; }
+      busy($('bgo'), async () => {
+        const { data, error } = await sb.auth.signInWithPassword({ email: em, password: cd });
+        if (error) throw error;
+        MQBoard.begin();   // 85 minutes, then this board signs out by itself (app/web/board.js)
+        try { localStorage.removeItem(GACC); localStorage.setItem(GOUT, '1'); } catch (e2) {}   // a shared board never remembers the account
+        location.href = 'index.html'; }); };
+    $('bem').focus();
+    return;
+  }
   if (!user) {
     const last = lastAcct();
     c.innerHTML = `<h1>${t('hIn')}</h1><p class="lead">${t('pIn')}</p>
       <button class="btn sec gbtn" id="go">${GLOGO}<span></span></button>${last ? `<button class="lnk" id="other">${t('other')}</button>` : ''}
-      <p class="note">${t('noAcc')}</p><div class="msg" id="msg"></div>`;
+      <p class="note">${t('noAcc')}</p><button class="lnk" id="bd">${t('bLink')}</button><div class="msg" id="msg"></div>`;
+    $('bd').onclick = () => { board = true; render(); };
     $('go').querySelector('span').textContent = last ? t('asAcct', last) : t('google');
     // the remembered account: Google skips its chooser (login_hint); none remembered, or "another account": Google lets you pick
     const google = (btn, qp) => busy(btn, async () => {
@@ -127,13 +180,20 @@ function render() {
     <hr><form id="pf"><label for="nm">${t('name')}</label><input id="nm" autocomplete="name" maxlength="80" value="${esc(prof ? prof.full_name : '')}">
     <label for="gr">${t('group')} <small>${t('opt')}</small></label><input id="gr" maxlength="40" placeholder="KI-123" value="${esc(prof ? prof.student_group : '')}">
     <button class="btn sec" id="sv">${t('saveP')}</button></form>
+    <hr><h2>${t('cH')}</h2>${MQBoard.active() ? `<p class="note">${t('cBoard')}</p>` : `<p class="note">${t('cP')}</p><button class="btn sec" id="mkc">${t('cMake')}</button><div id="cout"></div>`}
     <button class="btn warn" id="so">${t('out')}</button><div class="msg" id="msg"></div>`;
+  if ($('mkc')) $('mkc').onclick = () => busy($('mkc'), async () => {
+    const code = mkCode(); const { error } = await sb.auth.updateUser({ password: code }); if (error) throw error;
+    $('cout').innerHTML = `<p class="note hint">${t('cShown')}</p><div class="code" id="cval"></div><button class="btn sec" id="ccp">${t('cCopy')}</button>`;
+    $('cval').textContent = fmtCode(code); $('mkc').textContent = t('cNew');
+    $('ccp').onclick = () => { copyText(fmtCode(code)); toast(t('cCopied')); }; });
   $('pf').onsubmit = e => { e.preventDefault(); const nm = $('nm').value.trim().replace(/\s+/g, ' ');
     if (nm.length < 3) { showMsg(t('eName')); return; }
     busy($('sv'), async () => {
       const { error } = await sb.from('profiles').update({ full_name: nm, student_group: $('gr').value.trim() }).eq('id', user.id);
       if (error) throw error; await loadProfile(); render(); toast(t('saved')); }); };
-  $('so').onclick = async () => { await sb.auth.signOut().catch(() => {}); signOutLocal(); user = prof = null; render(); };
+  $('so').onclick = async () => { if (MQBoard.active()) { MQBoard.signOut(); return; }   // on a board: only this board's session
+    await sb.auth.signOut().catch(() => {}); signOutLocal(); user = prof = null; render(); };
 }
 
 async function loadProfile() {
@@ -163,7 +223,8 @@ function goNext() {
   const { data: { session } } = await sb.auth.getSession();
   user = session ? session.user : null;
   if (back || err) history.replaceState(null, '', location.pathname + (NEXT && err ? '?next=' + encodeURIComponent(NEXT) : ''));
-  if (user) { rememberAcct(user); await loadProfile(); if (back && goNext()) return; }
+  if (back) MQBoard.clear();   // a Google sign-in is a personal device, not a board session
+  if (user) { if (!MQBoard.active()) rememberAcct(user); await loadProfile(); if (back && goNext()) return; }
   render();
   if (err) showMsg(err);
   else if (!user && q.get('go') === 'google' && $('go') && !back) $('go').click();   // the app's welcome screen: straight on to Google

@@ -3,12 +3,12 @@
 // app.js calls accountLocks() at start; it returns true when Supabase took over the lock list.
 const AU = {
   uz: { hwNew: 'Yangi uy vazifasi', signIn: 'Kirish', admin: 'Panel', needH: 'Avval tizimga kiring', needP: "O'qituvchi bu saytni faqat ro'yxatdan o'tgan talabalar uchun ochgan.", needB: 'Kirish yoki ro\'yxatdan o\'tish', blockedH: 'Hisobingiz bloklangan', blockedP: "O'qituvchiga murojaat qiling.", out: 'Chiqish', synced: 'Natijalaringiz hisobingizga saqlandi',
-    welH: 'MatQalqonga xush kelibsiz', welP: "Google hisobingiz bilan kiring yoki ro'yxatdan o'ting: parol kerak emas. Natijalaringiz har qanday qurilmada saqlanadi, o'qituvchi esa darsni siz bilan birga olib boradi.", welG: "Google bilan kirish / ro'yxatdan o'tish", welS: 'Hisobsiz davom etish', welN: "Hisobsiz: natijalar faqat shu brauzerda saqlanadi.",
+    welH: 'MatQalqonga xush kelibsiz', welP: "Google hisobingiz bilan kiring yoki ro'yxatdan o'ting: parol kerak emas. Natijalaringiz har qanday qurilmada saqlanadi, o'qituvchi esa darsni siz bilan birga olib boradi.", welG: "Google bilan kirish / ro'yxatdan o'tish", welS: 'Hisobsiz davom etish', welN: "Hisobsiz: natijalar faqat shu brauzerda saqlanadi.", welB: "Doskada o'qituvchi: email va kod bilan kirish",
     prof: "Profilim", accIn: "Kirmagansiz. Kirsangiz, natijalaringiz har qanday qurilmada saqlanadi.", roles: { student: 'Talaba', teacher: "O'qituvchi", admin: 'Administrator', blocked: 'Bloklangan' } },
-  ru: { hwNew: 'Новое домашнее задание', signIn: 'Войти', admin: 'Панель', needH: 'Сначала войдите', needP: 'Преподаватель открыл сайт только для зарегистрированных студентов.', needB: 'Войти или зарегистрироваться', blockedH: 'Ваш аккаунт заблокирован', blockedP: 'Обратитесь к преподавателю.', out: 'Выйти', welH: 'Добро пожаловать в MatQalqon', welP: 'Войдите или зарегистрируйтесь через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве, а преподаватель ведёт занятие вместе с вами.', welG: 'Войти / зарегистрироваться через Google', welS: 'Продолжить без аккаунта', welN: 'Без аккаунта результаты хранятся только в этом браузере.',
+  ru: { hwNew: 'Новое домашнее задание', signIn: 'Войти', admin: 'Панель', needH: 'Сначала войдите', needP: 'Преподаватель открыл сайт только для зарегистрированных студентов.', needB: 'Войти или зарегистрироваться', blockedH: 'Ваш аккаунт заблокирован', blockedP: 'Обратитесь к преподавателю.', out: 'Выйти', welH: 'Добро пожаловать в MatQalqon', welP: 'Войдите или зарегистрируйтесь через аккаунт Google: пароль не нужен. Ваши результаты сохранятся на любом устройстве, а преподаватель ведёт занятие вместе с вами.', welG: 'Войти / зарегистрироваться через Google', welS: 'Продолжить без аккаунта', welN: 'Без аккаунта результаты хранятся только в этом браузере.', welB: 'Преподаватель у доски: вход по email и коду',
     prof: 'Мой профиль', accIn: 'Вы не вошли. Войдите, чтобы результаты сохранялись на любом устройстве.', roles: { student: 'Студент', teacher: 'Преподаватель', admin: 'Администратор', blocked: 'Заблокирован' }, synced: 'Ваши результаты сохранены в аккаунте' },
   en: { hwNew: 'New homework', signIn: 'Sign in', admin: 'Panel', needH: 'Please sign in first', needP: 'Your teacher has opened this site to registered students only.', needB: 'Sign in or sign up', blockedH: 'Your account is blocked', blockedP: 'Please contact your teacher.', out: 'Sign out', synced: 'Your progress is saved to your account',
-    welH: 'Welcome to MatQalqon', welP: 'Sign in or sign up with your Google account: no password needed. Your progress is kept on every device, and your teacher leads the class with you.', welG: 'Sign in / sign up with Google', welS: 'Continue without an account', welN: 'Without an account, progress stays in this browser only.',
+    welH: 'Welcome to MatQalqon', welP: 'Sign in or sign up with your Google account: no password needed. Your progress is kept on every device, and your teacher leads the class with you.', welG: 'Sign in / sign up with Google', welS: 'Continue without an account', welN: 'Without an account, progress stays in this browser only.', welB: 'Teacher at a board: sign in with email and code',
     prof: 'My profile', accIn: 'You are not signed in. Sign in to keep your progress on every device.', roles: { student: 'Student', teacher: 'Teacher', admin: 'Admin', blocked: 'Blocked' } } };
 const au = k => AU[B.LANG][k];
 // classes (supabase/schema.sql): anyone signed in creates a class and teaches it; students join with its code
@@ -68,7 +68,7 @@ function welcome() {
   const logo = document.querySelector('.brand svg');
   w.innerHTML = `<div class="lc"><div class="lg">${logo ? logo.outerHTML : ''}</div><h3>${au('welH')}</h3><p>${au('welP')}</p>`
     + `<a class="gb" id="welG" href="login.html?go=google&next=home">${GLOGO}<span>${au('welG')}</span></a>`
-    + `<button class="gs" id="welS">${au('welS')}</button><small>${au('welN')}</small></div>`;
+    + `<button class="gs" id="welS">${au('welS')}</button><small>${au('welN')}</small><a class="wb" id="welB" href="login.html?board=1">🖥 ${au('welB')}</a></div>`;
   $('welS').onclick = () => { try { sessionStorage.setItem('matqalqon-welcome', '1'); } catch (e) {} w.remove(); };
 }
 // the account part of the settings panel (app.js calls B.accPanel(el) when it opens)
@@ -83,7 +83,8 @@ B.accPanel = el => {
   el.querySelector('.em').textContent = ACC.user.email || ''; el.querySelector('.role').textContent = (au('roles')[role] || role) + (ACC.cls ? ' · ' + ACC.cls.name + ' (' + cu('role')[clsRole(ACC.cls)] + ')' : '');
   if (ACC.ok && ACC.prof && ACC.prof.role !== 'blocked') classPanel(el);
   else if (ACC.prof && ACC.prof.role !== 'blocked') { const d = document.createElement('div'); d.className = 'cls'; d.innerHTML = `<h4>${cu('h')}</h4><p></p>`; d.querySelector('p').textContent = cu(ACC.prof.role === 'admin' ? 'offA' : 'off'); el.appendChild(d); }
-  $('setOut').onclick = async () => { try { await ACC.sb.auth.signOut(); } catch (e) {} try { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('matqalqon-gout', '1'); sessionStorage.removeItem('matqalqon-welcome'); } catch (e) {} location.reload(); };
+  $('setOut').onclick = async () => { if (window.MQBoard && MQBoard.active()) { MQBoard.signOut(); return; }   // on a board: only this board's session
+    try { await ACC.sb.auth.signOut(); } catch (e) {} try { ['matqalqon-v1', 'matqalqon-teacher'].forEach(k => localStorage.removeItem(k)); localStorage.setItem('matqalqon-gout', '1'); sessionStorage.removeItem('matqalqon-welcome'); } catch (e) {} location.reload(); };
 };
 function relabel() { accChip(); gate(); welcome(); }
 
@@ -223,13 +224,14 @@ async function accountLocks() {
   try {
     const { createClient } = await import('@supabase/supabase-js');
     ACC.sb = createClient(c.supabaseUrl, c.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    if (window.MQBoard) MQBoard.start(() => ACC.sb.auth.signOut({ scope: 'local' }));   // a board session: 85 minutes, then signed out (app/web/board.js)
     const { data: cfg, error } = await ACC.sb.from('site_config').select('*').eq('id', 1).single();   // open, require_login and (newer schema) taught
     if (error || !cfg) return false;
     ACC.cfg = cfg; LOCK.db = SBDB;
     const { data: { session } } = await ACC.sb.auth.getSession();
     ACC.user = session ? session.user : null;
     if (ACC.user) {
-      try { localStorage.setItem('matqalqon-gacct', ACC.user.email || ''); localStorage.removeItem('matqalqon-gout'); } catch (e) {}   // remember this browser's account (also for sign-ins made before this existed)
+      if (!(window.MQBoard && MQBoard.active())) try { localStorage.setItem('matqalqon-gacct', ACC.user.email || ''); localStorage.removeItem('matqalqon-gout'); } catch (e) {}   // remember this browser's account (also for sign-ins made before this existed); never on a classroom board
       const { data: prof } = await ACC.sb.from('profiles').select('*').eq('id', ACC.user.id).maybeSingle();
       ACC.prof = prof || null;
       ACC.sb.rpc('touch_last_seen').then(() => {}, () => {});

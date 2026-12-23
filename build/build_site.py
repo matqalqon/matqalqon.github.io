@@ -47,7 +47,7 @@ def body(path):
     return s
 mod = ("import * as THREE from 'three';\nimport { OrbitControls } from 'three/addons/controls/OrbitControls.js';\n"
        "import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';\n"
-       + body('kit.js') + '\n' + body('scenes.js') + '\n' + body('interact.js') + '\nconst F = fmtN;\n' + body('glossary.js') + '\n' + body('app.js') + '\n' + body('account.js') + '\n' + body('voice.js'))
+       + body('kit.js') + '\n' + body('scenes.js') + '\n' + body('interact.js') + '\nconst F = fmtN;\n' + body('glossary.js') + '\n' + body('app.js') + '\n' + body('web/board.js') + '\n' + body('account.js') + '\n' + body('voice.js'))
 mod = mod.replace('/*TOPICS*/null', json.dumps(out, ensure_ascii=False)).replace('/*CHS*/null', json.dumps(chs, ensure_ascii=False)).replace('/*OPEN*/null', json.dumps([t['id'] for t in out if t['ch'] <= 3]))
 import content.bio.dental as DT0
 import content.bio.course as _BC   # the biology courses by year for the home page's Biology subject (each opens biology.html)
@@ -109,7 +109,7 @@ print('built index.html', len(t), 'topics', len(out))
 
 # account pages (sign up / sign in / profile, admin) and the website settings file
 mini = [dict(id=x['id'], ch=x['ch'], t=x['t']) for x in out]
-common = open(os.path.join(APP, 'web', 'common.js')).read()
+common = open(os.path.join(APP, 'web', 'board.js')).read() + '\n' + open(os.path.join(APP, 'web', 'common.js')).read()   # board sessions first: common.js starts them
 icon = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(APP, 'quiz', 'template.html')).read()).group(0)   # the same tab icon on every page
 hwjs = open(os.path.join(APP, 'web', 'hw.js')).read()   # homework: the teacher's tab in admin.html, the student's homework.html
 for name in ('login.html', 'admin.html', 'privacy.html', 'check.html', 'homework.html'):   # check.html: the screen check for classroom boards
