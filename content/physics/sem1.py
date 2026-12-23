@@ -196,3 +196,5 @@ from content.physics import mech as _mech
 TOPICS.extend(_mech.TOPICS)
 from content.physics import heat as _heat
 TOPICS.extend(_heat.TOPICS)
+from content.physics import elec as _elec
+TOPICS.extend(_elec.TOPICS)

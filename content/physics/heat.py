@@ -185,11 +185,11 @@ TOPICS.append(T(
            'In gases D ~ 10⁻⁵ m²/s, in liquids ~10⁻⁹ m²/s. Semiconductor devices are made by diffusing impurities into silicon wafers.')),
         (L("Issiqlik o'tkazuvchanlik", 'Теплопроводность', 'Heat conduction'),
          L("Harorat farqi bo'lsa, energiya issiqdan sovuqqa o'tadi: tez molekulalar to'qnashuvda sekinlariga energiya beradi. Furye qonuni: q = −κ·dT/dx (W/m²), κ — issiqlik o'tkazuvchanlik koeffitsiyenti. "
-           "Gazlarda κ = ⅓·ρ·c_V·⟨v⟩·λ. Havo yomon o'tkazgich (κ ≈ 0,026 W/(m·K)) — shuning uchun ikki qavatli oyna va paxta issiqni saqlaydi.",
+           "Gazlarda κ = ⅓·ρ·cᵥ·⟨v⟩·λ. Havo yomon o'tkazgich (κ ≈ 0,026 W/(m·K)) — shuning uchun ikki qavatli oyna va paxta issiqni saqlaydi.",
            'При разности температур энергия переходит от горячего к холодному: быстрые молекулы при столкновениях отдают энергию медленным. Закон Фурье: q = −κ·dT/dx (Вт/м²), κ — коэффициент теплопроводности. '
-           'В газах κ = ⅓·ρ·c_V·⟨v⟩·λ. Воздух — плохой проводник (κ ≈ 0,026 Вт/(м·К)), поэтому двойное окно и вата сохраняют тепло.',
+           'В газах κ = ⅓·ρ·cᵥ·⟨v⟩·λ. Воздух — плохой проводник (κ ≈ 0,026 Вт/(м·К)), поэтому двойное окно и вата сохраняют тепло.',
            'Where temperatures differ, energy flows from hot to cold as fast molecules give energy to slow ones in collisions. Fourier’s law: q = −κ·dT/dx (W/m²), κ being the thermal conductivity. '
-           'In gases κ = ⅓·ρ·c_V·⟨v⟩·λ. Air conducts poorly (κ ≈ 0.026 W/(m·K)), which is why double glazing and cotton wool keep heat in.')),
+           'In gases κ = ⅓·ρ·cᵥ·⟨v⟩·λ. Air conducts poorly (κ ≈ 0.026 W/(m·K)), which is why double glazing and cotton wool keep heat in.')),
         (L("Qovushqoqlik (ichki ishqalanish)", 'Вязкость (внутреннее трение)', 'Viscosity (internal friction)'),
          L("Gaz qatlamlari turli tezlikda oqsa, molekulalar qatlamlar orasida o'tib impuls tashiydi va tez qatlamni sekinlashtiradi. Nyuton qonuni: F = η·S·dv/dz, "
            "dinamik qovushqoqlik η = ⅓·ρ·⟨v⟩·λ (Pa·s). Havoda η ≈ 1,8·10⁻⁵ Pa·s. Qizig'i: gaz qovushqoqligi bosimga deyarli bog'liq emas, harorat bilan esa ortadi.",
@@ -415,25 +415,25 @@ TOPICS.append(T(
       'in each, the heat capacities of a gas and Poisson’s equation.'),
     [
         (L("Gazning issiqlik sig'imi", 'Теплоёмкость газа', 'Heat capacity of a gas'),
-         L("Molyar issiqlik sig'imi C = δQ/(ν·dT) jarayonga bog'liq. O'zgarmas hajmda C_V = (i/2)·R, o'zgarmas bosimda C_p = C_V + R (Mayer tenglamasi). "
-           "Nisbat γ = C_p/C_V = (i + 2)/i: bir atomli gazda 5/3, ikki atomlida (havo) 7/5 = 1,4.",
-           'Молярная теплоёмкость C = δQ/(ν·dT) зависит от процесса. При постоянном объёме C_V = (i/2)·R, при постоянном давлении C_p = C_V + R (уравнение Майера). '
-           'Отношение γ = C_p/C_V = (i + 2)/i: у одноатомного газа 5/3, у двухатомного (воздух) 7/5 = 1,4.',
-           'The molar heat capacity C = δQ/(ν·dT) depends on the process. At constant volume C_V = (i/2)·R; at constant pressure C_p = C_V + R (Mayer’s relation). '
-           'The ratio γ = C_p/C_V = (i + 2)/i: 5/3 for a monatomic gas, 7/5 = 1.4 for a diatomic one such as air.')),
+         L("Molyar issiqlik sig'imi C = δQ/(ν·dT) jarayonga bog'liq. O'zgarmas hajmda Cᵥ = (i/2)·R, o'zgarmas bosimda Cₚ = Cᵥ + R (Mayer tenglamasi). "
+           "Nisbat γ = Cₚ/Cᵥ = (i + 2)/i: bir atomli gazda 5/3, ikki atomlida (havo) 7/5 = 1,4.",
+           'Молярная теплоёмкость C = δQ/(ν·dT) зависит от процесса. При постоянном объёме Cᵥ = (i/2)·R, при постоянном давлении Cₚ = Cᵥ + R (уравнение Майера). '
+           'Отношение γ = Cₚ/Cᵥ = (i + 2)/i: у одноатомного газа 5/3, у двухатомного (воздух) 7/5 = 1,4.',
+           'The molar heat capacity C = δQ/(ν·dT) depends on the process. At constant volume Cᵥ = (i/2)·R; at constant pressure Cₚ = Cᵥ + R (Mayer’s relation). '
+           'The ratio γ = Cₚ/Cᵥ = (i + 2)/i: 5/3 for a monatomic gas, 7/5 = 1.4 for a diatomic one such as air.')),
         (L("Izoxorik jarayon (V = const)", 'Изохорный процесс (V = const)', 'Isochoric process (V = const)'),
-         L("Hajm o'zgarmaydi — ish bajarilmaydi: A = 0. Hamma issiqlik ichki energiyaga ketadi: Q = ΔU = ν·C_V·ΔT. Bosim haroratga proporsional: p/T = const. "
+         L("Hajm o'zgarmaydi — ish bajarilmaydi: A = 0. Hamma issiqlik ichki energiyaga ketadi: Q = ΔU = ν·Cᵥ·ΔT. Bosim haroratga proporsional: p/T = const. "
            "p–V diagrammada — vertikal chiziq.",
-           'Объём не меняется — работа не совершается: A = 0. Вся теплота идёт на внутреннюю энергию: Q = ΔU = ν·C_V·ΔT. Давление пропорционально температуре: p/T = const. '
+           'Объём не меняется — работа не совершается: A = 0. Вся теплота идёт на внутреннюю энергию: Q = ΔU = ν·Cᵥ·ΔT. Давление пропорционально температуре: p/T = const. '
            'На p–V диаграмме — вертикальная прямая.',
-           'The volume does not change, so no work is done: A = 0. All the heat goes into internal energy: Q = ΔU = ν·C_V·ΔT. The pressure is proportional to the temperature: p/T = const. '
+           'The volume does not change, so no work is done: A = 0. All the heat goes into internal energy: Q = ΔU = ν·Cᵥ·ΔT. The pressure is proportional to the temperature: p/T = const. '
            'On the p–V diagram it is a vertical line.')),
         (L("Izobarik jarayon (p = const)", 'Изобарный процесс (p = const)', 'Isobaric process (p = const)'),
-         L("Gaz kengayib ish bajaradi: A = p·ΔV = ν·R·ΔT. Issiqlik Q = ν·C_p·ΔT ichki energiyaga va ishga bo'linadi: Q = ΔU + pΔV. "
+         L("Gaz kengayib ish bajaradi: A = p·ΔV = ν·R·ΔT. Issiqlik Q = ν·Cₚ·ΔT ichki energiyaga va ishga bo'linadi: Q = ΔU + pΔV. "
            "Shuning uchun gazni o'zgarmas bosimda isitish uchun o'zgarmas hajmdagidan ko'proq issiqlik kerak. p–V diagrammada — gorizontal chiziq.",
-           'Газ расширяется и совершает работу: A = p·ΔV = ν·R·ΔT. Теплота Q = ν·C_p·ΔT делится между внутренней энергией и работой: Q = ΔU + pΔV. '
+           'Газ расширяется и совершает работу: A = p·ΔV = ν·R·ΔT. Теплота Q = ν·Cₚ·ΔT делится между внутренней энергией и работой: Q = ΔU + pΔV. '
            'Поэтому для нагрева газа при постоянном давлении нужно больше теплоты, чем при постоянном объёме. На p–V диаграмме — горизонтальная прямая.',
-           'The gas expands and does work: A = p·ΔV = ν·R·ΔT. The heat Q = ν·C_p·ΔT is split between internal energy and work: Q = ΔU + pΔV. '
+           'The gas expands and does work: A = p·ΔV = ν·R·ΔT. The heat Q = ν·Cₚ·ΔT is split between internal energy and work: Q = ΔU + pΔV. '
            'That is why heating a gas at constant pressure takes more heat than at constant volume. On the p–V diagram it is a horizontal line.')),
         (L("Izotermik jarayon (T = const)", 'Изотермический процесс (T = const)', 'Isothermal process (T = const)'),
          L("Harorat o'zgarmaydi — ideal gazning ichki energiyasi ham: ΔU = 0. Olingan hamma issiqlik ishga aylanadi: Q = A = ν·R·T·ln(V₂/V₁). "
@@ -452,7 +452,7 @@ TOPICS.append(T(
     ],
     PAGE('Q = ΔU + A',
          [('Q', L('olingan issiqlik, J', 'полученная теплота, Дж', 'heat taken in, J')), ('ΔU', L("ichki energiya o'zgarishi, J", 'изменение внутренней энергии, Дж', 'change of internal energy, J')),
-          ('A', L('gaz bajargan ish, J', 'работа газа, Дж', 'work done by the gas, J')), ('γ', L('C_p / C_V (havo 1,4)', 'C_p / C_V (воздух 1,4)', 'C_p / C_V (air 1.4)'))],
+          ('A', L('gaz bajargan ish, J', 'работа газа, Дж', 'work done by the gas, J')), ('γ', L('Cₚ / Cᵥ (havo 1,4)', 'Cₚ / Cᵥ (воздух 1,4)', 'Cₚ / Cᵥ (air 1.4)'))],
          L("Qaysi jarayonda gazga berilgan hamma issiqlik ishga aylanadi?",
            'В каком процессе вся переданная газу теплота превращается в работу?',
            'In which process does all the heat given to the gas become work?'),
@@ -516,11 +516,11 @@ TOPICS.append(T(
         Q(L("Adiabatik siqilishda gaz harorati:", 'Температура газа при адиабатном сжатии:', 'In an adiabatic compression the gas temperature:'),
           [L('ortadi', 'растёт', 'rises'), L('kamayadi', 'падает', 'falls'), L("o'zgarmaydi", 'не меняется', 'stays the same'), L('nolga tushadi', 'падает до нуля', 'drops to zero')], 0,
           L("Q = 0, tashqi ish ΔU ga ketadi: ichki energiya va harorat ortadi.", 'Q = 0, внешняя работа идёт на ΔU: внутренняя энергия и температура растут.', 'Q = 0, the outside work goes into ΔU, so the internal energy and temperature rise.')),
-        Q(L("Havo uchun γ = C_p/C_V:", 'Для воздуха γ = C_p/C_V:', 'For air γ = C_p/C_V is:'),
+        Q(L("Havo uchun γ = Cₚ/Cᵥ:", 'Для воздуха γ = Cₚ/Cᵥ:', 'For air γ = Cₚ/Cᵥ is:'),
           [L('1,4', '1,4', '1.4'), L('1,67', '1,67', '1.67'), L('1', '1', '1'), L('2', '2', '2')], 0,
           L("Ikki atomli gaz: i = 5, γ = 7/5.", 'Двухатомный газ: i = 5, γ = 7/5.', 'A diatomic gas: i = 5, γ = 7/5.')),
         Q(L("Mayer tenglamasi:", 'Уравнение Майера:', 'Mayer’s relation:'),
-          [L('C_p = C_V + R', 'C_p = C_V + R', 'C_p = C_V + R'), L('C_p = C_V', 'C_p = C_V', 'C_p = C_V'), L('C_p = γR', 'C_p = γR', 'C_p = γR'), L('C_V = C_p + R', 'C_V = C_p + R', 'C_V = C_p + R')], 0,
+          [L('Cₚ = Cᵥ + R', 'Cₚ = Cᵥ + R', 'Cₚ = Cᵥ + R'), L('Cₚ = Cᵥ', 'Cₚ = Cᵥ', 'Cₚ = Cᵥ'), L('Cₚ = γR', 'Cₚ = γR', 'Cₚ = γR'), L('Cᵥ = Cₚ + R', 'Cᵥ = Cₚ + R', 'Cᵥ = Cₚ + R')], 0,
           L("O'zgarmas bosimda qo'shimcha R·ΔT ish bajariladi.", 'При постоянном давлении совершается дополнительная работа R·ΔT.', 'At constant pressure an extra R·ΔT of work is done.')),
         Q(L("p–V diagrammada izobara:", 'Изобара на p–V диаграмме:', 'On the p–V diagram an isobar is:'),
           [L('gorizontal chiziq', 'горизонтальная прямая', 'a horizontal line'), L('vertikal chiziq', 'вертикальная прямая', 'a vertical line'), L('giperbola', 'гипербола', 'a hyperbola'), L('parabola', 'парабола', 'a parabola')], 0,
