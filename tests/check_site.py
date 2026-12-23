@@ -325,8 +325,12 @@ async def composer(b):
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    check('home: three subject cards (Mathematics, Biology, History), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 3 and await pg.locator('#homeP .sjb.math.on').count() == 1
+    check('home: four subject cards (Mathematics, Biology, History, Physics), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 4 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
+    await pg.click('#homePT'); await pg.wait_for_timeout(200)
+    check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)
+    await pg.click('#homeP .chb[data-co="phys:s1"]'); await pg.wait_for_timeout(200)
+    check('home: semester 1 lists 18 lectures linked to physics.html', await pg.locator('#homeP a.hc[href^="physics.html#s1."]').count() == 18)
     await pg.click('#homeBT'); await pg.wait_for_timeout(200)
     await pg.click('#homeP .chb[data-co="bio:oan"]'); await pg.wait_for_timeout(200)
     check('home: Biology lists the university courses in the maths design, each topic opening the biology explorer', await pg.locator('#homeP .chb[data-co^="bio:"]').count() == 6 and await pg.locator('#homeP .chb:not([data-co])').count() == 0
