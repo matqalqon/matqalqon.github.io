@@ -104,10 +104,10 @@
       const a1 = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 7, 12), brass); a1.position.copy(LP).add(new THREE.Vector3(.9, 3.6, 0)); a1.rotation.z = -.26;
       const a2 = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 5, 12), brass); a2.position.copy(LP).add(new THREE.Vector3(3.6, 7.6, .4)); a2.rotation.z = -1.05;
       const joint = new THREE.Mesh(new THREE.SphereGeometry(.25, 12, 10), brass); joint.position.copy(LP).add(new THREE.Vector3(1.8, 6.9, .2));
-      const shade = new THREE.Mesh(new THREE.CylinderGeometry(.7, 2, 2.2, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x1f5d3a, roughness: .25, metalness: .3, side: THREE.DoubleSide })); shade.position.copy(LP).add(new THREE.Vector3(6, 8, .6)); shade.rotation.z = .5;
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(.45, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff3d0 })); bulb.position.copy(shade.position).add(new THREE.Vector3(.35, -.55, 0));
+      const shade = new THREE.Mesh(new THREE.CylinderGeometry(.7, 2, 2.2, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x1f5d3a, roughness: .25, metalness: .3, side: THREE.DoubleSide })); shade.position.copy(LP).add(new THREE.Vector3(6, 8, .6)); shade.rotation.set(0, -.14, 1.25);   // turned to the calendar (owner: the light belongs on the date)
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(.45, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff3d0 })); bulb.position.copy(shade.position).add(new THREE.Vector3(.55, -.2, .08));
       [base, a1, a2, joint, shade].forEach(m => { m.castShadow = true; s.add(m); }); s.add(bulb); }
-    const lamp = new THREE.SpotLight(0xffe2b0, 320, 60, .75, .55, 1.4); lamp.position.copy(LP).add(new THREE.Vector3(6.4, 7.6, .6)); lamp.target.position.set(-2, 0, 3); lamp.castShadow = true; s.add(lamp, lamp.target);
+    const lamp = new THREE.SpotLight(0xffe2b0, 320, 60, .75, .55, 1.4); lamp.position.copy(LP).add(new THREE.Vector3(6.4, 7.6, .6)); lamp.target.position.set(0, 5.2, -.3); lamp.angle = .42; lamp.castShadow = true; s.add(lamp, lamp.target);
     // a porcelain mug with a handle, tea inside, on a saucer; steam rises
     const CUP = new THREE.Vector3(-11, 0, 5), china = new THREE.MeshPhysicalMaterial({ color: 0xf6f3ee, roughness: .18, clearcoat: .8, clearcoatRoughness: .1 });
     { const prof = [[0, 0], [.85, 0], [.95, .08], [1, .3], [1.08, 1.6], [1.12, 2.3], [1.05, 2.32], [.98, 1.6], [.9, .35], [0, .3]].map(([x, y]) => new THREE.Vector2(x, y));
@@ -529,7 +529,8 @@
     const inlay = new THREE.Mesh(new THREE.BoxGeometry(44.4, .02, 28.4), new THREE.MeshStandardMaterial({ map: woodTex('#6b4020', '#3a200d'), roughness: .5 })); inlay.position.y = .005; inlay.receiveShadow = true; s.add(inlay);
     const matTop = new THREE.Mesh(new RoundedBoxGeometry(22, .12, 14, 2, .05), new THREE.MeshStandardMaterial({ map: grain(256, 256, '#2f4a32', ['#263d29', '#3a5a3d'], 900, 2), roughness: .8 })); matTop.position.set(0, .06, .3); matTop.receiveShadow = true; s.add(matTop);
     // the open book: leather boards, a page block and the two open pages
-    const leather = mat('#5b1f17', { roughness: .6 }), cover = new THREE.Mesh(new RoundedBoxGeometry(2 * W + .8, .35, H + .7, 2, .12), leather); cover.position.y = .3; cover.castShadow = true; s.add(cover);
+    // owner 2026-12-23: the wide board under the book looked like a wooden frame; thin covers that just show at the edges now
+    const leather = mat('#5b1f17', { roughness: .6 }); [-1, 1].forEach(k => { const cv = new THREE.Mesh(new RoundedBoxGeometry(W + .12, .1, H + .24, 2, .04), leather); cv.position.set(k * (W / 2 + .05), .26, 0); cv.castShadow = true; s.add(cv); });
     const block = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .2, .5, H + .1), mat('#e8dbb8', { roughness: .9 })); block.position.y = .55; block.castShadow = true; s.add(block);
     const pageMat = t => new THREE.MeshStandardMaterial({ map: t, roughness: .9 });
     const L0 = new THREE.Mesh(new THREE.PlaneGeometry(W, H), pageMat(leftPage(-1))), R0 = new THREE.Mesh(new THREE.PlaneGeometry(W, H), pageMat(rightPage(0)));
@@ -609,18 +610,22 @@
       // the perforated edge
       g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 25) { [0, h].forEach(y => { g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.fill(); }); } for (let y = 0; y <= h; y += 25) { [0, w].forEach(x => { g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.fill(); }); } });
     const slot = k => new THREE.Vector3(-AW / 2 + 1.2 + GX / 2 + (k % cols) * GX, .63, -AH / 2 + 1.6 + GY / 2 + Math.floor(k / cols) * GY);
-    const ST2 = ev.map((e, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshStandardMaterial({ map: stampTex(e), transparent: true, alphaTest: .5, roughness: .6, side: THREE.DoubleSide }));
+    const ST2 = ev.map((e, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshStandardMaterial({ map: stampTex(e), alphaTest: .5, roughness: .6, side: THREE.DoubleSide }));   // opaque: a transparent stamp vanished under the lens (owner, photo 10)
       m.rotation.x = -PI / 2; m.castShadow = true; m.visible = false; s.add(m); return { m, on: false, rz: (Math.random() - .5) * .08 }; });
     // the magnifying glass
-    const mag = new THREE.Group(), lens = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .12, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, transmission: .95, transparent: true, opacity: .25, thickness: .4 }));
+    const mag = new THREE.Group(), lens = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .12, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, clearcoat: 1, transparent: true, opacity: .12, depthWrite: false }));
     const rim = new THREE.Mesh(new THREE.TorusGeometry(2.25, .14, 12, 48), mat('#b08d57', { metalness: .85, roughness: .25 })); rim.rotation.x = PI / 2;
     const handle = new THREE.Mesh(new THREE.CylinderGeometry(.22, .26, 4, 12), mat('#3b2412')); handle.rotation.z = PI / 2; handle.position.set(4.3, 0, 0); mag.add(lens, rim, handle); mag.position.set(AW, 3.2, 0); s.add(mag);
+    // what the lens shows: the middle of the stamp under it, twice as big
+    const zg = new THREE.CircleGeometry(2.12, 48); zg.rotateX(-PI / 2); const zoom = new THREE.Mesh(zg, new THREE.MeshBasicMaterial({ toneMapped: false })); zoom.position.y = -.07; zoom.visible = false; mag.add(zoom);
+    const zoomOn = k => { const st = ST2[k], uv = zg.attributes.uv, pa = zg.attributes.position; if (!st) { zoom.visible = false; return; } zoom.material.map = st.m.material.map; zoom.material.needsUpdate = true;
+      for (let j = 0; j < uv.count; j++) { uv.setXY(j, .5 + pa.getX(j) / (2 * SW), .5 - pa.getZ(j) / (2 * SH) + .1); } uv.needsUpdate = true; zoom.visible = true; };
     const Ls = tlLabels(ev, i => slot(i).clone().add(new THREE.Vector3(0, 1.5, -SH / 2 - .4)), 'tlc');
     function go(i, dur = 1500) { tlMark(Ls, i); Ls.forEach((L2, k) => { L2.a = k === i ? 1 : 0; });
       ST2.forEach((st, k) => { const want = k <= i; if (want === st.on) return; st.on = want; const to = slot(k);
         if (want) { st.m.visible = true; const from = to.clone().add(new THREE.Vector3(6, 9, 8)); tween(dur ? 900 : 1, q => { st.m.position.lerpVectors(from, to, ease(q)); st.m.position.y = to.y + Math.sin(q * PI) * 2 + (1 - q) * 0; st.m.rotation.z = st.rz + (1 - q) * 1.2; }, dur ? (k === i ? 200 : 0) : 0); }
         else st.m.visible = false; });
-      const p = slot(i); tween(dur ? 1200 : 1, q => { mag.position.lerp(new THREE.Vector3(p.x + .4, 3, p.z + .2), q); }, dur ? 700 : 0);
+      const p = slot(i); zoom.visible = false; tween(dur ? 1200 : 1, q => { mag.position.lerp(new THREE.Vector3(p.x, 3, p.z - .4), q); }, dur ? 700 : 0, () => zoomOn(i));
       camAt(new THREE.Vector3(p.x * .55, 15, p.z + 13), new THREE.Vector3(p.x * .55, 0, p.z * .6), dur);
     }
     return tlOut(s, go, t => { mag.position.y = 3 + Math.sin(t * 1.4) * .15; }, sc, { min: 5, far: 300 });
@@ -629,27 +634,44 @@
   // ------------------------------------------------------------------------------------------- chart: medals
   // data = [gold, silver, bronze]: each kind is a column of medals laid one by one; the step with tot shows the sum and the rank
   STY.bars.medals = sc => {
-    const s = stage('#101826', 0, 0); s.fog = null; s.background = skyTex('#1d2c48', '#070b14'); dim(s, .4, 1.4);
-    const C = ['#e8b923', '#c8ccd4', '#c07a3a'], fl = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ color: 0x141d2e, roughness: .3, metalness: .5 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; s.add(fl);
-    const spot = new THREE.SpotLight(0xffffff, 900, 80, .5, .6, 1.5); spot.position.set(0, 30, 10); spot.castShadow = true; s.add(spot, spot.target);
-    const coinG = new THREE.CylinderGeometry(.9, .9, .16, 40), D = sc.data.map(d => d[1]);
-    const COL = D.map((v, k) => { const m = new THREE.InstancedMesh(coinG, new THREE.MeshStandardMaterial({ color: col(C[k]), metalness: .9, roughness: .25 }), v); m.count = 0; m.castShadow = true; s.add(m); return { m, x: (k - 1) * 5, v, shown: 0 }; });
-    const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion();
-    const put = (c, j) => { Mx.compose(new THREE.Vector3(c.x + Math.sin(j * 1.7) * .05, .1 + j * .18, Math.cos(j * 1.3) * .05), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), j * .7), new THREE.Vector3(1, 1, 1)); c.m.setMatrixAt(j, Mx); };
-    // a big medal on its ribbon, in the flag's colours
-    const big = new THREE.Group(), disc = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .3, 64), new THREE.MeshStandardMaterial({ color: col(C[0]), metalness: 1, roughness: .2 })); disc.rotation.x = PI / 2;
-    const rib = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 5), new THREE.MeshStandardMaterial({ map: canvasTex(64, 200, (g, w, h) => { [['#1eb5e6', 0], ['#ffffff', 1], ['#1eaa3a', 2]].forEach(([c, k]) => { g.fillStyle = c; g.fillRect(k * w / 3, 0, w / 3, h); }); }), side: THREE.DoubleSide }));
-    rib.position.y = 4.4; big.add(disc, rib); big.position.set(0, 14, -6); big.visible = false; s.add(big);
-    const Lc = COL.map((c, k) => { const L2 = lab(`<b>0</b>`, () => new THREE.Vector3(c.x, .5 + c.shown * .18 + .8, 0), 'val'); L2.a = 0; return L2; });
-    const Ln = sc.data.map((d, k) => { const L2 = lab(esc(tx(d[0])), new THREE.Vector3(COL[k].x, -.2, 2.2), 'bn'); L2.a = .8; return L2; });
-    const Lt = lab('', new THREE.Vector3(0, 19.5, -6), 'val'); Lt.a = 0;
+    // owner, 2026-12-23: the coin stacks lagged, did not look like medals, the hall was dark and empty, and a circle on top said nothing.
+    // Now: a bright hall, three medals on ribbons in the flag's colours hung on a stand; each swings in and its count runs up under it;
+    // the last step shows the total and the place on a board.
+    const s = stage('#eaf1f7', 0, 0); s.fog = null; s.background = skyTex('#f6f9fc', '#cfdceb', '#e6eef6'); dim(s, 1, 1.6); s.environment = envMap(); s.environmentIntensity = .9;
+    const C = ['#e8b923', '#c8ccd4', '#c07a3a'], D = sc.data.map(d => d[1]), N = D.length, X = k => (k - (N - 1) / 2) * 6.4;
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(60, 96), mat('#dde6ee', { roughness: .45 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; s.add(fl);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(80, 34), new THREE.MeshStandardMaterial({ map: canvasTex(1024, 436, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0b4f8a'); gr.addColorStop(1, '#1a73b8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 2; for (let r = 40; r < 900; r += 36) { g.beginPath(); g.arc(w / 2, h * 1.3, r, PI, 2 * PI); g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.textAlign = 'center'; g.font = `900 46px ${FONT}`; g.fillText(tx({ uz: 'XIV Osiyo o\'yinlari · Pusan, 2002', ru: 'XIV Азиатские игры · Пусан, 2002', en: '14th Asian Games · Busan, 2002' }), w / 2, 70); }), roughness: .8 }));
+    back.position.set(0, 15, -8); s.add(back);
+    // the stand: two posts and a bar
+    const brass = mat('#c9a227', { metalness: .85, roughness: .3 }), bar = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, N * 6.4 + 2, 16), brass); bar.rotation.z = PI / 2; bar.position.set(0, 12, -1); s.add(bar);
+    [-1, 1].forEach(k => { const post = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, 12, 16), brass); post.position.set(k * (N * 3.2 + 1), 6, -1); post.castShadow = true; const ft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.2, .3, 24), brass); ft.position.set(k * (N * 3.2 + 1), .15, -1); s.add(post, ft); });
+    // a medal face: rim, laurel, the games and the year (embossed with the same picture as a bump map)
+    const face = (c, rev) => canvasTex(512, 512, (g, w, h) => { const r = w / 2; g.translate(r, r); g.rotate(-PI / 2); g.translate(-r, -r); const gr = g.createRadialGradient(r * .7, r * .6, r * .1, r, r, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.5, c); gr.addColorStop(1, '#3a3a3a'); g.fillStyle = gr; g.beginPath(); g.arc(r, r, r, 0, 6.283); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 14; g.beginPath(); g.arc(r, r, r - 22, 0, 6.283); g.stroke(); g.lineWidth = 4; g.beginPath(); g.arc(r, r, r - 60, 0, 6.283); g.stroke();
+      g.fillStyle = 'rgba(0,0,0,.28)'; for (let sd = -1; sd <= 1; sd += 2) for (let k = 0; k < 11; k++) { const a = PI / 2 + sd * (.35 + k * .2), x = r + Math.cos(a) * (r - 95), y = r + Math.sin(a) * (r - 95); g.save(); g.translate(x, y); g.rotate(a + sd * .9); g.beginPath(); g.ellipse(0, 0, 22, 9, 0, 0, 6.283); g.fill(); g.restore(); }
+      g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.45)'; g.font = `900 64px ${FONT}`; g.fillText(rev ? '2002' : 'BUSAN', r, r - 4); g.font = `800 34px ${FONT}`; g.fillText(rev ? 'ASIAN GAMES' : '2002', r, r + 50); });
+    const ribbonT = canvasTex(96, 256, (g, w, h) => { [['#1eb5e6', 0, .3], ['#ce1126', .3, .04], ['#ffffff', .34, .32], ['#ce1126', .66, .04], ['#1eb53a', .7, .3]].forEach(([c, a, b]) => { g.fillStyle = c; g.fillRect(a * w, 0, b * w + 1, h); }); });
+    const M = D.map((v, k) => { const g = new THREE.Group(), t = face(C[k]);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, .28, 72), [new THREE.MeshStandardMaterial({ color: col(C[k]), metalness: .95, roughness: .25 }), new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 2, color: col(C[k]), metalness: .8, roughness: .3 }), new THREE.MeshStandardMaterial({ map: t, color: col(C[k]), metalness: .8, roughness: .3 })]);
+      disc.rotation.x = PI / 2; disc.castShadow = true; const loop = new THREE.Mesh(new THREE.TorusGeometry(.35, .09, 10, 24), mat(C[k], { metalness: .9, roughness: .3 })); loop.position.y = 2.3;
+      const rib = [-1, 1].map(sd => { const r = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 6), new THREE.MeshStandardMaterial({ map: ribbonT, side: THREE.DoubleSide, roughness: .7 })); r.position.set(sd * .55, 5.3, -.05); r.rotation.z = sd * .16; return r; });
+      const piv = new THREE.Group(); piv.position.set(X(k), 12, -1); g.position.y = -8.3; g.add(disc, loop, ...rib); piv.add(g); piv.visible = false; s.add(piv);
+      const L2 = lab('', new THREE.Vector3(X(k), -1.4, 4), 'val huge'); L2.a = 0; L2.e.style.color = ['#8a6a00', '#5e6670', '#8a4a18'][k] || '#333'; L2.e.style.textShadow = 'none';
+      const Ln = lab(`<b>${esc(tx(sc.data[k][0]))}</b>`, new THREE.Vector3(X(k), 1.0, 1.2), 'bn'); Ln.a = 0;
+      return { piv, g, L2, Ln, v, n: 0, on: false, sw: 0 }; });
+    const board = lab('', new THREE.Vector3(0, 15.2, -1), 'val huge'); board.a = 0; board.e.style.color = '#fff';
     function go(i, dur = 1300) { const on = onB(sc, i), st = sc.st[i] || {};
-      COL.forEach((c, k) => { const want = on.has(k) ? c.v : 0, a = c.shown; if (want === a) return; const start = k === 0 || !on.has(0) || a ? 0 : 0;
-        tween(dur ? Math.max(600, Math.abs(want - a) * 70) : 1, q => { const nn = Math.round(a + (want - a) * q); for (let j = 0; j < nn; j++) put(c, j); c.m.count = nn; c.m.instanceMatrix.needsUpdate = true; c.shown = nn; Lc[k].e.innerHTML = `<b>${nn}</b>`; Lc[k].a = nn ? 1 : 0; }, start); });
-      big.visible = !!st.tot; Lt.e.innerHTML = st.tot ? `<b>${D.reduce((x, y) => x + y, 0)} · 5</b>` : ''; Lt.a = st.tot ? 1 : 0;
-      camAt(st.tot ? new THREE.Vector3(0, 12, 26) : new THREE.Vector3(0, 7, 17), new THREE.Vector3(0, st.tot ? 7 : 2.5, 0), dur); }
-    return barsOut(s, go, t => { big.rotation.y = Math.sin(t * .8) * .5; }, sc, { min: 6, far: 200 });
+      M.forEach((m, k) => { const want = on.has(k); if (want === m.on) return; m.on = want; m.Ln.a = want ? 1 : 0; m.L2.a = want ? 1 : 0;
+        if (want) { m.piv.visible = true; m.sw = 1; tween(dur ? 900 : 1, q => { m.piv.rotation.x = (1 - ease(q)) * -1.4; }, 0);
+          tween(dur ? 1600 : 1, q => { m.n = Math.round(m.v * q); m.L2.e.innerHTML = `${m.n}`; }, dur ? 500 : 0); }
+        else { m.piv.visible = false; m.n = 0; } });
+      board.e.innerHTML = st.tot ? `${D.reduce((x, y) => x + y, 0)} ${esc(tx({ uz: 'medal', ru: 'медаль', en: 'medals' }))} · 5-${esc(tx({ uz: "o'rin", ru: 'е место', en: 'th place' }))}` : ''; board.a = st.tot ? 1 : 0;
+      camAt(new THREE.Vector3(0, 7, 30), new THREE.Vector3(0, 6, 0), dur); }
+    return barsOut(s, go, t => { M.forEach((m, k) => { if (m.on) m.piv.rotation.z = Math.sin(t * 1.3 + k) * .03; m.g.rotation.y = Math.sin(t * .7 + k * 2) * .35; }); }, sc, { min: 8, far: 200 });
   };
+
 
   // =============================================================================================== DIAGRAM STYLES
   // shared: the step's lit nodes, a node's position, and the node with the most links (the hub)

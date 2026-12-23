@@ -1026,7 +1026,7 @@ function histStage(o) {
       vm.count = c; vm.instanceMatrix.needsUpdate = true;
       hud(now);
     }
-    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 700 };
+    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 700, max: 190, box: [-90, 90, -65, 65] };
   }
   // the 2D battle: a staff map seen from above, units as blocks with the usual symbols, arrows for the moves
   function batSVG(sc, i) {
@@ -1075,7 +1075,9 @@ function histStage(o) {
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov); flat = document.createElement('div'); flat.className = 'h2d'; box.appendChild(flat);
     cam = new THREE.PerspectiveCamera(40, 1.6, .1, 1000); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI * .49;
     ctl.addEventListener('end', () => setTimeout(() => { if (!WANT) return; const r = cam.position.distanceTo(ctl.target) / WANT; if (Math.abs(r - 1) > .04) { ZOOM = clamp(ZOOM * r, .25, 6); WANT = cam.position.distanceTo(ctl.target); } }, 300));
-    const mk = (STY[sc.k] && STY[sc.k][sc.style]) || MAKE[sc.k] || schScene; SC = mk(sc); SC.view = sc.view; scene = SC.s; cam.far = SC.far || 600; ctl.minDistance = SC.min || 4; ctl.maxDistance = (SC.far || 600) * .6;
+    const mk = (STY[sc.k] && STY[sc.k][sc.style]) || MAKE[sc.k] || schScene; SC = mk(sc); SC.view = sc.view; scene = SC.s; cam.far = SC.far || 600; ctl.minDistance = SC.min || 4; ctl.maxDistance = SC.max || (SC.far || 600) * .6;
+    // a scene may keep the view on its field: the target stays in box [x0, x1, z0, z1] (owner 2026-12-23: no zooming out of the battle)
+    if (SC.box) { const [x0, x1, z0, z1] = SC.box; ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, x0, x1), cz = clamp(t.z, z0, z1); if (cx !== t.x || cz !== t.z) { const dx = cx - t.x, dz = cz - t.z; t.x = cx; t.z = cz; cam.position.x += dx; cam.position.z += dz; } }); }
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
     // labels on a dark scene are light (night map, hologram, space, the blueprint, the dusk city...)
     let lum = 1; const bg = scene.background; if (bg && bg.isColor) lum = .3 * bg.r + .59 * bg.g + .11 * bg.b;
