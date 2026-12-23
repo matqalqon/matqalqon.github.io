@@ -386,18 +386,35 @@ T(id='yot2', ic='🏛️',
 T(id='yot3', ic='⏳',
   t=L("XX asrning ziddiyatli jarayonlari va mustaqillik arafasi", "Противоречивые процессы XX века и канун независимости", "The 20th century's troubled years and the eve of independence"),
   why=L("XX asrning 50-80-yillarida ma'muriy-buyruqbozlik tizimi qaror topgan edi; 80-yillarda SSSR iqtisodiy va siyosiy inqirozga "
-        "uchradi. \"Paxta ishi\" \"o'zbek ishi\"ga aylantirildi, 1989 yilda Farg'ona fojiasi yuz berdi. Shu og'ir sharoitda O'zbekiston "
+        "uchradi. \"Paxta ishi\" \"o'zbek ishi\"ga aylantirildi. Shu og'ir sharoitda O'zbekiston "
         "qadam-baqadam iqtisodiy va siyosiy suverenitet sari bordi: davlat tili, prezidentlik, Mustaqillik deklaratsiyasi va nihoyat "
         "1991 yil 31 avgust.",
         "В 1950–1980-е годы утвердилась административно-командная система; в 80-е СССР охватил экономический и политический кризис. "
-        "«Хлопковое дело» превратили в «узбекское дело», в 1989 году случилась ферганская трагедия. В этих тяжёлых условиях Узбекистан "
+        "«Хлопковое дело» превратили в «узбекское дело». В этих тяжёлых условиях Узбекистан "
         "шаг за шагом шёл к экономическому и политическому суверенитету: государственный язык, президентство, Декларация независимости "
         "и, наконец, 31 августа 1991 года.",
         "In the 1950s-80s the command-administrative system took hold; in the 1980s the USSR fell into an economic and political crisis. "
-        "The \"cotton affair\" was turned into the \"Uzbek affair\", and in 1989 the Fergana tragedy happened. In these hard conditions "
+        "The \"cotton affair\" was turned into the \"Uzbek affair\". In these hard conditions "
         "Uzbekistan moved step by step towards economic and political sovereignty: the state language, the presidency, the Declaration "
         "of Independence and finally 31 August 1991."),
   th=[
+    (L("Islom Karimov qanday Prezident bo'ldi", "Как Ислам Каримов стал Президентом", "How Islam Karimov became President"),
+     L("Islom Karimov 1941 yil 30 yanvarda Samarqandda tug'ilgan, O'rta Osiyo politexnika institutini va Toshkent xalq xo'jaligi "
+       "institutini tamomlagan. 1983 yildan respublika moliya vaziri, 1986 yildan Qashqadaryo viloyat partiya qo'mitasining birinchi "
+       "kotibi bo'ldi. 1989 yil 23 iyunda O'zbekiston Kompartiyasi Markaziy Qo'mitasining birinchi kotibi etib saylandi va barqarorlik, "
+       "millatlararo totuvlikni birinchi vazifa qildi. 1990 yil 24 martda O'zbekiston SSR Oliy Kengashi uni respublika Prezidenti etib "
+       "sayladi - SSSRda birinchi bo'lib. 1991 yil 29 dekabrda esa xalq umumiy saylovda uni Prezident etib sayladi.",
+       "Ислам Каримов родился 30 января 1941 года в Самарканде, окончил Среднеазиатский политехнический институт и Ташкентский "
+       "институт народного хозяйства. С 1983 года он министр финансов республики, с 1986 года первый секретарь Кашкадарьинского обкома "
+       "партии. 23 июня 1989 года избран первым секретарём ЦК Компартии Узбекистана и поставил первой задачей стабильность и "
+       "межнациональное согласие. 24 марта 1990 года Верховный Совет Узбекской ССР избрал его Президентом республики — первым в СССР. "
+       "29 декабря 1991 года народ избрал его Президентом на всеобщих выборах.",
+       "Islam Karimov was born on 30 January 1941 in Samarkand and graduated from the Central Asian Polytechnic Institute and the "
+       "Tashkent Institute of National Economy. From 1983 he was the republic's Minister of Finance, from 1986 First Secretary of the "
+       "Kashkadarya regional party committee. On 23 June 1989 he was elected First Secretary of the Central Committee of the Communist "
+       "Party of Uzbekistan and made stability and ethnic peace his first task. On 24 March 1990 the Supreme Soviet of the Uzbek SSR "
+       "elected him President of the republic, the first such post in the USSR. On 29 December 1991 the people elected him President "
+       "in a general election.")),
     (L("80-yillar inqirozi", "Кризис 80-х годов", "The crisis of the 1980s"),
      L("50-80-yillarda ma'muriy-buyruqbozlik tizimi hukmron edi. 80-yillarda SSSR iqtisodiy, ijtimoiy-siyosiy inqirozga yuz tutdi, "
        "hokimiyat uchun kurash avj oldi, Ittifoq hududlaridagi nizolar kuchaydi. O'zbekistondagi muhit boshqa respublikalarga nisbatan "
@@ -418,26 +435,6 @@ T(id='yot3', ic='⏳',
        "The centre deliberately turned the \"cotton affair\" into the \"Uzbek affair\", painting the whole people as bribe-takers; "
        "hundreds of experienced leaders were punished unjustly. The lecture stresses that such things existed in Moscow and other "
        "republics in even worse forms. Hopelessness and distrust deepened in the republic.")),
-    (L("1989 yil: Farg'ona fojiasi", "1989 год: ферганская трагедия", "1989: the Fergana tragedy"),
-     L("1989 yil may oxiri - iyun boshida Farg'onaning ko'p tuman va shaharlarida favqulodda hodisa yuz berdi: 23 mayda boshlangan "
-       "fojia Toshloq tumaniga, so'ng Marg'ilon va Qo'qonga o'tdi. Ma'ruzaga ko'ra, hukmron partiya hokimiyatni saqlab qolish uchun "
-       "ayrim respublikalarda millatlararo nizolarni uyushtirgan.",
-       "В конце мая — начале июня 1989 года во многих районах и городах Ферганы произошли чрезвычайные события: трагедия, начавшаяся "
-       "23 мая, перекинулась на Ташлакский район, затем на Маргилан и Коканд. По лекции, правящая партия ради сохранения власти "
-       "организовывала межнациональные конфликты в ряде республик.",
-       "At the end of May and start of June 1989 an emergency broke out in many districts and towns of Fergana: the tragedy that began "
-       "on 23 May spread to the Toshloq district, then to Margilan and Kokand. According to the lecture, the ruling party organised "
-       "ethnic conflicts in some republics to keep its power.")),
-    (L("Yangi rahbar: 1989 yil 23-25 iyun", "Новый руководитель: 23–25 июня 1989 года", "A new leader: 23-25 June 1989"),
-     L("1989 yil 23 iyunda Islom Karimov O'zbekiston Kompartiyasi Markaziy Qo'mitasi birinchi kotibi etib saylandi va barqarorlik, "
-       "millatlararo totuvlikni birinchi vazifa qildi. 24 iyunda Ministrlar Sovetida vaziyatni tahlil qildi, 25 iyunda Farg'onaga borib, "
-       "odamlar bilan ochiq gaplashdi va tartibni tiklash mas'uliyatini o'z zimmasiga oldi.",
-       "23 июня 1989 года Ислам Каримов был избран первым секретарём ЦК Компартии Узбекистана и поставил первой задачей "
-       "стабильность и межнациональное согласие. 24 июня он проанализировал положение в Совете министров, 25 июня поехал в Фергану, "
-       "открыто говорил с людьми и взял на себя ответственность за восстановление порядка.",
-       "On 23 June 1989 Islam Karimov was elected First Secretary of the Central Committee of the Communist Party of Uzbekistan and "
-       "made stability and ethnic peace his first task. On 24 June he analysed the situation in the Council of Ministers; on 25 June he "
-       "went to Fergana, spoke openly with people and took on the responsibility of restoring order.")),
     (L("Iqtisodiy qadamlar", "Экономические шаги", "Economic steps"),
      L("1989 yil 17 avgustdagi qaror bilan qishloqdagi har bir oilaga tomorqa berildi (o'rtacha 25 sotixdan): 1989-1990 yillarda bir "
        "yarim milliondan ko'proq oilaga qo'shimcha yer, 700 ming oilaga yangi tomorqa berildi. Aholini ijtimoiy himoyalashga 16 "
@@ -487,16 +484,20 @@ T(id='yot3', ic='⏳',
        "state independence\" was adopted; 1 September became Independence Day.")),
   ],
   sc=TL(cam='road', ev=[
-      EV("1989.05.23", L("Farg'ona fojiasi boshlandi", "Начало ферганской трагедии", "The Fergana tragedy begins"),
-         L("Toshloq, so'ng Marg'ilon va Qo'qon.", "Ташлак, затем Маргилан и Коканд.", "Toshloq, then Margilan and Kokand."), ic='⚠️', col='#c0392b'),
       EV("1989.06.23", L("I. Karimov - respublika rahbari", "И. Каримов — руководитель республики", "I. Karimov leads the republic"),
-         L("Barqarorlik va totuvlik - birinchi vazifa.", "Стабильность и согласие — первая задача.", "Stability and peace come first."), ic='👤', col='#1d6fa5'),
+         L("O'zbekiston Kompartiyasi Markaziy Qo'mitasi plenumi Islom Karimovni birinchi kotib etib sayladi. U barqarorlik va millatlararo "
+           "totuvlikni birinchi vazifa qilib qo'ydi.", "Пленум ЦК Компартии Узбекистана избрал Ислама Каримова первым секретарём. Первой "
+           "задачей он поставил стабильность и межнациональное согласие.", "A plenum of the Central Committee of the Communist Party "
+           "of Uzbekistan elected Islam Karimov First Secretary. He made stability and ethnic peace his first task."), ic='👤', col='#1d6fa5'),
       EV("1989.08.17", L("Har oilaga tomorqa", "Приусадебный участок каждой семье", "A plot for every family"),
          L("O'rtacha 25 sotixdan; 700 ming oilaga yangi tomorqa.", "В среднем по 25 соток; 700 тысяч семей получили новые участки.", "25 sotkas on average; 700,000 families got new plots."), ic='🌾', col='#3a7d44'),
       EV("1989.10.21", L("Davlat tili haqida qonun", "Закон о государственном языке", "The state language law"),
          L("O'zbek tili - davlat tili.", "Узбекский язык — государственный.", "Uzbek becomes the state language."), ic='🗣️', col='#0099b5'),
       EV("1990.03.24", L("Prezident lavozimi", "Пост президента", "The post of President"),
-         L("SSSRda birinchi bo'lib O'zbekistonda.", "Впервые среди республик СССР.", "The first among the Soviet republics."), ic='🏛️', col='#6d597a'),
+         L("Oliy Kengash sessiyasi Islom Karimovni O'zbekiston SSR Prezidenti etib sayladi. Prezident lavozimi SSSR respublikalari ichida "
+           "birinchi bo'lib O'zbekistonda joriy etildi.", "Сессия Верховного Совета избрала Ислама Каримова Президентом Узбекской ССР. Пост "
+           "президента впервые среди республик СССР введён в Узбекистане.", "A session of the Supreme Soviet elected Islam Karimov President "
+           "of the Uzbek SSR. Uzbekistan was the first Soviet republic to create the post of President."), ic='🏛️', col='#6d597a'),
       EV("1990.06.20", L("Mustaqillik deklaratsiyasi", "Декларация независимости", "The Declaration of Independence"),
          L("12 bo'lim; respublika o'z hududida tanho hokim.", "12 разделов; республика — единственный хозяин на своей земле.", "12 sections; the republic is sole master of its land."), ic='📜', col='#c9a227'),
       EV("1991.08.18", L("GKChP to'ntarishi", "Путч ГКЧП", "The GKChP coup"),

@@ -87,7 +87,12 @@ function histStage(o) {
     const c = sun.shadow.camera; c.left = -70; c.right = 70; c.top = 50; c.bottom = -50; c.far = 200; sun.shadow.bias = -.0004; s.add(sun); s.userData.sun = sun;
     return s;
   }
+  // the camera each step asks for, a little further out than the scene says (owner 2026-12-23: slides open zoomed out, so what is on
+  // the desk is seen), times the zoom the reader chose: once they zoom in or out, the next steps keep that zoom
+  let ZOOM = 1, WANT = 0;
   function camAt(pos, tgt, dur = 1400) {
+    const f = (SC && SC.zoom != null ? SC.zoom : 1.15) * ZOOM, d = pos.clone().sub(tgt), L = d.length(), mx = ctl.maxDistance || 1e9, mn = ctl.minDistance || 0;
+    WANT = clamp(L * f, mn, mx); pos = tgt.clone().add(d.setLength(WANT));
     if (!dur) { cam.position.copy(pos); ctl.target.copy(tgt); return; }
     const p0 = cam.position.clone(), t0 = ctl.target.clone();
     tween(dur, k => { cam.position.lerpVectors(p0, pos, k); ctl.target.lerpVectors(t0, tgt, k); });
@@ -1069,6 +1074,7 @@ function histStage(o) {
     box.querySelectorAll('.h3d,.hls,.h2d').forEach(e => e.remove());
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov); flat = document.createElement('div'); flat.className = 'h2d'; box.appendChild(flat);
     cam = new THREE.PerspectiveCamera(40, 1.6, .1, 1000); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.maxPolarAngle = Math.PI * .49;
+    ctl.addEventListener('end', () => setTimeout(() => { if (!WANT) return; const r = cam.position.distanceTo(ctl.target) / WANT; if (Math.abs(r - 1) > .04) { ZOOM = clamp(ZOOM * r, .25, 6); WANT = cam.position.distanceTo(ctl.target); } }, 300));
     const mk = (STY[sc.k] && STY[sc.k][sc.style]) || MAKE[sc.k] || schScene; SC = mk(sc); SC.view = sc.view; scene = SC.s; cam.far = SC.far || 600; ctl.minDistance = SC.min || 4; ctl.maxDistance = (SC.far || 600) * .6;
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
     // labels on a dark scene are light (night map, hologram, space, the blueprint, the dusk city...)

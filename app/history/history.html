@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MatQalqon — Tarix</title>
-<meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D and 2D animated maps, timelines and battles, and quizzes.">
+<meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D animated maps, timelines and battles, and quizzes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
@@ -190,7 +190,7 @@ const W = (uz, ru, en) => ({ uz, ru, en });
 const UI = {
   title: W('Tarix', 'История', 'History'), missions: W('Vazifalar', 'Задания', 'Missions'), why: W('Nima uchun', 'Зачем', 'Why'), theory: W('Nazariya', 'Теория', 'Theory'),
   draw: W('Animatsiya', 'Анимация', 'Animation'), quiz: W('Test', 'Тест', 'Quiz'), whyS: W('Mavzu nima haqida va nega muhim', 'О чём тема и почему это важно', 'What the topic is about and why it matters'),
-  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W("Xarita, jang, vaqt chizig'i: 3D va 2D", 'Карта, битва, лента времени: 3D и 2D', 'Maps, battles, timelines: 3D and 2D'),
+  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W("Xarita, jang, vaqt chizig'i 3D da", 'Карта, битва, лента времени в 3D', 'Maps, battles, timelines in 3D'),
   quizS: W("O'zingizni tekshiring", 'Проверьте себя', 'Check yourself'), add: W('Yoniga qo\'shish', 'Добавить рядом', 'Add beside'), close: W('Yopish', 'Закрыть', 'Close'),
   prev: W('Oldingi', 'Назад', 'Previous'), next: W('Keyingi mavzu', 'Следующая тема', 'Next topic'), page: W('sahifa', 'стр.', 'page'), topics: W('mavzu', 'тем', 'topics'),
   step: W('Qadam', 'Шаг', 'Step'), play: W('Ijro', 'Пуск', 'Play'), pause: W('Pauza', 'Пауза', 'Pause'), drag: W('aylantiring, yaqinlashtiring', 'вращайте, приближайте', 'drag to turn, pinch to zoom'),
@@ -245,7 +245,7 @@ function body(m, tp) {
   if (m === 'qz') return `<div class="pb"><div class="qz">${quizBody(tp)}</div></div>`;
   const scs = tp.sc, sc = scs[Math.min(ST.sc, scs.length - 1)];
   return `<div class="pb dr">`   // one animation per topic (owner, 2026-12-23): its scenes follow each other as slides, no tabs
-    + `<div class="stg" id="stg" data-v="${ST.view}"><div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>`
+    + `<div class="stg" id="stg" data-v="3">`
     + (sc.k === 'bat' ? `<span class="sxn">⚠ ${esc(u('scheme'))}</span>` : '') + `<span class="hint">↻ ${esc(u('drag'))}</span></div>`
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
