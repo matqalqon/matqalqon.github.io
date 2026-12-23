@@ -2095,7 +2095,7 @@ TOPICS.sort(key=lambda t: int(t['id'][4:]))
 
 # each scene's look (no look more than twice in the course; app/history/hist_styles.js)
 STYLES = styles(TOPICS, {
-    'glob1': ['table', 'road', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
+    'glob1': ['table', 'pillars', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
     'glob4': ['assembly', 'coins'],             'glob5': ['port', 'atlas'],         'glob6': ['cash', 'holo'],
     'glob7': ['plaza', 'gallery'],           'glob8': ['route', 'jars'],           'glob9': ['plaza', 'bubbles', 'helix'],
     'glob10': ['fort', 'holo'],             'glob11': ['heritage', 'donut'],       'glob12': ['scroll', 'atlas', 'bridge'],
