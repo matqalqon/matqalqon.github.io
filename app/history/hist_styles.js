@@ -458,52 +458,96 @@
     g.fillStyle = '#8b5e2b'; [[54, 54], [w - 54, 54], [54, h - 54], [w - 54, h - 54]].forEach(([x, y]) => { g.save(); g.translate(x, y); g.rotate(PI / 4); g.fillRect(-11, -11, 22, 22); g.restore(); }); }
   STY.tl.book = sc => {
     const ev = sc.ev, n = ev.length, s = stage('#2a1a10', 0, 0); s.fog = null; s.background = skyTex('#3a2414', '#120a05'); dim(s, .35, .6);
-    const W = 6, H = 8, PW = 768, PH = 1024;
-    function leftPage(k) { return canvasTex(PW, PH, (g, w, h) => { parchment(g, w, h); if (k < 0) return; const e = ev[k], c = e.col || '#8b5e2b';
+    const W = 6, H = 8, PW = 768, PH = 1024, R2 = Math.random;
+    // one parchment, drawn once; every page starts from a copy of it (owner, 2026-12-23: the page lagged while it turned)
+    const PARCH = document.createElement('canvas'); PARCH.width = PW; PARCH.height = PH; parchment(PARCH.getContext('2d'), PW, PH);
+    const page = draw => { const t = canvasTex(PW, PH, (g, w, h) => { g.drawImage(PARCH, 0, 0); draw(g, w, h); }); try { R.initTexture(t); } catch (e) { } return t; };
+    const LC = {}, RC = {};
+    function leftPage(k) { if (LC[k]) return LC[k]; return LC[k] = page((g, w, h) => { if (k < 0) return; const e = ev[k], c = e.col || '#8b5e2b';
       g.strokeStyle = c; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, 400, 200, 0, 6.283); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(w / 2, 400, 222, 0, 6.283); g.stroke();
       for (let i = 0; i < 24; i++) { const a = i * PI / 12; g.fillStyle = c; g.beginPath(); g.arc(w / 2 + Math.cos(a) * 240, 400 + Math.sin(a) * 240, 7, 0, 6.283); g.fill(); }
-      g.textAlign = 'center'; g.font = `190px ${EMO}`; g.fillText(e.ic || '•', w / 2, 470); g.fillStyle = '#4a2c10'; fit(g, dateL(e.date), w - 160, 84, 800, SERIF); g.fillText(dateL(e.date), w / 2, 760);
+      g.textAlign = 'center';
+      // the flag of Uzbekistan is drawn (a flag emoji shows as two letters on Windows)
+      if (e.ic === '🇺🇿') { g.save(); g.beginPath(); g.arc(w / 2, 400, 190, 0, 6.283); g.clip(); g.save(); g.translate(w / 2 - 190, 400 - 125); FLAGS.uz(g, 380, 250); g.restore(); g.restore();
+        g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 3; g.strokeRect(w / 2 - 190, 275, 380, 250); }
+      else { g.font = `190px ${EMO}`; g.fillText(e.ic || '•', w / 2, 470); }
+      g.fillStyle = '#4a2c10'; fit(g, dateL(e.date), w - 160, 84, 800, SERIF); g.fillText(dateL(e.date), w / 2, 760);
       g.font = `italic 30px ${SERIF}`; g.fillStyle = '#7a5530'; g.fillText(`${k + 1} / ${n}`, w / 2, 900); }); }
-    function rightPage(k) { return canvasTex(PW, PH, (g, w, h) => { parchment(g, w, h); if (k < 0 || k >= n) return; const e = ev[k];
-      g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = `800 52px ${SERIF}`; const lines = wrap(g, tx(e.t), w / 2, 190, w - 180, 62, 3);
-      const y0 = 190 + lines * 62; g.strokeStyle = '#8b5e2b'; g.lineWidth = 3; g.beginPath(); g.moveTo(180, y0); g.lineTo(w - 180, y0); g.stroke(); g.fillStyle = '#8b5e2b'; g.beginPath(); g.arc(w / 2, y0, 8, 0, 6.283); g.fill();
-      g.fillStyle = '#4a3420'; g.font = `500 38px ${SERIF}`; wrap(g, tx(e.d), w / 2, y0 + 80, w - 190, 52, 7);
-      // where this era stands among all of them
+    function rightPage(k) { if (RC[k]) return RC[k]; return RC[k] = page((g, w, h) => { if (k < 0 || k >= n) return; const e = ev[k];
+      g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = `800 50px ${SERIF}`; const lines = wrap(g, tx(e.t), w / 2, 175, w - 180, 58, 3);
+      const y0 = 175 + lines * 58 - 20; g.strokeStyle = '#8b5e2b'; g.lineWidth = 3; g.beginPath(); g.moveTo(180, y0); g.lineTo(w - 180, y0); g.stroke(); g.fillStyle = '#8b5e2b'; g.beginPath(); g.arc(w / 2, y0, 8, 0, 6.283); g.fill();
+      // the story: the largest size whose lines fit above the line of eras
+      const room = 790 - (y0 + 60); let fs = 38; for (; fs > 24; fs -= 2) { g.font = `500 ${fs}px ${SERIF}`; const words = tx(e.d).split(/\s+/); let ln = 1, cur = ''; words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > w - 170 && cur) { ln++; cur = wd; } else cur = t; }); if (ln * fs * 1.32 <= room) break; }
+      g.fillStyle = '#4a3420'; g.font = `500 ${fs}px ${SERIF}`; wrap(g, tx(e.d), w / 2, y0 + 60, w - 170, fs * 1.32, 14);
       const x0 = 110, x1 = w - 110, yy = 850; g.strokeStyle = '#8b5e2b'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke();
       ev.forEach((q, j) => { const x = x0 + (x1 - x0) * j / Math.max(1, n - 1); g.fillStyle = j === k ? (e.col || '#b23a3a') : j < k ? '#8b5e2b' : '#d8c49a'; g.beginPath(); g.arc(x, yy, j === k ? 16 : 9, 0, 6.283); g.fill(); });
       g.font = `600 22px ${SERIF}`; g.fillStyle = '#7a5530'; g.textAlign = 'left'; g.fillText(dateL(ev[0].date), x0 - 20, yy + 48); g.textAlign = 'right'; g.fillText(dateL(ev[n - 1].date), x1 + 20, yy + 48); }); }
-    // the desk, the book, a candle and an inkwell
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 26), new THREE.MeshStandardMaterial({ map: woodTex('#5a3518', '#2a170a'), roughness: .55 })); desk.material.map.repeat.set(2, 1); desk.position.y = -.5; desk.receiveShadow = true; s.add(desk);
-    const leather = mat('#5b1f17', { roughness: .6 }), cover = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .8, .35, H + .7), leather); cover.position.y = .18; cover.castShadow = true; s.add(cover);
-    const block = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .2, .5, H + .1), mat('#e8dbb8', { roughness: .9 })); block.position.y = .42; s.add(block);
+    // draw the pages ahead, a few at a time, so no turn waits for one
+    { let k = -1; const ahead = () => { if (k >= n) return; leftPage(k); rightPage(k); k++; setTimeout(ahead, 30); }; setTimeout(ahead, 200); }
+    // the desk: a thick top with a rounded edge, a leather writing mat
+    const wood = woodTex('#5a3518', '#2a170a'); wood.repeat.set(2, 1);
+    const desk = new THREE.Mesh(new RoundedBoxGeometry(46, 1.6, 30, 4, .5), new THREE.MeshStandardMaterial({ map: wood, roughness: .45, metalness: .05 })); desk.position.y = -.8; desk.receiveShadow = true; s.add(desk);
+    const inlay = new THREE.Mesh(new THREE.BoxGeometry(44.4, .02, 28.4), new THREE.MeshStandardMaterial({ map: woodTex('#6b4020', '#3a200d'), roughness: .5 })); inlay.position.y = .005; inlay.receiveShadow = true; s.add(inlay);
+    const matTop = new THREE.Mesh(new RoundedBoxGeometry(22, .12, 14, 2, .05), new THREE.MeshStandardMaterial({ map: grain(256, 256, '#2f4a32', ['#263d29', '#3a5a3d'], 900, 2), roughness: .8 })); matTop.position.set(0, .06, .3); matTop.receiveShadow = true; s.add(matTop);
+    // the open book: leather boards, a page block and the two open pages
+    const leather = mat('#5b1f17', { roughness: .6 }), cover = new THREE.Mesh(new RoundedBoxGeometry(2 * W + .8, .35, H + .7, 2, .12), leather); cover.position.y = .3; cover.castShadow = true; s.add(cover);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .2, .5, H + .1), mat('#e8dbb8', { roughness: .9 })); block.position.y = .55; block.castShadow = true; s.add(block);
     const pageMat = t => new THREE.MeshStandardMaterial({ map: t, roughness: .9 });
     const L0 = new THREE.Mesh(new THREE.PlaneGeometry(W, H), pageMat(leftPage(-1))), R0 = new THREE.Mesh(new THREE.PlaneGeometry(W, H), pageMat(rightPage(0)));
-    [[L0, -W / 2, .06], [R0, W / 2, -.06]].forEach(([m, x, rz]) => { m.rotation.set(-PI / 2, 0, 0); m.rotateY(rz); m.position.set(x, .9, 0); m.receiveShadow = true; s.add(m); });
+    [[L0, -W / 2], [R0, W / 2]].forEach(([m, x]) => { m.rotation.set(-PI / 2, 0, 0); m.position.set(x, .81, 0); m.receiveShadow = true; s.add(m); });
     // the page that turns: bent along its width as it goes over the spine
     const SEG = 30, fg = new THREE.PlaneGeometry(W, H, SEG, 1); fg.translate(W / 2, 0, 0); const base = fg.attributes.position.array.slice();
-    const front = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ side: THREE.FrontSide, roughness: .9 })), back = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ side: THREE.BackSide, roughness: .9 }));
-    const flip = new THREE.Group(); flip.add(front, back); flip.position.y = .93; flip.visible = false; s.add(flip);
+    const bgeo = new THREE.BufferGeometry(); bgeo.setIndex(fg.index); bgeo.setAttribute('position', fg.attributes.position); bgeo.setAttribute('normal', fg.attributes.normal);
+    { const uv = fg.attributes.uv.array.slice(); for (let v = 0; v < uv.length; v += 2) uv[v] = 1 - uv[v]; bgeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); }   // the back is seen mirrored
+    const front = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ side: THREE.FrontSide, roughness: .9 })), back = new THREE.Mesh(bgeo, new THREE.MeshStandardMaterial({ side: THREE.BackSide, roughness: .9 }));
+    const flip = new THREE.Group(); flip.add(front, back); flip.position.y = .83; flip.visible = false; s.add(flip);
     function bend(th) { const ps = fg.attributes.position; for (let v = 0; v < ps.count; v++) { const u = base[v * 3], z = base[v * 3 + 1], a = th - .55 * Math.sin(th) * (u / W); ps.setXYZ(v, u * Math.cos(a), u * Math.sin(a), -z); } ps.needsUpdate = true; fg.computeVertexNormals(); }
-    const candle = new THREE.Mesh(new THREE.CylinderGeometry(.35, .38, 2.4, 20), mat('#f4ead2')); candle.position.set(9.5, 1.2, -4); s.add(candle);
-    const holder = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1, .2, 24), mat('#b08d57', { metalness: .8, roughness: .3 })); holder.position.set(9.5, .1, -4); s.add(holder);
-    const flame = glow('#ffcf70', 1.6, .95); flame.position.set(9.5, 2.75, -4); s.add(flame); const fl2 = glow('#ff9a3c', 7, .35); fl2.position.copy(flame.position); s.add(fl2);
-    const light = new THREE.PointLight(0xffb866, 60, 40, 1.6); light.position.set(9.5, 3.4, -4); light.castShadow = true; s.add(light);
-    const ink = new THREE.Mesh(new THREE.CylinderGeometry(.6, .7, .9, 16), new THREE.MeshPhysicalMaterial({ color: 0x1a2a3a, roughness: .1, metalness: .2 })); ink.position.set(-9.5, .45, -3.5); s.add(ink);
-    const quill = new THREE.Mesh(new THREE.ConeGeometry(.18, 4, 8), mat('#f4f1ea')); quill.position.set(-9.2, 1.8, -3.3); quill.rotation.z = -.5; s.add(quill);
-    let at = -1, busy2 = false;
+    // a stack of books behind, each with a coloured cover, a page block and gold bands on the spine
+    [['#2d4a6b', 4.6, 6.2], ['#6b2d2d', 4.2, 5.8], ['#2f5a3a', 4.8, 6.6], ['#7a5a2a', 4, 5.4]].reduce((y, [c, w2, d2], k) => { const t = .9 + k * .1, g = new THREE.Group(); g.position.set(-10.5 + (k % 2) * .4, y + t / 2, -6 + k * .2); g.rotation.y = (R2() - .5) * .3; s.add(g);
+      const cv = new THREE.Mesh(new RoundedBoxGeometry(w2, t, d2, 2, .08), mat(c, { roughness: .55 })), pg = new THREE.Mesh(new THREE.BoxGeometry(w2 - .25, t - .16, d2 - .1), mat('#ece0c2', { roughness: .9 })); pg.position.x = .14;
+      [-.3, .3].forEach(z => { const b = new THREE.Mesh(new THREE.BoxGeometry(.03, t * .9, .18), mat('#d4af37', { metalness: .9, roughness: .25 })); b.position.set(-w2 / 2 - .005, 0, z * d2 * .7); g.add(b); });
+      [cv, pg].forEach(m => { m.castShadow = m.receiveShadow = true; g.add(m); }); return y + t; }, 0);
+    // a brass candelabra with three candles, and a short candle in a dish; wax runs down each candle
+    const brass = mat('#b08d57', { metalness: .85, roughness: .28 }), wax = mat('#f4ead2', { roughness: .5 }), flames = [];
+    function candle(x, y, z, h) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.32, .34, h, 20), wax); c.position.set(x, y + h / 2, z); c.castShadow = true; s.add(c);
+      for (let d = 0; d < 5; d++) { const a = R2() * PI * 2, l = .3 + R2() * h * .45, dr = new THREE.Mesh(new THREE.CapsuleGeometry(.06, l, 3, 6), wax); dr.position.set(x + Math.cos(a) * .32, y + h - l / 2 - .05, z + Math.sin(a) * .32); s.add(dr); }
+      const wick = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .25, 6), mat('#222')); wick.position.set(x, y + h + .1, z); s.add(wick);
+      const f = new THREE.Mesh(new THREE.SphereGeometry(.13, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffd27a })); f.scale.set(1, 2.4, 1); f.position.set(x, y + h + .38, z); s.add(f);
+      const gl = glow('#ffcf70', 1.6, .95), g2 = glow('#ff9a3c', 6, .3); gl.position.copy(f.position); g2.position.copy(f.position); s.add(gl, g2); flames.push({ f, gl, g2, ph: R2() * 6 }); }
+    { const X = 10, Z = -4.2; const foot = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.5, .35, 32), brass); foot.position.set(X, .18, Z); const stem = new THREE.Mesh(new THREE.CylinderGeometry(.16, .22, 3.6, 16), brass); stem.position.set(X, 2.1, Z);
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(.38, 16, 12), brass); knob.position.set(X, 1.2, Z); const arm = new THREE.Mesh(new THREE.TorusGeometry(1.6, .11, 10, 32, PI), brass); arm.position.set(X, 3.9, Z); arm.rotation.set(0, 0, PI);
+      [foot, stem, knob, arm].forEach(m => { m.castShadow = true; s.add(m); });
+      [[-1.6, 3.9, 2.6], [0, 3.9, 3.2], [1.6, 3.9, 2.3]].forEach(([dx, y, h]) => { const cup = new THREE.Mesh(new THREE.CylinderGeometry(.48, .3, .35, 20), brass); cup.position.set(X + dx, y + .17, Z); s.add(cup); candle(X + dx, y + .3, Z, h); }); }
+    { const X = -9.2, Z = 5; const dish = new THREE.Mesh(new THREE.CylinderGeometry(1.1, .9, .18, 32), brass); dish.position.set(X, .09, Z); const ring = new THREE.Mesh(new THREE.TorusGeometry(.35, .07, 8, 20), brass); ring.position.set(X + 1.15, .2, Z); ring.rotation.y = PI / 2; s.add(dish, ring); candle(X, .18, Z, 1.2); }
+    const light = new THREE.PointLight(0xffb866, 90, 60, 1.5); light.position.set(10, 8.5, -4.2); light.castShadow = true; s.add(light);
+    const light2 = new THREE.PointLight(0xffa850, 25, 25, 1.6); light2.position.set(-9.2, 2.6, 5); s.add(light2);
+    // a glass inkwell with ink, and a feather quill standing in it
+    { const X = -9.6, Z = .6; const glass = new THREE.Mesh(new THREE.CylinderGeometry(.75, .9, 1.1, 8), new THREE.MeshPhysicalMaterial({ color: 0xcfe0e6, roughness: .05, transmission: .6, transparent: true, opacity: .55, thickness: .5 })); glass.position.set(X, .55, Z);
+      const inkM = new THREE.Mesh(new THREE.CylinderGeometry(.65, .8, .7, 8), new THREE.MeshStandardMaterial({ color: 0x0c1420, roughness: .15 })); inkM.position.set(X, .4, Z); const cap = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .25, 16), brass); cap.position.set(X, 1.2, Z); s.add(inkM, glass, cap);
+      const fT = canvasTex(64, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#f3efe6'; g.lineWidth = 1.5; for (let y = 40; y < h - 10; y += 3) { const half = Math.sin((y - 40) / (h - 50) * PI) * w * .48 + 3; g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 - half, y - 10); g.moveTo(w / 2, y); g.lineTo(w / 2 + half * .8, y - 9); g.stroke(); } g.strokeStyle = '#cfc6b4'; g.lineWidth = 3; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke(); });
+      const quill = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 6), new THREE.MeshStandardMaterial({ map: fT, transparent: true, alphaTest: .1, side: THREE.DoubleSide, roughness: .8 })); quill.position.set(X + .9, 3.6, Z - .3); quill.rotation.set(0, .6, -.35); quill.castShadow = true; s.add(quill); }
+    // a rolled scroll with a ribbon, loose papers and a red wax seal
+    { const sc2 = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 5.5, 24), mat('#e9dcb8', { roughness: .85 })); sc2.rotation.z = PI / 2; sc2.rotation.y = .4; sc2.position.set(9, .45, 5.6); sc2.castShadow = true; s.add(sc2);
+      const rb = new THREE.Mesh(new THREE.TorusGeometry(.47, .07, 8, 24), mat('#8a1f1f')); rb.position.copy(sc2.position); rb.rotation.y = .4 + PI / 2; s.add(rb);
+      [[-3, 7.6, .2], [-.5, 8.2, -.25], [3.5, 7.8, .5]].forEach(([x, z, r]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(4.2, .02, 5.4), mat('#efe3c4', { roughness: .9 })); p.position.set(x, .03 + R2() * .02, z); p.rotation.y = r; p.receiveShadow = true; s.add(p); });
+      const seal = new THREE.Mesh(new THREE.CylinderGeometry(.5, .55, .12, 20), mat('#9b1c1c', { roughness: .35 })); seal.position.set(-.2, .1, 8.3); s.add(seal); }
+    let at = -1;
     function go(i, dur = 1600) {
-      if (!dur || at < 0) { at = i; L0.material.map = leftPage(i); R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; camAt(new THREE.Vector3(0, 13.5, 8.5), new THREE.Vector3(0, 0, .6), dur); return; }
+      if (!dur || at < 0) { at = i; L0.material.map = leftPage(i); R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; if (dur || at === i) camAt(new THREE.Vector3(0, 17.5, 14), new THREE.Vector3(0, 0, 1.4), dur); return; }
       if (i === at) return; const fwd = i > at, from = at; at = i;
       // forward: the right page turns to the left (its back is the new left page); backward: the other way
       front.material.map = fwd ? rightPage(from) : leftPage(i); back.material.map = fwd ? leftPage(i) : rightPage(from);
-      [front, back].forEach(m => { m.material.needsUpdate = true; }); back.material.map.wrapS = THREE.RepeatWrapping; back.material.map.repeat.x = -1;
+      [front, back].forEach(m => { m.material.needsUpdate = true; });
       if (fwd) R0.material.map = rightPage(i); else L0.material.map = leftPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true;
-      flip.visible = true; busy2 = true;
-      tween(1300, k => { const th = fwd ? PI * ease(k) : PI * (1 - ease(k)); bend(th); }, 0, () => { flip.visible = false; busy2 = false; L0.material.map = leftPage(i); R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; });
+      flip.visible = true; let swapped = false;
+      tween(1300, k => { const th = fwd ? PI * ease(k) : PI * (1 - ease(k)); bend(th);
+        // once the page is past the spine, the page under it already shows what it will land on: nothing changes when it lands
+        if (!swapped && k > .5) { swapped = true; if (fwd) L0.material.map = leftPage(i); else R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; } },
+      0, () => { flip.visible = false; });
       if (!fwd) bend(PI);
     }
     // the back of the turning page is mirrored on the way forward
-    return tlOut(s, go, t => { const f = 1 + Math.sin(t * 13) * .06 + Math.sin(t * 7.3) * .05; flame.scale.setScalar(1.6 * f); light.intensity = 55 * f; }, sc, { min: 5, far: 200 });
+    return tlOut(s, go, t => { flames.forEach(x => { const f = 1 + Math.sin(t * 13 + x.ph) * .07 + Math.sin(t * 7.3 + x.ph) * .05; x.f.scale.set(f, 2.4 * f, f); x.gl.scale.setScalar(1.6 * f); }); light.intensity = 90 * (1 + Math.sin(t * 11) * .05); light2.intensity = 25 * (1 + Math.sin(t * 9 + 1) * .06); }, sc, { min: 5, far: 200 });
   };
 
   // ------------------------------------------------------------------------------------------- timeline: a stamp album

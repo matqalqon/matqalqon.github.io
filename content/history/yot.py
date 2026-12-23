@@ -287,27 +287,82 @@ T(id='yot2', ic='🏛️',
   ],
   sc=TL(cam='road', ev=[
       EV("mil. avv. VII-VI asr", L("Katta Xorazm va Baqtriya", "Большой Хорезм и Бактрия", "Great Khorezm and Bactria"),
-         L("Ilk davlatlar; sun'iy sug'orishga asoslangan dehqonchilik, zardushtiylik.", "Первые государства; орошаемое земледелие, зороастризм.",
-           "The first states; irrigated farming, Zoroastrianism."), ic='🏺', col='#c9a227'),
-      EV("mil. avv. VI-IV asr", L("Ahamoniylar", "Ахемениды", "The Achaemenids"), L("Hudud Ahamoniylar saltanati tarkibida.", "Регион в державе Ахеменидов.",
-         "The region is part of the Achaemenid empire."), ic='👑', col='#8d6e63'),
+         L("Amudaryo havzasida ilk davlat uyushmalari - Katta Xorazm va Qadimgi Baqtriya paydo bo'ldi. Ularning asosi kanallar orqali "
+           "sug'oriladigan dehqonchilik edi. Zardushtiylik dini va uning muqaddas kitobi \"Avesto\" shu o'lkalar bilan bog'liq.",
+           "В бассейне Амударьи возникли первые государственные объединения — Большой Хорезм и Древняя Бактрия. Их основой было "
+           "земледелие, орошаемое каналами. С этими землями связаны зороастризм и его священная книга «Авеста».",
+           "In the Amu Darya basin the first state unions arose: Great Khorezm and ancient Bactria. They rested on farming watered by "
+           "canals. Zoroastrianism and its holy book, the Avesta, are linked with these lands."), ic='🏺', col='#c9a227'),
+      EV("mil. avv. VI-IV asr", L("Ahamoniylar", "Ахемениды", "The Achaemenids"), L("Mil. avv. VI asr o'rtalarida Kir II boshchiligidagi Ahamoniylar Baqtriya va So'g'dni bosib oldi; o'lka satrapliklarga "
+         "bo'linib, soliq to'ladi. Gerodot yozishicha, mil. avv. 530 yilda massagetlar malikasi To'maris Kir II qo'shinini tor-mor etgan.",
+         "В середине VI в. до н. э. Ахемениды во главе с Киром II завоевали Бактрию и Согд; край разделили на сатрапии и обложили "
+         "данью. По Геродоту, в 530 г. до н. э. царица массагетов Томирис разгромила войско Кира II.",
+         "In the mid-6th century BC the Achaemenids under Cyrus II conquered Bactria and Sogdiana; the land was divided into satrapies "
+         "and paid tribute. According to Herodotus, in 530 BC Tomyris, queen of the Massagetae, destroyed the army of Cyrus II."), ic='👑', col='#8d6e63'),
       EV("mil. avv. IV-II asr", L("Aleksandr, Salavkiylar, Yunon-Baqtriya", "Александр, Селевкиды, Греко-Бактрия", "Alexander, the Seleucids, Graeco-Bactria"),
-         L("Yunon madaniyati mahalliy hayotga ta'sir qildi.", "Греческая культура повлияла на местную жизнь.", "Greek culture influenced local life."), ic='🏛️', col='#5c7cfa'),
+         L("Mil. avv. 329-327 yillarda Aleksandr Makedonskiy qo'shini So'g'd va Baqtriyani egalladi; Spitamen boshchiligidagi qo'zg'olon "
+         "uch yil davom etdi. Keyin o'lka Salavkiylar, so'ng Yunon-Baqtriya podsholigi tarkibida bo'ldi. Yunon madaniyati shaharsozlik, "
+         "tanga zarb etish va san'atga ta'sir qildi.",
+         "В 329–327 гг. до н. э. войско Александра Македонского заняло Согд и Бактрию; восстание во главе со Спитаменом длилось три года. "
+         "Затем край входил в державу Селевкидов, потом в Греко-Бактрийское царство. Греческая культура повлияла на градостроительство, "
+         "чеканку монет и искусство.",
+         "In 329-327 BC the army of Alexander the Great took Sogdiana and Bactria; the revolt led by Spitamenes lasted three years. The "
+         "land then belonged to the Seleucids, later to the Graeco-Bactrian kingdom. Greek culture shaped town building, coinage and art."), ic='🏛️', col='#5c7cfa'),
       EV("mil. avv. II asr - mil. IV asr", L("Kushon va Qang'", "Кушаны и Кангюй", "The Kushans and Kangju"),
-         L("Kushon - jahonning eng yirik saltanatlaridan biri; Kanishka buddaviylikni davlat dini qildi.", "Кушанская держава — одна из крупнейших в мире; Канишка сделал буддизм государственной религией.",
-           "The Kushan empire, one of the largest in the world; Kanishka made Buddhism the state religion."), ic='☸️', col='#e76f51'),
+         L("Kushon podsholigi o'z davrining eng yirik davlatlaridan biri edi. Kanishka buddaviylikni davlat dini qildi; Termiz yonida "
+           "Qoratepa va Fayoztepa buddaviy ibodatxonalari qurildi. Shimolda, Sirdaryo o'rta oqimida, Qang' davlati bor edi.",
+           "Кушанское царство было одним из крупнейших государств своего времени. Канишка сделал буддизм государственной религией; у "
+           "Термеза построены буддийские храмы Каратепа и Фаязтепа. На севере, в среднем течении Сырдарьи, было государство Кангюй.",
+           "The Kushan kingdom was one of the largest states of its time. Kanishka made Buddhism the state religion; the Buddhist "
+           "temples of Karatepa and Fayaztepa were built near Termez. To the north, on the middle Syr Darya, lay the state of Kangju."), ic='☸️', col='#e76f51'),
       EV("IV-VII asr", L("Eftaliylar va Turk hoqonligi", "Эфталиты и Тюркский каганат", "Hephthalites and the Turkic Khaganate"),
-         L("Xioniylar, Kidariylar, Eftaliylar, so'ng Turk hoqonligi.", "Хиониты, кидариты, эфталиты, затем Тюркский каганат.", "Chionites, Kidarites, Hephthalites, then the Turkic Khaganate."), ic='🐺', col='#2a9d8f'),
+         L("IV-V asrlarda o'lkada xioniylar va kidariylar, so'ng Eftaliylar hukmronlik qildi. 552 yilda Oltoyda Turk hoqonligi tuzildi va "
+         "VI asr o'rtalarida Eftaliylarni yengib, Movarounnahrni egalladi. 603 yilda hoqonlik G'arbiy va Sharqiy qismlarga bo'lindi.",
+         "В IV–V вв. краем правили хиониты и кидариты, затем эфталиты. В 552 г. на Алтае возник Тюркский каганат; в середине VI в. он "
+         "разбил эфталитов и занял Мавераннахр. В 603 г. каганат разделился на Западный и Восточный.",
+         "In the 4th-5th centuries the Chionites and Kidarites ruled the land, then the Hephthalites. In 552 the Turkic Khaganate arose "
+         "in the Altai; in the mid-6th century it defeated the Hephthalites and took Movarounnahr. In 603 it split into a western and an "
+         "eastern khaganate."), ic='🐺', col='#2a9d8f'),
       EV("VII-IX asr", L("Arab xalifaligi: Movarounnahr", "Арабский халифат: Мавераннахр", "The Arab Caliphate: Movarounnahr"),
-         L("Umaviylar, keyin Abbosiylar; islom tarqaldi.", "Омейяды, затем Аббасиды; распространился ислам.", "The Umayyads, then the Abbasids; Islam spread."), ic='🕌', col='#3a7d44'),
+         L("VIII asr boshida Qutayba ibn Muslim boshchiligidagi arab qo'shinlari Movarounnahrni egalladi. Avval Umaviylar, 750 yildan "
+         "Abbosiylar hukmronlik qildi; islom va arab yozuvi tarqaldi. Muqanna qo'zg'oloni xalifalikka qarshi eng yirik chiqishlardan biri bo'ldi.",
+         "В начале VIII в. арабские войска во главе с Кутейбой ибн Муслимом завоевали Мавераннахр. Сначала правили Омейяды, с 750 г. — "
+         "Аббасиды; распространились ислам и арабское письмо. Восстание Муканны стало одним из крупнейших выступлений против халифата.",
+         "Early in the 8th century Arab armies under Qutayba ibn Muslim conquered Movarounnahr. The Umayyads ruled first, the Abbasids from "
+         "750; Islam and the Arabic script spread. The revolt of Muqanna was one of the largest risings against the Caliphate."), ic='🕌', col='#3a7d44'),
       EV("IX-XIII asr", L("Somoniylardan Xorazmshohlarga", "От Саманидов до Хорезмшахов", "From the Samanids to the Khorezmshahs"),
-         L("Somoniylar, Qoraxoniylar, G'aznaviylar, Saljuqiylar, Xorazmshohlar.", "Саманиды, Караханиды, Газневиды, Сельджуки, Хорезмшахи.", "Samanids, Karakhanids, Ghaznavids, Seljuks, Khorezmshahs."), ic='📚', col='#1d6fa5'),
+         L("IX-X asrlarda Somoniylar davlati poytaxti Buxoro bo'lib, ilm-fan va adabiyot gulladi. So'ng Qoraxoniylar, G'aznaviylar va "
+         "Saljuqiylar hukmronligi keldi; XII asr oxiri - XIII asr boshida Xorazmshohlar yirik davlat qurdi. 1219-1221 yillarda "
+         "Chingizxon bosqini bu davlatni yiqitdi.",
+         "В IX–X вв. столицей государства Саманидов была Бухара; расцвели наука и литература. Затем правили Караханиды, Газневиды и "
+         "Сельджуки; в конце XII — начале XIII в. Хорезмшахи создали большое государство. Нашествие Чингисхана в 1219–1221 гг. "
+         "сокрушило его.",
+         "In the 9th-10th centuries Bukhara was the capital of the Samanid state, and science and letters flourished. The Karakhanids, "
+         "Ghaznavids and Seljuks followed; in the late 12th and early 13th centuries the Khorezmshahs built a large state. Genghis "
+         "Khan's invasion of 1219-1221 destroyed it."), ic='📚', col='#1d6fa5'),
       EV("XIV-XV asr", L("Amir Temur va Temuriylar", "Амир Темур и Темуриды", "Amir Temur and the Timurids"),
-         L("Samarqand va Hirot - Yevroosiyoning ilm va san'at markazlari.", "Самарканд и Герат — центры науки и искусства Евразии.", "Samarkand and Herat, centres of science and art in Eurasia."), ic='⚔️', col='#b5179e'),
+         L("Amir Temur 1370 yilda hokimiyatni qo'lga oldi va Samarqandni poytaxt qildi. Temuriylar davrida Samarqandda Ulug'bek "
+         "rasadxonasi qurildi, Hirotda Alisher Navoiy ijod qildi. Samarqand va Hirot Yevroosiyoning ilm va san'at markazlariga aylandi.",
+         "Амир Темур пришёл к власти в 1370 г. и сделал столицей Самарканд. При Темуридах в Самарканде построена обсерватория Улугбека, "
+         "в Герате творил Алишер Навои. Самарканд и Герат стали центрами науки и искусства Евразии.",
+         "Amir Temur took power in 1370 and made Samarkand his capital. Under the Timurids Ulugh Beg's observatory was built in Samarkand "
+         "and Alisher Navoi wrote in Herat. Samarkand and Herat became centres of science and art in Eurasia."), ic='⚔️', col='#b5179e'),
       EV("XVI-XIX asr", L("Shayboniylar, Ashtarxoniylar, xonliklar", "Шейбаниды, Аштарханиды, ханства", "Shaybanids, Ashtarkhanids, the khanates"),
-         L("Buxoro, Xiva, Qo'qon.", "Бухара, Хива, Коканд.", "Bukhara, Khiva, Kokand."), ic='🏰', col='#6d597a'),
+         L("XVI asr boshida Muhammad Shayboniyxon Movarounnahrni egalladi; XVII asrdan Buxoroda Ashtarxoniylar hukmronlik qildi. XVIII "
+         "asrda uchta davlat - Buxoro amirligi, Xiva va Qo'qon xonliklari shakllandi. XIX asrning ikkinchi yarmida ular Rossiya "
+         "imperiyasi tomonidan bosib olindi.",
+         "В начале XVI в. Мухаммад Шейбани-хан завоевал Мавераннахр; с XVII в. в Бухаре правили Аштарханиды. В XVIII в. сложились три "
+         "государства — Бухарский эмират, Хивинское и Кокандское ханства. Во второй половине XIX в. их завоевала Российская империя.",
+         "Early in the 16th century Muhammad Shaybani Khan took Movarounnahr; from the 17th century the Ashtarkhanids ruled in Bukhara. "
+         "In the 18th century three states took shape: the Emirate of Bukhara and the Khanates of Khiva and Kokand. In the second half "
+         "of the 19th century the Russian Empire conquered them."), ic='🏰', col='#6d597a'),
       EV("1991", L("Mustaqil O'zbekiston", "Независимый Узбекистан", "Independent Uzbekistan"),
-         L("3000 yillik davlatchilik an'analari yangi bosqichda.", "Трёхтысячелетние традиции государственности на новом этапе.", "3000 years of statehood at a new stage."), ic='🇺🇿', col='#0099b5'),
+         L("1991 yil 31 avgustda O'zbekistonning davlat mustaqilligi e'lon qilindi; 1 sentyabr - Mustaqillik kuni. 1992 yil 8 dekabrda "
+         "Konstitutsiya qabul qilindi. Shu tariqa 3000 yillik davlatchilik an'analari yangi bosqichga ko'tarildi.",
+         "31 августа 1991 г. провозглашена государственная независимость Узбекистана; 1 сентября — День независимости. 8 декабря 1992 г. "
+         "принята Конституция. Так трёхтысячелетние традиции государственности вышли на новый этап.",
+         "On 31 August 1991 Uzbekistan's state independence was proclaimed; 1 September is Independence Day. The Constitution was adopted "
+         "on 8 December 1992. So 3000 years of statehood entered a new stage."), ic='🇺🇿', col='#0099b5'),
     ]),
   quiz=[
     Q(L("Markaziy Osiyodagi eng qadimgi davlatlar qaysilar?", "Древнейшие государства Центральной Азии?", "The oldest states of Central Asia?"),
