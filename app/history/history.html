@@ -354,7 +354,7 @@ function openM(m, plus) {
   renderHead(); renderPanes();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-sc],[data-st],[data-dot],[data-qi],[data-again],.sp,.sx,.bk,.fw,.pp,#tog'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-sc],[data-st],[data-dot],[data-qi],[data-again],.sp,.sx,.bk,.fw,.pp,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;   // a pane carries data-m too: a click or drag in the scene is not a mission card (owner 2026-12-23: zooming sent the slide back)
   if (d.qi !== undefined) { answer(+d.qi, +d.qa); return; }
   if (d.again) { delete QA[CUR().id + ST.k]; renderPanes(); return; }
   if (d.sc !== undefined) { ST.sc = +d.sc; ST.play = false; renderPanes(); return; }

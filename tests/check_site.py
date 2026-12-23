@@ -860,6 +860,9 @@ async def history(b):
     check('history: ▶▶ moves to the next step and its caption', await pg.evaluate("HISTX.stage.i") == 1 and await pg.inner_text('#cap .ttl') != t1)
     check('history: the right panel lists all the steps of the topic, one animation (owner: one animation per topic, as slides)', await pg.locator('#dsec [data-st]').count() == await pg.evaluate("HISTX.ALL().length"))
     check('history: 3D only, no 2D switch (owner 2026-12-23: "remove 2D designs entirely from history")', await pg.locator('#stg [data-vt]').count() == 0 and await pg.evaluate("document.querySelector('#stg').dataset.v === '3'"))
+    bx = await pg.evaluate("(()=>{const r=document.querySelector('#stg').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+    i0 = await pg.evaluate("HISTX.stage.i"); await pg.mouse.move(*bx); await pg.mouse.down(); await pg.mouse.move(bx[0] + 200, bx[1] + 30, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400)
+    check('history: dragging the scene keeps the step (owner 2026-12-23: zooming sent the slide back)', await pg.evaluate("HISTX.stage.i") == i0)
     # the battles (YOT 10): four choreographies, each with its steps
     await pg.evaluate("location.hash = '#yot.10'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]')
     await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000)

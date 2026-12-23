@@ -271,7 +271,7 @@ function openM(m, plus) {
   renderHead(); renderPanes();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-pv],[data-rm],[data-pt],[data-st],[data-fl],[data-cut],.sp,.sx,#tog'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-pv],[data-rm],[data-pt],[data-st],[data-fl],[data-cut],.sp,.sx,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;
   if (d.pv || d.rm !== undefined) { if (d.pv) ST.pv = d.pv; else ST.rm = +d.rm; ST.part = ''; mountDraw(TP()); side(); return; }
   if (d.pt) { pick(d.pt); return; }
   if (d.st !== undefined) { const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.seek(+d.st); stepOn(+d.st); return; }
