@@ -111,7 +111,8 @@ export function createStage(host) {
                        : new THREE.LineBasicMaterial(Object.assign({ color, transparent: true, opacity: .9 }, o));
       const l = new THREE.Line(g, m); if (dashed) l.computeLineDistances(); tgt.add(l); return l;
     },
-    setLine(l, pts) { l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(pts); if (l.material.isLineDashedMaterial) l.computeLineDistances(); },
+    // setLine: no points gives an empty line, never an error
+    setLine(l, pts) { l.geometry.dispose(); l.geometry = new THREE.BufferGeometry().setFromPoints(pts || []); if (l.material.isLineDashedMaterial) l.computeLineDistances(); },
     sphere(r, color, o = {}) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat(color, o)); tgt.add(m); return m; },
     hollow(r, color) { // open circle marker (a removed point)
       const g = new THREE.Group();
@@ -216,7 +217,7 @@ export function createStage(host) {
   };
 
   // ---------- scene lifecycle ----------
-  let SC = null, P = {}, dirty = true, playing = false, phase = 0, last = performance.now(), onTick = null, time = 0;
+  let SC = null, P = {}, dirty = true, playing = false, phase = 0, playFrom = null, errOnce = false, last = performance.now(), onTick = null, time = 0;
   function clearRoot() {
     root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.element && o.element.parentNode) o.element.parentNode.removeChild(o.element); });
     scene.remove(root); root = new THREE.Group(); scene.add(root); tgt = root; handles = []; layers = []; focusI = null;
@@ -231,7 +232,7 @@ export function createStage(host) {
       t.rotation.x = Math.PI / 2; t.position.set(c.x, y + .002, c.z); deco.add(t); });
   }
   function load(sc, params) {
-    clearRoot(); SC = sc; P = Object.assign({}, params); playing = false; phase = 0; time = 0;
+    clearRoot(); SC = sc; P = Object.assign({}, params); playing = false; phase = 0; playFrom = null; time = 0;
     controls.autoRotate = false;
     sc.init(K, P); K.into(null); sc.update(K, P); if (sc.post) sc.post(K, P); K.into(null); root.updateMatrixWorld(true); applyFocus(); pedestal();
     resetView(); dirty = false;
@@ -341,21 +342,29 @@ export function createStage(host) {
   }
   function focus(i) { focusI = (i === null || focusI === i) ? null : i; if (focusI !== null && !layers[focusI].g.visible) layers[focusI].g.visible = true; applyFocus(); onTick && onTick('layers'); }
   function frame(now) {
+    requestAnimationFrame(frame);   // first, so nothing below can end the loop
     const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
     if (SC && playing && SC.play && SC.play.k) {
       const pl = SC.play, spec = SC.params.find(q => q.k === pl.k);
-      phase += dt / (pl.dur || 6); if (phase > 1) { phase = pl.loop === false ? 1 : 0; if (pl.loop === false) { playing = false; onTick && onTick('stop'); } }
+      phase += dt / (pl.dur || 6);
       const a = pl.from !== undefined ? pl.from : spec.min, b = pl.to !== undefined ? pl.to : spec.max;
-      let v = pl.ease === 'exp' ? a * Math.pow(b / a, phase) : a + (b - a) * phase;
-      if (spec.step >= 1) v = Math.round(v);
-      if (v !== P[pl.k]) { P[pl.k] = v; dirty = true; onTick && onTick('param', pl.k, v); }
+      if (phase > 1 && !pl.loop) {   // played once: back to where it started (teacher review 2026-12-23), then stop
+        playing = false; phase = 0; const v0 = playFrom !== null ? playFrom : a; playFrom = null;
+        if (v0 !== P[pl.k]) { P[pl.k] = v0; dirty = true; onTick && onTick('param', pl.k, v0); }
+        onTick && onTick('stop');
+      } else {
+        if (phase > 1) phase = 0;
+        let v = pl.ease === 'exp' ? a * Math.pow(b / a, phase) : a + (b - a) * phase;
+        if (spec.step >= 1) v = Math.round(v);
+        if (v !== P[pl.k]) { P[pl.k] = v; dirty = true; onTick && onTick('param', pl.k, v); }
+      }
     }
-    if (SC && dirty) { SC.update(K, P); dirty = false; applyFocus(); onTick && onTick('read'); if (reframe) { reframe = false; root.updateMatrixWorld(true); resetView(); } }
+    // a scene error must never stop the drawing loop (that froze the app): report it once and go on
+    if (SC && dirty) { dirty = false; try { SC.update(K, P); } catch (e) { if (!errOnce) { errOnce = true; console.error(e); } } applyFocus(); onTick && onTick('read'); if (reframe) { reframe = false; root.updateMatrixWorld(true); resetView(); } }
     handles.forEach((h, i) => { const s = h.userData.haloM; if (s) s.scale.setScalar(1 + .14 * Math.sin(time * 3 + i)); });
-    if (SC && SC.tick) SC.tick(K, P, dt, time);
+    if (SC && SC.tick) { try { SC.tick(K, P, dt, time); } catch (e) { if (!errOnce) { errOnce = true; console.error(e); } } }
     if (time - padT > .25 || padT < 0) { padT = time; updPads(); }
     controls.update(); renderer.render(scene, camera); lab.render(scene, camera);
-    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   return {
@@ -366,6 +375,7 @@ export function createStage(host) {
       if (!SC) return false; playing = on === undefined ? !playing : on;
       if (!(SC.play && SC.play.k)) { controls.autoRotate = playing && !flat; }
       else if (playing) { const pl = SC.play, spec = SC.params.find(q => q.k === pl.k), a = pl.from !== undefined ? pl.from : spec.min, b = pl.to !== undefined ? pl.to : spec.max;
+        if (playFrom === null) playFrom = P[pl.k];   // to come back to after one run
         phase = pl.ease === 'exp' ? Math.log(P[pl.k] / a) / Math.log(b / a) : (P[pl.k] - a) / (b - a); if (!(phase >= 0 && phase < .98)) phase = 0; }
       return playing;
     },
@@ -388,10 +398,23 @@ export function fmtN(v, d = 2) {
   s = s.replace('-', '−');
   return (window.MQ && window.MQ.dec && window.MQ.dec() === ',') ? s.replace('.', ',') : s;
 }
+// Formulas are shown as people write them (teacher review 2026-12-23: no ^ or * on screen): prettyF turns typed
+// text into 1 + 1,5·(−1)ⁿ/n, plainF turns that back into what compileFn and fnTex read. Typing ^ and * still works.
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', 'n': 'ⁿ', '-': '⁻', '+': '⁺', '(': '⁽', ')': '⁾', 'x': 'ˣ', 'k': 'ᵏ' };
+const UNSUP = Object.fromEntries(Object.entries(SUP).map(([a, b]) => [b, a]));
+export function plainF(text) {
+  return String(text || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ⁻⁺⁽⁾ˣᵏ]+/g, m => { const r = [...m].map(c => UNSUP[c]).join(''); return '^' + (r.length > 1 ? '(' + r + ')' : r); })
+    .replace(/[−–]/g, '-').replace(/[·×]/g, '*').replace(/√/g, 'sqrt').replace(/π/g, 'pi');
+}
+export function prettyF(text) {
+  let t = plainF(text).replace(/\s*\*\s*/g, '·').replace(/-/g, '−').replace(/\bsqrt\b/g, '√').replace(/\bpi\b/g, 'π');
+  t = t.replace(/\^\(([0-9nxk+\-−]+)\)|\^([0-9]+|[nxk])/g, (m, a, b) => { const r = (a || b).replace(/−/g, '-'); return [...r].every(c => SUP[c]) ? [...r].map(c => SUP[c]).join('') : m; });
+  return t;
+}
 // A formula typed by the user, e.g. "1 + 1,5*(-1)^n/n" or "(1+1/n)^n", as a JS function of one variable.
 // Only digits, the variable, + - * / ^ ( ) , . and the names below are allowed, so nothing else can run.
 export function compileFn(text, v = 'n') {
-  let t = String(text || '').trim(); if (!t || t.length > 120) return null;
+  let t = plainF(text).trim(); if (!t || t.length > 120) return null;
   t = t.replace(/(\d),(\d)/g, '$1.$2').replace(/[−–]/g, '-').replace(/×|·/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/\btg\b/g, 'tan').replace(/\bln\b/g, 'log');
   const names = ['sqrt', 'sin', 'cos', 'tan', 'atan', 'log', 'exp', 'abs', 'pi', 'e', v];
   if (!/^[0-9a-z+\-*/^().\s]*$/i.test(t)) return null;
@@ -473,7 +496,7 @@ export function parseC(text) {
 // The same grammar as compileFn: numbers (decimal comma or dot), the variable, + − * / ^, ( ), sqrt sin cos tan atan log exp abs, pi, e.
 // Returns null when the text cannot be read (the caller then shows the text as it is).
 export function fnTex(text) {
-  const s = String(text || '').replace(/[−–]/g, '-').replace(/×|·/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/\btg\b/g, 'tan').replace(/\bln\b/g, 'log');
+  const s = plainF(text).replace(/[−–]/g, '-').replace(/×|·/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/√/g, 'sqrt').replace(/\btg\b/g, 'tan').replace(/\bln\b/g, 'log');
   const T = s.match(/\d+(?:[.,]\d+)?|[a-z]+|[-+*/^()]|\S/gi) || []; let p = 0;
   const peek = () => T[p], eat = x => { if (T[p] !== x) throw 0; p++; };
   const FN = ['sqrt', 'sin', 'cos', 'tan', 'atan', 'log', 'exp', 'abs'];
