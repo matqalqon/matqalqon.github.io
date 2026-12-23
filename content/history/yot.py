@@ -2163,6 +2163,9 @@ T(id='yot12', ic='🇺🇿',
   ])
 
 # each scene's look (no look more than twice in the course; app/history/hist_styles.js)
+# the Jadids' map shows the borders of 1914 (CShapes 2.0): Russian Turkestan, the Emirate of Bukhara, the Khanate of Khiva
+next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
+
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
     'yot4': ['table', 'donut'],          'yot5': ['vote'],                   'yot6': ['train', 'globe', 'dash'],

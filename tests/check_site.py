@@ -112,12 +112,17 @@ async def lessons(b, ids):
             await pg.click(f'.tplan li[data-s="{len(S) - 1}"]'); await pg.wait_for_timeout(120)
             TH = '.pane[data-m="th"] .pb'
             check(f'{lang} {tid} a subsection in the list opens its theory', (await pg.inner_text(TH + ' .sth')).startswith(S[-1]['n']))
-            check(f'{lang} {tid} a subsection in the list moves the scene', await pg.evaluate('MQ3.stage.params.st') in S[-1]['st'])
+            # a subsection moves the scene to its step, or (a lesson without steps, 2.1) shows its own sequence or function
+            async def scene_at(x):
+                if x['st']: return await pg.evaluate('MQ3.stage.params.st') in x['st']
+                if x.get('p'): return await pg.evaluate('p => Object.keys(p).every(k => Math.abs(MQ3.stage.params[k] - p[k]) < 1e-9)', x['p'])
+                return bool(x.get('f')) and await pg.evaluate('f => MQ3.sc.ftext === MQ3.prettyF(f)', x['f'])
+            check(f'{lang} {tid} a subsection in the list moves the scene', await scene_at(S[-1]))
             for j in range(len(S) - 1, -1, -1):
                 txt = await pg.text_content(TH)   # every page of the subsection (the theory is cut into pages)
                 check(f'{lang} {tid} {S[j]["n"]} theory has text', len(txt) > 400 and (await pg.inner_text(TH + ' .sth')).startswith(S[j]['n']), str(len(txt)))
                 check(f'{lang} {tid} {S[j]["n"]} theory has no undefined/NaN', not BAD.search(txt), (BAD.search(txt) or [''])[0])
-                check(f'{lang} {tid} {S[j]["n"]} scene step', await pg.evaluate('MQ3.stage.params.st') in S[j]['st'])
+                check(f'{lang} {tid} {S[j]["n"]} scene step', await scene_at(S[j]))
                 if j: await pg.evaluate("(() => { const q = s => document.querySelector('.pane[data-m=th] .pb ' + s), n = q('.sth').textContent; for (let k = 0; k < 60 && q('.sth').textContent === n && !q('.sp').disabled; k++) q('.sp').click(); })()"); await pg.wait_for_timeout(80)   # back through its pages to the previous subsection
             await pg.click(TH + ' .tgb'); await pg.wait_for_timeout(80)   # mark the first subsection as taught
             await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(80)
@@ -556,9 +561,9 @@ async def body(b):
     # the see-through view: a glass body, every organ a faint glow, the chosen organ solid in its place with its card
     await pg.click('#dock [data-mode="glass"]'); await pg.wait_for_timeout(100)
     # (owner, 2026-12-22: "i cant see see-through body") the organs half see-through in their own colours;
-    # (owner, 2026-12-22) the skin is the same body as the skinned view, as faint glass
+    # (owner, 2026-12-22) the skin as faint glass; (owner, 2026-12-23: "it looks like this person has 4 legs") the atlas skin, which fits the skeleton, not the realistic shell
     check('body: the see-through view shows the organs half see-through in their colours inside the same body as faint glass', await pg.evaluate(
-        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity <= 0.35 && m.material.opacity >= 0.2 && m.material.blending === 1) && BODY.REALSK.m.some(x => x.visible && x.material.transparent && x.material.opacity <= 0.25)"))
+        "BODY.ST.mode === 'glass' && BODY.G.femur.visible && BODY.G.skin.visible && BODY.G.femur.children.some(m => m.isMesh && m.material.opacity <= 0.35 && m.material.opacity >= 0.2 && m.material.blending === 1) && BODY.G.skin.children.some(x => !x.userData.realSkin && x.visible && x.material.transparent && x.material.opacity <= 0.25) && BODY.REALSK.m.every(x => !x.visible)"))
     await pg.evaluate("BODY.openOrgan('liver')"); await pg.wait_for_timeout(300)
     check('body: see-through: the chosen organ is solid and lit in its place, the rest stays around it', await pg.evaluate(
         "BODY.ST.sel === 'liver' && BODY.G.liver.visible && BODY.G.femur.visible && !BODY.DET.visible && BODY.G.liver.getObjectsByProperty('isMesh', true).filter(m => m.material.colorWrite !== false).every(m => m.material.opacity >= 0.9 && m.material.blending === 1)")

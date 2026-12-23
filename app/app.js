@@ -95,6 +95,7 @@ function select(i, fromHash) {
   if (firstSel || cur !== old) SEL = ['why']; firstSel = false; const t = TOPICS[cur]; curSc = SC[t.sc];
   document.documentElement.style.setProperty('--tc', t.col);
   const P = {}; curSc.params.forEach(q => P[q.k] = q.v);
+  const S0 = (t.sec || [])[0]; if (S0 && S0.p && !S0.st.length) Object.assign(P, S0.p);   // a lesson without steps opens on its first subsection's picture (2.6)
   const vq = curSc.params.find(q => q.view), v2 = view2D();
   if (vq && v2 !== null) P[vq.k] = v2 ? vq.min : vq.max;   // the scene's own 2D/3D follows the student's last choice
   stage.flatMode(!vq && v2 === true, flatDir());
@@ -116,6 +117,8 @@ function goSec(j, open) {
   const same = j === secI; secI = j;
   if (stage.params.st !== undefined && !S[j].st.includes(stage.params.st)) { QUIET = true; stage.set('st', S[j].st[0]); QUIET = false; renderParams(); }
   if (!same) startTrack();
+  if (S[j].f && curSc.formula && prettyF(S[j].f) !== prettyF(curSc.ftext || curSc.formula.v)) applyFormula(S[j].f);   // a subsection without steps shows its own sequence or function (2.1)
+  if (S[j].p && !same) { const ks = Object.keys(S[j].p).filter(k => stage.params[k] !== S[j].p[k]); if (ks.length) { QUIET = true; setPlay(false); ks.forEach(k => stage.set(k, S[j].p[k])); QUIET = false; renderParams(); renderReads(); } }   // or sets the scene to its own picture (2.6)
   renderList(); if (has('why') && !same) renderPane('why'); if (open && !has('th')) openM('th'); else if (has('th')) renderPane('th');   // the theory takes the place of the open pane
 }
 // every change of a parameter, from the panel, a drag or play: the step moves the subsection, and the teacher is working with it
@@ -778,4 +781,4 @@ window.addEventListener('hashchange', () => { if (location.hash === '#settings')
 // the height of the title, description and chips above the panes: the drawing's canvas runs up behind them (shell.html, --hdH)
 { const c = $('center'), ps = $('panes'), fitH = () => { const h = Math.max(0, ps.getBoundingClientRect().top - c.getBoundingClientRect().top); c.style.setProperty('--hdH', h + 'px'); };
   if (c && ps) { fitH(); if (window.ResizeObserver) { const ro = new ResizeObserver(fitH); ro.observe(c); ro.observe(ps); } window.addEventListener('resize', fitH); } }
-window.MQ3 = { stage, select, setParam, get pg() { return { i: PG.i, n: PG.n }; }, thStep, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };
+window.MQ3 = { stage, select, setParam, prettyF, get pg() { return { i: PG.i, n: PG.n }; }, thStep, get cur() { return cur; }, get sc() { return curSc; }, TOPICS, get taught() { return TG; } };

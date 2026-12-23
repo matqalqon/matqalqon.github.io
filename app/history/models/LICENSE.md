@@ -3,6 +3,7 @@
 Every file here is `window.MQHM["<name>"] = "<base64>"`, loaded by `app/history/hist_stage.js` (`model()`, `rawData()`).
 The 3D models come from Sketchfab under **Creative Commons Attribution 4.0** (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
 They were compressed (gltf-transform: meshopt, WebP textures, simplified) and some parts are hidden or posed in the scene; nothing else was changed.
+The soldier and the horse of the battles are baked into animation frames in the browser; the battle adds the weapons, shields, saddle cloth and the side's colours to them.
 
 | File | Model | Author | Source |
 |---|---|---|---|
@@ -15,6 +16,8 @@ They were compressed (gltf-transform: meshopt, WebP textures, simplified) and so
 | sovschool.js | Soviet School – 3D Model | dimmeyster | https://sketchfab.com/3d-models/soviet-school-3d-model-827d4a94d9494a1e822bd362d71de7fc |
 | oliymajlis.js | Oliy Majlis Binosi. | Nurali | https://sketchfab.com/3d-models/oliy-majlis-binosi-8b363859698c4ff99629506d3cff7289 |
 | tvtower.js | Tashkent TV Tower | Q.SARDOR | https://sketchfab.com/3d-models/tashkent-tv-tower-9cd52aa5c2914733ac748a80873e037f |
+| soldier.js | Lowpolymodelsoldier@walking In Place | Creative Mango | https://sketchfab.com/3d-models/lowpolymodelsoldierwalking-in-place-68e372d61fdf4db3931a77bea2565015 |
+| horse.js | Toon Horse with Saddle (Rigged, Animated) | flairetic | https://sketchfab.com/3d-models/toon-horse-with-saddle-rigged-animated-db8fe38f93cb48e7a5c9df446a105f7a |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 
