@@ -12,9 +12,12 @@ def Q(q, a, ok, why):
     return dict(q=q, a=a, ok=ok, why=why)
 
 
-def EV(date, t, d, ic='•', col='#13a58a'):
-    """A timeline event: date as written ('1991.08.31', 'XIV-XV asr', 'mil. avv. 329'), title, text, emoji, colour."""
-    return dict(date=date, t=t, d=d, ic=ic, col=col)
+def EV(date, t, d, ic='•', col='#13a58a', more=None):
+    """A timeline event: date as written ('1991.08.31', 'XIV-XV asr', 'mil. avv. 329'), title, text (short, on the card), emoji
+    ('gerb' draws the state emblem), colour, and an optional longer text for the step caption."""
+    e = dict(date=date, t=t, d=d, ic=ic, col=col)
+    if more: e['more'] = more
+    return e
 
 
 def TL(ev, cam='road'):

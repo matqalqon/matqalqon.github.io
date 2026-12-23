@@ -1738,14 +1738,52 @@ T(id='yot9', ic='📈',
         N('s4', L("4. Ijtimoiy soha", "4. Социальная сфера", "4. The social sphere"), -2.2, -2, '#e05d7b', '🏥'),
         N('s5', L("5. Xavfsizlik, totuvlik, tashqi siyosat", "5. Безопасность, согласие, внешняя политика", "5. Security, harmony, foreign policy"), 2.2, -2, '#ff8a3d', '🛡️'),
       ], links=[('c', 's1'), ('c', 's2'), ('c', 's3'), ('c', 's4'), ('c', 's5')], st=[
-        ST(L("Beshta ustuvor yo'nalish", "Пять приоритетных направлений", "Five priority areas"), L("2017 yil 7 fevraldagi farmon bilan qabul qilingan islohotlar dasturi.",
-           "Программа реформ, принятая указом от 7 февраля 2017 года.", "The reform programme adopted by the decree of 7 February 2017."), on=['c']),
-        ST(L("Davlat va huquq", "Государство и право", "State and law"), L("Davlat boshqaruvi, parlament roli; sud mustaqilligi va qonun ustuvorligi.",
-           "Госуправление, роль парламента; независимость суда и верховенство закона.", "Public administration and parliament's role; independent courts and the rule of law."), on=['c', 's1', 's2']),
-        ST(L("Iqtisodiyot", "Экономика", "The economy"), L("Liberallashtirish, investitsiya muhiti - \"Biznes yuritish\" reytingi shu yo'nalishning ko'zgusi.",
-           "Либерализация, инвестиционный климат — рейтинг «Ведение бизнеса» отражает это направление.", "Liberalisation and the investment climate, mirrored by the Doing Business rating."), on=['c', 's1', 's2', 's3']),
-        ST(L("Inson va xavfsizlik", "Человек и безопасность", "People and security"), L("Ijtimoiy soha; xavfsizlik, millatlararo totuvlik, ochiq tashqi siyosat.",
-           "Социальная сфера; безопасность, межнациональное согласие, открытая внешняя политика.", "The social sphere; security, interethnic harmony and an open foreign policy."), on=['c', 's1', 's2', 's3', 's4', 's5']),
+        ST(L("Beshta ustuvor yo'nalish", "Пять приоритетных направлений", "Five priority areas"),
+           L("Prezidentning 2017 yil 7 fevraldagi PF-4947-son farmoni bilan \"2017-2021 yillarda O'zbekiston Respublikasini rivojlantirishning beshta "
+             "ustuvor yo'nalishi bo'yicha Harakatlar strategiyasi\" qabul qilindi. Loyiha avval xalq muhokamasiga qo'yildi. Strategiya har yili alohida "
+             "davlat dasturi orqali bajarildi va har bir yilga nom berildi: 2017 - \"Xalq bilan muloqot va inson manfaatlari yili\", 2018 - \"Faol "
+             "tadbirkorlik, innovatsion g'oyalar va texnologiyalarni qo'llab-quvvatlash yili\". Tog' - shu yo'l: besh qarorgoh - besh yo'nalish.",
+             "Указом Президента УП-4947 от 7 февраля 2017 года принята «Стратегия действий по пяти приоритетным направлениям развития Республики "
+             "Узбекистан в 2017–2021 годах». Проект сначала вынесли на всенародное обсуждение. Стратегию выполняли через ежегодные государственные "
+             "программы, и каждый год получал название: 2017 — «Год диалога с народом и интересов человека», 2018 — «Год поддержки активного "
+             "предпринимательства, инновационных идей и технологий». Гора — этот путь: пять лагерей — пять направлений.",
+             "Presidential decree UP-4947 of 7 February 2017 adopted the \"Action Strategy on the five priority areas of development of the Republic "
+             "of Uzbekistan in 2017-2021\". The draft was first put to public discussion. It was carried out through a state programme each year, and "
+             "each year had a name: 2017 the \"Year of dialogue with the people and human interests\", 2018 the \"Year of support for active "
+             "entrepreneurship, innovative ideas and technologies\". The mountain is that road: five camps, five areas."), on=['c']),
+        ST(L("Davlat va huquq", "Государство и право", "State and law"),
+           L("Birinchi qarorgoh - davlat va jamiyat qurilishini takomillashtirish: parlament va siyosiy partiyalar rolini oshirish, davlat "
+             "boshqaruvini isloh qilish, odamlar bilan bevosita muloqot (Prezidentning virtual va Xalq qabulxonalari). Ikkinchisi - qonun "
+             "ustuvorligi va sud-huquq tizimi: sud mustaqilligi, fuqarolar huquqlarini kafolatli himoya qilish, korrupsiyaga qarshi kurash.",
+             "Первый лагерь — совершенствование государственного и общественного строительства: рост роли парламента и политических партий, "
+             "реформа госуправления, прямой диалог с людьми (виртуальная и Народные приёмные Президента). Второй — верховенство закона и "
+             "судебно-правовая система: независимость суда, надёжная защита прав граждан, борьба с коррупцией.",
+             "The first camp is improving the building of the state and society: a larger role for parliament and political parties, reform of "
+             "public administration, direct dialogue with people (the President's virtual and People's reception offices). The second is the rule "
+             "of law and the courts: judicial independence, reliable protection of citizens' rights and the fight against corruption."), on=['c', 's1', 's2']),
+        ST(L("Iqtisodiyot", "Экономика", "The economy"),
+           L("Uchinchi qarorgoh - iqtisodiyotni rivojlantirish va liberallashtirish. 2017 yil 5 sentyabrdan valyuta siyosati liberallashtirildi: "
+             "so'm erkin almashtiriladigan bo'ldi, kurslar yagona bo'ldi. Soliq tizimi soddalashtirildi, tadbirkorlar uchun tekshiruvlar kamaytirildi, "
+             "investitsiya muhiti yaxshilandi - \"Biznes yuritish\" reytingi shu yo'nalishning ko'zgusi.",
+             "Третий лагерь — развитие и либерализация экономики. С 5 сентября 2017 года либерализована валютная политика: сум стал свободно "
+             "конвертируемым, курсы унифицированы. Упрощена налоговая система, сократились проверки бизнеса, улучшен инвестиционный климат — "
+             "рейтинг «Ведение бизнеса» отражает это направление.",
+             "The third camp is developing and liberalising the economy. From 5 September 2017 currency policy was liberalised: the sum became "
+             "freely convertible and the exchange rates were unified. The tax system was simplified, inspections of businesses were cut and the "
+             "investment climate improved, mirrored by the Doing Business rating."), on=['c', 's1', 's2', 's3']),
+        ST(L("Inson va xavfsizlik - cho'qqi", "Человек и безопасность — вершина", "People and security: the summit"),
+           L("To'rtinchi qarorgoh - ijtimoiy soha: bandlik, daromadlar, sog'liqni saqlash, ta'lim, uy-joy. Beshinchisi - xavfsizlik, millatlararo "
+             "totuvlik, diniy bag'rikenglik va o'zaro manfaatli, ochiq tashqi siyosat, avvalo Markaziy Osiyo qo'shnilari bilan. 2021 yil - "
+             "\"Yoshlarni qo'llab-quvvatlash va aholi salomatligini mustahkamlash yili\" bilan strategiya yakunlandi; uning davomi - 2022 yil "
+             "28 yanvardagi PF-60-son farmon bilan qabul qilingan 2022-2026 yillarga mo'ljallangan Yangi O'zbekistonning taraqqiyot strategiyasi.",
+             "Четвёртый лагерь — социальная сфера: занятость, доходы, здравоохранение, образование, жильё. Пятый — безопасность, межнациональное "
+             "согласие, религиозная толерантность и взаимовыгодная открытая внешняя политика, прежде всего с соседями по Центральной Азии. "
+             "2021 год — «Год поддержки молодёжи и укрепления здоровья населения» — завершил стратегию; её продолжение — Стратегия развития "
+             "Нового Узбекистана на 2022–2026 годы, принятая указом УП-60 от 28 января 2022 года.",
+             "The fourth camp is the social sphere: jobs, incomes, health care, education and housing. The fifth is security, interethnic harmony, "
+             "religious tolerance and an open foreign policy of mutual benefit, first of all with the Central Asian neighbours. 2021, the \"Year of "
+             "support for young people and strengthening public health\", completed the strategy; it was followed by the Development Strategy of "
+             "New Uzbekistan for 2022-2026, adopted by decree UP-60 of 28 January 2022."), on=['c', 's1', 's2', 's3', 's4', 's5']),
       ]),
       BARS(L("o'rin (kichik - yaxshi)", "место (меньше — лучше)", "rank (lower is better)"),
            [(L("Taxminan 2013", "Около 2013", "About 2013"), 146), (L("2018 boshi", "Начало 2018", "Early 2018"), 76), (L("Doing Business 2020", "Doing Business 2020", "Doing Business 2020"), 69)], [
@@ -2164,18 +2202,63 @@ T(id='yot11', ic='🖋️',
       ]),
       TL([
         EV('1906', L("\"Taraqqiy\", \"Xurshid\"", "«Тараккий», «Хуршид»", "\"Taraqqiy\", \"Khurshid\""), L("Toshkentda milliy gazetalar.", "Национальные газеты в Ташкенте.",
-           "National newspapers in Tashkent."), '📰', '#c9a227'),
-        EV('1913', L("\"Samarqand\" va \"Oyna\"", "«Самарканд» и «Ойна»", "\"Samarqand\" and \"Oyna\""), L("Behbudiy nashrlari.", "Издания Бехбуди.", "Behbudi's publications."), '📖', '#c9a227'),
+           "National newspapers in Tashkent."), '📰', '#c9a227', more=L(
+           "1906 yilda Toshkentda jadidlarning birinchi o'zbek tilidagi gazetalari chiqdi: Ismoil Obidov muharrirligidagi \"Taraqqiy\" (iyun) va "
+           "Munavvar qori Abdurashidxonov chiqargan \"Xurshid\" (sentyabr). Ular yangi usul maktablari, ilm va ma'rifatga chaqirdi, chor amaldorlari va "
+           "mustamlaka tartibini tanqid qildi. Ikkalasi ham o'sha yili chor hukumati tomonidan yopildi.",
+           "В 1906 году в Ташкенте вышли первые узбекоязычные газеты джадидов: «Тараккий» под редакцией Исмаила Обидова (июнь) и «Хуршид» "
+           "Мунаввара кори Абдурашидханова (сентябрь). Они звали к школам нового метода, знаниям и просвещению, критиковали колониальные порядки. "
+           "Обе газеты в том же году закрыли царские власти.",
+           "In 1906 the Jadids' first Uzbek-language newspapers came out in Tashkent: \"Taraqqiy\", edited by Ismoil Obidov (June), and \"Khurshid\" "
+           "of Munavvar qori Abdurashidkhonov (September). They called for new-method schools, knowledge and learning and criticised colonial rule. "
+           "The tsarist authorities closed both within the year.")),
+        EV('1913', L("\"Samarqand\" va \"Oyna\"", "«Самарканд» и «Ойна»", "\"Samarqand\" and \"Oyna\""), L("Behbudiy nashrlari.", "Издания Бехбуди.", "Behbudi's publications."), '📖', '#c9a227', more=L(
+           "Mahmudxo'ja Behbudiy (1875-1919) Samarqandda 1913 yilda \"Samarqand\" gazetasini (o'zbek va fors tillarida) va \"Oyna\" jurnalini (1913-1915) "
+           "chiqardi. U ularda maktab islohoti, ona tilini o'qitish, ayollar ta'limi va millatning kelajagi haqida yozdi. Behbudiy darsliklar va "
+           "\"Padarkush\" dramasini ham yozgan; Samarqandda kitob do'koni va kutubxona ochgan.",
+           "Махмудходжа Бехбуди (1875–1919) в 1913 году основал в Самарканде газету «Самарканд» (на узбекском и персидском) и журнал «Ойна» "
+           "(1913–1915). В них он писал о реформе школы, преподавании родного языка, образовании женщин и будущем нации. Бехбуди написал также "
+           "учебники и драму «Падаркуш», открыл в Самарканде книжную лавку и библиотеку.",
+           "Mahmudkhoja Behbudi (1875-1919) founded in Samarkand in 1913 the newspaper \"Samarqand\" (in Uzbek and Persian) and the magazine \"Oyna\" "
+           "(\"Mirror\", 1913-1915). In them he wrote about school reform, teaching the mother tongue, girls' education and the nation's future. He also "
+           "wrote textbooks and the drama \"Padarkush\", and opened a bookshop and a library in Samarkand.")),
         EV('1914', L("\"Padarkush\" sahnada", "«Падаркуш» на сцене", "\"Padarkush\" on stage"), L("Milliy teatrning boshlanishi.", "Начало национального театра.",
            "The beginning of national theatre."), '🎭', '#e05d7b'),
         EV('1917.11', L("Turkiston Muxtoriyati", "Туркестанская автономия", "The Turkestan Autonomy"), L("Qo'qonda e'lon qilindi.", "Провозглашена в Коканде.", "Proclaimed in Kokand."), '🏛️', '#13a58a'),
         EV('1918.02', L("Qo'qon fojiasi", "Кокандская трагедия", "The Kokand tragedy"), L("Bolsheviklar muxtoriyatni tugatdi.", "Большевики уничтожили автономию.",
            "The Bolsheviks destroyed the autonomy."), '🔥', '#7a1f1f'),
-        EV('1919', L("Behbudiy o'ldirildi", "Убит Бехбуди", "Behbudi killed"), L("Qarshida.", "В Карши.", "In Qarshi."), '🕯️', '#555'),
+        EV('1919', L("Behbudiy o'ldirildi", "Убит Бехбуди", "Behbudi killed"), L("Qarshida.", "В Карши.", "In Qarshi."), '🕯️', '#555', more=L(
+           "1919 yil boshida Behbudiy Samarqanddan yo'lga chiqdi va Shahrisabzda Buxoro amirining odamlari tomonidan qo'lga olindi. U Qarshida "
+           "qatl etildi. Amir hukumati jadidlarni o'z tartibiga xavf deb bilardi.",
+           "В начале 1919 года Бехбуди выехал из Самарканда и был схвачен в Шахрисабзе людьми бухарского эмира. Его казнили в Карши. "
+           "Эмирская власть видела в джадидах угрозу своему порядку.",
+           "Early in 1919 Behbudi left Samarkand and was seized in Shahrisabz by men of the Emir of Bukhara. He was executed in Qarshi. "
+           "The emir's government saw the Jadids as a threat to its order.")),
         EV('1938.10', L("Qodiriy, Cho'lpon, Fitrat", "Кадыри, Чулпан, Фитрат", "Qodiriy, Cho'lpon, Fitrat"), L("Qatag'on: otib tashlandi.", "Репрессии: расстреляны.",
-           "Repression: shot."), '🕯️', '#555'),
-        EV('1991', L("Orzu ro'yobga chiqdi", "Мечта сбылась", "The dream came true"), L("Mustaqil O'zbekiston; jadidlar nomi tiklandi.", "Независимый Узбекистан; имена джадидов восстановлены.",
-           "Independent Uzbekistan; the Jadids' names restored."), '🇺🇿', '#13a58a'),
+           "Repression: shot."), '🕯️', '#555', more=L(
+           "Abdulla Qodiriy (1894-1938) - birinchi o'zbek romani \"O'tkan kunlar\" va \"Mehrobdan chayon\" muallifi. Cho'lpon (Abdulhamid "
+           "Sulaymon o'g'li, 1897-1938) - shoir, \"Kecha va kunduz\" romani muallifi, \"Hamlet\"ni o'zbek tiliga tarjima qilgan. Abdurauf Fitrat "
+           "(1886-1938) - olim, dramaturg (\"Abulfayzxon\"), Buxoro Xalq Respublikasida nozir bo'lgan. Uchalasi 1937 yilda \"millatchilik\" va "
+           "\"aksilinqilobiy faoliyat\" ayblovi bilan qamoqqa olindi va 1938 yil 4-5 oktyabrga o'tar kechasi Toshkentda otib tashlandi. "
+           "Bugun shu joyda \"Shahidlar xotirasi\" yodgorlik majmuasi turibdi.",
+           "Абдулла Кадыри (1894–1938) — автор первого узбекского романа «Минувшие дни» и «Скорпион из алтаря». Чулпан (Абдулхамид "
+           "Сулейман-оглы, 1897–1938) — поэт, автор романа «Ночь и день», перевёл на узбекский «Гамлета». Абдурауф Фитрат (1886–1938) — учёный, "
+           "драматург («Абулфайзхан»), был назиром в Бухарской Народной Республике. Все трое арестованы в 1937 году по обвинению в «национализме» "
+           "и «контрреволюционной деятельности» и расстреляны в Ташкенте в ночь с 4 на 5 октября 1938 года. Сегодня на этом месте мемориальный "
+           "комплекс «Шахидлар хотираси».",
+           "Abdulla Qodiriy (1894-1938) wrote the first Uzbek novel, \"Days Gone By\", and \"The Scorpion from the Altar\". Cho'lpon (Abdulhamid "
+           "Sulaymon o'g'li, 1897-1938) was a poet, the author of the novel \"Night and Day\", and translated \"Hamlet\" into Uzbek. Abdurauf Fitrat "
+           "(1886-1938) was a scholar and dramatist (\"Abulfayzkhan\") and a minister (nozir) of the Bukhara People's Republic. All three were arrested "
+           "in 1937, charged with \"nationalism\" and \"counter-revolutionary activity\", and shot in Tashkent on the night of 4-5 October 1938. "
+           "The \"Shahidlar xotirasi\" (Memory of the Martyrs) memorial stands on that site today.")),
+        EV('1991', L("Orzu ro'yobga chiqdi", "Мечта сбылась", "The dream came true"), L("Yangi va mustaqil davlat barpo etildi.", "Создано новое, независимое государство.",
+           "A new, independent state was built."), 'gerb', '#13a58a', more=L(
+           "1991 yil 31 avgustda O'zbekiston mustaqilligi e'lon qilindi: jadidlar orzu qilgan yangi va mustaqil davlat barpo etildi. "
+           "1992 yil 2 iyulda davlat gerbi qabul qilindi. Qatag'on qilingan jadidlarning nomlari va asarlari xalqqa qaytarildi.",
+           "31 августа 1991 года провозглашена независимость Узбекистана: создано новое, независимое государство, о котором мечтали джадиды. "
+           "2 июля 1992 года принят государственный герб. Имена и труды репрессированных джадидов вернулись к народу.",
+           "On 31 August 1991 Uzbekistan's independence was proclaimed: the new, independent state the Jadids had dreamt of was built. "
+           "The state emblem was adopted on 2 July 1992. The names and works of the repressed Jadids came back to the people.")),
       ]),
   ],
   quiz=[
@@ -2368,6 +2451,6 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
     'yot4': ['wood', 'board'],             'yot5': ['vote'],                   'yot6': ['train', 'pop', 'dash'],  
-    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['gears', 'rank'],
+    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['summit', 'rank'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'rivers', 'scroll'], 'yot12': ['tree', 'helix'],
 })

@@ -281,13 +281,27 @@ Still to do, in order (history first; Physics only after history is finished):
     ## Other
     - yot.4 board: % labels not aligned with bars
     - yot.5: hands; woman's hair black
-    - yot.7 medals: year + competition shown, brighter gold/silver/bronze, count-up numbers
-    - yot.7 stamps: after the lens passes, remove it and move to the next stamp
-    - yot.11 map: Kokand khanate, Caspian sea name
+    - [x] yot.7 medals: year + competition shown, brighter gold/silver/bronze, count-up numbers
+    - [x] yot.7 stamps: after the lens passes, remove it and move to the next stamp
+    - [x] yot.11 map: Kokand khanate, Caspian sea name (and the desk no longer shows through the paper when zoomed in)
     - yot.11 school: a real school (Sketchfab), chalkboard writing Jadid ideas one by one; what kind of independence
-    - yot.11 texts longer: 1906 papers, 1913 Behbudiy, slide 17 Qodiriy/Cho'lpon/Fitrat (where/why killed); slide 18 emblem not "UZ", text "Yangi va Mustaqil davlat barpo etildi"
-    - yot.12: trees bad -> tall real tree (Sketchfab), remove back trees
-    - from earlier: yot.9 (5 initiatives, mountain, UZ flag), yot.6, yot.5 route/CEC/hall, yot.1 places
+    - [x] yot.11 texts longer: 1906 papers, 1913 Behbudiy, slide 17 Qodiriy/Cho'lpon/Fitrat (where/why killed); slide 18 emblem not "UZ", text "Yangi va Mustaqil davlat barpo etildi"
+    - [x] yot.12: trees bad -> tall real tree (Sketchfab), remove back trees
+    - [x] yot.9: the gears became a mountain climbed in five camps, two climbers, real oaks, clouds, the flag of Uzbekistan on the summit; long sourced texts
+    - [x] yot.6: the real CHS2 locomotive and coaches (Sketchfab), real oaks behind the line only, signs never mirrored, dates written out
+      ("18 noyabr 1991 yil") on signs and on every timeline card, big topic icons over the stations, bigger labels
+    - [x] stage: a tween started inside another tween was dropped (the Afrosiyob train never appeared); now kept
+    - from earlier: yot.5 route/CEC/hall, yot.1 places; yot.10 gallery paintings (Wikimedia rate-limited: retry)
+
+    ## Botany and dentistry (owner 2026-12-23, 16 photos) — after History and Physics
+    - Botany module 1 and 2: every topic gets real step animations, not only 3D views (cell, mitosis, tissues, xylem/phloem, root,
+      leaf and photosynthesis, flower and double fertilisation, bean seed, algae, fungi and lichens, mosses and ferns); the root view is
+      orange and empty; the course list's open dropdown must close on a second click.
+    - Dentistry: replace the purple and yellow balls with proper things on every page; "next" must advance past slide 1.
+    - A small Biology section "Cell architecture": plant cell, animal cell, white blood cell, neuron, DNA (the owner's video).
+    ## Physics (owner 2026-12-23, two videos) — after History
+    - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
+      apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.
 
     ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23
     Next task after the current queue: check every Globallashuv topic and slide one by one; no design or animation repeated; no 2D toggle left (2D button still shows on glob topics); zoom limits on every slide; not dark, not zoomed out; fewer maps (maps are used too often in Globallashuv).
