@@ -1127,7 +1127,7 @@ SEC['2.8'] = [
 ]
 
 SEC['3.5'] = [
- dict(n='3.5.1', st=[], min=40, p={'p': 2.0, 'b': 30.0},
+ dict(n='3.5.1', st=[], min=40, p={'p': 2.0, 'b': 25.0},
   goal=S("Chegarasi cheksiz xosmas integralni ta'riflay olish, uni hisoblay olish va yaqinlashishini tekshira olish.",
          "Уметь определять несобственный интеграл с бесконечным пределом, вычислять его и исследовать сходимость.",
          "Define an improper integral with an infinite limit, compute it and test whether it converges."),
@@ -1142,9 +1142,9 @@ SEC['3.5'] = [
    ('p', S(r"Taqqoslash alomati: $0\le f(x)\le g(x)$ bo'lsa, $\int_a^{\infty}g$ yaqinlashsa $\int_a^{\infty}f$ ham yaqinlashadi; $\int_a^{\infty}f$ uzoqlashsa, $\int_a^{\infty}g$ ham uzoqlashadi.",
            r"Признак сравнения: если $0\le f(x)\le g(x)$, то из сходимости $\int_a^{\infty}g$ следует сходимость $\int_a^{\infty}f$, а из расходимости $\int_a^{\infty}f$ — расходимость $\int_a^{\infty}g$.",
            r"Comparison test: if $0\le f(x)\le g(x)$, then $\int_a^{\infty}g$ converging makes $\int_a^{\infty}f$ converge, and $\int_a^{\infty}f$ diverging makes $\int_a^{\infty}g$ diverge.")),
-   ('r', S(r"Rasmda: $p=2$, $b=30$: $\int_1^{30}\dfrac{dx}{x^2}=1-\dfrac1{30}\approx0{,}967$ — chegarasiz yuz $1$ ga yaqinlashadi. $p$ ni $1$ dan kichik qiling — yuz cheksiz o'sadi.",
-           r"На рисунке: $p=2$, $b=30$: $\int_1^{30}\dfrac{dx}{x^2}=1-\dfrac1{30}\approx0{,}967$ — бесконечная площадь стремится к $1$. Сделайте $p$ меньше $1$ — площадь растёт неограниченно.",
-           r"In the picture: $p=2$, $b=30$: $\int_1^{30}\dfrac{dx}{x^2}=1-\dfrac1{30}\approx0{,}967$, and the unbounded area tends to $1$. Make $p$ less than $1$: the area grows without bound.")),
+   ('r', S(r"Rasmda: $p=2$, $b=25$: $\int_1^{25}\dfrac{dx}{x^2}=1-\dfrac1{25}=0{,}96$ — chegarasiz yuz $1$ ga yaqinlashadi. $p$ ni $1$ dan kichik qiling — yuz cheksiz o'sadi.",
+           r"На рисунке: $p=2$, $b=25$: $\int_1^{25}\dfrac{dx}{x^2}=1-\dfrac1{25}=0{,}96$ — бесконечная площадь стремится к $1$. Сделайте $p$ меньше $1$ — площадь растёт неограниченно.",
+           r"In the picture: $p=2$, $b=25$: $\int_1^{25}\dfrac{dx}{x^2}=1-\dfrac1{25}=0{,}96$, and the unbounded area tends to $1$. Make $p$ less than $1$: the area grows without bound.")),
    ('e', S(r"$\int_0^{+\infty}e^{-2x}dx$ ni hisoblang.", r"Вычислите $\int_0^{+\infty}e^{-2x}dx$.", r"Compute $\int_0^{+\infty}e^{-2x}dx$."),
          r"$=\lim\limits_{b\to\infty}\left(-\dfrac{e^{-2x}}{2}\right)\Big|_0^b=\dfrac12$"),
    ('e', S(r"$\int_{-\infty}^{+\infty}\dfrac{dx}{1+x^2}$ ni hisoblang.", r"Вычислите $\int_{-\infty}^{+\infty}\dfrac{dx}{1+x^2}$.", r"Compute $\int_{-\infty}^{+\infty}\dfrac{dx}{1+x^2}$."),
@@ -1371,7 +1371,7 @@ SECTION_CHECKS = [
    and simplify(sqrt(4 - (2*sin(t))**2) - 2*cos(t)).subs(t, Rational(1, 3)).evalf() < 1e-12)
    (Symbol('x'), Symbol('t'), lambda F, f: abs(N((diff(F, Symbol('x')) - f).subs(Symbol('x'), Rational(3, 10)))) < 1e-12 and abs(N((diff(F, Symbol('x')) - f).subs(Symbol('x'), Rational(11, 10)))) < 1e-12
      if F.has(Symbol('x')) else all(abs(N((diff(F, Symbol('z', positive=True)) - f).subs(Symbol('z', positive=True), v))) < 1e-12 for v in (Rational(3, 10), Rational(7, 10))), Symbol('z', positive=True))),
- ('3.5 improper integrals', lambda: (lambda x, I: I(1/x**2, 1, 30) == Rational(29, 30) and abs(N(Rational(29, 30)) - 0.967) < 5e-4 and I(1/x**2, 1, oo) == 1 and I(1/x, 1, oo) == oo
+ ('3.5 improper integrals', lambda: (lambda x, I: I(1/x**2, 1, 25) == Rational(24, 25) and Rational(24, 25) == Rational(96, 100) and I(1/x**2, 1, oo) == 1 and I(1/x, 1, oo) == oo
    and I(x**Rational(-1, 2), 1, 8) == 2*(sqrt(8) - 1) and abs(N(2*(sqrt(8) - 1)) - 3.657) < 5e-4 and I(x**Rational(-1, 2), 0, 1) == 2 and I(exp(-2*x), 0, oo) == Rational(1, 2)
    and integrate(1/(1 + Symbol('y')**2), (Symbol('y'), -oo, oo)) == pi and I(1/x**4, 1, oo) == Rational(1, 3) and I(1/(x**2 + x**4), 1, oo).is_finite
    and I(1/x**3, 1, oo) == Rational(1, 2) and I(1/sqrt(x), 1, oo) == oo and I(exp(-x), 0, oo) == 1 and I(1/sqrt(1 - x), 0, 1) == 2 and I(log(x), 0, 1) == -1
