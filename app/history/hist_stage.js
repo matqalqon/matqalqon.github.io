@@ -484,16 +484,17 @@ function histStage(o) {
   // Each battle: the land, the places, the armies and where every unit stands at each step: at[step] = [x, z, facing°, mode, radius].
   // Modes: circle (horse archers ride round the enemy at radius r, owner: never through the river or the enemy), rout, thin (few left),
   // leap (Jaloliddin's leap), swap (changes side), fall, wall (on the city walls). sh: the unit shoots (bow range BOW only, nearest enemy, never the city).
-  // Colours: what each army wore, as far as sources show it (marked for the teacher to check, docs/CONTENT.md):
-  //   Macedonians: purple and crimson cloaks, bronze helmets and shields (Alexander Sarcophagus paint traces);
-  //   Sogdians and Saka: ochre and brown felt and leather, pointed caps (Persepolis Apadana reliefs of the Saka);
-  //   Persians of Darius I: yellow and blue robes (the glazed-brick archers of Susa);
-  //   Mongols: dark lacquered leather lamellar (Rashid al-Din's miniatures); Khwarazmians: mail and blue cloth (uncertain);
-  //   Ottomans 1402: red (uncertain); Temur's army: blue (uncertain; Zafarnama miniatures are 15th-century).
+  // Colours: what each army wore, from the sources in docs/CONTENT.md (c tunic/body, l legs, b shield, m helmet, bn banner, map the 2D colour):
+  //   Macedonians: linen corselet (linothorax) over a red tunic, the most common tunic colour; bronze helmet and shield;
+  //   Sogdians and Saka: red kaftans and trousers dyed with madder (Pazyryk, Shilikty), pointed caps;
+  //   Persians of Darius I: yellow, blue and brown robes (the glazed-brick archers of Susa);
+  //   Khwarazmians: iron lamellar and mail, large shields; Mongols: leather lamellar lacquered dark;
+  //   Temur: each unit in its banner's colour (red, yellow, white: Yazdi, Samarqandi, Mirkhond); Ottomans: red Janissary flags
+  //   (their 1402 dress is not known; blue is one of the corps' colours, undated).
   const BATS = {
     polytimetus: { nm: W2('Politimet', 'Политимет', 'Polytimetus'), terr: 'valley', river: [[-70, 21], [-30, 18], [0, 20], [25, 17], [70, 19]], thicket: [[16, 9], [36, 13.5]],
       city: [-36, -14, W2('Marokanda', 'Мараканда', 'Maracanda'), W2('makedon garnizoni', 'македонский гарнизон', 'Macedonian garrison')],
-      col: { a: { c: '#a8642a', b: '#d8b46a', m: '#6b4a2b', h: 'cone', l: '#5a3a22' }, b: { c: '#6b2d83', b: '#c9a227', m: '#c08a3e', h: 'dome', l: '#e8dcc6' } },
+      col: { a: { c: '#a3262a', b: '#8a6a44', m: '#6b4a2b', h: 'cone', l: '#8e2a22' }, b: { c: '#e6dcc4', b: '#b8873a', m: '#c08a3e', h: 'dome', l: '#b0302c', bn: '#b0302c', map: '#a8742a' } },
       sides: { a: W2("So'g'd va sak otliqlari", 'Согдийцы и саки', 'Sogdians and Saka'), b: W2('Makedonlar', 'Македонцы', 'Macedonians') },
       units: [
         { u: 'a', k: 'cav', n: 36, sh: 1, t: W2('Spitamen otliqlari', 'Конница Спитамена', "Spitamenes' horse"), at: [[-20, -4, 250], [14, -16, 90], [-2, 2, 0, 'circle', 13], [16, -7, 0], [27, 4, 0], [30, 6, 320]] },
@@ -504,7 +505,7 @@ function histStage(o) {
       ],
       arrows: [[['b', -64, 8, -46, 6]], [['b', -44, 6, -8, 3], ['a', -20, -4, 12, -14]], [], [['b', 2, 4, 20, 9]], [['b', 20, 10, 25, 16], ['a', 16, -6, 25, 10], ['a', 36, 27, 27, 18]], []] },
     indus: { nm: W2('Sind daryosi', 'Река Инд', 'The Indus'), terr: 'bank', river: [[40, -50], [38, -10], [40, 10], [37, 50]], cliff: 31,
-      col: { a: { c: '#2f6f9f', b: '#e3e8ee', m: '#aab3bd', h: 'dome', l: '#3a3530' }, b: { c: '#6e4a2e', b: '#a23b2a', m: '#4a3424', h: 'cone', l: '#2e241b' } },
+      col: { a: { c: '#7c8590', b: '#8a6a44', m: '#aab3bd', h: 'dome', l: '#3a3530' }, b: { c: '#4a3424', b: '#5e4430', m: '#3a2a1c', h: 'cone', l: '#2e241b' } },
       sides: { a: W2('Jaloliddin qo\'shini', 'Войско Джалолиддина', "Jaloliddin's army"), b: W2("Mo'g'ullar", 'Монголы', 'The Mongols') },
       units: [
         { u: 'a', k: 'inf', n: 40, t: W2('Markaz', 'Центр', 'Centre'), at: [[20, 0, 270], [10, 0, 270], [23, 0, 270], [26, 0, 270, 'thin'], [26, 0, 270, 'thin']] },
@@ -519,7 +520,7 @@ function histStage(o) {
       ],
       arrows: [[], [['b', -8, 24, 6, 22], ['b', -8, -24, 6, -22], ['a', 18, 0, 8, 0]], [['b', -4, 36, 16, 26], ['b', -2, 0, 8, 0]], [['a', 27, 2, 46, 5]], []] },
     shiroq: { nm: W2('Shiroq', 'Ширак', 'Shirak'), terr: 'desert',
-      col: { a: { c: '#9c3d22', b: '#d8b46a', m: '#6b4a2b', h: 'cone', l: '#5a3a22' }, b: { c: '#c9a03a', b: '#2c4f9e', m: '#e9e0c8', h: 'cap', l: '#2c4f9e' } },
+      col: { a: { c: '#a3262a', b: '#8a6a44', m: '#6b4a2b', h: 'cone', l: '#8e2a22' }, b: { c: '#c9a03a', b: '#2c4f9e', m: '#e9e0c8', h: 'cap', l: '#2c4f9e' } },
       sides: { a: W2('Shiroq', 'Ширак', 'Shirak'), b: W2('Fors qo\'shini', 'Персидское войско', 'The Persian army') },
       units: [
         { u: 'b', k: 'inf', n: 70, t: W2('Doro I qo\'shini', 'Войско Дария I', "Darius I's army"), at: [[-40, 2, 90], [-30, 2, 90], [12, 4, 90, 'thin'], [18, 5, 90, 'thin']] },
@@ -528,12 +529,12 @@ function histStage(o) {
       ],
       arrows: [[['b', -52, 0, -42, 0]], [['a', -10, 0, -19, 0]], [['b', -24, 0, 10, 1]], []] },
     ankara: { nm: W2('Anqara', 'Анкара', 'Ankara'), terr: 'plain', stream: [[-6, -40], [2, -26], [7, -16], [9, -4]],
-      col: { a: { c: '#2a5ea8', b: '#e9c46a', m: '#b8bec6', h: 'cone', l: '#3a3530' }, b: { c: '#a51d24', b: '#f1f1f1', m: '#e8e2d2', h: 'cap', l: '#3a3530' } },
+      col: { a: { c: '#d9b13b', b: '#8a6a44', m: '#b8bec6', h: 'cone', l: '#3a3530' }, b: { c: '#2f4f8f', b: '#d8d2c2', m: '#b8bec6', h: 'cap', l: '#3a3530', bn: '#b0282c' } },
       sides: { a: W2('Amir Temur', 'Амир Темур', 'Amir Temur'), b: W2('Boyazid I', 'Баязид I', 'Bayezid I') },
       units: [
         { u: 'a', k: 'cav', n: 40, sh: 1, t: W2('Temur markazi', 'Центр Темура', "Temur's centre"), at: [[26, 0, 270], [24, 0, 270], [20, 0, 270], [4, 0, 270]] },
-        { u: 'a', k: 'cav', n: 26, t: W2('Suv yonidagi qism', 'Отряд у воды', 'The force at the water'), at: [[28, -18, 270], [14, -14, 300], [14, -14, 300], [2, -10, 270]] },
-        { u: 'a', k: 'cav', n: 26, sh: 1, t: W2("O'ng qanot", 'Правое крыло', 'Right wing'), at: [[26, 18, 270], [24, 18, 270], [20, 16, 270], [4, 12, 250]] },
+        { u: 'a', k: 'cav', n: 26, c: '#ece6d6', t: W2('Suv yonidagi qism', 'Отряд у воды', 'The force at the water'), at: [[28, -18, 270], [14, -14, 300], [14, -14, 300], [2, -10, 270]] },
+        { u: 'a', k: 'cav', n: 26, sh: 1, c: '#b0282c', t: W2("O'ng qanot", 'Правое крыло', 'Right wing'), at: [[26, 18, 270], [24, 18, 270], [20, 16, 270], [4, 12, 250]] },
         { u: 'b', k: 'inf', n: 48, sh: 1, t: W2('Yangicherilar', 'Янычары', 'Janissaries'), at: [[-20, 0, 90], [-20, 0, 90], [-18, 0, 90], [-8, 2, 90, 'thin']] },
         { u: 'b', k: 'cav', n: 24, t: W2('Tatar otliqlari', 'Татарская конница', 'Tatar horse'), at: [[-18, 17, 90], [-18, 17, 90], [16, 26, 270, 'swap'], [12, 24, 270, 'swap']] },
         { u: 'b', k: 'cav', n: 24, t: W2('Serb otliqlari', 'Сербская конница', 'Serbian horse'), at: [[-18, -17, 90], [-18, -17, 90], [-22, -16, 90], [-42, -24, 120, 'rout']] },
@@ -545,6 +546,7 @@ function histStage(o) {
   const BOW = 22, STEP = 4500;   // bow range (scene units), and one step of a battle (owner: 4-5 s)
   const SIDE = { a: { c: '#1f8f68', b: '#e9c46a' }, b: { c: '#b23a3a', b: '#f1f1f1' } };
   const bcol = (B, sd) => (B.col || SIDE)[sd];
+  const bmap = (B, sd) => bcol(B, sd).map || bcol(B, sd).c;   // the 2D staff map's colour
   function noise(x, z) { return Math.sin(x * .13) * Math.cos(z * .17) * 1.2 + Math.sin(x * .41 + z * .23) * .45 + Math.cos(z * .37 - x * .19) * .35; }
   function distSeg(p, a, b) { const vx = b[0] - a[0], vz = b[1] - a[1], wx = p[0] - a[0], wz = p[1] - a[1], t = clamp((wx * vx + wz * vz) / (vx * vx + vz * vz), 0, 1); return Math.hypot(wx - vx * t, wz - vz * t); }
   function distLine(p, ln) { let d = 1e9; for (let i = 1; i < ln.length; i++) d = Math.min(d, distSeg(p, ln[i - 1], ln[i])); return d; }
@@ -643,18 +645,18 @@ function histStage(o) {
       const n = u.n, depth = u.k === 'inf' ? 2.2 : 1.6, cols2 = hero ? 1 : Math.ceil(Math.sqrt(n * depth)), sp = ride ? 1.5 : .85;
       const off = []; for (let k = 0; k < n; k++) { const r = Math.floor(k / cols2), c = k % cols2; off.push([(c - (cols2 - 1) / 2) * sp + (Math.random() - .5) * .25, -(r - Math.ceil(n / cols2) / 2) * sp * 1.15 + (Math.random() - .5) * .25]); }
       const F = ride ? FIG.R : FIG.foot, hs = hero ? 1.35 : 1, bowman = u.k === 'arch' || (u.sh && ride);
-      const tunic = new THREE.MeshStandardMaterial({ color: col(hero ? (side === 'a' ? '#d4a017' : '#7b1e3a') : sd.c), roughness: .7, metalness: hero ? .4 : 0 });
+      const tunic = new THREE.MeshStandardMaterial({ color: col(hero ? (side === 'a' ? '#d4a017' : '#7b1e3a') : u.c || sd.c), roughness: .7, metalness: hero ? .4 : 0 });
       const parts = [[F.legs, mat(sd.l || '#3a3128')], [F.body, tunic], [F.head, mat('#d9a985')], [(ride ? FIG.helmR : FIG.helmG)[sd.h || 'dome'], new THREE.MeshStandardMaterial({ color: col(sd.m || '#9aa0a6'), metalness: .6, roughness: .35 })]];
       if (!bowman) parts.push([F.shield, new THREE.MeshStandardMaterial({ color: col(sd.b), roughness: .45, metalness: .3 })]);
       parts.push([bowman ? F.bow : F.spear, mat(bowman ? '#5a3c22' : '#7a6a55')]);
       if (ride) parts.push([FIG.R.horse, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .75 })]);
       const meshes = parts.map(([geo, m]) => { const im = new THREE.InstancedMesh(geo, m, n); im.castShadow = true; im.frustumCulled = false; g.add(im); return im; });   // men move far from where the mesh began: never cull
       if (ride) { const hm = meshes[meshes.length - 1], cc = new THREE.Color(); for (let k = 0; k < n; k++) hm.setColorAt(k, cc.set(hero ? '#f3eee2' : ['#6b4a2f', '#4e3522', '#8a6a48', '#3b2a1e', '#a07a50'][k % 5])); }
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 5, 6), mat('#4a3b2a')), ban = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2, 10, 3), new THREE.MeshStandardMaterial({ color: col(hero ? '#f2c94c' : sd.c), side: THREE.DoubleSide, roughness: .6 }));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 5, 6), mat('#4a3b2a')), ban = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.2, 10, 3), new THREE.MeshStandardMaterial({ color: col(hero ? '#f2c94c' : u.c || sd.bn || sd.c), side: THREE.DoubleSide, roughness: .6 }));
       g.add(pole, ban); ban.userData.p0 = ban.geometry.attributes.position.array.slice();
       let ring = null; if (hero) { ring = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.8, 40), new THREE.MeshBasicMaterial({ color: 0xffd54a, transparent: true, opacity: .8, side: THREE.DoubleSide })); ring.rotation.x = -Math.PI / 2; g.add(ring); }
       const x = { u, g, meshes, tunic, ban, pole, ring, off, n, side, ride, alive: 1, fall: 0, x: 0, z: 0, r: 0, mode: '', hero };
-      x.L = lab(`<i style="background:${sd.c}"></i>${esc(tx(u.t))}`, () => new THREE.Vector3(x.x, H(x.x, x.z) + (u.city ? 9 : 7) + g.position.y, x.z), 'unit ' + side);
+      x.L = lab(`<i style="background:${u.c || sd.c}"></i>${esc(tx(u.t))}`, () => new THREE.Vector3(x.x, H(x.x, x.z) + (u.city ? 9 : 7) + g.position.y, x.z), 'unit ' + side);
       return x;
     });
     const Mx = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Vv = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1);
@@ -701,14 +703,14 @@ function histStage(o) {
         if (!vis) { x.g.visible = false; return; }
         const [tx2, tz2, tr, mode = '', cr = 9] = a, came = !x.g.visible, was = came ? [tx2 + (x.side === 'a' ? 12 : -12), tz2, tr] : [x.x, x.z, x.r];
         x.g.visible = true; x.mode = mode === 'swap' ? '' : mode; x.cr = cr; const a0 = x.alive, a1 = mode === 'thin' ? (x.hero ? 1 : .16) : mode === 'fall' ? 0 : mode === 'rout' ? .55 : 1;
-        const f0 = x.fall, f1 = mode === 'rout' ? 1 : 0, sideNow = mode === 'swap' ? 'a' : x.u.u, c0 = x.tunic.color.clone(), c1 = col(x.hero ? (sideNow === 'a' ? '#d4a017' : '#7b1e3a') : C(sideNow).c), b0 = x.ban.material.color.clone();
+        const f0 = x.fall, f1 = mode === 'rout' ? 1 : 0, sideNow = mode === 'swap' ? 'a' : x.u.u, c0 = x.tunic.color.clone(), c1 = col(x.hero ? (sideNow === 'a' ? '#d4a017' : '#7b1e3a') : mode === 'swap' ? C('a').c : x.u.c || C(x.u.u).c), b0 = x.ban.material.color.clone(), bc1 = x.hero ? b0 : mode === 'swap' ? col(C('a').c) : col(x.u.c || C(x.u.u).bn || C(x.u.u).c);
         // facing: along the march, then towards the enemy (or the facing given)
         const dist = Math.hypot(tx2 - was[0], tz2 - was[1]), mv = dist > 2 ? Math.atan2(tx2 - was[0], tz2 - was[1]) * 180 / Math.PI : tr;
         x.moving = dist > .5 || mode === 'circle'; const leap = mode === 'leap', fall = mode === 'fall', T = came ? D * .8 : D;
         const lerpA = (p, q, k) => p + ((((q - p) % 360) + 540) % 360 - 180) * k;
         tween(T, k => { const e = ease(k); x.x = was[0] + (tx2 - was[0]) * e; x.z = was[1] + (tz2 - was[1]) * e;
           x.r = k < .75 ? lerpA(was[2], mv, Math.min(1, k * 5)) : lerpA(mv, tr, (k - .75) * 4);
-          x.alive = a0 + (a1 - a0) * clamp(k * 1.3, 0, 1); x.fall = f0 + (f1 - f0) * k; x.tunic.color.lerpColors(c0, c1, k); x.ban.material.color.lerpColors(b0, c1, k);
+          x.alive = a0 + (a1 - a0) * clamp(k * 1.3, 0, 1); x.fall = f0 + (f1 - f0) * k; x.tunic.color.lerpColors(c0, c1, k); x.ban.material.color.lerpColors(b0, bc1, k);
           if (leap) x.g.position.y = k < .35 ? 0 : Math.sin(clamp((k - .35) / .4, 0, 1) * Math.PI) * 5 - (k > .55 ? 1.3 * clamp((k - .55) / .2, 0, 1) : 0);
           if (fall) x.g.position.y = -k * .2; }, 0, () => { x.moving = mode === 'circle'; if (leap) x.g.position.y = -1.1; });
         x.L.e.classList.toggle('swap', mode === 'swap');
@@ -748,10 +750,10 @@ function histStage(o) {
       const sym = hero ? `<text class="hs" y="9">★</text>` : u.k === 'inf' ? `<path d="M-${w / 2} -${h / 2}L${w / 2} ${h / 2}M${w / 2} -${h / 2}L-${w / 2} ${h / 2}"/>` : u.k === 'arch' ? `<path d="M${w / 2} -${h / 2}L-${w / 2} ${h / 2}"/><path d="M-12 0a12 12 0 0 1 24 0"/>` : `<path d="M${w / 2} -${h / 2}L-${w / 2} ${h / 2}"/>`;
       const cls = `un ${sd}${m === 'rout' ? ' rout' : ''}${m === 'thin' || m === 'fall' ? ' thin' : ''}`;
       return `<g class="${cls}" style="transform:translate(${X(x)}px,${Z(z)}px)"><g style="transform:rotate(${90 - r}deg)">${m === 'circle' ? `<circle r="70" class="orb"/>` : ''}<rect x="-${w / 2}" y="-${h / 2}" width="${w}" height="${h}" rx="4"/>${sym}</g><text class="ul" y="${hero ? -h / 2 - 10 : h / 2 + 22}">${esc(tx(u.t))}</text></g>`; }).join('');
-    const defs = `<defs>${['a', 'b'].map(sd => `<marker id="ah${sd}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${bcol(B, sd).c}"/></marker>`).join('')}</defs>`;
+    const defs = `<defs>${['a', 'b'].map(sd => `<marker id="ah${sd}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${bmap(B, sd)}"/></marker>`).join('')}</defs>`;
     const P2 = []; B.units.forEach(u => u.at.forEach(a => { if (a) P2.push([a[0], a[1]]); })); if (B.city) P2.push([B.city[0], B.city[1]]);
     const xs = P2.map(p => p[0]), zs = P2.map(p => p[1]), x0 = X(Math.min(...xs)) - 110, x1 = X(Math.max(...xs)) + 110, z0 = Z(Math.min(...zs)) - 90, z1 = Z(Math.max(...zs)) + 110;
-    return { html: `<svg class="bat" style="--ca:${bcol(B, 'a').c};--cb:${bcol(B, 'b').c}" viewBox="${x0} ${z0} ${x1 - x0} ${z1 - z0}" preserveAspectRatio="xMidYMid meet">${defs}${g}${ar}${un}</svg>`, keep: 'bat:' + sc.b };
+    return { html: `<svg class="bat" style="--ca:${bmap(B, 'a')};--cb:${bmap(B, 'b')}" viewBox="${x0} ${z0} ${x1 - x0} ${z1 - z0}" preserveAspectRatio="xMidYMid meet">${defs}${g}${ar}${un}</svg>`, keep: 'bat:' + sc.b };
   }
   // ---------------------------------------------------------------------------------------------------- the stage API
 /*HSTYLES*/

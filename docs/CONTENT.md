@@ -25,17 +25,17 @@ M('2.5', hist=(uz, ru, en), uses=[(uz, ru, en) × 4], ex=[2 examples with chk])
 
 Topics are `T(id, ic, t, why, th, sc, quiz)`; scenes are `MAP`, `TL`, `SCH`, `BARS`, `PARL`, `BAT` (`base.py`). Each course ends with `STYLES = styles(TOPICS, {...})`, which gives each scene its look; a look (`kind:style`) may be used at most twice in a course. Quiz questions ask about events, causes and people, not dates (the teacher: students forget dates).
 
-Battle colours (`BATS` in `app/history/hist_stage.js`), what each army wore as far as sources show it. **Teacher, please check the ones marked uncertain:**
+Battle colours (`BATS` in `app/history/hist_stage.js`), what each army wore as the sources show it. Where a source is a secondary summary, it says so; the teacher may check them.
 
-| Army | Colour | Source |
+| Army | In the animation | Source |
 |---|---|---|
-| Macedonians (and the Maracanda garrison) | purple and crimson, bronze | paint traces on the Alexander Sarcophagus |
-| Sogdians and Saka | ochre and brown, pointed caps | the Saka on the Persepolis Apadana reliefs |
-| Persians of Darius I | yellow and blue robes | the glazed-brick archers of Susa |
-| Mongols | dark lacquered leather | Rashid al-Din's miniatures |
-| Khwarazmians | blue cloth and mail | uncertain |
-| Ottomans, 1402 | red | uncertain |
-| Temur's army | blue | uncertain (the Zafarnama miniatures are later) |
+| Macedonians (and the Maracanda garrison) | linen corselet over a red tunic, bronze helmet and shield, red banner | Linen corselets (linothorax) were standard: [Linothorax](https://en.wikipedia.org/wiki/Linothorax). Red is the most common tunic colour (also white, blue, yellow; purple only for the elite): N. Sekunda's summary in *The Macedonian Phalanx*, ch. 2. |
+| Sogdians and Saka | red kaftan and trousers, pointed cap | Madder-red trousers and kaftans in Saka burials (Pazyryk, Shilikty): [Saka](https://en.wikipedia.org/wiki/Saka); red from madder, blue from indigo: British Museum, *Scythians* exhibition text. |
+| Persians of Darius I | yellow robe, blue trousers and shield | The glazed-brick archers of Susa: yellow, blue, brown, white glazes ([Encyclopaedia Iranica](https://www.iranicaonline.org/articles/achaemenid-glazed-brick-decoration/), [British Museum](https://www.britishmuseum.org/collection/object/W_Loan-78)). |
+| Khwarazmians | iron lamellar and mail, large shields | Heavy cavalry in metal lamellar, large *januwiyah* shields: secondary summaries only; no colour is known. |
+| Mongols | leather lamellar lacquered dark | [Military of the Mongol Empire](https://en.wikipedia.org/wiki/Military_of_the_Mongol_Empire): hardened leather coated in lacquer; [Royal Armouries](https://royalarmouries.org/objects-and-stories/stories/the-mongols/arms-and-armour-of-the-mongol-empire). |
+| Temur's army | each unit in its banner's colour: the centre yellow, the force at the water white, the right wing red | Timur told his units apart by colour, a unit's armour matching its banner (red, yellow, white): Yazdi, Abdurazzaq Samarqandi and Mirkhond, in Z. Rakhimova, ["Military costume of the epoch of Timur"](https://sanat.orexca.com/2008/2008-3/zukhra_rakhimova-4/). Which unit had which colour at Ankara is not recorded. |
+| Ottomans, 1402 | blue coats, red banners | Red flags of the Janissary corps (14th-century reform): [FIAV paper on Ottoman military flags](https://www.fiav.org/wp-content/uploads/2021/05/17-31-Martykan-HistoryOfOttomanMilitaryFlags.pdf). Their dress in 1402 is not known; blue is one of the corps' colours ([Janissary](https://en.wikipedia.org/wiki/Janissary), undated). The white *börk* cap is shown only from about 1480, so it is not used. |
 
 ## Verification
 

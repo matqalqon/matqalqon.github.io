@@ -229,7 +229,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   - maps: an arc always ends at a named, coloured country (glob 7); flat maps fade at the edges and the camera stays inside them (glob 9);
   - YOT 5: a real chamber (tiers of desks, chairs in each group's colour, deputies taking their seats row by row, the presidium, the rostrum, the flag, a ballot box);
   - YOT 10 battles: 4.5-second steps; archers shoot only within bow range at the nearest enemy, never at the city; horse archers ride round the enemy at a distance, never through the river or through the enemy; Maracanda is a walled city held by Alexander's Macedonian garrison (Arrian IV.3), in the Macedonians' colour, and the caption says so; soldiers with helmets, shields, spears or bows, horses with legs, trees, grass; each army in the colours of its time (sources and the uncertain ones in `docs/CONTENT.md`).
-- [ ] **Teacher:** check the battle colours marked uncertain in `docs/CONTENT.md`.
+- [x] **Battle colours from sources** (`docs/CONTENT.md`): Macedonians linen and red, Saka red (madder), Persians yellow and blue, Khwarazmians iron, Mongols lacquered leather, Temur's units each in its banner's colour, Ottomans with red Janissary flags.
 - [ ] **Teacher:** check the texts against the lectures, above all the lines marked *(Ma'ruzadan tashqari …)* and topic 12 of Globallashuv (its lecture file was empty, so the text follows the program and lecture 1).
 
 ### Priority 8: The teacher's review of 2026-12-22 (19 photos and a recorded talk). **CURRENT**
