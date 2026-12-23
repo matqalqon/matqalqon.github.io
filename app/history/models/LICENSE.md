@@ -9,11 +9,9 @@ The soldier and the horse of the battles are baked into animation frames in the 
 |---|---|---|---|
 | classroom.js | American School Classroom Interior High-Poly | Dhruv Pachariya | https://sketchfab.com/3d-models/american-school-classroom-interior-high-poly-a40b1d2db84d4842bdfe6954ac16cba6 |
 | eric.js | Eric Rigged 001 | Renderpeople | https://sketchfab.com/3d-models/eric-rigged-001-rigged-3d-business-man-a46bc9f67aaa415bb4f3241eef900e7f |
-| carla.js | Carla Rigged 001 | Renderpeople | https://sketchfab.com/3d-models/carla-rigged-001-rigged-3d-business-women-acf520f450d14dd799f98a6fede3edf5 |
 | claudia.js | Claudia Rigged 002 | Renderpeople | https://sketchfab.com/3d-models/claudia-rigged-002-3d-rigged-business-women-c659bd0accab47c6bbe390cf822a2b92 |
 | curtains.js | Curtains | CommunicationNode (Starven38) | https://sketchfab.com/3d-models/curtains-e5b01c717dbd4244b861168eddd67375 |
 | desk.js | Office Desk 140x60 | AleixoAlonso | https://sketchfab.com/3d-models/office-desk-140x60-9262f311271c4c4390341e526d3fe103 |
-| sovschool.js | Soviet School – 3D Model | dimmeyster | https://sketchfab.com/3d-models/soviet-school-3d-model-827d4a94d9494a1e822bd362d71de7fc |
 | oliymajlis.js | Oliy Majlis Binosi. | Nurali | https://sketchfab.com/3d-models/oliy-majlis-binosi-8b363859698c4ff99629506d3cff7289 |
 | tvtower.js | Tashkent TV Tower | Q.SARDOR | https://sketchfab.com/3d-models/tashkent-tv-tower-9cd52aa5c2914733ac748a80873e037f |
 | soldier.js | Lowpolymodelsoldier@walking In Place | Creative Mango | https://sketchfab.com/3d-models/lowpolymodelsoldierwalking-in-place-68e372d61fdf4db3931a77bea2565015 |
@@ -29,3 +27,11 @@ The soldier and the horse of the battles are baked into animation frames in the 
 - **Trees** are placed by the tool where the image is green; they show where vegetation is, not single real trees.
 - **Places:** the Oliy Majlis, the Central Election Commission and the TV Tower are at their places in Overture's map; the polling
   station (№ 117) and the district commission are illustrations, not real addresses.
+
+## Not 3D models: the globe's pictures (yot.8), packed by `tools/history/earth.py`
+
+| file | what | source | licence |
+|---|---|---|---|
+| `earth.js` | the Earth by day, "Blue Marble" (land, ocean, ice) | NASA Visible Earth / Goddard Space Flight Center, via the npm package three-globe (MIT) | public domain (NASA) |
+| `earthnight.js` | the Earth at night (city lights) | NASA Earth Observatory, via three-globe | public domain (NASA) |
+| `flags.js` | the flags of the countries the globe pins | flag-icons by Panayiotis Lipiridis | MIT |

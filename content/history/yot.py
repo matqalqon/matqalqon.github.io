@@ -287,27 +287,82 @@ T(id='yot2', ic='🏛️',
   ],
   sc=TL(cam='road', ev=[
       EV("mil. avv. VII-VI asr", L("Katta Xorazm va Baqtriya", "Большой Хорезм и Бактрия", "Great Khorezm and Bactria"),
-         L("Ilk davlatlar; sun'iy sug'orishga asoslangan dehqonchilik, zardushtiylik.", "Первые государства; орошаемое земледелие, зороастризм.",
-           "The first states; irrigated farming, Zoroastrianism."), ic='🏺', col='#c9a227'),
-      EV("mil. avv. VI-IV asr", L("Ahamoniylar", "Ахемениды", "The Achaemenids"), L("Hudud Ahamoniylar saltanati tarkibida.", "Регион в державе Ахеменидов.",
-         "The region is part of the Achaemenid empire."), ic='👑', col='#8d6e63'),
+         L("Amudaryo havzasida ilk davlat uyushmalari - Katta Xorazm va Qadimgi Baqtriya paydo bo'ldi. Ularning asosi kanallar orqali "
+           "sug'oriladigan dehqonchilik edi. Zardushtiylik dini va uning muqaddas kitobi \"Avesto\" shu o'lkalar bilan bog'liq.",
+           "В бассейне Амударьи возникли первые государственные объединения — Большой Хорезм и Древняя Бактрия. Их основой было "
+           "земледелие, орошаемое каналами. С этими землями связаны зороастризм и его священная книга «Авеста».",
+           "In the Amu Darya basin the first state unions arose: Great Khorezm and ancient Bactria. They rested on farming watered by "
+           "canals. Zoroastrianism and its holy book, the Avesta, are linked with these lands."), ic='🏺', col='#c9a227'),
+      EV("mil. avv. VI-IV asr", L("Ahamoniylar", "Ахемениды", "The Achaemenids"), L("Mil. avv. VI asr o'rtalarida Kir II boshchiligidagi Ahamoniylar Baqtriya va So'g'dni bosib oldi; o'lka satrapliklarga "
+         "bo'linib, soliq to'ladi. Gerodot yozishicha, mil. avv. 530 yilda massagetlar malikasi To'maris Kir II qo'shinini tor-mor etgan.",
+         "В середине VI в. до н. э. Ахемениды во главе с Киром II завоевали Бактрию и Согд; край разделили на сатрапии и обложили "
+         "данью. По Геродоту, в 530 г. до н. э. царица массагетов Томирис разгромила войско Кира II.",
+         "In the mid-6th century BC the Achaemenids under Cyrus II conquered Bactria and Sogdiana; the land was divided into satrapies "
+         "and paid tribute. According to Herodotus, in 530 BC Tomyris, queen of the Massagetae, destroyed the army of Cyrus II."), ic='👑', col='#8d6e63'),
       EV("mil. avv. IV-II asr", L("Aleksandr, Salavkiylar, Yunon-Baqtriya", "Александр, Селевкиды, Греко-Бактрия", "Alexander, the Seleucids, Graeco-Bactria"),
-         L("Yunon madaniyati mahalliy hayotga ta'sir qildi.", "Греческая культура повлияла на местную жизнь.", "Greek culture influenced local life."), ic='🏛️', col='#5c7cfa'),
+         L("Mil. avv. 329-327 yillarda Aleksandr Makedonskiy qo'shini So'g'd va Baqtriyani egalladi; Spitamen boshchiligidagi qo'zg'olon "
+         "uch yil davom etdi. Keyin o'lka Salavkiylar, so'ng Yunon-Baqtriya podsholigi tarkibida bo'ldi. Yunon madaniyati shaharsozlik, "
+         "tanga zarb etish va san'atga ta'sir qildi.",
+         "В 329–327 гг. до н. э. войско Александра Македонского заняло Согд и Бактрию; восстание во главе со Спитаменом длилось три года. "
+         "Затем край входил в державу Селевкидов, потом в Греко-Бактрийское царство. Греческая культура повлияла на градостроительство, "
+         "чеканку монет и искусство.",
+         "In 329-327 BC the army of Alexander the Great took Sogdiana and Bactria; the revolt led by Spitamenes lasted three years. The "
+         "land then belonged to the Seleucids, later to the Graeco-Bactrian kingdom. Greek culture shaped town building, coinage and art."), ic='🏛️', col='#5c7cfa'),
       EV("mil. avv. II asr - mil. IV asr", L("Kushon va Qang'", "Кушаны и Кангюй", "The Kushans and Kangju"),
-         L("Kushon - jahonning eng yirik saltanatlaridan biri; Kanishka buddaviylikni davlat dini qildi.", "Кушанская держава — одна из крупнейших в мире; Канишка сделал буддизм государственной религией.",
-           "The Kushan empire, one of the largest in the world; Kanishka made Buddhism the state religion."), ic='☸️', col='#e76f51'),
+         L("Kushon podsholigi o'z davrining eng yirik davlatlaridan biri edi. Kanishka buddaviylikni davlat dini qildi; Termiz yonida "
+           "Qoratepa va Fayoztepa buddaviy ibodatxonalari qurildi. Shimolda, Sirdaryo o'rta oqimida, Qang' davlati bor edi.",
+           "Кушанское царство было одним из крупнейших государств своего времени. Канишка сделал буддизм государственной религией; у "
+           "Термеза построены буддийские храмы Каратепа и Фаязтепа. На севере, в среднем течении Сырдарьи, было государство Кангюй.",
+           "The Kushan kingdom was one of the largest states of its time. Kanishka made Buddhism the state religion; the Buddhist "
+           "temples of Karatepa and Fayaztepa were built near Termez. To the north, on the middle Syr Darya, lay the state of Kangju."), ic='☸️', col='#e76f51'),
       EV("IV-VII asr", L("Eftaliylar va Turk hoqonligi", "Эфталиты и Тюркский каганат", "Hephthalites and the Turkic Khaganate"),
-         L("Xioniylar, Kidariylar, Eftaliylar, so'ng Turk hoqonligi.", "Хиониты, кидариты, эфталиты, затем Тюркский каганат.", "Chionites, Kidarites, Hephthalites, then the Turkic Khaganate."), ic='🐺', col='#2a9d8f'),
+         L("IV-V asrlarda o'lkada xioniylar va kidariylar, so'ng Eftaliylar hukmronlik qildi. 552 yilda Oltoyda Turk hoqonligi tuzildi va "
+         "VI asr o'rtalarida Eftaliylarni yengib, Movarounnahrni egalladi. 603 yilda hoqonlik G'arbiy va Sharqiy qismlarga bo'lindi.",
+         "В IV–V вв. краем правили хиониты и кидариты, затем эфталиты. В 552 г. на Алтае возник Тюркский каганат; в середине VI в. он "
+         "разбил эфталитов и занял Мавераннахр. В 603 г. каганат разделился на Западный и Восточный.",
+         "In the 4th-5th centuries the Chionites and Kidarites ruled the land, then the Hephthalites. In 552 the Turkic Khaganate arose "
+         "in the Altai; in the mid-6th century it defeated the Hephthalites and took Movarounnahr. In 603 it split into a western and an "
+         "eastern khaganate."), ic='🐺', col='#2a9d8f'),
       EV("VII-IX asr", L("Arab xalifaligi: Movarounnahr", "Арабский халифат: Мавераннахр", "The Arab Caliphate: Movarounnahr"),
-         L("Umaviylar, keyin Abbosiylar; islom tarqaldi.", "Омейяды, затем Аббасиды; распространился ислам.", "The Umayyads, then the Abbasids; Islam spread."), ic='🕌', col='#3a7d44'),
+         L("VIII asr boshida Qutayba ibn Muslim boshchiligidagi arab qo'shinlari Movarounnahrni egalladi. Avval Umaviylar, 750 yildan "
+         "Abbosiylar hukmronlik qildi; islom va arab yozuvi tarqaldi. Muqanna qo'zg'oloni xalifalikka qarshi eng yirik chiqishlardan biri bo'ldi.",
+         "В начале VIII в. арабские войска во главе с Кутейбой ибн Муслимом завоевали Мавераннахр. Сначала правили Омейяды, с 750 г. — "
+         "Аббасиды; распространились ислам и арабское письмо. Восстание Муканны стало одним из крупнейших выступлений против халифата.",
+         "Early in the 8th century Arab armies under Qutayba ibn Muslim conquered Movarounnahr. The Umayyads ruled first, the Abbasids from "
+         "750; Islam and the Arabic script spread. The revolt of Muqanna was one of the largest risings against the Caliphate."), ic='🕌', col='#3a7d44'),
       EV("IX-XIII asr", L("Somoniylardan Xorazmshohlarga", "От Саманидов до Хорезмшахов", "From the Samanids to the Khorezmshahs"),
-         L("Somoniylar, Qoraxoniylar, G'aznaviylar, Saljuqiylar, Xorazmshohlar.", "Саманиды, Караханиды, Газневиды, Сельджуки, Хорезмшахи.", "Samanids, Karakhanids, Ghaznavids, Seljuks, Khorezmshahs."), ic='📚', col='#1d6fa5'),
+         L("IX-X asrlarda Somoniylar davlati poytaxti Buxoro bo'lib, ilm-fan va adabiyot gulladi. So'ng Qoraxoniylar, G'aznaviylar va "
+         "Saljuqiylar hukmronligi keldi; XII asr oxiri - XIII asr boshida Xorazmshohlar yirik davlat qurdi. 1219-1221 yillarda "
+         "Chingizxon bosqini bu davlatni yiqitdi.",
+         "В IX–X вв. столицей государства Саманидов была Бухара; расцвели наука и литература. Затем правили Караханиды, Газневиды и "
+         "Сельджуки; в конце XII — начале XIII в. Хорезмшахи создали большое государство. Нашествие Чингисхана в 1219–1221 гг. "
+         "сокрушило его.",
+         "In the 9th-10th centuries Bukhara was the capital of the Samanid state, and science and letters flourished. The Karakhanids, "
+         "Ghaznavids and Seljuks followed; in the late 12th and early 13th centuries the Khorezmshahs built a large state. Genghis "
+         "Khan's invasion of 1219-1221 destroyed it."), ic='📚', col='#1d6fa5'),
       EV("XIV-XV asr", L("Amir Temur va Temuriylar", "Амир Темур и Темуриды", "Amir Temur and the Timurids"),
-         L("Samarqand va Hirot - Yevroosiyoning ilm va san'at markazlari.", "Самарканд и Герат — центры науки и искусства Евразии.", "Samarkand and Herat, centres of science and art in Eurasia."), ic='⚔️', col='#b5179e'),
+         L("Amir Temur 1370 yilda hokimiyatni qo'lga oldi va Samarqandni poytaxt qildi. Temuriylar davrida Samarqandda Ulug'bek "
+         "rasadxonasi qurildi, Hirotda Alisher Navoiy ijod qildi. Samarqand va Hirot Yevroosiyoning ilm va san'at markazlariga aylandi.",
+         "Амир Темур пришёл к власти в 1370 г. и сделал столицей Самарканд. При Темуридах в Самарканде построена обсерватория Улугбека, "
+         "в Герате творил Алишер Навои. Самарканд и Герат стали центрами науки и искусства Евразии.",
+         "Amir Temur took power in 1370 and made Samarkand his capital. Under the Timurids Ulugh Beg's observatory was built in Samarkand "
+         "and Alisher Navoi wrote in Herat. Samarkand and Herat became centres of science and art in Eurasia."), ic='⚔️', col='#b5179e'),
       EV("XVI-XIX asr", L("Shayboniylar, Ashtarxoniylar, xonliklar", "Шейбаниды, Аштарханиды, ханства", "Shaybanids, Ashtarkhanids, the khanates"),
-         L("Buxoro, Xiva, Qo'qon.", "Бухара, Хива, Коканд.", "Bukhara, Khiva, Kokand."), ic='🏰', col='#6d597a'),
+         L("XVI asr boshida Muhammad Shayboniyxon Movarounnahrni egalladi; XVII asrdan Buxoroda Ashtarxoniylar hukmronlik qildi. XVIII "
+         "asrda uchta davlat - Buxoro amirligi, Xiva va Qo'qon xonliklari shakllandi. XIX asrning ikkinchi yarmida ular Rossiya "
+         "imperiyasi tomonidan bosib olindi.",
+         "В начале XVI в. Мухаммад Шейбани-хан завоевал Мавераннахр; с XVII в. в Бухаре правили Аштарханиды. В XVIII в. сложились три "
+         "государства — Бухарский эмират, Хивинское и Кокандское ханства. Во второй половине XIX в. их завоевала Российская империя.",
+         "Early in the 16th century Muhammad Shaybani Khan took Movarounnahr; from the 17th century the Ashtarkhanids ruled in Bukhara. "
+         "In the 18th century three states took shape: the Emirate of Bukhara and the Khanates of Khiva and Kokand. In the second half "
+         "of the 19th century the Russian Empire conquered them."), ic='🏰', col='#6d597a'),
       EV("1991", L("Mustaqil O'zbekiston", "Независимый Узбекистан", "Independent Uzbekistan"),
-         L("3000 yillik davlatchilik an'analari yangi bosqichda.", "Трёхтысячелетние традиции государственности на новом этапе.", "3000 years of statehood at a new stage."), ic='🇺🇿', col='#0099b5'),
+         L("1991 yil 31 avgustda O'zbekistonning davlat mustaqilligi e'lon qilindi; 1 sentyabr - Mustaqillik kuni. 1992 yil 8 dekabrda "
+         "Konstitutsiya qabul qilindi. Shu tariqa 3000 yillik davlatchilik an'analari yangi bosqichga ko'tarildi.",
+         "31 августа 1991 г. провозглашена государственная независимость Узбекистана; 1 сентября — День независимости. 8 декабря 1992 г. "
+         "принята Конституция. Так трёхтысячелетние традиции государственности вышли на новый этап.",
+         "On 31 August 1991 Uzbekistan's state independence was proclaimed; 1 September is Independence Day. The Constitution was adopted "
+         "on 8 December 1992. So 3000 years of statehood entered a new stage."), ic='🇺🇿', col='#0099b5'),
     ]),
   quiz=[
     Q(L("Markaziy Osiyodagi eng qadimgi davlatlar qaysilar?", "Древнейшие государства Центральной Азии?", "The oldest states of Central Asia?"),
@@ -331,18 +386,35 @@ T(id='yot2', ic='🏛️',
 T(id='yot3', ic='⏳',
   t=L("XX asrning ziddiyatli jarayonlari va mustaqillik arafasi", "Противоречивые процессы XX века и канун независимости", "The 20th century's troubled years and the eve of independence"),
   why=L("XX asrning 50-80-yillarida ma'muriy-buyruqbozlik tizimi qaror topgan edi; 80-yillarda SSSR iqtisodiy va siyosiy inqirozga "
-        "uchradi. \"Paxta ishi\" \"o'zbek ishi\"ga aylantirildi, 1989 yilda Farg'ona fojiasi yuz berdi. Shu og'ir sharoitda O'zbekiston "
+        "uchradi. \"Paxta ishi\" \"o'zbek ishi\"ga aylantirildi. Shu og'ir sharoitda O'zbekiston "
         "qadam-baqadam iqtisodiy va siyosiy suverenitet sari bordi: davlat tili, prezidentlik, Mustaqillik deklaratsiyasi va nihoyat "
         "1991 yil 31 avgust.",
         "В 1950–1980-е годы утвердилась административно-командная система; в 80-е СССР охватил экономический и политический кризис. "
-        "«Хлопковое дело» превратили в «узбекское дело», в 1989 году случилась ферганская трагедия. В этих тяжёлых условиях Узбекистан "
+        "«Хлопковое дело» превратили в «узбекское дело». В этих тяжёлых условиях Узбекистан "
         "шаг за шагом шёл к экономическому и политическому суверенитету: государственный язык, президентство, Декларация независимости "
         "и, наконец, 31 августа 1991 года.",
         "In the 1950s-80s the command-administrative system took hold; in the 1980s the USSR fell into an economic and political crisis. "
-        "The \"cotton affair\" was turned into the \"Uzbek affair\", and in 1989 the Fergana tragedy happened. In these hard conditions "
+        "The \"cotton affair\" was turned into the \"Uzbek affair\". In these hard conditions "
         "Uzbekistan moved step by step towards economic and political sovereignty: the state language, the presidency, the Declaration "
         "of Independence and finally 31 August 1991."),
   th=[
+    (L("Islom Karimov qanday Prezident bo'ldi", "Как Ислам Каримов стал Президентом", "How Islam Karimov became President"),
+     L("Islom Karimov 1941 yil 30 yanvarda Samarqandda tug'ilgan, O'rta Osiyo politexnika institutini va Toshkent xalq xo'jaligi "
+       "institutini tamomlagan. 1983 yildan respublika moliya vaziri, 1986 yildan Qashqadaryo viloyat partiya qo'mitasining birinchi "
+       "kotibi bo'ldi. 1989 yil 23 iyunda O'zbekiston Kompartiyasi Markaziy Qo'mitasining birinchi kotibi etib saylandi va barqarorlik, "
+       "millatlararo totuvlikni birinchi vazifa qildi. 1990 yil 24 martda O'zbekiston SSR Oliy Kengashi uni respublika Prezidenti etib "
+       "sayladi - SSSRda birinchi bo'lib. 1991 yil 29 dekabrda esa xalq umumiy saylovda uni Prezident etib sayladi.",
+       "Ислам Каримов родился 30 января 1941 года в Самарканде, окончил Среднеазиатский политехнический институт и Ташкентский "
+       "институт народного хозяйства. С 1983 года он министр финансов республики, с 1986 года первый секретарь Кашкадарьинского обкома "
+       "партии. 23 июня 1989 года избран первым секретарём ЦК Компартии Узбекистана и поставил первой задачей стабильность и "
+       "межнациональное согласие. 24 марта 1990 года Верховный Совет Узбекской ССР избрал его Президентом республики — первым в СССР. "
+       "29 декабря 1991 года народ избрал его Президентом на всеобщих выборах.",
+       "Islam Karimov was born on 30 January 1941 in Samarkand and graduated from the Central Asian Polytechnic Institute and the "
+       "Tashkent Institute of National Economy. From 1983 he was the republic's Minister of Finance, from 1986 First Secretary of the "
+       "Kashkadarya regional party committee. On 23 June 1989 he was elected First Secretary of the Central Committee of the Communist "
+       "Party of Uzbekistan and made stability and ethnic peace his first task. On 24 March 1990 the Supreme Soviet of the Uzbek SSR "
+       "elected him President of the republic, the first such post in the USSR. On 29 December 1991 the people elected him President "
+       "in a general election.")),
     (L("80-yillar inqirozi", "Кризис 80-х годов", "The crisis of the 1980s"),
      L("50-80-yillarda ma'muriy-buyruqbozlik tizimi hukmron edi. 80-yillarda SSSR iqtisodiy, ijtimoiy-siyosiy inqirozga yuz tutdi, "
        "hokimiyat uchun kurash avj oldi, Ittifoq hududlaridagi nizolar kuchaydi. O'zbekistondagi muhit boshqa respublikalarga nisbatan "
@@ -363,26 +435,6 @@ T(id='yot3', ic='⏳',
        "The centre deliberately turned the \"cotton affair\" into the \"Uzbek affair\", painting the whole people as bribe-takers; "
        "hundreds of experienced leaders were punished unjustly. The lecture stresses that such things existed in Moscow and other "
        "republics in even worse forms. Hopelessness and distrust deepened in the republic.")),
-    (L("1989 yil: Farg'ona fojiasi", "1989 год: ферганская трагедия", "1989: the Fergana tragedy"),
-     L("1989 yil may oxiri - iyun boshida Farg'onaning ko'p tuman va shaharlarida favqulodda hodisa yuz berdi: 23 mayda boshlangan "
-       "fojia Toshloq tumaniga, so'ng Marg'ilon va Qo'qonga o'tdi. Ma'ruzaga ko'ra, hukmron partiya hokimiyatni saqlab qolish uchun "
-       "ayrim respublikalarda millatlararo nizolarni uyushtirgan.",
-       "В конце мая — начале июня 1989 года во многих районах и городах Ферганы произошли чрезвычайные события: трагедия, начавшаяся "
-       "23 мая, перекинулась на Ташлакский район, затем на Маргилан и Коканд. По лекции, правящая партия ради сохранения власти "
-       "организовывала межнациональные конфликты в ряде республик.",
-       "At the end of May and start of June 1989 an emergency broke out in many districts and towns of Fergana: the tragedy that began "
-       "on 23 May spread to the Toshloq district, then to Margilan and Kokand. According to the lecture, the ruling party organised "
-       "ethnic conflicts in some republics to keep its power.")),
-    (L("Yangi rahbar: 1989 yil 23-25 iyun", "Новый руководитель: 23–25 июня 1989 года", "A new leader: 23-25 June 1989"),
-     L("1989 yil 23 iyunda Islom Karimov O'zbekiston Kompartiyasi Markaziy Qo'mitasi birinchi kotibi etib saylandi va barqarorlik, "
-       "millatlararo totuvlikni birinchi vazifa qildi. 24 iyunda Ministrlar Sovetida vaziyatni tahlil qildi, 25 iyunda Farg'onaga borib, "
-       "odamlar bilan ochiq gaplashdi va tartibni tiklash mas'uliyatini o'z zimmasiga oldi.",
-       "23 июня 1989 года Ислам Каримов был избран первым секретарём ЦК Компартии Узбекистана и поставил первой задачей "
-       "стабильность и межнациональное согласие. 24 июня он проанализировал положение в Совете министров, 25 июня поехал в Фергану, "
-       "открыто говорил с людьми и взял на себя ответственность за восстановление порядка.",
-       "On 23 June 1989 Islam Karimov was elected First Secretary of the Central Committee of the Communist Party of Uzbekistan and "
-       "made stability and ethnic peace his first task. On 24 June he analysed the situation in the Council of Ministers; on 25 June he "
-       "went to Fergana, spoke openly with people and took on the responsibility of restoring order.")),
     (L("Iqtisodiy qadamlar", "Экономические шаги", "Economic steps"),
      L("1989 yil 17 avgustdagi qaror bilan qishloqdagi har bir oilaga tomorqa berildi (o'rtacha 25 sotixdan): 1989-1990 yillarda bir "
        "yarim milliondan ko'proq oilaga qo'shimcha yer, 700 ming oilaga yangi tomorqa berildi. Aholini ijtimoiy himoyalashga 16 "
@@ -432,16 +484,20 @@ T(id='yot3', ic='⏳',
        "state independence\" was adopted; 1 September became Independence Day.")),
   ],
   sc=TL(cam='road', ev=[
-      EV("1989.05.23", L("Farg'ona fojiasi boshlandi", "Начало ферганской трагедии", "The Fergana tragedy begins"),
-         L("Toshloq, so'ng Marg'ilon va Qo'qon.", "Ташлак, затем Маргилан и Коканд.", "Toshloq, then Margilan and Kokand."), ic='⚠️', col='#c0392b'),
       EV("1989.06.23", L("I. Karimov - respublika rahbari", "И. Каримов — руководитель республики", "I. Karimov leads the republic"),
-         L("Barqarorlik va totuvlik - birinchi vazifa.", "Стабильность и согласие — первая задача.", "Stability and peace come first."), ic='👤', col='#1d6fa5'),
+         L("O'zbekiston Kompartiyasi Markaziy Qo'mitasi plenumi Islom Karimovni birinchi kotib etib sayladi. U barqarorlik va millatlararo "
+           "totuvlikni birinchi vazifa qilib qo'ydi.", "Пленум ЦК Компартии Узбекистана избрал Ислама Каримова первым секретарём. Первой "
+           "задачей он поставил стабильность и межнациональное согласие.", "A plenum of the Central Committee of the Communist Party "
+           "of Uzbekistan elected Islam Karimov First Secretary. He made stability and ethnic peace his first task."), ic='👤', col='#1d6fa5'),
       EV("1989.08.17", L("Har oilaga tomorqa", "Приусадебный участок каждой семье", "A plot for every family"),
          L("O'rtacha 25 sotixdan; 700 ming oilaga yangi tomorqa.", "В среднем по 25 соток; 700 тысяч семей получили новые участки.", "25 sotkas on average; 700,000 families got new plots."), ic='🌾', col='#3a7d44'),
       EV("1989.10.21", L("Davlat tili haqida qonun", "Закон о государственном языке", "The state language law"),
          L("O'zbek tili - davlat tili.", "Узбекский язык — государственный.", "Uzbek becomes the state language."), ic='🗣️', col='#0099b5'),
       EV("1990.03.24", L("Prezident lavozimi", "Пост президента", "The post of President"),
-         L("SSSRda birinchi bo'lib O'zbekistonda.", "Впервые среди республик СССР.", "The first among the Soviet republics."), ic='🏛️', col='#6d597a'),
+         L("Oliy Kengash sessiyasi Islom Karimovni O'zbekiston SSR Prezidenti etib sayladi. Prezident lavozimi SSSR respublikalari ichida "
+           "birinchi bo'lib O'zbekistonda joriy etildi.", "Сессия Верховного Совета избрала Ислама Каримова Президентом Узбекской ССР. Пост "
+           "президента впервые среди республик СССР введён в Узбекистане.", "A session of the Supreme Soviet elected Islam Karimov President "
+           "of the Uzbek SSR. Uzbekistan was the first Soviet republic to create the post of President."), ic='🏛️', col='#6d597a'),
       EV("1990.06.20", L("Mustaqillik deklaratsiyasi", "Декларация независимости", "The Declaration of Independence"),
          L("12 bo'lim; respublika o'z hududida tanho hokim.", "12 разделов; республика — единственный хозяин на своей земле.", "12 sections; the republic is sole master of its land."), ic='📜', col='#c9a227'),
       EV("1991.08.18", L("GKChP to'ntarishi", "Путч ГКЧП", "The GKChP coup"),
@@ -481,6 +537,8 @@ _REG = [('UZ-TK', "Toshkent shahri", "город Ташкент", "Tashkent city
         ('UZ-QA', "Qashqadaryo", "Кашкадарьинская", "Kashkadarya"), ('UZ-NW', "Navoiy", "Навоийская", "Navoi"), ('UZ-NG', "Namangan", "Наманганская", "Namangan"),
         ('UZ-SA', "Samarqand", "Самаркандская", "Samarkand"), ('UZ-SU', "Surxondaryo", "Сурхандарьинская", "Surkhandarya"), ('UZ-SI', "Sirdaryo", "Сырдарьинская", "Syrdarya"),
         ('UZ-TO', "Toshkent viloyati", "Ташкентская", "Tashkent region"), ('UZ-FA', "Farg'ona", "Ферганская", "Fergana"), ('UZ-XO', "Xorazm", "Хорезмская", "Khorezm")]
+_UZ_ALL = [r[0] for r in _REG]
+_UZ_NO_QR = [i for i in _UZ_ALL if i != 'UZ-QR']
 T(id='yot4', ic='🇺🇿',
   t=L("Mustaqillik - oliy qadriyat", "Независимость — высшая ценность", "Independence, the highest value"),
   why=L("1991 yil 31 avgustda Oliy Kengashning navbatdan tashqari oltinchi sessiyasi O'zbekistonning davlat mustaqilligini e'lon qildi. "
@@ -590,24 +648,135 @@ T(id='yot4', ic='🇺🇿',
        "out carefully, step by step.")),
   ],
   sc=[MAP('uz', [
-        ST(L("Mustaqil O'zbekiston", "Независимый Узбекистан", "Independent Uzbekistan"),
-           L("1991 yil 31 avgust: dunyo xaritasida yana bir mustaqil davlat paydo bo'ldi.", "31 августа 1991 года: на карте мира появилось ещё одно независимое государство.",
-             "31 August 1991: one more independent state appeared on the world map."), hi={'*': '#0099b5'}, focus=(64.5, 41.4, 1)),
-        ST(L("Poytaxt - Toshkent", "Столица — Ташкент", "The capital, Tashkent"), L("Toshkent shahri - davlat poytaxti.", "Город Ташкент — столица государства.", "Tashkent city is the capital."),
-           hi={'UZ-TK': '#c9a227'}, pins=[(69.28, 41.31, L("Toshkent", "Ташкент", "Tashkent"))], focus=(69.3, 41.2, 2.6)),
+        ST(L("1924 yil: O'zbekiston SSR tuzildi", "1924 год: образована Узбекская ССР", "1924: the Uzbek SSR is formed"),
+           L("1924 yil 27 oktyabrda milliy-hududiy chegaralanish natijasida O'zbekiston SSR tuzildi. Uning tarkibida Tojikiston ASSR ham bor edi, "
+             "poytaxt - Samarqand. Qoraqalpog'iston bu paytda respublika tarkibida emas edi. Chegaralar bugungi chiziqlar bilan, taxminiy ko'rsatilgan.",
+             "27 октября 1924 года в результате национально-территориального размежевания образована Узбекская ССР. В её составе была и "
+             "Таджикская АССР, столица — Самарканд. Каракалпакстан тогда в республику не входил. Границы показаны приблизительно, сегодняшними линиями.",
+             "On 27 October 1924 the national-territorial delimitation created the Uzbek SSR. The Tajik ASSR was part of it, and the capital was "
+             "Samarkand. Karakalpakstan was not yet part of the republic. The borders are shown approximately, with today's lines."),
+           show=_UZ_NO_QR + ['TJK'], all=True, cap=(66.96, 39.65, L("Poytaxt: Samarqand", "Столица: Самарканд", "Capital: Samarkand")), focus=(67.0, 39.9, .9)),
+        ST(L("1929-1930: Tojikiston ajraldi, poytaxt Toshkentga", "1929–1930: Таджикистан отделился, столица — Ташкент", "1929-1930: Tajikistan separates, Tashkent becomes the capital"),
+           L("1929 yilda Tojikiston ASSR alohida ittifoqdosh respublika - Tojikiston SSR bo'ldi, Xo'jand okrugi ham unga o'tdi. 1930 yilda "
+             "O'zbekiston SSR poytaxti Samarqanddan Toshkentga ko'chirildi.",
+             "В 1929 году Таджикская АССР стала отдельной союзной республикой — Таджикской ССР, к ней отошёл и Ходжентский округ. В 1930 году "
+             "столицу Узбекской ССР перенесли из Самарканда в Ташкент.",
+             "In 1929 the Tajik ASSR became a separate union republic, the Tajik SSR, and the Khujand district passed to it. In 1930 the capital "
+             "of the Uzbek SSR moved from Samarkand to Tashkent."),
+           show=_UZ_NO_QR, all=True, cap=(69.28, 41.31, L("Poytaxt: Toshkent", "Столица: Ташкент", "Capital: Tashkent")), focus=(66.5, 40.4, 1)),
+        ST(L("1936 yil: Qoraqalpog'iston qo'shildi", "1936 год: присоединение Каракалпакстана", "1936: Karakalpakstan joins"),
+           L("1936 yilda Qoraqalpog'iston ASSR O'zbekiston SSR tarkibiga kirdi. Shundan beri respublika hududi bugungi shakliga yaqin. Keyingi "
+             "yillardagi kichik chegara o'zgarishlarini o'qituvchi tekshirsin.",
+             "В 1936 году Каракалпакская АССР вошла в состав Узбекской ССР. С тех пор территория республики близка к нынешней. Небольшие "
+             "изменения границ в последующие годы — проверить преподавателю.",
+             "In 1936 the Karakalpak ASSR became part of the Uzbek SSR. Since then the republic's land has been close to today's. Small border "
+             "changes in later years are for the teacher to check."),
+           show=_UZ_ALL, all=True, lift=['UZ-QR'], cap=(69.28, 41.31, L("Poytaxt: Toshkent", "Столица: Ташкент", "Capital: Tashkent")), focus=(64.5, 41.2, 1)),
+        ST(L("1991 yil: Mustaqil O'zbekiston", "1991 год: независимый Узбекистан", "1991: independent Uzbekistan"),
+           L("1991 yil 31 avgust: dunyo xaritasida yana bir mustaqil davlat paydo bo'ldi - O'zbekiston Respublikasi. Uning tarkibida "
+             "Qoraqalpog'iston Respublikasi, 12 viloyat va poytaxt Toshkent shahri bor.",
+             "31 августа 1991 года на карте мира появилось ещё одно независимое государство — Республика Узбекистан. В её составе Республика "
+             "Каракалпакстан, 12 областей и столица — город Ташкент.",
+             "31 August 1991: one more independent state appeared on the world map, the Republic of Uzbekistan. It is made up of the Republic of "
+             "Karakalpakstan, 12 regions and the capital, Tashkent city."),
+           show=_UZ_ALL, all=True, allnames=True, cap=(69.28, 41.31, L("Poytaxt: Toshkent", "Столица: Ташкент", "Capital: Tashkent")), focus=(64.5, 40.9, 1)),
+        ST(L("Poytaxt - Toshkent", "Столица — Ташкент", "The capital, Tashkent"),
+           L("Toshkent - mamlakatning eng katta shahri va poytaxti. 2009 yilda shaharning 2200 yilligi nishonlandi. Balandligi 375 metr bo'lgan "
+             "Toshkent teleminorasi 1985 yilda qurib bitkazilgan.",
+             "Ташкент — крупнейший город и столица страны. В 2009 году отмечалось 2200-летие города. Ташкентская телебашня высотой 375 метров "
+             "достроена в 1985 году.",
+             "Tashkent is the country's largest city and its capital. Its 2200th anniversary was marked in 2009. The Tashkent TV tower, 375 metres "
+             "tall, was completed in 1985."),
+           lift=['UZ-TK'], city=True, focus=(69.3, 41.3, 2.6)),
         ST(L("Qoraqalpog'iston Respublikasi", "Республика Каракалпакстан", "The Republic of Karakalpakstan"),
-           L("Qonunning 1-moddasi: O'zbekiston o'z tarkibidagi Qoraqalpog'iston Respublikasi bilan birga mustaqil, demokratik davlat.",
-             "Статья 1 Закона: Узбекистан вместе с входящей в его состав Республикой Каракалпакстан — независимое демократическое государство.",
-             "Article 1 of the Law: Uzbekistan, together with the Republic of Karakalpakstan within it, is an independent democratic state."),
-           hi={'UZ-QR': '#3a86ff'}, pins=[(59.6, 42.46, L("Nukus", "Нукус", "Nukus"))], focus=(58.8, 43.0, 1.5)),
-        ST(L("12 viloyat", "12 областей", "12 regions"), L("Viloyatlar birin-ketin yonadi: Andijondan Qashqadaryogacha.", "Области загораются по очереди: от Андижанской до Кашкадарьинской.",
-             "The regions light up one by one, from Andijan to Kashkadarya."), seq=[r[0] for r in _REG[2:]], names={r[0]: L(r[1], r[2], r[3]) for r in _REG}, focus=(64.5, 41.0, 1)),
-        ST(L("Farg'ona vodiysi", "Ферганская долина", "The Fergana valley"), L("Andijon, Namangan va Farg'ona viloyatlari - eng zich aholili hudud.",
-             "Андижанская, Наманганская и Ферганская области — самый густонаселённый край.", "Andijan, Namangan and Fergana: the most densely peopled land."),
-           hi={'UZ-AN': '#e76f51', 'UZ-NG': '#f4a261', 'UZ-FA': '#e9c46a'}, focus=(71.6, 40.8, 3)),
+           L("Qonunning 1-moddasi: O'zbekiston o'z tarkibidagi Qoraqalpog'iston Respublikasi bilan birga mustaqil, demokratik davlat. "
+             "Qoraqalpog'iston mamlakat hududining qariyb 37 foizini egallaydi; poytaxti Nukusda 1966 yilda I. Savitskiy asos solgan san'at muzeyi bor.",
+             "Статья 1 Закона: Узбекистан вместе с входящей в его состав Республикой Каракалпакстан — независимое демократическое государство. "
+             "Каракалпакстан занимает около 37% территории страны; в его столице Нукусе есть музей искусств, основанный И. Савицким в 1966 году.",
+             "Article 1 of the Law: Uzbekistan, together with the Republic of Karakalpakstan within it, is an independent democratic state. "
+             "Karakalpakstan covers about 37% of the country; its capital Nukus has the art museum founded by I. Savitsky in 1966."),
+           lift=['UZ-QR'], focus=(59.4, 43.0, 1.6)),
+        ST(L("Farg'ona vodiysi", "Ферганская долина", "The Fergana valley"),
+           L("Andijon, Namangan va Farg'ona viloyatlari birga Farg'ona vodiysini tashkil qiladi. Vodiyni har tomondan tog'lar o'rab turadi; bu - "
+             "mamlakatning eng zich aholili hududi. Zahiriddin Muhammad Bobur 1483 yilda Andijonda tug'ilgan; Marg'ilon ipagi va Rishton "
+             "kulolchiligi mashhur.",
+             "Андижанская, Наманганская и Ферганская области вместе образуют Ферганскую долину. Долину со всех сторон окружают горы; это самый "
+             "густонаселённый край страны. Захириддин Мухаммад Бабур родился в Андижане в 1483 году; знамениты маргиланский шёлк и риштанская керамика.",
+             "The Andijan, Namangan and Fergana regions together make up the Fergana valley. Mountains surround it on every side; it is the most "
+             "densely peopled part of the country. Zahiriddin Muhammad Babur was born in Andijan in 1483; Margilan silk and Rishtan pottery are famous."),
+           lift=['UZ-AN', 'UZ-NG', 'UZ-FA'], seqd=True, grp=(71.6, 41.25, L("Farg'ona vodiysi", "Ферганская долина", "The Fergana valley")), focus=(71.6, 40.8, 3)),
+        ST(L("Voha: Qashqadaryo va Surxondaryo", "Оазис: Кашкадарья и Сурхандарья", "The oasis: Kashkadarya and Surkhandarya"),
+           L("Janubdagi Qashqadaryo va Surxondaryo viloyatlari - qadimiy vohalar. Amir Temur 1336 yilda Shahrisabz (Kesh) yonida tug'ilgan, "
+             "Shahrisabzning tarixiy markazi YuNESKO ro'yxatida. Termiz shahrining 2500 yilligi 2002 yilda nishonlangan.",
+             "Кашкадарьинская и Сурхандарьинская области на юге — древние оазисы. Амир Темур родился в 1336 году близ Шахрисабза (Кеша), "
+             "исторический центр Шахрисабза — в списке ЮНЕСКО. 2500-летие Термеза отмечалось в 2002 году.",
+             "The southern Kashkadarya and Surkhandarya regions are ancient oases. Amir Temur was born in 1336 near Shahrisabz (Kesh), whose "
+             "historic centre is on the UNESCO list. Termez marked its 2500th anniversary in 2002."),
+           lift=['UZ-QA', 'UZ-SU'], seqd=True, grp=(66.6, 37.6, L("Voha", "Оазис", "The oasis")), focus=(66.9, 38.4, 2.3)),
+        ST(L("Toshkent viloyati", "Ташкентская область", "The Tashkent region"),
+           L("Poytaxtni o'rab turgan viloyat. Chimyon tog'lari va Chorvoq suv ombori - sevimli dam olish maskanlari; Olmaliq kon-metallurgiya "
+             "kombinati mis va boshqa metallar beradi.",
+             "Область вокруг столицы. Чимганские горы и Чарвакское водохранилище — любимые места отдыха; Алмалыкский горно-металлургический "
+             "комбинат даёт медь и другие металлы.",
+             "The region around the capital. The Chimgan mountains and the Charvak reservoir are favourite places to rest; the Almalyk "
+             "mining and metallurgical plant produces copper and other metals."),
+           lift=['UZ-TO'], focus=(70.0, 41.2, 3)),
+        ST(L("Sirdaryo viloyati", "Сырдарьинская область", "The Syrdarya region"),
+           L("Viloyat Sirdaryo daryosi nomi bilan atalgan, markazi - Guliston. Uning yerlari Mirzacho'lda: sho'r cho'l kanallar bilan "
+             "sug'orilib, paxta va g'alla dalalariga aylantirilgan.",
+             "Область названа по реке Сырдарье, центр — Гулистан. Её земли — в Голодной степи (Мирзачуль): солончаковую степь оросили "
+             "каналами и превратили в поля хлопка и зерна.",
+             "The region is named after the Syr Darya river; its centre is Guliston. Its land lies in the Hungry Steppe (Mirzachul): the salty "
+             "steppe was watered by canals and turned into cotton and grain fields."),
+           lift=['UZ-SI'], focus=(68.7, 40.5, 3.6)),
+        ST(L("Jizzax viloyati", "Джизакская область", "The Jizzakh region"),
+           L("Jizzax yonidagi tor dara - \"Temur darvozasi\" - qadimdan Samarqandga boradigan yo'l edi. Zomin tog'lari va archazorlari "
+             "mashhur dam olish maskani.",
+             "Узкое ущелье у Джизака — «Ворота Тамерлана» — с древности было дорогой на Самарканд. Зааминские горы и арчовые леса — "
+             "известное место отдыха.",
+             "The narrow gorge near Jizzakh, \"Tamerlane's Gate\", has been the road to Samarkand since ancient times. The Zaamin mountains and "
+             "juniper forests are a well-known place to rest."),
+           lift=['UZ-JI'], focus=(67.9, 40.2, 2.8)),
+        ST(L("Samarqand viloyati", "Самаркандская область", "The Samarkand region"),
+           L("Samarqand - dunyoning eng qadimiy shaharlaridan biri: 2007 yilda uning 2750 yilligi nishonlandi. Registon maydoni va XV asrda "
+             "qurilgan Ulug'bek rasadxonasi shu yerda; shahar YuNESKO ro'yxatida \"Madaniyatlar chorrahasi\" nomi bilan.",
+             "Самарканд — один из древнейших городов мира: в 2007 году отмечалось его 2750-летие. Здесь площадь Регистан и обсерватория "
+             "Улугбека XV века; город в списке ЮНЕСКО как «Перекрёсток культур».",
+             "Samarkand is one of the oldest cities in the world: its 2750th anniversary was marked in 2007. The Registan square and Ulugh Beg's "
+             "15th-century observatory are here; the city is on the UNESCO list as the \"Crossroads of Cultures\"."),
+           lift=['UZ-SA'], focus=(66.5, 39.7, 3)),
+        ST(L("Buxoro viloyati", "Бухарская область", "The Bukhara region"),
+           L("Buxoroning 2500 yilligi 1997 yilda nishonlandi; shaharning tarixiy markazi 1993 yildan YuNESKO ro'yxatida. X asrda qurilgan "
+             "Ismoil Somoniy maqbarasi va 1127 yilda qurilgan Minorai Kalon shu yerda.",
+             "2500-летие Бухары отмечалось в 1997 году; исторический центр города — в списке ЮНЕСКО с 1993 года. Здесь мавзолей Исмаила "
+             "Самани X века и минарет Калян, построенный в 1127 году.",
+             "Bukhara marked its 2500th anniversary in 1997; its historic centre has been on the UNESCO list since 1993. The 10th-century "
+             "mausoleum of Ismail Samani and the Kalyan minaret, built in 1127, are here."),
+           lift=['UZ-BU'], focus=(63.8, 40.0, 2)),
+        ST(L("Navoiy viloyati", "Навоийская область", "The Navoi region"),
+           L("Alisher Navoiy nomi bilan atalgan. Navoiy shahriga 1958 yilda asos solingan, viloyat 1982 yilda tashkil topgan. Qizilqumdagi "
+             "Muruntov - dunyodagi eng katta ochiq oltin konlaridan biri.",
+             "Названа именем Алишера Навои. Город Навои основан в 1958 году, область образована в 1982 году. Мурунтау в Кызылкуме — один "
+             "из крупнейших в мире открытых золотых рудников.",
+             "Named after Alisher Navoi. The city of Navoi was founded in 1958 and the region formed in 1982. Muruntau in the Kyzylkum is one "
+             "of the largest open-pit gold mines in the world."),
+           lift=['UZ-NW'], focus=(64.2, 41.6, 2)),
+        ST(L("Xorazm viloyati", "Хорезмская область", "The Khorezm region"),
+           L("Qadimiy Xorazm davlati o'lkasi, markazi - Urganch. Xivadagi Ichan qal'a 1990 yilda O'zbekistonda birinchi bo'lib YuNESKO "
+             "ro'yxatiga kiritilgan. Algebra asoschisi al-Xorazmiy shu o'lkadan.",
+             "Земля древнего Хорезма, центр — Ургенч. Ичан-Кала в Хиве в 1990 году первой в Узбекистане внесена в список ЮНЕСКО. Отсюда родом "
+             "аль-Хорезми, основатель алгебры.",
+             "The land of ancient Khorezm; its centre is Urgench. Itchan Kala in Khiva was the first site in Uzbekistan put on the UNESCO list, "
+             "in 1990. Al-Khwarizmi, the founder of algebra, came from here."),
+           lift=['UZ-XO'], focus=(60.7, 41.4, 3.4)),
       ], names={r[0]: L(r[1], r[2], r[3]) for r in _REG}),
-      BARS('%', [(L("Qatnashdi", "Участвовали", "Turnout"), 94.1), (L("Mustaqillik uchun", "За независимость", "For independence"), 98.2),
-                 (L("Prezident: I. Karimov", "Президент: И. Каримов", "President: I. Karimov"), 86.0)], [
+      BARS('%', [(L("Referendumda qatnashdi", "Участвовали в референдуме", "Took part in the referendum"), 94.1),
+                 (L("Mustaqillik uchun", "За независимость", "For independence"), 98.2),
+                 (L("Prezident saylovida", "На выборах президента", "In the presidential election"), 86.0)],
+           sub=[L("ro'yxatdagi saylovchilarning", "от внесённых в списки избирателей", "of registered voters"),
+                L("ovoz berganlarning \"ha\" javobi", "ответили «да» из проголосовавших", "of those who voted said \"yes\""),
+                L("ovozlar I. Karimovga", "голосов за И. Каримова", "of the votes went to I. Karimov")],
+           date=L("1991 yil 29 dekabr", "29 декабря 1991 года", "29 December 1991"), st=[
         ST(L("1991 yil 29 dekabr: referendum", "29 декабря 1991: референдум", "29 December 1991: the referendum"),
            L("Ro'yxatdagilarning 94,1 foizi - 9 898 707 kishi ovoz berdi.", "Проголосовали 94,1% внесённых в списки — 9 898 707 человек.",
              "94.1% of registered voters, 9,898,707 people, voted."), on=[0]),
@@ -1152,34 +1321,57 @@ T(id='yot7', ic='🕌',
   # one album (owner, 2026-12-23: no map or columns again): the city jubilees and the cultural events as stamps, in date order;
   # then the medals of Busan 2002
   sc=[TL([
-        EV('1993.09', L("Naqshband - 675 yil", "Накшбанд — 675 лет", "Naqshband, 675 years"), L("Buxorodagi yodgorliklar tiklandi.", "Восстановлены памятники в Бухаре.",
-           "The Bukhara monuments were restored."), '🕌', '#13a58a'),
-        EV('1996', L("Amir Temur yili", "Год Амира Темура", "The Year of Amir Temur"), L("660 yillik, UNESKO qarori bilan; Temuriylar tarixi muzeyi.",
-           "660 лет, по решению ЮНЕСКО; музей истории Темуридов.", "660 years, by UNESCO decision; the Timurid history museum."), '🏰', '#c9a227'),
-        EV('1997', L("Buxoro va Xiva - 2500 yil", "Бухара и Хива — 2500 лет", "Bukhara and Khiva, 2500 years"), L("Ikki muzey-shahar, UNESKO ro'yxatida.",
-           "Два города-музея, в списке ЮНЕСКО.", "Two museum cities on the UNESCO list."), '🏛️', '#b07d2b'),
-        EV('1998.10.23', L("Imom al-Buxoriy majmuasi", "Комплекс имама аль-Бухари", "The Imam al-Bukhari complex"), L("Xartang qishlog'ida, 1225 (hijriy) yillik.",
-           "В кишлаке Хартанг, 1225 лет (по хиджре).", "In Khartang village, 1225 years (Hijri)."), '📖', '#1d6fa5'),
-        EV('1999', L("Jaloliddin - 800, Alpomish - 1000", "Джалолиддин — 800, Алпамыш — 1000", "Jaloliddin 800, Alpamysh 1000"), L("Urganch va Termizda yodgorliklar.",
-           "Памятники в Ургенче и Термезе.", "Monuments in Urgench and Termez."), '⚔️', '#e05d7b'),
-        EV('2000', L("\"Shahidlar xotirasi\"", "«Память шахидов»", "\"Memory of Martyrs\""), L("Qatag'on qurbonlari xotirasiga majmua.", "Комплекс в память жертв репрессий.",
-           "A memorial to the victims of repression."), '🕯️', '#7c5cff'),
+        EV('1993.09', L("Naqshband - 675 yil", "Накшбанд — 675 лет", "Naqshband, 675 years"),
+           L("Bahouddin Naqshband (1318-1389) - naqshbandiya tariqatining asoschisi. Tavalludining 675 yilligiga Buxoro yonidagi uning majmuasi va shahar yodgorliklari tiklandi.",
+             "Бахауддин Накшбанд (1318–1389) — основатель ордена накшбандия. К 675-летию со дня его рождения восстановлены его комплекс под Бухарой и памятники города.",
+             "Bahouddin Naqshband (1318-1389) founded the Naqshbandi order. For his 675th birthday, his memorial complex near Bukhara and the city's monuments were restored."), '🕌', '#13a58a'),
+        EV('1996', L("Amir Temur yili", "Год Амира Темура", "The Year of Amir Temur"),
+           L("Amir Temur (1336 yilda tug'ilgan) tavalludining 660 yilligi UNESKO qarori bilan nishonlandi. Toshkentda Temuriylar tarixi davlat muzeyi ochildi.",
+             "660-летие со дня рождения Амира Темура (родился в 1336 году) отмечено по решению ЮНЕСКО. В Ташкенте открыт Государственный музей истории Темуридов.",
+             "Amir Temur's 660th birthday (he was born in 1336) was marked by UNESCO decision. The State Museum of Timurid History opened in Tashkent."), '🏰', '#c9a227'),
+        EV('1997', L("Buxoro va Xiva - 2500 yil", "Бухара и Хива — 2500 лет", "Bukhara and Khiva, 2500 years"),
+           L("Ikki shaharning 2500 yilligi nishonlandi. Xivaning Ichan qal'asi va Buxoroning tarixiy markazi UNESKOning Jahon merosi ro'yxatida: ular ochiq osmon ostidagi muzey-shaharlar.",
+             "Отмечено 2500-летие двух городов. Ичан-кала Хивы и исторический центр Бухары — в списке Всемирного наследия ЮНЕСКО: это города-музеи под открытым небом.",
+             "The two cities' 2500th anniversary was celebrated. Khiva's Itchan Kala and Bukhara's historic centre are on UNESCO's World Heritage List: open-air museum cities."), '🏛️', '#b07d2b'),
+        EV('1998.10.23', L("Imom al-Buxoriy majmuasi", "Комплекс имама аль-Бухари", "The Imam al-Bukhari complex"),
+           L("Imom al-Buxoriy (810-870) - \"Al-Jome' as-sahih\" hadislar to'plamining muallifi. Hijriy hisobda 1225 yilligiga Samarqand yonidagi Xartang qishlog'ida yangi majmua qurildi.",
+             "Имам аль-Бухари (810–870) — автор сборника хадисов «Аль-Джами ас-Сахих». К 1225-летию по хиджре в кишлаке Хартанг под Самаркандом построен новый комплекс.",
+             "Imam al-Bukhari (810-870) compiled the hadith collection \"al-Jami as-Sahih\". For his 1225th anniversary (Hijri years), a new complex was built in Khartang village near Samarkand."), '📖', '#1d6fa5'),
+        EV('1999', L("Jaloliddin - 800, Alpomish - 1000", "Джалолиддин — 800, Алпамыш — 1000", "Jaloliddin 800, Alpamysh 1000"),
+           L("Mo'g'ullarga qarshi kurashgan Jaloliddin Manguberdi tavalludining 800 yilligi va \"Alpomish\" dostonining 1000 yilligi nishonlandi. Urganch va Termizda ularga yodgorliklar qo'yildi.",
+             "Отмечены 800-летие Джалолиддина Мангуберды, боровшегося с монголами, и 1000-летие эпоса «Алпамыш». В Ургенче и Термезе им поставлены памятники.",
+             "The 800th birthday of Jaloliddin Manguberdi, who fought the Mongols, and the 1000th anniversary of the epic \"Alpamysh\" were celebrated, with monuments in Urgench and Termez."), '⚔️', '#e05d7b'),
+        EV('2000', L("\"Shahidlar xotirasi\"", "«Память шахидов»", "\"Memory of Martyrs\""),
+           L("Toshkentda sovet davri qatag'onlari qurbonlari xotirasiga \"Shahidlar xotirasi\" majmuasi ochildi. Har yili 31 avgust - Qatag'on qurbonlarini yod etish kuni.",
+             "В Ташкенте открыт комплекс «Память шахидов» в память жертв репрессий советского времени. Каждый год 31 августа — День памяти жертв репрессий.",
+             "The \"Memory of Martyrs\" memorial to the victims of the Soviet-era repressions opened in Tashkent. Every 31 August is the Day of Remembrance of the Victims of Repression."), '🕯️', '#7c5cff'),
         EV('2002', L("Termiz 2500, Shahrisabz 2700", "Термез 2500, Шахрисабз 2700", "Termez 2500, Shahrisabz 2700"),
-           L("Termizda arxeologiya muzeyi qurildi.", "В Термезе построен археологический музей.", "Termez got an archaeology museum."), '🏺', '#e76f51'),
-        EV('2004', L("Qosimjonov - jahon chempioni", "Касымджанов — чемпион мира", "Kasimdzhanov, world champion"), L("Shaxmat, Tripoli: 56 mamlakatdan 128 shaxmatchi.",
-           "Шахматы, Триполи: 128 шахматистов из 56 стран.", "Chess, Tripoli: 128 players from 56 countries."), '♟️', '#ff8a3d'),
+           L("Termizning 2500 va Amir Temur tug'ilgan Shahrisabzning 2700 yilligi nishonlandi. Termizda arxeologiya muzeyi qurildi; Shahrisabzning tarixiy markazi UNESKO ro'yxatida.",
+             "Отмечены 2500-летие Термеза и 2700-летие Шахрисабза, родины Амира Темура. В Термезе построен археологический музей; исторический центр Шахрисабза — в списке ЮНЕСКО.",
+             "Termez's 2500th and Shahrisabz's 2700th anniversaries (Shahrisabz is Amir Temur's birthplace). Termez got an archaeology museum; Shahrisabz's historic centre is on the UNESCO list."), '🏺', '#e76f51'),
+        EV('2004', L("Qosimjonov - jahon chempioni", "Касымджанов — чемпион мира", "Kasimdzhanov, world champion"),
+           L("Rustam Qosimjonov Liviyaning Tripoli shahrida FIDE jahon chempionatida g'olib bo'ldi. Turnirda 56 mamlakatdan 128 shaxmatchi qatnashdi.",
+             "Рустам Касымджанов выиграл чемпионат мира ФИДЕ в Триполи (Ливия). В турнире участвовали 128 шахматистов из 56 стран.",
+             "Rustam Kasimdzhanov won the FIDE World Championship in Tripoli, Libya. 128 players from 56 countries took part."), '♟️', '#ff8a3d'),
         EV('2006-2007', L("Qarshi, Samarqand, Marg'ilon", "Карши, Самарканд, Маргилан", "Qarshi, Samarkand, Margilan"),
-           L("Qarshi (Naxshab) - 2700; Samarqand - 2750; Marg'ilon - 2000 yil.", "Карши (Нахшаб) — 2700; Самарканд — 2750; Маргилан — 2000 лет.",
-             "Qarshi (Nakhshab), 2700; Samarkand, 2750; Margilan, 2000 years."), '🕌', '#5e60ce'),
-        EV('2009', L("Toshkent - 2200 yil", "Ташкент — 2200 лет", "Tashkent, 2200 years"), L("Poytaxt yubileyi.", "Юбилей столицы.", "The capital's jubilee."), '🏙️', '#13a58a'),
+           L("2006 yilda Qarshi (qadimgi Naxshab) - 2700 yil; 2007 yilda Samarqand - 2750 yil va Marg'ilon - 2000 yil. Samarqand UNESKO ro'yxatida \"madaniyatlar chorrahasi\" sifatida.",
+             "В 2006 году Карши (древний Нахшаб) — 2700 лет; в 2007 году Самарканд — 2750 лет и Маргилан — 2000 лет. Самарканд — в списке ЮНЕСКО как «перекрёсток культур».",
+             "2006: Qarshi (ancient Nakhshab), 2700 years; 2007: Samarkand, 2750, and Margilan, 2000 years. Samarkand is on the UNESCO list as a \"crossroad of cultures\"."), '🕌', '#5e60ce'),
+        EV('2009', L("Toshkent - 2200 yil", "Ташкент — 2200 лет", "Tashkent, 2200 years"),
+           L("Poytaxt Toshkentning 2200 yilligi UNESKO tomonidan tan olinib nishonlandi. Shahar qadimdan Buyuk ipak yo'lidagi muhim markaz bo'lgan.",
+             "2200-летие столицы Ташкента отмечено при признании ЮНЕСКО. Город с древности был важным центром на Великом шёлковом пути.",
+             "The capital Tashkent's 2200th anniversary was celebrated, recognised by UNESCO. Since ancient times the city has been a key stop on the Great Silk Road."), '🏙️', '#13a58a'),
       ]),
       BARS(L("medal", "медали", "medals"), [(L("Oltin", "Золото", "Gold"), 15), (L("Kumush", "Серебро", "Silver"), 12), (L("Bronza", "Бронза", "Bronze"), 24)], [
-        ST(L("Pusan-2002: oltin", "Пусан-2002: золото", "Busan 2002: gold"), L("Osiyo o'yinlarida O'zbekiston sportchilari 15 ta oltin medal oldi.",
-           "На Азиатских играх спортсмены Узбекистана завоевали 15 золотых медалей.", "At the Asian Games, Uzbekistan's athletes won 15 gold medals."), on=[0]),
-        ST(L("Kumush va bronza", "Серебро и бронза", "Silver and bronze"), L("Yana 12 ta kumush va 24 ta bronza medal.", "Ещё 12 серебряных и 24 бронзовые медали.",
-           "And 12 silver and 24 bronze medals."), on=[0, 1, 2]),
-        ST(L("Jami 51 medal, 5-o'rin", "Всего 51 медаль, 5-е место", "51 medals in all, 5th place"), L("24 sport turida qatnashib, 40 dan ortiq mamlakat orasida 5-o'rin.",
-           "Участие в 24 видах спорта, 5-е место среди более 40 стран.", "In 24 sports, 5th place among over 40 countries."), on=[0, 1, 2], tot=1),
+        ST(L("Pusan-2002: oltin", "Пусан-2002: золото", "Busan 2002: gold"), L("XIV Osiyo o'yinlari 2002 yil 29 sentyabr - 14 oktyabrda Janubiy Koreyaning Pusan shahrida o'tdi. O'zbekiston sportchilari 15 ta oltin medal oldi.",
+           "XIV Азиатские игры прошли 29 сентября - 14 октября 2002 года в Пусане (Южная Корея). Спортсмены Узбекистана завоевали 15 золотых медалей.",
+           "The 14th Asian Games were held in Busan, South Korea, from 29 September to 14 October 2002. Uzbekistan's athletes won 15 gold medals."), on=[0]),
+        ST(L("Kumush va bronza", "Серебро и бронза", "Silver and bronze"), L("Oltinlardan tashqari 12 ta kumush va 24 ta bronza medal: har bir medal - sportchining yillar davomidagi mehnati va mamlakat sporti rivojining natijasi.",
+           "Кроме золота — 12 серебряных и 24 бронзовые медали: каждая медаль — итог многолетнего труда спортсмена и развития спорта в стране.",
+           "Besides the golds, 12 silver and 24 bronze medals: each one the result of an athlete's years of work and of the country's growing sport."), on=[0, 1, 2]),
+        ST(L("Jami 51 medal, 5-o'rin", "Всего 51 медаль, 5-е место", "51 medals in all, 5th place"), L("15 + 12 + 24 = 51 medal. O'zbekiston 24 sport turida qatnashib, Osiyoning 40 dan ortiq mamlakati orasida umumjamoa hisobida 5-o'rinni egalladi.",
+           "15 + 12 + 24 = 51 медаль. Узбекистан участвовал в 24 видах спорта и занял 5-е место в общекомандном зачёте среди более 40 стран Азии.",
+           "15 + 12 + 24 = 51 medals. Uzbekistan competed in 24 sports and came 5th in the medal table among over 40 Asian countries."), on=[0, 1, 2], tot=1),
       ]),
   ],
   quiz=[
@@ -1377,9 +1569,13 @@ T(id='yot8', ic='🌐',
            # the 15 members of the EU in 1996 (after the 1995 enlargement), all lit; Brussels is the seat of its institutions
            hi=dict({'UZB': '#13a58a'}, **{c: '#1d6fa5' for c in _EU15}),
            pins=[(11.25, 43.77, L("Florensiya", "Флоренция", "Florence")), (4.35, 50.85, L("Bryussel (YeI)", "Брюссель (ЕС)", "Brussels (EU)"))], arcs=[_arc(11.25, 43.77)], focus=(25, 48, 1.3)),
-        ST(L("Natija: 120 dan ortiq davlat", "Итог: более 120 государств", "The result: over 120 states"), L("Toshkentda 43 elchixona; O'zbekiston 140 mamlakat bilan savdo qiladi.",
-           "В Ташкенте 43 посольства; Узбекистан торгует со 140 странами.", "43 embassies in Tashkent; Uzbekistan trades with 140 countries."),
-           hi={'UZB': '#13a58a', 'TUR': '#e05d7b', 'CHN': '#ff8a3d', 'KOR': '#7c5cff', 'USA': '#1d6fa5', 'DEU': '#c9a227', 'FRA': '#c9a227', 'GBR': '#c9a227', 'JPN': '#e05d7b', 'ITA': '#1d6fa5', 'RUS': '#3a7d44', 'IND': '#3a7d44', 'PAK': '#3a7d44', 'IRN': '#3a7d44'},
+        ST(L("Natija: 120 dan ortiq davlat", "Итог: более 120 государств", "The result: over 120 states"), L("O'zbekistonni 120 dan ortiq davlat tan oldi - Yevropa va Osiyodan tortib Afrika (Misr, Jazoir, Marokash, Tunis, Liviya, Nigeriya, JAR), Amerika (AQSh, Kanada, Braziliya) va Okeaniyagacha (Avstraliya, Yangi Zelandiya). Toshkentda 43 elchixona; O'zbekiston 140 mamlakat bilan savdo qiladi.",
+           "Узбекистан признали более 120 государств — от Европы и Азии до Африки (Египет, Алжир, Марокко, Тунис, Ливия, Нигерия, ЮАР), Америки (США, Канада, Бразилия) и Океании (Австралия, Новая Зеландия). В Ташкенте 43 посольства; Узбекистан торгует со 140 странами.",
+           "Over 120 states recognised Uzbekistan, from Europe and Asia to Africa (Egypt, Algeria, Morocco, Tunisia, Libya, Nigeria, South Africa), the Americas (USA, Canada, Brazil) and Oceania (Australia, New Zealand). 43 embassies in Tashkent; Uzbekistan trades with 140 countries."),
+           # owner 2026-12-23: Africa and Oceania were missing. The countries named are examples of states with diplomatic relations with
+           # Uzbekistan (teacher: please check the list against the lecture / the Foreign Ministry's list).
+           hi={'UZB': '#13a58a', 'TUR': '#e05d7b', 'CHN': '#ff8a3d', 'KOR': '#7c5cff', 'USA': '#1d6fa5', 'DEU': '#c9a227', 'FRA': '#c9a227', 'GBR': '#c9a227', 'JPN': '#e05d7b', 'ITA': '#1d6fa5', 'RUS': '#3a7d44', 'IND': '#3a7d44', 'PAK': '#3a7d44', 'IRN': '#3a7d44',
+               'EGY': '#e9a23b', 'DZA': '#e9a23b', 'MAR': '#e9a23b', 'TUN': '#e9a23b', 'LBY': '#e9a23b', 'NGA': '#e9a23b', 'ZAF': '#e9a23b', 'CAN': '#1d6fa5', 'BRA': '#43aa8b', 'AUS': '#ff7aa8', 'NZL': '#ff7aa8'},
            focus=(60, 35, 0.7)),
       ]),
       SCH(nodes=[
@@ -2168,7 +2364,7 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
-    'yot4': ['table', 'donut'],          'yot5': ['vote'],                   'yot6': ['train', 'globe', 'dash'],
+    'yot4': ['wood', 'board'],             'yot5': ['vote'],                   'yot6': ['train', 'pop', 'dash'],  
     'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['gears', 'rank'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'rivers', 'scroll'], 'yot12': ['tree', 'helix'],
 })

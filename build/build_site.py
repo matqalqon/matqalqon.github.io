@@ -242,7 +242,7 @@ def _hsc(sc):
 def _htopic(x):
     return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[[ml(h), ml(p)] for h, p in x['th']],
                 sc=[_hsc(s) for s in (x['sc'] if isinstance(x['sc'], list) else [x['sc']])], quiz=[_hj(q) for q in x['quiz']])
-_CN = {'AFG': ("Afg'oniston", 'Афганистан', 'Afghanistan'), 'AUS': ('Avstraliya', 'Австралия', 'Australia'), 'AUT': ('Avstriya', 'Австрия', 'Austria'),
+_CN = {'EGY': ('Misr', 'Египет', 'Egypt'), 'NZL': ('Yangi Zelandiya', 'Новая Зеландия', 'New Zealand'), 'CAN': ('Kanada', 'Канада', 'Canada'), 'BRA': ('Braziliya', 'Бразилия', 'Brazil'), 'ZAF': ('Janubiy Afrika Respublikasi', 'ЮАР', 'South Africa'), 'NGA': ('Nigeriya', 'Нигерия', 'Nigeria'), 'LBY': ('Liviya', 'Ливия', 'Libya'), 'DZA': ('Jazoir', 'Алжир', 'Algeria'), 'TUN': ('Tunis', 'Тунис', 'Tunisia'), 'MAR': ('Marokash', 'Марокко', 'Morocco'), 'AFG': ("Afg'oniston", 'Афганистан', 'Afghanistan'), 'AUS': ('Avstraliya', 'Австралия', 'Australia'), 'AUT': ('Avstriya', 'Австрия', 'Austria'),
        'AZE': ('Ozarbayjon', 'Азербайджан', 'Azerbaijan'), 'BEL': ('Belgiya', 'Бельгия', 'Belgium'), 'CHN': ('Xitoy', 'Китай', 'China'), 'DEU': ('Germaniya', 'Германия', 'Germany'),
        'ESP': ('Ispaniya', 'Испания', 'Spain'), 'FRA': ('Fransiya', 'Франция', 'France'), 'GBR': ('Buyuk Britaniya', 'Великобритания', 'United Kingdom'), 'GEO': ('Gruziya', 'Грузия', 'Georgia'),
        'GRC': ('Gretsiya', 'Греция', 'Greece'), 'HUN': ('Vengriya', 'Венгрия', 'Hungary'), 'IDN': ('Indoneziya', 'Индонезия', 'Indonesia'), 'IND': ('Hindiston', 'Индия', 'India'),

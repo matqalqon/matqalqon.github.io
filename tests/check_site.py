@@ -832,7 +832,7 @@ async def biology(b):
 HISTORY_URL = 'file://' + ROOT + '/dist/history.html'
 async def history(b):
     # the History subject (dist/history.html, owner 2026-12-22): Globallashuv and YOT in the maths layout; every scene plays as
-    # steps with the caption under the picture, in 3D and 2D; battles are animated
+    # steps with the caption under the picture, in 3D (2D only when WebGL is missing); battles are animated
     pg = await b.new_page(viewport={'width': 1366, 'height': 800}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     await pg.goto(HISTORY_URL + '#glob.1', wait_until='domcontentloaded'); await pg.wait_for_timeout(500)
@@ -859,10 +859,11 @@ async def history(b):
     t1 = await pg.inner_text('#cap .ttl'); await pg.click('#cap .fw'); await pg.wait_for_timeout(500)
     check('history: ▶▶ moves to the next step and its caption', await pg.evaluate("HISTX.stage.i") == 1 and await pg.inner_text('#cap .ttl') != t1)
     check('history: the right panel lists all the steps of the topic, one animation (owner: one animation per topic, as slides)', await pg.locator('#dsec [data-st]').count() == await pg.evaluate("HISTX.ALL().length"))
-    await pg.click('#stg [data-vt="2"]'); await pg.wait_for_timeout(500)
-    check('history: the scene has a 2D view', await pg.evaluate("document.querySelector('#stg').dataset.v === '2' && !!document.querySelector('#stg .h2d svg, #stg .h2d .tl2')"))
-    await pg.click('#stg [data-vt="3"]')
-    # the battles (YOT 10): four choreographies, each with its steps, in 3D and 2D
+    check('history: 3D only, no 2D switch (owner 2026-12-23: "remove 2D designs entirely from history")', await pg.locator('#stg [data-vt]').count() == 0 and await pg.evaluate("document.querySelector('#stg').dataset.v === '3'"))
+    bx = await pg.evaluate("(()=>{const r=document.querySelector('#stg').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")
+    i0 = await pg.evaluate("HISTX.stage.i"); await pg.mouse.move(*bx); await pg.mouse.down(); await pg.mouse.move(bx[0] + 200, bx[1] + 30, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400)
+    check('history: dragging the scene keeps the step (owner 2026-12-23: zooming sent the slide back)', await pg.evaluate("HISTX.stage.i") == i0)
+    # the battles (YOT 10): four choreographies, each with its steps
     await pg.evaluate("location.hash = '#yot.10'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]')
     await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000)
     check('history: YOT 10 has four battles (Polytimetus, the Indus, Shirak, Ankara) and a timeline, in one list of steps', await pg.locator('#dsec .scg').count() == 5
@@ -872,9 +873,6 @@ async def history(b):
         await pg.click(f'#dsec [data-st="{k}"]'); await pg.wait_for_timeout(300); await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=60000); await pg.wait_for_timeout(1900)
         check(f'history: battle {i + 1} plays all {nst} steps', await pg.evaluate("HISTX.stage.n") == nst and await pg.evaluate("HISTX.stage.i") == nst - 1)
         if i == 0: await pg.screenshot(path=ROOT + '/.shots/history_battle.png')
-    await pg.click('#stg [data-vt="2"]'); await pg.wait_for_timeout(600)
-    check('history: a battle in 2D is a staff map with its units', await pg.locator('#stg svg.bat g.un').count() >= 6)
-    await pg.click('#stg [data-vt="3"]')
     # the quiz
     await pg.click('#missions [data-m="qz"]'); await pg.wait_for_timeout(200)
     nq = await pg.locator('#panes .qq').count()

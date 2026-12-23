@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MatQalqon — Tarix</title>
-<meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D and 2D animated maps, timelines and battles, and quizzes.">
+<meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D animated maps, timelines and battles, and quizzes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
@@ -84,6 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .hls.dk .hl.ctry{color:#f2f6fb;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px rgba(0,0,0,.8)}
 .hl.ctry.ink,.hl.pin.ink{font-family:Georgia,'Times New Roman',serif;color:#4a2e12;text-shadow:0 0 3px #f4e6c4,0 0 6px #f4e6c4}.hl.pin.ink{background:#f6ead0;border-color:#b58b52}
 .hl.nd.on{text-shadow:0 0 8px #fff}
+.hl.rg{translate:-50% -100%;font-size:15px;font-weight:800;color:#fff;text-shadow:0 0 4px #000,0 0 10px #000,0 0 2px #000;text-align:center;opacity:.95}.hl.rg.on{font-size:18px}.hl.rg.cap{font-size:15px;background:rgba(20,14,8,.72);border:1px solid #ffd34d;border-radius:10px;padding:3px 10px;color:#ffe9a8}.hl.rg.grp{font-size:22px;letter-spacing:.04em;background:rgba(20,14,8,.6);border:2px solid rgba(255,220,140,.8);border-radius:999px;padding:4px 16px;color:#fff3cf}.hl.val.huge{font-size:44px;font-weight:900;color:#fff;text-shadow:0 0 6px #000,0 0 18px rgba(0,0,0,.8)}.hl.nd.big{font-size:17px;max-width:230px;text-shadow:0 0 6px #fff,0 0 12px #fff}.hl.nd.big .ic{font-size:22px}
 .h2d{position:absolute;inset:0;display:none;background:#f3efe6;overflow:auto}
 .stg[data-v="2"] .h2d{display:block}.stg[data-v="2"] canvas.h3d,.stg[data-v="2"] .hls{display:none}
 .h2d > svg{width:100%;height:100%;display:block}.h2d > svg.map{background:#a9d3ea}
@@ -189,7 +190,7 @@ const W = (uz, ru, en) => ({ uz, ru, en });
 const UI = {
   title: W('Tarix', 'История', 'History'), missions: W('Vazifalar', 'Задания', 'Missions'), why: W('Nima uchun', 'Зачем', 'Why'), theory: W('Nazariya', 'Теория', 'Theory'),
   draw: W('Animatsiya', 'Анимация', 'Animation'), quiz: W('Test', 'Тест', 'Quiz'), whyS: W('Mavzu nima haqida va nega muhim', 'О чём тема и почему это важно', 'What the topic is about and why it matters'),
-  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W("Xarita, jang, vaqt chizig'i: 3D va 2D", 'Карта, битва, лента времени: 3D и 2D', 'Maps, battles, timelines: 3D and 2D'),
+  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W("Xarita, jang, vaqt chizig'i 3D da", 'Карта, битва, лента времени в 3D', 'Maps, battles, timelines in 3D'),
   quizS: W("O'zingizni tekshiring", 'Проверьте себя', 'Check yourself'), add: W('Yoniga qo\'shish', 'Добавить рядом', 'Add beside'), close: W('Yopish', 'Закрыть', 'Close'),
   prev: W('Oldingi', 'Назад', 'Previous'), next: W('Keyingi mavzu', 'Следующая тема', 'Next topic'), page: W('sahifa', 'стр.', 'page'), topics: W('mavzu', 'тем', 'topics'),
   step: W('Qadam', 'Шаг', 'Step'), play: W('Ijro', 'Пуск', 'Play'), pause: W('Pauza', 'Пауза', 'Pause'), drag: W('aylantiring, yaqinlashtiring', 'вращайте, приближайте', 'drag to turn, pinch to zoom'),
@@ -244,7 +245,7 @@ function body(m, tp) {
   if (m === 'qz') return `<div class="pb"><div class="qz">${quizBody(tp)}</div></div>`;
   const scs = tp.sc, sc = scs[Math.min(ST.sc, scs.length - 1)];
   return `<div class="pb dr">`   // one animation per topic (owner, 2026-12-23): its scenes follow each other as slides, no tabs
-    + `<div class="stg" id="stg" data-v="${ST.view}"><div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>`
+    + `<div class="stg" id="stg" data-v="3">`
     + (sc.k === 'bat' ? `<span class="sxn">⚠ ${esc(u('scheme'))}</span>` : '') + `<span class="hint">↻ ${esc(u('drag'))}</span></div>`
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
@@ -353,7 +354,7 @@ function openM(m, plus) {
   renderHead(); renderPanes();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-sc],[data-st],[data-dot],[data-qi],[data-again],.sp,.sx,.bk,.fw,.pp,#tog'); if (!t) return; const d = t.dataset;
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-vt],[data-sc],[data-st],[data-dot],[data-qi],[data-again],.sp,.sx,.bk,.fw,.pp,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;   // a pane carries data-m too: a click or drag in the scene is not a mission card (owner 2026-12-23: zooming sent the slide back)
   if (d.qi !== undefined) { answer(+d.qi, +d.qa); return; }
   if (d.again) { delete QA[CUR().id + ST.k]; renderPanes(); return; }
   if (d.sc !== undefined) { ST.sc = +d.sc; ST.play = false; renderPanes(); return; }
