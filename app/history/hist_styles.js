@@ -1269,6 +1269,51 @@
     return schOut(s, go, tick, sc, { min: 8, far: 70, max: 60 });
   };
 
+  // ------------------------------------------------------------------------------------------- diagram: a fortress of watchtowers
+  // Security as a fortress on the steppe: the hub is the keep in the middle; every other node is a watchtower on the ring that
+  // raises its banner and lights its beacon when it turns on, a paved road runs to it from the keep, and the curtain wall rises
+  // between two neighbouring towers once both stand guard.
+  STY.sch.fort = sc => {
+    const s = stage('#e9eef0', 0, 0); s.fog = new THREE.Fog('#dfe8ee', 160, 600); s.background = skyTex('#5b9bd8', '#f1efe8', '#bcd6ea'); dim(s, .7, 1.6);
+    const hub = hubOf(sc), sats = sc.nodes.filter(n => n !== hub), n = sats.length, R = 16;
+    const gT = grain(512, 512, '#b9a873', ['#a99a66', '#c7b883', '#9c8c5c', '#8f9a5a'], 5000, 5); gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(30, 30);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 64), new THREE.MeshStandardMaterial({ map: gT, roughness: 1 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; s.add(ground);
+    { const hills = new THREE.Mesh(new THREE.CylinderGeometry(420, 420, 60, 96, 6, true), new THREE.MeshStandardMaterial({ color: 0x9fb0b8, side: THREE.BackSide, roughness: 1 })); const hp = hills.geometry.attributes.position;
+      for (let k = 0; k < hp.count; k++) { const y = hp.getY(k); if (y > 0) { const a = Math.atan2(hp.getZ(k), hp.getX(k)); hp.setY(k, -30 + (y + 30) * (.35 + .45 * Math.abs(Math.sin(a * 5) * Math.cos(a * 3 + 1)))); } } hills.geometry.computeVertexNormals(); hills.position.y = 20; s.add(hills); }
+    const stone = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#cdb994'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = -(y / 32 % 2) * 32; x < w; x += 64) { g.fillStyle = `hsl(36,${25 + Math.random() * 12}%,${62 + Math.random() * 12}%)`; g.fillRect(x + 2, y + 2, 60, 28); } });
+    stone.wrapS = stone.wrapT = THREE.RepeatWrapping;
+    const sm = (rx, ry) => { const t = stone.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: .9 }); };
+    const tower = (r, h, mt) => { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.12, h, 28), mt); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r * 1.15, .5, 28), mt); ring.position.y = h + .25; g.add(ring);
+      const m = Math.round(r * 7); for (let k = 0; k < m; k++) { if (k % 2) continue; const a = k / m * PI * 2, cr = new THREE.Mesh(new THREE.BoxGeometry(r * .5, .8, .5), mt); cr.position.set(Math.cos(a) * r * 1.05, h + .9, Math.sin(a) * r * 1.05); cr.rotation.y = -a; g.add(cr); }
+      return g; };
+    // the keep
+    const keep = tower(4, 11, sm(4, 3)); s.add(keep);
+    const KL = lab(ndHTML(hub), new THREE.Vector3(0, 17.5, 0), 'nd big'); KL.a = .6;
+    const kflag = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.8), new THREE.MeshStandardMaterial({ color: col(hub.col || '#f4a261'), side: THREE.DoubleSide, roughness: .8 })); kflag.position.set(1.5, 14.4, 0); s.add(kflag);
+    const kpole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), mat('#6b5a44')); kpole.position.set(0, 13.3, 0); s.add(kpole);
+    const posOf = k => { const a = -PI / 2 - PI + (k + .5) / n * PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); };
+    const T = sats.map((nd, k) => { const p = posOf(k), c = col(nd.col || '#13a58a'), g = tower(1.7, 7.5, sm(2, 2)); g.position.copy(p); s.add(g);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), mat('#6b5a44')); pole.position.set(p.x, 9.3, p.z); s.add(pole);
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.2, 8, 2).translate(1, 0, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .8 })); fl.position.set(p.x, 10.2, p.z); fl.scale.y = .05; s.add(fl);
+      const fire = glow('#ffb347', 3.2, 0); fire.position.set(p.x, 8.9, p.z); s.add(fire); const core = glow('#ffe08a', 1.4, 0); core.position.copy(fire.position); s.add(core);
+      const road = new THREE.Mesh(new THREE.BoxGeometry(1.6, .06, R - 5.8), new THREE.MeshStandardMaterial({ color: 0xcdbf9c, emissive: c, emissiveIntensity: 0, roughness: .9 })); road.position.copy(p.clone().multiplyScalar((4 + (R - 1.8)) / 2 / R)).setY(.04); road.lookAt(new THREE.Vector3(0, .04, 0)); s.add(road);
+      const L = lab(ndHTML(nd), new THREE.Vector3(p.x, 12.6, p.z), 'nd'); L.a = .4;
+      return { nd, p, fl, fire, core, road, L, k: 0, on: false }; });
+    // curtain walls between neighbours
+    const Wl = T.map((t, k) => { const q = T[(k + 1) % n], a = t.p, b = q.p, len = a.distanceTo(b) - 3.2, w = new THREE.Mesh(new THREE.BoxGeometry(len, 4.2, 1.1), sm(len / 4, 1)); w.position.copy(a).lerp(b, .5).setY(0); w.lookAt(b.x, 0, b.z); w.rotateY(PI / 2); w.scale.y = .01; w.castShadow = true; s.add(w); return { w, a: k, b: (k + 1) % n, h: 0 }; });
+    function go(i, dur = 1400) { const on = onAt(sc, i), d = dur ? 1 : 0; let order = 0;
+      KL.a = on.has(hub.id) ? 1 : .6; KL.e.classList.toggle('on', on.has(hub.id));
+      T.forEach(t => { const want = on.has(t.nd.id); if (want === t.on) return; t.on = want; const k0 = t.k;
+        tween(d ? 1500 : 1, q => { t.k = k0 + ((want ? 1 : 0) - k0) * q; t.fl.scale.y = Math.max(.05, t.k); t.road.material.emissiveIntensity = .45 * t.k; t.L.a = .4 + .6 * t.k; }, d && want ? (order++) * 300 : 0); t.L.e.classList.toggle('on', want); });
+      Wl.forEach(w => { const want = T[w.a].on && T[w.b].on ? 1 : 0, h0 = w.h; if (want === h0) return; tween(d ? 1800 : 1, q => { w.h = h0 + (want - h0) * q; w.w.scale.y = Math.max(.01, w.h); w.w.position.y = 2.1 * w.h; }, d ? 600 : 0); });
+      if (i === 0 || dur === 0) camAt(new THREE.Vector3(R * .9, R * 1.05, R * 2.4), new THREE.Vector3(0, 4, 0), dur);
+    }
+    function tick(t) { kflag.rotation.y = Math.sin(t * 1.7) * .2;
+      T.forEach((q, j) => { const f = q.k * (.85 + .15 * Math.sin(t * 9 + j * 2) * Math.sin(t * 5.3 + j)); q.fire.material.opacity = .8 * f; q.core.material.opacity = f; q.fire.scale.setScalar(3.2 + Math.sin(t * 7 + j) * .4); q.fl.rotation.y = Math.sin(t * 2 + j) * .25; }); }
+    return schOut(s, go, tick, sc, { min: 10, far: 160, max: 110 });
+  };
+
   // ------------------------------------------------------------------------------------------- diagram: a bridge between two countries
   // the two most-linked nodes are the towers; the others are the spans laid one by one between them
   const FLAGS = {

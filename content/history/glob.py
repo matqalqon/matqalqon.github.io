@@ -2098,6 +2098,6 @@ STYLES = styles(TOPICS, {
     'glob1': ['table', 'road', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
     'glob4': ['assembly', 'coins'],             'glob5': ['port', 'atlas'],         'glob6': ['cash', 'holo'],
     'glob7': ['plaza', 'gallery'],           'glob8': ['route', 'jars'],           'glob9': ['plaza', 'bubbles', 'helix'],
-    'glob10': ['orbit', 'holo'],             'glob11': ['heritage', 'donut'],       'glob12': ['scroll', 'atlas', 'bridge'],
+    'glob10': ['fort', 'holo'],             'glob11': ['heritage', 'donut'],       'glob12': ['scroll', 'atlas', 'bridge'],
     'glob13': ['globe', 'city', 'stones'],   'glob14': ['route', 'tree'],        'glob15': ['amu', 'bars', 'train'],
 })
