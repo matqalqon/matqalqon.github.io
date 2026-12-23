@@ -1,4 +1,4 @@
-// ===== shared by login.html and admin.html (inlined by build/build_site.py) =====
+// ===== shared by login.html and admin.html (inlined by build/build_site.py, after app/web/board.js) =====
 const CONF = window.MQ_CONFIG || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -130,3 +130,5 @@ async function subjectLocks(onChange) {
     onChange && onChange();
   } catch (e) {}
 }
+// a board session (app/web/board.js) runs on every page: it signs out only this board's session (scope local), not the teacher's phone
+if (window.MQBoard) MQBoard.start(async () => { const sb = await client(); if (sb) await sb.auth.signOut({ scope: 'local' }); });

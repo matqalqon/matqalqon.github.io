@@ -82,11 +82,17 @@ The constraints behind most choices:
 - **Alternatives:** a role dropdown at sign-up (anyone could pick teacher and lock topics for everyone); the admin approves teacher requests (the owner would have to decide each one; built, then parked); verified school emails (Uzbek universities don't all have Google Workspace domains).
 - **Expected result:** a teacher starts in a minute: sign in, create a class, share the code. The admin role only sets the site's default topics and blocks abuse. Limits: 5 new classes a day, 30 per account.
 
-## Google sign-in only (no passwords)
+## Google sign-in for everyone (no password sign-up)
 - **What:** students sign in with **Continue with Google** (Supabase's Google provider). There is no email + password sign-up.
 - **Why:** with passwords, Supabase must send emails (to confirm the address, and to reset a forgotten password). Its built-in sender allows only about 2 emails an hour, and our own sender would need a mail service plus a domain set up just for this. Google has already confirmed each address, and nobody has a MatQalqon password to forget. Students sign in on their phones, which already have a Google account.
 - **Alternatives:** email + password with a mail service such as Resend (needs a domain we control) or a Gmail app password (sends from a personal address); email + password without confirmation (fake addresses, and no password reset); magic links (still need emails).
 - **Expected result:** a class can sign in at the same time, with no emails sent. The Android app cannot use it, because Google blocks sign-in inside app WebViews. Its sign-in page links to the website instead, and progress in the app stays on the phone. Setup: `docs/ACCOUNTS.md`, step 3.
+
+## Board codes: email + code on classroom boards, 85-minute sessions
+- **What:** a teacher who is signed in with Google makes a **board code** (8 random letters and digits) on his profile; on a classroom board he signs in with his email and that code. The session lasts 85 minutes, warns at 10, 5 and 1 minutes left, then signs out by itself (`app/web/board.js`).
+- **Why:** the owner (2026-12-23): teachers move from room to room and teach on each room's touch board; typing a Google login on every board is slow, and a forgotten sign-in leaves an account open for the next class. A laptop over HDMI does not help, because touch needs a second (USB) cable. The code is Supabase's own email + password sign-in, so it needs no new service: Supabase stores it hashed and limits wrong tries, and the code is made only after a Google sign-in, so the email is already confirmed and no emails are sent. 85 minutes is one lesson pair.
+- **Alternatives:** a QR code scanned with the teacher's signed-in phone (the owner: the board must work by touch alone); a short PIN (easier to guess or to read over a shoulder); remembering the board or detecting the laptop over HDMI (a web page cannot see cables or devices, and boards are shared).
+- **Expected result:** a teacher signs in on any board in under half a minute, and no account stays open after the lesson. Setup: `docs/ACCOUNTS.md`, *Classroom boards*.
 
 ## The `claude.ai` copy
 - **What:** the same single file, published as a Claude artifact.

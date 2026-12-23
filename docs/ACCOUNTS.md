@@ -5,7 +5,7 @@ The website copy has accounts, run on a free Supabase project. Hosting stays fre
 | Page | What it does |
 |---|---|
 | `index.html` | The app. The 👤 button in the left panel opens sign-in, or your profile once you're signed in. Teachers and admins also get ⚙ **Admin**. |
-| `login.html` | **Continue with Google**: one button signs in, and the first time also creates the account, with the name from Google. There are no passwords. When you're signed in, it shows your profile: check your name, add your group, or sign out. In the Android app it links to the website instead, because Google does not allow sign-in inside apps. |
+| `login.html` | **Continue with Google**: one button signs in, and the first time also creates the account, with the name from Google. Teachers on classroom boards can also sign in with **email + board code** (below). When you're signed in, it shows your profile: check your name, add your group, or sign out. In the Android app it links to the website instead, because Google does not allow sign-in inside apps. |
 | `privacy.html` | The privacy policy (uz/ru/en): what is stored, why, who sees it, where it is kept, how to have it deleted. Linked from the sign-in page; Google's consent screen needs its address. |
 | `admin.html` for everyone else | **My panel:** your progress by chapter (topics explored, quiz lessons, XP) and your classes; a class teacher also sees each class's code and members, with *Class panel ›*. The app's *Panel* button opens it. |
 | `admin.html?class=…` | A class's own page, for that class's teachers only (⚙ **Admin** in the app, or *Students and results* in Settings): its members with their progress, the class's open topics, and **Remove** for a student. No roles, no site settings. |
@@ -74,6 +74,18 @@ Guests can still use every open topic unless you turn on "only signed-in users".
      ```
    - Reload: the ⚙ **Admin** button appears. Every later role change can be made in the admin panel.
 6. **Tell students:** "open the site → 👤 Kirish → Google bilan kirish, then write your group". Watch them appear under *Admin → Students*.
+
+## Classroom boards: email + board code (2026-12-23)
+
+Teachers move between rooms, and typing a Google login on every board is slow and leaves accounts behind. So:
+
+1. **Once, on his own phone or computer:** the teacher signs in with Google, opens *👤 My details* (`login.html`) and taps **Make a board code**. The page shows an 8-character code such as `K7M4-Q9TX`, only once; he saves it. *Make a new code* replaces it (the old one stops working).
+2. **On any board:** open the site and tap *🖥 Teacher at a board: sign in with email and code* on the welcome card (or `login.html?board=1`). Type the email and the code (the code is hidden as it is typed, so the class cannot read it on the big screen).
+3. **The session lasts 85 minutes** (`app/web/board.js`): a pill in the corner shows the minutes left and **Sign out**; a popup warns when **10, 5 and 1 minutes** are left; at the end the board signs out by itself and says so. Only that board's session ends (scope `local`); the teacher stays signed in on his phone. The board never remembers the account, so it never signs anyone in by itself.
+
+**Owner, once (Supabase):** *Authentication → Sign In / Providers → Email* → turn **Enable Email provider** on → *Save*. Keep *Confirm email* on, and leave *Password requirements* at none or *letters and digits* (a code is uppercase letters and digits). Until this is switched on, the board form says that board sign-in is not switched on yet; everything else works as before.
+
+How it works: the board code is the account's Supabase password, set by `supabase.auth.updateUser` from the signed-in profile and checked by `signInWithPassword`. Supabase stores it hashed and limits wrong tries. Why a code rather than passwords for everyone: `docs/DECISIONS.md`.
 
 ## Homework (2026-12-22)
 

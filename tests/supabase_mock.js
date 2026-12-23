@@ -149,5 +149,14 @@ export function createClient() {
           s.session = { user: { id: u.id, email: g.email } }; });
         back(to + '#access_token=mock&token_type=bearer');
         return { data: { provider, url: 'https://accounts.google.com/mock' }, error: null }; },
-      signOut: async () => { store(s => { s.session = null; }); return { error: null }; } } };
+      // the board code is the account's password (login.html): updateUser sets it for the signed-in account, signInWithPassword checks it;
+      // localStorage '__mockNoEmail' stands for a project where the Email provider is still off
+      signInWithPassword: async ({ email, password }) => store(s => { s.calls.push('pw:' + email);
+        if (localStorage.getItem('__mockNoEmail')) return { data: { user: null, session: null }, error: { message: 'Email logins are disabled', status: 400 } };
+        const u = s.users.find(x => x.email === email);
+        if (!u || !s.pw || s.pw[u.id] !== password) return { data: { user: null, session: null }, error: { message: 'Invalid login credentials', status: 400 } };
+        s.session = { user: { id: u.id, email } }; return { data: { user: s.session.user, session: s.session }, error: null }; }),
+      updateUser: async ({ password }) => store(s => { if (!s.session) return { data: { user: null }, error: { message: 'Auth session missing!' } };
+        s.pw = s.pw || {}; s.pw[s.session.user.id] = password; s.calls.push('setpw'); return { data: { user: s.session.user }, error: null }; }),
+      signOut: async o => { store(s => { s.session = null; s.calls.push('signout:' + ((o && o.scope) || 'global')); }); return { error: null }; } } };
 }
