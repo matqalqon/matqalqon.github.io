@@ -120,11 +120,11 @@ function histStage(o) {
     const bx = globe ? { l0: -180, l1: 180, a0: -90, a1: 90 } : { l0: v.lon0, l1: v.lon1, a0: v.lat0, a1: v.lat1 };
     const cx = lon => (lon - bx.l0) / (bx.l1 - bx.l0) * TW, cy = lat => (bx.a1 - lat) / (bx.a1 - bx.a0) * TH;
     const ring = (g, pts) => { g.moveTo(cx(pts[0][0]), cy(pts[0][1])); for (let i = 1; i < pts.length; i++) g.lineTo(cx(pts[i][0]), cy(pts[i][1])); g.closePath(); };
-    let hiNow = {}, lights = null, realBase = null;
+    let hiNow = {}, lights = null, realBase = null, NASA = false, TWK = null, CUR = -1; const SHOOT = [], SUNV = { value: new THREE.Vector3(0, 0, 1) };
     function paint(g, w, h) {
       const sea = g.createLinearGradient(0, 0, 0, h); sea.addColorStop(0, L.sea[0]); sea.addColorStop(1, L.sea[1]); g.fillStyle = sea; g.fillRect(0, 0, w, h);
       if (L.paper) { paperNoise(g, w, h); g.strokeStyle = 'rgba(90,60,30,.10)'; g.lineWidth = 2; for (let y = 20; y < h; y += 26) { g.beginPath(); for (let x = 0; x <= w; x += 40) g.lineTo(x, y + Math.sin(x * .02 + y) * 3); g.stroke(); } }
-      if (L.real) { if (!realBase) { realBase = document.createElement('canvas'); realBase.width = w; realBase.height = h; realEarth(realBase.getContext('2d'), w, h, layer, ring, cx, cy); } g.drawImage(realBase, 0, 0);
+      if (L.real) { if (!realBase && !NASA) { realBase = document.createElement('canvas'); realBase.width = w; realBase.height = h; realEarth(realBase.getContext('2d'), w, h, layer, ring, cx, cy); } g.drawImage(realBase, 0, 0);
         // a lit country keeps its relief: its colour is laid over the land, not instead of it
         g.globalAlpha = .72; for (const c of layer.concat(uz ? GEO.uzr : [])) { if (!hiNow[c.id]) continue; g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = hiNow[c.id]; g.fill(); } g.globalAlpha = 1; }
       else for (const c of layer) { g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = (globe && hiNow[c.id]) || L.land(c.id, uz); g.fill(); }
@@ -171,6 +171,30 @@ function histStage(o) {
         fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.2); gl_FragColor = vec4(0.35, 0.65, 1.0, f * 0.9); }' })); s.add(atm);
       stars(s, 1800, 160);
       s.userData.sun.position.set(-40, 25, 50); s.userData.sun.intensity = 2.4;
+      // owner, 2026-12-23 (photos 15-16): the Earth as it looks from space (NASA Blue Marble, public domain; tools/history/earth.py), its
+      // night side lit by the cities (NASA Earth at night), a deep sky with the Milky Way, twinkling stars and shooting stars
+      if (L.real) {
+        const img = n => rawData(n).then(u => new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); })).catch(() => null);
+        img('earth').then(im => { if (!im) return; realBase = document.createElement('canvas'); realBase.width = TW; realBase.height = TH; realBase.getContext('2d').drawImage(im, 0, 0, TW, TH); NASA = true;
+          if (clouds) clouds.visible = false; paint(tex.userData.c.getContext('2d'), TW, TH); tex.needsUpdate = true; });
+        img('earthnight').then(im => { if (!im) return; const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; const m = base.material; m.emissiveMap = t; m.emissive = new THREE.Color(0xffd9a0); m.emissiveIntensity = 1.4;
+          m.onBeforeCompile = sh => { sh.uniforms.sunV = SUNV; sh.fragmentShader = 'uniform vec3 sunV;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= smoothstep(0.05, -0.3, dot(normal, sunV));'); }; m.needsUpdate = true; });
+      }
+      const sky = canvasTex(2048, 1024, (g, w, h) => { g.fillStyle = '#01020a'; g.fillRect(0, 0, w, h);
+        // the Milky Way: a soft band of light with dust lanes, then thousands of faint stars thickest along it
+        for (let k = 0; k < 900; k++) { const x = Math.random() * w, y = h * .5 + Math.sin(x / w * 6.283) * h * .18 + (Math.random() - .5) * h * .16, r = 20 + Math.random() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, `rgba(${170 + Math.random() * 60 | 0},${160 + Math.random() * 50 | 0},${200 + Math.random() * 55 | 0},.05)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+        for (let k = 0; k < 9000; k++) { const band = Math.random() < .55, x = Math.random() * w, y = band ? h * .5 + Math.sin(x / w * 6.283) * h * .18 + (Math.random() - .5) * h * .22 : Math.random() * h, a = Math.random();
+          g.fillStyle = `rgba(255,${235 + Math.random() * 20 | 0},${220 + Math.random() * 35 | 0},${.25 + a * .6})`; g.fillRect(x, y, a > .97 ? 2 : 1, a > .97 ? 2 : 1); } });
+      const skyM = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 32), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, depthWrite: false, fog: false })); skyM.rotation.z = .5; s.add(skyM);
+      // bright stars that twinkle
+      { const n = 160, g2 = new THREE.BufferGeometry(), p = [], c = []; for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1), r = 150; p.push(r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a)); const t = [[1, .9, .8], [.8, .9, 1], [1, 1, 1]][k % 3]; c.push(...t); }
+        g2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+        TWK = new THREE.Points(g2, new THREE.PointsMaterial({ size: 2.6, map: canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.2, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true })); s.add(TWK); }
+      // shooting stars: a bright head and a fading tail that cross the sky now and then
+      const tailT = canvasTex(256, 16, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.85, 'rgba(200,225,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(0, h * .35, w, h * .3); });
+      for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(14, .35), new THREE.MeshBasicMaterial({ map: tailT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); m.visible = false; s.add(m); SHOOT.push({ m, t0: 2 + k * 3.7 + Math.random() * 2, a: null, b: null }); }
+
     } else {
       const w = (v.lon1 - v.lon0) * v.kx, h = (v.lat1 - v.lat0) * v.ky, c = P((v.lon0 + v.lon1) / 2, (v.lat0 + v.lat1) / 2);
       base = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: L.paper ? 1 : .92 }));
@@ -276,8 +300,24 @@ function histStage(o) {
       // a flat map never shows its edge: the view stays inside the painted map
       const t = W3(clamp(lo, v.lon0 + 8 / (z || 1), v.lon1 - 8 / (z || 1)), clamp(la, v.lat0 + 4 / (z || 1), v.lat1 - 4 / (z || 1))), d = camDist / (z || 1) * Math.max(1, Math.min(2, 1.3 / cam.aspect)); camAt(new THREE.Vector3(t.x, d * .82, t.z + d * .62), t, dur);
     }
+    // flags on poles at the capitals of the countries a step lights (photo 16: "pinpoint the countries as their flags"); flag-icons (MIT)
+    const CAP = { UZB: [69.28, 41.31], TUR: [32.85, 39.93], CHN: [116.4, 39.9], KOR: [126.98, 37.57], USA: [-77.04, 38.9], DEU: [13.4, 52.52], FRA: [2.35, 48.86], GBR: [-.13, 51.5], JPN: [139.7, 35.7],
+      ITA: [12.5, 41.9], RUS: [37.62, 55.75], IND: [77.2, 28.6], PAK: [73.05, 33.7], IRN: [51.4, 35.7], AUT: [16.37, 48.21], BEL: [4.35, 50.85], DNK: [12.57, 55.68], FIN: [24.94, 60.17], GRC: [23.73, 37.98],
+      IRL: [-6.26, 53.35], LUX: [6.13, 49.61], NLD: [4.9, 52.37], PRT: [-9.14, 38.72], ESP: [-3.7, 40.42], SWE: [18.07, 59.33], EGY: [31.24, 30.04], DZA: [3.06, 36.75], MAR: [-6.84, 34.02], TUN: [10.18, 36.8],
+      LBY: [13.19, 32.89], ZAF: [28.19, -25.75], NGA: [7.49, 9.06], AUS: [149.13, -35.28], NZL: [174.78, -41.29], BRA: [-47.88, -15.79], CAN: [-75.7, 45.42] };
+    const FLG = {}, FS = 2.2; let FSVG = null;   // FS: the flags' size on the globe (seen from the default distance)
+    if (globe && L.real) rawData('flags').then(u => { FSVG = JSON.parse(new TextDecoder().decode(u)); if (CUR >= 0) flagsFor(sc.st[CUR] || {}); }).catch(() => { });
+    function flagMesh(id) { const g = new THREE.Group(), tex2 = canvasTex(240, 180, (c, w, h) => { c.fillStyle = '#ddd'; c.fillRect(0, 0, w, h); });
+      const im = new Image(); im.onload = () => { const c = tex2.userData.c.getContext('2d'); c.drawImage(im, 0, 0, 240, 180); tex2.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FSVG[id]);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, .95, 8), mat('#e8e8e8', { metalness: .8, roughness: .3 })); pole.position.y = .475;
+      const fg = new THREE.PlaneGeometry(.5, .375, 10, 4); fg.translate(.25, 0, 0); const cloth = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: tex2, side: THREE.DoubleSide, roughness: .8, emissive: 0xffffff, emissiveMap: tex2, emissiveIntensity: .35 })); cloth.position.set(.012, .76, 0);
+      cloth.userData.p0 = fg.attributes.position.array.slice(); g.add(pole, cloth); const p = W3(CAP[id][0], CAP[id][1]); g.position.copy(p); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p.clone().normalize()); g.scale.setScalar(.001); s.add(g);
+      return { g, cloth, on: false, k: 0 }; }
+    function flagsFor(st) { if (!FSVG) return; const hi = st.hi || {}, want = new Set(Object.keys(hi).filter(id => CAP[id] && FSVG[id]));
+      Object.keys(FLG).forEach(id => { if (!want.has(id) && FLG[id].on) { const f = FLG[id]; f.on = false; const k0 = f.k; tween(500, q => { f.k = k0 * (1 - q); f.g.scale.setScalar(Math.max(.001, f.k * FS)); }); } });
+      [...want].forEach((id, n) => { const f = FLG[id] || (FLG[id] = flagMesh(id)); if (f.on) return; f.on = true; const k0 = f.k; tween(700, q => { f.k = k0 + (1 - k0) * ease(q); f.g.scale.setScalar(Math.max(.001, f.k * FS)); }, 400 + n * 90); }); }
     function go(i, dur = 1400) {
-      const st = sc.st[i] || {}; let hi = seqHi(st);
+      const st = sc.st[i] || {}; let hi = seqHi(st); CUR = i; if (globe && L.real) flagsFor(st);
       if (hi['*']) { const c = hi['*']; delete hi['*']; allReg().forEach(id => { if (!hi[id]) hi[id] = c; }); }
       const ends = arcEnds(st, layer, hi); Object.assign(hi, ends);
       const order = Array.isArray(st.seq) ? st.seq.concat(Object.keys(ends)) : Object.keys(hi);
@@ -304,6 +344,17 @@ function histStage(o) {
       for (const q of PINS) { const k = (t * .8 + q.lon * .01) % 1; q.ring.scale.setScalar(1 + k * 2.2); q.ring.material.opacity = .7 * (1 - k); if (q.g.userData.spin) q.g.userData.spin.forEach((r, j) => { r.rotation.z = t * (j ? -1.5 : 2); }); }
       const now = performance.now(); for (const a of ARCS) { if (now < a.t0 || !a.dots) continue; a.dots.forEach((d, k) => { d.visible = true; d.position.copy(a.cur.getPoint(((now - a.t0) / 2400 + a.ph + k / 3) % 1)); }); if (a.end) { const f = ((now - a.t0) / 1200) % 1; a.end.scale.setScalar(1 + f * 1.6); a.end.material.opacity = .8 * (1 - f); } }
       if (clouds) { if (globe) clouds.rotation.y = t * .01; else clouds.position.x += Math.sin(t * .2) * .002; }
+      if (globe && L.real) {
+        SUNV.value.copy(s.userData.sun.position).normalize().transformDirection(cam.matrixWorldInverse);
+        if (TWK) TWK.material.size = 2.4 + Math.sin(t * 3.1) * .5;
+        for (const f of Object.values(FLG)) { if (!f.on) continue; const pa = f.cloth.geometry.attributes.position, p0 = f.cloth.userData.p0; for (let j = 0; j < pa.count; j++) { const x = p0[j * 3]; pa.setZ(j, Math.sin(x * 14 - t * 5) * .03 * x * 3); } pa.needsUpdate = true; }
+        for (const q of SHOOT) { if (t < q.t0) { q.m.visible = false; continue; } const f = (t - q.t0) / 1.1; if (f > 1) { q.t0 = t + 3 + Math.random() * 6; q.a = null; q.m.visible = false; continue; }
+          if (!q.a) { const d = new THREE.Vector3().subVectors(cam.position, ctl.target).normalize(), up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3().crossVectors(d, up).normalize(), c = ctl.target.clone().addScaledVector(d, -60);
+            q.a = c.clone().addScaledVector(side, (Math.random() - .5) * 90).addScaledVector(up, 15 + Math.random() * 30); q.b = q.a.clone().addScaledVector(side, (Math.random() < .5 ? -1 : 1) * (30 + Math.random() * 20)).addScaledVector(up, -18); }
+          // the tail faces the camera and points back along the way the star came (worked out on the screen)
+          q.m.visible = true; q.m.position.lerpVectors(q.a, q.b, f); const o0 = q.a.clone().project(cam), o1 = q.b.clone().project(cam);
+          q.m.quaternion.copy(cam.quaternion); q.m.rotateZ(Math.atan2((o1.y - o0.y) / cam.aspect, o1.x - o0.x)); q.m.material.opacity = Math.sin(f * Math.PI); }
+      }
       if (scan) { const f = (t * .12) % 1; scan.position.z = scan.userData.z0 + f * scan.userData.h; }
     }
     return { s, go, tick, n: sc.st.length, flat: i => mapSVG(sc, i), cam: [new THREE.Vector3(0, 60, 60), new THREE.Vector3()], far: globe ? 400 : 900, min: globe ? 13 : 4 };

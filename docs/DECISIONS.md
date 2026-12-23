@@ -345,3 +345,10 @@ The constraints behind most choices:
 - **Why:** the realistic body is another model whose legs and arms stand wider than the atlas skeleton's; through the glass both pairs of legs showed ("it looks like this person has 4 legs").
 - **Alternatives:** bending the realistic body onto the skeleton (needs rigging, and its proportions still differ).
 - **Expected result:** the glass shell holds the bones exactly.
+
+## The globe's real Earth and the flags (2026-12-23)
+
+- **What:** the yot.8 globe uses NASA's Blue Marble (day) and Earth at night (city lights on the dark side), both public domain, taken from the npm package three-globe (MIT) because Wikimedia answers this environment with 429; the flags pinned at the capitals are the SVGs of flag-icons (MIT). `tools/history/earth.py` packs them into `app/history/models/` (about 0.8 MB, loaded only by that scene).
+- **Why:** the owner asked for the Earth "as it looks here" (a photo of the real Earth) and for the countries to be shown by their flags; a drawn Earth looked flat, and flag emoji show as two letters on Windows.
+- **Alternatives:** our procedural relief (kept as the fallback while the picture loads); Sentinel-2 cloudless (licence forbids commercial use); drawing each flag in canvas (slow to get right for 36 flags).
+- **Expected result:** a realistic Earth in a starry sky with the Milky Way, twinkling and shooting stars; each step raises the flags of the countries it names.

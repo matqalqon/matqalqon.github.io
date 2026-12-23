@@ -1569,9 +1569,13 @@ T(id='yot8', ic='🌐',
            # the 15 members of the EU in 1996 (after the 1995 enlargement), all lit; Brussels is the seat of its institutions
            hi=dict({'UZB': '#13a58a'}, **{c: '#1d6fa5' for c in _EU15}),
            pins=[(11.25, 43.77, L("Florensiya", "Флоренция", "Florence")), (4.35, 50.85, L("Bryussel (YeI)", "Брюссель (ЕС)", "Brussels (EU)"))], arcs=[_arc(11.25, 43.77)], focus=(25, 48, 1.3)),
-        ST(L("Natija: 120 dan ortiq davlat", "Итог: более 120 государств", "The result: over 120 states"), L("Toshkentda 43 elchixona; O'zbekiston 140 mamlakat bilan savdo qiladi.",
-           "В Ташкенте 43 посольства; Узбекистан торгует со 140 странами.", "43 embassies in Tashkent; Uzbekistan trades with 140 countries."),
-           hi={'UZB': '#13a58a', 'TUR': '#e05d7b', 'CHN': '#ff8a3d', 'KOR': '#7c5cff', 'USA': '#1d6fa5', 'DEU': '#c9a227', 'FRA': '#c9a227', 'GBR': '#c9a227', 'JPN': '#e05d7b', 'ITA': '#1d6fa5', 'RUS': '#3a7d44', 'IND': '#3a7d44', 'PAK': '#3a7d44', 'IRN': '#3a7d44'},
+        ST(L("Natija: 120 dan ortiq davlat", "Итог: более 120 государств", "The result: over 120 states"), L("O'zbekistonni 120 dan ortiq davlat tan oldi - Yevropa va Osiyodan tortib Afrika (Misr, Jazoir, Marokash, Tunis, Liviya, Nigeriya, JAR), Amerika (AQSh, Kanada, Braziliya) va Okeaniyagacha (Avstraliya, Yangi Zelandiya). Toshkentda 43 elchixona; O'zbekiston 140 mamlakat bilan savdo qiladi.",
+           "Узбекистан признали более 120 государств — от Европы и Азии до Африки (Египет, Алжир, Марокко, Тунис, Ливия, Нигерия, ЮАР), Америки (США, Канада, Бразилия) и Океании (Австралия, Новая Зеландия). В Ташкенте 43 посольства; Узбекистан торгует со 140 странами.",
+           "Over 120 states recognised Uzbekistan, from Europe and Asia to Africa (Egypt, Algeria, Morocco, Tunisia, Libya, Nigeria, South Africa), the Americas (USA, Canada, Brazil) and Oceania (Australia, New Zealand). 43 embassies in Tashkent; Uzbekistan trades with 140 countries."),
+           # owner 2026-12-23: Africa and Oceania were missing. The countries named are examples of states with diplomatic relations with
+           # Uzbekistan (teacher: please check the list against the lecture / the Foreign Ministry's list).
+           hi={'UZB': '#13a58a', 'TUR': '#e05d7b', 'CHN': '#ff8a3d', 'KOR': '#7c5cff', 'USA': '#1d6fa5', 'DEU': '#c9a227', 'FRA': '#c9a227', 'GBR': '#c9a227', 'JPN': '#e05d7b', 'ITA': '#1d6fa5', 'RUS': '#3a7d44', 'IND': '#3a7d44', 'PAK': '#3a7d44', 'IRN': '#3a7d44',
+               'EGY': '#e9a23b', 'DZA': '#e9a23b', 'MAR': '#e9a23b', 'TUN': '#e9a23b', 'LBY': '#e9a23b', 'NGA': '#e9a23b', 'ZAF': '#e9a23b', 'CAN': '#1d6fa5', 'BRA': '#43aa8b', 'AUS': '#ff7aa8', 'NZL': '#ff7aa8'},
            focus=(60, 35, 0.7)),
       ]),
       SCH(nodes=[

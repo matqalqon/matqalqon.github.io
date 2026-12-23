@@ -27,3 +27,11 @@ The soldier and the horse of the battles are baked into animation frames in the 
 - **Trees** are placed by the tool where the image is green; they show where vegetation is, not single real trees.
 - **Places:** the Oliy Majlis, the Central Election Commission and the TV Tower are at their places in Overture's map; the polling
   station (№ 117) and the district commission are illustrations, not real addresses.
+
+## Not 3D models: the globe's pictures (yot.8), packed by `tools/history/earth.py`
+
+| file | what | source | licence |
+|---|---|---|---|
+| `earth.js` | the Earth by day, "Blue Marble" (land, ocean, ice) | NASA Visible Earth / Goddard Space Flight Center, via the npm package three-globe (MIT) | public domain (NASA) |
+| `earthnight.js` | the Earth at night (city lights) | NASA Earth Observatory, via three-globe | public domain (NASA) |
+| `flags.js` | the flags of the countries the globe pins | flag-icons by Panayiotis Lipiridis | MIT |
