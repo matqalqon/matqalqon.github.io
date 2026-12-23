@@ -37,7 +37,6 @@ th{text-align:left;font-size:12px;letter-spacing:.6px;text-transform:uppercase;c
 td{padding:8px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
 td.n{font-variant-numeric:tabular-nums;text-align:right}th.n{text-align:right}
 td small{color:var(--mut);display:block;word-break:break-all}
-.rq{border:2px solid #ffc226}.rqr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eef1f5;flex-wrap:wrap}.rqr small{display:block;color:#6b7280}.rq>p{color:#4b5563;font-size:13px;margin:0 0 6px}
 .role{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:800;background:#eef1f5}.role.admin,.role.teacher{background:#ffc226;color:#3b2a00}.role.blocked{background:#ffe9ea;color:#a1262b}
 .empty{color:var(--mut);padding:20px;text-align:center}
 .ch{margin-bottom:14px}.chh{display:flex;align-items:center;gap:10px;font-weight:800;margin:6px 0}.chh span{flex:1}
@@ -83,7 +82,7 @@ const L = {
     off: "Sinflar hali yoqilmagan.", offA: "Sinflar hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini to'liq qayta ishga tushiring (Run), keyin bu sahifani yangilang.",
     search: 'Ism, email yoki guruh…', allRoles: 'Barcha rollar', allGroups: 'Barcha guruhlar', csv: 'CSV yuklab olish', refresh: 'Yangilash',
     cName: 'Ism', cGroup: 'Guruh', cRole: 'Rol', cTopics: "Ko'rilgan mavzular", cLessons: 'Test darslari', cXp: 'XP', cSeen: 'Oxirgi kirish', cJoined: "Ro'yxatdan o'tgan", never: '—', none: 'Hech kim topilmadi.',
-    rqH: "O'qituvchi bo'lish so'rovlari", rqP: "Bu odamlar birinchi kirishda «O'qituvchiman» deb tanladi. Tanishlarni tasdiqlang; tanimaganlarni rad eting (ular talaba bo'lib qoladi).", rqOk: '✓ Tasdiqlash', rqNo: 'Rad etish', rqDone: "O'qituvchi qilindi", rqNoD: 'Talaba bo\'lib qoldi', roleSaved: 'Rol saqlandi', saveFail: 'Saqlanmadi', onlyAdmin: "Rolni faqat admin o'zgartiradi.",
+    roleSaved: 'Rol saqlandi', saveFail: 'Saqlanmadi', onlyAdmin: "Rolni faqat admin o'zgartiradi.",
     hTopics: 'Talabalar uchun mavzular', pTopics: "Yashil — ochiq. Bosing: ochiladi yoki yopiladi. O'zgarish talabalarga darhol yetib boradi.", nextT: 'Keyingi mavzuni ochish', openCh: 'Bobni ochish', lockCh: 'Bobni yopish', allOpen: 'Hamma mavzular ochiq.', opened: 'Ochildi', closed: 'Yopildi',
     hSet: 'Kirish talabi', reqLogin: 'Saytdan faqat tizimga kirganlar foydalansin', reqLoginD: "Yoqilsa, mehmonlar mavzularni ko'ra olmaydi: avval ro'yxatdan o'tishlari kerak.",
     hHelp: 'Foydalanuvchilarni boshqarish', pHelp: "Rol: Talaba → oddiy hisob; O'qituvchi → mavzularni ochadi va natijalarni ko'radi; Admin → rollarni ham o'zgartiradi; Bloklangan → natijalari saqlanmaydi, «faqat kirganlar» rejimida saytni ko'rmaydi. Hisobni butunlay o'chirish: Supabase → Authentication → Users.",
@@ -99,7 +98,7 @@ const L = {
     off: 'Классы ещё не включены.', offA: 'Классы ещё не включены: в Supabase → SQL Editor запустите весь файл supabase/schema.sql ещё раз (Run), затем обновите эту страницу.',
     search: 'Имя, email или группа…', allRoles: 'Все роли', allGroups: 'Все группы', csv: 'Скачать CSV', refresh: 'Обновить',
     cName: 'Имя', cGroup: 'Группа', cRole: 'Роль', cTopics: 'Просмотрено тем', cLessons: 'Тестовые уроки', cXp: 'XP', cSeen: 'Последний вход', cJoined: 'Регистрация', never: '—', none: 'Никого не найдено.',
-    rqH: 'Запросы на роль преподавателя', rqP: 'Эти люди при первом входе выбрали «Я преподаватель». Подтвердите тех, кого знаете; остальных отклоните (они останутся студентами).', rqOk: '✓ Подтвердить', rqNo: 'Отклонить', rqDone: 'Теперь преподаватель', rqNoD: 'Остался студентом', roleSaved: 'Роль сохранена', saveFail: 'Не сохранено', onlyAdmin: 'Роль меняет только админ.',
+    roleSaved: 'Роль сохранена', saveFail: 'Не сохранено', onlyAdmin: 'Роль меняет только админ.',
     hTopics: 'Темы для студентов', pTopics: 'Зелёные — открыты. Нажмите, чтобы открыть или закрыть. Студенты увидят изменение сразу.', nextT: 'Открыть следующую тему', openCh: 'Открыть главу', lockCh: 'Закрыть главу', allOpen: 'Все темы открыты.', opened: 'Открыто', closed: 'Закрыто',
     hSet: 'Обязательный вход', reqLogin: 'Сайт только для вошедших', reqLoginD: 'Если включено, гости не видят темы: сначала нужно зарегистрироваться.',
     hHelp: 'Управление пользователями', pHelp: 'Роли: Студент — обычный аккаунт; Преподаватель — открывает темы и видит результаты; Админ — ещё и меняет роли; Заблокирован — результаты не сохраняются, в режиме «только для вошедших» сайт закрыт. Удалить аккаунт полностью: Supabase → Authentication → Users.',
@@ -115,7 +114,7 @@ const L = {
     off: 'Classes are not switched on yet.', offA: 'Classes are not switched on yet: in Supabase → SQL Editor, run the whole supabase/schema.sql again (Run), then reload this page.',
     search: 'Name, email or group…', allRoles: 'All roles', allGroups: 'All groups', csv: 'Download CSV', refresh: 'Refresh',
     cName: 'Name', cGroup: 'Group', cRole: 'Role', cTopics: 'Topics explored', cLessons: 'Quiz lessons', cXp: 'XP', cSeen: 'Last seen', cJoined: 'Joined', never: '—', none: 'Nobody found.',
-    rqH: 'Teacher requests', rqP: "These people chose “I'm a teacher” when they first signed in. Approve the ones you know; decline the rest (they stay students).", rqOk: '✓ Approve', rqNo: 'Decline', rqDone: 'Now a teacher', rqNoD: 'Kept as a student', roleSaved: 'Role saved', saveFail: 'Not saved', onlyAdmin: 'Only an admin can change roles.',
+    roleSaved: 'Role saved', saveFail: 'Not saved', onlyAdmin: 'Only an admin can change roles.',
     hTopics: 'Topics for students', pTopics: 'Green means open. Click to open or lock. Students see the change at once.', nextT: 'Open the next topic', openCh: 'Open chapter', lockCh: 'Lock chapter', allOpen: 'All topics are open.', opened: 'Opened', closed: 'Locked',
     hSet: 'Sign-in requirement', reqLogin: 'Only signed-in users can use the site', reqLoginD: 'When on, guests cannot see the topics: they must sign up first.',
     hHelp: 'Managing users', pHelp: 'Roles: Student is a normal account; Teacher opens topics and sees results; Admin can also change roles; Blocked keeps no progress and cannot see the site when sign-in is required. To delete an account completely: Supabase → Authentication → Users.',
@@ -149,31 +148,14 @@ function render() {
   if (CLS && tab === 'settings') tab = 'students';
   const nT = users.filter(isTeacher).length, nA = users.filter(u => u.role === 'admin').length;
   const stat = (n, k) => `<div class="stat"><b>${n}</b><span>${t(k)}</span></div>`;
-  m.innerHTML = (CLS ? classCard() : requestsCard()) + `<div class="stats">${stat(users.length, CLS ? 'sMembers' : 'sUsers')}${stat(users.length - nT - nA, 'sStudents')}${stat(nT, 'sTeachers')}${CLS ? '' : stat(nA, 'sAdmins') + stat(nClasses, 'sClasses')}
+  m.innerHTML = (CLS ? classCard() : '') + `<div class="stats">${stat(users.length, CLS ? 'sMembers' : 'sUsers')}${stat(users.length - nT - nA, 'sStudents')}${stat(nT, 'sTeachers')}${CLS ? '' : stat(nA, 'sAdmins') + stat(nClasses, 'sClasses')}
     ${stat(users.filter(u => u.last_seen && Date.parse(u.last_seen) > wk).length, 'sActive')}${stat(mathOpen() + ' / ' + TOPICS.length, 'sOpen')}</div>
     <div class="tabs" role="tablist">${(CLS ? ['students', 'topics', 'homework'] : ['students', 'classes', 'topics', 'homework', 'settings']).map(k => `<button role="tab" data-t="${k}" class="${tab === k ? 'on' : ''}">${t('t' + k[0].toUpperCase() + k.slice(1))}</button>`).join('')}</div><div id="pane"></div>`;
   if (CLS) wireClassCard();
-  if (!CLS) wireRequests();
   m.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; render(); } };
   ({ students: paneStudents, classes: paneClasses, topics: paneTopics, homework: paneHomework, settings: paneSettings })[tab]();
 }
 
-// teacher requests: "I'm a teacher" chosen on the first sign-in; only an admin turns it into the role
-const requests = () => isAdmin() ? users.filter(u => u.kind === 'teacher' && u.role === 'student') : [];
-function requestsCard() {
-  const r = requests(); if (!r.length) return '';
-  return `<div class="card rq"><h2>🙋 ${t('rqH')} (${r.length})</h2><p>${t('rqP')}</p>${r.map(u => `<div class="rqr"><div><b>${esc(u.full_name || '—')}</b><small>${esc(u.email)} · ${fmtD(u.created_at)}</small></div>
-    <span><button class="btn rqok" data-id="${esc(u.id)}">${t('rqOk')}</button> <button class="btn sec rqno" data-id="${esc(u.id)}">${t('rqNo')}</button></span></div>`).join('')}</div>`;
-}
-function wireRequests() {
-  const go = (b, patch, msg) => b.onclick = async () => {
-    const u = users.find(x => x.id === b.dataset.id); b.disabled = true;
-    const { data, error } = await sb.from('profiles').update(patch).eq('id', u.id).select('role,kind');
-    if (error || !data || !data.length) { b.disabled = false; toast(t('saveFail') + (error ? ': ' + error.message : ''), true); return; }
-    Object.assign(u, data[0]); toast(msg); render(); };
-  document.querySelectorAll('.rqok').forEach(b => go(b, { role: 'teacher' }, t('rqDone')));
-  document.querySelectorAll('.rqno').forEach(b => go(b, { kind: 'student' }, t('rqNoD')));
-}
 function rows() {
   const s = q.toLowerCase();
   const r = users.filter(u => (!fRole || u.role === fRole) && (!fGroup || u.student_group === fGroup) && (!s || [u.full_name, u.email, u.student_group].some(x => (x || '').toLowerCase().includes(s))));
@@ -372,7 +354,7 @@ async function load() {
   if (CLS) return loadClass();
   if (mine) return loadMine();
   const [p, g, c] = await Promise.all([
-    sb.from('profiles').select('id,email,full_name,student_group,role,created_at,last_seen,kind').then(r => r.error ? sb.from('profiles').select('id,email,full_name,student_group,role,created_at,last_seen') : r),   // kind: added by the newer schema
+    sb.from('profiles').select('id,email,full_name,student_group,role,created_at,last_seen'),
     sb.from('progress').select('user_id,data,updated_at'),
     sb.from('site_config').select('open,require_login').eq('id', 1).single()]);
   const prog = {}; (g.data || []).forEach(r => prog[r.user_id] = r.data || {});

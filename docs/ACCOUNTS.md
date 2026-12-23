@@ -89,14 +89,15 @@ How it works: the board code is the account's Supabase password, set by `supabas
 
 ## Student or teacher? Asked once (2026-12-23)
 
-Every new account starts as a student, because only an admin may give the teacher role (a teacher can read every student's data, so the role is never self-chosen; `guard_profile` in `supabase/schema.sql`). So the first sign-in asks once: **🎓 I'm a student / 👩‍🏫 I'm a teacher** (column `profiles.kind`).
+The first sign-in asks once: **🎓 I'm a student / 👩‍🏫 I'm a teacher** (column `profiles.kind`). The owner's decision: no approval, we trust people to answer honestly.
 
 - *Student:* the profile follows as before (name and group).
-- *Teacher:* a request. The account stays a student and sees "teacher request pending". It can already create a class and teach it (Settings → Create a class); site-wide teacher mode and the panel wait for the admin.
-- *Admin:* the panel shows **🙋 Teacher requests** on top: **✓ Approve** (makes the role Teacher) or **Decline** (stays a student, the question is not asked again).
+- *Teacher:* the account becomes a teacher at once (teacher mode, the panel).
+- The answer is given once, through `choose_kind()` in `supabase/schema.sql`. If someone who is not a teacher chose it, the admin turns them back into a student in the panel's role menu, and they are not asked again.
+- What a teacher can see: every student's name, email, group and progress (the same as before). That is the trust being given.
 - Accounts made before this are asked on their next visit to the profile.
 
-**Owner, once (Supabase):** *SQL Editor → New query*, paste all of `supabase/schema.sql` again, *Run*. It adds the `kind` column (safe to run again). Until then nothing is asked and everything works as before.
+**Owner, once (Supabase):** *SQL Editor → New query*, paste all of `supabase/schema.sql` again, *Run*. It adds the `kind` column and `choose_kind()` (safe to run again). Until then nothing is asked and everything works as before.
 
 ## Homework (2026-12-22)
 

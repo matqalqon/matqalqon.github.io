@@ -107,10 +107,10 @@ begin
     raise exception 'id and created_at cannot change';
   end if;
   if (new.role <> old.role or new.email <> old.email) and not public.is_admin()
-     and auth.uid() is not null then          -- auth.uid() is null in the SQL editor (service role)
+     and auth.uid() is not null and coalesce(current_setting('matqalqon.choose_kind', true), '') <> '1' then   -- choose_kind() below          -- auth.uid() is null in the SQL editor (service role)
     raise exception 'only an admin can change role or email';
   end if;
-  if new.role <> old.role and new.id = auth.uid() then
+  if new.role <> old.role and new.id = auth.uid() and coalesce(current_setting('matqalqon.choose_kind', true), '') <> '1' then
     raise exception 'you cannot change your own role';
   end if;
   new.full_name := left(new.full_name, 80);
@@ -504,14 +504,29 @@ do $$ begin
   end if;
 end $$;
 
--- =====================================================================================================
 -- "Who are you?" asked once on the first sign-in: kind = '' (not asked yet), 'student' or 'teacher'.
--- Choosing 'teacher' gives no rights: it is a request an admin approves in the admin panel (role stays
--- 'student' until then; only an admin changes roles, see guard_profile). Safe to run again.
+-- The owner's decision (2026-12-23): no approval, "teacher" makes the account a teacher at once.
+-- Only through choose_kind(), and only once (kind = ''), so an account an admin turns back into a
+-- student cannot make itself a teacher again. Safe to run again.
 -- =====================================================================================================
 alter table public.profiles add column if not exists kind text not null default '';
 do $$ begin
   alter table public.profiles add constraint profiles_kind_check check (kind in ('', 'student', 'teacher'));
 exception when duplicate_object then null; end $$;
 update public.profiles set kind = 'teacher' where role in ('teacher', 'admin') and kind = '';   -- staff already chosen
-grant update (kind) on public.profiles to authenticated;
+revoke update (kind) on public.profiles from authenticated;   -- only choose_kind() sets it
+create or replace function public.choose_kind(k text) returns text
+language plpgsql security definer set search_path = public as $$
+declare r text;
+begin
+  if auth.uid() is null then raise exception 'not signed in'; end if;
+  if k not in ('student', 'teacher') then raise exception 'unknown choice'; end if;
+  perform set_config('matqalqon.choose_kind', '1', true);   -- lets guard_profile accept this one role change
+  update public.profiles set kind = k, role = case when k = 'teacher' and role = 'student' then 'teacher' else role end
+    where id = auth.uid() and kind = '' returning role into r;
+  perform set_config('matqalqon.choose_kind', '', true);
+  if r is null then raise exception 'already chosen'; end if;
+  return r;
+end $$;
+revoke execute on function public.choose_kind(text) from public, anon;
+grant execute on function public.choose_kind(text) to authenticated;
