@@ -1,6 +1,7 @@
 # tools/ — assets made by hand
 
 `history/geo.py` makes `content/history/geo.json` (the History maps) from Natural Earth files; run once, the output is committed.
+`history/era.py` makes `content/history/geo_era.json` (the borders of past years) from CShapes 2.0 (`cshapes_2_gw.topojson` from the R package `cshapes`); run once, the output is committed.
 
 `history/tashkent.py` makes `app/history/models/tashkent.js` (the real Tashkent of topic yot.5): a Sentinel-2 image read from the public
 COGs on AWS, and the buildings and streets of Overture Maps, which the user downloads first as parquet files (bbox 69.13–69.42 E,
