@@ -123,6 +123,8 @@ async def lessons(b, ids):
                 check(f'{lang} {tid} {S[j]["n"]} theory has text', len(txt) > 400 and (await pg.inner_text(TH + ' .sth')).startswith(S[j]['n']), str(len(txt)))
                 check(f'{lang} {tid} {S[j]["n"]} theory has no undefined/NaN', not BAD.search(txt), (BAD.search(txt) or [''])[0])
                 check(f'{lang} {tid} {S[j]["n"]} scene step', await scene_at(S[j]))
+                wide = await pg.evaluate("[...document.querySelectorAll('.pane[data-m=th] .pb .tf')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map(e => e.textContent.slice(0, 40))")
+                check(f'{lang} {tid} {S[j]["n"]} formulas fit the pane (no cut-off on a projector)', not wide, str(wide[:2]))
                 if j: await pg.evaluate("(() => { const q = s => document.querySelector('.pane[data-m=th] .pb ' + s), n = q('.sth').textContent; for (let k = 0; k < 60 && q('.sth').textContent === n && !q('.sp').disabled; k++) q('.sp').click(); })()"); await pg.wait_for_timeout(80)   # back through its pages to the previous subsection
             await pg.click(TH + ' .tgb'); await pg.wait_for_timeout(80)   # mark the first subsection as taught
             await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(80)
