@@ -1214,6 +1214,61 @@
     return schOut(s, go, tick, sc, { dark: true, min: 8, far: 700 });
   };
 
+  // ------------------------------------------------------------------------------------------- diagram: a summit hall of organisations
+  // The owner (2026-12-23): the organisations as flags and emblems, not planets. A bright hall with a horseshoe table: Uzbekistan
+  // (the hub) at the head; each organisation has a seat, a desk flag and a tall banner behind it that unrolls when it joins. The UN
+  // and EU banners carry their emblems (the UN's globe and olive branches, the EU's twelve gold stars); the others their name.
+  const ORGF = {
+    un: (g, w, h) => { g.fillStyle = '#4b92db'; g.fillRect(0, 0, w, h); const cx = w / 2, cy = h * .42, r = w * .26; g.strokeStyle = '#fff'; g.lineWidth = w * .012;
+      for (let k = 1; k <= 4; k++) { g.beginPath(); g.arc(cx, cy, r * k / 4, 0, 6.283); g.stroke(); }
+      for (let k = 0; k < 8; k++) { g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(k * PI / 4) * r, cy + Math.sin(k * PI / 4) * r); g.stroke(); }
+      g.fillStyle = '#fff'; for (const sd of [-1, 1]) for (let k = 0; k < 9; k++) { const a = PI / 2 + sd * (.35 + k * .28), x = cx + Math.cos(a) * r * 1.28, y = cy + Math.sin(a) * r * 1.28; g.save(); g.translate(x, y); g.rotate(a + sd * .6); g.beginPath(); g.ellipse(0, 0, w * .035, w * .014, 0, 0, 6.283); g.fill(); g.restore(); } },
+    eu: (g, w, h) => { g.fillStyle = '#003399'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffcc00'; const cx = w / 2, cy = h * .42, r = w * .3;
+      for (let k = 0; k < 12; k++) { const a = k * PI / 6, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; g.beginPath(); for (let j = 0; j < 10; j++) { const rr = j % 2 ? w * .022 : w * .055, b = -PI / 2 + j * PI / 5; g.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr); } g.fill(); } },
+  };
+  STY.sch.assembly = sc => {
+    const s = stage('#f2ede4', 0, 0); s.fog = null; s.background = col('#efe8dc'); dim(s, .75, 1.3);
+    const hub = hubOf(sc), sats = sc.nodes.filter(n => n !== hub), n = sats.length, R = 11, A0 = PI * .86, A1 = PI * .14;
+    // the hall: a parquet floor, a curved panelled wall, a ceiling light ring
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ map: (() => { const t = woodTex('#b98a5a', '#7a5432'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8); return t; })(), roughness: .5 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; s.add(fl);
+    const carpet = new THREE.Mesh(new THREE.RingGeometry(R - 3.6, R + 3.2, 64, 1, 0, PI), mat('#2f5b8a', { roughness: 1 })); carpet.rotation.x = -PI / 2; carpet.position.y = .02; s.add(carpet);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 22, 72, 1, true, PI / 2 + .1, PI - .2), new THREE.MeshStandardMaterial({ map: (() => { const t = canvasTex(1024, 256, (g, w, h) => { g.fillStyle = '#e9dfcf'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(140,110,70,.35)'; g.lineWidth = 4; for (let x = 0; x < w; x += 64) { g.strokeRect(x + 6, 20, 52, h - 40); } }); t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 1); return t; })(), side: THREE.BackSide, roughness: .9 }));
+    wall.position.y = 11; s.add(wall);
+    // the horseshoe table
+    const wood = new THREE.MeshStandardMaterial({ map: woodTex('#8b5a32', '#5a3a1e'), roughness: .35 });
+    const top = new THREE.Mesh(new THREE.RingGeometry(R - 1.3, R + 1.3, 96, 1, 0, PI), wood); top.rotation.x = -PI / 2; top.position.y = 1.5; top.castShadow = top.receiveShadow = true; s.add(top);
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(R - 1.2, R - 1.2, 1.45, 96, 1, true, PI / 2, PI), wood); skirt.position.y = .75; s.add(skirt);
+    const posOf = k => { const a = n > 1 ? A0 + (A1 - A0) * k / (n - 1) : PI / 2; return new THREE.Vector3(Math.cos(a) * R, 0, -Math.sin(a) * R); };
+    const chairM = mat('#24364f', { roughness: .6 });
+    const seat = (p, face) => { const g = new THREE.Group(); g.position.copy(p); g.lookAt(face); s.add(g); const sb = new THREE.Mesh(new THREE.BoxGeometry(1.2, .2, 1.1), chairM); sb.position.set(0, .95, -2.1); const bk = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.5, .18), chairM); bk.position.set(0, 1.75, -2.65); g.add(sb, bk); return g; };
+    const flagTex = (nd, W = 512, H = 1024) => canvasTex(W, H, (g, w, h) => { const f = ORGF[nd.id]; if (f) f(g, w, h); else if (nd.id === 'uz') { FLAGS.uz(g, w, h * .5); g.fillStyle = '#1eb53a'; g.fillRect(0, h * .5, w, h * .5); } else { const c = nd.col || '#13a58a', gg = g.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, c); gg.addColorStop(1, '#' + col(c).multiplyScalar(.7).getHexString()); g.fillStyle = gg; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(w * .1, h * .7, w * .8, 6); }
+      g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `140px ${FONT}`; if (!ORGF[nd.id] && nd.id !== 'uz') g.fillText(nd.ic || '', w / 2, h * .45);
+      fit(g, tx(nd.t), w * .84, 92, 900); g.fillText(tx(nd.t), w / 2, h * .86); });
+    const mk = (nd, p, isHub) => { const c = col(nd.col || '#13a58a'), out = p.clone().setLength(isHub ? 0 : 22.5), g = new THREE.Group(); s.add(g);
+      // the tall banner on the wall, unrolled by scaling from the rod down
+      const bw = isHub ? 8 : 4.4, bh = isHub ? 4 : bw * 2, ban = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh).translate(0, -bh / 2, 0), new THREE.MeshStandardMaterial({ map: isHub && nd.id === 'uz' ? canvasTex(600, 300, FLAGS.uz) : flagTex(nd), roughness: .8, side: THREE.DoubleSide }));
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, bw + .6, 8), mat('#c9a646', { metalness: .8, roughness: .3 })); rod.rotation.z = PI / 2;
+      const bg = new THREE.Group(); bg.add(ban, rod); if (isHub) bg.position.set(0, 21, -23.2); else { bg.position.set(out.x, 17.5, out.z); bg.lookAt(0, 17.5, 0); } s.add(bg); ban.scale.y = .02;
+      // the desk flag and the name plaque on the table
+      const dp = p.clone().setLength(isHub ? 0 : R - .5); if (isHub) dp.set(0, 0, 3.5);
+      const stick = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.4, 6), mat('#cfd3d8', { metalness: .8 })); stick.position.set(dp.x + .5, 2.2, dp.z); s.add(stick);
+      const df = new THREE.Mesh(new THREE.PlaneGeometry(.8, .5), new THREE.MeshStandardMaterial({ map: nd.id === 'uz' ? canvasTex(300, 150, FLAGS.uz) : flagTex(nd, 256, 160), side: THREE.DoubleSide, roughness: .8 })); df.position.set(dp.x + .9, 2.65, dp.z); df.lookAt(df.position.clone().add(new THREE.Vector3(0, 0, 1))); s.add(df);
+      const plq = new THREE.Mesh(new THREE.BoxGeometry(1.6, .45, .12), new THREE.MeshStandardMaterial({ color: 0xf6f1e6, emissive: c, emissiveIntensity: 0, roughness: .4 })); plq.position.set(dp.x - .3, 1.75, dp.z); plq.lookAt(isHub ? new THREE.Vector3(0, 1.75, 20) : new THREE.Vector3(0, 1.75, 0)); s.add(plq);
+      if (!isHub) seat(p.clone().setLength(R + 2.4), new THREE.Vector3(0, 0, 0)); else { const pod = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 1.4), wood); pod.position.set(0, 1.2, 4.2); s.add(pod); }
+      const spot = glow(nd.col || '#ffd166', 5, 0); spot.position.set(bg.position.x, 13, bg.position.z); s.add(spot);
+      const L = lab(ndHTML(nd), bg.position.clone().add(new THREE.Vector3(0, isHub ? 1.6 : -bh - 1.4, 0)), 'nd big'); L.a = .45;
+      return { nd, ban, df, plq, spot, L, k: 0, on: false }; };
+    const H = mk(hub, new THREE.Vector3(), true), P = sats.map((nd, k) => mk(nd, posOf(k), false)), all = [H, ...P];
+    function go(i, dur = 1400) { const on = onAt(sc, i); let order = 0;
+      all.forEach(p => { const want = on.has(p.nd.id); if (want === p.on) return; p.on = want; const k0 = p.k;
+        tween(dur ? 1500 : 1, q => { p.k = k0 + ((want ? 1 : 0) - k0) * q; p.ban.scale.y = Math.max(.02, p.k); p.plq.material.emissiveIntensity = .6 * p.k; p.spot.material.opacity = .5 * p.k; p.df.scale.setScalar(.4 + .6 * p.k); p.L.a = .45 + .55 * p.k; }, dur && want ? (order++) * 250 : 0);
+        p.L.e.classList.toggle('on', want); });
+      if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, 14, 38), new THREE.Vector3(0, 9, -8), dur);
+    }
+    function tick(t) { all.forEach((p, j) => { if (p.on) p.df.rotation.y = Math.sin(t * 2 + j) * .15; }); }
+    return schOut(s, go, tick, sc, { min: 8, far: 70, max: 60 });
+  };
+
   // ------------------------------------------------------------------------------------------- diagram: a bridge between two countries
   // the two most-linked nodes are the towers; the others are the spans laid one by one between them
   const FLAGS = {
@@ -1815,6 +1870,44 @@
       if (i === 0 || dur === 0) { const [p, t] = frontCam(W, CMAX * th, 0, .4); camAt(p, t, dur); }
     }
     return barsOut(s, go, null, sc, { dark: true });
+  };
+
+  // ------------------------------------------------------------------------------------------- chart: bundles of dollar notes
+  // Banded bundles of green notes (a plain "$100" design, no portrait) drop one by one onto a bright marble bank counter; the top
+  // note of each stack riffles as if counted.
+  STY.bars.cash = sc => {
+    const s = stage('#f4f0e8', 0, 0); s.fog = null; s.background = skyTex('#e8eef3', '#fbf8f2'); dim(s, .8, 1.5);
+    const n = sc.data.length, mx = Math.max(...sc.data.map(d => d[1])), BMAX = 22, gap = 8.4, W = n * gap, th = .42, BW = 6.2, BD = 2.64;
+    const marble = canvasTex(1024, 512, (g, w, h) => { g.fillStyle = '#f3f1ec'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+      for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(${150 + Math.random() * 40},${150 + Math.random() * 40},${160 + Math.random() * 40},${.08 + Math.random() * .18})`; g.lineWidth = .6 + Math.random() * 2.4; g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y);
+        for (let j = 0; j < 8; j++) { x += 40 + Math.random() * 90; y += (Math.random() - .5) * 70; g.lineTo(x, y); } g.stroke(); } });
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(W + 16, 1.2, 18), new THREE.MeshStandardMaterial({ map: marble, roughness: .25, metalness: .05 })); desk.position.y = -.6; desk.receiveShadow = true; s.add(desk);
+    const edgeB = new THREE.Mesh(new THREE.BoxGeometry(W + 16.4, .3, 18.4), mat('#b48a3c', { metalness: .8, roughness: .3 })); edgeB.position.y = -1.3; s.add(edgeB);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(W + 80, 60), new THREE.MeshStandardMaterial({ map: woodTex('#c79a68', '#8f6540'), roughness: .7 })); wall.position.set(0, 18, -14); s.add(wall);
+    const note = canvasTex(512, 218, (g, w, h) => { g.fillStyle = '#d9e6cf'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3f6b45'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); g.lineWidth = 2; g.strokeRect(22, 22, w - 44, h - 44);
+      for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(63,107,69,${.05 + Math.random() * .08})`; g.beginPath(); g.ellipse(w / 2, h / 2, 40 + k * 5, 20 + k * 2.5, 0, 0, 6.283); g.stroke(); }
+      g.fillStyle = '#2f5636'; g.font = `900 46px ${FONT}`; g.textAlign = 'left'; g.fillText('100', 34, 70); g.textAlign = 'right'; g.fillText('100', w - 34, h - 34);
+      g.textAlign = 'center'; g.font = `900 92px ${FONT}`; g.fillText('$', w / 2, h / 2 + 32); });
+    const side = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#e8eee2'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 2) { g.fillStyle = `rgba(80,110,80,${.12 + Math.random() * .2})`; g.fillRect(0, y, w, 1); } });
+    const bundleM = [new THREE.MeshStandardMaterial({ map: side, roughness: .9 }), new THREE.MeshStandardMaterial({ map: side, roughness: .9 }), new THREE.MeshStandardMaterial({ map: note, roughness: .8 }), mat('#cfdcc4'), new THREE.MeshStandardMaterial({ map: side, roughness: .9 }), new THREE.MeshStandardMaterial({ map: side, roughness: .9 })];
+    const bg = new THREE.BoxGeometry(BW, th, BD), bandG = new THREE.BoxGeometry(.9, th + .03, BD + .03), bandM = mat('#e8c66a', { roughness: .6 });
+    const S = sc.data.map((d, k) => { const c = Math.max(1, Math.round(d[1] / mx * BMAX)), x = (k - (n - 1) / 2) * gap, im = new THREE.InstancedMesh(bg, bundleM, c), band = new THREE.InstancedMesh(bandG, bandM, c); im.castShadow = true; im.receiveShadow = true; s.add(im, band);
+      const jit = Array.from({ length: c }, () => [(Math.random() - .5) * .3, (Math.random() - .5) * .25, (Math.random() - .5) * .14]); im.count = band.count = 0;
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(BW, BD), new THREE.MeshStandardMaterial({ map: note, roughness: .8, side: THREE.DoubleSide })); top.visible = false; s.add(top);
+      return { im, band, top, c, x, jit, f: 0, on: false }; });
+    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), O = new THREE.Vector3(1, 1, 1);
+    function put(st) { const full = Math.floor(st.f), frac = st.f - full, nn = Math.min(st.c, Math.ceil(st.f)); st.im.count = st.band.count = nn;
+      for (let j = 0; j < nn; j++) { const [dx, dz, r] = st.jit[j], drop = j === full ? (1 - frac) : 0, y = th / 2 + j * th + drop * drop * 10; V.set(st.x + dx, y, dz); Q.setFromEuler(E.set(0, r + drop * 1.2, 0)); M.compose(V, Q, O); st.im.setMatrixAt(j, M); st.band.setMatrixAt(j, M); }
+      st.im.instanceMatrix.needsUpdate = st.band.instanceMatrix.needsUpdate = true; st.top.visible = st.on && st.f >= st.c - .01; }
+    const Ls = barLabels(sc, k => new THREE.Vector3(S[k].x, S[k].f * th + 2, 0), k => new THREE.Vector3(S[k].x, .1, 3.4));
+    unitLab(sc, new THREE.Vector3(-W / 2 - 1, BMAX * th + 3.5, 0));
+    function go(i, dur = 1300) { const on = onB(sc, i);
+      S.forEach((st, k) => { const want = on.has(k); if (want === st.on) return; st.on = want; const a = st.f, z = want ? st.c : 0; tween(want ? 700 + st.c * 90 : 700, q => { st.f = a + (z - a) * q; put(st); Ls[k].Lv.a = want ? q : 1 - q; Ls[k].Ln.a = want ? .5 + .5 * q : 1 - .5 * q; }, want ? 220 * k : 0); });
+      if (i === 0 || dur === 0) { const [p, t] = frontCam(W, BMAX * th, 0, .35); camAt(p, t, dur); }
+    }
+    function tick(t) { S.forEach((st, k) => { if (!st.top.visible) return; const q = (t * .9 + k * .37) % 1, a = q < .5 ? Math.sin(q * 2 * PI) * 1.3 : 0;
+      st.top.position.set(st.x + st.jit[st.c - 1][0] - Math.cos(a) * BW / 2 + BW / 2, st.c * th + .02 + Math.sin(a) * BW / 2 * .35, st.jit[st.c - 1][1]); st.top.rotation.set(-PI / 2, -a * .35, 0); }); }
+    return barsOut(s, go, tick, sc);
   };
 
   // ------------------------------------------------------------------------------------------- chart: glass jars filling
