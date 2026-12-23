@@ -300,3 +300,10 @@ The constraints behind most choices:
 - **Why:** the accounts already live in Supabase, so homework needs no second service. The API key must stay on a server: an Edge Function keeps it as a Supabase secret, and it downloads the files with the caller's own sign-in, so the same storage rules decide what each person may have read. Claude reads handwriting, printed tasks and PDFs in Uzbek, Russian and English and writes formulas as LaTeX, which the pages show with KaTeX. Web Push is the only way a website can notify a phone while it is closed.
 - **Alternatives:** OCR (Tesseract) cannot read handwritten maths or write LaTeX; Mathpix reads maths but not the Uzbek text around it and costs per page; Firebase Cloud Messaging would add a second backend for notifications.
 - **Expected result:** the teacher checks and corrects the reading before posting; corrections and remarks are kept in `hw_feedback` and sent with the next reading. Without the functions deployed, homework still works with typed tasks and answers.
+
+## "Student or teacher?" as a request the admin approves (2026-12-23)
+
+- **What:** the first sign-in asks once whether the person is a student or a teacher (`profiles.kind`); "teacher" is a request shown to the admin in the panel with Approve and Decline.
+- **Why:** teachers signed up as students and the admin had to find and change them by hand. Letting people pick the teacher role themselves is not safe: the role can read every student's data. A request keeps the decision with the admin and makes it one click.
+- **Alternatives:** a teacher invite code (one more secret to hand out and leak); teachers by e-mail domain (the university's teachers use personal Gmail accounts); self-chosen role (unsafe, as above).
+- **Expected result:** no teacher stays a student by accident; nobody becomes a teacher without the admin.

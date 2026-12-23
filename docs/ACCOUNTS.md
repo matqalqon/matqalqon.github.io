@@ -87,6 +87,17 @@ Teachers move between rooms, and typing a Google login on every board is slow an
 
 How it works: the board code is the account's Supabase password, set by `supabase.auth.updateUser` from the signed-in profile and checked by `signInWithPassword`. Supabase stores it hashed and limits wrong tries. Why a code rather than passwords for everyone: `docs/DECISIONS.md`.
 
+## Student or teacher? Asked once (2026-12-23)
+
+Every new account starts as a student, because only an admin may give the teacher role (a teacher can read every student's data, so the role is never self-chosen; `guard_profile` in `supabase/schema.sql`). So the first sign-in asks once: **🎓 I'm a student / 👩‍🏫 I'm a teacher** (column `profiles.kind`).
+
+- *Student:* the profile follows as before (name and group).
+- *Teacher:* a request. The account stays a student and sees "teacher request pending". It can already create a class and teach it (Settings → Create a class); site-wide teacher mode and the panel wait for the admin.
+- *Admin:* the panel shows **🙋 Teacher requests** on top: **✓ Approve** (makes the role Teacher) or **Decline** (stays a student, the question is not asked again).
+- Accounts made before this are asked on their next visit to the profile.
+
+**Owner, once (Supabase):** *SQL Editor → New query*, paste all of `supabase/schema.sql` again, *Run*. It adds the `kind` column (safe to run again). Until then nothing is asked and everything works as before.
+
 ## Homework (2026-12-22)
 
 Homework lives in the same Supabase project. Three steps, once:
