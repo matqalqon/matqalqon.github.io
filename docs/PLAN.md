@@ -293,7 +293,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   cartoon jaw of the dentistry scenes.
 
 ### Work queue (2026-12-24, the teacher's photo batch 6: 20 photos)
-- [ ] Cells page (and the other biology pages): slow and lagging; make it smooth.
+- [~] Cells page (and the other biology pages): slow and lagging; make it smooth. Cells done 2026-12-24: the quality steps down
+  while frames are slow (ambient occlusion off, then pixel ratio 1, then the shadow redrawn every third frame); a smaller shadow map on
+  phones. The other biology pages still to do.
 - [x] Neuron: torn in the middle "like ripped jeans": the model's cell body had a ragged cut-open front and no back half; it is now
   one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
 - [ ] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations.

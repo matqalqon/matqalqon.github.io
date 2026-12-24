@@ -50,7 +50,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
     scene.environment = new THREE.PMREMGenerator(r).fromScene(new X.RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.7;
     scene.add(new THREE.HemisphereLight(0xfff8f4, 0xe9d4dc, 0.85));
-    const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key, key.target);
+    const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key, key.target);
     const rim = new THREE.DirectionalLight(0xffe2ee, 0.7); scene.add(rim);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShadowMaterial({ opacity: 0.14 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     // white bubbles floating behind the cell
@@ -173,6 +173,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
           path += `M${ax},${o.ly}L${bx},${o.ly}L${o.x},${o.y}`; dots += `<circle cx="${o.x}" cy="${o.y}" r="3.5"/>`; }); });
       svg.innerHTML = `<path d="${path}"/>` + dots; }
     const still = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const Q = { ao: true, lv: 0, acc: 0, n: 0, last: 0, sh: 0 };
     (function frame() { requestAnimationFrame(frame); if (!el.isConnected) return; const t = (performance.now() - t0) / 1000, T = performance.now() / 1000;
       bubbles.children.forEach(m => { const [x, y, z, i] = m.userData.p, s = C ? C.R : 2; m.position.set(x * s * 0.32 + Math.sin(T * 0.13 + i) * s * 0.05, y * s * 0.32 + Math.sin(T * 0.21 + i * 1.3) * s * 0.06, z * s * 0.3); });
       if (C) { const V = VIEW[C.id];
@@ -181,7 +182,14 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
         if (C.pulse) { const u = still ? 0.5 : (t * 0.45) % 1.25, p = C.pulse; p.g.visible = u < 1; p.g.position.copy(p.a).lerp(p.z, Math.min(1, u)); p.halo.scale.setScalar(1 + 0.25 * Math.sin(t * 9)); }
         if (sel && C.parts.get(sel)) { const e = 0.22 + 0.12 * Math.sin(t * 3.2); C.parts.get(sel).forEach(o => o.material.emissiveIntensity = e); } }
       if (tween) { const u = Math.min(1, (performance.now() - tween.t) / 650), k = u * u * (3 - 2 * u); cam.position.lerpVectors(tween.a, tween.b, k); if (u >= 1) tween = null; }
-      ctl.update(); if (comp && C) comp.render(); else r.render(scene, cam); if (C && ready) lead(); })();
+      ctl.update(); if (comp && C && Q.ao) comp.render(); else r.render(scene, cam); if (C && ready) lead(); perf(); })();
+    // owner 2026-12-24: "the cells page lags": the quality steps down while frames are slow (the ambient occlusion first, then the
+    // pixel ratio, then the shadow redrawn every third frame), measured over two seconds once a cell is on screen
+    function perf() { const now = performance.now(), dt = now - (Q.last || now); Q.last = now; if (!C || !ready || dt > 250) return; Q.acc += dt; Q.n++;
+      if (Q.n < 120) return; const avg = Q.acc / Q.n; Q.acc = 0; Q.n = 0; if (avg < 24 || Q.lv >= 3) return; Q.lv++;
+      if (Q.lv === 1) Q.ao = false;
+      else if (Q.lv === 2) { r.setPixelRatio(1); resize(); }
+      else { r.shadowMap.autoUpdate = false; Q.sh = setInterval(() => { r.shadowMap.needsUpdate = true; }, 50); } }
     return { show, pick, reset, zoom, snap, resize, relabel, get C() { return C; }, get cur() { return cur; }, get ready() { return ready; }, get parts() { return C && ready ? [...box.querySelectorAll('.lb')].map(b => b.dataset.k) : []; }, canvas: r.domElement };
   };
 };
