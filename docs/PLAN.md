@@ -306,8 +306,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] (batch 8: one button per plant, shown one at a time) Botany: every topic shows its models separately side by side (as in topic 2.1).
 - [x] yot.7: no magnifying glass; stickers appear and are glued into their empty places, for every place (`STY.tl.stamps`: glue shine, the sticker curls down, smooths, flashes).
 - [~] yot.8: done: each lit country painted in its own flag (no poles), no blue ring, ESO's real Milky Way panorama behind. To do: every
-  country that recognised Uzbekistan, Central Asia included (the MFA's list is on gov.uz, which this session cannot reach); the
-  organisations shown another way (no maps, no planets).
+  country that recognised Uzbekistan, Central Asia included (the MFA's list is on gov.uz, which this session cannot reach). Done
+  2026-12-24: the organisations as a flag plaza in the real Tashkent (`STY.sch.flags`): one pole per organisation, its banner
+  (name and date, no emblem drawn) hoisted with the Uzbek flag beneath it, step by step.
 - [x] yot.9: no mountain and no two people: a building site (`STY.sch.build`): a real office tower rises one fifth per area, a real
   tower crane lowers a beam to the work band, in the real Tashkent with the TV Tower on the skyline (batch 9: "the building and background is bad": redone with real models).
 - [ ] yot.10 gallery: softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures

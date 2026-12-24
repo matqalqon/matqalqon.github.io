@@ -2436,6 +2436,6 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
     'yot4': ['wood', 'board'],             'yot5': ['vote'],                   'yot6': ['train'],
-    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['build', 'rank'],
+    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'flags'],      'yot9': ['build', 'rank'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'chalk', 'scroll'], 'yot12': ['tree', 'helix'],
 })

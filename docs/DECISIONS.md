@@ -425,3 +425,11 @@ The constraints behind most choices:
 - **Why:** the owner rejected the round council table and the lathe-made compass as too simple.
 - **Alternatives:** a conference-room model (the CC BY ones found were a medieval hall or a plain box); another flat map (too many maps).
 - **Expected:** glob.1 opens on a real object that turns to Central Asia, then the timeline on a real instrument.
+
+## History yot.8: the organisations as a flag plaza (2026-12-24)
+- **What:** `STY.sch.flags`: a granite plaza in the real Tashkent (Sentinel-2, Overture/OpenStreetMap), the Uzbek flag on a central pole,
+  one pole per organisation; each step hoists that organisation's banner (its name and the date of joining, in text; no emblem is drawn)
+  with the Uzbek flag beneath it.
+- **Why:** the owner asked for the organisations "without maps or planets" (the solar-system scheme was rejected).
+- **Alternatives:** drawn emblems (would be imitations of real logos); a conference table (rejected for glob.1 as too simple).
+- **Expected:** the order of joining reads as a row of flags going up one by one.

@@ -1186,6 +1186,56 @@
     const blob = (x, y, r, c, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
     for (let i = 0; i < 40; i++) { const t = i / 40, x = w * (.15 + .7 * t) + Math.sin(i * 1.7) * 80, y = h * .5 + Math.sin(t * 6 + 1) * h * .18; blob(x, y, 60 + Math.random() * 120, ['#3a2a7a', '#7a2a6a', '#1f4f8a', '#8a4a2a'][i % 4], .22); }
     for (let i = 0; i < 2600; i++) { g.globalAlpha = Math.random() * .9; g.fillStyle = ['#ffffff', '#cfe0ff', '#ffe9c9'][i % 3]; const r = Math.random() < .97 ? .7 : 1.6; g.fillRect(Math.random() * w, Math.random() * h, r, r); } g.globalAlpha = 1; }));
+  // ------------------------------------------------------------------------------------------- yot.8: the organisations' flag plaza
+  // owner 2026-12-23: "the organisations without maps or planets". A granite plaza in the real Tashkent (tools/history/tashkent.py),
+  // the Uzbek flag on the tall pole in the middle; one pole per organisation in an arc. When Uzbekistan joins one, its banner (the
+  // organisation's name and the date, in its colour; no emblem is drawn) is hoisted up the pole and unfurls, the Uzbek flag beneath it.
+  STY.sch.flags = sc => {
+    const s = stage('#d7e3ee', 400, 4200); s.background = skyTex('#5d9ad8', '#f7f1e6', '#b3cfee'); s.environment = envMap(); s.environmentIntensity = .8;
+    s.userData.sun.position.set(50, 80, 60); s.userData.sun.intensity = 2.6; const sh = s.userData.sun.shadow.camera; sh.left = -60; sh.right = 60; sh.top = 60; sh.bottom = -60; sh.far = 300; sh.updateProjectionMatrix();
+    cloudsOver(s, 12, 120, 240);
+    const SP = [RP.om[0] + 380, RP.om[1] - 240], TK = new THREE.Group(); TK.position.set(-SP[0], 0, -SP[1]); s.add(TK);
+    rawData('tashkent').then(bin => { TK.add(realCity(bin, [SP[0], SP[1], 70]).g); }).catch(() => {});
+    model('tvtower').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 375 / (b0.max.y - b0.min.y); m.scale.multiplyScalar(k); m.position.set(RP.tv[0] - SP[0], -b0.min.y * k, RP.tv[1] - SP[1]); m.traverse(q => { if (q.isMesh) q.castShadow = false; }); s.add(m); }).catch(() => {});
+    { const c = document.createElement('div'); c.className = 'hcr'; c.textContent = '3D: Sketchfab, CC BY (hist/m/LICENSE.md) · Copernicus Sentinel-2, 2025 · © OpenStreetMap contributors, Overture Maps'; ov.appendChild(c); }
+    // the plaza: polished granite rings, a lawn round it, trees behind
+    const gT = grain(1024, 1024, '#c7c2bb', ['#b3ada6', '#d9d4cd', '#9e9891', '#e7e2db'], 9000, 2);
+    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(34, 34.6, .6, 128), new THREE.MeshStandardMaterial({ map: gT, roughness: .35, metalness: .05 })); plaza.position.y = .3; plaza.receiveShadow = true; s.add(plaza);
+    [12, 24].forEach(r => { const rg = new THREE.Mesh(new THREE.RingGeometry(r - .35, r + .35, 160), new THREE.MeshStandardMaterial({ color: 0x6f6a64, roughness: .3 })); rg.rotation.x = -PI / 2; rg.position.y = .62; rg.receiveShadow = true; s.add(rg); });
+    const lawnT = grain(256, 256, '#7fae5a', ['#6f9c4c', '#93bf6c'], 2500, 3); lawnT.wrapS = lawnT.wrapT = THREE.RepeatWrapping; lawnT.repeat.set(10, 10);
+    const lawn = new THREE.Mesh(new THREE.CylinderGeometry(60, 60, .3, 96), new THREE.MeshStandardMaterial({ map: lawnT, roughness: 1 })); lawn.position.y = .15; lawn.receiveShadow = true; s.add(lawn);
+    { const pts = []; for (let k = 0; k < 14; k++) { const a = PI * (1.05 + k / 13 * .9); pts.push([Math.cos(a) * 48, Math.sin(a) * 48]); } trees(s, pts, 1.4, () => .3); }
+    const steel = new THREE.MeshStandardMaterial({ color: 0xe9ecef, metalness: .9, roughness: .22 });
+    function pole(h, x, z) { const g = new THREE.Group(); g.position.set(x, .6, z); s.add(g);
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(.16, .26, h, 24), steel); p.position.y = h / 2; p.castShadow = true; g.add(p);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.1, .5, 32), new THREE.MeshStandardMaterial({ color: 0x55504a, roughness: .4 })); base.position.y = .25; base.receiveShadow = base.castShadow = true; g.add(base);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(.32, 20, 14), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 1, roughness: .25 })); ball.position.y = h + .25; g.add(ball);
+      const rope = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, h, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8 })); rope.position.set(.24, h / 2, 0); g.add(rope); return g; }
+    const hub = hubOf(sc), sats = sc.nodes.filter(n => n !== hub), N = sats.length;
+    // the hub: the Uzbek flag on a 30 m pole
+    const hp = pole(30, 0, -6), hf = flagCloth(9, 4.5); hf.position.set(.26, 27.6, 0); hp.add(hf);
+    const HL = lab(ndHTML(hub), () => hp.localToWorld(new THREE.Vector3(0, 32, 0)), 'nd big'); HL.e.classList.add('on');
+    const banner = nd => { const t = tx(nd.t), m = /^(.*?)\s*\((.*)\)\s*$/.exec(t) || [t, t, ''];
+      return canvasTex(800, 400, (g, w, h) => { g.fillStyle = nd.col || '#1d6fa5'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 14; g.strokeRect(22, 22, w - 44, h - 44);
+        g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, m[1], w - 90, 150, 900); g.fillText(m[1], w / 2, h * .44); g.font = `700 58px ${FONT}`; g.fillText(m[2], w / 2, h * .8); }); };
+    const P = sats.map((nd, j) => { const a = PI * (1.12 + (N < 2 ? .38 : j / (N - 1) * .76)), x = Math.cos(a) * 22, z = Math.sin(a) * 22 + 6, H = 18, g = pole(H, x, z);
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 3.8, 24, 12).translate(3.8, 0, 0), new THREE.MeshStandardMaterial({ map: banner(nd), side: THREE.DoubleSide, roughness: .85 })); f.castShadow = true; f.position.set(.26, 2.2, 0); f.scale.set(.08, 1, 1); g.add(f);
+      const p0 = f.geometry.attributes.position.array.slice();
+      const uf = flagCloth(4, 2); uf.position.set(.26, 1.4, 0); uf.scale.set(.08, 1, 1); g.add(uf);
+      const L = lab(ndHTML(nd), () => g.localToWorld(new THREE.Vector3(3.8, H + 1.4, 0)), 'nd big'); L.a = 0;
+      return { nd, g, f, uf, p0, L, H, k: 0, on: false, ph: j * 1.3 }; });
+    function go(i, dur = 1400) { const on = onAt(sc, i), newly = [];
+      P.forEach(p => { const want = on.has(p.nd.id); if (want === p.on) return; p.on = want; if (want) newly.push(p); const k0 = p.k;
+        tween(dur ? 2600 : 1, q => { p.k = k0 + ((want ? 1 : 0) - k0) * q; const y = 2.6 + (p.H - 4.6) * p.k; p.f.position.y = y; p.uf.position.y = Math.max(1.3, y - 3.4);
+          const u = clamp((p.k - .55) / .45, 0, 1); p.f.scale.x = .08 + .92 * u; p.uf.scale.x = .08 + .92 * u; }, want && dur ? 300 : 0);
+        p.L.e.classList.toggle('on', want); });
+      const last = newly[newly.length - 1] || null; P.forEach(p => { p.L.a = last === p ? 1 : 0; }); HL.a = newly.length ? .5 : 1;
+      const tgt = last, base = new THREE.Vector3(0, 12, 2);
+      if (tgt) { const w = tgt.g.position, d = new THREE.Vector3(w.x, 0, w.z).normalize(); camAt(new THREE.Vector3(w.x * .55, 15, 44), new THREE.Vector3(w.x * .7, 11, w.z * .5), dur ? 2400 : 0); }
+      else camAt(new THREE.Vector3(4, 17, 52), base, dur ? 2400 : 0); }
+    function tick(t) { hf.userData.wave(t); P.forEach(p => { if (p.k < .02) return; const ps = p.f.geometry.attributes.position; for (let v = 0; v < ps.count; v++) { const x = p.p0[v * 3]; ps.setZ(v, Math.sin(x * 1.5 - t * 2.8 + p.ph) * .05 * x * p.k); ps.setY(v, p.p0[v * 3 + 1] - x * x * .008); } ps.needsUpdate = true; p.f.geometry.computeVertexNormals(); p.uf.userData.wave(t + p.ph); }); }
+    return schOut(s, go, tick, sc, { min: 14, far: 3800, max: 120 });
+  };
   STY.sch.orbit = sc => {
     // a solar system: the hub is the sun (granular, with a corona), the others are planets of different kinds on tilted orbits;
     // a planet that turns on takes its colour, a beam of light reaches it from the sun and pulses run along it
