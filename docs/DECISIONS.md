@@ -418,3 +418,10 @@ The constraints behind most choices:
   the right page is empty".
 - **Alternatives:** a post-processing sketch filter (costlier on phones, blurs the text); hand-drawn textures per part (no shading).
 - **Expected:** all 30 apparatus share the look at once; per-lecture detail is added next.
+
+## History glob.1: a real globe and a real compass (2026-12-24)
+- **What:** `STY.map.study` (an antique floor globe, Sketchfab CC BY, whose ball is replaced by a sphere painted from Natural Earth, with
+  flags clipped to each lit country) and the compass timeline inside a real Victorian brass compass (Sketchfab CC BY).
+- **Why:** the owner rejected the round council table and the lathe-made compass as too simple.
+- **Alternatives:** a conference-room model (the CC BY ones found were a medieval hall or a plain box); another flat map (too many maps).
+- **Expected:** glob.1 opens on a real object that turns to Central Asia, then the timeline on a real instrument.

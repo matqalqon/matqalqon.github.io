@@ -25,6 +25,8 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | station.js | Station Sablino Building | romeocharlie | https://sketchfab.com/3d-models/station-sablino-building-c7718beabdd84ac58ef3a7baf2337e1f |
 | crane.js | Tower crane KB-674 | Randonavt | https://sketchfab.com/3d-models/tower-crane-kb-674-0667cfae11e44969978ab28eea512d84 |
 | tower.js | Singapore Office Skyscraper [FREE] | 99.Miles | https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f |
+| aglobe.js | Game-Ready Antique Globe (its ball repainted in the page with Natural Earth countries) | Okapiguy | https://sketchfab.com/3d-models/game-ready-antique-globe-07c3e5fa70174f41b6a8298471ab27d7 |
+| compass.js | Compass, brass in Victorian style. Glass, copper (its face covered in the page by the events' dial) | Rylae Shylna (risteralline) | https://sketchfab.com/3d-models/compass-brass-in-victorian-style-glass-copper-e31ff1e1715d4fffad5634919c83c6dc |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 

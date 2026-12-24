@@ -314,7 +314,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
 
 ### Work queue (2026-12-24, the teacher's batch 9)
-- [ ] glob.1: the council and the compass "won't work, too simple": a new design with better models.
+- [x] glob.1: the council and the compass "won't work, too simple": now a real antique floor globe in a sunlit study (its ball
+  painted with Natural Earth countries, the lit ones in their flags, flag pins at the capitals, the dashed way to the Arabian Sea),
+  and the events' dial inside a real Victorian brass compass, its lid open, the globe and books on the desk.
 - [x] Physics, all 30 lectures, the shared look (`phys_stage.js`): pencil hatching in the shader (white lit faces, diagonal strokes on
   faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 1.6x) to fill the
   page, pencil numbers on leader lines with a printed legend, chamfered boxes, a closer camera on the right page.
