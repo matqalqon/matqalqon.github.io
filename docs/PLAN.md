@@ -307,7 +307,10 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
     - [x] Step animations (STEPS in `content/bio/plant_parts.py`, the steps listed beside the drawing): cell (7: wall, nucleus → mRNA,
       ER → Golgi → vesicle, photosynthesis, respiration and ATP, vacuole turgor, streaming), root (6 zones), stem (5: bark, water up,
       sugar down, cambium, annual rings), leaf (5: light, CO₂ in, sugar to the vein, O₂ out, the stoma closes).
-    - [ ] Step animations still to do: tissues, xylem/phloem, flower (double fertilisation), seed, algae, fungi, fern; module 2.
+    - [x] Step animations for the rest of module 1: tissues (5), xylem/phloem (5), flower (5: parts, pollination, the pollen tube,
+      double fertilisation, ovule → seed), seed germination (5), algae (4), fungi and lichens (4), ferns and mosses (4); module 2 uses
+      the pine (4), monocot/dicot (3) and flower scenes, all with steps now. `tests/check_bio.py` checks each scene plays its STEPS.
+    - [ ] Next: the Biology "Cell architecture" section.
     ## Physics (owner 2026-12-23, two videos) — DONE (both semesters, 30 lectures)
     - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
       apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.
