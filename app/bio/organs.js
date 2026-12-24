@@ -79,7 +79,7 @@ const stage = $('stage');
 // smooth on any device: while frames come slowly, draw fewer pixels (sharpness steps down, never below 0.75)
 const DPR = { v: Math.min(devicePixelRatio || 1, 2), slow: 0 };
 function tuneDPR(ms) {
-  if (document.hidden || ms > 250) return;
+  if (document.hidden || ms > 1500) return;   // a slow frame (up to 1.5 s) counts; a longer pause (tab switch, unpacking) does not
   DPR.slow = ms > 26 ? DPR.slow + 1 : Math.max(0, DPR.slow - 1);
   if (DPR.slow > 24 && DPR.v > 0.75) { DPR.slow = 0; DPR.v = Math.max(0.75, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
 }

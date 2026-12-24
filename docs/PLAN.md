@@ -296,6 +296,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [~] Cells page (and the other biology pages): slow and lagging; make it smooth. Cells done 2026-12-24: the quality steps down
   while frames are slow (ambient occlusion off, then pixel ratio 1, then the shadow redrawn every third frame); a smaller shadow map on
   phones. The other biology pages still to do.
+  2026-12-24 (2): every page's step-down skipped frames slower than 250 ms, so the slowest devices never stepped down (cells,
+  organs, body); now frames up to 1.5 s count, and cells judge over 2 s. Cells gain a 4th step (no clearcoat or sheen). Under software
+  WebGL: cells 2 → 6 frames/s; body 32 frames/s (12 draws, 60 000 triangles a frame); organs 12 (2 draws: the pixel shading).
 - [x] Neuron: torn in the middle "like ripped jeans": the model's cell body had a ragged cut-open front and no back half; it is now
   one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
 - [x] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations. Done
@@ -309,7 +312,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   lies under the lamp.
 - [x] yot.5 smoothness: the Tashkent city drew 35 000 trees (3.6 million triangles) every frame. Now the crowns are low-poly, trunks
   only near the school, and hidden trees are left out: 12.3 → 4–6 million triangles a frame (also faster in yot.8 and the summit).
-- [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
+- [x] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness done 2026-12-24: the city's trees) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
   beside the flag goes or moves.
 - [x] (one train timeline of 10 stops to the end, 36 m between stops, 2.3 s rides, a real station building, mountains behind the line, signs raised) yot.6 trains: stations further apart and bigger, dates readable, a background; 2-2.5 s smooth ride between stations; trains to the
   last step (no switch to a map after step 9).
