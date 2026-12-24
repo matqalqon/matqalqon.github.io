@@ -356,8 +356,8 @@ function histStage(o) {
         if (e.m) { e.m.visible = true; const c0 = e.m.material.color.clone(), h0 = e.h;
           tween(900, k => { e.h = h0 + (h1 - h0) * k; e.m.scale.y = Math.max(.001, e.h * exH); e.m.material.color.lerpColors(c0, c, k); if (L.exGlow && e.m.material.emissive) e.m.material.emissive.copy(e.m.material.color).multiplyScalar(L.exGlow); }, delay); }
         else e.h = h1;
-        // owner 2026-12-24: on the globe, names are not wanted where many countries are lit: the flags on their territories say it
-        if (!e.L && !(globe && Object.keys(hi).length > 10)) { const ll = e.c.lx, la = e.c.ly; const L2 = e.L = lab(esc(tx(e.nm)), () => W3(ll, la, globe ? .25 : HX ? .3 + e.h * HX.H : e.h * exH + .1), 'ctry' + (L.paper ? ' ink' : '') + (L.noFog ? ' dk' : '')); L2.gl = globe; L2.a = 0; tween(400, k => { L2.a = k; }, delay + 500); } });
+        // owner 2026-12-24 (twice): no country names on the globe, only the flags painted on their territories
+        if (!e.L && !globe) { const ll = e.c.lx, la = e.c.ly; const L2 = e.L = lab(esc(tx(e.nm)), () => W3(ll, la, globe ? .25 : HX ? .3 + e.h * HX.H : e.h * exH + .1), 'ctry' + (L.paper ? ' ink' : '') + (L.noFog ? ' dk' : '')); L2.gl = globe; L2.a = 0; tween(400, k => { L2.a = k; }, delay + 500); } });
       // pins and arcs: kept if the next step has the same ones
       const key = p => p[0].toFixed(2) + ',' + p[1].toFixed(2);
       const want = (st.pins || []).map(p => ({ p, k: key(p) }));

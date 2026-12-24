@@ -1375,9 +1375,16 @@
       const fire = glow('#ffb347', 3.2, 0); fire.position.set(p.x, 8.9, p.z); s.add(fire); const core = glow('#ffe08a', 1.4, 0); core.position.copy(fire.position); s.add(core);
       const road = new THREE.Mesh(new THREE.BoxGeometry(1.6, .06, R - 5.8), new THREE.MeshStandardMaterial({ color: 0xcdbf9c, emissive: c, emissiveIntensity: 0, roughness: .9 })); road.position.copy(p.clone().multiplyScalar((4 + (R - 1.8)) / 2 / R)).setY(.04); road.lookAt(new THREE.Vector3(0, .04, 0)); s.add(road);
       const L = lab(ndHTML(nd), new THREE.Vector3(p.x, 12.6, p.z), 'nd'); L.a = .4;
-      return { nd, p, fl, fire, core, road, L, k: 0, on: false }; });
+      return { nd, p, g, pole, fl, fire, core, road, L, k: 0, on: false }; });
     // curtain walls between neighbours
     const Wl = T.map((t, k) => { const q = T[(k + 1) % n], a = t.p, b = q.p, len = a.distanceTo(b) - 3.2, w = new THREE.Mesh(new THREE.BoxGeometry(len, 4.2, 1.1), sm(len / 4, 1)); w.position.copy(a).lerp(b, .5).setY(0); w.lookAt(b.x, 0, b.z); w.rotateY(PI / 2); w.scale.y = .01; w.castShadow = true; s.add(w); return { w, a: k, b: (k + 1) % n, h: 0 }; });
+    // owner 2026-12-24 ("this castle looks bad, its model is terrible"): a real mud-brick fort (Sketchfab, CC BY) for the centre,
+    // the region, and a smaller one for each organisation round it, in place of the drawn towers; the flags and fires stay
+    model('fort').then(F => { const b = new THREE.Box3().setFromObject(F), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+      const put = (size, p, ry) => { const m = F.clone(), k = size / w; m.scale.setScalar(k); m.position.set(p.x - cx * k, -b.min.y * k, p.z - cz * k); m.rotation.y = ry;
+        m.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); s.add(m); return (b.max.y - b.min.y) * k; };
+      keep.visible = false; const H = put(13, new THREE.Vector3(0, 0, 0), .5); kpole.position.y = H + 1.6; kflag.position.y = H + 2.7; KL.p.y = H + 5.5;
+      T.forEach((t, k) => { t.g.visible = false; const h = put(5, t.p, Math.atan2(-t.p.x, -t.p.z)); t.pole.position.y = h + 1.2; t.fl.position.y = h + 2.1; t.fire.position.y = t.core.position.y = h + .6; t.L.p.y = h + 4.4; }); }).catch(() => {});
     function go(i, dur = 1400) { const on = onAt(sc, i), d = dur ? 1 : 0; let order = 0;
       KL.a = on.has(hub.id) ? 1 : .6; KL.e.classList.toggle('on', on.has(hub.id));
       T.forEach(t => { const want = on.has(t.nd.id); if (want === t.on) return; t.on = want; const k0 = t.k;
@@ -2775,8 +2782,12 @@
       const L = lab('', g.position.clone().setY(13.4), 'nd big'); L.a = 0; g.scale.y = .026; return { g, paint, beam, L, on: 0, key: '' }; });
     function go(i, dur = 1400) { const st = sc.st[i] || {}, pins = st.pins || [], d = dur ? 1 : 0;
       ST2.forEach((q, k) => { const p = pins[k], on = p ? 1 : 0; if (p) { const full = tx(p[2]), m = full.match(/^(.*)\s(\d{4})$/), key = full; if (key !== q.key) { q.key = key; q.paint(m ? m[1] : full, m ? m[2] : ''); q.L.e.innerHTML = `<span class="ic">🏛️</span><b>${esc(full)}</b>`; } }
-        q.L.a = on;
-        const y0 = q.g.scale.y / 1.3, fresh = on && !q.on; q.on = on; tween(d ? 1500 : 1, t2 => { q.g.scale.y = 1.3 * Math.max(.02, y0 + (on - y0) * t2); q.beam.material.opacity = fresh ? Math.sin(t2 * PI) * .9 : 0; }, d && fresh ? 300 : 0); });
+        // owner 2026-12-24 ("show each historical building one by one, the texts are overlapping"): the step's newest site stands
+        // alone, big, in the middle; the ones already listed step back into a low row behind it, without their floating labels
+        const last = k === pins.length - 1, P0 = q.g.position.clone(), R0 = q.g.rotation.y, S0 = q.g.scale.x,
+          P1 = last ? new THREE.Vector3(0, 0, 8) : new THREE.Vector3((k - (pins.length - 2) / 2) * 7.5, 0, -8), S1 = last ? 1.75 : .8;
+        q.L.a = on && last ? 1 : 0; q.L.p.copy(P1).setY(last ? 17.4 : 8);
+        const y0 = q.g.scale.y / S0, fresh = on && !q.on; q.on = on; tween(d ? 1500 : 1, t2 => { const sx = S0 + (S1 - S0) * t2; q.g.scale.set(sx, sx * Math.max(.02, y0 + (on - y0) * t2), sx); q.g.position.lerpVectors(P0, P1, t2); q.g.rotation.y = R0 * (1 - t2); q.beam.material.opacity = fresh ? Math.sin(t2 * PI) * .9 : 0; }, d && fresh ? 300 : 0); });
       if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, 11, 46), new THREE.Vector3(0, 9, 0), dur);
     }
     function tick(t) { water.material.color.setHSL(.53, .5, .37 + Math.sin(t * 1.3) * .015); }
