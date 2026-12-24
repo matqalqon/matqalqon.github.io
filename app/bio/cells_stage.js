@@ -164,7 +164,16 @@ window.MQCELLS = function (THREE, OrbitControls, RoomEnvironment) {
       const b = new THREE.Box3().setFromObject(root), c = b.getCenter(V3()), s = b.getSize(V3()), rad = Math.max(s.x, s.y * 1.25, s.z) * 0.62 * (root.userData.fit || 1);
       root.position.sub(c); const d = rad / Math.tan(cam.fov * Math.PI / 360) * 1.05, vw = V3(...(root.userData.view || [0.55, 0.32, 0.78])).normalize(); cam.position.copy(vw.multiplyScalar(d)); ctl.target.set(0, 0, 0); ctl.update();
       ctl.minDistance = d * 0.45; ctl.maxDistance = d * 1.8; floor.position.y = -s.y / 2 - 0.15;
-      box.innerHTML = parts.map(p => `<button class="lb" data-k="${p.k}"><i></i><span></span></button>`).join(''); relabel(); t0 = performance.now(); }
+      box.innerHTML = parts.map(p => `<button class="lb" data-k="${p.k}"><i></i><span></span></button>`).join(''); relabel(); t0 = performance.now();
+      if (opt.onThumbs) opt.onThumbs(id, thumbs()); }
+    // a small picture of each structure alone (the card's list): every other mesh hidden, the camera framed on the part
+    function thumbs() { const out = {}, tc = new THREE.PerspectiveCamera(30, 1, 0.01, 60), sz = new THREE.Vector2(); r.getSize(sz); r.setSize(112, 112, false); floor.visible = false;
+      const all = []; root.traverse(o => { if (o.isMesh || o.isPoints) all.push([o, o.visible]); });
+      parts.forEach(p => { all.forEach(([o]) => o.visible = false); let any = false; p.o.traverse(o => { if (o.isMesh) { o.visible = true; any = true; } });
+        if (any) { const b = new THREE.Box3().setFromObject(p.o), c = b.getCenter(V3()), rad = Math.max(0.05, b.getSize(V3()).length() / 2);
+          tc.position.copy(c).add(V3(0.5, 0.45, 1).normalize().multiplyScalar(rad / Math.tan(15 * Math.PI / 180) * 1.05)); tc.near = rad * 0.05; tc.far = rad * 12; tc.lookAt(c); tc.updateProjectionMatrix();
+          try { r.render(scene, tc); out[p.k] = r.domElement.toDataURL('image/png'); } catch (e) {} } });
+      all.forEach(([o, v]) => o.visible = v); floor.visible = true; r.setSize(sz.x, sz.y, false); return out; }
     function relabel() { box.querySelectorAll('.lb').forEach(b => b.querySelector('span').textContent = opt.lab ? opt.lab(cur, b.dataset.k) : b.dataset.k); }
     function pick(k) { sel = sel === k ? '' : k; parts.forEach(p => glow(p.o, p.k === sel)); box.querySelectorAll('.lb').forEach(b => b.classList.toggle('on', b.dataset.k === sel)); }
     box.addEventListener('click', e => { const b = e.target.closest('.lb'); if (!b) return; pick(b.dataset.k); if (opt.onPick) opt.onPick(sel); });
