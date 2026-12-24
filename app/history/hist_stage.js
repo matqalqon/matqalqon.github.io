@@ -19,12 +19,18 @@ function histStage(o) {
   const tween = (dur, fn, delay = 0, done) => { const t = { s: performance.now() + delay, d: Math.max(1, dur), fn, done }; tw.push(t); busy = Math.max(busy, t.s + dur); return t; };
   function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); } }
   const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => size()) : null;
+  const DQ = { n: 0, s: 0, iv: 16 };
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (!box || !box.isConnected) { stop(); return; }
     if (box.dataset.v === '2' || document.hidden) return;
-    // slow devices (software WebGL): draw less often rather than freeze the page
-    if (cost > 40 && (skip = (skip + 1) % Math.min(4, Math.ceil(cost / 33))) !== 0) return;
+    // smooth, not jumpy (teacher 2026-12-24: "lagging, not smooth"): every frame is drawn; a slow computer gets a lower drawing
+    // resolution (down to 0.6 px per CSS px) instead of skipped frames; very slow software WebGL still skips some frames
+    DQ.iv = DQ.iv * .9 + Math.min(100, now - (last || now)) * .1;
+    if (++DQ.n > 30) { DQ.n = 0; const pr = R.getPixelRatio(), top = Math.min(window.devicePixelRatio || 1, 2);
+      if ((cost > 24 || DQ.iv > 28) && pr > .6) { R.setPixelRatio(Math.max(.6, pr - .2)); size(); }
+      else if (cost < 9 && DQ.iv < 19 && pr < top) { R.setPixelRatio(Math.min(top, pr + .2)); size(); } }
+    if (cost > 60 && (skip = (skip + 1) % 2) !== 0) return;
     const t0 = performance.now(), dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     { const run = tw; tw = []; const keep = run.filter(t => { const k = clamp((now - t.s) / t.d, 0, 1); if (now < t.s) return true; t.fn(ease(k), k); if (k >= 1) { if (t.done) t.done(); return false; } return true; }); tw = keep.concat(tw); }   // a tween started inside another one (tw gets new entries while this runs) is kept, not lost
     if (ctl) ctl.update();
