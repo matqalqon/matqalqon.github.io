@@ -45,7 +45,15 @@ function physStage(o) {
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   // ---------------------------------------------------------------------------------------------------- labels (HTML, sharp, in the reader's language)
   let LB = [];
-  function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; e.innerHTML = html; ov.appendChild(e); const L = { e, p: pos, on: true }; LB.push(L); return L; }
+  // owner 2026-12-24 (reference photo): a part is named by a pencil number at the end of a leader line, the names are printed on the
+  // page under the figure ("1 wall socket  2 plug ..."); so a tag "N name" shows N on a line from the part and goes to the legend
+  let LK = null;
+  function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true };
+    const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; e.className = 'pl num'; e.textContent = m[1];
+      if (!LK) { LK = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); LK.setAttribute('class', 'plk'); ov.prepend(LK); }
+      L.ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); L.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); L.dot.setAttribute('r', '2.2'); LK.append(L.ln, L.dot); }
+    else e.innerHTML = html;
+    ov.appendChild(e); LB.push(L); return L; }
   const VV = new THREE.Vector3();
   function labels() {
     if (!ov) return; const w = box.clientWidth, h = box.clientHeight;
@@ -53,13 +61,16 @@ function physStage(o) {
     for (const L of LB) {
       const p = typeof L.p === 'function' ? L.p() : L.p; if (!p || !L.on) { L.e.style.opacity = 0; L.vis = false; continue; }
       VV.copy(p).project(cam); L.vis = VV.z < 1 && VV.x > -1.1 && VV.x < 1.1 && VV.y > -1.1 && VV.y < 1.1;
-      L.x = (VV.x + 1) / 2 * w; L.y = (1 - VV.y) / 2 * h; L.e.style.opacity = L.vis ? 1 : 0; if (L.vis) sh.push(L);
+      L.x = (VV.x + 1) / 2 * w; L.y = (1 - VV.y) / 2 * h; L.e.style.opacity = L.vis ? 1 : 0;
+      if (L.ln) { const ax = L.x, ay = L.y, dx = (ax > w * .55 ? 1 : -1) * 46; L.x = ax + dx; L.y = ay - 40; L.ax = ax; L.ay = ay; L.ln.style.opacity = L.dot.style.opacity = L.vis ? 1 : 0; }
+      if (L.vis) sh.push(L);
     }
     // labels never cover each other: a later one moves up past an earlier one
     sh.sort((a, b) => b.y - a.y); const done = [];
     for (const L of sh) { if (!L.w || (L.n = (L.n || 0) + 1) % 40 === 0) { L.w = L.e.offsetWidth || 60; L.h = L.e.offsetHeight || 20; }
       let y = L.y; for (let pass = 0; pass < 5; pass++) { let moved = false; for (const M of done) { if (Math.abs(M.x - L.x) < (M.w + L.w) / 2 + 4 && Math.abs(M.y2 - y) < (M.h + L.h) / 2 + 2) { y = M.y2 - (M.h + L.h) / 2 - 3; moved = true; } } if (!moved) break; }
-      L.y2 = y; done.push(L); L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`; }
+      L.y2 = y; done.push(L); L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      if (L.ln) { const ux = L.x - L.ax, uy = y - L.ay, ul = Math.hypot(ux, uy) || 1; L.ln.setAttribute('x1', L.ax.toFixed(1)); L.ln.setAttribute('y1', L.ay.toFixed(1)); L.ln.setAttribute('x2', (L.x - ux / ul * 13).toFixed(1)); L.ln.setAttribute('y2', (y - uy / ul * 13).toFixed(1)); L.dot.setAttribute('cx', L.ax.toFixed(1)); L.dot.setAttribute('cy', L.ay.toFixed(1)); } }
   }
   // ---------------------------------------------------------------------------------------------------- canvas textures
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.c = c; if (draw) draw(c.getContext('2d'), w, h); return t; }
@@ -76,9 +87,24 @@ function physStage(o) {
   const HULL = new Map();
   function hullMat(th) { if (HULL.has(th)) return HULL.get(th); const m = new THREE.MeshBasicMaterial({ color: 0x2b2b2b, side: THREE.BackSide });
     m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(objectNormal) * ${th.toFixed(4)};`); }; HULL.set(th, m); return m; }
+  // owner 2026-12-24 (reference photo: a white plaster-like apparatus drawn in pencil): every body is shaded by pencil hatching:
+  // lit faces stay paper-white, faces turned from the light get diagonal strokes, the darkest and the shadows cross-hatching.
+  // The strokes are in screen space (HS px apart, like a pencil on the screen's paper) and drawn in the fragment shader.
+  function hatch(m, paperMix = .45) { const dpr = R ? R.getPixelRatio() : 1, HS = (5.5 * dpr).toFixed(2), PM = paperMix.toFixed(2);
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      float lum = dot(gl_FragColor.rgb, vec3(.299, .587, .114));
+      vec2 fc = gl_FragCoord.xy / ${HS};
+      float w = .5 * fwidth(fc.x + fc.y) + .02;
+      float d1 = abs(fract(fc.x + fc.y) - .5), d2 = abs(fract(fc.x - fc.y + .25) - .5), d3 = abs(fract((fc.x + fc.y) * 2. + .5) - .5);
+      float l1 = 1. - smoothstep(.12, .12 + w, d1), l2 = 1. - smoothstep(.12, .12 + w, d2), l3 = 1. - smoothstep(.1, .1 + w * 2., d3);
+      float ink = max(max(l1 * smoothstep(.9, .7, lum), l2 * smoothstep(.66, .46, lum)), l3 * smoothstep(.42, .25, lum));
+      vec3 base = mix(gl_FragColor.rgb, vec3(.975, .97, .955), ${PM} * smoothstep(.2, .7, lum));
+      gl_FragColor.rgb = mix(base, vec3(.2, .2, .22), ink * .7);`); };
+    m.customProgramCacheKey = () => 'hatch' + HS + PM; return m; }
   // sk(geometry, {c: fill colour, op: opacity, ink: false, hull: thickness, thr: edge angle, e: emissive}) -> a group: the body, its ink lines
   function sk(geom, p = {}) {
     const mat = p.mat || new THREE.MeshStandardMaterial({ color: col(p.c || PAPER), roughness: p.r != null ? p.r : .82, metalness: p.m || 0, transparent: p.op != null && p.op < 1, opacity: p.op != null ? p.op : 1, emissive: col(p.e || '#000'), emissiveIntensity: p.ei || 1, side: p.ds ? THREE.DoubleSide : THREE.FrontSide, depthWrite: p.op == null || p.op >= .6 });
+    if (!p.mat && p.hatch !== false && !(p.op != null && p.op < .6) && !p.e) hatch(mat, (p.c || PAPER) === PAPER ? .45 : .15);
     const m = new THREE.Mesh(geom, mat); m.castShadow = p.sh !== false; m.receiveShadow = true;
     const g = new THREE.Group(); g.add(m); g.userData.m = m;
     if (p.ink !== false) g.add(inkOf(geom, p.thr || 28, p.im));
@@ -86,7 +112,8 @@ function physStage(o) {
     return g;
   }
   const at = (obj, x, y, z) => { obj.position.set(x, y, z); return obj; };
-  const box3 = (w, h, d, p) => sk(new THREE.BoxGeometry(w, h, d), p);
+  // boxes have a small chamfer, like the reference's plaster parts (its two edges drawn in ink); very thin plates stay sharp
+  const box3 = (w, h, d, p = {}) => { const m = Math.min(w, h, d); return sk(m > .12 && p.sharp !== true && typeof RoundedBoxGeometry !== 'undefined' ? new RoundedBoxGeometry(w, h, d, 1, Math.min(.07, m * .16)) : new THREE.BoxGeometry(w, h, d), p); };
   const cyl = (rt, rb, h, p = {}) => sk(new THREE.CylinderGeometry(rt, rb, h, p.seg || 40, 1, !!p.open), p);
   const ball = (r, p = {}) => sk(new THREE.SphereGeometry(r, 32, 20), Object.assign({ ink: false, hull: Math.max(.012, r * .06) }, p));
   // a tube along points (wires, rods, tracks)
@@ -200,6 +227,9 @@ function physStage(o) {
     const gr = g.createLinearGradient(0, 0, 90, 0); gr.addColorStop(0, 'rgba(60,40,10,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 90, h);
     g.fillStyle = '#9a8f7a'; g.font = '600 30px Outfit, Arial, sans-serif'; g.textAlign = 'right'; g.fillText(d.kicker2.toUpperCase(), w - 80, 84); g.textAlign = 'left';
     g.strokeStyle = '#d9cfbd'; g.lineWidth = 3; g.beginPath(); g.moveTo(80, 110); g.lineTo(w - 80, 110); g.stroke();
+    if (d.leg && d.leg.length) { const n = d.leg.length, cols = n > 3 ? 2 : 1, rows = Math.ceil(n / cols), cw = (w - 160) / cols, y0 = h - 190 - rows * 50;
+      d.leg.forEach(([k, t], j) => { const x = 80 + Math.floor(j / rows) * cw, y = y0 + (j % rows) * 50; g.fillStyle = '#2b2b2b'; g.font = "700 46px Caveat, 'Segoe Print', cursive"; g.fillText(k, x, y);
+        g.fillStyle = '#3b352c'; g.font = '34px Georgia, serif'; let tt = t; while (g.measureText(tt).width > cw - 70 && tt.length > 4) tt = tt.slice(0, -2); g.fillText(tt === t ? t : tt + '…', x + 36, y); }); }
     g.fillStyle = '#4b4438'; g.font = 'italic 38px Georgia, serif'; wrap(g, d.fig, 80, h - 150, w - 160, 46, 2);
     g.fillStyle = '#9a8f7a'; g.font = '30px Georgia, serif'; g.textAlign = 'center'; g.fillText(String(d.pg + 1), w / 2, h - 36); g.textAlign = 'left';
   }
@@ -221,7 +251,7 @@ function physStage(o) {
     const lp = new THREE.Mesh(pageGeom(), new THREE.MeshStandardMaterial({ map: LT, roughness: .92 })); lp.scale.x = -1; lp.receiveShadow = true; G.add(lp);
     // the left page mirrored: its texture flipped back
     LT.wrapS = THREE.RepeatWrapping; LT.repeat.x = -1;
-    const rp = new THREE.Mesh(pageGeom(), new THREE.MeshStandardMaterial({ map: RT, roughness: .92 })); rp.receiveShadow = true; G.add(rp);
+    const rp = new THREE.Mesh(pageGeom(), hatch(new THREE.MeshStandardMaterial({ map: RT, roughness: .92 }), 0)); rp.receiveShadow = true; G.add(rp);
     // a ribbon bookmark
     const rib = new THREE.Mesh(new THREE.PlaneGeometry(.45, 4), new THREE.MeshStandardMaterial({ color: sem === 2 ? '#2a5ea8' : '#b8892c', roughness: .6, side: THREE.DoubleSide })); rib.rotation.x = -Math.PI / 2; rib.position.set(.35, .27, PD / 2 + 1.4); rib.rotation.z = .12; G.add(rib);
     // the flap on the left page: a sticky paper hinged at its top edge
@@ -250,7 +280,8 @@ function physStage(o) {
     return { kicker: o.course() + ' · ' + (o.lectureNo ? o.lectureNo() : ''), kicker2: tx(W3('Tajriba', 'Опыт', 'Experiment')) + ' ' + (i + 1) + ' / ' + SCN.st.length,
       title: tx(tp.t), sub: tx(st.t), f: tx(st.f || pg.f), fl: tx(W3('Formula', 'Формула', 'Formula')), terms: pg.terms.map(([s, m]) => [s, tx(m)]),
       ql: tx(W3('Savol', 'Вопрос', 'Question')), q: tx(pg.q), opts: pg.opts.map(tx), ok: pg.ok, ans: tx(pg.ans), al: tx(W3('Javob', 'Ответ', 'Answer')), open: BK && BK.open,
-      fig: tx(W3('Rasm', 'Рис.', 'Fig.')) + ' ' + (i + 1) + '. ' + tx(st.t), pg: 2 * (o.pageNo ? o.pageNo() : 1) + 10 };
+      fig: tx(W3('Rasm', 'Рис.', 'Fig.')) + ' ' + (i + 1) + '. ' + tx(st.t), pg: 2 * (o.pageNo ? o.pageNo() : 1) + 10,
+      leg: LB.filter(L => L.num).map(L => [L.num, L.leg]).sort((a, b) => a[0] - b[0]).filter((x, j, A2) => !j || x[0] !== A2[j - 1][0]) };
   }
   function paint(i) { const d = pageData(i); redraw(BK.LT, (g, w, h) => drawLeft(g, w, h, d)); redraw(BK.RT, (g, w, h) => drawRight(g, w, h, d));
     redraw(BK.flT, (g, w, h) => { g.fillStyle = '#f7e7a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a4510'; g.font = 'bold 54px Outfit, Arial, sans-serif'; g.fillText(tx(W3("Javobni ko'rish uchun", 'Поднимите листок,', 'Lift the flap')), 50, 110);
@@ -273,12 +304,12 @@ function physStage(o) {
     shape(0); G.visible = false; if (ov) ov.style.opacity = '0';
     tween(1100, k => shape(k), 0, () => { scene.remove(sheet); g.dispose(); front.dispose(); if (dir < 0) back.dispose(); [mF, mB].forEach(m => m.material.dispose());
       // the apparatus rises out of the right page as a sketch drawn upward
-      G.visible = true; G.scale.set(1, .02, 1); tween(700, e => { G.scale.y = Math.max(.02, e); if (ov) ov.style.opacity = String(e); }); });
+      const S0 = G.userData.S || 1; G.visible = true; G.scale.set(S0, .02 * S0, S0); tween(700, e => { G.scale.y = Math.max(.02, e) * S0; if (ov) ov.style.opacity = String(e); }); });
   }
   let lastPg = null;
   function mount(el, sc) {
     const pg = o.order ? o.order() : 0, same = el.__sc === sc, oldC = BK && !same && lastPg != null ? snap(pg >= lastPg ? BK.RT : BK.LT) : null, dir = lastPg != null && pg < lastPg ? -1 : 1; lastPg = pg;
-    box = el; box.__sc = sc; stop(); tw = []; LB = []; cur = -1; INKS.length = 0;
+    box = el; box.__sc = sc; stop(); tw = []; LB = []; LK = null; cur = -1; INKS.length = 0;
     if (scene) scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (!x || !x.dispose) return; if (x.map) x.map.dispose(); x.dispose(); }); });
     box.querySelectorAll('.h3d,.hls').forEach(e => e.remove());
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov);
@@ -287,8 +318,8 @@ function physStage(o) {
     cam = new THREE.PerspectiveCamera(34, w / h, .1, 400); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08;
     ctl.maxPolarAngle = Math.PI * .43; ctl.minPolarAngle = .12; ctl.minAzimuthAngle = -.9; ctl.maxAzimuthAngle = .9; ctl.screenSpacePanning = true;
     scene = new THREE.Scene(); scene.background = col(o.sem() === 2 ? '#e8e5de' : '#5a3a20'); scene.fog = new THREE.Fog(scene.background, 60, 120);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a70, 1.25));
-    const sun = new THREE.DirectionalLight(0xfff4e2, 2.2); sun.position.set(-9, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a70, .95));   /* softer fill: shadows dark enough to be hatched */
+    const sun = new THREE.DirectionalLight(0xfff4e2, 2.6); sun.position.set(-9, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera; c.left = -16; c.right = 16; c.top = 14; c.bottom = -14; c.far = 80; sun.shadow.bias = -.0005; sun.shadow.radius = 4; scene.add(sun);
     const fill = new THREE.DirectionalLight(0xdfe8ff, .5); fill.position.set(14, 10, -8); scene.add(fill);
     BK = book(o.sem()); scene.add(BK.G);
@@ -298,7 +329,18 @@ function physStage(o) {
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
     const ctx = { G, THREE, V3, num, un, lw, col, sk, at, box3, cyl, ball, tube, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
     const mk = APP[sc.a]; A = mk ? mk(ctx) : { go() {} };
-    HOME = Object.assign({ pos: V3(-.2, 23.8, 17.8), tgt: V3(-.2, .3, 1.0), min: 8, max: 36 }, A.home || {});
+    // the apparatus stands on a white base board (owner's reference photo): sized to its parts at the first step, kept clear of the legend
+    { api.go(0, 0); G.updateMatrixWorld(true); const mn = V3(1e9, 1e9, 1e9), mx = V3(-1e9, -1e9, -1e9), bb = new THREE.Box3();
+      G.traverse(q => { if (!q.isMesh || !q.geometry) return; for (let v = q; v && v !== G; v = v.parent) if (!v.visible) return; q.geometry.computeBoundingBox(); bb.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld); bb.min.sub(G.position); bb.max.sub(G.position); mn.min(bb.min); mx.max(bb.max); });
+      // owner 2026-12-24: "make those models bigger, the right side looks empty": each apparatus is scaled (up to 1.6 times) to fill the
+      // page above the legend (x -5..5, z -6.6..3.6), centred there
+      if (mx.x > mn.x && !(A.board === false)) { const S = clamp(Math.min(9.4 / (mx.x - mn.x + .4), 9.6 / (mx.z - mn.z + .4), 6.5 / Math.max(.5, mx.y)), 1, 1.6);
+        const cx = (mn.x + mx.x) / 2, cz = (mn.z + mx.z) / 2, X0 = -5, X1 = 5, Z0 = -6.6, Z1 = 3.6;
+        const ox = clamp(-cx * S, X0 - mn.x * S + .3, X1 - mx.x * S - .3), oz = clamp(-1.5 - cz * S, Z0 - mn.z * S + .3, Z1 - mx.z * S - .3);
+        G.scale.setScalar(S); G.position.x += isFinite(ox) ? ox : 0; G.position.z += isFinite(oz) ? oz : 0; G.userData.S = S;
+        const x0 = Math.max(X0, mn.x * S + ox - .6), x1 = Math.min(X1, mx.x * S + ox + .6), z0 = Math.max(Z0, mn.z * S + oz - .6), z1 = Math.min(Z1, mx.z * S + oz + .6);
+        if (x1 - x0 > 1 && z1 - z0 > 1) { const TH = .3, bd = box3(x1 - x0, TH, z1 - z0, { thr: 10 }); bd.position.set(((x0 + x1) / 2 - ox) / S, (-TH / 2 + .01) / S, ((z0 + z1) / 2 - oz) / S); bd.scale.set(1 / S, 1 / S, 1 / S); G.add(bd); G.position.y += TH; } } }
+    HOME = Object.assign({ pos: V3(-1.2, 22.5, 19.5), tgt: V3(2.2, 1.2, .8), min: 8, max: 34 }, A.home || {});
     cam.position.copy(HOME.pos); ctl.target.copy(HOME.tgt); fitCam(); const a = cam.aspect, k = a < 1.25 ? clamp(1.25 / a, 1, 1.9) : 1; cam.position.copy(HOME.tgt.clone().add(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(k)));
     // panning stays over the book
     ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, -6, 9), cz = clamp(t.z, -5, 5), cy = clamp(t.y, 0, 5); if (cx !== t.x || cz !== t.z || cy !== t.y) { const d = V3(cx - t.x, cy - t.y, cz - t.z); t.add(d); cam.position.add(d); } });

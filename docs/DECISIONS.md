@@ -409,3 +409,12 @@ The constraints behind most choices:
   and asked for countries painted in their flags rather than flags on poles, without the blue ring, with a real space background.
 - **Alternatives:** stacking separate storey boxes (looked like toys); a drawn starfield (rejected as not real).
 - **Expected:** a realistic, readable scene; about 7 MB of models, loaded only when the topic opens.
+
+## Physics: a pencil-hatched look for every apparatus (2026-12-24)
+- **What:** a fragment-shader hatching (`hatch()` in `app/physics/phys_stage.js`): strokes in screen space whose density follows the lit
+  brightness; a base board sized to the apparatus; automatic scaling to fill the page; numbered tags drawn as pencil numbers
+  (Caveat, Google Fonts) on SVG leader lines, their names printed as the figure's legend; boxes chamfered (RoundedBoxGeometry).
+- **Why:** the teacher's reference (a white plaster-like apparatus drawn in pencil on an open book) and "too simple, too small,
+  the right page is empty".
+- **Alternatives:** a post-processing sketch filter (costlier on phones, blurs the text); hand-drawn textures per part (no shading).
+- **Expected:** all 30 apparatus share the look at once; per-lecture detail is added next.
