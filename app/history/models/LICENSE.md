@@ -22,6 +22,7 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | sprout.js | Seed | alecz1k | https://sketchfab.com/3d-models/seed-5f247d832906402fb71c4af5cba5843d |
 | kalon.js | Minaret Kalon of Bukhara (simplified, untextured; coloured as baked brick in the page) | antoine.moulin | https://sketchfab.com/3d-models/minaret-kalon-of-bukhara-27153e5e640a4bb39ad202535ae8a684 |
 | fort.js | Mudbrick Fort (Arabian) (simplified, textures 512 px) | IdkCallMeJunia | https://sketchfab.com/3d-models/mudbrick-fort-arabian-9f11f998dd9844cbba4d9f6176ba286c |
+| cashb.js | Cash bundle | Vincent.Corleone | https://sketchfab.com/3d-models/cash-bundle-19c1558f1bbb403b943f338a9a70da89 |
 | jclass.js | Modular Classroom Preview (simplified) | lazarys | https://sketchfab.com/3d-models/modular-classroom-preview-3ecfa670dbd946ec80b49d7df74ab453 |
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |

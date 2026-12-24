@@ -2211,6 +2211,9 @@
     const desk = new THREE.Mesh(new THREE.BoxGeometry(W + 16, 1.2, 18), new THREE.MeshStandardMaterial({ map: marble, roughness: .25, metalness: .05 })); desk.position.y = -.6; desk.receiveShadow = true; s.add(desk);
     const edgeB = new THREE.Mesh(new THREE.BoxGeometry(W + 16.4, .3, 18.4), mat('#b48a3c', { metalness: .8, roughness: .3 })); edgeB.position.y = -1.3; s.add(edgeB);
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(W + 80, 60), new THREE.MeshStandardMaterial({ map: woodTex('#c79a68', '#8f6540'), roughness: .7 })); wall.position.set(0, 18, -14); s.add(wall);
+    // a dark parquet floor below the table, so no empty white shows under it
+    { const ft = woodTex('#6e4a2c', '#4a2f1a'); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(6, 6); const fl = new THREE.Mesh(new THREE.PlaneGeometry(W + 120, 120), new THREE.MeshStandardMaterial({ map: ft, roughness: .55 })); fl.rotation.x = -PI / 2; fl.position.set(0, -9, 30); fl.receiveShadow = true; s.add(fl);
+      const leg = mat('#b48a3c', { metalness: .8, roughness: .3 }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b2]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 7.6, 12), leg); l.position.set(a * (W / 2 + 6), -5.2, b2 * 7.6); s.add(l); }); }
     const note = canvasTex(512, 218, (g, w, h) => { g.fillStyle = '#d9e6cf'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3f6b45'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); g.lineWidth = 2; g.strokeRect(22, 22, w - 44, h - 44);
       for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(63,107,69,${.05 + Math.random() * .08})`; g.beginPath(); g.ellipse(w / 2, h / 2, 40 + k * 5, 20 + k * 2.5, 0, 0, 6.283); g.stroke(); }
       g.fillStyle = '#2f5636'; g.font = `900 46px ${FONT}`; g.textAlign = 'left'; g.fillText('100', 34, 70); g.textAlign = 'right'; g.fillText('100', w - 34, h - 34);
@@ -2225,12 +2228,23 @@
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), O = new THREE.Vector3(1, 1, 1);
     function put(st) { const full = Math.floor(st.f), frac = st.f - full, nn = Math.min(st.c, Math.ceil(st.f)); st.im.count = st.band.count = nn;
       for (let j = 0; j < nn; j++) { const [dx, dz, r] = st.jit[j], drop = j === full ? (1 - frac) : 0, y = th / 2 + j * th + drop * drop * 10; V.set(st.x + dx, y, dz); Q.setFromEuler(E.set(0, r + drop * 1.2, 0)); M.compose(V, Q, O); st.im.setMatrixAt(j, M); st.band.setMatrixAt(j, M); }
-      st.im.instanceMatrix.needsUpdate = st.band.instanceMatrix.needsUpdate = true; st.top.visible = st.on && st.f >= st.c - .01; }
+      st.im.instanceMatrix.needsUpdate = st.band.instanceMatrix.needsUpdate = true; st.top.visible = !real && st.on && st.f >= st.c - .01; }
+    // owner 2026-12-24 ("what kind of money models and designs... they suck"): a real $100 bundle with its paper band (Sketchfab,
+    // CC BY) replaces the drawn bundle; its geometry is baked to the bundle's size and drawn instanced, one per layer of a stack
+    let real = false;
+    model('cashb').then(M => { let mesh = null; M.updateMatrixWorld(true); M.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
+      const geo = new THREE.BufferGeometry();
+      for (const [nm, a] of Object.entries(mesh.geometry.attributes)) { const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) f[i * a.itemSize + j] = a.getComponent(i, j); geo.setAttribute(nm, new THREE.BufferAttribute(f, a.itemSize)); }
+      if (mesh.geometry.index) geo.setIndex(Array.from(mesh.geometry.index.array));
+      geo.applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+      const swap = sz.z > sz.x; geo.translate(-c.x, -c.y, -c.z); if (swap) geo.rotateY(PI / 2); geo.scale(BW / Math.max(sz.x, sz.z), th / sz.y, BD / Math.min(sz.x, sz.z)); geo.computeVertexNormals();
+      const mt = [].concat(mesh.material)[0]; mt.roughness = .75; real = true;
+      S.forEach(st => { st.im.geometry = geo; st.im.material = mt; st.band.visible = false; st.top.visible = false; }); }).catch(() => {});
     const Ls = barLabels(sc, k => new THREE.Vector3(S[k].x, S[k].f * th + 2, 0), k => new THREE.Vector3(S[k].x, .1, 3.4));
     unitLab(sc, new THREE.Vector3(-W / 2 - 1, BMAX * th + 3.5, 0));
     function go(i, dur = 1300) { const on = onB(sc, i);
       S.forEach((st, k) => { const want = on.has(k); if (want === st.on) return; st.on = want; const a = st.f, z = want ? st.c : 0; tween(want ? 700 + st.c * 90 : 700, q => { st.f = a + (z - a) * q; put(st); Ls[k].Lv.a = want ? q : 1 - q; Ls[k].Ln.a = want ? .5 + .5 * q : 1 - .5 * q; }, want ? 220 * k : 0); });
-      if (i === 0 || dur === 0) { const [p, t] = frontCam(W, BMAX * th, 0, .35); camAt(p, t, dur); }
+      if (i === 0 || dur === 0) { const [p, t] = frontCam(W * .9, BMAX * th * .8, 0, .62); camAt(p, t, dur); }
     }
     function tick(t) { S.forEach((st, k) => { if (!st.top.visible) return; const q = (t * .9 + k * .37) % 1, a = q < .5 ? Math.sin(q * 2 * PI) * 1.3 : 0;
       st.top.position.set(st.x + st.jit[st.c - 1][0] - Math.cos(a) * BW / 2 + BW / 2, st.c * th + .02 + Math.sin(a) * BW / 2 * .35, st.jit[st.c - 1][1]); st.top.rotation.set(-PI / 2, -a * .35, 0); }); }
