@@ -61,12 +61,15 @@ if (!B.S.seen) B.S.seen = {};
 
 function renderList() {
   let h = '', ch = 0;
+  // the teacher's lock: a small padlock, shut and grey when the topic is closed to students, open and green when it is open
+  // (owner 2026-12-24: the worded pills were too big and covered the titles; the words stay in the tooltip)
+  const padlock = shut => `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="${shut ? 'M8 11V8a4 4 0 0 1 8 0v3' : 'M8 11V8a4 4 0 0 1 7.6-1.7'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="currentColor"/></svg>`;
   TOPICS.forEach((t, i) => {
     if (t.ch !== ch) { ch = t.ch; const chIds = TOPICS.filter(x => x.ch === ch).map(x => x.id), allOpen = chIds.every(id => !isLocked(id));
-      h += `<div class="chh"><i style="background:${t.col}"></i><span style="flex:1">${ROMAN[ch]} · ${tx(CHS[ch])}</span>${LOCK.teacher ? `<span class="chk${allOpen ? ' open' : ''}" role="button" tabindex="0" data-ch="${ch}" title="${allOpen ? u('lockCh') : u('openCh')}">${allOpen ? '● ' + u('pO') : '🔒 ' + u('pC')}</span>` : ''}</div>`; }
+      h += `<div class="chh"><i style="background:${t.col}"></i><span style="flex:1">${ROMAN[ch]} · ${tx(CHS[ch])}</span>${LOCK.teacher ? `<span class="chk${allOpen ? ' open' : ''}" role="button" tabindex="0" data-ch="${ch}" title="${allOpen ? u('lockCh') : u('openCh')}">${padlock(!allOpen)}</span>` : ''}</div>`; }
     const lk = isLocked(t.id);
     h += `<button class="ti${i === cur ? ' on' : ''}${lk ? ' locked' : ''}" data-i="${i}" style="--tc:${t.col}"><span class="orb">${lk && !LOCK.teacher ? '🔒' : t.id}</span><span style="min-width:0"><b>${tx(t.t)}</b><small>${lk && !LOCK.teacher ? u('lockedS') : tx(t.sub)}</small></span>`
-      + (LOCK.teacher ? `<span class="lk${lk ? '' : ' open'}" role="button" tabindex="0" data-id="${t.id}" title="${lk ? u('openT') : u('lockT')}">${lk ? '🔒 ' + u('pC') : '● ' + u('pO')}</span>` : (lk ? '<span class="lk2">🔒</span>' : '')) + `<span class="vtag">${u('sel')}</span></button>`;
+      + (LOCK.teacher ? `<span class="lk${lk ? '' : ' open'}" role="button" tabindex="0" data-id="${t.id}" title="${lk ? u('openT') : u('lockT')}">${padlock(lk)}</span>` : (lk ? '<span class="lk2">🔒</span>' : '')) + `<span class="vtag">${u('sel')}</span></button>`;
     if (i === cur && !(lk && !LOCK.teacher) && t.plan.length) {
       const S = t.sec || [];
       h += `<ol class="tplan" style="--tc:${t.col}">${t.plan.map(p => { const j = S.findIndex(x => x.n === p.n), tg = isTaught(t.id, p.n);
@@ -269,7 +272,7 @@ function renderHome() {
   const acc = A && A.sb && A.ready, user = acc && A.user, cls = user && A.cls;
   if (homeCh === null) homeCh = t.ch;
   const tile = (id, ic, h, p, extra) => `<button class="tile${extra || ''}" id="${id}"><span class="ic">${ic}</span><span class="tx"><b></b><small></small></span>${p === null ? '' : '<span class="ar">›</span>'}</button>`;
-  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b></div></div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
+  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b></div></div><div class="hlang" role="group" aria-label="Til / Язык / Language">${['uz', 'ru', 'en'].map(l => `<button data-hl="${l}" class="${B.LANG === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
     + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx"><small>${ht('cont')}</small><b>§ ${t.id} · ${B.esc(tx(t.t))}</b><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i><small>${ht('expl')(nSeen)}</small></span></button>`
     + (acc ? tile('homeK', '👥') : '') + (user ? tile('homeW', '📚') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
     // the subjects (owner, 2026-12-21): a card for each; the chosen one shows its own topics below it
@@ -280,8 +283,9 @@ function renderHome() {
       + (SUBJC && SUBJC.phys ? `<button class="sjb phys${SUBJ.v === 'phys' ? ' on' : ''}" id="homePT" data-subj="phys" aria-pressed="${SUBJ.v === 'phys'}"><span class="ic">⚛️</span><span class="tx"><b>${ht('physH')}</b><small>${ht('physS')}</small><i><em style="width:${subPct('phys')}%"></em></i></span><span class="ar">${SUBJ.v === 'phys' ? '▾' : '▸'}</span></button>` : '') + `</div>` : '')
     + (HAS_BODY && HISTC && SUBJ.v === 'hist' ? `<h3 class="hsec">🏛️ ${ht('histH')} · ${ht('topics')}</h3><p class="hnote">${ht('histC')}</p>` + courseRows('hist', 'history.html') : '')
     + (HAS_BODY && SUBJC && SUBJC.phys && SUBJ.v === 'phys' ? `<h3 class="hsec">⚛️ ${ht('physH')} · ${ht('topics')}</h3><p class="hnote">${ht('physC')}</p>` + courseRows('phys', 'physics.html') : '')
-    + (HAS_BODY && SUBJ.v === 'bio' ? `<section class="sj bio"><div class="tiles"><a class="tile" id="homeBio" href="body.html"><span class="ic">🧠</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeLib" href="organs.html"><span class="ic">🔬</span><span class="tx"><b>${ht('lib')}</b><small>${ht('libP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeDent" href="dental.html"><span class="ic">🦷</span><span class="tx"><b>${ht('dent')}</b><small>${ht('dentP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeCell" href="cells.html"><span class="ic">🧫</span><span class="tx"><b>${ht('cell')}</b><small>${ht('cellP')}</small></span><span class="ar">›</span></a></div></section>`
-      + `<h3 class="hsec">🧬 ${ht('bioH')} · ${ht('topics')}</h3><p class="hnote">${ht('bioC')}</p>` + courseRows('bio', 'biology.html') : '')
+    + (HAS_BODY && SUBJ.v === 'bio' ? `<section class="sj bio"><div class="tiles"><a class="tile" id="homeBio" href="body.html"><span class="ic">🧠</span><span class="tx"><b>${ht('bio')}</b><small>${ht('bioP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeLib" href="organs.html"><span class="ic">🔬</span><span class="tx"><b>${ht('lib')}</b><small>${ht('libP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeDent" href="dental.html"><span class="ic">🦷</span><span class="tx"><b>${ht('dent')}</b><small>${ht('dentP')}</small></span><span class="ar">›</span></a><a class="tile" id="homeCell" href="cells.html"><span class="ic">🧫</span><span class="tx"><b>${ht('cell')}</b><small>${ht('cellP')}</small></span><span class="ar">›</span></a></div>`
+      // owner 2026-12-24: the courses (Botanika, anatomy, Metodika, dentistry) sit inside the biology box, under its tiles
+      + `<h3 class="hsec">🧬 ${ht('bioH')} · ${ht('topics')}</h3><p class="hnote">${ht('bioC')}</p>` + courseRows('bio', 'biology.html') + `</section>` : '')
     + (HAS_BODY && SUBJ.v !== 'math' ? '' : `<h3 class="hsec">∫ ${ht('math')} · ${ht('topics')}</h3>`
     + chs.map(ch => { const ids = TOPICS.filter(x => x.ch === ch), n = ids.filter(x => seen[x.id]).length, open = ch === homeCh;
       return `<section class="hch${open ? ' open' : ''}"><button class="chb" data-ch="${ch}" aria-expanded="${open}"><span class="rn">${ROMAN[ch]}</span><span class="nm">${B.esc(tx(CHS[ch]))}</span><i><em style="width:${Math.round(n / ids.length * 100)}%"></em></i><span class="ct">${n} / ${ids.length}</span><span class="cv">${open ? '▾' : '▸'}</span></button>`
@@ -301,6 +305,7 @@ function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') 
 $('homeP').addEventListener('click', e => {
   const sb = e.target.closest('.sjb'); if (sb) { SUBJ.v = SUBJ.v === sb.dataset.subj ? 'none' : sb.dataset.subj; renderHome(); return; }   // a subject card shows its topics; pressed again, it hides them (owner, 2026-12-21)
   if (e.target.closest('#homeX') || e.target.closest('#homeC')) { closeHome(); return; }
+  { const hl = e.target.closest('[data-hl]'); if (hl) { const lb = document.querySelector(`.brand .lang button[data-l="${hl.dataset.hl}"]`); if (lb) lb.click(); renderHome(); return; } }   // the home page's own UZ / RU / EN
   if (e.target.closest('#homeS')) { openSettings(); return; }
   if (e.target.closest('#homeW')) { location.href = 'homework.html'; return; }
   if (e.target.closest('#homeP2')) { let A = null; try { A = ACC; } catch (_) {} location.href = A && A.user ? 'admin.html' : 'login.html?go=google&next=home'; return; }

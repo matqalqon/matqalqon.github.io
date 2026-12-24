@@ -258,6 +258,14 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [ ] **Still in the queue (the teacher, 2026-12-23):** yot.4 again (brighter wood, no red tower, fewer dried-land basemaps, a new referendum chart); yot.5 the protocol's route and the CEC building, the city, the chamber (darker, real seats, seated deputies, a speaker), steps 7–10; yot.1 real historic places; yot.6 trees, trains, mirrored years, topic models; yot.2 the frame round the book; yot.3 stickers, texts, light; yot.7 medals; yot.8 a real Earth, space, flags, Africa and Oceania; yot.9 five initiatives, the mountain; battles: no zoom out of the field.
 
 
+### Work queue (2026-12-24, the teacher's photo batch 4)
+- [x] Maths topic list: the teacher's lock is a small padlock (shut and grey = closed to students, open and green = open; the words
+  stay in its tooltip), so the titles fit again; the chapter lock the same.
+- [x] Home: the biology courses (Botanika, anatomy, Metodika, dentistry) sit inside the biology box under its four tiles; the home page
+  has its own UZ / RU / EN switch at the top.
+- [ ] Cell architecture: models like the teacher's photos (a 3D-printed plant cell, cut-open animal and human cells, a cut neutrophil,
+  a teaching neuron, a bead DNA), and two new cells, a cancer cell and a human cell, with sourced facts.
+
 ### Work queue (2026-12-23)
 Done in this change: the four battles of yot.10 rewritten step by step (armies keep ranks and meet front to front, losses stay, the fallen
 lie where they fell, panels on their army's side, the Tatar card moves to Temur, Jaloliddin leaps into the Indus, Shirak in orange,
