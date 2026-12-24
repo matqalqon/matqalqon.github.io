@@ -325,7 +325,7 @@ async def composer(b):
     check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
           and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    check('home: four subject cards (Mathematics, Biology, History, Physics), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 4 and await pg.locator('#homeP .sjb.math.on').count() == 1
+    check('home: five subject cards (Mathematics, Biology, History, Physics, Computer literacy), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 5 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
     await pg.click('#homePT'); await pg.wait_for_timeout(200)
     check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)

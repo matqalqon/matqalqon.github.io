@@ -371,7 +371,9 @@ const RC = new THREE.Raycaster(), PT = new THREE.Vector2();
 function pickAt(cx, cy, list) { const b = R.domElement.getBoundingClientRect(); PT.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1); RC.setFromCamera(PT, CAM); return RC.intersectObjects(list, true); }
 function zoneHits(cx, cy, part) {
   const list = W.hit.filter(b => { const z = W.zones[b.userData.zone]; if (!b.parent || !isLive(b)) return false; if (!z.need()) return false; return part ? (z.accepts.includes(part)) : z.click; });
-  return pickAt(cx, cy, list).map(h => h.object.userData.zone).filter(Boolean);
+  // of the boxes under the pointer, the one whose centre is nearest on screen comes first (side-by-side RAM slots overlap on screen)
+  const r = R.domElement.getBoundingClientRect(), sd = z => { const p = zw(z).project(CAM); return Math.hypot(r.left + (p.x + 1) / 2 * r.width - cx, r.top + (1 - p.y) / 2 * r.height - cy); };
+  return [...new Set(pickAt(cx, cy, list).map(h => h.object.userData.zone).filter(Boolean))].sort((a, b) => sd(a) - sd(b));
 }
 function isLive(o) { for (let p = o.parent; p; p = p.parent) if (p === SC) return true; return false; }
 function partAt(cx, cy) {
@@ -424,7 +426,8 @@ function fly(obj, dist, quick) {
   SC.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(obj).getCenter(V());
   const dir = HOME.pos.clone().sub(HOME.tgt).normalize(); if (obj === W.zones.cover0?.box || obj === W.zones.cover1?.box || obj === W.zones.inlet?.box || obj === W.zones.psusw?.box) dir.set(-.75, .45, .5).normalize();
   else if (Math.abs(c.x) < 26 && Math.abs(c.z) < 13 && c.y > 2 && c.y < 50) dir.set(.34, .36, 1).normalize();   // inside the case: through the open glass side, not through the top
-  const p1 = c.clone().addScaledVector(dir, dist * 2.05), p0 = CAM.position.clone(), t0 = CT.target.clone();
+  // a narrow (phone) screen: back off so the width fits
+  const p1 = c.clone().addScaledVector(dir, dist * 2.05 * Math.max(1, 1.3 / CAM.aspect)), p0 = CAM.position.clone(), t0 = CT.target.clone();
   if (quick) { CAM.position.copy(p1); CT.target.copy(c); return need(); }
   tween(900, t => { const k = ease(t); CAM.position.lerpVectors(p0, p1, k); CT.target.lerpVectors(t0, c, k); });
 }

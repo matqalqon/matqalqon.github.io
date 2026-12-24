@@ -364,6 +364,36 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   (no soil strata); glob14 the museum table, closer; glob15 a railway look (each route laid sleeper by sleeper, a locomotive running
   on it, on the Central Asia map) and stone pillars for its events. No look is used more than twice in the course.
 
+### Work queue (2026-12-24, the teacher's batch 11: 19 photos) — next, after the PC builder
+Globallashuv:
+- [ ] glob.1 (globe): lagging, not smooth: make it smooth.
+- [ ] glob.3 (airport board): lagging strongly: make it smooth.
+- [ ] glob.5 (port): the ship, containers and container crane are bad: much better models.
+- [ ] glob.8 (cards on a green table): the card design was already used twice: a different idea.
+- [ ] glob.9 (jigsaw, steps 2 and 4): unclear, nothing is explained, too bright: new animation and design ideas.
+- [ ] glob.9 step 5 (mountain walk): replace the mountain walking for good (asked many times): a different idea.
+- [ ] glob.10 (round table): better background, tables, chairs and everything; better animations.
+- [ ] glob.11 (heritage pedestal): remove this concept completely; a different idea.
+- [ ] glob.13 (jigsaw again): this concept was used and disliked: something unique, no jigsaw.
+- [ ] glob.14 (flags on a rail line): redo: a better route idea with trucks and trains, better models of flags, trains, trucks, a more beautiful background.
+- [ ] glob.15 (continuation of glob.14): redo too, a good idea, good models, animations.
+Physics:
+- [ ] Blurry text on the pages (photos 13, 14, and all of semester 2): make every text crystal clear in every topic.
+- [ ] 14-lecture uniform field: lagging and not doing anything.
+- [ ] 6-lecture spectrometer: where does the light go? Show the light path.
+- [ ] The photoelectric effect / work function (photos 17-18): no colour explanations, bouncing incorrectly: a precise animation.
+- [ ] The mass defect (photo 19): the board hides the background animation; fix design and positions.
+- The teacher: "animations should be very precise and accurate and entertaining."
+
+### Computer literacy (2026-12-24): the 3D PC builder
+- ✅ `pc.html`: a new subject on the home page (*Fanlar → Kompyuter savodxonligi*) from the owner's PDF spec and reference video.
+- ✅ 17 parts with what they do, specs and prices (launch prices for the CPU and GPU, "≈" street prices for the rest, December 2026; the teacher should check them).
+- ✅ Explore (the built PC, click any part), Lesson (10 steps, hints: where and how), Test (no hints; used parts leave the list; *Yakunlash* checks 18 points and boots the PC).
+- ✅ Style like the reference (owner: "I want the style to be like in the 2nd photo"): toon colours, ink outlines, cream blueprint, a long lens.
+- ✅ The motherboard is 1.9x on the bench and real size in the case (owner's request).
+- ✅ Checked in the browser: all 10 lessons played through, the test built in full scores 18/18. `tests/check_pc.py` in CI.
+- [ ] Next: the owner's review; phone layout check; smaller textures if loading is slow (about 9 MB of models).
+
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
 - [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each
