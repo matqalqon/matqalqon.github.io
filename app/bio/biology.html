@@ -152,7 +152,7 @@ const hasDraw = tp => !!(tp.scene || tp.frame || tp.dent);
 function renderList() {
   const yrs = [...new Set(BIO.courses.map(c => c.year))].sort((a, b) => (a || 9) - (b || 9));
   $('list').innerHTML = yrs.map(y => `<div class="yr">${y ? esc(u('year').replace('{n}', y)) : esc(u('extra'))}</div>` + BIO.courses.map((c, ci) => c.year !== y ? '' : (() => {
-    const on = ci === ST.c, info = [c.sem ? u('sem').replace('{n}', c.sem) : '', c.code, `${c.topics.length} ${u('topics')}`].filter(Boolean).join(' · ');
+    const on = ci === ST.c && !ST.shut, info = [c.sem ? u('sem').replace('{n}', c.sem) : '', c.code, `${c.topics.length} ${u('topics')}`].filter(Boolean).join(' · ');
     return `<button class="crs${on ? ' on' : ''}" data-c="${ci}" aria-expanded="${on}"><span class="ic">${c.ic}</span><span><b>${esc(tx(c.t))}</b><small>${esc(info)}</small><span class="tg ${c.src}">${esc(u(c.src === 'prog' ? 'prog' : c.src))}</span></span><span class="cv">${on ? '▾' : '▸'}</span></button>`
       + (on ? `<div class="tis">${c.topics.map((t, k) => `<button class="ti${k === ST.k ? ' on' : ''}" data-k="${k}"><em>${k + 1}</em><span>${esc(tx(t.t))}</span></button>`).join('')}</div>` : '');
   })()).join('')).join('');
@@ -279,7 +279,7 @@ document.addEventListener('click', e => {
   if (d.cut) { ST.cut = ST.cut == null ? 0.5 : null; const ps = window.MQDRAW && window.MQDRAW.plant; if (ps) ps.setCut(ST.cut); drawUI(TP()); return; }
   if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
   if (d.plus) { e.stopPropagation(); openM(d.plus, true); return; }
-  if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { ST.c = ci; renderList(); return; } go(ci, 0); return; }
+  if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { ST.shut = !ST.shut; renderList(); return; } ST.shut = false; go(ci, 0); return; }
   if (d.k !== undefined) { go(ST.c, +d.k); return; }
   if (d.x) { ST.open = ST.open.filter(m => m !== d.x); if (!ST.open.length) ST.open = ['why']; renderHead(); renderPanes(); return; }
   if (d.toc !== undefined) { const i = +d.toc; if (!ST.open.includes('th')) ST.open = ST.open.length >= 2 ? ['th'] : [...ST.open.filter(m => m !== 'why'), 'th']; renderHead(); renderPanes();

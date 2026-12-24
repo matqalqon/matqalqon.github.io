@@ -158,7 +158,7 @@ const MISS = [['why', '💡', '#ff8a3d'], ['th', '📖', '#2f6fb5'], ['dr', '�
 const mName = m => u(m === 'th' ? 'theory' : m === 'dr' ? 'draw' : m === 'qz' ? 'quiz' : m === 'ex' ? 'ex' : 'why');
 // ---------- the list: the two semesters, then their lectures ----------
 function renderList() {
-  $('list').innerHTML = PHYS.courses.map((c, ci) => { const on = ci === ST.c;
+  $('list').innerHTML = PHYS.courses.map((c, ci) => { const on = ci === ST.c && !ST.shut;
     return `<button class="crs${on ? ' on' : ''}" data-c="${ci}" aria-expanded="${on}"><span class="ic">${c.ic}</span><span><b>${esc(tx(c.t))}</b><small>${c.topics.length} ${esc(u('topics'))}</small></span><span class="cv">${on ? '▾' : '▸'}</span></button>`
       + (on ? `<div class="tis">${c.topics.map((t, k) => { const q = ST.quiz[c.id + k]; return `<button class="ti${k === ST.k ? ' on' : ''}" data-k="${k}"><em>${k + 1}</em><span>${esc(tx(t.t))}</span>${q ? `<span class="tq">${q}</span>` : ''}</button>`; }).join('')}</div>` : ''); }).join('');
   const on = $('list').querySelector('.ti.on'); if (on) on.scrollIntoView({ block: 'nearest' });
@@ -294,7 +294,7 @@ document.addEventListener('click', e => {
   if (t.classList.contains('pp')) { if (!ST.play && IDX >= steps().length - 1) goG(0); setPlay(!ST.play); return; }
   if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
   if (d.plus) { e.stopPropagation(); openM(d.plus, true); return; }
-  if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { renderList(); return; } go(ci, 0); return; }
+  if (d.c !== undefined) { const ci = +d.c; if (ci === ST.c) { ST.shut = !ST.shut; renderList(); return; } ST.shut = false; go(ci, 0); return; }
   if (d.k !== undefined) { go(ST.c, +d.k); return; }
   if (d.x) { ST.open = ST.open.filter(m => m !== d.x); if (!ST.open.length) ST.open = ['why']; renderHead(); renderPanes(); return; }
   if (d.toc !== undefined) { const i = +d.toc; if (!ST.open.includes('th')) ST.open = ST.open.length >= 2 ? ['th'] : [...ST.open.filter(m => m !== 'why'), 'th']; renderHead(); renderPanes();

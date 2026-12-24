@@ -300,6 +300,14 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
       orange and empty; the course list's open dropdown must close on a second click.
     - Dentistry: replace the purple and yellow balls with proper things on every page; "next" must advance past slide 1.
     - A small Biology section "Cell architecture": plant cell, animal cell, white blood cell, neuron, DNA (the owner's video).
+    - [x] The course dropdown closes on a second click (biology, physics, history).
+    - [x] Dentistry: the balls are now bacteria (chains of cocci in slime, rods with a flagellum), H⁺ ions, teardrop drops, an
+      anaesthetic haze, enamel dust; the masseter is a spindle. "Next" advanced on every page tested (could not reproduce slide 1 repeating).
+    - [x] Root: a real root system (X-ray CT of a wheat seedling, CC BY, first chip) before the carrot.
+    - [x] Step animations (STEPS in `content/bio/plant_parts.py`, the steps listed beside the drawing): cell (7: wall, nucleus → mRNA,
+      ER → Golgi → vesicle, photosynthesis, respiration and ATP, vacuole turgor, streaming), root (6 zones), stem (5: bark, water up,
+      sugar down, cambium, annual rings), leaf (5: light, CO₂ in, sugar to the vein, O₂ out, the stoma closes).
+    - [ ] Step animations still to do: tissues, xylem/phloem, flower (double fertilisation), seed, algae, fungi, fern; module 2.
     ## Physics (owner 2026-12-23, two videos) — DONE (both semesters, 30 lectures)
     - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
       apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.

@@ -80,10 +80,58 @@ function plantStage(lab, opt = {}) {
       A('wall', V3(W / 2, H / 2 - 0.25, D / 2 - 0.1)); A('memb', V3(W / 2 - 0.08, -H / 2 + 0.2, D / 2 - 0.08)); A('vac', V3(0.4, 0.05, 0.4)); A('nuc', env); A('nucl', nucl); A('chl', chl[4].c); A('mito', mit[0].m);
       A('er', V3(-0.5, 0.55, 0.15)); A('golgi', gol); A('ribo', ribF[3]); A('cyto', V3(-1.0, -0.55, 0.5));
       S.userData.cam = { pos: [0.6, 1.3, 4.0], target: [0, 0, 0] };
-      return t => { chl.forEach(o => { const a = o.a + t * 0.3; o.c.position.set((0.98 * Math.cos(a) + 0.12) * o.r, 0.58 * Math.sin(a) * o.r, o.z); o.c.rotation.set(0.3, a, a * 0.5); });
-        mit.forEach(o => { const a = o.a - t * 0.18; o.m.position.set(0.92 * Math.cos(a), 0.52 * Math.sin(a), o.z); o.m.rotation.set(a, 0, a + 1); });
+      // the cell at work, step by step (STEPS.cell in content/bio/plant_parts.py): each step lights its organelle and moves
+      // the real cargo — mRNA out of a nuclear pore, a protein vesicle ER -> Golgi -> membrane, light into a chloroplast and
+      // sugar out, sugar into a mitochondrion and ATP out, water into the vacuole (turgor), then the streaming cytoplasm
+      const P = ['c_wall', 'c_nuc', 'c_prot', 'c_photo', 'c_resp', 'c_vac', 'c_stream'], at0 = [0, 0.14, 0.28, 0.43, 0.57, 0.71, 0.85];
+      S.userData.steps = P; S.userData.at = at0; S.userData.dur = 42;
+      const tag = (txt, col, h) => { const tx = ctex(256, 96, (g, w, hh) => { g.font = '700 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.strokeText(txt, w / 2, hh / 2); g.fillStyle = col; g.fillText(txt, w / 2, hh / 2); });
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(h * 2.67, h, 1); sp.renderOrder = 5; sp.visible = false; S.add(sp); return sp; };
+      const glow = (o, col) => { const ms = []; o.traverse(x => { if (x.material && x.material.emissive) ms.push(x.material); }); const c = new THREE.Color(col); return k => ms.forEach(m => { m.emissive.copy(c); m.emissiveIntensity = k; }); };
+      const gWall = glow(wall, '#5fbf3a'), gMem = glow(mem, '#ffffff'), gNuc = glow(env, '#b48cff'), gEr = glow(er, '#ff7fb0'), gGol = glow(gol, '#ffcc33'), gVac = glow(vac, '#3fa9f5');
+      const mrna = []; const rnaM = M('#e63946', { roughness: 0.3 }); for (let i = 0; i < 7; i++) { const b = sph(0.03, rnaM, 10); b.visible = false; S.add(b); mrna.push(b); }
+      const ves = sph(0.085, M('#f2c14e', { roughness: 0.2, clearcoat: 1 }), 14); ves.visible = false; S.add(ves);
+      const ray = lines('#ffd23f'); ray.material.opacity = 0.9; ray.visible = false; S.add(ray);
+      const sug = [0, 1, 2].map(() => tag('C₆H₁₂O₆', '#c77d00', 0.2)), o2 = [0, 1].map(() => tag('O₂', '#1f78b4', 0.19)), atp = [0, 1, 2].map(() => tag(lab('c_atp'), '#d1495b', 0.2)), h2o = [0, 1, 2, 3].map(() => tag('H₂O', '#1f78b4', 0.19));
+      const sp = lines('#2a9d8f'); sp.material.opacity = 0.8; sp.visible = false; S.add(sp);
+      const path = (pts, k) => new THREE.CatmullRomCurve3(pts).getPoint(Math.min(1, Math.max(0, k)));
+      cm.emissive.set('#7cff6b'); const c4m = cm.clone(); chl[4].c.children[0].material = c4m;
+      const NUC = V3(-0.86, 0.22, 0.12), w = V3(); let ca = 0, ma = 0, last = 0;
+      return t => { const dt = Math.min(0.1, Math.max(0, t - last)); last = t; const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.35 + 0.35 * Math.sin(t * 4);
+        // streaming: the chloroplasts and mitochondria ride the cytoplasm; much faster in the last step
+        const fast = ph === 6 ? 1 + 4 * ease(seg(k, 0, 0.25)) : 1; ca += dt * 0.3 * fast; ma -= dt * 0.18 * fast;
+        chl.forEach(o => { const a = o.a + ca; o.c.position.set((0.98 * Math.cos(a) + 0.12) * o.r, 0.58 * Math.sin(a) * o.r, o.z); o.c.rotation.set(0.3, a, a * 0.5); });
+        mit.forEach(o => { const a = o.a + ma; o.m.position.set(0.92 * Math.cos(a), 0.52 * Math.sin(a), o.z); o.m.rotation.set(a, 0, a + 1); });
         ribF.forEach((r, i) => { r.position.x += 0.0008 * Math.sin(t + i); r.position.y += 0.0008 * Math.cos(t * 1.3 + i); });
-        nuc.rotation.y = t * 0.15; vac.scale.x = 0.82 + 0.01 * Math.sin(t * 0.7); };
+        nuc.rotation.y = t * 0.15;
+        gWall(ph === 0 ? pulse : 0); gMem(ph === 0 ? pulse * 0.6 : 0); gNuc(ph === 1 ? pulse : 0); gEr(ph === 2 && k < 0.45 ? pulse : 0); gGol(ph === 2 && k >= 0.35 && k < 0.75 ? pulse : 0); gVac(ph === 5 ? pulse * 0.6 : 0);
+        // 1: an mRNA strand leaves the nucleus through a pore and reaches the ribosomes of the rough ER
+        mrna.forEach((b, i) => { const kk = ease(seg(k, 0.15, 0.85)) - i * 0.03; b.visible = ph === 1 && kk > 0;
+          b.position.copy(path([V3(0, 0, 0), V3(0.2, 0.12, 0.2), V3(0.31, 0.2, 0.2), V3(0.42, 0.32, 0.18)], kk)).add(NUC); });
+        // 2: a protein vesicle buds off the ER, passes through the Golgi stack and fuses with the membrane
+        ves.visible = ph === 2; if (ph === 2) { gol.getWorldPosition(w); S.worldToLocal(w); ves.position.copy(path([V3(-0.5, 0.5, 0.2), V3(-0.45, 0, 0.35), w.clone(), V3(0.2, -0.65, 0.45), V3(0.6, -H / 2 + 0.1, 0.5)], ease(k))); ves.scale.setScalar(k > 0.92 ? 1 - seg(k, 0.92, 1) : 1); }
+        // 3: light falls on a chloroplast; sugar and oxygen come out (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂)
+        const c3 = chl[4].c.position; ray.visible = ph === 3 && k < 0.85;
+        if (ray.visible) { const pts = []; for (let i = -2; i <= 2; i++) { const s = V3(c3.x + i * 0.08 - 0.3, c3.y + 1.6, c3.z + 0.3); pts.push(s, s.clone().lerp(c3, Math.min(1, k * 3))); } setLines(ray, pts); }
+        cm.emissiveIntensity = ph === 3 ? 0.12 : 0; c4m.emissiveIntensity = ph === 3 ? pulse * 1.4 : 0;
+        sug.forEach((sp, i) => { const kk = seg(k, 0.3 + i * 0.15, 0.6 + i * 0.15); sp.visible = ph === 3 && kk > 0; sp.position.copy(c3).add(V3(0.1 + 0.25 * kk, 0.1 + 0.35 * kk, 0.15)); sp.material.opacity = 1 - seg(kk, 0.8, 1); });
+        o2.forEach((sp, i) => { const kk = seg(k, 0.35 + i * 0.2, 0.75 + i * 0.2); sp.visible = ph === 3 && kk > 0; sp.position.copy(c3).add(V3(-0.2 - 0.3 * kk, 0.15 + 0.4 * kk, 0.2)); });
+        // 4: sugar enters a mitochondrion and the energy comes out as ATP
+        const m0 = mit[0].m.position; mo.emissive.set('#ff9a3c'); mo.emissiveIntensity = ph === 4 ? pulse : 0;
+        if (ph === 4) { sug.forEach((sp, i) => { const kk = seg(k, i * 0.12, 0.4 + i * 0.12); sp.visible = kk > 0 && kk < 1; sp.position.copy(m0).add(V3(0.6 * (1 - kk) + 0.05, 0.5 * (1 - kk) + 0.05, 0.15)); sp.material.opacity = 1; });
+          atp.forEach((sp, i) => { const kk = seg(k, 0.45 + i * 0.12, 0.8 + i * 0.12); sp.visible = kk > 0; const a = i * 2.1; sp.position.copy(m0).add(V3(Math.cos(a) * 0.4 * kk, Math.sin(a) * 0.35 * kk + 0.08, 0.2)); }); }
+        else atp.forEach(sp => sp.visible = false);
+        // 5: water comes in by osmosis; the vacuole swells and presses the membrane against the wall (turgor)
+        const sw = ph === 5 ? ease(seg(k, 0.1, 0.7)) : ph === 6 ? 1 - ease(seg(k, 0, 0.3)) : 0;
+        vac.scale.set(0.82 + 0.16 * sw, 0.5 + 0.12 * sw, 0.44 + 0.1 * sw); mem.scale.setScalar(1 + 0.025 * sw);
+        h2o.forEach((sp, i) => { const kk = seg(k, i * 0.12, 0.45 + i * 0.12), a = i * 1.6 + 0.4; sp.visible = ph === 5 && kk > 0 && kk < 1;
+          sp.position.set(0.28 + Math.cos(a) * (1.5 - 1.1 * kk), Math.sin(a) * (0.95 - 0.6 * kk), 0.45); });
+        // 6: arrows of the streaming cytoplasm (cyclosis) around the vacuole
+        sp.visible = ph === 6; if (ph === 6) { const pts = []; for (let i = 0; i < 6; i++) { const a0 = i / 6 * 6.283 + ca, a1 = a0 + 0.5, p0 = V3(1.12 * Math.cos(a0), 0.7 * Math.sin(a0), 0.55), p1 = V3(1.12 * Math.cos(a1), 0.7 * Math.sin(a1), 0.55);
+            const d = p1.clone().sub(p0).normalize(), n = V3(-d.y, d.x, 0).multiplyScalar(0.05); pts.push(p0, p1, p1, p1.clone().sub(d.clone().multiplyScalar(0.08)).add(n), p1, p1.clone().sub(d.clone().multiplyScalar(0.08)).sub(n)); } setLines(sp, pts); }
+        S.userData.step = ph; S.userData.badge = lab(P[ph]); };
     },
     acell(S, A) {
       const mem = sph(1, T('#f6b8c4', 0.28, { roughness: 0.2 }), 40); mem.scale.set(1.35, 0.95, 0.85); S.add(mem);
@@ -203,7 +251,7 @@ function plantStage(lab, opt = {}) {
       const body = mesh(new THREE.LatheGeometry(prof, 48), M('#ffffff', { map: tex, roughness: 0.55, clearcoat: 0.2 })); root.add(body);
       // the central cylinder (xylem and phloem) inside: the cut shows it
       const sp = []; for (let i = 0; i <= 40; i++) { const y = zs.div + 0.1 + i / 40 * (Y1 - zs.div - 0.1), k = Math.min(1, (y - zs.div - 0.1) / 0.25); sp.push(new THREE.Vector2(i ? 0.075 * dome(k) : 0, y)); }
-      root.add(mesh(new THREE.LatheGeometry(sp, 32), M('#d9a93a', { roughness: 0.5 })));
+      const stele = mesh(new THREE.LatheGeometry(sp, 32), M('#d9a93a', { roughness: 0.5, emissive: '#ffb703', emissiveIntensity: 0 })); root.add(stele);
       // the root cap: a translucent hood over the tip that wears away and is renewed
       const cp = []; for (let i = 0; i <= 24; i++) { const y = Y0 - 0.04 + i / 24 * (zs.cap - Y0 + 0.06), k = Math.min(1, (y - Y0 + 0.04) / 0.84); cp.push(new THREE.Vector2(i ? (R + 0.02) * dome(k) : 0, y)); }
       const capM = mesh(new THREE.LatheGeometry(cp, 40), M('#b9784a', { transparent: true, opacity: 0.7, roughness: 0.8, side: THREE.DoubleSide, depthWrite: false })); root.add(capM);
@@ -214,16 +262,32 @@ function plantStage(lab, opt = {}) {
         const d = V3(Math.cos(a), 0, Math.sin(a)), p0 = d.clone().multiplyScalar(R * 0.96).setY(y);
         const h = tube([p0, p0.clone().addScaledVector(d, l * 0.5).setY(y - 0.015), p0.clone().addScaledVector(d, l).setY(y - 0.05 * l)], 0.0055, hairM, 6); root.add(h); hairs.push({ h, a, y, l }); }
       // a side root: it starts inside, at the central cylinder, and breaks out through the cortex
-      root.add(tube([V3(0.04, 0.85, 0), V3(0.26, 0.78, 0.05), V3(0.55, 0.62, 0.1), V3(0.85, 0.42, 0.14)], 0.045, M('#e3cfa6', { roughness: 0.6 }), 24));
+      const latM = M('#e3cfa6', { roughness: 0.6, emissive: '#ff8c42', emissiveIntensity: 0 }); root.add(tube([V3(0.04, 0.85, 0), V3(0.26, 0.78, 0.05), V3(0.55, 0.62, 0.1), V3(0.85, 0.42, 0.14)], 0.045, latM, 24));
       const W = []; for (let i = 0; i < 22; i++) { const d = sph(0.022, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.35 }), 8); root.add(d); const hh = hairs[Math.floor(rnd() * hairs.length)]; W.push({ d, hh, o: rnd() }); }
       const mk = (y, k = 1) => { const o = new THREE.Object3D(); o.position.set(R * 0.72 * k, y, R * 0.72 * k); root.add(o); return o; };
       A('cap', mk(Y0 + 0.06, 0.6)); A('zdiv', mk((zs.cap + zs.div) / 2)); A('zel', mk((zs.div + zs.el) / 2)); A('zabs', hairs.reduce((m, o) => (o.a > 0.3 && o.a < 1.2 && o.l > (m ? m.l : 0)) ? o : m, null).h); A('zcon', mk(1.05));
       S.userData.cam = { pos: [1.2, 0.2, 3.6], target: [0, 0, 0] };
-      return t => {
-        W.forEach(o => { const u = loop(t * 0.35 + o.o, 1), { a, y, l } = o.hh; let r, yy;
+      // the root at work, step by step (STEPS.root): each zone is lit in turn by a glowing sleeve over it
+      const P = ['r_cap', 'r_div', 'r_el', 'r_abs', 'r_con', 'r_lat'], at0 = [0, 0.16, 0.33, 0.5, 0.68, 0.85];
+      S.userData.steps = P; S.userData.at = at0; S.userData.dur = 36;
+      const sleeve = (y0, y1, col) => { const q = []; for (let i = 0; i <= 30; i++) { const y = y0 + i / 30 * (y1 - y0), k = Math.min(1, (y - Y0) / 0.8); q.push(new THREE.Vector2((R + 0.03) * Math.max(0.05, dome(k)), y)); }
+        const m = mesh(new THREE.LatheGeometry(q, 48), M(col, { transparent: true, opacity: 0, emissive: col, emissiveIntensity: 0.6, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; root.add(m); return m; };
+      const sl = [sleeve(Y0 - 0.06, zs.cap, '#ff9f1c'), sleeve(zs.cap, zs.div, '#ff4d6d'), sleeve(zs.div, zs.el, '#ffd166'), sleeve(zs.el, zs.abs, '#4cc9f0')];
+      // growth arrows under the tip (the dividing and stretching cells push the tip down through the soil)
+      const arw = lines('#c1121f'); arw.material.opacity = 0.9; root.add(arw);
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        sl.forEach((m, i) => { m.visible = i === ph; m.material.opacity = 0.14 + 0.14 * pulse; });
+        stele.material.emissiveIntensity = ph === 4 ? 0.25 + 0.4 * pulse : 0; latM.emissiveIntensity = ph === 5 ? 0.3 + 0.5 * pulse : 0;
+        arw.visible = ph === 1 || ph === 2; if (arw.visible) { const y = Y0 - 0.12 - 0.12 * k, pts = []; for (const x of [-0.12, 0, 0.12]) pts.push(V3(x, y + 0.1, 0.3), V3(x, y - 0.1, 0.3), V3(x, y - 0.1, 0.3), V3(x - 0.04, y - 0.05, 0.3), V3(x, y - 0.1, 0.3), V3(x + 0.04, y - 0.05, 0.3)); setLines(arw, pts); }
+        // the stretching cells: the zone grows longer and the tip moves down
+        root.scale.y = ph === 2 ? 1 + 0.06 * ease(k) : 1;
+        W.forEach(o => { const u = ph === 3 ? Math.min(0.69, loop(t * 0.35 + o.o, 1)) : ph === 4 ? 0.7 + 0.3 * loop(t * 0.35 + o.o, 1) : -1, { a, y, l } = o.hh; let r, yy;
+          o.d.visible = u >= 0; if (u < 0) return;
           if (u < 0.45) { r = R + l * (1 - u / 0.45); yy = y; } else if (u < 0.7) { r = R - (R - 0.06) * (u - 0.45) / 0.25; yy = y; } else { r = 0.04; yy = y + (u - 0.7) * 2.6; }
           o.d.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); o.d.visible = yy < Y1 - 0.05; });
-        shed.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.c.position.set(Math.cos(o.a) * (0.16 + u * 0.25), Y0 + 0.08 - u * 0.25, Math.sin(o.a) * (0.16 + u * 0.25)); o.c.material.opacity = 0.8 * (1 - u); }); };
+        shed.forEach(o => { const u = loop(t * 0.3 + o.o, 1); o.c.visible = ph === 0; o.c.position.set(Math.cos(o.a) * (0.16 + u * 0.25), Y0 + 0.08 - u * 0.25, Math.sin(o.a) * (0.16 + u * 0.25)); o.c.material.opacity = 0.8 * (1 - u); });
+        S.userData.step = ph; S.userData.badge = lab(P[ph]); };
     },
     stem(S, A) {
       // a piece of a tree trunk with a wedge cut out: on the cut faces the layers as they look on a real cut
@@ -261,9 +325,23 @@ function plantStage(lab, opt = {}) {
       const pA = (r, a, y) => V3(Math.sin(a) * r, y, Math.cos(a) * r), aT = th0 + thL - 0.3;
       const yT = y0 + Hh; A('bark', pA(1.0, th0 + 0.25, yT - 0.6)); A('bast', pA(0.77, th0 + 0.02, yT - 0.9)); A('camb', pA(0.72, th0 + 0.02, yT - 0.35)); A('wood', pA(0.45, th0 + thL - 0.02, yT - 0.5)); A('pith', V3(0, yT, 0)); A('rings', pA(0.5, th0 + thL * 0.75, yT));
       S.userData.cam = { pos: [2.4, 2.4, 3.0], target: [0, 0, 0] };
-      return t => { W.forEach(o => { const u = loop(t * 0.25 + o.o, 1); o.d.position.copy(pA(o.r, o.a, -Hh / 2 + Hh * u)); });
-        Sg.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.d.position.copy(pA(o.r, o.a, Hh / 2 - Hh * u)); o.d.rotation.y = t; });
-        camb.material.emissiveIntensity = 0.25 + 0.2 * Math.sin(t * 2); };
+      // the stem at work, step by step (STEPS.stem): bark, water up the wood, sugar down the bast, the cambium, a year's ring
+      const PK = ['st_bark', 'st_water', 'st_sugar', 'st_camb', 'st_rings'], at0 = [0, 0.2, 0.4, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 32;
+      const band = (r0, r1, col) => { const m = mesh(new THREE.RingGeometry(r0, r1, 96, 1, th0 - Math.PI / 2, thL), M(col, { transparent: true, opacity: 0, emissive: col, emissiveIntensity: 0.7, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.x = -Math.PI / 2; m.position.y = Hh / 2 + 0.012; m.visible = false; g.add(m); return m; };
+      const bd = [band(rad.bast, rad.bark, '#ff9f1c'), band(rad.pith, rad.wood, '#4cc9f0'), band(rad.camb, rad.bast, '#ffd166'), band(rad.wood - 0.005, rad.camb + 0.01, '#5fd06a')];
+      const ring = band(0.2, 0.215, '#e63946'); ring.material.emissiveIntensity = 1;
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        bd.forEach((m, i) => { m.visible = i === ph; m.material.opacity = 0.25 + 0.25 * pulse; });
+        W.forEach(o => { const v = loop(t * 0.25 + o.o, 1); o.d.visible = ph === 1 || ph === 4; o.d.position.copy(pA(o.r, o.a, -Hh / 2 + Hh * v)); });
+        Sg.forEach(o => { const v = loop(t * 0.18 + o.o, 1); o.d.visible = ph === 2 || ph === 4; o.d.position.copy(pA(o.r, o.a, Hh / 2 - Hh * v)); o.d.rotation.y = t; });
+        camb.material.emissiveIntensity = ph === 3 ? 0.4 + 0.6 * pulse : 0.2;
+        // one ring a year: the cambium lays down wood ring after ring, from the pith outward
+        ring.visible = ph === 4; if (ring.visible) { const n = Math.min(ringsR.length - 1, Math.floor(ease(k) * ringsR.length)), r1 = ringsR[n];
+          ring.scale.setScalar(r1 / 0.215); ring.material.opacity = 0.9; }
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     leaf(S, A) {
       // a block cut out of a leaf: rounded cells with chloroplasts, as under a microscope
@@ -284,10 +362,24 @@ function plantStage(lab, opt = {}) {
       const rays = []; for (let i = 0; i < 5; i++) { const r = cyl(0.015, 0.015, 1.2, T('#ffd166', 0.6, { emissive: '#ffb703', emissiveIntensity: 0.6 }), 6); r.rotation.z = 0.35; at(r, -0.9 + i * 0.4, 1.35, 0); S.add(r); rays.push(r); }
       const gas = []; for (let i = 0; i < 10; i++) { const inn = i % 2 === 0, d = sph(0.035, M(inn ? '#8d99ae' : '#90e0ef', { emissive: inn ? '#000' : '#48cae4', emissiveIntensity: 0.3 }), 8); S.add(d); gas.push({ d, inn, o: i / 10 }); }
       A('upep', V3(-1.0, 0.68, 0.45)); A('pal', V3(-0.7, 0.4, 0.45)); A('spg', V3(-0.6, -0.25, 0.45)); A('vein', vein); A('stoma', V3(0.12, -0.66, 0.1)); A('co2', V3(-0.35, -1.05, 0)); A('o2', V3(0.55, -0.85, 0)); A('sun', rays[1]);
-      S.userData.badge = '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂'; S.userData.cam = { pos: [1.4, 0.9, 3.9], target: [0, 0.05, 0] };
-      return t => { rays.forEach((r, i) => r.material.opacity = 0.35 + 0.3 * Math.sin(t * 2 + i));
-        gas.forEach(o => { const u = loop(t * 0.3 + o.o, 1); if (o.inn) o.d.position.set(0.12 + 0.1 * Math.sin(u * 9), -1.1 + 1.3 * u, 0); else o.d.position.set(0.12 + 0.3 * u, 0.15 - 1.3 * u, 0.05); o.d.visible = u < 0.97; });
-        const op = 0.5 + 0.5 * Math.sin(t * 0.8); gcs[0].position.x = 0.12 - 0.02 - 0.03 * op; gcs[1].position.x = 0.12 + 0.02 + 0.03 * op; };
+      S.userData.cam = { pos: [1.4, 0.9, 3.9], target: [0, 0.05, 0] };
+      // photosynthesis in the leaf, step by step (STEPS.leaf): light, CO₂ in, sugar made and sent to the vein, O₂ and water out, the stoma closes
+      const PK = ['l_light', 'l_co2', 'l_sugar', 'l_o2', 'l_close'], at0 = [0, 0.2, 0.4, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 32; chlM.emissive.set('#7cff6b');
+      const sug = []; for (let i = 0; i < 10; i++) { const d = mesh(new THREE.OctahedronGeometry(0.026), M('#ffb703', { emissive: '#fb8500', emissiveIntensity: 0.5 })); d.visible = false; g.add(d); sug.push({ d, x: -1.1 + i * 0.2, o: i / 10 }); }
+      const wat = []; for (let i = 0; i < 8; i++) { const d = sph(0.022, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.5 }), 8); d.visible = false; g.add(d); wat.push({ d, x: -1.1 + i * 0.25, o: i / 8 }); }
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        rays.forEach((r, i) => { r.visible = ph < 4; r.material.opacity = ph === 0 ? 0.55 + 0.35 * Math.sin(t * 3 + i) : 0.3; });
+        chlM.emissiveIntensity = ph === 0 || ph === 2 ? 0.25 + 0.35 * pulse : 0;
+        gas.forEach(o => { const v = loop(t * 0.3 + o.o, 1); if (o.inn) o.d.position.set(0.12 + 0.1 * Math.sin(v * 9), -1.1 + 1.3 * v, 0); else o.d.position.set(0.12 + 0.3 * v, 0.15 - 1.3 * v, 0.05);
+          o.d.visible = v < 0.97 && (o.inn ? ph === 1 || ph === 2 : ph === 3); });
+        // sugar from the palisade cells runs to the phloem of the vein; water comes out of the xylem to the cells
+        sug.forEach(o => { const v = loop(t * 0.35 + o.o, 1); o.d.visible = ph === 2; o.d.position.set(o.x + (0.75 - o.x) * v, 0.3 - 0.55 * v, 0.46); o.d.rotation.y = t; });
+        wat.forEach(o => { const v = loop(t * 0.3 + o.o, 1); o.d.visible = ph === 0 || ph === 3; o.d.position.set(0.75 + (o.x - 0.75) * v, -0.02 + 0.35 * v, 0.46); });
+        // the guard cells: open in light, closed in the last step (heat or night: the leaf keeps its water)
+        const op = ph === 4 ? 1 - ease(seg(k, 0, 0.4)) : 0.7 + 0.3 * Math.sin(t * 0.8); gcs[0].position.x = 0.12 - 0.02 - 0.03 * op; gcs[1].position.x = 0.12 + 0.02 + 0.03 * op;
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     flower(S, A) {
       // a lily-like flower cut lengthwise (as in a textbook): the back half solid, the front half a faint ghost, so the inside reads as part of a whole flower

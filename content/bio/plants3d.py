@@ -24,6 +24,10 @@ MODELS = dict(
     carrot=M('896181392c1f4e2d9316bf2eeafc3042', 'Carrot(3d Scan)', 'tanophotogrammetry',
              B("Sabzi", "Морковь", "Carrot"), 'Daucus carota',
              [TOP, ('rmeva', {'p': [0.35, 0.6, 0.5]}), ('rtip', {'d': [1, 0, 0]})]),
+    # a real root system: X-ray CT of a wheat seedling's roots (owner: "the carrot is orange and empty -> a real root system")
+    wheatroot=M('80995d0401f74d53abfef9bf6e4d8cd7', 'Wheat seedling root system Xray-CT', 'marcusgriffiths',
+                B("Bug'doy maysasining ildiz tizimi (rentgen tomografiya)", "Корневая система проростка пшеницы (рентгеновская томография)", "Wheat seedling root system (X-ray CT)"), 'Triticum aestivum',
+                [TOP, ('rprim', {'p': [0.45, 0.55, 0.5]}), ('rlat', {'d': [1, -0.1, 0.3]}), ('rtip', {'d': [0, -1, 0]})], cam=(0.2, 0.1, 2.9)),
     seedling=M('83d907b3dbd848af8fb20620464a6ba3', 'Bean Sprouting Scan 01 (Low Poly)', 'Marcos Silva',
                B("Loviya maysasi", "Проросток фасоли", "Bean seedling"), 'Phaseolus vulgaris',
                [('cot', {'d': [0, 1, 0]}), ('hyp', {'p': [0.5, 0.62, 0.5]}), ('soil', {'d': [1, -0.2, 0.4]})]),
@@ -100,7 +104,7 @@ for _k, _c in dict(cell=None, carrot='#f39a3c', pumpkin='#f6b04a', tomato='#e855
                    poppy='#f3d2c4', cotton='#fbfaf6', maple='#b9d79a', magnolia='#f3ead6').items():
     MODELS[_k]['cap'] = _c
 
-BY_SCENE = dict(cell=['cell'], root=['carrot', 'seedling'], stem=['birch'], leaf=['maple'], flower=['flowanat', 'lily'],
+BY_SCENE = dict(cell=['cell'], root=['wheatroot', 'carrot', 'seedling'], stem=['birch'], leaf=['maple'], flower=['flowanat', 'lily'],
                 seed=['bean', 'seedling'], fungi=['boletus'], fern=['fern'])
 # Botanika module 2: the real plants of each lecture (1-12), from the orders and families the program names
 BOT2 = [['araucaria', 'pinecone'], ['pinetree', 'pinecone'], ['lilies', 'lily'], ['magnolia', 'poppy'], ['carnation'],
@@ -113,6 +117,8 @@ LAB = dict(
     ribo=("Ribosomalar", "Рибосомы", "Ribosomes"),
     rmeva=("Ildizmeva: zaxira oziq moddalar", "Корнеплод: запас питательных веществ", "Storage root: food reserves"),
     rtip=("Ildiz uchi", "Кончик корня", "Root tip"),
+    rprim=("Murtak ildizlari (asosiy)", "Зародышевые корни (главные)", "Seminal (main) roots"),
+    rlat=("Yon ildizlar", "Боковые корни", "Lateral roots"),
     hyp=("Gipokotil (urug'palla osti poyachasi)", "Гипокотиль (подсемядольное колено)", "Hypocotyl (stem below the seed leaves)"),
     soil=("Tuproq", "Почва", "Soil"),
     wood=("Yog'ochlik (ksilema)", "Древесина (ксилема)", "Wood (xylem)"),

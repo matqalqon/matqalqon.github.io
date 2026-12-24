@@ -79,7 +79,7 @@ const DANIM = (() => {
       + `<g>${AT('translate', '0 0;7 0;-7 0;0 0', 1)}${[64, 124].map(x => `<g transform="translate(${x} 92) scale(.52 -.52)">${molar()}</g>`).join('')}</g>`
       + [64, 124].map(x => `<g transform="translate(${x} 94) scale(.52)">${molar({ enamel: '#f6efdc' })}</g>`).join('')
       + `<path d="M70 96L114 96M130 96L174 96" stroke="#b08968" stroke-width="2"/>`
-      + `<g fill="#ffd166">${[0, .5].map(b => `<circle cx="120" cy="94" r="2" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="120;150" dur="1s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}</g>`, '#26324a'),
+      + `<g fill="#f3eee0">${[0, .5].map(b => `<circle cx="120" cy="94" r="2" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="120;150" dur="1s" begin="${b}s" repeatCount="indefinite"/></circle>`).join('')}</g>`, '#26324a'),
     // the last molar grows in tilted and pushes against the tooth in front; there is no room for it to come through
     wisdom: () => frame(bone(70) + gum(60) + at(12, 18, .55, molar()) + at(70, 18, .55, molar())
       + `<g transform="translate(118 50)"><g>${AT('rotate', '-55 27 47;-47 27 47;-55 27 47', 2)}<g transform="scale(.55)">${molar()}</g></g></g>`

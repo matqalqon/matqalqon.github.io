@@ -813,8 +813,11 @@ async def biology(b):
     await pg.evaluate("location.hash = '#bot1.2'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]'); await pg.wait_for_timeout(300)
     check('biology: a microscope topic (mitosis) has only the animated diagram', await pg.locator('#stg [data-pv]').count() == 0 and await pg.evaluate("MQDRAW.plant.cur") == 'mitosis')
     check('biology: mitosis lists its 5 stages', await pg.locator('#dsec [data-st]').count() == 5)
-    await pg.click('#dsec [data-st="3"]'); await pg.wait_for_timeout(400)
-    check('biology: a stage pressed jumps the animation there', await pg.evaluate("MQDRAW.plant.step") == 3)
+    await pg.click('#dsec [data-st="3"]')
+    # the step is set by the next frame drawn, which a slow runner can take more than a few hundred ms to draw
+    try: await pg.wait_for_function("MQDRAW.plant.step === 3", timeout=10000)
+    except Exception: pass
+    check('biology: a stage pressed jumps the animation there', await pg.evaluate("MQDRAW.plant.step") == 3, str(await pg.evaluate("MQDRAW.plant.step")))
     await pg.evaluate("location.hash = '#bot2.8'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="th"]'); await pg.wait_for_timeout(200)
     check('biology: Botanika module 2 follows the program (lecture 8: Rosidae, its families first)', 'Rosidae' in await pg.inner_text('#hd') and 'Rosaceae' in await pg.inner_text('#panes'), await pg.inner_text('#hd'))
     await pg.evaluate("location.hash = '#oan.3'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]')
