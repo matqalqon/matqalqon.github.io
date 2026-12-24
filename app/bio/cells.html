@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MatQalqon — Hujayra arxitekturasi</title>
+<meta name="description" content="Cell architecture in Uzbek, Russian and English: a plant cell, an animal cell, a white blood cell, a neuron and DNA in glossy, cut-open 3D with labelled structures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script src="config.js"></script>
+<style>
+/* the owner's video (2026-12-23): a light pink-white page, the cell large in the centre, leader-line labels, a card on the right */
+:root{--ink:#3a2a33;--mut:#9a8590;--line:#f1dfe6;--bg:#fdf6f8;--card:#ffffff;--acc:#e0507f;--acc2:#fde4ec;--serif:Fraunces,Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 50% 45%,#fff 0,#fdf1f5 55%,#f9e6ee 100%);display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
+button{font:inherit;cursor:pointer;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
+header b{font-family:var(--serif);font-size:18px}header small{display:block;color:var(--mut);font-size:12px}
+.sp{flex:1}#langs{display:flex;gap:4px}#langs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px}#langs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+#app{display:grid;grid-template-columns:220px 1fr 330px;min-height:0}
+nav{padding:16px 12px;overflow:auto;border-right:1px solid var(--line);background:rgba(255,255,255,.55)}
+nav h4{margin:4px 8px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:14px;padding:10px 12px;margin-bottom:6px;font-size:15px}
+nav button .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--acc2)}
+nav button.on{background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(224,80,127,.12);font-weight:600}
+main{position:relative;min-width:0;min-height:0}
+#stage{position:absolute;inset:0;overflow:hidden}
+#stage canvas.c3{position:absolute;inset:0;display:block;touch-action:none}
+#stage svg.lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stage svg.lead path{fill:none;stroke:#b98ea0;stroke-width:1.3}
+#stage svg.lead circle{fill:#fff;stroke:var(--acc);stroke-width:2}
+#stage .labs{position:absolute;inset:0;pointer-events:none}
+#stage .lb{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.94);border-radius:999px;padding:6px 13px 6px 9px;font-size:14px;font-weight:500;box-shadow:0 4px 14px rgba(90,40,60,.08);white-space:nowrap;will-change:transform}
+#stage .lb i{width:9px;height:9px;border-radius:50%;background:var(--acc)}
+#stage .lb.on{background:var(--acc);color:#fff;border-color:var(--acc)}#stage .lb.on i{background:#fff}
+#hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--mut);font-size:12.5px;background:rgba(255,255,255,.8);padding:5px 12px;border-radius:999px;pointer-events:none}
+#ttl{position:absolute;left:22px;top:16px;pointer-events:none}
+#ttl h1{margin:0;font-family:var(--serif);font-weight:600;font-size:30px}
+#ttl p{margin:4px 0 0;color:var(--mut);font-size:14px;max-width:480px}
+aside{overflow:auto;padding:16px;border-left:1px solid var(--line);background:rgba(255,255,255,.6)}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(224,80,127,.08)}
+.card h2{margin:0 0 4px;font-family:var(--serif);font-size:22px}
+.card .d{color:#5d4a54;font-size:14.5px;line-height:1.5;margin:8px 0 14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:14px;margin-bottom:14px}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
+.card h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
+.pt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px;margin-bottom:7px}
+.pt .dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--acc)}
+.pt b{display:block;font-size:14px}.pt small{display:block;color:#7b6871;font-size:12.5px;line-height:1.4;margin-top:2px}
+.pt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}.pt.on .dot{background:var(--acc);color:#fff}
+.fact{margin-top:14px;background:var(--acc2);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45}.fact b{display:block;font-size:12px;color:var(--acc);margin-bottom:3px}
+@media (max-width:980px){#app{grid-template-columns:1fr;grid-template-rows:auto minmax(52vh,1fr) auto;overflow:auto}body{overflow:auto;height:auto;min-height:100dvh}
+  nav{display:flex;gap:6px;overflow-x:auto;border:0;padding:8px}nav h4{display:none}nav button{flex:none;width:auto;margin:0}
+  main{height:58vh}aside{border:0}#ttl h1{font-size:22px}#ttl p{display:none}#stage .lb{font-size:12px;padding:4px 9px 4px 7px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <span class="sp"></span><div id="langs"></div>
+</header>
+<div id="app">
+  <nav id="menu"></nav>
+  <main><div id="stage"></div><div id="ttl"><h1 id="cT"></h1><p id="cD"></p></div><div id="hint"></div></main>
+  <aside id="side"></aside>
+</div>
+<script>
+/*COMMON*/
+</script>
+<script>
+/*CSTAGE*/
+</script>
+<script>
+// The "Cell architecture" section (dist/cells.html). Its text is content/bio/cells.py, put in by build/build_site.py.
+const D = /*CELLS*/null;
+const L = { uz: {}, ru: {}, en: {} };
+const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
+const u = k => tx(D.ui[k]);
+const ST = { cell: D.cells[0].id, part: '' };
+const cellOf = id => D.cells.find(c => c.id === id) || D.cells[0];
+window.CELLX = { D, ST, set: id => go(id), pick: k => pickPart(k) };
+function render() {
+  document.title = 'MatQalqon — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
+  $('menu').innerHTML = `<h4>${esc(u('cells'))}</h4>` + D.cells.map(c => `<button data-c="${c.id}" class="${c.id === ST.cell ? 'on' : ''}"><span class="ic">${c.ic}</span><span>${esc(tx(c.t))}</span></button>`).join('');
+  const c = cellOf(ST.cell); $('cT').textContent = tx(c.t); $('cD').textContent = tx(c.type); $('hint').textContent = u('drag') + ' · ' + u('tap');
+  $('side').innerHTML = `<div class="card"><h2>${esc(tx(c.t))}</h2><p class="d">${esc(tx(c.d))}</p>
+    <dl class="kv"><dt>${esc(u('size'))}</dt><dd>${esc(tx(c.size))}</dd><dt>${esc(u('type'))}</dt><dd>${esc(tx(c.type))}</dd><dt>${esc(u('where'))}</dt><dd>${esc(tx(c.where))}</dd></dl>
+    <h3>${esc(u('parts'))}</h3>${c.parts.map((p, i) => `<button class="pt${p.k === ST.part ? ' on' : ''}" data-p="${p.k}"><span class="dot">${i + 1}</span><span><b>${esc(tx(p.t))}</b><small>${esc(tx(p.d))}</small></span></button>`).join('')}
+    <div class="fact"><b>${esc(u('fact'))}</b>${esc(tx(c.fact))}</div></div>`;
+  if (window.CELL3D) window.CELL3D.relabel();
+}
+function go(id) { ST.cell = cellOf(id).id; ST.part = ''; try { history.replaceState(null, '', '#' + ST.cell); } catch (e) {} render(); if (window.CELL3D) window.CELL3D.show(ST.cell); }
+function pickPart(k) { ST.part = ST.part === k ? '' : k; render(); if (window.CELL3D) { window.CELL3D.pick(k); } }
+$('menu').onclick = e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); };
+$('side').onclick = e => { const b = e.target.closest('[data-p]'); if (b) pickPart(b.dataset.p); };
+{ const h = location.hash.slice(1); if (D.cells.some(c => c.id === h)) ST.cell = h; }
+langBar(render); render();
+</script>
+<script type="module">
+// the 3D stage: app/bio/cells_stage.js, built in code (no downloaded models)
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const X = window.CELLX, mount = window.MQCELLS(THREE, OrbitControls, RoomEnvironment);
+const lab = (cell, k) => { const c = X.D.cells.find(x => x.id === cell), p = c && c.parts.find(q => q.k === k); return p ? (p.t[LANG] || p.t.uz) : k; };
+const v = mount(document.getElementById('stage'), { lab, onPick: k => { X.ST.part = k; render(); } });
+if (!v) { document.getElementById('stage').innerHTML = `<p style="padding:40px;text-align:center">${X.D.ui.nogl[LANG] || X.D.ui.nogl.uz}</p>`; }
+else { window.CELL3D = { show: v.show, relabel: v.relabel, pick: k => { if (v.parts.includes(k)) v.pick(k); }, v }; v.show(X.ST.cell); }
+</script>
+</body>
+</html>

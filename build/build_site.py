@@ -183,6 +183,16 @@ w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'dental.html'), 'w').write(w)
 print('built dental.html', len(w), 'diseases', len(DT.DISEASES), 'treatments', len(DT.TREATS))
 
+# the cell architecture section (content/bio/cells.py -> cells.html): five cells in glossy cut-open 3D with leader labels
+import content.bio.cells as CL
+cel = dict(ui={k: ml(v) for k, v in CL.UI.items()},
+           cells=[dict(id=c['id'], ic=c['ic'], **{k: ml(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')}, parts=[dict(k=k, t=ml(t), d=ml(d)) for k, t, d in c['parts']]) for c in CL.CELLS])
+w = open(os.path.join(APP, 'bio', 'cells.html')).read()
+w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*CSTAGE*/', open(os.path.join(APP, 'bio', 'cells_stage.js')).read().replace('</', '<\\/')).replace('/*CELLS*/null', json.dumps(cel, ensure_ascii=False).replace('</', '<\\/'))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'cells.html'), 'w').write(w)
+print('built cells.html', len(w), 'cells', len(CL.CELLS))
+
 # the biology explorer (content/bio/course.py -> biology.html): the university courses by year in the maths layout
 import content.bio.course as BC
 def _anat_topics():
