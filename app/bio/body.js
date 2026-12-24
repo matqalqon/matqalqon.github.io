@@ -583,8 +583,10 @@ function underwear(skinM, skinFM) {
   const F = (REALSK.f || []).filter(x => x.material === skinFM && !x.userData.gen), A = skinFM.userData.U.uNip.value;
   if (F.length && A.w) { slice('f', F); SX = 'f';
     const fr = p => ss(-0.45, 0.05, p.z);
-    const pant = (p, n) => { if (arm(p, n, 1.8)) return -1; const ax = Math.abs(p.x), f = fr(p);
-      const top = 8.52 + 0.14 * ss(0, 1.6, ax) + 0.55 * (1 - f), bot = (7.12 + 0.3 * ss(0.3, 1.7, ax)) * (1 - f) + (7.38 + 0.86 * ss(0.16, 1.6, ax)) * f;   // the back covers the buttocks down to the fold
+    const pant = (p, n) => { const ax = Math.abs(p.x), f = fr(p); if (p.y < 8.6 ? (ax > 2.05 || (ax > 1.6 && n.x * Math.sign(p.x) < -0.25)) : arm(p, n, 1.8)) return -1;   // the hip is clothed; the hand beside it (its skin facing in) is not
+      // owner 2026-12-24: "her butt should be covered... different colored panty": a high-waisted full brief, the back down
+      // past the gluteal fold, the leg openings cut low at the sides
+      const top = 8.98 + 0.08 * ss(0, 1.6, ax) + 0.22 * (1 - f), bot = (6.98 + 0.34 * ss(0.3, 1.7, ax)) * (1 - f) + (7.36 + 0.4 * ss(0.18, 1.5, ax)) * f;
       return Math.min(p.y - bot, top - p.y); };
     const bra = (p, n) => { if (arm(p, n, 1.9)) return -1; const ax = Math.abs(p.x), f = ss(0.35, 0.55, p.z), r = Math.hypot(ax - A.x, (p.y - A.y) * 0.95);
       const top = A.y + 0.34 + 0.26 * ss(-0.25, 0.45, ax - A.x);
@@ -599,8 +601,8 @@ function underwear(skinM, skinFM) {
     // padded cups: up to 6 mm at the apex, smoothed so the nipples do not show through
     const pad = p => { const r = Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95); return p.z > A.z - 0.9 ? 0.06 * Math.max(0, 1 - r / 0.8) : 0; };
     const smo = p => Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95) < 0.6 ? 0.6 : 0;
-    add('f', garment(F, bra, { th: 0.024, pad, smooth: smo, iter: 20, y: [11, 14] }), fabric('#5a2738'));
-    add('f', garment(F, pant, { th: 0.045, res: 0.05, y: [7.0, 9.4] }), fabric('#5a2738'));
+    add('f', garment(F, bra, { th: 0.024, pad, smooth: smo, iter: 20, y: [11, 14] }), fabric('#3d5f73'));
+    add('f', garment(F, pant, { th: 0.045, res: 0.05, y: [6.7, 9.5] }), fabric('#3d5f73'));
   }
 }
 function maleGenitals(skinM) {
