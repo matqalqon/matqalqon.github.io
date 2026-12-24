@@ -318,7 +318,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   painted with Natural Earth countries, the lit ones in their flags, flag pins at the capitals, the dashed way to the Arabian Sea),
   and the events' dial inside a real Victorian brass compass, its lid open, the globe and books on the desk.
 - [x] Physics, all 30 lectures, the shared look (`phys_stage.js`): pencil hatching in the shader (white lit faces, diagonal strokes on
-  faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 1.6x) to fill the
+  faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 2.2x) to fill the
   page, pencil numbers on leader lines with a printed legend, chamfered boxes, a closer camera on the right page.
 - [ ] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference.
 

@@ -412,7 +412,7 @@ The constraints behind most choices:
 
 ## Physics: a pencil-hatched look for every apparatus (2026-12-24)
 - **What:** a fragment-shader hatching (`hatch()` in `app/physics/phys_stage.js`): strokes in screen space whose density follows the lit
-  brightness; a base board sized to the apparatus; automatic scaling to fill the page; numbered tags drawn as pencil numbers
+  brightness; a base board sized to the apparatus; automatic scaling (up to 2.2x) to fill the page; numbered tags drawn as pencil numbers
   (Caveat, Google Fonts) on SVG leader lines, their names printed as the figure's legend; boxes chamfered (RoundedBoxGeometry).
 - **Why:** the teacher's reference (a white plaster-like apparatus drawn in pencil on an open book) and "too simple, too small,
   the right page is empty".
