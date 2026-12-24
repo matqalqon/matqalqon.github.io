@@ -48,6 +48,8 @@ aside{overflow:auto;padding:16px;border-left:1px solid var(--line);background:rg
 .card h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
 .pt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px;margin-bottom:7px}
 .pt .dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--acc)}
+.pt .th{flex:none;width:52px;height:52px;border-radius:12px;background:radial-gradient(circle at 40% 35%,#fff,#fbe3ec);object-fit:contain}
+.pt.on .th{box-shadow:0 0 0 2px var(--acc)}
 .pt b{display:block;font-size:14px}.pt small{display:block;color:#7b6871;font-size:12.5px;line-height:1.4;margin-top:2px}
 .pt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}.pt.on .dot{background:var(--acc);color:#fff}
 .fact{margin-top:14px;background:var(--acc2);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45}.fact b{display:block;font-size:12px;color:var(--acc);margin-bottom:3px}
@@ -78,7 +80,7 @@ const D = /*CELLS*/null;
 const L = { uz: {}, ru: {}, en: {} };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const u = k => tx(D.ui[k]);
-const ST = { cell: D.cells[0].id, part: '' };
+const ST = { cell: D.cells[0].id, part: '', thumbs: {} };
 const cellOf = id => D.cells.find(c => c.id === id) || D.cells[0];
 window.CELLX = { D, ST, set: id => go(id), pick: k => pickPart(k) };
 function render() {
@@ -87,7 +89,7 @@ function render() {
   const c = cellOf(ST.cell); $('cT').textContent = tx(c.t); $('cD').textContent = tx(c.type); $('hint').textContent = u('drag') + ' · ' + u('tap');
   $('side').innerHTML = `<div class="card"><h2>${esc(tx(c.t))}</h2><p class="d">${esc(tx(c.d))}</p>
     <dl class="kv"><dt>${esc(u('size'))}</dt><dd>${esc(tx(c.size))}</dd><dt>${esc(u('type'))}</dt><dd>${esc(tx(c.type))}</dd><dt>${esc(u('where'))}</dt><dd>${esc(tx(c.where))}</dd></dl>
-    <h3>${esc(u('parts'))}</h3>${c.parts.map((p, i) => `<button class="pt${p.k === ST.part ? ' on' : ''}" data-p="${p.k}"><span class="dot">${i + 1}</span><span><b>${esc(tx(p.t))}</b><small>${esc(tx(p.d))}</small></span></button>`).join('')}
+    <h3>${esc(u('parts'))}</h3>${c.parts.map((p, i) => `<button class="pt${p.k === ST.part ? ' on' : ''}" data-p="${p.k}">${ST.thumbs[c.id] && ST.thumbs[c.id][p.k] ? `<img class="th" alt="" src="${ST.thumbs[c.id][p.k]}">` : `<span class="dot">${i + 1}</span>`}<span><b>${esc(tx(p.t))}</b><small>${esc(tx(p.d))}</small></span></button>`).join('')}
     <div class="fact"><b>${esc(u('fact'))}</b>${esc(tx(c.fact))}</div></div>`;
   if (window.CELL3D) window.CELL3D.relabel();
 }
@@ -105,7 +107,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const X = window.CELLX, mount = window.MQCELLS(THREE, OrbitControls, RoomEnvironment);
 const lab = (cell, k) => { const c = X.D.cells.find(x => x.id === cell), p = c && c.parts.find(q => q.k === k); return p ? (p.t[LANG] || p.t.uz) : k; };
-const v = mount(document.getElementById('stage'), { lab, onPick: k => { X.ST.part = k; render(); } });
+const v = mount(document.getElementById('stage'), { lab, onPick: k => { X.ST.part = k; render(); }, onThumbs: (id, t) => { X.ST.thumbs[id] = t; render(); } });
 if (!v) { document.getElementById('stage').innerHTML = `<p style="padding:40px;text-align:center">${X.D.ui.nogl[LANG] || X.D.ui.nogl.uz}</p>`; }
 else { window.CELL3D = { show: v.show, relabel: v.relabel, pick: k => { if (v.parts.includes(k)) v.pick(k); }, v }; v.show(X.ST.cell); }
 </script>
