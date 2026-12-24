@@ -114,12 +114,17 @@
     // over the desk; a spot from under the shade lights the calendar and the notepaper, and the light pool shows on the desk
     const LP = new THREE.Vector3(-9.8, 0, -4.6), CUP = new THREE.Vector3(-9.6, 0, 5.4);
     const lamp = new THREE.SpotLight(0xffe2b0, 420, 70, .62, .5, 1.3); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0004; s.add(lamp, lamp.target);
-    lamp.position.copy(LP).add(new THREE.Vector3(2.5, 8.5, 1)); lamp.target.position.set(-1, 3.5, 1.5);
+    lamp.position.copy(LP).add(new THREE.Vector3(0, 9, 0)); lamp.target.position.copy(LP);
     const bulb = glow('#ffe7b0', 4, .9); s.add(bulb); bulb.position.copy(lamp.position);
     model('dlamp').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 11 / (b0.max.y - b0.min.y); m.scale.multiplyScalar(k); m.rotation.y = -.35; m.updateMatrixWorld(true);
       const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()); m.position.set(LP.x - c.x, -bb.min.y, LP.z - c.z); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); s.add(m);
-      m.updateMatrixWorld(true); const b1 = new THREE.Box3().setFromObject(m), sc0 = b1.getCenter(new THREE.Vector3());
-      lamp.position.set(sc0.x + 1.2, b1.max.y - 2.4, sc0.z + 1.2); bulb.position.copy(lamp.position); }).catch(() => {});
+      // the light sits inside the green shade (the top quarter of the model) and points straight down, as a banker's lamp does:
+      // its pool lies on the desk under the shade (owner 2026-12-24: "the lamp is not pointed there at all")
+      m.updateMatrixWorld(true); const b1 = new THREE.Box3().setFromObject(m), Ht = b1.max.y - b1.min.y, sh = new THREE.Box3();
+      m.traverse(q => { if (!q.isMesh) return; const bq = new THREE.Box3().setFromObject(q); if (bq.min.y > b1.min.y + Ht * .7) sh.union(bq); });
+      if (sh.isEmpty()) sh.copy(b1); const c1 = sh.getCenter(new THREE.Vector3());
+      lamp.position.set(c1.x, sh.min.y + .15, c1.z); lamp.target.position.set(c1.x, 0, c1.z + .4); lamp.angle = .78; lamp.penumbra = .6; lamp.distance = 30;
+      bulb.position.copy(lamp.position); bulb.scale.multiplyScalar(.5); }).catch(() => {});
     model('dcup').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 4.6 / Math.max(b0.max.x - b0.min.x, b0.max.z - b0.min.z); m.scale.multiplyScalar(k); m.updateMatrixWorld(true);
       const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()); m.position.set(CUP.x - c.x, -bb.min.y + .02, CUP.z - c.z); m.traverse(q => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; } }); s.add(m); }).catch(() => {});
     const steamT = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
@@ -787,16 +792,19 @@
     const roads = new THREE.Mesh(qg, new THREE.MeshBasicMaterial({ map: roadTex, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); roads.position.y = .12; roads.renderOrder = 1; g.add(roads);
     // the trees where the image is green: a trunk and a full crown each, sized by how dense the green is
     const nt = dv.getUint32(o, true); o += 4; const xs = new Int16Array(bin.buffer.slice(bin.byteOffset + o, bin.byteOffset + o + nt * 4)); o += nt * 4;
-    const crownG = new THREE.IcosahedronGeometry(1, 1), trunkG = new THREE.CylinderGeometry(.18, .26, 1, 6).translate(0, .5, 0);
+    const crownG = new THREE.IcosahedronGeometry(1, 0), trunkG = new THREE.CylinderGeometry(.18, .26, 1, 6).translate(0, .5, 0);
     const crown = new THREE.InstancedMesh(crownG, new THREE.MeshStandardMaterial({ roughness: .9, flatShading: true }), nt), trunk = new THREE.InstancedMesh(trunkG, mat('#5a4330', { roughness: .9 }), nt);
     const M = new THREE.Matrix4(), Qn = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(), CC = new THREE.Color();
+    // only the trees that are drawn go in (a hidden tree as a zero-scaled instance still costs the GPU its vertices: yot.5 had 35 000)
+    let j = 0, k = 0;
     for (let i = 0; i < nt; i++) { const x = xs[i * 2] / 2, z = xs[i * 2 + 1] / 2, d = far(x, z) ? bin[o + i] / 255 : -1;
-      if (d < 0) { M.makeScale(0, 0, 0); trunk.setMatrixAt(i, M); crown.setMatrixAt(i, M); continue; }
+      if (d < 0) continue;
       const r = 2.6 + d * 2.6 + ((i * 2654435761) % 100) / 100 * 1.2, hT = 2.2 + d * 2;
-      M.compose(V.set(x, 0, z), Qn, Sc.set(r * .55, hT + r * .4, r * .55)); trunk.setMatrixAt(i, M);
-      M.compose(V.set(x, hT + r * .75, z), Qn.setFromAxisAngle(V.clone().set(0, 1, 0), i), Sc.set(r, r * .9, r)); crown.setMatrixAt(i, M); Qn.identity();
-      crown.setColorAt(i, CC.setHSL(.24 + ((i * 7) % 10) / 160, .42, .2 + ((i * 13) % 10) / 90)); }
-    o += nt; g.add(trunk, crown);
+      // a trunk only near the middle: far off it is under a pixel, and 35 000 of them cost more than all the rest of the scene
+      if (!ex || Math.hypot(x - ex[0], z - ex[1]) < 360) { M.compose(V.set(x, 0, z), Qn, Sc.set(r * .55, hT + r * .4, r * .55)); trunk.setMatrixAt(k++, M); }
+      M.compose(V.set(x, hT + r * .75, z), Qn.setFromAxisAngle(V.clone().set(0, 1, 0), i), Sc.set(r, r * .9, r)); crown.setMatrixAt(j, M); Qn.identity();
+      crown.setColorAt(j, CC.setHSL(.24 + ((i * 7) % 10) / 160, .42, .2 + ((i * 13) % 10) / 90)); j++; }
+    trunk.count = k; crown.count = j; o += nt; g.add(trunk, crown);
     return { g, n: cnt };
   }
   // the hair of the Renderpeople woman made black (owner 2026-12-23); used in the vote and the summit scenes
@@ -933,7 +941,7 @@
     const PZ = FZ + 4.2; box(8.4, .32, 4.4, 0, .16, FZ + 2.2, mat('#c9c3b6', { roughness: .8 })); box(8.8, .16, 1.0, 0, .08, PZ + .5, mat('#bdb7aa', { roughness: .8 }));
     box(8.2, .4, 4.6, 0, DH + .7, FZ + 2.3, trimM); [-3.4, -1.7, 1.7, 3.4].forEach(x => { const c = new THREE.Mesh(new THREE.CylinderGeometry(.2, .23, DH + .5, 20), trimM); c.position.set(x, .32 + (DH + .5) / 2 - .02, PZ - .2); c.castShadow = true; out.add(c); });
     // the doors: two glass leaves that open as the voter comes in
-    const glassM = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ef, roughness: .05, transmission: .6, transparent: true, opacity: .45 }), aluM = mat('#a9b0b8', { metalness: .85, roughness: .3 });
+    const glassM = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ef, roughness: .05, metalness: .2, transparent: true, opacity: .4, depthWrite: false })   /* no transmission: it draws the whole scene again each frame */, aluM = mat('#a9b0b8', { metalness: .85, roughness: .3 });
     const doors = [-1, 1].map(k => { const h = new THREE.Group(); h.position.set(k * DW, 0, FZ + .05); out.add(h); const lf = new THREE.Mesh(new THREE.BoxGeometry(DW, DH, .05), glassM); lf.position.set(-k * DW / 2, DH / 2, 0); h.add(lf);
       const fr = new THREE.LineSegments(new THREE.EdgesGeometry(lf.geometry), new THREE.LineBasicMaterial({ color: 0x7d858e })); fr.position.copy(lf.position); h.add(fr); const hd = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, .5, 8), aluM); hd.position.set(-k * (DW - .15), 1.1, .06); h.add(hd); return h; });
     const doorTo = (k, dur) => { const a0 = doors[1].rotation.y; tween(dur, q => { doors[1].rotation.y = a0 + (k * 1.45 - a0) * q; doors[0].rotation.y = -doors[1].rotation.y; }); };

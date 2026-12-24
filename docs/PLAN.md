@@ -305,7 +305,10 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   page, and the turning page has its texture from the start, so a turn swaps pictures without rebuilding a shader (the flash).
 - [x] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at. Done 2026-12-24: a real banker's
   lamp, a real cup of coffee and real fountain pens (Sketchfab, CC BY) on a brighter desk; a spot under the green shade lights the
-  calendar and the notepaper.
+  desk. The light sits inside the shade and points straight down (the owner: "the lamp is not pointed there at all"), so its pool
+  lies under the lamp.
+- [x] yot.5 smoothness: the Tashkent city drew 35 000 trees (3.6 million triangles) every frame. Now the crowns are low-poly, trunks
+  only near the school, and hidden trees are left out: 12.3 → 4–6 million triangles a frame (also faster in yot.8 and the summit).
 - [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
   beside the flag goes or moves.
 - [x] (one train timeline of 10 stops to the end, 36 m between stops, 2.3 s rides, a real station building, mountains behind the line, signs raised) yot.6 trains: stations further apart and bigger, dates readable, a background; 2-2.5 s smooth ride between stations; trains to the
