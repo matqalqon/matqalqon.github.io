@@ -313,7 +313,7 @@ def _pj(v):   # (uz, ru, en) tuples -> {uz, ru, en} with units localised; dicts 
     if isinstance(v, dict): return {k: _pj(x) for k, x in v.items() if not callable(x)}
     return v
 _pcourses = [dict(id='s1', ic='⚙️', t=ml(("1-semestr: mexanika, issiqlik, elektr", '1-й семестр: механика, теплота, электричество', 'Semester 1: mechanics, heat, electricity')), topics=[_pj(x) for x in _PS1.TOPICS])]
-if _PS2: _pcourses.append(dict(id='s2', ic='🌈', t=ml(("2-semestr: to'lqinlar, optika, kvant, yadro", '2-й семестр: волны, оптика, кванты, ядро', 'Semester 2: waves, optics, quanta, nuclei')), topics=[_pj(x) for x in _PS2.TOPICS]))
+if _PS2: _pcourses.append(dict(id='s2', ic='🔭', t=ml(("2-semestr: to'lqinlar, optika, kvant, yadro", '2-й семестр: волны, оптика, кванты, ядро', 'Semester 2: waves, optics, quanta, nuclei')), topics=[_pj(x) for x in _PS2.TOPICS]))
 phys = dict(courses=_pcourses)
 _papps = ''.join(open(f).read() for f in sorted(glob.glob(os.path.join(APP, 'physics', 'apps_*.js'))))
 w = open(os.path.join(APP, 'physics', 'physics.html')).read()

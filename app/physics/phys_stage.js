@@ -76,6 +76,11 @@ function physStage(o) {
     'two slits': W3("Ikki tirqish: ikkita kogerent manba, ekranda interferensiya polosalari beradi.", 'Две щели: два когерентных источника; на экране интерференционные полосы.', 'Two slits: two coherent sources; they give interference fringes on the screen.'),
     'water': W3("Suv: issiqlik sig'imi katta, harorat o'zgarishini ko'rsatadi.", 'Вода: большая теплоёмкость, показывает изменение температуры.', 'Water: a large heat capacity; it shows the change of temperature.'),
     'weights m₀': W3("Sterjendagi yuklar m₀: ularni surib inersiya momenti I = I₀ + 4m₀r² o'zgartiriladi.", 'Грузы m₀ на стержнях: передвигая их, меняют момент инерции I = I₀ + 4m₀r².', 'The weights m₀ on the rods: moving them changes the moment of inertia I = I₀ + 4m₀r².'),
+    'burner': W3("Gaz gorelkasi: alangasi idishga issiqlik beradi.", 'Газовая горелка: её пламя передаёт сосуду теплоту.', 'A gas burner: its flame gives heat to the vessel.'),
+    'insulator': W3("Issiqlik o'tkazmaydigan taglik: adiabatik jarayonda silindr shu yerda turadi (Q = 0).", 'Теплоизолирующая подставка: во время адиабатного процесса цилиндр стоит на ней (Q = 0).', 'A stand that lets no heat through: the cylinder stands on it during the adiabatic strokes (Q = 0).'),
+    'voltmeter': W3("Ikki nuqta orasidagi kuchlanishni o'lchaydi; zanjirga parallel ulanadi.", 'Измеряет напряжение между двумя точками; подключается параллельно.', 'Measures the voltage between two points; it is connected in parallel.'),
+    'loop with current': W3("Magnit maydondagi tokli ramka: Amper kuchlari uni aylantiradi — elektr motorining asosi.", 'Рамка с током в магнитном поле: силы Ампера поворачивают её — основа электромотора.', 'A loop with a current in a magnetic field: the Ampère forces turn it; the heart of an electric motor.'),
+    'loop': W3("Magnit maydonida aylanayotgan ramka: undagi oqim davriy o'zgaradi va o'zgaruvchan EYuK hosil bo'ladi (generator).", 'Рамка, вращающаяся в магнитном поле: поток через неё периодически меняется и возникает переменная ЭДС (генератор).', 'A loop turning in a magnetic field: the flux through it changes periodically and an alternating EMF appears (a generator).'),
     'wire with current': W3("Tokli o'tkazgich: atrofida halqasimon magnit maydon hosil bo'ladi.", 'Проводник с током: вокруг него кольцевое магнитное поле.', 'A wire with current: a ring-shaped magnetic field forms around it.'),
     'working body': W3("Ishchi jism (gaz): isitgichdan issiqlik olib, porshenni surib ish bajaradi.", 'Рабочее тело (газ): получает теплоту от нагревателя и, толкая поршень, совершает работу.', 'The working body (a gas): it takes heat from the heater and does work by pushing the piston.') };
   const NAMES = new Map();   // a part's name in the reader's language -> its English key
@@ -86,7 +91,7 @@ function physStage(o) {
   const un = s => { const li = o.lang() === 'uz' ? 0 : o.lang() === 'ru' ? 1 : 2; if (li === 2) return s; return s.replace(/[^/·()²³⁻¹\s]+/g, t => UNIT[t] ? UNIT[t][li] : t); };
   const num = (x, d = 2) => { const s = (+x).toFixed(d); return o.lang() === 'en' ? s : s.replace('.', ','); };
   // ---------------------------------------------------------------------------------------------------- the frame loop
-  let box = null, ov = null, cam = null, ctl = null, scene = null, raf = 0, last = 0, tw = [], cost = 16, skip = 0, T0 = performance.now(), A = null, BK = null;
+  let FIT = false, CLF = 0, box = null, ov = null, cam = null, ctl = null, scene = null, raf = 0, last = 0, tw = [], cost = 16, skip = 0, T0 = performance.now(), A = null, BK = null;
   const tween = (dur, fn, delay = 0, done) => { const t = { s: performance.now() + delay, d: Math.max(1, dur), fn, done }; tw.push(t); return t; };
   const INKS = [];
   function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); fitCam(); } INKS.forEach(m => m.resolution.set(w, h)); }
@@ -102,6 +107,7 @@ function physStage(o) {
     const T = (now - T0) / 1000;
     if (BK && BK.tick) BK.tick(T, dt);
     if (A && A.tick) A.tick(T, dt);
+    if ((CLF = (CLF + 1) % 45) === 0) clipG();
     R.render(scene, cam); labels();
     cost = cost * .9 + (performance.now() - t0) * .1;
   }
@@ -111,7 +117,7 @@ function physStage(o) {
   // owner 2026-12-24 (reference photo): a part is named by a pencil number at the end of a leader line, the names are printed on the
   // page under the figure ("1 wall socket  2 plug ..."); so a tag "N name" shows N on a line from the part and goes to the legend
   let LK = null, RES = null;
-  function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true, val: / val/.test(' ' + cls) };
+  function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true, val: / val/.test(' ' + cls), vec: / vec/.test(' ' + cls) && !/ val/.test(' ' + cls), sym: / sym/.test(' ' + cls), html, vc: (/ vec (\w)/.exec(' ' + cls) || [])[1], nk: / nk/.test(' ' + cls) };
     const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; L.key = NAMES.get(m[2]); e.className = 'pl num'; e.textContent = m[1];
       if (!LK) { LK = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); LK.setAttribute('class', 'plk'); ov.prepend(LK); }
       L.ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); L.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); L.dot.setAttribute('r', '2.2'); LK.append(L.ln, L.dot); }
@@ -120,13 +126,44 @@ function physStage(o) {
     if (L.val) { if (!RES || !RES.isConnected) { RES = document.createElement('div'); RES.className = 'pres'; RES.innerHTML = `<i>${esc(tx(W3('Natija', 'Результат', 'Result')))}</i>`; ov.appendChild(RES); }
       e.className = 'pl val rs'; RES.appendChild(e); LB.push(L); return L; }
     ov.appendChild(e); LB.push(L); return L; }
+  // owner 2026-12-24 ("every different kind of colored shaped thing needs to be described", "what are those blue things"): every
+  // coloured mark (current, field lines, vectors, rays) is named in a key under the figure, each beside a small drawing of its
+  // mark, and named again when the pointer is over it. key(target, name, info, sw): target is an object, a list, a function
+  // returning a list, or {in: group, k: 'line'|'dash'|'flow'|'arrow', c: colour} (marks rebuilt at each step)
+  let KEYS = [], MARKS = [];
+  const hex = c => '#' + col(c).getHexString();
+  function key(target, name, info, sw) { const K = { target, name, info, sw }; KEYS.push(K); return K; }
+  function keyObjs(K) { const t = K.target; if (!t) return []; if (typeof t === 'function') return [].concat(t() || []).filter(Boolean);
+    if (t.in) { const out = [], c = t.c != null ? hex(t.c) : null; t.in.traverse(q => { const w = q.userData.sw; if (w && (!t.k || w.k === t.k) && (!c || w.c === c)) out.push(q); }); return out; }
+    return [].concat(t).filter(Boolean); }
+  const shown = q => { for (let v = q; v; v = v.parent) { if (!v.visible) return false; if (v === GG) return true; } return false; };
+  // the electrons in a wire are named by themselves wherever a blue stream runs (the reference's "wire, full of electrons")
+  const BLUE = ['#2a6dff'];
+  const keyed = q => KEYS.some(K => K !== EKEY && keyObjs(K).includes(q));
+  let EKEY = null;
+  // vector colours of the HTML vector labels (physics.html .pl.vec.<c>)
+  const VC = { g: '#1f8d4e', r: '#c0392b', o: '#c56a12', p: '#6b35b5', b: '#1f5fb5', k: '#2b2620' };
+  const plain = h => String(h).replace(/<[^>]+>/g, '').trim();
+  // the vectors' symbols (the letter before any index): what they stand for
+  const SYMG = { F: W3('kuch', 'сила', 'force'), E: W3("elektr maydon kuchlanganligi", 'напряжённость электрического поля', 'electric field strength'), B: W3('magnit induksiya', 'магнитная индукция', 'magnetic induction'),
+    v: W3('tezlik', 'скорость', 'velocity'), a: W3('tezlanish', 'ускорение', 'acceleration'), p: W3('impuls', 'импульс', 'momentum'), 'ω': W3('burchak tezlik', 'угловая скорость', 'angular velocity'),
+    g: W3("erkin tushish tezlanishi", 'ускорение свободного падения', 'free-fall acceleration'), N: W3("tayanchning reaksiya kuchi", 'сила реакции опоры', 'normal force'), T: W3("ipning taranglik kuchi", 'сила натяжения нити', 'tension of the thread'),
+    M: W3('kuch momenti', 'момент силы', 'torque'), L: W3('impuls momenti', 'момент импульса', 'angular momentum'), r: W3('radius-vektor', 'радиус-вектор', 'position vector'), s: W3("ko'chish", 'перемещение', 'displacement'),
+    k: W3("to'lqin vektori", 'волновой вектор', 'wave vector'), I: W3('tok', 'ток', 'current'), u: W3('tezlik', 'скорость', 'velocity'), c: W3("yorug'lik tezligi", 'скорость света', 'speed of light'), P: W3('quvvat', 'мощность', 'power'),
+    mg: W3("og'irlik kuchi", 'сила тяжести', 'force of gravity'), 'λ': W3("to'lqin uzunligi", 'длина волны', 'wavelength'), x: W3("siljish", 'смещение', 'displacement'), q: W3('zaryad', 'заряд', 'charge'), A: W3('amplituda', 'амплитуда', 'amplitude'), 'Φ': W3('oqim', 'поток', 'flux'), 'φ': W3('potensial', 'потенциал', 'potential') };
+  const SYME = { dl: W3("tok elementi", 'элемент тока', 'current element'), dB: W3("tok elementi hosil qilgan maydon", 'поле, созданное элементом тока', 'the field of the current element'), 'Bᵢ': W3("induksion tokning magnit maydoni", 'магнитное поле индукционного тока', 'the magnetic field of the induced current'),
+    'aₙ': W3("normal (markazga intilma) tezlanish", 'нормальное (центростремительное) ускорение', 'normal (centripetal) acceleration'), 'aτ': W3("tangensial tezlanish", 'тангенциальное ускорение', 'tangential acceleration'), 'Fₜ': W3("ishqalanish kuchi", 'сила трения', 'friction force') };
+  function symMeaning(h) { const t = plain(h), terms = (o.topic() && o.topic().page && o.topic().page.terms) || [];
+    for (const [sy, m] of terms) if (plain(sy) === t) return tx(m); if (SYME[t]) return tx(SYME[t]);
+    const b = t.split(/[\s=+·−-]/)[0]; for (const [sy, m] of terms) if (plain(sy) === b) return tx(m);
+    if (/^mg/.test(t)) return tx(SYMG.mg); const L1 = b.replace(/[₀-₉ₐ-ₜᵢ⃗\u20d7\d]/g, '').charAt(0); return SYMG[L1] ? tx(SYMG[L1]) : ''; }
   const VV = new THREE.Vector3();
   function labels() {
     if (!ov) return; const w = box.clientWidth, h = box.clientHeight;
     const sh = [];
     for (const L of LB) {
       if (L.val) { const p = typeof L.p === 'function' ? L.p() : L.p; const on = !!p && L.on && !!L.e.textContent; L.e.style.display = on ? '' : 'none'; continue; }
-      const p = typeof L.p === 'function' ? L.p() : L.p; if (!p || !L.on) { L.e.style.opacity = 0; L.vis = false; continue; }
+      const p = typeof L.p === 'function' ? L.p() : L.p; if (!p || !L.on || (CLR && !L.ln && (p.x < CLR[0] - .6 || p.x > CLR[1] + .6 || p.z < CLR[2] - .6 || p.z > CLR[3] + .6))) { L.e.style.opacity = 0; L.vis = false; if (L.ln) L.ln.style.opacity = L.dot.style.opacity = 0; continue; }
       VV.copy(p).project(cam); L.vis = VV.z < 1 && VV.x > -1.1 && VV.x < 1.1 && VV.y > -1.1 && VV.y < 1.1;
       L.x = (VV.x + 1) / 2 * w; L.y = (1 - VV.y) / 2 * h; L.e.style.opacity = L.vis ? 1 : 0;
       if (L.ln) { const ax = L.x, ay = L.y, dx = (ax > w * .55 ? 1 : -1) * 46; L.x = ax + dx; L.y = ay - 40; L.ax = ax; L.ay = ay; L.ln.style.opacity = L.dot.style.opacity = L.vis ? 1 : 0; }
@@ -144,7 +181,7 @@ function physStage(o) {
       if (L.ln) { const ux = L.x - L.ax, uy = y - L.ay, ul = Math.hypot(ux, uy) || 1; L.ln.setAttribute('x1', L.ax.toFixed(1)); L.ln.setAttribute('y1', L.ay.toFixed(1)); L.ln.setAttribute('x2', (L.x - ux / ul * 13).toFixed(1)); L.ln.setAttribute('y2', (y - uy / ul * 13).toFixed(1)); L.dot.setAttribute('cx', L.ax.toFixed(1)); L.dot.setAttribute('cy', L.ay.toFixed(1)); } }
   }
   // the apparatus's outline on the screen: its solid parts' box (GB, in world space, measured at each step), projected
-  let GB = null, GG = null; const GC = [...Array(8)].map(() => new THREE.Vector3());
+  let GB = null, GG = null, CLR = null, CLIP = null; const GC = [...Array(8)].map(() => new THREE.Vector3());
   function gbRect(w, h) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (let k = 0; k < 8; k++) { const q = GC[k].set(k & 1 ? GB.max.x : GB.min.x, k & 2 ? GB.max.y : GB.min.y, k & 4 ? GB.max.z : GB.min.z).applyMatrix4(GG.matrixWorld).project(cam); if (q.z > 1) return null;
       const X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
@@ -233,11 +270,11 @@ function physStage(o) {
     const Y = V3(0, 1, 0);
     g.set = (from, v) => { const L = v.length(); g.visible = L > 1e-3; if (!g.visible) return g; const hl = Math.min(r * 7, L * .45);
       g.position.copy(from); g.quaternion.setFromUnitVectors(Y, v.clone().normalize()); sh.scale.y = Math.max(.001, L - hl); sh.position.y = (L - hl) / 2; hd.scale.setScalar(hl / (r * 7)); hd.position.y = L - hl / 2; return g; };
-    g.mat = m; return g;
+    g.mat = m; g.userData.sw = { k: 'arrow', c: '#' + col(c).getHexString() }; return g;
   }
   // a dashed ink line (guides, radii, orbits)
-  function dashed(pts, c = 0x3b3b3b, w = 1.4, ds = .18) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, dashed: true, dashSize: ds, gapSize: ds * .8, transparent: true, opacity: .85 }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.computeLineDistances(); l.setPts = ps => { g.setPositions(ps.flatMap(p => [p.x, p.y, p.z])); l.computeLineDistances(); }; return l; }
-  function line(pts, c = 0x2b2b2b, w = 1.8, op = .95) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, transparent: op < 1, opacity: op }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.setPts = ps => { g.setPositions(ps.flatMap(p => [p.x, p.y, p.z])); l.computeLineDistances(); }; return l; }
+  function dashed(pts, c = 0x3b3b3b, w = 1.4, ds = .18) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, dashed: true, dashSize: ds, gapSize: ds * .8, transparent: true, opacity: .85 }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.computeLineDistances(); l.setPts = ps => { g.setPositions(ps.flatMap(p => [p.x, p.y, p.z])); l.computeLineDistances(); }; l.userData.sw = { k: 'dash', c: '#' + col(c).getHexString() }; return l; }
+  function line(pts, c = 0x2b2b2b, w = 1.8, op = .95) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, transparent: op < 1, opacity: op }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.setPts = ps => { g.setPositions(ps.flatMap(p => [p.x, p.y, p.z])); l.computeLineDistances(); }; l.userData.sw = { k: 'line', c: '#' + col(c).getHexString() }; return l; }
   // ---- light (owner 2026-12-24, reference videos: "eye-catching"): whatever carries energy glows: a soft halo, and its colour
   // spills on the paper around it. GLOWT: a radial falloff texture shared by every halo, pool and spark
   let GLOWT = null;
@@ -263,7 +300,7 @@ function physStage(o) {
     const P = new THREE.Vector3();
     im.step = dt => { s = (s + im.speed * dt / L) % 1; if (s < 0) s += 1; for (let i = 0; i < n; i++) { const u = (s + i / n) % 1; curve.getPointAt(u, P); M.makeTranslation(P); im.setMatrixAt(i, M); hp[i * 3] = P.x; hp[i * 3 + 1] = P.y; hp[i * 3 + 2] = P.z; }
       im.instanceMatrix.needsUpdate = true; hg.attributes.position.needsUpdate = true; hl.visible = im.visible; };
-    im.step(0); return im;
+    im.step(0); im.userData.sw = { k: 'flow', c: '#' + cc.getHexString() }; MARKS.push(im); return im;
   }
   // a glass tube on a rack with coloured liquid (the videos' energy gauges): set(level 0..1)
   function gauge(c, h = 2.4, r = .34) {
@@ -318,8 +355,9 @@ function physStage(o) {
     for (let i = 0; i < 420; i++) { g.strokeStyle = dark; g.globalAlpha = .05 + rnd() * .16; g.lineWidth = 1 + rnd() * 3; g.beginPath(); const y = rnd() * h, f = .002 + rnd() * .006, a = 3 + rnd() * 10; for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * f + i) * a); g.stroke(); }
     g.globalAlpha = .18; for (let i = 0; i < 6; i++) { g.fillStyle = dark; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 6 + rnd() * 14, 3 + rnd() * 6, 0, 0, 7); g.fill(); } g.globalAlpha = 1; });
     t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
-  function feltTex(c) { const t = canvasTex(512, 512, (g, w, h) => { g.fillStyle = c; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '0,0,0'},${Math.random() * .05})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
-  const PW = 10.6, PD = 14.6, PY = .95;   // a page's width (x), depth (z) and the height of its flat part above the desk
+  const PW = 10.6, PD = 15.4, PY = .95;   // owner 2026-12-24: a taller notebook (B5, 172 × 250 mm: 1 : 1.45)
+  const CW = 1600, CH = Math.round(CW * PD / PW), LS = CW / 1100, LH = CH / LS;   // page canvases: drawn in a 1100-wide layout, scaled up for sharp text
+    // a page's width (x), depth (z) and the height of its flat part above the desk
   // the page surface height at distance d from the spine (pages rise from the spine and lie flat)
   const pageY = d => PY - .34 * Math.exp(-d * 1.7) - .012 * d;
   function pageGeom() { const g = new THREE.PlaneGeometry(PW, PD, 48, 2); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
@@ -354,16 +392,33 @@ function physStage(o) {
     g.fillStyle = '#1f6f52'; g.font = 'bold 34px Outfit, Arial, sans-serif'; g.fillText('✓ ' + d.al, X + 12, ay + 48); g.fillStyle = '#24453a'; g.font = '32px Georgia, serif'; wrap(g, d.ans, X + 12, ay + 92, MW - 24, 38, 4);
     g.fillStyle = '#9a8f7a'; g.font = '30px Georgia, serif'; g.textAlign = 'center'; g.fillText(String(d.pg), w / 2, h - 36); g.textAlign = 'left';
   }
+  // a mark's small drawing in the key: dots with a glow (a stream), a line, a dashed line, an arrow
+  function swatch(g, w, x, y) { w = w || {}; const c = w.c || '#2b2b2b'; g.save(); g.strokeStyle = g.fillStyle = c; g.lineCap = 'round';
+    if (w.k === 'flow') { for (let i = 0; i < 4; i++) { const cx = x + 6 + i * 14; const r = g.createRadialGradient(cx, y, 0, cx, y, 11); r.addColorStop(0, c); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.beginPath(); g.arc(cx, y, 11, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(cx, y, 4.5, 0, 7); g.fill(); } }
+    else if (w.k === 'dash') { g.lineWidth = 5; g.setLineDash([9, 7]); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 52, y); g.stroke(); }
+    else if (w.k === 'arrow') { g.lineWidth = 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 38, y); g.stroke(); g.beginPath(); g.moveTo(x + 54, y); g.lineTo(x + 34, y - 10); g.lineTo(x + 34, y + 10); g.closePath(); g.fill(); }
+    else if (w.k === 'dot') { g.beginPath(); g.arc(x + 24, y, 11, 0, 7); g.fill(); g.strokeStyle = '#2b2b2b'; g.lineWidth = 2; g.stroke(); }
+    else if (w.k === 'ring') { g.lineWidth = 4; g.beginPath(); g.arc(x + 24, y, 12, 0, 7); g.stroke(); }
+    else if (w.k === 'band') { g.globalAlpha = .75; g.fillRect(x, y - 9, 52, 18); g.globalAlpha = 1; g.strokeStyle = '#2b2b2b'; g.lineWidth = 2; g.strokeRect(x, y - 9, 52, 18); }
+    else { g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 52, y); g.stroke(); }
+    g.restore(); }
   // the right page: the figure's caption and a page number
   function drawRight(g, w, h, d) {
     g.fillStyle = '#fbf8f0'; g.fillRect(0, 0, w, h);
     const gr = g.createLinearGradient(0, 0, 90, 0); gr.addColorStop(0, 'rgba(60,40,10,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 90, h);
     g.fillStyle = '#9a8f7a'; g.font = '600 30px Outfit, Arial, sans-serif'; g.textAlign = 'right'; g.fillText(d.kicker2.toUpperCase(), w - 80, 84); g.textAlign = 'left';
     g.strokeStyle = '#d9cfbd'; g.lineWidth = 3; g.beginPath(); g.moveTo(80, 110); g.lineTo(w - 80, 110); g.stroke();
-    if (d.leg && d.leg.length) { const n = d.leg.length, cols = n > 3 ? 2 : 1, rows = Math.ceil(n / cols), cw = (w - 160) / cols, y0 = h - 190 - rows * 50;
-      d.leg.forEach(([k, t], j) => { const x = 80 + Math.floor(j / rows) * cw, y = y0 + (j % rows) * 50; g.fillStyle = '#2b2b2b'; g.font = "700 46px Caveat, 'Segoe Print', cursive"; g.fillText(k, x, y);
-        g.fillStyle = '#3b352c'; g.font = '34px Georgia, serif'; let tt = t; while (g.measureText(tt).width > cw - 70 && tt.length > 4) tt = tt.slice(0, -2); g.fillText(tt === t ? t : tt + '…', x + 36, y); }); }
-    g.fillStyle = '#4b4438'; g.font = 'italic 38px Georgia, serif'; wrap(g, d.fig, 80, h - 150, w - 160, 46, 2);
+    // the key under the figure (owner 2026-12-24, reference video): the numbered parts, then each coloured mark beside a small
+    // drawing of it, in two columns; the font shrinks a little before a long name is cut
+    const items = (d.leg || []).map(([k, t]) => ({ k, t })).concat((d.keys || []).map(x => ({ sw: x.sw, t: x.t })));
+    if (items.length) { const n = items.length, cols = n > 3 ? 2 : 1, rows = Math.ceil(n / cols), cw = (w - 160) / cols, rh = rows > 5 ? 42 : 50, y0 = h - 190 - (rows - 1) * rh;
+      items.forEach((it, j) => { const x = 80 + Math.floor(j / rows) * cw, y = y0 + (j % rows) * rh; let tx0 = x + 40;
+        if (it.k != null) { g.fillStyle = '#2b2b2b'; g.font = "700 44px Caveat, 'Segoe Print', cursive"; g.fillText(it.k, x, y); }
+        else { swatch(g, it.sw, x, y - 11); tx0 = x + 66; }
+        let fs = rows > 5 ? 32 : 35; g.font = `${fs}px Georgia, serif`; while (g.measureText(it.t).width > x + cw - 18 - tx0 && fs > 26) g.font = `${--fs}px Georgia, serif`;
+        let tt = it.t; while (g.measureText(tt + '…').width > x + cw - 18 - tx0 && tt.length > 4) tt = tt.slice(0, -1);
+        g.fillStyle = '#2b2620'; g.fillText(tt === it.t ? it.t : tt + '…', tx0, y); }); }
+    g.fillStyle = '#4b4438'; g.font = 'italic 36px Georgia, serif'; wrap(g, d.fig, 80, h - 118, w - 160, 42, 1);
     g.fillStyle = '#9a8f7a'; g.font = '30px Georgia, serif'; g.textAlign = 'center'; g.fillText(String(d.pg + 1), w / 2, h - 36); g.textAlign = 'left';
   }
   function book(sem) {
@@ -371,7 +426,6 @@ function physStage(o) {
     // the desk: semester 1 a dark oak desk, semester 2 a light desk with a felt mat (each course its own look)
     const deskT = sem === 2 ? woodTex('#e9e4da', '#b8ae9c', 7) : woodTex('#7a4f2c', '#3b2412', 3); deskT.repeat.set(3, 3);
     const desk = new THREE.Mesh(new THREE.PlaneGeometry(120, 90), new THREE.MeshStandardMaterial({ map: deskT, roughness: .62 })); desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; G.add(desk);
-    if (sem === 2) { const ft = feltTex('#8fa79b'); ft.repeat.set(2, 2); const mat = new THREE.Mesh(new THREE.BoxGeometry(34, .06, 22), new THREE.MeshStandardMaterial({ map: ft, roughness: .95 })); mat.position.set(0, .03, .6); mat.receiveShadow = true; G.add(mat); }
     const coverC = sem === 2 ? '#e0a526' : '#7b2d26';
     const cover = new THREE.Mesh(new THREE.BoxGeometry(2 * PW + 1.2, .18, PD + .8), new THREE.MeshStandardMaterial({ color: col(coverC), roughness: .55 })); cover.position.set(0, .15, 0); cover.castShadow = cover.receiveShadow = true; G.add(cover);
     // the page blocks with their edges
@@ -380,11 +434,14 @@ function physStage(o) {
     for (const s of [-1, 1]) { const blk = new THREE.Mesh(new THREE.BoxGeometry(PW - .25, BH, PD - .12), [edgeM, edgeM, topM, topM, edgeM, edgeM]); blk.position.set(s * (PW / 2 + .05), .24 + BH / 2, 0); blk.castShadow = blk.receiveShadow = true; G.add(blk);
       // the pages' thickness under the curve: a wedge from the block up to the page surface
       const wg = new THREE.Mesh(pageGeom(), edgeM); wg.scale.set(s, 1, 1); wg.position.y = -.12; G.add(wg); }
-    const LT = canvasTex(1100, 1500), RT = canvasTex(1100, 1500);
+    const LT = canvasTex(CW, CH), RT = canvasTex(CW, CH); [LT, RT].forEach(t => { t.anisotropy = R.capabilities.getMaxAnisotropy(); });
     const lp = new THREE.Mesh(pageGeom(), new THREE.MeshStandardMaterial({ map: LT, roughness: .92 })); lp.scale.x = -1; lp.receiveShadow = true; G.add(lp);
     // the left page mirrored: its texture flipped back
     LT.wrapS = THREE.RepeatWrapping; LT.repeat.x = -1;
     const rp = new THREE.Mesh(pageGeom(), hatch(new THREE.MeshStandardMaterial({ map: RT, roughness: .92 }), 0)); rp.receiveShadow = true; G.add(rp);
+    // owner 2026-12-24 ("make the book a bit like a notebook", photo of spiral notebooks): a wire spiral binds the two halves
+    { const sm = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: .85, roughness: .3 }), rg = new THREE.TorusGeometry(.5, .05, 8, 32), N = 26;
+      for (let i = 0; i < N; i++) { const r = new THREE.Mesh(rg, sm); r.position.set(0, PY - .32, -PD / 2 + .45 + i * (PD - .9) / (N - 1)); r.rotation.y = .12; r.castShadow = true; G.add(r); } }
     // a ribbon bookmark
     const rib = new THREE.Mesh(new THREE.PlaneGeometry(.45, 4), new THREE.MeshStandardMaterial({ color: sem === 2 ? '#2a5ea8' : '#b8892c', roughness: .6, side: THREE.DoubleSide })); rib.rotation.x = -Math.PI / 2; rib.position.set(.35, .27, PD / 2 + 1.4); rib.rotation.z = .12; G.add(rib);
     // the flap on the left page: a sticky paper hinged at its top edge
@@ -414,19 +471,25 @@ function physStage(o) {
       title: tx(tp.t), sub: tx(st.t), f: tx(st.f || pg.f), fl: tx(W3('Formula', 'Формула', 'Formula')), terms: pg.terms.map(([s, m]) => [s, tx(m)]),
       ql: tx(W3('Savol', 'Вопрос', 'Question')), q: tx(pg.q), opts: pg.opts.map(tx), ok: pg.ok, ans: tx(pg.ans), al: tx(W3('Javob', 'Ответ', 'Answer')), open: BK && BK.open,
       fig: tx(W3('Rasm', 'Рис.', 'Fig.')) + ' ' + (i + 1) + '. ' + tx(st.t), pg: 2 * (o.pageNo ? o.pageNo() : 1) + 10,
-      leg: LB.filter(L => L.num).map(L => [L.num, L.leg]).sort((a, b) => a[0] - b[0]).filter((x, j, A2) => !j || x[0] !== A2[j - 1][0]) };
+      leg: LB.filter(L => L.num).map(L => [L.num, L.leg]).sort((a, b) => a[0] - b[0]).filter((x, j, A2) => !j || x[0] !== A2[j - 1][0]), keys: keysNow() };
   }
-  function paint(i) { const d = pageData(i); redraw(BK.LT, (g, w, h) => drawLeft(g, w, h, d)); redraw(BK.RT, (g, w, h) => drawRight(g, w, h, d));
+  // the coloured marks on show at this step: keyed marks, then the vectors named by their labels (symbol — meaning)
+  function keysNow() { const out = [], seen = new Set();
+    for (const K of KEYS) { const objs = keyObjs(K).filter(shown); if (!objs.length) continue; const t = tx(K.name); if (seen.has(t)) continue; seen.add(t); out.push({ sw: K.sw || objs[0].userData.sw || { k: 'line', c: '#2b2b2b' }, t }); }
+    for (const L of LB) { if (!L.vec || !L.on || L.nk) continue; const p = typeof L.p === 'function' ? L.p() : L.p; if (!p) continue; const sy = plain(L.html); if (!sy) continue; const m = symMeaning(L.html), t = sy + (m ? ' — ' + m : '');
+      if (seen.has(t)) continue; seen.add(t); out.push({ sw: { k: 'arrow', c: VC[L.vc] || '#2b2620' }, t }); }
+    return out; }
+  function paint(i) { const d = pageData(i); redraw(BK.LT, g => { g.save(); g.scale(LS, LS); drawLeft(g, 1100, LH, d); g.restore(); }); redraw(BK.RT, g => { g.save(); g.scale(LS, LS); drawRight(g, 1100, LH, d); g.restore(); });
     redraw(BK.flT, (g, w, h) => { g.fillStyle = '#f7e7a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a4510'; g.font = 'bold 54px Outfit, Arial, sans-serif'; g.fillText(tx(W3("Javobni ko'rish uchun", 'Поднимите листок,', 'Lift the flap')), 50, 110);
       g.font = '40px Georgia, serif'; g.fillText(tx(W3("varaqni ko'taring ↗", 'чтобы увидеть ответ ↗', 'to see the answer ↗')), 50, 180); g.font = 'italic 32px Georgia, serif'; g.fillStyle = '#8a7130'; g.fillText(tx(W3('…avval o\'zingiz javob bering', '…сначала ответьте сами', '…after you have made your prediction')), 50, 250); });
     // the flap sits over the answer box: the page's canvas y -> world z
-    const z = -PD / 2 + (d.flapY - 10) / 1500 * PD; BK.fl.position.set(-PW / 2 - .1, pageY(PW / 2) + .02, z);
+    const z = -PD / 2 + (d.flapY - 10) / LH * PD; BK.fl.position.set(-PW / 2 - .1, pageY(PW / 2) + .02, z);
   }
   // the page turn between lectures: a sheet hinged at the spine curls over (owner: "a page turn between topics")
   const snap = t => { if (!t || !t.userData.c) return null; const s = t.userData.c, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; };
   function turnPage(dir, oldC, G) {
     const front = new THREE.CanvasTexture(dir > 0 ? oldC : BK.RT.userData.c), back = dir > 0 ? BK.LT : (() => { const t = new THREE.CanvasTexture(oldC); t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return t; })();
-    [front, back].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; });
+    [front, back].forEach(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = R.capabilities.getMaxAnisotropy(); });
     const g = new THREE.PlaneGeometry(PW, PD, 40, 1); g.rotateX(-Math.PI / 2); const P = g.attributes.position, D = []; for (let i = 0; i < P.count; i++) D.push(P.getX(i) + PW / 2);
     const sheet = new THREE.Group(), mF = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: front, roughness: .92, side: THREE.FrontSide })), mB = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: back, roughness: .92, side: THREE.BackSide }));
     mF.castShadow = true; sheet.add(mF, mB); scene.add(sheet);
@@ -448,17 +511,6 @@ function physStage(o) {
       const g = await new Promise((r, j) => GLL.parse(bin.buffer, '', r, j)); g.scene.traverse(m => { m.userData.keep = true; if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); return g.scene; });
     return PM[name].then(sc => { const c = sc.clone(true); c.traverse(m => { m.userData.keep = true; }); return c; });
   }
-  // the reference videos' green banker's lamp stands on the desk behind the book: its warm light falls on the pages (the
-  // videos' "then look up": turn the view up to see it)
-  function deskLamp(sc0) {
-    model('lamp').then(L => { if (scene !== sc0) return; const b = new THREE.Box3().setFromObject(L), k = 7 / (b.max.y - b.min.y); L.scale.setScalar(k);
-      // beside the book, at its far left corner, seen whole (owner 2026-12-24: the lamp's base poked in at the top edge)
-      L.position.set(-PW - 4.2 - (b.min.x + b.max.x) / 2 * k, -b.min.y * k, -PD / 2 + 1.5 - (b.min.z + b.max.z) / 2 * k); L.rotation.y = .9;
-      L.traverse(m => { if (m.isMesh && m.material && /green|shade|glass/i.test((m.material.name || '') + (m.name || ''))) { m.material = m.material.clone(); m.material.emissive = col('#1f8a3a'); m.material.emissiveIntensity = .55; m.material.userData.keep = true; } });
-      sc0.add(L);
-      const sp = new THREE.SpotLight(0xffe2b0, 60, 40, .75, .6, 1.4); sp.position.set(-PW - 3, 6, -PD / 2 + 2.5); sp.target.position.set(1, 0, 0); sp.castShadow = false; sc0.add(sp, sp.target);
-      const gl = halo('#ffd98a', 5, .35); gl.position.set(-PW - 3.4, 5.3, -PD / 2 + 2); sc0.add(gl); }).catch(() => {});
-  }
   // owner 2026-12-24 (reference videos): an apparatus first appears as a pencil drawing (its ink lines), then fills in
   function reveal(G, delay = 500) {
     const mats = new Map(); G.traverse(m => { if (!(m.isMesh || m.isPoints) || m.isLineSegments2 || m.isLine2) return; [].concat(m.material).forEach(x => { if (x && !mats.has(x) && x.map !== GLOWT) mats.set(x, [x.transparent, x.opacity]); }); });
@@ -468,7 +520,7 @@ function physStage(o) {
   let lastPg = null;
   function mount(el, sc) {
     const pg = o.order ? o.order() : 0, same = el.__sc === sc, oldC = BK && !same && lastPg != null ? snap(pg >= lastPg ? BK.RT : BK.LT) : null, dir = lastPg != null && pg < lastPg ? -1 : 1; lastPg = pg;
-    box = el; box.__sc = sc; stop(); tw = []; LB = []; LK = null; RES = null; cur = -1; INKS.length = 0;
+    box = el; box.__sc = sc; stop(); tw = []; LB = []; LK = null; RES = null; cur = -1; INKS.length = 0; KEYS = []; MARKS = []; CLR = null; R.localClippingEnabled = true;
     if (scene) scene.traverse(m => { if (m.userData.keep) return; if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (!x || !x.dispose) return; if (x.map) x.map.dispose(); x.dispose(); }); });
     box.querySelectorAll('.h3d,.hls').forEach(e => e.remove());
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov);
@@ -481,25 +533,35 @@ function physStage(o) {
     const sun = new THREE.DirectionalLight(0xfff4e2, 2.6); sun.position.set(-9, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera; c.left = -16; c.right = 16; c.top = 14; c.bottom = -14; c.far = 80; sun.shadow.bias = -.0005; sun.shadow.radius = 4; scene.add(sun);
     const fill = new THREE.DirectionalLight(0xdfe8ff, .5); fill.position.set(14, 10, -8); scene.add(fill);
-    BK = book(o.sem()); scene.add(BK.G); deskLamp(scene);
+    BK = book(o.sem()); scene.add(BK.G);
     SCN = sc; const G = GG = new THREE.Group(); G.position.set(PW / 2 + .1, PY - .02, -.2); scene.add(G);
     // apparatus code works in G's frame: labels given there are moved to the world here
     const labG = (h, p, c) => lab(h, typeof p === 'function' ? () => { const q = p(); return q ? G.localToWorld(q.clone()) : q; } : p && G.localToWorld(p.clone()), c);
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
-    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, halo, pool, model, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
+    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, halo, pool, model, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, key, hex, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
     const mk = APP[sc.a]; A = mk ? mk(ctx) : { go() {} };
+    EKEY = key(() => MARKS.filter(f => BLUE.includes(f.userData.sw.c) && !keyed(f)), W3('elektronlar (tok)', 'электроны (ток)', 'electrons (the current)'),
+      W3("Simdagi erkin elektronlar: tok o'tganda ular sim bo'ylab siljiydi. Haqiqatda ularning siljish tezligi juda kichik (millimetrning ulushlari sekundiga); rasmda harakat ko'rinsin deb tezlashtirilgan.",
+        'Свободные электроны в проводе: при токе они смещаются вдоль провода. На самом деле их скорость дрейфа очень мала (доли миллиметра в секунду); на рисунке движение ускорено, чтобы его было видно.',
+        'The free electrons in the wire: with a current they drift along it. Their real drift speed is tiny (fractions of a millimetre per second); the drawing speeds it up so it can be seen.'), { k: 'flow', c: '#2a6dff' });
     // the apparatus stands on a white base board (owner's reference photo): sized to its parts at the first step, kept clear of the legend
+    FIT = true;
     { const mn = V3(1e9, 1e9, 1e9), mx = V3(-1e9, -1e9, -1e9), bb = new THREE.Box3();
       // A.fitAll: an apparatus whose steps spread wider than its first one sizes the board from every step together
-      for (const k of (A.fitAll ? [...Array(A.n || 1).keys()].reverse() : [0])) { api.go(k, 0); if (A.tick) A.tick(0, .5); G.updateMatrixWorld(true);
+      for (const k of [...Array(A.n || 1).keys()].reverse()) {   // owner 2026-12-24: every step's parts stay on the right page
+        api.go(k, 0); if (A.tick) A.tick(0, .5); G.updateMatrixWorld(true);
       G.traverse(q => { if (!q.isMesh || !q.geometry) return; for (let v = q; v && v !== G; v = v.parent) if (!v.visible) return; q.geometry.computeBoundingBox(); bb.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld); bb.min.sub(G.position); bb.max.sub(G.position); mn.min(bb.min); mx.max(bb.max); }); }
       // owner 2026-12-24: "make those models bigger, the right side looks empty": each apparatus is scaled (up to 2.2 times) to fill the
-      // page above the legend (x -5..5, z -6.6..3.6), centred there
-      if (mx.x > mn.x && !(A.board === false)) { const S = clamp(Math.min(9.4 / (mx.x - mn.x + .4), 9.6 / (mx.z - mn.z + .4), 6.5 / Math.max(.5, mx.y)), 1, 3);
-        const cx = (mn.x + mx.x) / 2, cz = (mn.z + mx.z) / 2, X0 = -5, X1 = 5, Z0 = -6.6, Z1 = 3.6;
+      // page above the legend (x -5..5, z -7..3.2), centred there; one too big for it is made smaller (owner 2026-12-24: "strictly stick to
+      // the right side of the book")
+      const Gx0 = G.position.x, Gz0 = G.position.z; CLR = [.35, PW - .3, -PD / 2 + .35, PD / 2 - .35];
+      if (mx.x > mn.x && !(A.board === false)) { const S = clamp(Math.min(9.4 / (mx.x - mn.x + .4), 9.8 / (mx.z - mn.z + .4), 6.5 / Math.max(.5, mx.y)), .4, 3);
+        const cx = (mn.x + mx.x) / 2, cz = (mn.z + mx.z) / 2, X0 = -5, X1 = 5, Z0 = -7, Z1 = 3.2;
         const ox = clamp(-cx * S, X0 - mn.x * S + .3, X1 - mx.x * S - .3), oz = clamp(-1.5 - cz * S, Z0 - mn.z * S + .3, Z1 - mx.z * S - .3);
         G.scale.setScalar(S); G.position.x += isFinite(ox) ? ox : 0; G.position.z += isFinite(oz) ? oz : 0; G.userData.S = S;
         const x0 = Math.max(X0, mn.x * S + ox - .6), x1 = Math.min(X1, mx.x * S + ox + .6), z0 = Math.max(Z0, mn.z * S + oz - .6), z1 = Math.min(Z1, mx.z * S + oz + .6);
+        // nothing is drawn outside the board: field lines, rays and glows are cut at its edges
+        CLR = [Gx0 + x0, Gx0 + x1, Gz0 + z0, Gz0 + z1];
         if (x1 - x0 > 1 && z1 - z0 > 1) { const TH = .3, bd = box3(x1 - x0, TH, z1 - z0, { thr: 10 }); bd.position.set(((x0 + x1) / 2 - ox) / S, (-TH / 2 + .01) / S, ((z0 + z1) / 2 - oz) / S); bd.scale.set(1 / S, 1 / S, 1 / S); G.add(bd); bd.traverse(q => { q.userData.board = true; });
           /* the board's four brass-headed screws and a small plate with the lecture number, as on a school demonstration board */
           const W2 = (x1 - x0) / 2 - .35, D2 = (z1 - z0) / 2 - .35; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { const sc2 = cyl(.13, .13, .05, { seg: 20, c: '#d9cfae' }); sc2.position.set(sx * W2, TH / 2 + .02, sz * D2); bd.add(sc2);
@@ -514,44 +576,67 @@ function physStage(o) {
     // owner 2026-12-24 ("by default show everything, don't cut anything"): the first view backs off until every step's apparatus
     // (and the room its labels need above it) is inside the frame
     { const all = new THREE.Box3(); for (let k = 0; k < (A.n || 1); k++) { api.go(k, 0); if (A.tick) A.tick(0, .5); const b = measure(G); if (b) all.union(b); }
-      api.go(0, 0); cur = -1;
-      if (!all.isEmpty()) { const c = all.getCenter(V3()), t = ctl.target.clone(); t.x = lerp(t.x, c.x, .6); t.z = lerp(t.z, c.z, .4); ctl.target.copy(t);
-        const d0 = HOME.pos.clone().sub(HOME.tgt); let f = .72; cam.position.copy(t).add(d0.clone().multiplyScalar(f));
-        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8; k++) { const q = GC[k].set(k & 1 ? all.max.x : all.min.x, k & 2 ? all.max.y : all.min.y, k & 4 ? all.max.z : all.min.z).project(cam); if (Math.abs(q.x) > 1 - 50 / (box.clientWidth || 800) || q.y > 1 - 80 / (box.clientHeight || 500) || q.y < -.98) return false; } return true; };
+      api.go(0, 0); cur = -1; FIT = false; all.union(new THREE.Box3(V3(-PW + .6, PY, -PD / 2 + .3), V3(PW - .2, PY, PD / 2 - .3)));   // and the open notebook: the formula page and the key under the figure
+      if (!all.isEmpty()) { const c = all.getCenter(V3()), t = ctl.target.clone(); t.x = c.x; t.z = c.z; ctl.target.copy(t);
+        const d0 = HOME.pos.clone().sub(HOME.tgt); let f = .45; cam.position.copy(t).add(d0.clone().multiplyScalar(f));
+        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8; k++) { const q = GC[k].set(k & 1 ? all.max.x : all.min.x, k & 2 ? all.max.y : all.min.y, k & 4 ? all.max.z : all.min.z).project(cam); if (Math.abs(q.x) > 1 - 50 / (box.clientWidth || 800) || q.y > 1 - 34 / (box.clientHeight || 500) || q.y < -.98) return false; } return true; };
         while (f < 3 && !fits()) { f += .03; cam.position.copy(t).add(d0.clone().multiplyScalar(f)); }
         HOME.max = Math.max(HOME.max, d0.length() * f + 4); HOME.f = f; HOME.tgt = t.clone(); HOME.pos = cam.position.clone(); fitCam(); } }
-    // hovering a numbered part (or its number) shows what it is and what it does
-    const tip = document.createElement('div'); tip.className = 'ptip'; ov.appendChild(tip); let hovT = 0;
-    const hover = e => { if (e.buttons) { tip.style.opacity = 0; return; } const r = CV.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-      let best = null, bd2 = 34 * 34;
-      for (const L of LB) if (L.ln && L.vis && L.on) for (const [qx, qy] of [[L.x, L.y2 != null ? L.y2 : L.y], [L.ax, L.ay]]) { const d = (qx - mx) ** 2 + (qy - my) ** 2; if (d < bd2) { bd2 = d; best = L; } }
-      if (!best) { const m = new THREE.Vector2(mx / r.width * 2 - 1, -my / r.height * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cam);
-        const hit = rc.intersectObject(G, true).find(h => !h.object.userData.board && h.object.isMesh);
-        if (hit) { let bw = 1e9; for (const L of LB) { if (!L.ln || !L.vis || !L.on) continue; const p = typeof L.p === 'function' ? L.p() : L.p; if (!p) continue; const d = p.distanceTo(hit.point); if (d < bw) { bw = d; best = L; } } if (bw > 3.2 * (G.userData.S || 1)) best = null; } }
-      if (!best) { tip.style.opacity = 0; CV.style.cursor = ''; return; }
-      const info = best.key && PART[best.key]; tip.innerHTML = `<b>${esc(best.num)}</b> ${esc(best.leg)}${info ? `<span>${esc(tx(info))}</span>` : ''}`; CV.style.cursor = 'help';
-      tip.style.opacity = 1; const tw2 = tip.offsetWidth || 240, th2 = tip.offsetHeight || 60; tip.style.transform = `translate(${clamp(mx + 16, 4, r.width - tw2 - 4)}px,${clamp(my + 18, 4, r.height - th2 - 4)}px)`; };
+    // owner 2026-12-24 ("when I am hovering over things it is not showing what it is; all things need to be shown, and the hover
+    // should disappear in 2–2.5 s"): the pointer over any part, mark, vector or label shows what it is and what it does
+    const tip = document.createElement('div'); tip.className = 'ptip'; ov.appendChild(tip); let hovT = 0, tipOf = null, tipTm = 0;
+    const hideTip = () => { tip.style.opacity = 0; tipOf = null; CV.style.cursor = ''; };
+    const show = (id, html, mx, my, r) => { CV.style.cursor = 'help'; if (id === tipOf) return; tipOf = id; tip.innerHTML = html; tip.style.opacity = 1;
+      const tw2 = tip.offsetWidth || 240, th2 = tip.offsetHeight || 60; tip.style.transform = `translate(${clamp(mx + 16, 4, r.width - tw2 - 4)}px,${clamp(my + 18, 4, r.height - th2 - 4)}px)`;
+      clearTimeout(tipTm); tipTm = setTimeout(() => { tip.style.opacity = 0; }, 2300); };
+    const swH = c => `<em class="psw" style="background:${c}"></em>`;
+    const tagTip = L => { const info = L.key && PART[L.key]; return `<b>${esc(L.num)}</b> ${esc(L.leg)}${info ? `<span>${esc(tx(info))}</span>` : ''}`; };
+    const symTip = L => { const m = symMeaning(L.html); return `${L.vec ? swH(VC[L.vc] || '#2b2620') : ''}<i>${esc(plain(L.html))}</i>${m ? ` — ${esc(m)}` : ''}`; };
+    const keyTip = K => { const w = K.sw || {}; return `${swH(w.c || '#2b2b2b')}${esc(tx(K.name))}${K.info ? `<span>${esc(tx(K.info))}</span>` : ''}`; };
+    const RC = new THREE.Raycaster(); RC.params.Line2 = { threshold: 7 }; RC.params.Points = { threshold: .3 }; RC.params.Line = { threshold: .08 };
+    const hover = e => { if (e.buttons) { hideTip(); return; } const r = CV.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      // 1. a label under the pointer: a part's number (or the dot at its part), a vector's or a symbol's name
+      let best = null, bd2 = 30 * 30;
+      for (const L of LB) { if (!L.vis || !L.on || L.val) continue;
+        if (L.ln) { for (const [qx, qy] of [[L.x, L.y2 != null ? L.y2 : L.y], [L.ax, L.ay]]) { const d = (qx - mx) ** 2 + (qy - my) ** 2; if (d < bd2) { bd2 = d; best = L; } } }
+        else if (L.vec || L.sym) { const w2 = (L.w || 40) / 2 + 6, y2 = L.y2 != null ? L.y2 : L.y, cy = L.vec ? y2 - (L.h || 20) / 2 : y2; if (Math.abs(mx - L.x) < w2 && Math.abs(my - cy) < (L.h || 20) / 2 + 6) { best = L; bd2 = 0; } } }
+      if (best) { show(best, best.ln ? tagTip(best) : symTip(best), mx, my, r); return; }
+      // 2. what the pointer is over in the scene: a keyed mark, a vector arrow, else the nearest numbered part
+      RC.setFromCamera(new THREE.Vector2(mx / r.width * 2 - 1, -my / r.height * 2 + 1), cam); RC.camera = cam;
+      let hits = []; try { hits = RC.intersectObject(GG, true); } catch (er) { hits = []; }
+      const KO = KEYS.map(K => [K, new Set(keyObjs(K).filter(shown))]);
+      hits = hits.filter(h => !h.object.isSprite && !h.object.userData.board && shown(h.object) && !(CLR && (h.point.x < CLR[0] || h.point.x > CLR[1] || h.point.z < CLR[2] || h.point.z > CLR[3]))).slice(0, 12);
+      for (const h of hits) for (let q = h.object; q && q !== GG; q = q.parent) { for (const [K, set] of KO) if (set.has(q)) { show(K, keyTip(K), mx, my, r); return; }
+        if (q.userData.sw && q.userData.sw.k === 'arrow') { const c = q.userData.sw.c; let bv = null, bw = 1e9;
+          for (const L of LB) if (L.vec && L.vis && L.on) { const d = (L.x - mx) ** 2 + (L.y - my) ** 2 + (VC[L.vc] === c ? 0 : 1e6); if (d < bw) { bw = d; bv = L; } }
+          if (bv) { show(bv, symTip(bv), mx, my, r); return; } } }
+      const h0 = hits.find(h => h.object.isMesh && !(h.object.material && h.object.material.opacity < .5));
+      if (h0) { let bw = 1e9; best = null; for (const L of LB) { if (!L.ln || !L.vis || !L.on) continue; const p = typeof L.p === 'function' ? L.p() : L.p; if (!p) continue; const d = p.distanceTo(h0.point); if (d < bw) { bw = d; best = L; } }
+        if (best && bw < 3.2 * (G.userData.S || 1)) { show(best, tagTip(best), mx, my, r); return; } }
+      hideTip(); };
     CV.onpointermove = e => { const now = performance.now(); if (now - hovT < 40) return; hovT = now; hover(e); };
-    CV.onpointerleave = () => { tip.style.opacity = 0; };
+    CV.onpointerleave = hideTip;
     // panning stays over the book
     ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, -6, 9), cz = clamp(t.z, -5, 5), cy = clamp(t.y, 0, 5); if (cx !== t.x || cz !== t.z || cy !== t.y) { const d = V3(cx - t.x, cy - t.y, cz - t.z); t.add(d); cam.position.add(d); } });
     // a click on the flap lifts it (and lowers it again)
     let down = null; CV.onpointerdown = e => { down = [e.clientX, e.clientY]; };
-    CV.onpointerup = e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; const r = CV.getBoundingClientRect(), m = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    CV.onpointerup = e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; if (e.pointerType !== 'mouse') hover({ buttons: 0, clientX: e.clientX, clientY: e.clientY }); const r = CV.getBoundingClientRect(), m = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
       const rc = new THREE.Raycaster(); rc.setFromCamera(m, cam); const hit = rc.intersectObject(BK.fl, true)[0]; if (hit) { BK.setFlap(!BK.open); setTimeout(() => paint(Math.max(0, cur)), 300); }
       else if (A.click) A.click(rc); };
     size(); if (RO) { RO.disconnect(); RO.observe(box); }
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
     if (oldC && !(o.still && o.still())) turnPage(dir, oldC, G); else if (!same && !(o.still && o.still())) reveal(G, 300);
   }
+  function clipG() { if (!GG || !CLR) return; if (!CLIP || CLIP.k !== CLR) { CLIP = [new THREE.Plane(V3(1, 0, 0), -CLR[0] + .02), new THREE.Plane(V3(-1, 0, 0), CLR[1] + .02), new THREE.Plane(V3(0, 0, 1), -CLR[2] + .02), new THREE.Plane(V3(0, 0, -1), CLR[3] + .02)]; CLIP.k = CLR; }
+    GG.traverse(q => { if (!q.material) return; for (const m of [].concat(q.material)) if (m && m.clippingPlanes !== CLIP) { m.clippingPlanes = CLIP; m.clipShadows = true; m.needsUpdate = true; } }); }
   const api = {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
-    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; paint(i); A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
-      if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } },
+    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
+      if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } if (!FIT) { paint(i); clipG(); } },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
     stop, apps: () => Object.keys(APP), nSteps: a => APP[a] && APP[a].n
   };
-  api.dbg = () => ({ cam, ctl, scene, R, A, BK, G: GG, GB, HOME });
+  api.dbg = () => ({ cam, ctl, scene, R, A, BK, G: GG, GB, HOME, LB, KEYS, CLR, keysNow });
   return api;
 }
