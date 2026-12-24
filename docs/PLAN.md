@@ -381,6 +381,26 @@ Globallashuv:
 Physics (photos 13–19):
 - ✅ Crisp text on every page (both semesters); the uniform field runs smoothly and shows the charge's path; the spectrometer shows the light path; the photoelectric effect has a colour legend and correct electron motion; the mass-defect board no longer hides the animation.
 
+### Batch 12 (2026-12-25, the teacher's 19 photos): queued LAST, after all earlier requests
+YOT:
+- [ ] yot.3 (calendar): tearing the pages off and laying them beside the calendar looks poor: a proper animation (the page tears, falls and lands in a neat row).
+- [ ] yot.9 (ratings chart, step 9): no overview of what the animation shows: a clear heading and legend for what the bars mean.
+- yot.10 battles:
+  - [ ] Polytimetus, step 3: the horse archers shoot from too far away: they start shooting only once the two sides are closer.
+  - [ ] Polytimetus, step 5: "the cavalry commander": say which army's commander and which cavalry (Arrian IV.5.7–9).
+  - [ ] Indus, step 11: by this step almost all of Jaloliddin's army is already dead: show that.
+  - [ ] Shiroq, step 15: show the blue (Persian) army killing Shiroq; in the battle, Shiroq is an ordinary shepherd, not a soldier.
+  - [ ] Ankara, step 16: move the Tatar cavalry to the right, swapping places with the Serbian cavalry, and have them strike the Ottoman army from behind (they went over to Temur).
+- yot.10 gallery (replace these pictures with the ones the teacher sent; check each picture's licence first, and if one cannot be published, say so and offer a free alternative):
+  - [ ] Tomiris (the current fresco is not her): the "To'maris" book cover painting (a queen archer on a rearing horse).
+  - [ ] Shiroq (now a desert photo): the shepherd in a sheepskin with a staff (an illustration).
+  - [ ] Spitamen (now a river photo): a mounted commander with banners (an illustration).
+  - [ ] Amir Temur (now the Gur-e Amir photo): the seated portrait with a crown and sword.
+  - [ ] Alisher Navoi: the portrait the teacher sent (the one with a turban and globe is Ulugbek-like: check which picture goes with which hero).
+  - [ ] The Jadids: the collage of Jadid portraits.
+  - [ ] The Shamakhmudov family (now the eternal-flame photo): the Tashkent monument to the family (the father with the children).
+- The teacher's pictures are kept outside the repository until their licences are checked.
+
 ### Computer literacy (2026-12-24): the 3D PC builder
 - ✅ `pc.html`: a new subject on the home page (*Fanlar → Kompyuter savodxonligi*) from the owner's PDF spec and reference video.
 - ✅ 17 parts with what they do, specs and prices (launch prices for the CPU and GPU, "≈" street prices for the rest, December 2026; the teacher should check them).
