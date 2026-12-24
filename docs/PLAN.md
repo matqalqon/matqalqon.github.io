@@ -318,6 +318,11 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [ ] yot.10 gallery (Wikimedia Commons answers 429, too many requests, 2026-12-24; retry later): softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
 
+### Work queue (2026-12-24, the teacher's batch 10)
+- [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
+- [ ] yot.1: the prism bench "won't work, very bad design and models": redo again.
+- [x] yot.8: labels ran together: only the banner just hoisted has a label (already so since the flag plaza).
+
 ### Work queue (2026-12-24, the teacher's batch 9)
 - [x] glob.1: the council and the compass "won't work, too simple": now a real antique floor globe in a sunlit study (its ball
   painted with Natural Earth countries, the lit ones in their flags, flag pins at the capitals, the dashed way to the Arabian Sea),

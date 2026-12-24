@@ -2829,10 +2829,12 @@
     repaint();
     const G = new THREE.Group(); s.add(G); const ball = new THREE.Group(); let R0 = .3;
     const BM = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshStandardMaterial({ map: tex, roughness: .5, metalness: 0, envMapIntensity: .6 })); BM.castShadow = true; ball.add(BM); G.add(ball);
-    model('aglobe').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 1.9 / (b0.max.y - b0.min.y); m.scale.multiplyScalar(k); m.position.y -= b0.min.y * k; m.updateMatrixWorld(true);
-      // the model's own ball is the part whose box is round; ours takes its place (same centre, a hair smaller under the meridian ring)
-      let best = null; m.traverse(q => { if (!q.isMesh) return; const bb = new THREE.Box3().setFromObject(q), sz = bb.getSize(new THREE.Vector3()), rnd = Math.abs(sz.x - sz.y) + Math.abs(sz.x - sz.z); if (!best || rnd < best.r) best = { q, r: rnd, bb, sz }; q.castShadow = true; q.receiveShadow = true; });
-      if (best) { best.q.visible = false; const c = best.bb.getCenter(new THREE.Vector3()); R0 = best.sz.x / 2 * .995; ball.position.copy(c); ball.scale.setScalar(R0); }
+    // owner 2026-12-24: the first globe "is bad": a Victorian floor globe (Rylae Shylna, CC BY) with turned legs, a brass meridian
+    // and a horizon ring. Its ball is part of one mesh, so ours is laid a hair over it: measured from the model's vertices, the ball's
+    // radius is 0.3384 (the meridian ring 0.3638) and its centre 0.6352 of the whole height, on the axis through the middle of the stand
+    model('vglobe').then(m => { m.rotation.y = -1.25; m.updateMatrixWorld(true); const b0 = new THREE.Box3().setFromObject(m), H = b0.max.y - b0.min.y, k = 1.9 / H; m.scale.multiplyScalar(k); m.position.y -= b0.min.y * k; m.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(m), c = bb.getCenter(new THREE.Vector3()); m.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } });
+      R0 = .3384 * 1.9 * 1.008; ball.position.set(c.x, bb.min.y + .6352 * 1.9, c.z); ball.scale.setScalar(R0);
       G.add(m); place(); if (cur != null) go(cur, 0); }).catch(() => {});
     ball.scale.setScalar(R0); ball.position.set(0, 1.25, 0);
     // a point on the ball (lon, lat) in the ball's frame (three's sphere UVs: lon 0 on +x, east towards -z)
@@ -2884,7 +2886,7 @@
       m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(gb || m), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3()), r = Math.max(sz.x, sz.z) / 2, k = 11.0 / r;
       const all = new THREE.Box3().setFromObject(m); m.scale.multiplyScalar(k); m.position.set(-c.x * k, -all.min.y * k + .3, -c.z * k); s.add(m); bowl.visible = false; glass.visible = false;
       const top = (bb.max.y - all.min.y) * k + .3; face.position.y = top - .9; nd.position.y = top - .45; studs.forEach(st => { st.m.position.y = top - .82; st.p.y = top - .82; }); }).catch(() => {});
-    model('aglobe').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 30 / (b0.max.y - b0.min.y); m.scale.multiplyScalar(k); m.position.set(-28, -b0.min.y * k - 1, -24); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); s.add(m); }).catch(() => {});
+    model('vglobe').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 30 / (b0.max.y - b0.min.y); m.scale.multiplyScalar(k); m.position.set(-28, -b0.min.y * k - 1, -24); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); s.add(m); }).catch(() => {});
     { const BK = [['#6b2a22', 3.4], ['#1f3a5a', 2.8], ['#3e5a2c', 3.1], ['#7a5a2a', 2.6]]; let y = 0; BK.forEach(([c, h], k) => { const b = new THREE.Mesh(new RoundedBoxGeometry(14 - k, h, 10 - k * .6, 2, .25), new THREE.MeshStandardMaterial({ color: col(c), roughness: .7 })); b.position.set(27, y + h / 2, -14 + k * .4); b.rotation.y = .12 * (k % 2 ? 1 : -1); b.castShadow = b.receiveShadow = true; s.add(b);
         const pg = new THREE.Mesh(new THREE.BoxGeometry(13.4 - k, h * .8, .2), new THREE.MeshStandardMaterial({ color: 0xf1e8d2, roughness: .9 })); pg.position.set(0, 0, (10 - k * .6) / 2 - .05); b.add(pg); y += h; }); }
     const A = k => n < 2 ? 0 : -PI * .78 + k * (PI * 1.56) / (n - 1);   // each event's bearing on the dial

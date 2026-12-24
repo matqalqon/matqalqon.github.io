@@ -426,6 +426,9 @@ The constraints behind most choices:
 - **Alternatives:** a conference-room model (the CC BY ones found were a medieval hall or a plain box); another flat map (too many maps).
 - **Expected:** glob.1 opens on a real object that turns to Central Asia, then the timeline on a real instrument.
 
+- **Update (2026-12-24, batch 10):** the owner found the first globe model bad; it is now a Victorian floor globe (Rylae Shylna,
+  CC BY, `vglobe.js`, 0.9 MB) with turned legs, a brass meridian and a horizon ring. Its ball is part of one mesh, so the painted
+  ball is laid 0.8 % over it (centre and radius measured from the model's vertices).
 ## History yot.8: the organisations as a flag plaza (2026-12-24)
 - **What:** `STY.sch.flags`: a granite plaza in the real Tashkent (Sentinel-2, Overture/OpenStreetMap), the Uzbek flag on a central pole,
   one pole per organisation; each step hoists that organisation's banner (its name and the date of joining, in text; no emblem is drawn)
