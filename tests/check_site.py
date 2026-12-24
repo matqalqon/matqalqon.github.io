@@ -701,7 +701,7 @@ async def cells(b):
     await pg.goto('file://' + ROOT + '/dist/cells.html#neuron', wait_until='domcontentloaded')
     await pg.wait_for_function("window.CELL3D && CELL3D.v.ready === 'neuron'", timeout=300000)
     check('cells: the hash opens its cell', await pg.evaluate("CELLX.ST.cell") == 'neuron')
-    check('cells: every cell of the list has its picture', await pg.evaluate("document.querySelectorAll('#menu button img').length") == 5)
+    check('cells: every cell of the list has its picture', await pg.evaluate("document.querySelectorAll('#menu button img').length") == 7)
     for c in ['plant', 'animal', 'wbc', 'neuron', 'dna']:
         await pg.evaluate(f"CELLX.set('{c}')"); await pg.wait_for_function(f"CELL3D.v.ready === '{c}'", timeout=300000); await pg.wait_for_timeout(400)
         r = await pg.evaluate("[CELL3D.v.parts.slice().sort().join(), CELLX.D.cells.find(c => c.id === CELLX.ST.cell).parts.map(p => p.k).sort().join(), document.querySelectorAll('#stage .lb').length, document.querySelectorAll('#side .pt').length, document.querySelectorAll('#side .pt img.th').length]")
@@ -709,7 +709,8 @@ async def cells(b):
         lab = await pg.evaluate("[...document.querySelectorAll('#stage .lb')].filter(e => getComputedStyle(e).visibility === 'visible').map(e => [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.offsetWidth, e.offsetHeight])")
         sb = await (await pg.query_selector('#stage')).bounding_box()
         check(f'cells: {c} shows a few labels, all inside the stage', 2 <= len(lab) <= 5 and all(x >= sb['x'] - 1 and y >= sb['y'] - 1 and x + w <= sb['x'] + sb['width'] + 1 and y + h <= sb['y'] + sb['height'] + 1 for x, y, w, h in lab), str(lab[:3]))
-        check(f'cells: {c} names its model and author', 'CC BY 4.0' in await pg.inner_text('#credit'))
+        cr = await pg.inner_text('#credit')   # a downloaded model is credited; the DNA, built from measured data, says so
+        check(f'cells: {c} names its model and author' if c != 'dna' else 'cells: dna says it is built from the measured size of B-DNA', ('CC BY 4.0' in cr) if c != 'dna' else ('B-DNK' in cr or 'B-DNA' in cr or 'B-ДНК' in cr), cr[:80])
     z = await pg.evaluate("(() => { CELL3D.v.zoom(1); const a = +document.getElementById('zm').value; CELL3D.v.zoom(0); return [a, +document.getElementById('zm').value]; })()")
     check('cells: the zoom bar follows the zoom, within its bounds', z == [100, 0], str(z))
     await pg.click('#menu [data-c="neuron"]'); await pg.wait_for_function("CELL3D.v.ready === 'neuron'", timeout=300000)

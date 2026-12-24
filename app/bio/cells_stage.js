@@ -1,19 +1,26 @@
 // The 3D cells of the "Cell architecture" section (app/bio/cells.html; text in content/bio/cells.py). Real models (Sketchfab,
 // CC BY 4.0) split into named structures by tools/bio/cells_prep.py, shipped as app/bio/models/detail/c_<cell>.js. The owner's
-// video: matte clay with a soft sheen, deep contact shadows (ambient occlusion), a fine texture on every surface (fibrous
+// video, then the owner's photos of teaching models (2026-12-24): glossy plastic or polished clay, deep contact shadows (ambient occlusion), a fine texture on every surface (fibrous
 // chromatin, bumpy membranes), the cell filling the stage, a few labels with long leader lines, white bubbles floating behind.
 // window.MQCELLS(THREE, {OrbitControls, RoomEnvironment, GLTFLoader, MeshoptDecoder, EffectComposer, RenderPass, GTAOPass, OutputPass})
 //   -> mount(el, {lab, keys, onPick, onThumbs, onReady, onZoom, base}) -> {show, pick, reset, zoom, snap, resize, relabel, cur, ready, parts, canvas}
 window.MQCELLS = function (THREE, X) {
   const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
   // per cell: camera direction, how much of the stage it fills, labels always shown, surface texture per structure [amp, freq]
+  // look: 'plastic' (a glossy printed or moulded teaching model: the plant tray, the neuron on its board, the bead DNA) or 'gloss'
+  // (a polished cut-open cell); the owner's photos of 2026-12-24
   const VIEW = {
-    plant: { dir: [0.5, 0.42, 1], fit: 0.92, feat: ['wall', 'vac', 'nuc', 'chl'], tex: { wall: [0.6, 3], memb: [0.6, 4.5], vac: [0.3, 2], nuc: [0.9, 9], chl: [0.6, 7], def: [0.4, 5] } },
-    animal: { dir: [0.18, 1, 0.62], fit: 0.78, feat: ['nuc', 'rer', 'mito', 'golgi'], tex: { memb: [0.55, 2.6], nuc: [0.6, 5], 'nuc~in': [0.8, 9], nucl: [0.9, 14], rer: [0.4, 4], 'rest~Material.004': [0.35, 3], def: [0.35, 5] } },
-    wbc: { dir: [0.62, 0.38, 0.82], fit: 0.9, cut: true, feat: ['memb', 'lobes', 'gran'], tex: { memb: [0.8, 3.4], lobes: [1.1, 9], def: [0.4, 6] } },
-    neuron: { dir: [0.18, 0.1, 1], fit: 0.95, pulse: true, feat: ['dend', 'nuc', 'myel', 'term'], tex: { soma: [0.7, 3.5], dend: [0.4, 6], 'nuc~in': [0.8, 9], def: [0.35, 5] } },
-    dna: { dir: [0.0, 0.12, 1], fit: 0.95, up: true, feat: ['back', 'at', 'gc', 'turn'], tex: { def: [0.25, 9] } },
+    plant: { dir: [0.22, 1.05, 0.78], fit: 0.9, look: 'plastic', feat: ['wall', 'nuc', 'vac', 'chl'], tex: { def: [0.12, 5] } },
+    animal: { dir: [0.66, 0.64, -0.38], fit: 0.86, look: 'gloss', feat: ['nuc', 'rer', 'mito', 'golgi'], tex: { memb: [0.35, 2.6], nuc: [0.3, 5], def: [0.18, 5] } },
+    human: { dir: [0.09, 0.87, 0.49], fit: 0.84, look: 'gloss', feat: ['nuc', 'rer', 'mito', 'golgi'], tex: { memb: [0.3, 3], def: [0.15, 5] } },
+    wbc: { dir: [0.62, 0.38, 0.82], fit: 0.9, look: 'gloss', cut: true, feat: ['memb', 'lobes', 'gran'], tex: { memb: [0.7, 3.4], lobes: [1.0, 9], def: [0.3, 6] } },
+    neuron: { dir: [0.18, 0.1, 1], fit: 0.95, look: 'plastic', pulse: true, feat: ['dend', 'nuc', 'myel', 'term'], tex: { soma: [0.25, 3.5], def: [0.12, 5] } },
+    dna: { dir: [0.0, 0.12, 1], fit: 0.95, look: 'shiny', up: true, feat: ['back', 'at', 'gc', 'turn'], tex: { def: [0, 1] } },
+    cancer: { dir: [0.62, 0.42, 0.82], fit: 0.9, look: 'gloss', cut: true, feat: ['memb', 'nuc', 'nucl', 'mito'], tex: { memb: [0.9, 2.4], nuc: [0.4, 5], def: [0.2, 6] } },
   };
+  const LOOK = { shiny: { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.06, sheen: 0, sheenRoughness: 0.4 },   // the glossy bead DNA of the photo
+    plastic: { roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.22, sheen: 0.25, sheenRoughness: 0.4 },
+    gloss: { roughness: 0.44, clearcoat: 0.45, clearcoatRoughness: 0.3, sheen: 0.6, sheenRoughness: 0.45 } };
   // a quarter of the white blood cell's membrane is cut away, the side that faces the camera (world space)
   const CUT = [new THREE.Plane(V3(-1, 0, 0), 0), new THREE.Plane(V3(0, 0, -1), 0)];
   // the clay surface: a fine 3D noise bends the normals (object space, so it stays put when the cell turns)
@@ -70,7 +77,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
       if (V.up) gl.rotation.z = Math.PI / 2;   // the DNA stands up (its axis is x in the model)
       root.add(gl); gl.updateMatrixWorld(true);
       gl.traverse(o => { if (!o.isMesh) return; const name = o.material.name || o.name, k = /^rest/.test(name) ? '' : name.split('~')[0], tx = V.tex[name] || V.tex[k] || V.tex.def, base = o.material.color.clone();
-        const m = clay(new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.62, metalness: 0, sheen: 0.9, sheenRoughness: 0.45, sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.7), clearcoat: 0.12, clearcoatRoughness: 0.5, side: THREE.DoubleSide }), tx[0], tx[1]);
+        const m = clay(new THREE.MeshPhysicalMaterial({ color: base, metalness: 0, ...LOOK[V.look || 'gloss'], sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.7), side: THREE.DoubleSide }), tx[0], tx[1]);
         if (/~in$/.test(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }   // cut faces drawn over the shell they cap
         if (V.cut && k === 'memb') { m.clippingPlanes = CUT; m.clipIntersection = true; m.clipShadows = true; }
         o.material = m; o.castShadow = o.receiveShadow = true; o.userData.base = base; o.userData.k = k; all.push(o);
