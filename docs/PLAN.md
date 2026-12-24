@@ -343,7 +343,8 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [~] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference. 2026-12-24: shared
   parts in `phys_stage.js` (`screw`, `screws4`, `post`, `foot`, `cable`, `knob`, `vents`); lecture 1 has levelling feet, end stops,
   rail screws, a timer housing with vents, a striker on a pivot, a carbon disc and a cabled power supply; lecture 15 has corner
-  terminals, board screws and a cell holder. The other lectures still to do. (A closer camera was tried and dropped: it cut the left page.)
+  terminals, board screws and a cell holder; every ammeter, voltmeter and galvanometer (`meter`) has a plinth, a bezel, a zero screw,
+  binding posts and case screws. The other lectures still to do. (A closer camera was tried and dropped: it cut the left page.)
 
 ### Work queue (2026-12-24, the teacher's batch 8: 4 photos)
 - [x] glob.1 timeline: pillars again; something else: a brass navigator's compass whose needle swings to each event's mark (`STY.tl.compass`).

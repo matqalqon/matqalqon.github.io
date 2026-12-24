@@ -199,7 +199,14 @@ function physStage(o) {
     const face = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.25 * .8), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); face.position.set(0, .55, .451); g.add(face);
     const nd = new THREE.Mesh(new THREE.BoxGeometry(.025, .42, .01), new THREE.MeshBasicMaterial({ color: 0xc0392b })); nd.geometry.translate(0, .21, 0); const piv = new THREE.Group(); piv.position.set(0, .22, .46); piv.add(nd); g.add(piv);
     let v = p.zero === 'mid' ? 0 : -1, tgt = v; g.set = x => { tgt = clamp(x, -1, 1); }; g.tick = dt => { v += (tgt - v) * Math.min(1, dt * 6); piv.rotation.z = -v * .62; };
-    g.terms = [V3(-.55, .3, 0), V3(.55, .3, 0)]; [-.45, .45].forEach(x => { const k = cyl(.08, .08, .16, { c: x < 0 ? '#c0392b' : '#2b2b2b' }); k.position.set(x, 1.12, 0); g.add(k); }); return g;
+    g.terms = [V3(-.55, .3, 0), V3(.55, .3, 0)]; [-.45, .45].forEach(x => g.add(at(post(x < 0 ? '#c0392b' : '#2b2b2b', .8), x, 1.05, -.1)));
+    // a real instrument's parts: a dark plinth, a bezel round the dial, the zero-adjust screw under it, four screws holding the case
+    g.add(at(box3(1.62, .08, 1.0, { c: '#3d3f44' }), 0, .04, 0));
+    { const bz = new THREE.Mesh(new THREE.TorusGeometry(.6, .03, 8, 40, Math.PI), new THREE.MeshStandardMaterial({ color: 0x2f3135, roughness: .4 })); bz.position.set(0, .3, .46); g.add(bz);
+      const bb = new THREE.Mesh(new THREE.BoxGeometry(1.26, .05, .05), bz.material); bb.position.set(0, .2, .46); g.add(bb); }
+    g.add(at(screw(.05, 'z'), 0, .12, .46));
+    for (const [x, y] of [[-.66, .14], [.66, .14], [-.66, .92], [.66, .92]]) g.add(at(screw(.035, 'z'), x, y, .455));
+    return g;
   }
   // ---------------------------------------------------------------------------------------------------- the desk and the book
   function woodTex(base, dark, seed = 1) { const t = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); let s = seed;
