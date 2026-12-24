@@ -1363,61 +1363,6 @@
     return schOut(s, go, tick, sc, { min: 8, far: 70, max: 60 });
   };
 
-  // ------------------------------------------------------------------------------------------- diagram: a council at a round table
-  // owner 2026-12-24 ("this won't work, change the idea of a castle"): the organisations meet at one round table in a bright hall.
-  // The hub (the region) is the inlay in the middle of the table; every other node has a seat: a real leather chair (Sketchfab,
-  // CC BY), a desk flag in its colour and a nameplate. A seat that turns on lights up, its flag rises and a band of light runs to
-  // it across the table from the centre.
-  STY.sch.council = sc => {
-    const s = stage('#f3efe6', 0, 0); s.fog = null; s.background = skyTex('#e9eef4', '#fbf8f2', '#f2ece2');
-    const hub = hubOf(sc), sats = sc.nodes.filter(n => n !== hub), n = sats.length, R = 7, TH = 2.05, RS = 9.2;
-    // the hall: a light marble floor, a wine carpet under the table, a ring of columns and tall windows of light behind them
-    const marble = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#ece6da'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 128) { g.fillStyle = (x + y) / 128 % 2 ? '#e4dccd' : '#f1ece2'; g.fillRect(x, y, 128, 128); }
-      g.strokeStyle = 'rgba(150,135,110,.25)'; g.lineWidth = 2; for (let k = 0; k < 40; k++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (Math.random() - .5) * 120; y += Math.random() * 60; g.lineTo(x, y); } g.stroke(); } });
-    marble.wrapS = marble.wrapT = THREE.RepeatWrapping; marble.repeat.set(8, 8);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ map: marble, roughness: .35 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; s.add(floor);
-    const carpet = new THREE.Mesh(new THREE.CircleGeometry(RS + 3.4, 64), new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#7c1f2b'; g.fillRect(0, 0, w, h);
-      g.strokeStyle = '#d9b45a'; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 14, 0, 6.283); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 34, 0, 6.283); g.stroke(); }), roughness: 1 }));
-    carpet.rotation.x = -PI / 2; carpet.position.y = .02; carpet.receiveShadow = true; s.add(carpet);
-    const colM = mat('#f6f1e7', { roughness: .5 });
-    for (let k = 0; k < 12; k++) { const a = k / 12 * PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(.75, .85, 16, 24), colM); c.position.set(Math.cos(a) * 30, 8, Math.sin(a) * 30); c.castShadow = true; s.add(c);
-      const w = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 12), new THREE.MeshBasicMaterial({ color: 0xfff8e6 })); w.position.set(Math.cos(a + PI / 12) * 34, 7, Math.sin(a + PI / 12) * 34); w.lookAt(0, 7, 0); s.add(w); }
-    { const ring = new THREE.Mesh(new THREE.TorusGeometry(30, .8, 10, 96), colM); ring.rotation.x = PI / 2; ring.position.y = 16.2; s.add(ring); }
-    // the table: a drawn round top until the real one loads
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R, .25, 64), mat('#5a3a22', { roughness: .4 })); top.position.y = TH; top.castShadow = top.receiveShadow = true; s.add(top);
-    const inlay = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshStandardMaterial({ color: col(hub.col || '#13a58a'), emissive: col(hub.col || '#13a58a'), emissiveIntensity: .25, roughness: .4 }));
-    inlay.rotation.x = -PI / 2; inlay.position.y = TH + .14; s.add(inlay); const iglow = glow(hub.col || '#13a58a', 7, .2); iglow.position.y = TH + .5; s.add(iglow);
-    const HL = lab(ndHTML(hub), new THREE.Vector3(0, TH + 3.2, 0), 'nd big'); HL.a = .6;
-    const posOf = (k, r) => { const a = PI / 2 + (k + .5) / n * PI * 2; return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r); };
-    const T = sats.map((nd, k) => { const c = col(nd.col || '#13a58a'), pc = posOf(k, RS), pe = posOf(k, R - .9), g = new THREE.Group(); g.position.copy(pc); g.lookAt(0, 0, 0); s.add(g);
-      // a drawn chair until the real one loads
-      const ch = new THREE.Group(), seat = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 1.6), mat('#222')), back = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, .3), mat('#222')); seat.position.y = 1.3; back.position.set(0, 2.5, -.7); ch.add(seat, back); g.add(ch);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.5, 6), mat('#c9a43a', { metalness: .8, roughness: .3 })); pole.position.set(pe.x, TH + .85, pe.z); s.add(pole);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .08, 16), pole.material); base.position.set(pe.x, TH + .16, pe.z); s.add(base);
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(.95, .6, 8, 2).translate(.475, 0, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .7 })); fl.position.set(pe.x, TH + .3, pe.z); fl.scale.y = .1; fl.rotation.y = Math.atan2(-pe.x, -pe.z) + PI / 2; s.add(fl);
-      const pn = posOf(k, R - .35), plate = new THREE.Mesh(new THREE.BoxGeometry(1.2, .32, .06), new THREE.MeshStandardMaterial({ color: 0xf4ead0, emissive: c, emissiveIntensity: 0, roughness: .5 })); plate.position.set(pn.x, TH + .3, pn.z); plate.lookAt(pc.x * 2, TH + .3, pc.z * 2); plate.rotation.x = -.35; s.add(plate);
-      const band = new THREE.Mesh(new THREE.PlaneGeometry(.45, 1), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
-      band.rotation.x = -PI / 2; band.rotation.z = -Math.atan2(pe.z, pe.x) + PI / 2; const len = R - 3.2; band.scale.y = len; band.position.copy(posOf(k, 2.2 + len / 2)).setY(TH + .15); s.add(band);
-      const spot = glow(nd.col || '#ffd27a', 5, 0); spot.position.set(pc.x * .93, 3.2, pc.z * .93); s.add(spot);
-      const L = lab(ndHTML(nd), new THREE.Vector3(pc.x * 1.05, 5.6, pc.z * 1.05), 'nd'); L.a = .4;
-      return { nd, g, ch, fl, plate, band, spot, L, k: 0, on: false }; });
-    // the real table and chairs (CC BY): the table scaled to the drawn top, the chair to a seat height that fits it
-    model('rtable').then(F => { const b = new THREE.Box3().setFromObject(F), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), hgt = b.max.y - b.min.y, k = 2 * R / w;
-      F.scale.set(k, (TH + .12) / hgt, k); F.position.set(-(b.min.x + b.max.x) / 2 * k, -b.min.y * (TH + .12) / hgt, -(b.min.z + b.max.z) / 2 * k); F.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); s.add(F); top.visible = false; }).catch(() => {});
-    model('ochair').then(C => { const b = new THREE.Box3().setFromObject(C), k = 3.3 / (b.max.y - b.min.y), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
-      // the chair model faces +z; turn it to the table (the group looks at the centre along its +z)
-      T.forEach(t => { const m = C.clone(); m.scale.setScalar(k); m.position.set(-cx * k, -b.min.y * k, -cz * k); m.traverse(o => { if (o.isMesh) o.castShadow = true; }); t.g.add(m); t.ch.visible = false; }); }).catch(() => {});
-    function go(i, dur = 1400) { const on = onAt(sc, i), d = dur ? 1 : 0; let order = 0;
-      const hOn = on.has(hub.id); HL.a = hOn ? 1 : .6; HL.e.classList.toggle('on', hOn); inlay.material.emissiveIntensity = hOn ? .2 : .08; iglow.material.opacity = hOn ? .25 : .08;
-      T.forEach(t => { const want = on.has(t.nd.id); if (want === t.on) return; t.on = want; const k0 = t.k;
-        tween(d ? 1500 : 1, q => { t.k = k0 + ((want ? 1 : 0) - k0) * q; t.fl.scale.y = Math.max(.1, t.k); t.fl.position.y = TH + .3 + 1.05 * t.k; t.plate.material.emissiveIntensity = .5 * t.k; t.band.material.opacity = .55 * t.k; t.spot.material.opacity = .75 * t.k; t.L.a = .4 + .6 * t.k; }, d && want ? (order++) * 350 : 0);
-        t.L.e.classList.toggle('on', want); });
-      if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, 17, 25), new THREE.Vector3(0, 1.5, 0), dur);
-    }
-    function tick(t) { T.forEach((q, j) => { if (q.k > .05) { q.fl.rotation.x = Math.sin(t * 2.2 + j) * .08; q.band.material.opacity = .55 * q.k * (.75 + .25 * Math.sin(t * 3 + j)); } }); }
-    return schOut(s, go, tick, sc, { min: 8, far: 120, max: 70 });
-  };
-
   // ------------------------------------------------------------------------------------------- diagram: a bridge between two countries
   // the two most-linked nodes are the towers; the others are the spans laid one by one between them
   const FLAGS = {
@@ -2281,85 +2226,6 @@
     return barsOut(s, go, tick, sc);
   };
 
-  // ------------------------------------------------------------------------------------------- chart: containers on a dock
-  // Goods shipped: each bar is a block of 20-foot containers (6.1 × 2.6 × 2.4 m) on a sunny quay by the water; a gantry crane
-  // runs along the quay and lowers them one by one, so the block grows as the number does.
-  STY.bars.port = sc => {
-    // owner 2026-12-24 ("too simple and poor design, improve the models"): a sunny container terminal. A real ship-to-shore crane
-    // (JakeBradley), real 20-foot containers (Mozhet_Moroz) and a container ship at the berth (LavaWave), all Sketchfab CC BY. Each bar
-    // is a stack of containers in its own colour; the crane rolls along its rails to the stack and lowers each box on its cable. The
-    // bar's name is painted on a sign in front of its stack, the number with its unit stands above it.
-    const s = stage('#e7eff4', 0, 0); s.fog = new THREE.Fog('#dbe8f1', 260, 1100); s.background = skyTex('#3f8bd2', '#eef3f6', '#a9cdea'); dim(s, .8, 1.7);
-    s.environment = envMap(); s.environmentIntensity = .5;
-    const n = sc.data.length, mx = Math.max(...sc.data.map(d => d[1])), CMAX = 36, PER = 6, CW = 6.1, CH = 2.6, CD = 2.44, gap = 26, W = n * gap, QZ = -16;
-    const conc = grain(512, 512, '#c9cac6', ['#bdbeba', '#d4d5d1', '#b3b4b0'], 4000, 4); conc.wrapS = conc.wrapT = THREE.RepeatWrapping; conc.repeat.set(10, 6);
-    const quay = new THREE.Mesh(new THREE.BoxGeometry(W + 260, 3, 150), new THREE.MeshStandardMaterial({ map: conc, roughness: .92 })); quay.position.set(0, -1.5, QZ + 75); quay.receiveShadow = true; s.add(quay);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(W + 260, 3.2, 1.2), mat('#2d3238', { roughness: .8 })); edge.position.set(0, -1.6, QZ + .6); s.add(edge);
-    const yl = mat('#f2c94c', { roughness: .6 });
-    { const l1 = new THREE.Mesh(new THREE.BoxGeometry(W + 260, .03, .5), yl); l1.position.set(0, .02, QZ + 3); s.add(l1);
-      for (let x = -W / 2 - 100; x < W / 2 + 100; x += 9) { const d = new THREE.Mesh(new THREE.BoxGeometry(4.5, .03, .35), mat('#ffffff')); d.position.set(x, .02, 18); s.add(d); } }
-    // bollards on the quay edge
-    const bolM = mat('#2b2f35', { metalness: .6, roughness: .45 });
-    for (let x = -W / 2 - 90; x <= W / 2 + 90; x += 30) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.55, .7, 1.2, 16), bolM); b.position.set(x, .6, QZ + 1.8); const cap = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .25, 16), bolM); cap.position.set(x, 1.3, QZ + 1.8); b.castShadow = true; s.add(b, cap); }
-    // the water, its ripples drifting
-    const wavT = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#3f97c4'; g.fillRect(0, 0, w, h); for (let k = 0; k < 900; k++) { const x = Math.random() * w, y = Math.random() * h, l = 6 + Math.random() * 22;
-      g.strokeStyle = `rgba(255,255,255,${.05 + Math.random() * .16})`; g.lineWidth = 1 + Math.random() * 1.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 2, x + l, y); g.stroke(); } });
-    wavT.wrapS = wavT.wrapT = THREE.RepeatWrapping; wavT.repeat.set(16, 6);
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(1600, 500), new THREE.MeshStandardMaterial({ map: wavT, roughness: .12, metalness: .25 })); water.rotation.x = -PI / 2; water.position.set(0, -2.6, QZ - 250); s.add(water);
-    // the ship at the berth
-    model('cship').then(m => { const b0 = new THREE.Box3().setFromObject(m), sz = b0.getSize(new THREE.Vector3()); if (sz.z > sz.x) m.rotation.y = PI / 2; m.updateMatrixWorld(true);
-      const b1 = new THREE.Box3().setFromObject(m), L = b1.max.x - b1.min.x, k = Math.max(W * 1.25, 100) / L; m.scale.multiplyScalar(k); m.updateMatrixWorld(true);
-      const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()), hz = b2.max.z - b2.min.z, hy = b2.max.y - b2.min.y;
-      m.position.set(-c.x + 10, -2.6 - b2.min.y - hy * .16, -c.z + QZ - 34 - hz / 2); m.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } }); s.add(m); }).catch(() => {});
-    // the containers: the real box, baked to 6.1 × 2.6 × 2.44 m and drawn instanced, one stack per bar
-    let cg = new THREE.BoxGeometry(CW, CH, CD), cmat = null;
-    const ribs = canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 10) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 4, h); } });
-    const slot = j => { const layer = Math.floor(j / PER), r = j % PER, cx = (r % 3 - 1) * (CW + .3), cz = (Math.floor(r / 3) - .5) * (CD + .3); return [cx, CH / 2 + layer * CH, cz]; };
-    const S = sc.data.map((d, k) => { const c = Math.max(1, Math.round(d[1] / mx * CMAX)), x = (k - (n - 1) / 2) * gap, colr = col(PAL[k % PAL.length]);
-      const im = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ map: ribs, color: colr, roughness: .55, metalness: .25 }), c); im.castShadow = im.receiveShadow = true; im.count = 0; s.add(im);
-      return { im, c, x, f: 0, on: false, colr }; });
-    model('scont').then(M => { let mesh = null; M.updateMatrixWorld(true); M.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
-      const geo = new THREE.BufferGeometry(); for (const [nm, a] of Object.entries(mesh.geometry.attributes)) { const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let q = 0; q < a.itemSize; q++) f[i * a.itemSize + q] = a.getComponent(i, q); geo.setAttribute(nm, new THREE.BufferAttribute(f, a.itemSize)); }
-      if (mesh.geometry.index) geo.setIndex(Array.from(mesh.geometry.index.array));
-      geo.applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-      geo.translate(-c.x, -c.y, -c.z); if (sz.z > sz.x) geo.rotateY(PI / 2); geo.scale(CW / Math.max(sz.x, sz.z), CH / sz.y, CD / Math.min(sz.x, sz.z)); geo.computeVertexNormals();
-      const m0 = [].concat(mesh.material)[0]; S.forEach(st => { const mt = m0.clone(); mt.map = null; mt.color = st.colr.clone(); mt.roughness = .55; mt.metalness = .25; st.im.geometry = geo; st.im.material = mt; }); }).catch(() => {});
-    const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), O = new THREE.Vector3(1, 1, 1);
-    let craneX = 0, craneTo = 0, hookY = 22, hookZ = 0;
-    function put(st) { const full = Math.floor(st.f), frac = st.f - full, nn = Math.min(st.c, Math.ceil(st.f)); st.im.count = nn;
-      for (let j = 0; j < nn; j++) { const [cx, cy, cz] = slot(j), drop = j === full ? (1 - frac) : 0; V.set(st.x + cx, cy + drop * 18, cz); M.compose(V, Q, O); st.im.setMatrixAt(j, M);
-        if (j === full && frac > 0) { craneTo = st.x + cx; hookY = cy + drop * 18 + CH / 2; hookZ = cz; } }
-      st.im.instanceMatrix.needsUpdate = true; }
-    // the crane on its rails: the real model; its trolley's cable and the yellow spreader that holds the box are drawn here
-    const crane = new THREE.Group(); s.add(crane); let TOP = 30;
-    [-1, 1].forEach(z => { const rail = new THREE.Mesh(new THREE.BoxGeometry(W + 260, .25, .5), mat('#6a6e74', { metalness: .8, roughness: .3 })); rail.position.set(0, .12, z * 11 - 2); s.add(rail); });
-    model('stscrane').then(m => { const b0 = new THREE.Box3().setFromObject(m), sz = b0.getSize(new THREE.Vector3()); if (sz.x > sz.z) m.rotation.y = PI / 2; m.updateMatrixWorld(true);
-      const b1 = new THREE.Box3().setFromObject(m), k = 52 / (b1.max.y - b1.min.y); m.scale.multiplyScalar(k); m.updateMatrixWorld(true);
-      const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3());
-      // the boom reaches out over the water (-z); the land end of the crane stands behind the stacks
-      m.position.set(-c.x, -b2.min.y, -b2.max.z + 16); m.updateMatrixWorld(true); const b3 = new THREE.Box3().setFromObject(m); if ((b3.max.z + b3.min.z) / 2 > 0) { m.rotation.y += PI; m.updateMatrixWorld(true); const b4 = new THREE.Box3().setFromObject(m); m.position.z += 16 - b4.max.z; }
-      TOP = (b2.max.y - b2.min.y) * .6; m.traverse(q => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } }); crane.add(m); }).catch(() => {});
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1, 6), mat('#222')); crane.add(cable);
-    const cable2 = cable.clone(); crane.add(cable2);
-    const spreader = new THREE.Mesh(new THREE.BoxGeometry(CW, .35, CD), mat('#f2c94c', { metalness: .3 })); spreader.castShadow = true; crane.add(spreader);
-    // the painted signs
-    S.forEach((st, k) => { const d = sc.data[k], t = canvasTex(1024, 300, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = PAL[k % PAL.length]; g.fillRect(0, 0, 28, h); g.fillRect(0, h - 20, w, 20);
-        g.fillStyle = '#1d2b36'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, tx(d[0]), w - 90, 170, 800); g.fillText(tx(d[0]), w / 2 + 14, h / 2 - 8); });
-      const sg = new THREE.Mesh(new THREE.BoxGeometry(14, 4.1, .3), [mat('#dde1e4'), mat('#dde1e4'), mat('#dde1e4'), mat('#dde1e4'), new THREE.MeshStandardMaterial({ map: t, roughness: .5 }), mat('#dde1e4')]); sg.position.set(st.x, 3.6, 8.5); sg.rotation.x = -.12; sg.castShadow = true; s.add(sg);
-      [-5.5, 5.5].forEach(dx => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 3.4, 10), mat('#8a9096', { metalness: .8 })); p.position.set(st.x + dx, 1.7, 8.6); s.add(p); }); });
-    const Ls = barLabels(sc, k => new THREE.Vector3(S[k].x, Math.ceil(S[k].f / PER) * CH + 3, 0), k => new THREE.Vector3(S[k].x, .1, 6));
-    Ls.forEach(l => { l.Ln.e.style.display = 'none'; });
-    function go(i, dur = 1300) { const on = onB(sc, i); let order = 0;
-      S.forEach((st, k) => { const want = on.has(k); if (want === st.on) return; st.on = want; const a = st.f, z = want ? st.c : 0;
-        tween(want ? 900 + st.c * 300 : 700, q => { st.f = a + (z - a) * q; put(st); Ls[k].Lv.a = want ? q : 1 - q; }, want ? (order++) * 400 : 0); });
-      if (i === 0 || dur === 0) camAt(new THREE.Vector3(-W * .12, 30, W * .55 + 70), new THREE.Vector3(4, 10, -8), dur);
-    }
-    function tick(t, dt) { craneX += (craneTo - craneX) * Math.min(1, (dt || .016) * 4); crane.position.x = craneX; const hy = clamp(hookY, 2, TOP - 2);
-      [cable, cable2].forEach((c, k) => { c.scale.y = Math.max(.1, TOP - hy - .3); c.position.set((k ? 1 : -1) * CW * .35, (TOP + hy + .3) / 2, hookZ); }); spreader.position.set(0, hy + .17, hookZ);
-      wavT.offset.set(t * .006, t * .012); }
-    return barsOut(s, go, tick, sc, { min: 15, far: 500 });
-  };
-
   // ------------------------------------------------------------------------------------------- chart: glass jars filling
   STY.bars.jars = sc => {
     const s = stage('#eef1f4', 0, 0); s.fog = null; s.background = skyTex('#e9eef4', '#f8f6f1');
@@ -2920,12 +2786,15 @@
       if (sz.z > sz.x) inner.rotation.y = PI / 2; const b2 = new THREE.Box3().setFromObject(inner), c2 = b2.getCenter(new THREE.Vector3()); inner.position.set(-c2.x, -b2.min.y, -c2.z); m.traverse(q => { if (q.isMesh) q.castShadow = true; }); g.add(inner); }).catch(() => {}); return g; }
     function go(i, dur = 1400) { const st = sc.st[i] || {}, hi = st.hi || {}, arcs = st.arcs || [];
       rows = sc.st.slice(0, i + 1).map((q, k) => ({ name: tx(q.board || q.t), f: k < i || !dur ? 1 : 0, sent: k < i || !dur }));
-      const cur = rows[i]; if (dur) { tween(1200, q => { cur.f = q; }, 300); setTimeout(() => { if (rows[i] === cur) cur.sent = true; }, 3600); }
+      const cur = rows[i]; bDirty = true; if (dur) { tween(1200, q => { cur.f = q; }, 300); setTimeout(() => { if (rows[i] === cur) { cur.sent = true; bDirty = true; } }, 3600); }
       planes.splice(0).forEach(p => s.remove(p.g));
       arcs.slice(0, 5).forEach((a, k) => { const west = a[2] < 64, g = plane(); planes.push({ g, west, ph: k * .22 }); });
       if (i === 0 || dur === 0) camAt(new THREE.Vector3(46, 24, 136), new THREE.Vector3(-22, 12, -30), dur);
     }
-    function tick(t) { drawBoard(t);
+    // the board is a 2048 x 1024 canvas: it is redrawn only while its letters flip (15 times a second, as a real split-flap board)
+    // and once when a row changes, not every frame (owner 2026-12-24: "it is lagging strongly")
+    let bDirty = true, bLast = -1, bAnim = false;
+    function tick(t) { const anim = rows.some(r => r.f < 1); if (bDirty || (anim && t - bLast > .066) || (bAnim && !anim)) { drawBoard(t); bLast = t; bDirty = false; } bAnim = anim;
       planes.forEach((p, k) => { const T = 14, q = ((t / T + p.ph) % 1), dir = p.west ? -1 : 1, x0 = -dir * 170;
         // taxi to the line (q < .1), roll and lift (q < .45), climb and turn away, then out of sight
         let x, y, z = RZ, yaw = 0, pitch = 0;
@@ -3396,28 +3265,47 @@
     const TW = 4096, TH = 2048, cx = lo => (lo + 180) / 360 * TW, cy = la => (90 - la) / 180 * TH;
     const ring = (g, pts) => { g.moveTo(cx(pts[0][0]), cy(pts[0][1])); for (let i = 1; i < pts.length; i++) g.lineTo(cx(pts[i][0]), cy(pts[i][1])); g.closePath(); };
     const W0 = o.geo.world, FI = {}; let FL = null, lit = {}, route = 0;
-    flagJSON().then(F => { FL = F; Object.keys(CAPS).forEach(id => { if (!F[id]) return; const im = new Image(); im.onload = () => { FI[id] = im; repaint(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(F[id]); }); }).catch(() => {});
+    // owner 2026-12-24 ("it is really lagging"): the ball's 4096 x 2048 map is painted ONCE; the countries' flags are painted once into a
+    // second layer, and a small shader fades each country's flag in on the graphics card (an ID map says which country a texel is),
+    // so a fade costs nothing; the route is a gold line on the ball that grows, not a repaint
+    const IDS = Object.keys(CAPS), litA = new Float32Array(8);
     const tex = canvasTex(TW, TH, () => {}); tex.anisotropy = 8;
+    const texL = canvasTex(TW, TH, () => {}); texL.anisotropy = 8;
+    const idT = canvasTex(2048, 1024, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.save(); g.scale(w / TW, h / TH); W0.forEach(c => { const k = IDS.indexOf(c.id); if (k < 0) return; g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = `rgb(${k + 1},0,0)`; g.fill(); }); g.restore(); });
+    idT.colorSpace = THREE.NoColorSpace; idT.magFilter = idT.minFilter = THREE.NearestFilter; idT.generateMipmaps = false; idT.anisotropy = 1;
+    function paintFlags() { const g = texL.userData.c.getContext('2d'); g.clearRect(0, 0, TW, TH);
+      W0.forEach(c => { const im = FI[c.id]; if (!im) return; const big = c.r.reduce((a, r) => r.length > a.length ? r : a, c.r[0]); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; big.forEach(([lo, la]) => { x0 = Math.min(x0, cx(lo)); x1 = Math.max(x1, cx(lo)); y0 = Math.min(y0, cy(la)); y1 = Math.max(y1, cy(la)); });
+        g.save(); g.beginPath(); c.r.forEach(r => ring(g, r)); g.clip(); g.drawImage(im, x0, y0, x1 - x0, y1 - y0); g.restore();
+        g.save(); g.lineJoin = 'round'; g.strokeStyle = '#3a2510'; g.lineWidth = 6; g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); g.restore(); });
+      texL.needsUpdate = true; }
+    let pfQ = 0; const paintFlagsSoon = () => { if (!pfQ) pfQ = setTimeout(() => { pfQ = 0; paintFlags(); }, 250); };
+    flagJSON().then(F => { FL = F; IDS.forEach(id => { if (!F[id]) return; const im = new Image(); im.onload = () => { FI[id] = im; paintFlagsSoon(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(F[id]); }); }).catch(() => {});
     function paintBall(g) {
       g.fillStyle = '#9fb8b0'; g.fillRect(0, 0, TW, TH);   // the sea: a faded green-blue, as on old globes
       for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(120,100,60,${Math.random() * .05})`; g.fillRect(Math.random() * TW, Math.random() * TH, 6 + Math.random() * 30, 2 + Math.random() * 8); }
       g.strokeStyle = 'rgba(120,96,60,.32)'; g.lineWidth = 2; for (let lo = -180; lo <= 180; lo += 15) { g.beginPath(); g.moveTo(cx(lo), 0); g.lineTo(cx(lo), TH); g.stroke(); } for (let la = -75; la <= 75; la += 15) { g.beginPath(); g.moveTo(0, cy(la)); g.lineTo(TW, cy(la)); g.stroke(); }
       const tint = ['#ead8a8', '#e6c9a0', '#dcd3a2', '#e9c7b0', '#d9cfae'];
       W0.forEach((c, k) => { g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = tint[(c.id.charCodeAt(0) + c.id.charCodeAt(1) * 3) % tint.length]; g.fill(); });
-      W0.forEach(c => { const im = lit[c.id] && FI[c.id]; if (!im) return; const big = c.r.reduce((a, r) => r.length > a.length ? r : a, c.r[0]); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; big.forEach(([lo, la]) => { x0 = Math.min(x0, cx(lo)); x1 = Math.max(x1, cx(lo)); y0 = Math.min(y0, cy(la)); y1 = Math.max(y1, cy(la)); });
-        g.save(); g.beginPath(); c.r.forEach(r => ring(g, r)); g.clip(); g.globalAlpha = lit[c.id]; g.drawImage(im, x0, y0, x1 - x0, y1 - y0); g.restore(); });
       g.lineJoin = 'round'; g.strokeStyle = '#6b4a2a'; g.lineWidth = 2.4; W0.forEach(c => { g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); });
-      W0.forEach(c => { if (!lit[c.id]) return; g.save(); g.strokeStyle = '#3a2510'; g.lineWidth = 6; g.beginPath(); c.r.forEach(r => ring(g, r)); g.stroke(); g.restore(); });
-      if (route > 0) { const P = [[69.28, 41.31], [67.28, 37.22], [69.17, 34.53], [71.58, 34.0], [69.3, 29.4], [67.0, 24.86]]; g.save(); g.strokeStyle = '#b8860b'; g.lineWidth = 12; g.setLineDash([26, 16]); g.lineCap = 'round'; g.beginPath();
-        let L = 0; const seg = []; for (let k = 1; k < P.length; k++) { const d = Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]); seg.push(d); L += d; } let left = L * route; g.moveTo(cx(P[0][0]), cy(P[0][1]));
-        for (let k = 1; k < P.length && left > 0; k++) { const f = Math.min(1, left / seg[k - 1]); g.lineTo(cx(P[k - 1][0] + (P[k][0] - P[k - 1][0]) * f), cy(P[k - 1][1] + (P[k][1] - P[k - 1][1]) * f)); left -= seg[k - 1]; } g.stroke();
-        if (route >= 1) { g.setLineDash([]); g.lineWidth = 8; g.beginPath(); g.arc(cx(67.0), cy(24.86), 34, 0, 7); g.stroke(); } g.restore(); }
-      g.fillStyle = 'rgba(90,64,30,.55)'; g.font = 'italic 64px Georgia, serif'; g.textAlign = 'center'; [['OCEANUS INDICUS', 75, -18], ['MARE ARABICUM', 64, 15], ['OCEANUS ATLANTICUS', -35, 10], ['OCEANUS PACIFICUS', -150, 5]].forEach(([t, lo, la]) => g.fillText(t, cx(lo), cy(la))); }
-    // the ball is 4096 x 2048: paint it at most every 160 ms while a fade runs (every frame made the page lag, owner 2026-12-24)
-    let rpT = 0, rpQ = 0; function repaint(now) { const t = performance.now(); if (!now && t - rpT < 160) { if (!rpQ) rpQ = setTimeout(() => { rpQ = 0; repaint(1); }, 170); return; } rpT = t; paintBall(tex.userData.c.getContext('2d')); tex.needsUpdate = true; }
-    repaint(1);
+      g.fillStyle = 'rgba(90,64,30,.55)'; g.font = 'italic 64px Georgia, serif'; g.textAlign = 'center'; [['OCEANUS INDICUS', 75, -18], ['MARE ARABICUM', 64, 15], ['OCEANUS ATLANTICUS', -35, 10], ['OCEANUS PACIFICUS', -150, 5]].forEach(([t, lo, la]) => g.fillText(t, cx(lo), cy(la)));
+      tex.needsUpdate = true; }
+    paintBall(tex.userData.c.getContext('2d'));
+    const repaint = () => { IDS.forEach((id, k) => { litA[k] = lit[id] || 0; }); };
     const G = new THREE.Group(); s.add(G); const ball = new THREE.Group(); let R0 = .3;
-    const BM = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshStandardMaterial({ map: tex, roughness: .5, metalness: 0, envMapIntensity: .6 })); BM.castShadow = true; ball.add(BM); G.add(ball);
+    const bMat = new THREE.MeshStandardMaterial({ map: tex, roughness: .5, metalness: 0, envMapIntensity: .6 });
+    bMat.onBeforeCompile = sh => { sh.uniforms.idMap = { value: idT }; sh.uniforms.litMap = { value: texL }; sh.uniforms.litA = { value: litA };
+      sh.fragmentShader = 'uniform sampler2D idMap; uniform sampler2D litMap; uniform float litA[8];\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { float id = floor(texture2D(idMap, vMapUv).r * 255.0 + .5); float a = 0.0; for (int k = 0; k < 8; k++) { if (float(k + 1) == id) a = litA[k]; }
+          vec4 Lc = texture2D(litMap, vMapUv); diffuseColor.rgb = mix(diffuseColor.rgb, Lc.rgb, a * Lc.a); }`); };
+    const BM = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), bMat); BM.castShadow = true; ball.add(BM); G.add(ball);
+    // the route Tashkent → Termez → Kabul → Peshawar → Quetta → Karachi: a gold line on the ball, drawn out as it is told
+    const RP = [[69.28, 41.31], [67.28, 37.22], [69.17, 34.53], [71.58, 34.0], [69.3, 29.4], [67.0, 24.86]];
+    const rPts = []; for (let k = 1; k < RP.length; k++) for (let q = 0; q < 1; q += .05) { const lo = RP[k - 1][0] + (RP[k][0] - RP[k - 1][0]) * q, la = RP[k - 1][1] + (RP[k][1] - RP[k - 1][1]) * q, a = lo * PI / 180, b = la * PI / 180; rPts.push(new THREE.Vector3(Math.cos(b) * Math.cos(a), Math.sin(b), -Math.cos(b) * Math.sin(a)).multiplyScalar(1.004)); }
+    { const a = RP[RP.length - 1][0] * PI / 180, b = RP[RP.length - 1][1] * PI / 180; rPts.push(new THREE.Vector3(Math.cos(b) * Math.cos(a), Math.sin(b), -Math.cos(b) * Math.sin(a)).multiplyScalar(1.004)); }
+    const rGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rPts), 240, .0045, 6, false), rLine = new THREE.Mesh(rGeo, mat('#b8860b', { metalness: .5, roughness: .35 })); ball.add(rLine);
+    const rEnd = new THREE.Mesh(new THREE.TorusGeometry(.018, .003, 8, 32), mat('#b8860b', { metalness: .5, roughness: .35 })); rEnd.position.copy(rPts[rPts.length - 1]); rEnd.lookAt(rPts[rPts.length - 1].clone().multiplyScalar(2)); ball.add(rEnd);
+    const setRoute = q => { rLine.visible = q > 0; rGeo.setDrawRange(0, Math.floor(rGeo.index.count * Math.min(1, q) / 6) * 6); rEnd.visible = q >= 1; };
+    setRoute(0);
     // owner 2026-12-24: the first globe "is bad": a Victorian floor globe (Rylae Shylna, CC BY) with turned legs, a brass meridian
     // and a horizon ring. Its ball is part of one mesh, so ours is laid a hair over it: measured from the model's vertices, the ball's
     // radius is 0.3384 (the meridian ring 0.3638) and its centre 0.6352 of the whole height, on the axis through the middle of the stand
@@ -3450,8 +3338,8 @@
       Object.keys(pins).forEach(id => { const p = pins[id], on = !!want2[id]; if (on === p.on) return; p.on = on; const dl = on && dur ? (id === 'UZB' ? 900 : 1500 + order.indexOf(id) * 650) : 0, s1 = p.g.scale.x;
         tween(dur ? 700 : 1, q => { p.g.scale.setScalar(Math.max(.001, s1 + ((on ? 1 : .001) - s1) * q)); p.L.a = on ? q : 1 - q; }, dl);
         if (on) { setTimeout(() => { lit[id] = 0; }, dl); tween(dur ? 900 : 1, q => { lit[id] = want2[id] * q; repaint(); }, dl); } else { delete lit[id]; repaint(); } });
-      Object.keys(lit).forEach(id => { if (!want2[id]) delete lit[id]; });
-      const r0 = route; tween(dur ? 2600 : 1, q => { route = far ? r0 + (1 - r0) * q : 0; repaint(); }, far && dur ? 2800 : 0); seaL.a = 0; if (far) setTimeout(() => { seaL.a = 1; }, dur ? 5200 : 0);
+      Object.keys(lit).forEach(id => { if (!want2[id]) delete lit[id]; }); repaint();
+      const r0 = route; tween(dur ? 2600 : 1, q => { route = far ? r0 + (1 - r0) * q : 0; setRoute(route); }, far && dur ? 2800 : 0); seaL.a = 0; if (far) setTimeout(() => { seaL.a = 1; }, dur ? 5200 : 0);
       const C = i === 0 ? camFor(36, 4.2) : far ? camFor(30, 2.9) : camFor(40, 2.7);
       camAt(C[0], C[1], dur ? 2200 : 0); }
     function tick(t) { Object.values(pins).forEach((p, k) => { if (p.on) p.g.userData.f.userData.wave(t, k); }); beam.material.opacity = .045 + Math.sin(t * .7) * .01; }

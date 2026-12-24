@@ -66,7 +66,7 @@ app/             runs in the browser
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
   physics/       physics.html + phys_stage.js (the textbook-on-a-desk stage) + apps_mech/heat/elec/waves/quant.js (the apparatus, one per lecture)
   computer/      pc.html + pc.js: the 3D PC builder (Computer literacy); models/ (CC BY parts)
-  history/       history.html + hist_stage.js + hist_styles.js: the History explorer (Globallashuv, YOT), its 3D scenes (maps, timelines, battles) and their looks (no look more than twice a course)
+  history/       history.html + hist_stage.js + hist_styles.js + hist_styles2.js (the newer looks): the History explorer (Globallashuv, YOT), its 3D scenes (maps, timelines, battles) and their looks (no look more than twice a course)
 content/         the textbook (Python data + SymPy checks)
   topics/        _base.py (symbols, CH, T(), M()) and ch1.py … ch7.py: each topic's T(...) then its M(...)
   physics/       base.py (T, PAGE, LAB, ST, EX, Q), sem1.py (+ mech.py, heat.py, elec.py), sem2.py (+ waves.py, quant.py): the Fizika lectures

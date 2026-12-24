@@ -94,13 +94,19 @@ function physStage(o) {
   let FIT = false, CLF = 0, box = null, ov = null, cam = null, ctl = null, scene = null, raf = 0, last = 0, tw = [], cost = 16, skip = 0, T0 = performance.now(), A = null, BK = null;
   const tween = (dur, fn, delay = 0, done) => { const t = { s: performance.now() + delay, d: Math.max(1, dur), fn, done }; tw.push(t); return t; };
   const INKS = [];
-  function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); fitCam(); } INKS.forEach(m => m.resolution.set(w, h)); }
+  function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); fitCam(); if (HOME && HOME.refit && !HOME.moved && Math.abs((HOME.sz || 0) - w * 10000 - h) > .5) { HOME.sz = w * 10000 + h; HOME.refit(); } } INKS.forEach(m => m.resolution.set(w, h)); }
   const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => size()) : null;
+  const DQ = { n: 0, s: 0, iv: 16 };
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (!box || !box.isConnected) { stop(); return; }
     if (document.hidden) return;
-    if (cost > 40 && (skip = (skip + 1) % Math.min(4, Math.ceil(cost / 33))) !== 0) return;
+    // smooth, not jumpy (teacher 2026-12-24: "lagging, not smooth"): every frame is drawn; a slow computer gets a lower drawing
+    // resolution (down to 0.75 px per CSS px) instead of skipped frames, and the full resolution back once it keeps up
+    DQ.iv = DQ.iv * .9 + Math.min(100, now - (last || now)) * .1;   // the time between frames: it shows a slow GPU too
+    if (++DQ.n > 30) { DQ.n = 0; const pr = R.getPixelRatio(), top = Math.min(window.devicePixelRatio || 1, 2);
+      if ((cost > 24 || DQ.iv > 28) && pr > .75) { R.setPixelRatio(Math.max(.75, pr - .25)); if (box) R.setSize(box.clientWidth, box.clientHeight, false); }
+      else if (cost < 9 && DQ.iv < 19 && pr < top) { R.setPixelRatio(Math.min(top, pr + .25)); if (box) R.setSize(box.clientWidth, box.clientHeight, false); } }
     const t0 = performance.now(), dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     { const run = tw; tw = []; const keep = run.filter(t => { if (now < t.s) return true; const k = clamp((now - t.s) / t.d, 0, 1); t.fn(ease(k), k); if (k >= 1) { if (t.done) t.done(); return false; } return true; }); tw = keep.concat(tw); }
     if (ctl) ctl.update();
@@ -187,9 +193,10 @@ function physStage(o) {
       const X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
     // the box's top corners overstate the outline; its upper fifth is usually open air between the parts
     return { x0: x0 + (x1 - x0) * .06, x1: x1 - (x1 - x0) * .06, y0: y0 + (y1 - y0) * .1, y1 }; }
-  function measure(G, local) { const b = new THREE.Box3(), q = new THREE.Box3(); G.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(G.matrixWorld).invert(), M = new THREE.Matrix4();
+  function measure(G, local, cells) { const b = new THREE.Box3(), q = new THREE.Box3(); G.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(G.matrixWorld).invert(), M = new THREE.Matrix4();
     G.traverse(m => { if (!m.isMesh || !m.geometry || m.userData.board) return; for (let v = m; v && v !== G; v = v.parent) if (!v.visible) return; if (m.material && m.material.transparent && m.material.opacity < .5) return;
-      m.geometry.computeBoundingBox(); q.copy(m.geometry.boundingBox).applyMatrix4(local ? M.multiplyMatrices(inv, m.matrixWorld) : m.matrixWorld); b.union(q); }); return b.isEmpty() ? null : b; }
+      m.geometry.computeBoundingBox(); q.copy(m.geometry.boundingBox).applyMatrix4(local ? M.multiplyMatrices(inv, m.matrixWorld) : m.matrixWorld); b.union(q);
+      if (cells && q.max.x - q.min.x < 30 && q.max.z - q.min.z < 30) for (let x = Math.floor(q.min.x); x <= Math.floor(q.max.x); x++) for (let z = Math.floor(q.min.z); z <= Math.floor(q.max.z); z++) { const k = x + ',' + z, c = cells.get(k); if (!c || c.y < q.max.y || c.y0 > q.min.y) cells.set(k, { x, z, y: Math.max(q.max.y, c ? c.y : -1e9), y0: Math.min(q.min.y, c ? c.y0 : 1e9) }); } }); return b.isEmpty() ? null : b; }
   // ---------------------------------------------------------------------------------------------------- canvas textures
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.c = c; if (draw) draw(c.getContext('2d'), w, h); return t; }
   function redraw(t, draw) { const c = t.userData.c, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height); t.needsUpdate = true; }
@@ -356,7 +363,8 @@ function physStage(o) {
     g.globalAlpha = .18; for (let i = 0; i < 6; i++) { g.fillStyle = dark; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 6 + rnd() * 14, 3 + rnd() * 6, 0, 0, 7); g.fill(); } g.globalAlpha = 1; });
     t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
   const PW = 10.6, PD = 15.4, PY = .95;   // owner 2026-12-24: a taller notebook (B5, 172 × 250 mm: 1 : 1.45)
-  const CW = 1600, CH = Math.round(CW * PD / PW), LS = CW / 1100, LH = CH / LS;   // page canvases: drawn in a 1100-wide layout, scaled up for sharp text
+  const CW = Math.min(2400, R.capabilities.maxTextureSize),   // 2400 px a page (teacher 2026-12-24: "no blurry texts at all")
+   _cw0 = 0, CH = Math.round(CW * PD / PW), LS = CW / 1100, LH = CH / LS;   // page canvases: drawn in a 1100-wide layout, scaled up for sharp text
     // a page's width (x), depth (z) and the height of its flat part above the desk
   // the page surface height at distance d from the spine (pages rise from the spine and lie flat)
   const pageY = d => PY - .34 * Math.exp(-d * 1.7) - .012 * d;
@@ -379,7 +387,7 @@ function physStage(o) {
     g.fillStyle = '#1f1b16'; g.fillText(d.f, X + 32, y + fh / 2 + fs * .34); y += fh + 58;
     // the symbols
     for (const [s, m] of d.terms.slice(0, 4)) { g.fillStyle = '#1f1b16'; g.font = 'italic bold 44px Georgia, serif'; g.fillText(s, X, y); const sw = Math.max(70, g.measureText(s).width + 20);
-      g.fillStyle = '#3f392f'; g.font = '38px Georgia, serif'; y = wrap(g, '— ' + m, X + sw, y, MW - sw, 44, 1) + 10; }
+      g.fillStyle = '#2a251e'; g.font = '40px Georgia, serif'; y = wrap(g, '— ' + m, X + sw, y, MW - sw, 44, 1) + 10; }
     y += 26;
     // the question with its choices
     g.fillStyle = '#7a6f5c'; g.font = '700 30px Outfit, Arial, sans-serif'; g.fillText('? ' + d.ql.toUpperCase(), X, y); y += 50;
@@ -411,14 +419,14 @@ function physStage(o) {
     // the key under the figure (owner 2026-12-24, reference video): the numbered parts, then each coloured mark beside a small
     // drawing of it, in two columns; the font shrinks a little before a long name is cut
     const items = (d.leg || []).map(([k, t]) => ({ k, t })).concat((d.keys || []).map(x => ({ sw: x.sw, t: x.t })));
-    if (items.length) { const n = items.length, cols = n > 3 ? 2 : 1, rows = Math.ceil(n / cols), cw = (w - 160) / cols, rh = rows > 5 ? 42 : 50, y0 = h - 190 - (rows - 1) * rh;
+    if (items.length) { const n = items.length, cols = n > 3 ? 2 : 1, rows = Math.ceil(n / cols), cw = (w - 160) / cols, rh = rows > 5 ? 48 : 58, y0 = h - 190 - (rows - 1) * rh;
       items.forEach((it, j) => { const x = 80 + Math.floor(j / rows) * cw, y = y0 + (j % rows) * rh; let tx0 = x + 40;
         if (it.k != null) { g.fillStyle = '#2b2b2b'; g.font = "700 44px Caveat, 'Segoe Print', cursive"; g.fillText(it.k, x, y); }
         else { swatch(g, it.sw, x, y - 11); tx0 = x + 66; }
-        let fs = rows > 5 ? 32 : 35; g.font = `${fs}px Georgia, serif`; while (g.measureText(it.t).width > x + cw - 18 - tx0 && fs > 26) g.font = `${--fs}px Georgia, serif`;
+        let fs = rows > 5 ? 38 : 42; g.font = `600 ${fs}px Georgia, serif`; while (g.measureText(it.t).width > x + cw - 18 - tx0 && fs > 30) g.font = `600 ${--fs}px Georgia, serif`;
         let tt = it.t; while (g.measureText(tt + '…').width > x + cw - 18 - tx0 && tt.length > 4) tt = tt.slice(0, -1);
-        g.fillStyle = '#2b2620'; g.fillText(tt === it.t ? it.t : tt + '…', tx0, y); }); }
-    g.fillStyle = '#4b4438'; g.font = 'italic 36px Georgia, serif'; wrap(g, d.fig, 80, h - 118, w - 160, 42, 1);
+        g.fillStyle = '#1a1612'; g.fillText(tt === it.t ? it.t : tt + '…', tx0, y); }); }
+    g.fillStyle = '#2e2922'; g.font = 'italic 600 40px Georgia, serif'; wrap(g, d.fig, 80, h - 112, w - 160, 46, 1);
     g.fillStyle = '#9a8f7a'; g.font = '30px Georgia, serif'; g.textAlign = 'center'; g.fillText(String(d.pg + 1), w / 2, h - 36); g.textAlign = 'left';
   }
   function book(sem) {
@@ -526,7 +534,7 @@ function physStage(o) {
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov);
     INK = inkMat(); INKF = inkMat(0x2b2b2b, 1.1, .6);
     const w = box.clientWidth || 800, h = box.clientHeight || 600;
-    cam = new THREE.PerspectiveCamera(34, w / h, .1, 400); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08;
+    cam = new THREE.PerspectiveCamera(34, w / h, .1, 400); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.addEventListener('start', () => { if (HOME) HOME.moved = true; });
     ctl.maxPolarAngle = Math.PI * .43; ctl.minPolarAngle = .12; ctl.minAzimuthAngle = -.9; ctl.maxAzimuthAngle = .9; ctl.screenSpacePanning = true;
     scene = new THREE.Scene(); scene.background = col(o.sem() === 2 ? '#e8e5de' : '#5a3a20'); scene.fog = new THREE.Fog(scene.background, 60, 120);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a70, .95));   /* softer fill: shadows dark enough to be hatched */
@@ -575,13 +583,19 @@ function physStage(o) {
     cam.position.copy(HOME.pos); ctl.target.copy(HOME.tgt); fitCam(); const a = cam.aspect, k = a < 1.25 ? clamp(1.25 / a, 1, 1.9) : 1; cam.position.copy(HOME.tgt.clone().add(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(k)));
     // owner 2026-12-24 ("by default show everything, don't cut anything"): the first view backs off until every step's apparatus
     // (and the room its labels need above it) is inside the frame
-    { const all = new THREE.Box3(); for (let k = 0; k < (A.n || 1); k++) { api.go(k, 0); if (A.tick) A.tick(0, .5); const b = measure(G); if (b) all.union(b); }
-      api.go(0, 0); cur = -1; FIT = false; all.union(new THREE.Box3(V3(-PW + .6, PY, -PD / 2 + .3), V3(PW - .2, PY, PD / 2 - .3)));   // and the open notebook: the formula page and the key under the figure
-      if (!all.isEmpty()) { const c = all.getCenter(V3()), t = ctl.target.clone(); t.x = c.x; t.z = c.z; ctl.target.copy(t);
-        const d0 = HOME.pos.clone().sub(HOME.tgt); let f = .45; cam.position.copy(t).add(d0.clone().multiplyScalar(f));
-        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8; k++) { const q = GC[k].set(k & 1 ? all.max.x : all.min.x, k & 2 ? all.max.y : all.min.y, k & 4 ? all.max.z : all.min.z).project(cam); if (Math.abs(q.x) > 1 - 50 / (box.clientWidth || 800) || q.y > 1 - 34 / (box.clientHeight || 500) || q.y < -.98) return false; } return true; };
-        while (f < 3 && !fits()) { f += .03; cam.position.copy(t).add(d0.clone().multiplyScalar(f)); }
-        HOME.max = Math.max(HOME.max, d0.length() * f + 4); HOME.f = f; HOME.tgt = t.clone(); HOME.pos = cam.position.clone(); fitCam(); } }
+    { const all = new THREE.Box3(), CELLS = new Map(); for (let k = 0; k < (A.n || 1); k++) { api.go(k, 0); if (A.tick) A.tick(0, .5); const b = measure(G, false, CELLS); if (b) all.union(b); }
+      api.go(0, 0); cur = -1; FIT = false; const app = all.clone(), book = new THREE.Box3(V3(-PW - .5, 0, -PD / 2 - .5), V3(PW + .5, PY, PD / 2 + .6)); /* the whole notebook with its cover */ all.union(book); const CB = [...CELLS.values()].map(c => new THREE.Box3(V3(c.x, c.y0, c.z), V3(c.x + 1, c.y, c.z + 1)));   // the camera fits the flat notebook and the apparatus as two boxes, so a tall part in the middle does not count as tall at the book's far edge   // and the open notebook: the formula page and the key under the figure
+      // the fit runs again whenever the stage changes size (the step panel below it settles after the first view), until the
+      // reader turns or zooms the view themselves
+      const c = all.getCenter(V3()), d0 = HOME.pos.clone().sub(HOME.tgt), H = HOME;
+      if (!all.isEmpty()) H.refit = () => { if (H !== HOME) return; const t = ctl.target.clone(); t.y = H.tgt.y; t.x = c.x; t.z = c.z; ctl.target.copy(t); let f = .45; cam.position.copy(t).add(d0.clone().multiplyScalar(f));
+        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8 + CB.length * 8; k++) { const B = k < 8 ? book : CB[(k >> 3) - 1], kk = k & 7; const q = GC[kk].set(kk & 1 ? B.max.x : B.min.x, kk & 2 ? B.max.y : B.min.y, kk & 4 ? B.max.z : B.min.z).project(cam); if (Math.abs(q.x) > 1 - 50 / (box.clientWidth || 800) || q.y > 1 - 34 / (box.clientHeight || 500) || q.y < -1 + 14 / (box.clientHeight || 500)) return false; } return true; };
+        const fitAt = z => { t.z = z; const at = ff => { f = ff; cam.position.copy(t).add(d0.clone().multiplyScalar(f)); return fits(); }; let lo = .45, hi = 3; if (at(lo)) return f; if (!at(hi)) return f; for (let it = 0; it < 12; it++) { const m = (lo + hi) / 2; if (at(m)) hi = m; else lo = m; } at(hi); return f; };
+        // aim the camera where it can come closest: try aim points along the book and keep the nearest view (teacher 2026-12-24:
+        // "no blurry texts at all": the closer the camera, the larger the page text on screen)
+        { const z0 = t.z; let bz = z0, bf = fitAt(z0); for (let dz = -3; dz <= 3.01; dz += .5) { const ff = fitAt(z0 + dz); if (ff < bf - 1e-6) { bf = ff; bz = z0 + dz; } } fitAt(bz); }
+        HOME.max = Math.max(HOME.max, d0.length() * f + 4); HOME.f = f; HOME.tgt = t.clone(); HOME.pos = cam.position.clone(); fitCam(); };
+      if (HOME.refit) { HOME.tgt0 = HOME.tgt.clone(); HOME.refit(); } }
     // owner 2026-12-24 ("when I am hovering over things it is not showing what it is; all things need to be shown, and the hover
     // should disappear in 2–2.5 s"): the pointer over any part, mark, vector or label shows what it is and what it does
     const tip = document.createElement('div'); tip.className = 'ptip'; ov.appendChild(tip); let hovT = 0, tipOf = null, tipTm = 0;
@@ -635,7 +649,7 @@ function physStage(o) {
       if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } if (!FIT) { paint(i); clipG(); } },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
-    stop, apps: () => Object.keys(APP), nSteps: a => APP[a] && APP[a].n
+    stop, apps: () => Object.keys(APP), nSteps: a => APP[a] && APP[a].n, get cam() { return cam; }, get ctl() { return ctl; }
   };
   api.dbg = () => ({ cam, ctl, scene, R, A, BK, G: GG, GB, HOME, LB, KEYS, CLR, keysNow });
   return api;

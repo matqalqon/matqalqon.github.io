@@ -333,7 +333,12 @@
     const arm = new THREE.Group(); arm.position.set(OX, 0, OZ); table.add(arm); const tel = cyl(.2, .16, 1.6, { c: '#3b352c' }); tel.rotation.z = Math.PI / 2; tel.position.set(1.7, OY, 0); arm.add(tel); arm.add(C.at(box3(2.2, .06, .22, { c: '#9aa0a8', m: .5 }), 1.2, .55, 0));
     const scrn = new THREE.Mesh(new THREE.CylinderGeometry(RS, RS, 1.5, 64, 1, true, Math.PI / 2 - 1.3, 2.6), new THREE.MeshStandardMaterial({ color: 0x1b1d22, side: THREE.DoubleSide, roughness: .9 })); scrn.position.set(OX, OY, OZ); table.add(scrn);
     const spots = []; for (let k = 0; k < 50; k++) { const s = spot(C, '#7dff6a', .12); table.add(s); spots.push(s); }
-    const putSpot = (s, phi, c, r) => { s.visible = true; s.position.set(OX + (RS - .03) * Math.cos(phi), OY, OZ + (RS - .03) * Math.sin(phi)); s.rotation.set(0, Math.atan2(-Math.cos(phi), -Math.sin(phi)), 0); s.material.color.set(c); s.scale.setScalar(r); };
+    // teacher 2026-12-24 ("where does the light go? it is not shown"): each spot gets its ray from the slit or grating, in its colour,
+    // and the ray the telescope is turned to is drawn brighter, all the way into the eyepiece
+    const rays = []; for (let k = 0; k < 50; k++) { const r = beam(C, '#7dff6a', .022, .5); table.add(r); r.visible = false; rays.push(r); }
+    const telRay = beam(C, '#ffffff', .045, .9); table.add(telRay);
+    C.key(() => rays.filter(r => r.visible), W3("yorug'lik nurlari", 'лучи света', 'light rays'), W3("Rangli chiziqlar — tirqish yoki panjaradan ekrandagi har bir dog'ga boradigan yorug'lik; teleskop burilgan nur yorqinroq ko'rinadi.", 'Цветные линии — свет, идущий от щели или решётки к каждому пятну на экране; луч, на который повёрнута труба, ярче.', 'Coloured lines: the light going from the slit or grating to each spot on the screen; the ray the telescope points at is brighter.'), { k: 'line', c: '#5fd35a' });
+    const putSpot = (s, phi, c, r) => { const ry = rays[spots.indexOf(s)]; if (ry) { ry.visible = true; ry.set(V3(OX + .05, OY, OZ), V3(OX + (RS - .05) * Math.cos(phi), OY, OZ + (RS - .05) * Math.sin(phi))); ry.color(c); ry.userData.phi = phi; ry.material.opacity = Math.min(.75, .25 + .5 * r); } s.visible = true; s.position.set(OX + (RS - .03) * Math.cos(phi), OY, OZ + (RS - .03) * Math.sin(phi)); s.rotation.set(0, Math.atan2(-Math.cos(phi), -Math.sin(phi)), 0); s.material.color.set(c); s.scale.setScalar(r); };
     const cd = card(2.2, 1.4); cd.position.set(-3.5, 0, 2.7); cd.rotation.y = .3; G.add(cd);
     // the zone plate (step 1)
     const zone = new THREE.Group(); G.add(zone); const zT = C.canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let m = 12; m >= 1; m--) { const r = Math.sqrt(m / 12) * 250; g.fillStyle = m % 2 ? '#2b2b2b' : '#fff'; g.beginPath(); g.arc(256, 256, r, 0, 7); g.fill(); } });
@@ -356,7 +361,7 @@
     const sinc2 = x => x === 0 ? 1 : Math.pow(Math.sin(x) / x, 2);
     C.key(zl, W3("Frenel zonalari chegaralari", 'границы зон Френеля', 'edges of the Fresnel zones'), W3("Qo'shni zonalardan kelgan to'lqinlar yarim to'lqin farq qiladi va bir-birini so'ndiradi.", 'Волны от соседних зон отличаются на полволны и гасят друг друга.', 'Waves from neighbouring zones differ by half a wave and cancel each other.'), { k: 'line', c: '#c56a12' });
     const api = { n: 5,
-      go(i) { step = i; t = 0; table.visible = i !== 1 && i !== 4; zone.visible = i === 1; cry.visible = i === 4; cd.visible = i === 0; spots.forEach(s => s.visible = false);
+      go(i) { step = i; t = 0; table.visible = i !== 1 && i !== 4; zone.visible = i === 1; cry.visible = i === 4; cd.visible = i === 0; spots.forEach(s => s.visible = false); rays.forEach(r => r.visible = false); telRay.visible = false;
         if (i === 0) { const a = 2.0, l = .55; [[0, 1, .26], [Math.asin(1.43 * l / a), .047, .1], [-Math.asin(1.43 * l / a), .047, .1], [Math.asin(2.46 * l / a), .016, .07], [-Math.asin(2.46 * l / a), .016, .07]].forEach(([p, I, r], k) => putSpot(spots[k], p, lamCol(532, .4 + .6 * Math.sqrt(I) * 1.5), r / .12));
           cd.draw((g, w, h) => { const A = axes(g, w, h, 'sinθ', 'I'); curveOn(g, A, u => sinc2((u - .5) * 6 * Math.PI) * .95, '#1f8d4e', 5, 300); }); }
         if (i === 2) [0, 1, -1, 2, -2].forEach((m, k) => putSpot(spots[k], Math.asin(m * .55 / 1.667), lamCol(532, 1 - Math.abs(m) * .15), .9));
@@ -364,6 +369,8 @@
       tick(T, dt) { t += dt; const f = num;
         if (table.visible) { bm.set(V3(OX - 2.3, OY, OZ), V3(OX, OY, OZ)); bm.color(step === 3 ? '#f0a92b' : lamCol(532));
           const tg = step === 2 ? [0, .337, .72, -.337, -.72][Math.floor(t / 2.5) % 5] : step === 3 ? [.33, .7, -.33, -.7][Math.floor(t / 3) % 4] : .4 * Math.sin(t * .4); arm.rotation.y += (-tg - arm.rotation.y) * Math.min(1, dt * 2.5);
+          { const ph = -arm.rotation.y; let best = null; rays.forEach(r => { if (r.visible && (best == null || Math.abs(r.userData.phi - ph) < Math.abs(best.userData.phi - ph))) best = r; });
+            telRay.visible = !!best && Math.abs(best.userData.phi - ph) < .06; if (telRay.visible) { telRay.color(best.material.color); telRay.set(V3(OX + .05, OY, OZ), V3(OX + 2.5 * Math.cos(ph), OY, OZ + 2.5 * Math.sin(ph))); } }
           lval.e.textContent = step === 0 ? 'a·sinθ = m·λ (min)' : step === 2 ? `d·sinθ = m·λ · d = 1/600 ${C.un('mm')} · θ₁ = ${f(19.3, 1)}°` : 'd·sinθ = m·λ · θ(λ)'; }
         if (step === 1) { zp.rotation.x = t * .2; lval.e.textContent = 'rₘ = √(m·b·λ)'; }
         if (step === 4) { th = (12 + 40 * (.5 - .5 * Math.cos(t * 2 * Math.PI / 14))) * Math.PI / 180; const d = .75, lam = .75 * 2 * Math.sin(26 * Math.PI / 180);

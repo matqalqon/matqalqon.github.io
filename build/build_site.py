@@ -275,7 +275,7 @@ hist = dict(geo=dict(json.load(open(os.path.join(ROOT, 'content', 'history', 'ge
 # real 3D models for the History scenes (Sketchfab, CC BY 4.0; app/history/models/LICENSE.md), loaded per scene as hist/m/<name>.js
 shutil.copytree(os.path.join(APP, 'history', 'models'), os.path.join(DIST, 'hist', 'm'), dirs_exist_ok=True)
 w = open(os.path.join(APP, 'history', 'history.html')).read()
-w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read()).replace('</', '<\\/'))
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read() + open(os.path.join(APP, 'history', 'hist_styles2.js')).read()).replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'history.html'), 'w').write(w)

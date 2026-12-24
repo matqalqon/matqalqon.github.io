@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-24 (Botanika module 1: mitosis stage models, lichens, the fern and moss life-cycle plate). Before: 2026-12-23 (the teacher's third photo batch: History without 2D, slides keep the reader's zoom, a drag in the scene no longer jumps to another step, yot.1 Greek-like city, yot.2 book and desk, yot.3 starts with I. Karimov, yot.4 maps of Uzbekistan through the years with regions and facts, the referendum as columns, yot.5 the school with the classroom inside it; the teacher's second photo batch: real soldiers in the battles, new scene looks, 1914 borders, lesson 2.1, the body's see-through skin and smooth overview; History yot.5 rebuilt: real Tashkent from Sentinel-2 and Overture, real 3D models (CC BY), the chamber hall; one animation per topic played as slides; maths lock pills and Play reset; student or teacher asked once, teachers without approval; classroom boards: email + board code, 85-minute sessions; History: the teacher's review, a look of its own for every scene, real parliament and battles, quizzes about events; the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
+Last updated: 2026-12-24 (batch 11: eleven new Globallashuv scenes with real models; Physics text and animations). Before: 2026-12-24 (Botanika module 1: mitosis stage models, lichens, the fern and moss life-cycle plate). Before: 2026-12-23 (the teacher's third photo batch: History without 2D, slides keep the reader's zoom, a drag in the scene no longer jumps to another step, yot.1 Greek-like city, yot.2 book and desk, yot.3 starts with I. Karimov, yot.4 maps of Uzbekistan through the years with regions and facts, the referendum as columns, yot.5 the school with the classroom inside it; the teacher's second photo batch: real soldiers in the battles, new scene looks, 1914 borders, lesson 2.1, the body's see-through skin and smooth overview; History yot.5 rebuilt: real Tashkent from Sentinel-2 and Overture, real 3D models (CC BY), the chamber hall; one animation per topic played as slides; maths lock pills and Play reset; student or teacher asked once, teachers without approval; classroom boards: email + board code, 85-minute sessions; History: the teacher's review, a look of its own for every scene, real parliament and battles, quizzes about events; the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
 
 ## How we work (the owner's rules)
 
@@ -364,26 +364,42 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   (no soil strata); glob14 the museum table, closer; glob15 a railway look (each route laid sleeper by sleeper, a locomotive running
   on it, on the Central Asia map) and stone pillars for its events. No look is used more than twice in the course.
 
-### Work queue (2026-12-24, the teacher's batch 11: 19 photos) — next, after the PC builder
+### Batch 11 (2026-12-24, the teacher's 19 photos): done, waiting for the owner's review
+New looks live in `app/history/hist_styles2.js` (inlined after `hist_styles.js`); every new model is CC BY and credited in `app/history/models/LICENSE.md`.
 Globallashuv:
-- [ ] glob.1 (globe): lagging, not smooth: make it smooth.
-- [ ] glob.3 (airport board): lagging strongly: make it smooth.
-- [ ] glob.5 (port): the ship, containers and container crane are bad: much better models.
-- [ ] glob.8 (cards on a green table): the card design was already used twice: a different idea.
-- [ ] glob.9 (jigsaw, steps 2 and 4): unclear, nothing is explained, too bright: new animation and design ideas.
-- [ ] glob.9 step 5 (mountain walk): replace the mountain walking for good (asked many times): a different idea.
-- [ ] glob.10 (round table): better background, tables, chairs and everything; better animations.
-- [ ] glob.11 (heritage pedestal): remove this concept completely; a different idea.
-- [ ] glob.13 (jigsaw again): this concept was used and disliked: something unique, no jigsaw.
-- [ ] glob.14 (flags on a rail line): redo: a better route idea with trucks and trains, better models of flags, trains, trucks, a more beautiful background.
-- [ ] glob.15 (continuation of glob.14): redo too, a good idea, good models, animations.
-Physics:
-- [ ] Blurry text on the pages (photos 13, 14, and all of semester 2): make every text crystal clear in every topic.
-- [ ] 14-lecture uniform field: lagging and not doing anything.
-- [ ] 6-lecture spectrometer: where does the light go? Show the light path.
-- [ ] The photoelectric effect / work function (photos 17-18): no colour explanations, bouncing incorrectly: a precise animation.
-- [ ] The mass defect (photo 19): the board hides the background animation; fix design and positions.
-- The teacher: "animations should be very precise and accurate and entertaining."
+- ✅ glob.1 (globe): smooth; the flags are one shader layer, not a canvas repainted each frame.
+- ✅ glob.3 (airport board): smooth; the board redraws only when it changes.
+- ✅ glob.5 (port) → `terminal`: a real container ship, two real port cranes (Sokol) that swing, dip and set down corrugated 40-ft boxes, one per 250 goods; a stack per bar with its sign.
+- ✅ glob.8 (cards) → `loom`: a weaving loom; each country's warp threads are woven in step by step, the legend explains the colours.
+- ✅ glob.9 (jigsaw) → `tea`: a choyxona; the teapot pours a bowl for each partner, the six priorities come as dishes.
+- ✅ glob.9 (mountain walk) → `hglass`: madrasa niches with real hourglasses; sand runs for the years of each rule.
+- ✅ glob.10 (round table) → `summit`: a summit hall (walnut slats, screen with the step's title); the five states at a round table with desk flags and real leather chairs; the organisations' desks rise in a horseshoe, each group tagged with its kind; light runs to them; for the Aral fund five drops fill its basin.
+- ✅ glob.11 (heritage pedestal) → `tiles`: a tiled wall built one tile per item.
+- ✅ glob.13 (jigsaw) → `yurt`: the yurt's lattice; each member raises a coloured roof sector, flags in a half ring behind.
+- ✅ glob.14 (rail line) → `freight`: a landscape with the Caspian; a real electric locomotive and container wagons, a real truck, the ship crossing, dry ports; the risk branches and the planned line explained by colour.
+- ✅ glob.15 → `amudarya`: the Amu Darya landscape; the old empire bands, the bridge at Termez–Hairatan, the train to Mazar, the planned line to Kabul, Peshawar and Gwadar with the days saved.
+Physics (photos 13–19):
+- ✅ Crisp text on every page (both semesters); the uniform field runs smoothly and shows the charge's path; the spectrometer shows the light path; the photoelectric effect has a colour legend and correct electron motion; the mass-defect board no longer hides the animation.
+
+### Batch 12 (2026-12-25, the teacher's 19 photos): queued LAST, after all earlier requests
+YOT:
+- [ ] yot.3 (calendar): tearing the pages off and laying them beside the calendar looks poor: a proper animation (the page tears, falls and lands in a neat row).
+- [ ] yot.9 (ratings chart, step 9): no overview of what the animation shows: a clear heading and legend for what the bars mean.
+- yot.10 battles:
+  - [ ] Polytimetus, step 3: the horse archers shoot from too far away: they start shooting only once the two sides are closer.
+  - [ ] Polytimetus, step 5: "the cavalry commander": say which army's commander and which cavalry (Arrian IV.5.7–9).
+  - [ ] Indus, step 11: by this step almost all of Jaloliddin's army is already dead: show that.
+  - [ ] Shiroq, step 15: show the blue (Persian) army killing Shiroq; in the battle, Shiroq is an ordinary shepherd, not a soldier.
+  - [ ] Ankara, step 16: move the Tatar cavalry to the right, swapping places with the Serbian cavalry, and have them strike the Ottoman army from behind (they went over to Temur).
+- yot.10 gallery (replace these pictures with the ones the teacher sent; check each picture's licence first, and if one cannot be published, say so and offer a free alternative):
+  - [ ] Tomiris (the current fresco is not her): the "To'maris" book cover painting (a queen archer on a rearing horse).
+  - [ ] Shiroq (now a desert photo): the shepherd in a sheepskin with a staff (an illustration).
+  - [ ] Spitamen (now a river photo): a mounted commander with banners (an illustration).
+  - [ ] Amir Temur (now the Gur-e Amir photo): the seated portrait with a crown and sword.
+  - [ ] Alisher Navoi: the portrait the teacher sent (the one with a turban and globe is Ulugbek-like: check which picture goes with which hero).
+  - [ ] The Jadids: the collage of Jadid portraits.
+  - [ ] The Shamakhmudov family (now the eternal-flame photo): the Tashkent monument to the family (the father with the children).
+- The teacher's pictures are kept outside the repository until their licences are checked.
 
 ### Computer literacy (2026-12-24): the 3D PC builder
 - ✅ `pc.html`: a new subject on the home page (*Fanlar → Kompyuter savodxonligi*) from the owner's PDF spec and reference video.
