@@ -77,7 +77,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
       if (V.up) gl.rotation.z = Math.PI / 2;   // the DNA stands up (its axis is x in the model)
       root.add(gl); gl.updateMatrixWorld(true);
       gl.traverse(o => { if (!o.isMesh) return; const name = o.material.name || o.name, k = /^rest/.test(name) ? '' : name.split('~')[0], tx = V.tex[name] || V.tex[k] || V.tex.def, base = o.material.color.clone();
-        const m = clay(new THREE.MeshPhysicalMaterial({ color: base, metalness: 0, ...LOOK[V.look || 'gloss'], sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.7), side: THREE.DoubleSide }), tx[0], tx[1]);
+        const m = clay(new THREE.MeshPhysicalMaterial({ color: base, metalness: 0, ...LOOK[V.look || 'gloss'], ...(LOOK.plain ? { clearcoat: 0, sheen: 0 } : {}), sheenColor: base.clone().lerp(new THREE.Color('#ffffff'), 0.7), side: THREE.DoubleSide }), tx[0], tx[1]);
         if (/~in$/.test(name)) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }   // cut faces drawn over the shell they cap
         if (V.cut && k === 'memb') { m.clippingPlanes = CUT; m.clipIntersection = true; m.clipShadows = true; }
         o.material = m; o.castShadow = o.receiveShadow = true; o.userData.base = base; o.userData.k = k; all.push(o);
@@ -185,11 +185,15 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
       ctl.update(); if (comp && C && Q.ao) comp.render(); else r.render(scene, cam); if (C && ready) lead(); perf(); })();
     // owner 2026-12-24: "the cells page lags": the quality steps down while frames are slow (the ambient occlusion first, then the
     // pixel ratio, then the shadow redrawn every third frame), measured over two seconds once a cell is on screen
-    function perf() { const now = performance.now(), dt = now - (Q.last || now); Q.last = now; if (!C || !ready || dt > 250) return; Q.acc += dt; Q.n++;
-      if (Q.n < 120) return; const avg = Q.acc / Q.n; Q.acc = 0; Q.n = 0; if (avg < 24 || Q.lv >= 3) return; Q.lv++;
+    // judged over 2 s or 120 frames, whichever comes first; a very slow frame counts too (before, frames over 250 ms were skipped,
+    // so the slowest devices never stepped down); a pause longer than 1.5 s (tab hidden, a model loading) is not counted
+    function perf() { const now = performance.now(), dt = now - (Q.last || now); Q.last = now; if (!C || !ready || dt > 1500) return; Q.acc += dt; Q.n++;
+      if (Q.n < 120 && Q.acc < 2000) return; const avg = Q.acc / Q.n; Q.acc = 0; Q.n = 0; if (avg < 24 || Q.lv >= 4) return; Q.lv++;
       if (Q.lv === 1) Q.ao = false;
       else if (Q.lv === 2) { r.setPixelRatio(1); resize(); }
-      else { r.shadowMap.autoUpdate = false; Q.sh = setInterval(() => { r.shadowMap.needsUpdate = true; }, 50); } }
+      else if (Q.lv === 3) { r.shadowMap.autoUpdate = false; Q.sh = setInterval(() => { r.shadowMap.needsUpdate = true; }, 50); }
+      // still slow: the gloss goes (clearcoat and sheen are the costliest part of each pixel); the colours and shapes stay
+      else { LOOK.plain = true; scene.traverse(o => { const m = o.material; if (m && m.isMeshPhysicalMaterial && (m.clearcoat || m.sheen)) { m.clearcoat = 0; m.sheen = 0; m.needsUpdate = true; } }); } }
     return { show, pick, reset, zoom, snap, resize, relabel, get C() { return C; }, get cur() { return cur; }, get ready() { return ready; }, get parts() { return C && ready ? [...box.querySelectorAll('.lb')].map(b => b.dataset.k) : []; }, canvas: r.domElement };
   };
 };

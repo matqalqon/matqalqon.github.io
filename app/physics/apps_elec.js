@@ -133,6 +133,11 @@
     G.add(C.at(box3(8.2, .2, 5.6, { c: '#f4efe0' }), X0, .1, Z0));
     const LA = new THREE.Group(), LB = new THREE.Group(); G.add(LA, LB);
     const xL = X0 - 3.4, xR = X0 + 3.4, zF = Z0 + 2.2, zB = Z0 - 2.2;
+    // the board's hardware: a screw in each corner, a brass terminal where each wire turns a corner (the wire is clamped under it),
+    // and the cell in a holder with two spring clips
+    G.add(C.screws4(8.2, 5.6, .2, .22, .06, V3(X0, 0, Z0)));
+    for (const [x, z] of [[xL, zB], [xR, zB], [xR, zF], [xL, zF]]) G.add(C.at(C.post('#c9a14a', .7), x, Yb - .1, z));
+    { const hl = box3(.8, .14, 2.0, { c: '#3d3f44' }); G.add(C.at(hl, xL, Yb + .02, Z0)); for (const dz of [-.95, .95]) G.add(C.at(box3(.5, .5, .06, { c: '#c9a14a', m: .5, r: .3, ink: false }), xL, Yb + .3, Z0 + dz)); }
     // layout A: one loop
     const cA = cell(C); cA.rotation.y = Math.PI / 2; cA.position.set(xL, Yb + .3, Z0); LA.add(cA);
     const rh = resistor(C, 1.8, ['#2b2b2b', '#2b2b2b']); rh.position.set(X0 + .4, Yb + .25, zB); LA.add(rh); const slider = box3(.16, .3, .5, { c: '#e0a526' }); LA.add(slider);

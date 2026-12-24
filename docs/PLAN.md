@@ -282,7 +282,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] A topic's real models: no chips that switch between them; all of them shown together in one place (e.g. the pine and its cone).
 - [~] (botany done; anatomy, Metodika, dentistry to come) Botany and every biology course (not History, Maths, Physics): the "why" mission becomes "what is it, what does it do in nature,
   why is it important", with the 3D designs.
-- [~] (done: pine, cones on a branch, cycad, spruce, juniper, rose, sunflower head, tomato plants, lily, maize scan, date palm, saguaro; still poor: cotton, carnation) Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
+- [~] (done: pine, cones on a branch, cycad, spruce, juniper, rose, sunflower head, tomato plants, lily, maize scan, date palm, saguaro; still poor: cotton, carnation; 2026-12-24 checked again: the cotton branch on Sketchfab has no textures and the only Dianthus scan is the wild Carthusian pink, not the carnation, so the current models stay) Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
   flower), the cotton boll (see-through), the rose (looks dead, stem missing), the sunflower, the tomato, the tulip and lilies
   (a little bigger), maize, date palm, cattail.
 - [~] (flower topics show their real plants only; monocot/dicot drawn in cut soil with a sky) Every diagram: either redraw it (real soil, a background, the plants planted in the soil, better models) or remove it; no
@@ -296,6 +296,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [~] Cells page (and the other biology pages): slow and lagging; make it smooth. Cells done 2026-12-24: the quality steps down
   while frames are slow (ambient occlusion off, then pixel ratio 1, then the shadow redrawn every third frame); a smaller shadow map on
   phones. The other biology pages still to do.
+  2026-12-24 (2): every page's step-down skipped frames slower than 250 ms, so the slowest devices never stepped down (cells,
+  organs, body); now frames up to 1.5 s count, and cells judge over 2 s. Cells gain a 4th step (no clearcoat or sheen). Under software
+  WebGL: cells 2 → 6 frames/s; body 32 frames/s (12 draws, 60 000 triangles a frame); organs 12 (2 draws: the pixel shading).
 - [x] Neuron: torn in the middle "like ripped jeans": the model's cell body had a ragged cut-open front and no back half; it is now
   one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
 - [x] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations. Done
@@ -309,7 +312,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   lies under the lamp.
 - [x] yot.5 smoothness: the Tashkent city drew 35 000 trees (3.6 million triangles) every frame. Now the crowns are low-poly, trunks
   only near the school, and hidden trees are left out: 12.3 → 4–6 million triangles a frame (also faster in yot.8 and the summit).
-- [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
+- [x] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness done 2026-12-24: the city's trees) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
   beside the flag goes or moves.
 - [x] (one train timeline of 10 stops to the end, 36 m between stops, 2.3 s rides, a real station building, mountains behind the line, signs raised) yot.6 trains: stations further apart and bigger, dates readable, a background; 2-2.5 s smooth ride between stations; trains to the
   last step (no switch to a map after step 9).
@@ -337,7 +340,11 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] Physics, all 30 lectures, the shared look (`phys_stage.js`): pencil hatching in the shader (white lit faces, diagonal strokes on
   faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 2.2x) to fill the
   page, pencil numbers on leader lines with a printed legend, chamfered boxes, a closer camera on the right page.
-- [ ] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference.
+- [~] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference. 2026-12-24: shared
+  parts in `phys_stage.js` (`screw`, `screws4`, `post`, `foot`, `cable`, `knob`, `vents`); lecture 1 has levelling feet, end stops,
+  rail screws, a timer housing with vents, a striker on a pivot, a carbon disc and a cabled power supply; lecture 15 has corner
+  terminals, board screws and a cell holder; every ammeter, voltmeter and galvanometer (`meter`) has a plinth, a bezel, a zero screw,
+  binding posts and case screws. The other lectures still to do. (A closer camera was tried and dropped: it cut the left page.)
 
 ### Work queue (2026-12-24, the teacher's batch 8: 4 photos)
 - [x] glob.1 timeline: pillars again; something else: a brass navigator's compass whose needle swings to each event's mark (`STY.tl.compass`).
