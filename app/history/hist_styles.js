@@ -352,7 +352,7 @@
   STY.tl.train = sc => {
     // a railway across the Uzbek countryside: rows of poplars, cotton fields, villages, the mountains far behind. Up to the last
     // stop it is a 1990s diesel train; at the high-speed event (🚄) it becomes a white Afrosiyob-like train (owner, 2026-12-23)
-    const ev = sc.ev, n = ev.length, gap = 17, s = stage('#dfe9ef', 90, 330); s.background = skyTex('#5d9fd6', '#f6efe0', '#b9d6ea');
+    const ev = sc.ev, n = ev.length, gap = 36, s = stage('#dfe9ef', 90, 330); s.background = skyTex('#5d9fd6', '#f6efe0', '#b9d6ea');
     s.userData.sun.position.set(60, 70, 40); s.userData.sun.color.set('#fff1d6'); s.userData.sun.intensity = 2.2; s.environment = envMap(); s.environmentIntensity = .9;
     const sunG = glow('#fff4d0', 60, .55); sunG.position.set(220, 90, -260); s.add(sunG);
     const fast = ev.findIndex(e => e.ic === '🚄'), NEW = fast < 0 ? n : fast;
@@ -387,7 +387,7 @@
     // owner 2026-12-23: real trees, not cones: the oak model (Sketchfab, CC BY), in a row behind the line and scattered further back
     model('tree').then(m0 => { const b = new THREE.Box3().setFromObject(m0), H0 = b.max.y - b.min.y;
       for (let k = 0; k < 34; k++) { const x = X0 + 4 + k * (X1 - X0 - 8) / 33 + (Math.random() - .5) * 3, z = k % 3 ? 15 + Math.random() * 4 : 34 + Math.random() * 30, hh = 7 + Math.random() * 4, m = k ? m0.clone() : m0;
-        m.scale.setScalar(hh / H0); m.position.set(x, gy(x, z) - b.min.y * hh / H0, z); m.rotation.y = Math.random() * 6; s.add(m); } }).catch(() => {});
+        m.scale.setScalar(hh / H0); m.position.set(x, gy(x, z) - b.min.y * hh / H0 - hh * .11, z); m.rotation.y = Math.random() * 6; s.add(m); } }).catch(() => {});
     const mul = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.7, 1), mulM, 120), mulT = new THREE.InstancedMesh(new THREE.CylinderGeometry(.2, .28, 1.8, 6), trunkM, 120);
     for (let k = 0; k < 120; k++) { const x = X0 + Math.random() * (X1 - X0), z = 24 + Math.random() * 60, sc2 = .7 + Math.random() * .7;
       M.compose(new THREE.Vector3(x, 2.4 * sc2, z), new THREE.Quaternion(), new THREE.Vector3(sc2, sc2 * .85, sc2)); mul.setMatrixAt(k, M); M.compose(new THREE.Vector3(x, .9 * sc2, z), new THREE.Quaternion(), new THREE.Vector3(sc2, sc2, sc2)); mulT.setMatrixAt(k, M); }
@@ -397,25 +397,26 @@
       const b = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), wall); b.position.y = 1.1; const r = new THREE.Mesh(new THREE.BoxGeometry(w + .4, .25, d + .4), roof); r.position.y = 2.3; const dr = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.4), door); dr.position.set(0, .7, d / 2 + .01);
       [b, r].forEach(m => { m.castShadow = m.receiveShadow = true; }); g.add(b, r, dr); s.add(g); }
     // the mountains: three layers, fading into the haze, snow on the far peaks
-    [[-150, 26, '#7f9bb0', true], [-110, 18, '#8eaa9a', false], [-80, 10, '#9db58f', false]].forEach(([z, hh, c, snow], li) => { for (let k = 0; k < 11; k++) { const h = hh * (.7 + Math.random() * .6), r = h * (1.3 + Math.random() * .6), x = X0 - 40 + k * (X1 - X0 + 80) / 10 + Math.random() * 12;
+    [[170, 30, '#7f9bb0', true], [130, 20, '#8eaa9a', false], [100, 12, '#9db58f', false]]   /* in front of the camera, behind the stations (owner 2026-12-24: the background was empty) */.forEach(([z, hh, c, snow], li) => { for (let k = 0; k < 11; k++) { const h = hh * (.7 + Math.random() * .6), r = h * (1.3 + Math.random() * .6), x = X0 - 40 + k * (X1 - X0 + 80) / 10 + Math.random() * 12;
       const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 9), mat(c, { roughness: 1, flatShading: true })); m.position.set(x, h / 2 - 1, z - Math.random() * 15); s.add(m);
       if (snow) { const cap = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .32, 9), mat('#f4f7fa', { roughness: .8, flatShading: true })); cap.position.set(x, h - h * .16 - 1, m.position.z); s.add(cap); } } });
     // stations: a platform, a building with arched windows and a blue dome-like roof, the event's board
-    const U = k => (k + 1.5) / (n + 2);
+    const U = k => (k + 1.5) / (n + 2), STROT = 0;
     const arch = canvasTex(512, 256, (g, w, h) => { g.fillStyle = '#efe4cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9b48a'; g.fillRect(0, h - 26, w, 26); for (let k = 0; k < 4; k++) { const x = 40 + k * 120; g.fillStyle = '#2f5f7a'; g.beginPath(); g.moveTo(x, h - 40); g.lineTo(x, 110); g.arc(x + 40, 110, 40, PI, 0); g.lineTo(x + 80, h - 40); g.closePath(); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); } });
     const SN = ev.map((e, k) => { const u = U(k), p = path.getPointAt(u), d = path.getTangentAt(u), nr = new THREE.Vector3().crossVectors(d, up).normalize(), g = new THREE.Group(); g.position.copy(p.clone().add(nr.clone().multiplyScalar(4.4))); g.rotation.y = Math.atan2(-d.z, d.x); s.add(g);
       const pf = new THREE.Mesh(new THREE.BoxGeometry(11, .75, 3), mat('#cfc8ba')); pf.position.y = .37; pf.receiveShadow = pf.castShadow = true; g.add(pf);
       const edge = new THREE.Mesh(new THREE.BoxGeometry(11, .06, .3), mat('#f1c40f')); edge.position.set(0, .78, -1.35); g.add(edge);
-      const hs = new THREE.Mesh(new THREE.BoxGeometry(6, 3.4, 3), [mat('#efe4cc'), mat('#efe4cc'), mat('#efe4cc'), mat('#efe4cc'), new THREE.MeshStandardMaterial({ map: arch }), mat('#efe4cc')]); hs.position.set(0, 2.45, 3); hs.castShadow = true; g.add(hs);
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 12, 0, PI * 2, 0, PI / 2), mat(e.col || '#1d6fa5', { roughness: .35, metalness: .2 })); dome.position.set(0, 4.15, 3); g.add(dome);
+      // the station building: a real classical station (Sketchfab, CC BY; hist/m/LICENSE.md), behind the platform (owner 2026-12-24: bigger stations)
+      model('station').then(m => { const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), k = 14 / Math.max(sz.x, sz.z); m.scale.setScalar(k); m.rotation.y = STROT;
+        const b2 = new THREE.Box3().setFromObject(m), c = b2.getCenter(new THREE.Vector3()); m.position.set(-c.x, .75 - b2.min.y, 1.5 + (b2.max.z - b2.min.z) / 2 - c.z); g.add(m); }).catch(() => {});
       // the topic of the stop as a big icon over the dome (owner 2026-12-23: what each stop is about, at a glance)
       const icT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(w / 2, h / 2, w * .46, 0, PI * 2); c.fill(); c.lineWidth = 12; c.strokeStyle = e.col || '#1d6fa5'; c.stroke();
         c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '150px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(e.ic || '•', w / 2, h / 2 + 8); });
-      const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: icT })); icon.scale.setScalar(2.6); icon.position.set(0, 6.4, 3); g.add(icon);
+      const icon = new THREE.Sprite(new THREE.SpriteMaterial({ map: icT })); icon.scale.setScalar(2.6); icon.position.set(0, 8.4, 6); g.add(icon);
       const can = new THREE.Mesh(new THREE.BoxGeometry(9, .15, 2.4), mat('#5a6670')); can.position.set(0, 3.2, .2); g.add(can); [-4, 0, 4].forEach(x => { const c2 = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, 2.4, 6), mat('#5a6670')); c2.position.set(x, 2, .2); g.add(c2); });
       const sign = canvasTex(512, 160, (c, w, h) => { c.fillStyle = '#1f3b5c'; c.fillRect(0, 0, w, h); c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#fff'; c.textAlign = 'center'; fit(c, longDate(e.date), w * .88, 70, 800); c.fillText(longDate(e.date), w / 2, 104); });
-      [0, PI].forEach(r => { const sb = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44), new THREE.MeshBasicMaterial({ map: sign })); sb.rotation.y = r; sb.position.set(-2, 2.5, .3 + (r ? -.02 : .02)); g.add(sb); });
-      return { g, p, top: g.position.clone().add(new THREE.Vector3(0, 8.4, 0)) }; });
+      [0, PI].forEach(r => { const sb = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.44), new THREE.MeshBasicMaterial({ map: sign })); sb.rotation.y = r; sb.position.set(-2.6, 3.95, .2 + (r ? -.02 : .02)); g.add(sb); });
+      g.scale.setScalar(1.45); return { g, p, top: g.position.clone().add(new THREE.Vector3(0, 12.2, 0)) }; });
     const Ls = tlLabels(ev, i => SN[i].top, 'tlc big');
     // the trains
     const cabGlass = new THREE.MeshStandardMaterial({ color: 0x1b2a36, roughness: .15, metalness: .6 }), dark = mat('#22262b', { roughness: .6, metalness: .4 }), bogieM = mat('#2b2e33', { roughness: .7, metalness: .5 });
@@ -461,11 +462,11 @@
     function setEra(e2) { if (e2 === era) return; const from = trains[era], to = trains[e2]; era = e2; put();
       const c0 = from[0].position.clone(); flash.position.copy(c0).add(new THREE.Vector3(0, 2, 0));
       tween(900, k => { flash.material.opacity = Math.sin(k * PI) * .95; flash.scale.setScalar(6 + k * 26); from.forEach(c => c.scale.setScalar(Math.max(.01, 1 - k))); to.forEach(c => { c.visible = true; c.scale.setScalar(Math.max(.01, k)); }); }, 0, () => { from.forEach(c => { c.visible = false; c.scale.setScalar(1); }); to.forEach(c => c.scale.setScalar(1)); }); }
-    function go(i, dur = 2600) { const a = u, b = U(i); tlMark(Ls, i); moving = a !== b; const want = i >= NEW ? 1 : 0;
+    function go(i, dur) { dur = dur === 0 ? 0 : 2300; /* owner, 2026-12-24: about 2-2.5 s from station to station, smooth */ const a = u, b = U(i); tlMark(Ls, i); moving = a !== b; const want = i >= NEW ? 1 : 0;
       if (want !== era && b < a) setEra(want);   // going back in time: the old train returns at once
       tween(dur, k => { u = a + (b - a) * ease(k); put(); if (want !== era && k > .55) setEra(want); }, 0, () => { moving = false; });
       const p = path.getPointAt(b), d = path.getTangentAt(b), nr = new THREE.Vector3().crossVectors(d, up).normalize();
-      camAt(p.clone().add(nr.clone().multiplyScalar(-22)).add(new THREE.Vector3(-5, 8.5, 0)), p.clone().add(new THREE.Vector3(0, 2.6, 0)).add(nr.multiplyScalar(2)), dur); }
+      camAt(p.clone().add(nr.clone().multiplyScalar(-34)).add(new THREE.Vector3(-8, 12, 0)), p.clone().add(new THREE.Vector3(0, 4.2, 0)).add(nr.multiplyScalar(5)), dur); }
     let pk = 0;
     function tick(t, dt) { dt = dt || .016; const ex = era ? null : trains[0][0].userData.ex;
       if (ex && moving && Math.random() < .45) { const q = puffs[pk++ % puffs.length]; q.t = 0; q.p.position.copy(ex.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, .4, 0)); }
@@ -648,29 +649,32 @@
       // the perforated edge
       g.globalCompositeOperation = 'destination-out'; for (let x = 0; x <= w; x += 25) { [0, h].forEach(y => { g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.fill(); }); } for (let y = 0; y <= h; y += 25) { [0, w].forEach(x => { g.beginPath(); g.arc(x, y, 9, 0, 6.283); g.fill(); }); } });
     const slot = k => new THREE.Vector3(-AW / 2 + 1.2 + GX / 2 + (k % cols) * GX, .63, -AH / 2 + 1.6 + GY / 2 + Math.floor(k / cols) * GY);
-    const ST2 = ev.map((e, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshStandardMaterial({ map: stampTex(e), alphaTest: .5, roughness: .6, side: THREE.DoubleSide }));   // opaque: a transparent stamp vanished under the lens (owner, photo 10)
-      m.rotation.x = -PI / 2; m.castShadow = true; m.visible = false; s.add(m); return { m, on: false, rz: (Math.random() - .5) * .08 }; });
-    // the magnifying glass
-    const mag = new THREE.Group(), lens = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, .12, 48), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, clearcoat: 1, transparent: true, opacity: .12, depthWrite: false }));
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(2.25, .14, 12, 48), mat('#b08d57', { metalness: .85, roughness: .25 })); rim.rotation.x = PI / 2;
-    const handle = new THREE.Mesh(new THREE.CylinderGeometry(.22, .26, 4, 12), mat('#3b2412')); handle.rotation.z = PI / 2; handle.position.set(4.3, 0, 0); mag.add(lens, rim, handle); mag.position.set(AW, 3.2, 0); s.add(mag);
-    // what the lens shows: the middle of the stamp under it, twice as big
-    const zg = new THREE.CircleGeometry(2.12, 48); zg.rotateX(-PI / 2); const zoom = new THREE.Mesh(zg, new THREE.MeshBasicMaterial({ toneMapped: false })); zoom.position.y = -.07; zoom.visible = false; mag.add(zoom);
-    const zoomOn = k => { const st = ST2[k], uv = zg.attributes.uv, pa = zg.attributes.position; if (!st) { zoom.visible = false; return; } zoom.material.map = st.m.material.map; zoom.material.needsUpdate = true;
-      for (let j = 0; j < uv.count; j++) { uv.setXY(j, .5 + pa.getX(j) / (2 * SW), .5 - pa.getZ(j) / (2 * SH) + .1); } uv.needsUpdate = true; zoom.visible = true; };
+    // owner 2026-12-24: no magnifying glass; each sticker appears over its empty place, the place shines with glue, and the sticker
+    // comes down and is smoothed on from one edge to the other, then lies flat (bent paper: the plane's rows lift by a curl that runs off)
+    const ST2 = ev.map((e, k) => { const g = new THREE.PlaneGeometry(SW, SH, 6, 20), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: stampTex(e), alphaTest: .5, roughness: .55, side: THREE.DoubleSide }));
+      m.rotation.x = -PI / 2; m.castShadow = true; m.visible = false; s.add(m);
+      const glue = new THREE.Mesh(new THREE.PlaneGeometry(SW * 1.02, SH * 1.02), new THREE.MeshStandardMaterial({ color: 0xfff6d8, roughness: .05, metalness: .2, transparent: true, opacity: 0, depthWrite: false }));
+      glue.rotation.x = -PI / 2; glue.position.copy(slot(k)).setY(.615); s.add(glue);
+      const shine = glow('#fff3c4', 3, 0); shine.position.copy(slot(k)).setY(1.2); s.add(shine);
+      return { m, g, p0: g.attributes.position.array.slice(), glue, shine, on: false, rz: (Math.random() - .5) * .08, tok: 0 }; });
+    function bend(st, f, lift) { const p = st.g.attributes.position, p0 = st.p0;   // f: 0 = all curled up, 1 = flat; the far edge goes down first
+      for (let v = 0; v < p.count; v++) { const y = p0[v * 3 + 1], sN = (SH / 2 - y) / SH, d = Math.max(0, sN - f); p.setZ(v, lift + d * d * 6 + d * .6); }
+      p.needsUpdate = true; st.g.computeVertexNormals(); }
     const Ls = tlLabels(ev, i => slot(i).clone().add(new THREE.Vector3(0, 1.5, -SH / 2 - .4)), 'tlc');
-    let magTok = 0;
-    function go(i, dur = 1500) { tlMark(Ls, i); Ls.forEach((L2, k) => { L2.a = k === i ? 1 : 0; });
-      ST2.forEach((st, k) => { const want = k <= i; if (want === st.on) return; st.on = want; const to = slot(k);
-        if (want) { st.m.visible = true; const from = to.clone().add(new THREE.Vector3(6, 9, 8)); tween(dur ? 900 : 1, q => { st.m.position.lerpVectors(from, to, ease(q)); st.m.position.y = to.y + Math.sin(q * PI) * 2 + (1 - q) * 0; st.m.rotation.z = st.rz + (1 - q) * 1.2; }, dur ? (k === i ? 200 : 0) : 0); }
-        else st.m.visible = false; });
-      // owner 2026-12-23: the loupe shows the new stamp, then lifts away to the album's edge so the stamp is seen; the next step brings it back
-      const p = slot(i), tk = ++magTok, park = new THREE.Vector3(AW / 2 + 3.4, 3, p.z); zoom.visible = false;
-      tween(dur ? 1200 : 1, q => { mag.position.lerp(new THREE.Vector3(p.x, 3, p.z - .4), q); }, dur ? 700 : 0, () => { zoomOn(i);
-        if (dur) setTimeout(() => { if (tk !== magTok) return; zoom.visible = false; const a0 = mag.position.clone(); tween(1100, q => { mag.position.lerpVectors(a0, park, ease(q)); }); }, 2400); });
-      camAt(new THREE.Vector3(p.x * .55, 15, p.z + 13), new THREE.Vector3(p.x * .55, 0, p.z * .6), dur);
+    function glueOn(st, k, dur) { const to = slot(k), tk = ++st.tok; st.m.visible = true; st.m.position.copy(to); st.m.rotation.z = st.rz;
+      if (!dur) { bend(st, 1, 0); st.glue.material.opacity = 0; return; }
+      st.m.scale.setScalar(.01); bend(st, 0, 3.2);
+      tween(500, q => { if (tk !== st.tok) return; st.glue.material.opacity = .55 * q; st.shine.material.opacity = .5 * q; });             // the glue shines on the empty place
+      tween(450, q => { if (tk !== st.tok) return; st.m.scale.setScalar(Math.max(.01, ease(q))); st.m.rotation.z = st.rz + (1 - q) * .5; }, 250);   // the sticker appears above it
+      tween(1300, q => { if (tk !== st.tok) return; const e2 = ease(q); bend(st, e2, 3.2 * (1 - Math.min(1, q * 1.6))); }, 750, () => {   // comes down and is smoothed on
+        if (tk !== st.tok) return; bend(st, 1, 0); tween(500, q => { st.glue.material.opacity = .55 * (1 - q); st.shine.material.opacity = .9 * Math.sin(q * PI); st.shine.scale.setScalar(3 + q * 3); }); });
     }
-    return tlOut(s, go, t => { mag.position.y = 3 + Math.sin(t * 1.4) * .15; }, sc, { min: 5, far: 300 });
+    function go(i, dur = 1500) { tlMark(Ls, i); Ls.forEach((L2, k) => { L2.a = k === i ? 1 : 0; });
+      ST2.forEach((st, k) => { const want = k <= i; if (want === st.on) return; st.on = want;
+        if (want) glueOn(st, k, dur && k === i ? dur : 0); else { st.tok++; st.m.visible = false; st.glue.material.opacity = 0; st.shine.material.opacity = 0; } });
+      const p = slot(i); camAt(new THREE.Vector3(p.x * .55, 15, p.z + 13), new THREE.Vector3(p.x * .55, 0, p.z * .6), dur);
+    }
+    return tlOut(s, go, () => {}, sc, { min: 5, far: 300 });
   };
 
   // ------------------------------------------------------------------------------------------- chart: medals
@@ -737,7 +741,7 @@
   // trees: the real oak model (Sketchfab, CC BY) at each point, about 6 m tall times sc (owner 2026-12-23: no ball-and-stick trees)
   function trees(grp, pts, sc = 1, gy = () => 0) {
     model('tree').then(m0 => { const b = new THREE.Box3().setFromObject(m0), H0 = b.max.y - b.min.y;
-      pts.forEach(([x, z], i) => { const hh = 6 * sc * (.8 + Math.random() * .5), m = i ? m0.clone() : m0; m.scale.setScalar(hh / H0); m.position.set(x, gy(x, z) - b.min.y * hh / H0, z); m.rotation.y = Math.random() * 6; grp.add(m); });
+      pts.forEach(([x, z], i) => { const hh = 6 * sc * (.8 + Math.random() * .5), m = i ? m0.clone() : m0; m.scale.setScalar(hh / H0); m.position.set(x, gy(x, z) - b.min.y * hh / H0 - hh * .11, z); m.rotation.y = Math.random() * 6; grp.add(m); });
       /* leaves are cut-out textures: keep them at a distance (mipmaps fade the cut-outs to nothing) */ m0.traverse(q => { if (q.isMesh && q.material.map && (q.material.alphaTest || q.material.transparent)) { q.material.alphaTest = .12; q.material.transparent = false; q.material.alphaToCoverage = true; q.material.needsUpdate = true; } }); }).catch(() => {});
   }
   const flagCloth = (w, h) => { const g = new THREE.PlaneGeometry(w, h, 24, 12); g.translate(w / 2, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: canvasTex(600, 300, FLAGS.uz), side: THREE.DoubleSide, roughness: .85 }));
@@ -1038,14 +1042,12 @@
     function seatAt(j, f) { seatF[j] = f; [deskI, backI, cushI, micI, lampI].forEach((m, q) => { base[q][j].decompose(P0, Q0, S0); P0.y -= (1 - f) * 1.6; S0.multiplyScalar(Math.max(.001, f)); M.compose(P0, Q0, S0); m.setMatrixAt(j, M); m.instanceMatrix.needsUpdate = true; }); }
     // the board on the wall: how many seats, and whose
     const tallyC = document.createElement('canvas'); tallyC.width = 1024; tallyC.height = 512; const tallyT = new THREE.CanvasTexture(tallyC); tallyT.colorSpace = THREE.SRGBColorSpace;
-    const tally = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshBasicMaterial({ map: tallyT })); tally.position.set(6.2, 5.4, -10.4); CH.add(tally);
+    const tally = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.5), new THREE.MeshBasicMaterial({ map: tallyT })); tally.position.set(15.5, 5.2, -4.5); tally.rotation.y = -.95; CH.add(tally);   // on the side wall, away from the flag (owner, 2026-12-24)
     function drawTally(g) { const c = tallyC.getContext('2d'), w = 1024, h = 512, tot = (g || []).reduce((a, [n]) => a + n, 0); c.fillStyle = '#0b1726'; c.fillRect(0, 0, w, h); c.fillStyle = '#1eb5e6'; c.fillRect(0, 0, w, 10); c.fillStyle = '#1eaa3a'; c.fillRect(0, h - 10, w, 10);
       c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = `900 190px ${FONT}`; c.fillText(String(tot || ''), w / 2, 200);
       (g || []).forEach(([n, cc, t], k) => { const y = 310 + k * 100; c.fillStyle = cc; c.fillRect(60, y - 52, 68, 68); c.textAlign = 'left'; c.fillStyle = '#e6eef7'; fit(c, tx(t), w - 190, 76, 800); c.fillText(tx(t), 150, y + 6); });
       tallyT.needsUpdate = true; }
     drawTally([]);
-    // the speaker at the rostrum (Renderpeople, CC BY), standing, arms by the sides
-    model('eric').then(m => { m.scale.setScalar(.01); m.position.set(0, 0, -3.35); pose(m, { upperarm_l_024: [0, 1.2, .05], upperarm_r_049: [0, 1.2, .05], lowerarm_l_025: [0, 0, -.25], lowerarm_r_050: [0, 0, -.25] }); CH.add(m); }).catch(() => {});
     // the presidium and the rostrum, the flag, the chamber's name over them
     const pres = new THREE.Mesh(new THREE.BoxGeometry(16, 1.1, 5), stoneM); pres.position.set(0, .55, -6.5); CH.add(pres);
     const pdesk = new THREE.Mesh(new RoundedBoxGeometry(9, 1.0, 1.0, 2, .08), woodM); pdesk.position.set(0, 1.6, -6.2); pdesk.castShadow = true; CH.add(pdesk);
@@ -1659,6 +1661,77 @@
     const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 2, curveSegments: 8 }); g.translate(0, 0, -depth / 2); return g; }
   // a working machine in a workshop: the hub is the main gear on its crankshaft; each principle is a gear that slides into mesh and turns;
   // the crank drives a piston, a belt turns the flywheel, a governor spins on top and a gauge counts the gears at work
+  // ------------------------------------------------------------------------------------------- not a mountain: the building site
+  STY.sch.build = sc => {
+    // owner 2026-12-24: "the models of building and design and background is bad". A real office tower (Singapore Office Skyscraper,
+    // 99.Miles, CC BY) rises out of its foundation one fifth per area (a clipping plane climbs it, a glowing work band at the edge), a
+    // real tower crane (KB-674, Randonavt, CC BY) beside it lowers a steel beam to the band.
+    const s = stage('#cfdceb', 500, 5200); s.background = skyTex('#4f8fd6', '#f6efe2', '#a8c8ea'); s.environment = envMap(); s.environmentIntensity = .8;
+    s.userData.sun.position.set(-60, 90, 70); s.userData.sun.intensity = 2.6; const sh = s.userData.sun.shadow.camera; sh.left = -70; sh.right = 70; sh.top = 90; sh.bottom = -50; sh.far = 320; sh.updateProjectionMatrix();
+    R.localClippingEnabled = true;
+    const clouds = cloudsOver(s, 14, 110, 260);
+    // owner 2026-12-24: "background looks empty". The site stands in the real Tashkent (tools/history/tashkent.py: Sentinel-2 ground,
+    // Overture/OpenStreetMap buildings, cleared round the site), with the real TV Tower (375 m) on the skyline; 1 unit = 1 m.
+    const SP = [RP.om[0] - 520, RP.om[1] + 60], TK = new THREE.Group(); TK.position.set(-SP[0], 0, -SP[1]); s.add(TK);
+    rawData('tashkent').then(bin => { TK.add(realCity(bin, [SP[0], SP[1], 75]).g); }).catch(() => {});
+    model('tvtower').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 375 / (b0.max.y - b0.min.y); m.scale.multiplyScalar(k); m.position.set(RP.tv[0] - SP[0], -b0.min.y * k, RP.tv[1] - SP[1]); m.traverse(q => { if (q.isMesh) q.castShadow = false; }); s.add(m); }).catch(() => {});
+    { const c = document.createElement('div'); c.className = 'hcr'; c.textContent = '3D: Sketchfab, CC BY (hist/m/LICENSE.md) · Copernicus Sentinel-2, 2025 · © OpenStreetMap contributors, Overture Maps'; ov.appendChild(c); }
+    const pav = grain(512, 512, '#c9c4ba', ['#b7b2a8', '#d8d3c9', '#aaa59b'], 5000, 3); pav.wrapS = pav.wrapT = THREE.RepeatWrapping; pav.repeat.set(8, 8);
+    const gr = new THREE.Mesh(new THREE.BoxGeometry(110, .4, 100), new THREE.MeshStandardMaterial({ map: pav, roughness: .95 })); gr.position.y = .2; gr.receiveShadow = true; s.add(gr);
+    const lawnT = grain(256, 256, '#7fae5a', ['#6f9c4c', '#93bf6c'], 2500, 3); lawnT.wrapS = lawnT.wrapT = THREE.RepeatWrapping; lawnT.repeat.set(4, 4);
+    [[-38, 34], [38, 34]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(28, .3, 22), new THREE.MeshStandardMaterial({ map: lawnT, roughness: 1 })); l.position.set(x, .5, z); l.receiveShadow = true; s.add(l); });
+    { const pts = []; for (let k = 0; k < 8; k++) pts.push([-50 + k * 14 + (k > 3 ? 2 : 0), 46]); trees(s, pts, 1.3, () => .4); }
+    const hub = sc.nodes.find(n => !/^s\d/.test(n.id)) || sc.nodes[0], areas = sc.nodes.filter(n => n !== hub), NA = areas.length;
+    // the foundation pit's concrete slab and the hub's corner stone
+    const conc = new THREE.MeshStandardMaterial({ map: grain(512, 512, '#d9d4ca', ['#c9c3b8', '#e6e1d8'], 3000, 2), roughness: .8 });
+    const fnd = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 38), conc); fnd.position.y = .9; fnd.receiveShadow = true; s.add(fnd);
+    const LH = lab(ndHTML(hub), () => new THREE.Vector3(-34, 2, 30), 'nd big'); LH.a = 1; LH.e.classList.add('on');
+    // the tower: its height split into NA bands, one per area
+    const TH = 64, clipP = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.2); let Y0 = 1, H1 = TH, cur = 1.2, TW2 = 16;
+    const band = new THREE.Group(); s.add(band); band.visible = false;
+    const bandGlow = new THREE.Mesh(new THREE.BoxGeometry(1, .5, 1), new THREE.MeshBasicMaterial({ color: 0xffc94a, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false })); band.add(bandGlow);
+    const scafT = canvasTex(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#c9a227'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.beginPath(); g.moveTo(0, 0); g.lineTo(w, h); g.moveTo(w, 0); g.lineTo(0, h); g.lineWidth = 6; g.stroke(); }); scafT.wrapS = scafT.wrapT = THREE.RepeatWrapping;
+    const scaf = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: scafT, transparent: true, alphaTest: .4, side: THREE.DoubleSide, metalness: .4, roughness: .5 })); band.add(scaf);
+    const LS = areas.map((nd, k) => { const L = lab(ndHTML(nd), () => new THREE.Vector3(TW2 + 8, Y0 + H1 * (k + .5) / NA, 6), 'nd'); L.a = 0; return { nd, L, on: false }; });
+    const ticks = areas.map((nd, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(5, .35, .35), new THREE.MeshStandardMaterial({ color: col(nd.col || '#c9a227'), emissive: col(nd.col || '#c9a227'), emissiveIntensity: .5 })); m.visible = false; s.add(m); return m; });
+    model('tower').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = TH / (b0.max.y - b0.min.y); m.scale.setScalar(k); const c = b0.getCenter(new THREE.Vector3()); m.position.set(-c.x * k, Y0 - b0.min.y * k, -c.z * k);
+      m.traverse(q => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; (Array.isArray(q.material) ? q.material : [q.material]).forEach(mt => { mt.clippingPlanes = [clipP]; mt.clipShadows = true; mt.side = THREE.DoubleSide; }); } });
+      s.add(m); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()); H1 = sz.y; TW2 = Math.max(sz.x, sz.z) / 2;
+      band.scale.set(sz.x + 1.6, 1, sz.z + 1.6); scaf.scale.set(1, 2.4, 1); scafT.repeat.set(Math.round(sz.x / 2.4), 1);
+      ticks.forEach((t, j) => t.position.set(sz.x / 2 + 2.6, Y0 + H1 * (j + 1) / NA, sz.z / 2 - 1)); }).catch(() => {});
+    // the crane beside the tower; a steel beam on its cable is lowered to the work band at each step
+    let HOOK = new THREE.Vector3(-20, 70, 10);
+    const cable = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x222222 })); s.add(cable); cable.visible = false;
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(10, .7, .7), mat('#c0392b', { metalness: .6, roughness: .4 })); beam.castShadow = true; beam.visible = false; s.add(beam);
+    model('crane').then(m => { const b0 = new THREE.Box3().setFromObject(m), k = 92 / (b0.max.y - b0.min.y); m.scale.setScalar(k); m.updateMatrixWorld(true);
+      const nodeC = nm => { let o = null; m.traverse(q => { if (!o && (q.name || '').startsWith(nm)) o = q; }); return o ? new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()) : null; };
+      const mast = nodeC('tower_1') || new THREE.Vector3(), hook = nodeC('hook') || new THREE.Vector3(0, 40, 20), d = new THREE.Vector2(hook.x - mast.x, hook.z - mast.z), r = d.length();
+      const want = new THREE.Vector2(.9, -.15).normalize(), ang = Math.atan2(d.y, d.x) - Math.atan2(want.y, want.x); m.rotation.y = ang;
+      const mp = new THREE.Vector3(mast.x, 0, mast.z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang), tgt = new THREE.Vector2(-2, 4);
+      m.position.set(tgt.x - want.x * r - mp.x, -b0.min.y * k, tgt.y - want.y * r - mp.z); m.traverse(q => { if (q.isMesh) q.castShadow = true; });
+      m.updateMatrixWorld(true); HOOK = nodeC('hook') || HOOK; s.add(m); }).catch(() => {});
+    const roofFlag = flagCloth(6, 3); roofFlag.visible = false; s.add(roofFlag);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.15, .18, 8, 10), mat('#d8d8d8', { metalness: .7, roughness: .3 })); pole.visible = false; s.add(pole);
+    let tok = 0;
+    function setClip(y) { cur = y; clipP.constant = y; band.position.y = y; band.visible = y > Y0 + .5 && y < Y0 + H1 - .2; }
+    function go(i, dur = 1400) { const on = onAt(sc, i), my = ++tok; let top = 0;
+      LS.forEach((x, k) => { const w = on.has(x.nd.id); if (w) top = k + 1; x.on = w; x.L.e.classList.toggle('on', w); });
+      const all = top === NA, want = all ? Y0 + H1 + 2 : Y0 + H1 * top / NA + (top ? 0 : .2), y0 = cur;
+      LS.forEach((x, k) => { const w = k < top; if (!dur) { x.L.a = w ? 1 : 0; ticks[k].visible = w; return; } if (!w) { x.L.a = 0; ticks[k].visible = false; } });
+      const fin = () => { if (my !== tok) return; LS.forEach((x, k) => { if (k < top) { x.L.a = 1; ticks[k].visible = true; } }); [pole, roofFlag].forEach(o => { o.visible = all; }); };
+      pole.position.set(TW2 * .5, Y0 + H1 + 4, 0); roofFlag.position.set(TW2 * .5 + .1, Y0 + H1 + 6.6, 0);
+      if (!dur) { setClip(want); beam.visible = cable.visible = false; fin(); }
+      else { [pole, roofFlag].forEach(o => { o.visible = false; });
+        // the beam comes down on the cable, then the tower grows up to the new band
+        beam.visible = cable.visible = top > 0 && want > y0; const yb = Math.min(want, Y0 + H1) + .8;
+        tween(1400, q => { if (my !== tok) return; const e2 = ease(q), p = new THREE.Vector3(HOOK.x + (0 - HOOK.x) * e2, HOOK.y - 3 + (yb - HOOK.y + 3) * e2, HOOK.z + (4 - HOOK.z) * e2); beam.position.copy(p); beam.rotation.y = .6 * (1 - e2);
+          const a = cable.geometry.attributes.position; a.setXYZ(0, p.x, HOOK.y + 2, p.z); a.setXYZ(1, p.x, p.y + .4, p.z); a.needsUpdate = true; }, 0, () => { if (my === tok) beam.visible = cable.visible = false; });
+        tween(2400, q => { if (my !== tok) return; setClip(y0 + (want - y0) * ease(q)); }, want > y0 ? 1200 : 0, fin); }
+      const h = Y0 + H1 * Math.max(1, top) / NA; camAt(new THREE.Vector3(96, 34 + h * .45, 140), new THREE.Vector3(-4, 14 + h * .4, 0), dur ? 2200 : 0); }
+    function tick(t) { roofFlag.userData.wave(t); bandGlow.material.opacity = .6 + .3 * Math.sin(t * 4); clouds.forEach((c, k) => { c.position.x += .02 + Math.sin(k) * .01; if (c.position.x > 260) c.position.x = -260; }); }
+    return schOut(s, go, tick, sc, { min: 20, far: 6000, max: 260 });
+  };
+
   // ------------------------------------------------------------------------------------------- a mountain climbed in five camps
   // owner 2026-12-23: the five priority areas as a climb, not gears: a real-looking mountain under a cloudy sky, a path winding up it,
   // a camp with its flag for each area, two people climbing step by step, trees on the lower slopes and the flag of Uzbekistan on the summit.
@@ -2572,6 +2645,121 @@
         if (p.row && q > .42) p.row.sent = true; });
     }
     return { s, go, tick, n: sc.st.length, min: 20, far: 2000, max: 160 };
+  };
+  // ------------------------------------------------------------------------------------------- not a map: the council of neighbours
+  // owner 2026-12-24: "do something else than pillars", "don't use this kind of maps". A bright round hall: Uzbekistan's flag over
+  // the round table in the middle; the five neighbours' flags (flag-icons, MIT) rise around it, each on the side where that country
+  // lies; then the floor shows why the sea is far: all five neighbours have no sea, a second country lies beyond them, then the ocean.
+  const BEAR = { KAZ: 0, KGZ: 68, TJK: 118, AFG: 175, TKM: 238, CHN: 90, IRN: 215, RUS: 330 };   // where each lies from Uzbekistan, degrees from north
+  let FLJ = null; const flagJSON = () => FLJ || (FLJ = rawData('flags').then(u => JSON.parse(new TextDecoder().decode(u))));
+  function isoFlag(id) { const t = canvasTex(640, 480, g => { g.fillStyle = '#ddd'; g.fillRect(0, 0, 640, 480); });
+    flagJSON().then(F => { if (!F[id]) return; const im = new Image(); im.onload = () => { t.userData.c.getContext('2d').drawImage(im, 0, 0, 640, 480); t.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(F[id]); }).catch(() => {});
+    return t; }
+  function clothOf(tex, w, h) { const g = new THREE.PlaneGeometry(w, h, 24, 12); g.translate(w / 2, 0, 0); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: .8 }));
+    const p0 = g.attributes.position.array.slice(); m.castShadow = true;
+    m.userData.wave = (t, ph = 0) => { const p = g.attributes.position; for (let v = 0; v < p.count; v++) { const x = p0[v * 3]; p.setZ(v, Math.sin(x * 1.6 - t * 2.6 + ph) * .07 * x); p.setY(v, p0[v * 3 + 1] - x * x * .012); } p.needsUpdate = true; g.computeVertexNormals(); }; return m; }
+  function plate(text, c) { return canvasTex(768, 192, (g, w, h) => { g.fillStyle = '#fbf8f1'; g.fillRect(0, 0, w, h); g.fillStyle = c; g.fillRect(0, h - 22, w, 22); g.fillStyle = '#1d2b36'; g.textAlign = 'center'; g.textBaseline = 'middle'; fit(g, text, w - 60, 92, 800); g.fillText(text, w / 2, h / 2 - 8); }); }
+  STY.map.council = sc => {
+    const s = stage('#eef2f6', 0, 0); s.fog = null; s.background = skyTex('#bcd6ec', '#f6f2ea', '#dfeaf3'); s.environment = envMap(); s.environmentIntensity = .7;
+    s.userData.sun.position.set(20, 60, 30); s.userData.sun.intensity = 1.8;
+    const nm = id => tx(UZN[id] || { uz: id, ru: id, en: id });
+    // the floor: polished stone, with the zones that light in step 3
+    const mt = marbleTex(); mt.wrapS = mt.wrapT = THREE.RepeatWrapping; mt.repeat.set(30, 30);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(260, 128), new THREE.MeshStandardMaterial({ map: mt, roughness: .25, metalness: .05 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; s.add(floor);
+    const zone = (r0, r1, c) => { const m = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 128), new THREE.MeshBasicMaterial({ color: col(c), transparent: true, opacity: 0, depthWrite: false })); m.rotation.x = -PI / 2; m.position.y = .03; s.add(m); return m; };
+    const Z1 = zone(11, 25, '#f4c56a'), Z2 = zone(25, 39, '#e9a6a6');
+    const sea = new THREE.Mesh(new THREE.RingGeometry(41, 80, 128), new THREE.MeshStandardMaterial({ color: 0x2f86c4, roughness: .08, metalness: .3, transparent: true, opacity: 0 })); sea.rotation.x = -PI / 2; sea.position.y = .05; s.add(sea);
+    const ring = (r, c) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .16, 8, 160), new THREE.MeshStandardMaterial({ color: col(c), emissive: col(c), emissiveIntensity: .6, transparent: true, opacity: 0 })); m.rotation.x = PI / 2; m.position.y = .08; s.add(m); return m; };
+    const R1 = ring(25, '#c98a1b'), R2 = ring(39, '#b5494d'), R3 = ring(41, '#1d6fa5');
+    const zl = (t, r) => { const L = lab(`<b>${esc(tx(t))}</b>`, new THREE.Vector3(0, .4, r), 'place'); L.a = 0; return L; };
+    const ZL = [zl({ uz: "1. Qo'shni davlat: dengizga chiqishi yo'q", ru: '1. Соседняя страна: без выхода к морю', en: '1. A neighbour: no coast of its own' }, 21),
+      zl({ uz: '2. Yana bir davlat', ru: '2. Ещё одна страна', en: '2. One more country' }, 34), zl({ uz: 'Eng yaqin okean', ru: 'Ближайший океан', en: 'The nearest ocean' }, 48)];
+    // the path out to the sea: beads that light one after another
+    const beads = Array.from({ length: 22 }, (_, k) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.34, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffb84d, emissiveIntensity: 1, transparent: true, opacity: 0 }));
+      const r = 10 + k * 1.55, a = (205 + k * .4) * PI / 180; b.position.set(Math.sin(a) * r, .45, -Math.cos(a) * r); s.add(b); return b; });
+    // the round table, Uzbekistan's flag over it
+    const wood = new THREE.MeshStandardMaterial({ map: woodTex('#8a5a32', '#4a2c14'), roughness: .35, metalness: .05 });
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, .6, 96), wood); top.position.y = 3.1; top.castShadow = top.receiveShadow = true; s.add(top);
+    const inlay = new THREE.Mesh(new THREE.RingGeometry(7.2, 7.6, 96), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: .8, roughness: .3 })); inlay.rotation.x = -PI / 2; inlay.position.y = 3.41; s.add(inlay);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3.4, 2.8, 48), wood); ped.position.y = 1.4; ped.castShadow = true; s.add(ped);
+    const steel = new THREE.MeshStandardMaterial({ color: 0xd9dde2, metalness: .9, roughness: .2 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 9, 12), steel); pole.position.y = 3.4 + 4.5; s.add(pole);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(.28, 16, 12), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: .9, roughness: .2 })); knob.position.y = 12.5; s.add(knob);
+    const uzF = clothOf(isoFlag('UZB'), 5.2, 3.9); uzF.position.set(.1, 10.3, 0); s.add(uzF);
+    const uzG = glow('#9fe3c8', 22, 0); uzG.position.y = 8; s.add(uzG);
+    const UL = lab(`<span class="ic">🇺🇿</span><b>${esc(nm('UZB'))}</b>`, new THREE.Vector3(0, 15.5, 0), 'nd big'); UL.a = 0;
+    // the five neighbours, each where it lies
+    const ids = [...new Set(sc.st.flatMap(st => Object.keys(st.hi || {})))].filter(id => id !== 'UZB' && BEAR[id] != null);
+    const NB = ids.map((id, k) => { const a = BEAR[id] * PI / 180, r = 17, g = new THREE.Group(); g.position.set(Math.sin(a) * r, 0, -Math.cos(a) * r); g.rotation.y = -a; s.add(g);
+      const c = (sc.st.map(st => (st.hi || {})[id]).find(Boolean)) || '#888';
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.1, .5, 40), new THREE.MeshStandardMaterial({ color: col(c), roughness: .4, metalness: .2 })); base.position.y = .25; g.add(base);
+      const desk = new THREE.Mesh(new RoundedBoxGeometry(4.2, 2.6, 1.4, 3, .2), wood); desk.position.set(0, 1.8, 2.4); desk.castShadow = true; g.add(desk);
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.8, .95), new THREE.MeshStandardMaterial({ map: plate(nm(id), c), roughness: .5 })); pl.position.set(0, 2.1, 3.11); g.add(pl);
+      const p2 = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, 9.6, 10), steel); p2.position.set(-2.3, 4.8, 0); g.add(p2);
+      const f = clothOf(isoFlag(id), 4.8, 3.6); f.position.set(-2.25, 7.6, 0); f.rotation.y = a * .8; g.add(f);   // turned towards the viewer, not edge-on
+      const L = lab(`<b>${esc(nm(id))}</b>`, () => g.position.clone().setY(10.4 * g.scale.y + .4), 'nd big'); L.a = 0;
+      g.scale.y = .01; g.visible = false; return { id, g, f, L, on: 0, ph: k * 1.3 }; });
+    let SHOWN = 0;
+    function go(i, dur = 1400) { const st = sc.st[i] || {}, hi = st.hi || {}, d = dur === 0 ? 1 : dur, far = !!st.sea;
+      UL.a = 1; tween(d, q => { uzG.material.opacity = i === 0 ? .55 * Math.sin(q * PI) + .25 : .2; });
+      let n = 0; NB.forEach(b => { const on = hi[b.id] || far ? 1 : 0; if (on === b.on) return; b.on = on; b.g.visible = true; const y0 = b.g.scale.y, dl = on && st.seq && dur ? 450 * n++ : 0;
+        tween(d, q => { b.g.scale.y = Math.max(.01, y0 + (on - y0) * q); if (!on && q >= 1) b.g.visible = false; }, dl); b.L.a = on; });
+      const z = far ? 1 : 0; if (z !== SHOWN) { SHOWN = z;
+        [[Z1, .34, 0], [R1, 1, 200], [Z2, .3, 700], [R2, 1, 900], [sea, .92, 1400], [R3, 1, 1500]].forEach(([m, op, dl]) => { const a0 = m.material.opacity, a1 = z * op; tween(dur ? 900 : 1, q => { m.material.opacity = a0 + (a1 - a0) * q; }, dur && z ? dl : 0); });
+        beads.forEach((b, k) => tween(dur ? 300 : 1, q => { b.material.opacity = z * q + (1 - z) * (1 - q) * b.material.opacity; }, dur && z ? 600 + k * 70 : 0));
+        ZL.forEach((L, k) => { setTimeout(() => { L.a = z; }, dur && z ? 400 + k * 600 : 0); }); }
+      if (i === 0) camAt(new THREE.Vector3(0, 16, 30), new THREE.Vector3(0, 6, 0), dur);
+      else if (!far) camAt(new THREE.Vector3(16, 42, 28), new THREE.Vector3(0, 2, -2), dur);
+      else camAt(new THREE.Vector3(-14, 56, 58), new THREE.Vector3(-6, 0, 4), dur);
+    }
+    function tick(t) { uzF.userData.wave(t); NB.forEach(b => { if (b.g.visible) b.f.userData.wave(t, b.ph); }); sea.material.color.setHSL(.57, .6, .42 + Math.sin(t * 1.2) * .02); }
+    return { s, go, tick, n: sc.st.length, min: 8, far: 600, max: 110 };
+  };
+  // ------------------------------------------------------------------------------------------- timeline: the navigator's compass
+  // owner 2026-12-24 (no pillars): foreign policy as a course being set. A brass mariner's compass on a leather desk; each event is a
+  // mark on its dial and the needle swings, smoothly, to the event's mark; its card stands over the mark.
+  STY.tl.compass = sc => {
+    const ev = sc.ev, n = ev.length, s = stage('#f2e9da', 0, 0); s.fog = null; s.background = skyTex('#e9dcc6', '#fbf6ec'); s.environment = envMap(); s.environmentIntensity = 1;
+    s.userData.sun.position.set(-18, 40, 22); s.userData.sun.intensity = 2.2;
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(90, 1, 60), new THREE.MeshStandardMaterial({ map: woodTex('#7a4f2c', '#3e2612'), roughness: .45 })); desk.material.map.repeat.set(3, 2); desk.position.y = -.5; desk.receiveShadow = true; s.add(desk);
+    const leather = new THREE.Mesh(new RoundedBoxGeometry(34, .3, 30, 3, .12), new THREE.MeshStandardMaterial({ map: grain(512, 512, '#21483b', ['#1a3c31', '#2a5546', '#163328'], 5000, 2), roughness: .85 })); leather.position.y = .15; leather.receiveShadow = true; s.add(leather);
+    const brass = new THREE.MeshStandardMaterial({ color: 0xc8a24a, metalness: 1, roughness: .28 }), R = 10;
+    const prof = [[0, 0], [11.6, 0], [12.2, .35], [12.3, 1.8], [11.9, 2.4], [11.1, 2.45], [10.9, 2.1], [10.7, 1.2], [0, 1.2]].map(([x, y]) => new THREE.Vector2(x, y));
+    const bowl = new THREE.Mesh(new THREE.LatheGeometry(prof, 128), brass); bowl.position.y = .3; bowl.castShadow = bowl.receiveShadow = true; s.add(bowl);
+    const A = k => n < 2 ? 0 : -PI * .78 + k * (PI * 1.56) / (n - 1);   // each event's bearing on the dial
+    const dial = canvasTex(2048, 2048, (g, w) => { const c = w / 2, r = w / 2 - 8; const gr = g.createRadialGradient(c, c, 0, c, c, r); gr.addColorStop(0, '#fbf5e4'); gr.addColorStop(1, '#ecdfc0'); g.fillStyle = gr; g.beginPath(); g.arc(c, c, r, 0, 2 * PI); g.fill();
+      g.strokeStyle = '#3b2f22'; g.lineWidth = 6; g.beginPath(); g.arc(c, c, r * .97, 0, 2 * PI); g.stroke(); g.beginPath(); g.arc(c, c, r * .86, 0, 2 * PI); g.stroke();
+      for (let d = 0; d < 360; d += 2) { const a = d * PI / 180, l = d % 10 ? r * .03 : r * .06; g.lineWidth = d % 10 ? 2 : 4; g.beginPath(); g.moveTo(c + Math.sin(a) * r * .97, c - Math.cos(a) * r * .97); g.lineTo(c + Math.sin(a) * (r * .97 - l), c - Math.cos(a) * (r * .97 - l)); g.stroke(); }
+      g.fillStyle = '#3b2f22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 34px ${SERIF}`;
+      for (let d = 0; d < 360; d += 30) { const a = d * PI / 180; g.save(); g.translate(c + Math.sin(a) * r * .88, c - Math.cos(a) * r * .88); g.rotate(a); g.fillText(String(d), 0, 0); g.restore(); }
+      // the 16-point rose
+      for (let k = 0; k < 16; k++) { const a = k * PI / 8, L = k % 4 === 0 ? r * .62 : k % 2 ? r * .3 : r * .44, wd = k % 4 === 0 ? .13 : .09;
+        [[1, k % 4 === 0 ? '#1f3550' : '#8a6a2a'], [-1, k % 4 === 0 ? '#c9a227' : '#e6cf8f']].forEach(([sd, cc]) => { g.fillStyle = cc; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(a) * L, c - Math.cos(a) * L); g.lineTo(c + Math.sin(a + sd * wd * 3) * L * .22, c - Math.cos(a + sd * wd * 3) * L * .22); g.fill(); }); }
+      g.font = `900 92px ${SERIF}`; [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, d]) => { const a = d * PI / 180; g.fillStyle = d ? '#1f3550' : '#a33b2f'; g.fillText(t, c + Math.sin(a) * r * .72, c - Math.cos(a) * r * .72); });
+      // the events' marks: a coloured dot and the year, on the outer band
+      ev.forEach((e, k) => { const a = A(k), x = c + Math.sin(a) * r * .79, y = c - Math.cos(a) * r * .79; g.fillStyle = e.col || '#13a58a'; g.beginPath(); g.arc(x, y, 30, 0, 2 * PI); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
+        g.save(); g.translate(c + Math.sin(a) * r * .7, c - Math.cos(a) * r * .7); g.rotate(a); g.fillStyle = '#3b2f22'; g.font = `800 50px ${FONT}`; g.fillText(String(e.date).slice(0, 4), 0, 0); g.restore(); }); });
+    const face = new THREE.Mesh(new THREE.CircleGeometry(10.75, 128), new THREE.MeshStandardMaterial({ map: dial, roughness: .6 })); face.rotation.x = -PI / 2; face.position.y = 1.52; face.receiveShadow = true; s.add(face);
+    // the marks' studs (they light when the needle reaches them)
+    const studs = ev.map((e, k) => { const a = A(k), m = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .18, 24), new THREE.MeshStandardMaterial({ color: col(e.col || '#13a58a'), emissive: col(e.col || '#13a58a'), emissiveIntensity: 0, metalness: .3, roughness: .3 }));
+      m.position.set(Math.sin(a) * R * .845, 1.62, -Math.cos(a) * R * .845); s.add(m); const gl = glow(e.col || '#ffd27a', 3.4, 0); gl.position.copy(m.position).setY(2); s.add(gl); return { m, gl, p: m.position.clone() }; });
+    // the needle: a long diamond, red to the event, navy behind, on a brass cap
+    const nd = new THREE.Group(); nd.position.y = 2.05; s.add(nd);
+    const half = (len, c) => { const sh = new THREE.Shape(); sh.moveTo(0, -.55); sh.lineTo(len, 0); sh.lineTo(0, .55); sh.lineTo(-.2, 0); const g = new THREE.ExtrudeGeometry(sh, { depth: .14, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2 });
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col(c), metalness: .5, roughness: .3 })); m.rotation.x = -PI / 2; m.castShadow = true; return m; };
+    const red = half(8.2, '#b8322a'); red.rotation.z = PI / 2; const blu = half(6.4, '#1f3550'); blu.rotation.z = -PI / 2; nd.add(red, blu);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.75, .9, .5, 32), brass); cap.position.y = .2; nd.add(cap); const capT = new THREE.Mesh(new THREE.SphereGeometry(.5, 24, 12, 0, PI * 2, 0, PI / 2), brass); capT.position.y = .45; nd.add(capT);
+    // the glass over the dial
+    const glass = new THREE.Mesh(new THREE.CircleGeometry(11.1, 96), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .02, metalness: 0, transparent: true, opacity: .1, envMapIntensity: 1.4 })); glass.rotation.x = -PI / 2; glass.position.y = 2.6; s.add(glass);
+    const Ls = tlLabels(ev, i => studs[i].p.clone().setY(3.2), 'tlc big');
+    let ang = A(0) - .6, want = A(0);
+    function go(i, dur = 1600) { tlMark(Ls, i); Ls.forEach((L, k) => { L.a = k === i ? 1 : 0; }); want = A(i); const a0 = ang, d = dur === 0 ? 0 : 2200;
+      if (!d) ang = want; else tween(d, q => { const e2 = 1 - Math.pow(1 - q, 3), wob = Math.sin(q * PI * 3) * (1 - q) * .12; ang = a0 + (want - a0) * e2 + wob; });
+      studs.forEach((st, k) => { const on = k === i ? 1 : 0, e0 = st.m.material.emissiveIntensity; tween(d || 1, q => { st.m.material.emissiveIntensity = e0 + (on * .9 - e0) * q; st.gl.material.opacity = on * .9 * q + (1 - on) * (1 - q) * st.gl.material.opacity; }, on && d ? d * .6 : 0); });
+      const a = want; camAt(new THREE.Vector3(Math.sin(a) * 5, 21, 17 - Math.cos(a) * 3), new THREE.Vector3(Math.sin(a) * 3.2, 1.5, -Math.cos(a) * 3.2), dur);
+    }
+    function tick(t) { nd.rotation.y = -ang + Math.sin(t * 2.1) * .006; }
+    return tlOut(s, go, tick, sc, { min: 8, far: 300, max: 45 });
   };
   STY.map.wood = sc => uzBoard(sc, 'wood');
   STY.map.pop = sc => uzBoard(sc, 'pop');

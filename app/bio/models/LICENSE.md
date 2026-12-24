@@ -115,9 +115,6 @@ the drawing names the model, its author and the licence, and links to the origin
 | `p_rootx.js` | [Internal Root Structure](https://sketchfab.com/models/ab72ac8a4c584a8baa35b6dc90bc361f) | arloopa |
 | `p_stemx.js` | [dicot-stem](https://sketchfab.com/models/fe8ef6fb9202430e8e51150cd362b5e0) | swhylina1 |
 | `p_fernspo.js` | [Fern Sporophyte with Sterile Fronds](https://sketchfab.com/models/a4b481934d064bfda31b19073dab3920) | Amanda Zirzow |
-| `p_araucaria.js` | [Bunya Pine (Araucaria bidwillii) - Game-ready](https://sketchfab.com/models/361a8ebd39a1437f83d817551173843d) | revenorror |
-| `p_pinetree.js` | [Pine tree](https://sketchfab.com/models/e52769d653cd4e52a4acff3041961e65) | Andriy Shekh |
-| `p_pinecone.js` | [Pine Cone from Turkey](https://sketchfab.com/models/55372cc6491d438db509bd17b016c75c) | Nik |
 | `p_lilies.js` | [Lilies](https://sketchfab.com/models/45755df496804cb7a36f6f32305b57a7) | sligocreatures |
 | `p_magnolia.js` | [Magnolia flower](https://sketchfab.com/models/8a727d0248394df9aee7e40c7c7171c5) | georgiyhazankin |
 | `p_poppy.js` | [Poppy Flower](https://sketchfab.com/models/5b710bb4db224ccc969ee384718bbca4) | LadyHothead |
@@ -126,16 +123,24 @@ the drawing names the model, its author and the licence, and links to the origin
 | `p_acorn.js` | [Acorn](https://sketchfab.com/models/84ad040b23644329aa142e502a1d4b14) | 3DScanworx |
 | `p_cotton.js` | [A ripe opened cotton boll](https://sketchfab.com/models/b802e36426634ee7a271f68d84527d0e) | euzaxavier |
 | `p_pumpkin.js` | [Pumpkin](https://sketchfab.com/models/5866a5b13bac4a01918d2b1eb80ad2ff) | Maurice Svay |
-| `p_rose.js` | [Rose scan](https://sketchfab.com/models/ac1065a7331a4532b5548dcf70599e57) | Marco De Simone |
 | `p_pea.js` | [Pea Plant](https://sketchfab.com/models/782c72ae75934a6d8b437c81feee0855) | mj.artsi |
 | `p_sunflower.js` | [Sunflower](https://sketchfab.com/models/3a9514b8df044abe809432201b8f1c6e) | zvanstone |
 | `p_chamomile.js` | [Chamomile](https://sketchfab.com/models/31df46bbac484e3aa549032d8f321b6d) | Cosmic_dust |
-| `p_tomato.js` | [Tomato Plant](https://sketchfab.com/models/e0b559690e384fc0a9f3a05913f609c4) | zvanstone |
 | `p_basil.js` | [basil plant](https://sketchfab.com/models/87c379e4860a42f8a86e56419a73f6c7) | gaja |
 | `p_tulip.js` | [Tulip Flower](https://sketchfab.com/models/8b865189c6ca4013a39cb25076241494) | Ra_in_coat |
-| `p_maize.js` | [Maize Corn Plant](https://sketchfab.com/models/5fd3b104d8104519b061469c365d4974) | gilles.schaeck |
-| `p_datepalm.js` | [Date Palm](https://sketchfab.com/models/11acf710e6c149daa8d6fb8cdc5d087f) | evolveduk |
 | `p_cattail.js` | [Cattail Plant](https://sketchfab.com/models/c50630051edd4a7daa9708f6b31c021f) | SXuno |
+| `p_pinereal.js` | [Realistic Pine](https://sketchfab.com/models/d0937b7682e74e359a7b00dbc73d03b7) | Adrian Sheremet |
+| `p_cone2.js` | [Pine Cone](https://sketchfab.com/models/f606d751e51341bb807209c6404208ed) | ChrisLee |
+| `p_cycad.js` | [Realistic HD Japanese sago palm (25/40)](https://sketchfab.com/models/8d88fe258469404d993f836b4220a3e8) | PlantCatalog |
+| `p_spruce.js` | [Spruce](https://sketchfab.com/models/a50a5df3164246a5af97992cec33a143) | evolveduk |
+| `p_juniper.js` | [Western Juniper](https://sketchfab.com/models/e5caa88a902a4ad1a75307718fe2a695) | Valery.Li |
+| `p_rosered.js` | [Red rose](https://sketchfab.com/models/74520e87c3ed46898668c83356dd9cfa) | Lassi Kaukonen |
+| `p_sunfl2.js` | [Sunflower](https://sketchfab.com/models/569a71ccf4d94c1585c9573521fb998f) | Polygonal Miniatures |
+| `p_tomato2.js` | [Two Tomato plants](https://sketchfab.com/models/017e5dfc6d0d4c12b3f1196d85a16c9b) | cntorres |
+| `p_lilypurp.js` | [Purple lilies](https://sketchfab.com/models/a73ee85609bf48ef98eb08b29590e40f) | MyVisoin |
+| `p_maizescan.js` | [Maize 3D & RGB scan | Stage V11](https://sketchfab.com/models/04a6e6a957c04cb2a4f969a1c68e02cc) | Phenospex |
+| `p_palm2.js` | [Realistic HD Date palm (13/78)](https://sketchfab.com/models/f59f6acc24bd42e5a5d59fc0a5ec686b) | PlantCatalog |
+| `p_saguaro.js` | [Realistic HD Saguaro cactus (28/30)](https://sketchfab.com/models/386db8a965c443c390b91e2cc2528c7c) | PlantCatalog |
 
 ## The cells of the "Cell architecture" section (`detail/c_*.js`)
 

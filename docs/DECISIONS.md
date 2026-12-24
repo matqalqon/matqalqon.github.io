@@ -382,3 +382,30 @@ The constraints behind most choices:
 - **Alternatives:** one animated mitosis built from shapes (rejected twice); one model per topic (cannot show a process); a flat picture
   of the cycle (no 3D, no labels to tap).
 - **Expected result:** each mitosis stage loads alone (about 650 KB); the plate is light (no files) and shows all 12 stages with labels.
+
+## Botany: one plant at a time, "what / nature / importance", cut-away soil (2026-12-24)
+- **What:** a topic with several real models shows one button per plant and one model at a time (the owner preferred that to a row
+  of three); the "why" pane of Botanika is *what it is, its place in nature, why it matters* (`content/bio/about.py`); the monocot/dicot
+  diagram stands in a cut-away block of soil under a painted sky (`soilCut`, `skyBack`, left out of the camera fit by `userData.nofit`);
+  every model material is double-sided (`solid()`), so thin leaves are not see-through from behind; point-cloud scans (the maize) carry
+  labels too.
+- **Why:** the owner's photo batches 5–8. **Alternatives:** a row of all models (tried; refused), one combined scene (too small).
+- **Expected result:** each plant large and clear, its own credit under it.
+
+## History: the council of neighbours, the compass, every flag (2026-12-24)
+- **What:** glob.1 no longer uses an extruded map or pillars: `STY.map.council` (a round hall, Uzbekistan's flag over the table, the
+  neighbours' flags on the side where each lies; then the zones out to the ocean) and `STY.tl.compass` (a brass compass, the needle
+  swings to each event). `flags.js` now holds every country's flag from flag-icons (MIT), keyed by ISO alpha-3 through `pycountry`
+  (`tools/history/earth.py - <flag-icons>`). yot.6's stations are a real station building (Sketchfab, CC BY).
+- **Why:** the owner (2026-12-24): "something else than pillars", "don't use this kind of maps"; the flags are also needed for yot.8
+  (every recognising country). **Alternatives:** drawn flags (wrong details), a globe (used twice already in the course).
+- **Expected result:** a scene that tells the same facts without a map, with true flags.
+
+## History: yot.9 as a building site; real sky round the globe (2026-12-24)
+- **What:** yot.9's Action Strategy is a building going up: a real office tower (Sketchfab, CC BY) revealed one fifth per area by a
+  rising clipping plane, a real tower crane (KB-674, CC BY), in the real Tashkent (Sentinel-2, Overture) with the real TV Tower. yot.8's globe paints each lit country with
+  its own flag (flag-icons, MIT) and uses ESO's Milky Way panorama (CC BY 4.0) as the sky.
+- **Why:** the teacher rejected the mountain with two climbers, then the box building ("models, design and background are bad"),
+  and asked for countries painted in their flags rather than flags on poles, without the blue ring, with a real space background.
+- **Alternatives:** stacking separate storey boxes (looked like toys); a drawn starfield (rejected as not real).
+- **Expected:** a realistic, readable scene; about 7 MB of models, loaded only when the topic opens.

@@ -285,7 +285,7 @@ function dentalStage(COL, opt = {}) {
     const root = new THREE.Group(), U = new THREE.Group(), L = new THREE.Group(), hinge = new THREE.Group(); root.add(U, hinge); hinge.add(L);
     const g = DENT.clone(true); root.add(g); root.updateMatrixWorld(true); const T = [], ms = []; g.traverse(m => { if (m.isMesh) ms.push(m); });
     ms.forEach(m => { if (m.geometry.attributes.position.count < 50) { m.visible = false; return; }
-      m.material = m.material.clone(); m.userData.part = 'tooth'; const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
+      m.material = m.material.clone(); if (m.material.color) { m.material.color.multiply(new THREE.Color('#fff4e2')); m.material.roughness = 0.22; } m.userData.part = 'tooth'; const b = new THREE.Box3().setFromObject(m), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3());
       const up = c.y > DENT.userData.ymid, p = new THREE.Group(); p.position.copy(c); (up ? U : L).add(p); root.updateMatrixWorld(true); p.attach(m);
       // the tooth's outline where the gum meets it (34 % of its height from the biting edge): its centre and widest reach
       const h = s.y, ny = up ? b.min.y + 0.34 * h : b.max.y - 0.34 * h, pa = m.geometry.attributes.position, v = new THREE.Vector3(), ring = [];
@@ -307,6 +307,7 @@ function dentalStage(COL, opt = {}) {
     const at = (u, k) => { const f = u * (n + 1) - 1, i = Math.max(0, Math.min(n - 1, Math.floor(f))), j = Math.min(n - 1, i + 1), q = Math.max(0, Math.min(1, f - i)); return per[i][k] * (1 - q) + per[j][k] * q; };
     for (let i = 0; i < N; i++) for (let r = 0; r < R; r++) { const a = i * (R + 1) + r, b = a + R + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(idx);
+    const uv = new Float32Array((N + 1) * (R + 1) * 2); for (let i = 0; i <= N; i++) for (let r = 0; r <= R; r++) { const k = (i * (R + 1) + r) * 2; uv[k] = i / N * 6; uv[k + 1] = r / R; } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     const mesh = new THREE.Mesh(geo, o.mat); mesh.userData.part = o.part || 'gum'; const sgn = up ? -1 : 1, P = new THREE.Vector3(), Tn = new THREE.Vector3(), Nn = new THREE.Vector3();
     mesh.userData.set = (d = 0) => { for (let i = 0; i <= N; i++) { const u = i / N; cv.getPointAt(u, P); cv.getTangentAt(u, Tn); Nn.set(Tn.z, 0, -Tn.x).normalize();
         const f = u * (n + 1) - 1, pap = 0.07 * (1 - Math.abs(Math.cos(Math.PI * f)));
@@ -316,7 +317,17 @@ function dentalStage(COL, opt = {}) {
       geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); };
     mesh.userData.set(0); return mesh;
   }
-  const gumMat = o => M(o && o.c || '#d97782', Object.assign({ roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.3, sheen: 0.4, sheenColor: new THREE.Color('#ffb3ba') }, o && o.m));
+  // the gum as in the realistic mouth model (organ library, Mince): coral, stippled attached gingiva near the teeth, redder
+  // and smoother mucosa further away, fine vessels, a wet surface; one canvas texture (u along the arch, v around the wall)
+  let GUMTEX = null;
+  const gumTex = () => { if (GUMTEX) return GUMTEX; const W = 1024, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, H); [[0, '#9e3442'], [0.2, '#bf525d'], [0.4, '#d97a7c'], [0.5, '#e08c88'], [0.6, '#d97a7c'], [0.8, '#bf525d'], [1, '#9e3442']].forEach(([k, col]) => gr.addColorStop(k, col));
+    g.fillStyle = gr; g.fillRect(0, 0, W, H); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 26000; i++) { const x = rnd() * W, y = rnd() * H, near = 1 - Math.abs(y / H - 0.5) * 2; g.fillStyle = rnd() < 0.5 ? `rgba(255,215,205,${0.22 * near})` : `rgba(120,25,40,${0.16 + 0.1 * (1 - near)})`; g.beginPath(); g.arc(x, y, 0.8 + rnd() * 1.6, 0, 7); g.fill(); }
+    g.lineCap = 'round'; for (let i = 0; i < 70; i++) { let x = rnd() * W, y = rnd() < 0.5 ? rnd() * H * 0.25 : H - rnd() * H * 0.25; g.strokeStyle = `rgba(140,20,40,${0.18 + 0.2 * rnd()})`; g.lineWidth = 0.6 + rnd() * 1.1; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 7; k++) { x += (rnd() - 0.5) * 34; y += (rnd() - 0.5) * 16; g.lineTo(x, y); } g.stroke(); }
+    GUMTEX = new THREE.CanvasTexture(c); GUMTEX.colorSpace = THREE.SRGBColorSpace; GUMTEX.wrapS = THREE.RepeatWrapping; GUMTEX.anisotropy = 4; return GUMTEX; };
+  const gumMat = o => M(o && o.c || '#ffffff', Object.assign({ map: gumTex(), bumpMap: gumTex(), bumpScale: 0.6, roughness: 0.34, clearcoat: 0.85, clearcoatRoughness: 0.18, sheen: 0.25, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ff9f9f') }, o && o.m));
   const boneMat = o => M('#e9dcc0', Object.assign({ roughness: 0.85, clearcoat: 0 }, o));
   const withGums = (D, o = {}) => { const gU = archWall(D.up, true, { mat: gumMat(o) }), gL = archWall(D.lo, false, { mat: gumMat(o) }); D.U.add(gU); D.L.add(gL); return { gU, gL }; };
   // crooked teeth: each front tooth moved [x, y, z] and turned about its long axis; k from 0 (straight) to 1 (crowded)
@@ -348,7 +359,9 @@ function dentalStage(COL, opt = {}) {
       const chains = [[-0.2, 0.5, 0.2], [0.15, 0.52, 0.5], [-0.05, 0.49, -0.3], [0.25, 0.48, 0.1], [-0.28, 0.46, -0.1], [0.05, 0.5, 0.6]].map(([x, y, a]) => { const b = bacteria(4 + (x > 0 ? 1 : 0)); b.position.set(x, y + 0.05, FZ - 0.06 - 0.1 * Math.abs(a)); b.rotation.y = a; T.tf.add(b); b.userData.x0 = x; return b; });
       const sugar = [0, 1, 2].map(i => { const c = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), M('#ffffff', { roughness: 0.4, clearcoat: 0.6 })); tag(c, 'sugar'); c.position.set(-0.15 + i * 0.15, 1.2, FZ - 0.1); T.tf.add(c); return c; });
       const acid = [0, 1, 2, 3, 4].map(() => { const d = ion('H⁺', '#e63946', 0.07); tag(d, 'acid'); T.tf.add(d); return d; });
-      return (tt, i, f) => { U.uPlq.value = i === 0 ? ease(f) : 1;
+      const spotAt = new THREE.Object3D(); spotAt.position.set(0.05, 0.42, FZ + 0.02); T.tf.add(spotAt);
+      S.userData.pins = [[chains[1], 'bacteria'], [sugar[2], 'sugar'], [acid[3], 'acid'], [spotAt, 'spot']];
+      return (tt, i, f) => { U.uPlq.value = i === 0 ? ease(f) : 1; spotAt.visible = i === 2 || i === 3;
         chains.forEach((b, k) => { b.scale.setScalar(Math.max(0.001, i === 0 ? ease(f * 1.6 - k * 0.1) : 1)); b.position.x = b.userData.x0 + 0.01 * Math.sin(tt * 1.5 + k); b.rotation.z = 0.15 * Math.sin(tt * 2 + k); });
         sugar.forEach((c, k) => { const q = i === 1 ? f : 0; c.visible = i === 1 && q < 0.7; c.position.y = Math.max(0.62, 1.2 - 1.4 * q); c.scale.setScalar(Math.max(0.001, 1 - seg(q, 0.35, 0.7))); c.rotation.set(tt + k, tt * 0.7, 0); });
         acid.forEach((d, k) => { const q = loop(tt + k * 0.37, 1.8); d.visible = i >= 1 && i <= 3 && !(i === 1 && f < 0.4); d.position.set(-0.2 + k * 0.1, 0.64 - 0.15 * q, FZ - 0.02 - 0.04 * (k % 2)); d.material.opacity = 0.85 * (1 - q); });
@@ -674,7 +687,7 @@ function dentalStage(COL, opt = {}) {
 .dcap .drow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dcap button{border:1px solid #ecdcd0;background:#fdf7f2;border-radius:8px;min-width:32px;height:30px;cursor:pointer;font-weight:700;font-size:13px;color:#8a3b22}
 .dcap button:hover{background:#f8e6da}.dcap .dno{font-weight:800;color:#c0563a;font-size:13px;margin-left:4px}.dcap .dbg{margin-left:auto;background:#fff3e8;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12.5px;color:#8a3b22}
 .dcap .dbg:empty{display:none}.dcap .dtx{margin:7px 0 0;font-size:14px;line-height:1.5}.dcap .dbar{display:flex;gap:4px;margin-bottom:8px}.dcap .dbar i{flex:1;height:4px;border-radius:3px;background:#f3e6dc;overflow:hidden;position:relative}
-.dcap .dbar i b{position:absolute;inset:0;width:0;background:#e07a5f}.dwait[hidden],.dtip[hidden]{display:none}`;
+.dcap .dbar i b{position:absolute;inset:0;width:0;background:#e07a5f}.dpin{position:absolute;left:0;top:0;pointer-events:none;background:#fff;border:1.5px solid #e07a5f;border-radius:999px;padding:3px 10px 3px 8px;font:700 13px/1.25 system-ui,sans-serif;color:#5b2615;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);transform:translate(10px,-50%)}.dpin::before{content:'';position:absolute;left:-12px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#e07a5f;box-shadow:0 0 0 2px #fff}.dpin[hidden]{display:none}.dwait[hidden],.dtip[hidden]{display:none}`;
     document.head.appendChild(st); }
   const VIEWS = []; let cur = '', RW = 1, RH = 1;
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { const v = VIEWS.find(x => x.box === e.target); if (v) v.vis = e.isIntersecting; })) : null;
@@ -683,12 +696,13 @@ function dentalStage(COL, opt = {}) {
     const old = box.querySelector(':scope > canvas'); if (old) old.remove(); if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     const cv = document.createElement('canvas'); cv.className = 'dcv'; box.insertBefore(cv, box.firstChild);
     const cam = new THREE.PerspectiveCamera(32, 4 / 3, 0.05, 50), ctl = (safeCap(cv), new OrbitControls(cam, cv)); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 1.4; ctl.maxDistance = 9;
-    ctl.minAzimuthAngle = -1.3; ctl.maxAzimuthAngle = 1.3; ctl.minPolarAngle = 0.3; ctl.maxPolarAngle = 2.0;
+    ctl.minPolarAngle = 0.05; ctl.maxPolarAngle = Math.PI - 0.05;   // owner, 2026-12-24: the tooth turns freely, seen from every side
     const tip = document.createElement('div'); tip.className = 'dtip'; tip.hidden = true; box.appendChild(tip);
     const wait = document.createElement('div'); wait.className = 'dwait'; wait.hidden = true; box.appendChild(wait);
+    const pinBox = document.createElement('div'); pinBox.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden'; box.appendChild(pinBox);
     let cap = box.nextElementSibling; if (!cap || !cap.classList.contains('dcap')) { cap = document.createElement('div'); cap.className = 'dcap'; cap.hidden = true;
       cap.innerHTML = '<div class="dbar"></div><div class="drow"><button class="dpv" type="button">◀</button><button class="dpl" type="button">❚❚</button><button class="dnx" type="button">▶</button><span class="dno"></span><span class="dbg"></span></div><p class="dtx"></p>'; box.after(cap); }
-    v = { box, cv, ctx: cv.getContext('2d'), cam, ctl, tip, wait, cap, id: '', root: null, upd: null, T: null, t: 0, play: true, held: 0, vis: !io, shown: -2, badge: null, down: null, steps: null };
+    v = { box, cv, ctx: cv.getContext('2d'), cam, ctl, tip, wait, cap, pinBox, pins: [], id: '', root: null, upd: null, T: null, t: 0, play: true, held: 0, vis: !io, shown: -2, badge: null, down: null, steps: null };
     ctl.addEventListener('start', () => { v.held = 1; }); ctl.addEventListener('end', () => { v.held = performance.now(); });
     const go = d => { if (!v.T) return; const P = v.T.reduce((a, b) => a + b, 0), n = v.T.length, u = ((v.t % P) + P) % P; let i = 0, s = 0; while (i < n - 1 && u >= s + v.T[i]) { s += v.T[i]; i++; }
       const j = (i + d + n) % n; let s2 = 0; for (let k = 0; k < j; k++) s2 += v.T[k]; v.t = Math.floor(v.t / P) * P + s2 + 0.001; };
@@ -710,10 +724,12 @@ function dentalStage(COL, opt = {}) {
     cv.addEventListener('pointerup', e => { if (v.down && Math.hypot(e.clientX - v.down[0], e.clientY - v.down[1]) < 6) { pick(e); clearTimeout(v.tt); v.tt = setTimeout(() => { tip.hidden = true; }, 4000); } v.down = null; });
     if (io) io.observe(box); VIEWS.push(v); return v; }
   function build(v, id) { if (v.root) v.root.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); });
+    v.pinBox.textContent = ''; v.pins = [];
     v.id = id; v.root = new THREE.Group(); v.upd = null; v.T = null; v.t = 0; v.shown = -2; v.badge = null; v.tip.hidden = true;
     const k = need(id); if (!have(k)) { v.wait.hidden = false; v.wait.textContent = opt.wait ? opt.wait() : '…'; v.cap.hidden = true; v.root = null; load(k); return; } v.wait.hidden = true;
     try { v.upd = SC[id] ? SC[id](v.root) : null; } catch (e) { console.warn('dental stage:', id, e); }
     v.T = v.root.userData.T || null; if (k === 't') { v.cam.position.set(0.8, 0.25, 4.5); v.ctl.target.set(0, -0.32, 0); } else { v.cam.position.set(1.2, 0.6, 4.7); v.ctl.target.set(0, -0.1, 0); } if (v.root.userData.cam) v.cam.position.fromArray(v.root.userData.cam); if (v.root.userData.tgt) v.ctl.target.fromArray(v.root.userData.tgt); v.ctl.update();
+    v.pins = (v.root.userData.pins || []).map(([o, k]) => { const d = document.createElement('div'); d.className = 'dpin'; d.hidden = true; const nm = opt.name ? opt.name(k) : null; d.textContent = nm && nm.t || nm || k; v.pinBox.appendChild(d); return { o, d, s0: Math.abs(o.scale.x) || 1 }; });
     v.steps = v.T && opt.steps ? opt.steps(id) : null; v.cap.hidden = !v.T; v.box.style.background = v.root.userData.bg || '';
     const bar = v.cap.querySelector('.dbar'); bar.textContent = ''; (v.T || []).forEach(() => { const i = document.createElement('i'); i.appendChild(document.createElement('b')); bar.appendChild(i); }); }
   // the models load on first use; the views waiting for one are built again when it comes
@@ -745,9 +761,12 @@ function dentalStage(COL, opt = {}) {
       const cw = Math.round(w * PR), ch = Math.round(h * PR); if (v.cv.width !== cw || v.cv.height !== ch) { v.cv.width = cw; v.cv.height = ch; v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); }
       if (w > RW || h > RH) { RW = Math.max(RW, w); RH = Math.max(RH, h); r.setSize(RW, RH, false); }
       r.setViewport(0, 0, w, h); scene.add(v.root); r.render(scene, v.cam); scene.remove(v.root);
+      v.pins.forEach(({ o, d, s0 }) => { let on = true; for (let x = o; x; x = x.parent) if (!x.visible) { on = false; break; } if (on && Math.abs(o.scale.x) < 0.2 * s0) on = false;
+        if (on) { const q = o.getWorldPosition(V3()).project(v.cam); on = q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05; if (on) { d.style.left = ((q.x + 1) / 2 * w).toFixed(0) + 'px'; d.style.top = ((1 - q.y) / 2 * h).toFixed(0) + 'px'; } }
+        d.hidden = !on; });
       const H = r.domElement.height; v.ctx.clearRect(0, 0, cw, ch); v.ctx.drawImage(r.domElement, 0, H - ch, cw, ch, 0, 0, cw, ch); }); }
   requestAnimationFrame(frame);
   load('t');   // the cut tooth is in most scenes: load it at once
   return { mountIn, resize: () => {}, set: id => { const v = VIEWS[VIEWS.length - 1]; if (v) build(v, id); }, ids: Object.keys(SC), get cur() { return cur; }, views: VIEWS, canvas: r.domElement,
-    relabel: () => VIEWS.forEach(v => { v.shown = -2; v.badge = null; if (v.T && opt.steps) v.steps = opt.steps(v.id); }) };
+    relabel: () => VIEWS.forEach(v => { (v.root && v.root.userData.pins || []).forEach(([o, k], j) => { if (v.pins[j] && opt.name) { const nm = opt.name(k); v.pins[j].d.textContent = nm && nm.t || nm || k; } }); v.shown = -2; v.badge = null; if (v.T && opt.steps) v.steps = opt.steps(v.id); }) };
 }

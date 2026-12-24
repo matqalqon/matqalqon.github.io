@@ -53,12 +53,6 @@ MODELS = dict(
               [('capf', {'d': [0, 1, 0]}), ('tubes', {'p': [0.25, 0.66, 0.5]}), ('stalk', {'p': [0.5, 0.25, 1]})]),
     fern=M('b0a96490483a48d2877d2ed8abc9e436', 'fern grass 01', 'POLYSCAN',
            B("Qirqquloq", "Папоротник", "Fern"), 'Polypodiophyta', [TOP, ('frond', {'d': [1, 0.2, 0]})]),
-    araucaria=M('361a8ebd39a1437f83d817551173843d', 'Bunya Pine (Araucaria bidwillii) - Game-ready', 'revenorror',
-                B("Araukariya", "Араукария Бидвилла", "Bunya pine"), 'Araucaria bidwillii'),
-    pinetree=M('e52769d653cd4e52a4acff3041961e65', 'Pine tree', 'Andriy Shekh',
-               B("Ignabargli daraxt", "Хвойное дерево", "A conifer tree"), 'Pinaceae'),
-    pinecone=M('55372cc6491d438db509bd17b016c75c', 'Pine Cone from Turkey', 'Nik',
-               B("Qarag'ay qubbasi", "Сосновая шишка", "Pine cone"), 'Pinus', [TOP, ('cscale', {'d': [1, 0.2, 0.5]})]),
     lilies=M('45755df496804cb7a36f6f32305b57a7', 'Lilies', 'sligocreatures',
              B("Liliyalar", "Лилии", "Lilies"), 'Lilium'),
     magnolia=M('8a727d0248394df9aee7e40c7c7171c5', 'Magnolia flower', 'georgiyhazankin',
@@ -75,26 +69,44 @@ MODELS = dict(
              B("Ochilgan g'o'za ko'sagi", "Раскрытая коробочка хлопчатника", "An open cotton boll"), 'Gossypium'),
     pumpkin=M('5866a5b13bac4a01918d2b1eb80ad2ff', 'Pumpkin', 'Maurice Svay',
               B("Qovoq", "Тыква", "Pumpkin"), 'Cucurbita'),
-    rose=M('ac1065a7331a4532b5548dcf70599e57', 'Rose scan', 'Marco De Simone',
-           B("Atirgul", "Роза", "Rose"), 'Rosa'),
     pea=M('782c72ae75934a6d8b437c81feee0855', 'Pea Plant', 'mj.artsi',
           B("Burchoq (no'xat)", "Горох", "Pea"), 'Pisum sativum'),
     sunflower=M('3a9514b8df044abe809432201b8f1c6e', 'Sunflower', 'zvanstone',
                 B("Kungaboqar", "Подсолнечник", "Sunflower"), 'Helianthus annuus', [('head', {'d': [0.3, 0.9, 0.6]})]),
     chamomile=M('31df46bbac484e3aa549032d8f321b6d', 'Chamomile', 'Cosmic_dust',
                 B("Moychechak", "Ромашка", "Chamomile"), 'Matricaria'),
-    tomato=M('e0b559690e384fc0a9f3a05913f609c4', 'Tomato Plant', 'zvanstone',
-             B("Pomidor", "Томат", "Tomato"), 'Solanum lycopersicum'),
     basil=M('87c379e4860a42f8a86e56419a73f6c7', 'basil plant', 'gaja',
             B("Rayhon", "Базилик", "Basil"), 'Ocimum basilicum'),
     tulip=M('8b865189c6ca4013a39cb25076241494', 'Tulip Flower', 'Ra_in_coat',
             B("Lola", "Тюльпан", "Tulip"), 'Tulipa', [('bulb', {'d': [0, -1, 0]})]),
-    maize=M('5fd3b104d8104519b061469c365d4974', 'Maize Corn Plant', 'gilles.schaeck',
-            B("Makkajo'xori", "Кукуруза", "Maize"), 'Zea mays'),
-    datepalm=M('11acf710e6c149daa8d6fb8cdc5d087f', 'Date Palm', 'evolveduk',
-               B("Xurmo palmasi", "Финиковая пальма", "Date palm"), 'Phoenix dactylifera'),
     cattail=M('c50630051edd4a7daa9708f6b31c021f', 'Cattail Plant', 'SXuno',
               B("Qo'g'a", "Рогоз", "Cattail"), 'Typha'),
+
+    # batch 5 (owner, 2026-12-24: the tree, the cone, the conifers, the rose, the tomato, the lilies, maize looked poor): better models
+    pinereal=M('d0937b7682e74e359a7b00dbc73d03b7', 'Realistic Pine', 'Adrian Sheremet',
+               B("Qarag'ay", "Сосна", "Pine"), 'Pinus'),
+    cone2=M('f606d751e51341bb807209c6404208ed', 'Pine Cone', 'ChrisLee',
+            B("Qubbalar shoxda", "Шишки на ветке", "Cones on a branch"), 'Pinus', [TOP, ('cscale', {'d': [1, 0.3, 0.5]})]),
+    cycad=M('8d88fe258469404d993f836b4220a3e8', 'Realistic HD Japanese sago palm (25/40)', 'PlantCatalog',
+            B("Sagovnik (saygoq palma)", "Саговник поникающий", "Sago palm (a cycad)"), 'Cycas revoluta'),
+    spruce=M('a50a5df3164246a5af97992cec33a143', 'Spruce', 'evolveduk',
+             B("Qoraqarag'ay (archa)", "Ель", "Spruce"), 'Picea'),
+    juniper=M('e5caa88a902a4ad1a75307718fe2a695', 'Western Juniper', 'Valery.Li',
+              B("Archa (g'arb archasi)", "Можжевельник западный", "Western juniper"), 'Juniperus occidentalis'),
+    rosered=M('74520e87c3ed46898668c83356dd9cfa', 'Red rose', 'Lassi Kaukonen',
+              B("Atirgul", "Роза", "Rose"), 'Rosa'),
+    sunfl2=M('569a71ccf4d94c1585c9573521fb998f', 'Sunflower', 'Polygonal Miniatures',
+             B("Kungaboqar savatchasi", "Корзинка подсолнечника", "Sunflower head"), 'Helianthus annuus', [('head', {'d': [0, 0, 1]})]),
+    tomato2=M('017e5dfc6d0d4c12b3f1196d85a16c9b', 'Two Tomato plants', 'cntorres',
+              B("Pomidor (mevali tup)", "Томат с плодами", "Tomato plants with fruit"), 'Solanum lycopersicum'),
+    lilypurp=M('a73ee85609bf48ef98eb08b29590e40f', 'Purple lilies', 'MyVisoin',
+               B("Liliya", "Лилия", "Lily"), 'Lilium'),
+    maizescan=M('04a6e6a957c04cb2a4f969a1c68e02cc', 'Maize 3D & RGB scan | Stage V11', 'Phenospex',
+                B("Makkajo'xori (3D skaner)", "Кукуруза (3D-скан)", "Maize (3D scan)"), 'Zea mays'),
+    palm2=M('f59f6acc24bd42e5a5d59fc0a5ec686b', 'Realistic HD Date palm (13/78)', 'PlantCatalog',
+            B("Xurmo palmasi", "Финиковая пальма", "Date palm"), 'Phoenix dactylifera'),
+    saguaro=M('386db8a965c443c390b91e2cc2528c7c', 'Realistic HD Saguaro cactus (28/30)', 'PlantCatalog',
+              B("Saguaro kaktusi", "Кактус сагуаро", "Saguaro cactus"), 'Carnegiea gigantea'),
 )
 
 # Mitosis, stage by stage: nine teaching models of one cell (jkane326, "Mitosis Stage 1-9", CC BY 4.0). They show an animal
@@ -187,17 +199,17 @@ LAB_ADD = dict(
 # Botanika module 1: the real models by the topic's scene (mitosis, tissues, xylem and algae have no real model: microscope level)
 # the colour of the cut face in the ✂ Cut view (the inside of the organ, as on a real cut); None: no face, the model's own
 # insides show (the cell: its organelles)
-for _k, _c in dict(cell=None, carrot='#f39a3c', pumpkin='#f6b04a', tomato='#e8553a', acorn='#ead6a6', walnut='#e2c79a', pinecone='#b0835a',
-                   boletus='#f6eedc', bean='#efe2bd', birch='#e7d1a6', lily='#f7e4ee', lilies='#f7e4ee', rose='#f6dbe3', tulip='#f8d8cf',
+for _k, _c in dict(cell=None, carrot='#f39a3c', pumpkin='#f6b04a', acorn='#ead6a6', walnut='#e2c79a', cone2='#b0835a',
+                   boletus='#f6eedc', bean='#efe2bd', birch='#e7d1a6', lily='#f7e4ee', lilies='#f7e4ee', rosered='#f6dbe3', lilypurp='#f7e4ee', tomato2='#e8553a', tulip='#f8d8cf',
                    poppy='#f3d2c4', cotton='#fbfaf6', maple='#b9d79a', magnolia='#f3ead6').items():
     MODELS[_k]['cap'] = _c
 
 BY_SCENE = dict(cell=['cell'], mitosis=[f'mit{i}' for i in range(1, 10)], root=['wheatroot', 'rootx', 'carrot', 'seedling'], stem=['birch', 'stemx'], leaf=['maple', 'chloro'], flower=['flowanat', 'lily'],
                 seed=['bean', 'seedling'], fungi=['boletus', 'lichcup', 'lichxan'], fern=['fernspo', 'fern'], algae=['volvox', 'chlamy'])
 # Botanika module 2: the real plants of each lecture (1-12), from the orders and families the program names
-BOT2 = [['araucaria', 'pinecone'], ['pinetree', 'pinecone'], ['lilies', 'lily'], ['magnolia', 'poppy'], ['carnation'],
-        ['walnut', 'acorn'], ['cotton', 'pumpkin'], ['rose', 'pea'], ['sunflower', 'chamomile'], ['tomato', 'basil'],
-        ['tulip', 'lilies'], ['maize', 'datepalm', 'cattail']]
+BOT2 = [['pinereal', 'cone2', 'cycad'], ['spruce', 'juniper', 'cone2'], ['lilypurp', 'lilies'], ['magnolia', 'poppy'], ['carnation', 'saguaro'],
+        ['walnut', 'acorn'], ['cotton', 'pumpkin'], ['rosered', 'pea'], ['sunflower', 'sunfl2', 'chamomile'], ['tomato2', 'basil'],
+        ['tulip', 'lilypurp'], ['maizescan', 'palm2', 'cattail']]
 
 # the label texts used above that the sketched scenes do not have (course.LAB holds the others)
 LAB = dict(

@@ -284,3 +284,7 @@ BOT2 = [
           "Palms are mostly tropical trees with an unbranched trunk and big leaves on top: the date palm and the coconut palm. Cattail (Typha) grows in marshes and along ditches, with a brown velvety spike.")),
        ]),
 ]
+# owner, 2026-12-24: these topics showed the same generic flower diagram as module 1; they show only their real plants now
+for _x in BOT2:
+    if _x['scene'] == 'flower': _x['nosx'] = True
+BOT2[-1]['nosx'] = True

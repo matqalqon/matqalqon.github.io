@@ -22,6 +22,9 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |
 | pcar.js | Passenger Car(Rail) | Lyskilde | https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88 |
+| station.js | Station Sablino Building | romeocharlie | https://sketchfab.com/3d-models/station-sablino-building-c7718beabdd84ac58ef3a7baf2337e1f |
+| crane.js | Tower crane KB-674 | Randonavt | https://sketchfab.com/3d-models/tower-crane-kb-674-0667cfae11e44969978ab28eea512d84 |
+| tower.js | Singapore Office Skyscraper [FREE] | 99.Miles | https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 
@@ -40,7 +43,8 @@ The soldier and the horse of the battles are baked into animation frames in the 
 |---|---|---|---|
 | `earth.js` | the Earth by day, "Blue Marble" (land, ocean, ice) | NASA Visible Earth / Goddard Space Flight Center, via the npm package three-globe (MIT) | public domain (NASA) |
 | `earthnight.js` | the Earth at night (city lights) | NASA Earth Observatory, via three-globe | public domain (NASA) |
-| `flags.js` | the flags of the countries the globe pins | flag-icons by Panayiotis Lipiridis | MIT |
+| `flags.js` | every country's flag (250, keyed by ISO alpha-3): the globe, glob.1's council of neighbours | flag-icons by Panayiotis Lipiridis | MIT |
+| `milkyway.js` | the sky round the globe (yot.8): ESO's 360-degree panorama of the Milky Way, resized | ESO/S. Brunier (https://www.eso.org/public/images/eso0932a/, via Wikimedia Commons) | CC BY 4.0 |
 
 ## Not 3D models: the gallery's pictures (yot10), packed by `tools/history/paint.py`
 

@@ -279,18 +279,57 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [ ] Botanika module 2: the teacher's next videos.
 
 ### Work queue (2026-12-24, the teacher's photo batch 5: 20 photos)
-- [ ] A topic's real models: no chips that switch between them; all of them shown together in one place (e.g. the pine and its cone).
-- [ ] Botany and every biology course (not History, Maths, Physics): the "why" mission becomes "what is it, what does it do in nature,
+- [x] A topic's real models: no chips that switch between them; all of them shown together in one place (e.g. the pine and its cone).
+- [~] (botany done; anatomy, Metodika, dentistry to come) Botany and every biology course (not History, Maths, Physics): the "why" mission becomes "what is it, what does it do in nature,
   why is it important", with the 3D designs.
-- [ ] Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
+- [~] (done: pine, cones on a branch, cycad, spruce, juniper, rose, sunflower head, tomato plants, lily, maize scan, date palm, saguaro; still poor: cotton, carnation) Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
   flower), the cotton boll (see-through), the rose (looks dead, stem missing), the sunflower, the tomato, the tulip and lilies
   (a little bigger), maize, date palm, cattail.
-- [ ] Every diagram: either redraw it (real soil, a background, the plants planted in the soil, better models) or remove it; no
+- [~] (flower topics show their real plants only; monocot/dicot drawn in cut soil with a sky) Every diagram: either redraw it (real soil, a background, the plants planted in the soil, better models) or remove it; no
   topic may show another topic's flower.
-- [ ] Dentistry: the tooth must turn freely and be seen from every side (today the view is held to the sides), in every topic.
-- [ ] Dentistry, caries: the green, purple, white and red circles (bacteria, acid, minerals) are unclear; use better models and name them.
+- [x] Dentistry: the tooth must turn freely and be seen from every side (today the view is held to the sides), in every topic.
+- [~] (named pins on bacteria, sugar, acid, white spot) Dentistry, caries: the green, purple, white and red circles (bacteria, acid, minerals) are unclear; use better models and name them.
 - [ ] One mouth and teeth design everywhere: the realistic mouth of the organ library (Human mouth detailed, Mince); drop the pink
   cartoon jaw of the dentistry scenes.
+
+### Work queue (2026-12-24, the teacher's photo batch 6: 20 photos)
+- [ ] Cells page (and the other biology pages): slow and lagging; make it smooth.
+- [ ] Neuron: torn in the middle "like ripped jeans"; a better model and design.
+- [ ] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations.
+- [ ] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
+  is the focus and its text bigger.
+- [ ] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at.
+- [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
+  beside the flag goes or moves.
+- [x] (one train timeline of 10 stops to the end, 36 m between stops, 2.3 s rides, a real station building, mountains behind the line, signs raised) yot.6 trains: stations further apart and bigger, dates readable, a background; 2-2.5 s smooth ride between stations; trains to the
+  last step (no switch to a map after step 9).
+- [x] (batch 8: one button per plant, shown one at a time) Botany: every topic shows its models separately side by side (as in topic 2.1).
+- [x] yot.7: no magnifying glass; stickers appear and are glued into their empty places, for every place (`STY.tl.stamps`: glue shine, the sticker curls down, smooths, flashes).
+- [~] yot.8: done: each lit country painted in its own flag (no poles), no blue ring, ESO's real Milky Way panorama behind. To do: every
+  country that recognised Uzbekistan, Central Asia included (the MFA's list is on gov.uz, which this session cannot reach); the
+  organisations shown another way (no maps, no planets).
+- [x] yot.9: no mountain and no two people: a building site (`STY.sch.build`): a real office tower rises one fifth per area, a real
+  tower crane lowers a beam to the work band, in the real Tashkent with the TV Tower on the skyline (batch 9: "the building and background is bad": redone with real models).
+- [ ] yot.10 gallery: softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
+  that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
+
+### Work queue (2026-12-24, the teacher's batch 9)
+- [ ] glob.1: the council and the compass "won't work, too simple": a new design with better models.
+- [ ] Physics, all 30 lectures: models and animations like the teacher's reference (white models, pencil cross-hatching, ink outlines,
+  numbered leader lines, smooth motion); better, more detailed apparatus.
+
+### Work queue (2026-12-24, the teacher's batch 8: 4 photos)
+- [x] glob.1 timeline: pillars again; something else: a brass navigator's compass whose needle swings to each event's mark (`STY.tl.compass`).
+- [x] glob.1 map: "don't use this kind of maps": a council hall instead (`STY.map.council`): Uzbekistan's flag over a round table, the
+  five neighbours' real flags (flag-icons, MIT; every country now packed in `flags.js`) rising on the side where each lies; then the
+  floor shows why the sea is far: the five have no coast, one more country, then the ocean.
+- [x] yot.6: "nothing is fixed": the new version (above) replaces the 18-step one in the photo; plus the real station and the backdrop.
+- [x] Poales and every botany topic: each plant its own button, shown one at a time (no row of three).
+
+### Work queue (2026-12-24, the teacher's batch 7: "redo them all")
+- [ ] Every photo of batches 5 and 6 again: the same problems remain. Use real 3D models for all of them (Sketchfab, else other free
+  sources), better design and animations: the monocot/dicot diagram, the carnation (the Dianthus scan has no transparency), dentistry
+  caries and malocclusion, the fungi row, the cotton, the fern and moss plate.
 
 ### Work queue (2026-12-23)
 Done in this change: the four battles of yot.10 rewritten step by step (armies keep ranks and meet front to front, losses stay, the fallen
