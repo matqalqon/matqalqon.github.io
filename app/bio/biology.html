@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .vt{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:4px}.vt button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:12px;color:var(--mut)}.vt button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .stg[data-pv="real"] .bdg{left:50%;top:50%;transform:translate(-50%,-50%)}
 .stg .rch{position:absolute;left:12px;top:12px;z-index:3;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 230px)}
+.rch .snm{align-self:center;font-weight:800;font-size:14px;color:#18323a;background:rgba(255,255,255,.92);border-radius:999px;padding:5px 12px;margin-left:4px}.rch button.nv{font-size:16px;padding:3px 11px}.rch button:disabled{opacity:.35}
 .rch button{border:1px solid var(--line);background:rgba(255,255,255,.92);border-radius:999px;padding:5px 12px;font-weight:700;font-size:12.5px;color:#18323a}.rch button.on{background:#18323a;border-color:#18323a;color:#fff}
 .stg .crd{position:absolute;left:12px;bottom:10px;z-index:3;font-size:11px;color:var(--mut);background:rgba(255,255,255,.85);border-radius:8px;padding:4px 8px;max-width:calc(100% - 190px);line-height:1.35}
 .crd i{display:block;font-style:normal;font-weight:800;font-size:13px;color:#18323a}.crd em{font-weight:600;color:var(--mut)}.crd a{color:inherit}
@@ -196,13 +197,17 @@ function body(m, tp) {
   return `<div class="pb"><p class="none">${esc(u('nodraw'))}</p></div>`;
 }
 // the real plants: which one is shown (chips when a topic has several) and its credit (the model's author, CC BY 4.0)
+const isSer = tp => !!(tp.real && tp.real.length > 1 && tp.real.every(r => BIO.real[r] && BIO.real[r].d));
 function drawUI(tp) {
   const box = document.querySelector('#panes #stg'); if (!box) return; const tl = box.querySelector('.tools');
   if (tl) { const sx = !tp.real || ST.pv !== 'real'; tl.querySelector('.d32').hidden = !sx; tl.querySelectorAll('[data-fl]').forEach(b => b.classList.toggle('on', (b.dataset.fl === '2') === (ST.flat && sx)));
     tl.querySelector('[data-cut]').classList.toggle('on', ST.cut != null); const rg = tl.querySelector('.cutr'); rg.hidden = ST.cut == null; if (ST.cut != null) rg.value = Math.round(ST.cut * 100); }
   if (!tp.real) return; const real = ST.pv === 'real', nm = tp.real[Math.min(ST.rm, tp.real.length - 1)], m = BIO.real[nm];
   box.dataset.pv = ST.pv; box.querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === ST.pv));
-  box.querySelector('.rch').innerHTML = real && tp.real.length > 1 ? tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}">${esc(tx(BIO.real[r].t))}</button>`).join('') : '';
+  // a series (mitosis: one model per stage, each with its text) shows numbered chips and ‹ › to walk through the stages
+  const ser = isSer(tp), i0 = Math.min(ST.rm, tp.real.length - 1);
+  box.querySelector('.rch').innerHTML = real && tp.real.length > 1 ? (ser ? `<button data-rm="${Math.max(0, i0 - 1)}" class="nv" ${i0 ? '' : 'disabled'}>‹</button>` + tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}" title="${esc(tx(BIO.real[r].t))}">${i + 1}</button>`).join('') + `<button data-rm="${Math.min(tp.real.length - 1, i0 + 1)}" class="nv" ${i0 < tp.real.length - 1 ? '' : 'disabled'}>›</button><span class="snm">${esc(tx(m.t))}</span>`
+    : tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}">${esc(tx(BIO.real[r].t))}</button>`).join('')) : '';
   box.querySelector('.crd').innerHTML = real ? `<i>${esc(tx(m.t))}${m.la ? ` · <em>${esc(m.la)}</em>` : ''}</i><a href="https://sketchfab.com/models/${esc(m.cr[2])}" target="_blank" rel="noopener">${esc(m.cr[0])}</a> · ${esc(m.cr[1])} · CC BY 4.0` : '';
 }
 function mountDraw(tp) {
@@ -214,8 +219,9 @@ function side() {
   const tp = TP(), D = $('dsec'), ps = window.MQDRAW && window.MQDRAW.plant;
   if (!ST.open.includes('dr') || !tp.scene || !ps) { D.innerHTML = tp.scene && !ST.open.includes('dr') ? `<div class="sech"><span>${esc(u('parts'))}</span><i></i></div><p class="ovw">${esc(u('openDr'))}</p>` : ''; return; }
   const real = tp.real && ST.pv === 'real', parts = [...new Set(ps.parts)].filter(k => k !== 'name'), steps = !real && ps.steps, d = BIO.parts[ST.part];
-  const nm = real ? tp.real[Math.min(ST.rm, tp.real.length - 1)] : '', ov = real ? u('realOv').replace('{n}', tx(BIO.real[nm].t)) : tx(BIO.ov[tp.scene]);
+  const nm = real ? tp.real[Math.min(ST.rm, tp.real.length - 1)] : '', ov = real ? (isSer(tp) ? u('serOv') + (tp.scene === 'mitosis' ? ' ' + u('mitAnimal') : '') : u('realOv').replace('{n}', tx(BIO.real[nm].t))) : tx(BIO.ov[tp.scene]);
   D.innerHTML = `<div class="sech"><span>${esc(u('happens'))}</span><i></i></div><p class="ovw">${esc(ov)}</p>`
+    + (real && isSer(tp) ? `<div class="sech"><span>${esc(u('stages'))}</span><i></i></div><div class="stp">${tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(tx(BIO.real[r].t).replace(/^\d+\.\s*/, ''))}</b><span>${esc(tx(BIO.real[r].d))}</span></span></button>`).join('')}</div>` : '')
     + (steps ? `<div class="sech"><span>${esc(u('stages'))}</span><i></i></div><div class="stp">${steps.map((k, i) => `<button data-st="${i}" class="${i === ps.step ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(lab(k))}</b><span>${esc(tx(BIO.parts[k]))}</span></span></button>`).join('')}</div>` : '')
     + (parts.length ? `<div class="sech"><span>${esc(u('parts'))}</span><i></i></div>` + (d && parts.includes(ST.part) ? `<div class="pinfo"><b>${esc(lab(ST.part))}</b>${esc(tx(d))}</div>` : `<p class="ovw">${esc(u('tapPart'))}</p>`)
       + `<div class="parts">${parts.map(k => `<button data-pt="${k}" class="${k === ST.part ? 'on' : ''}">${esc(lab(k))}</button>`).join('')}</div>` : '');
