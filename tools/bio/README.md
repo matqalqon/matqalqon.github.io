@@ -68,3 +68,5 @@ Found with the Sketchfab API (`downloadable=true&license=by`), downloaded one ev
 `gltf-transform metalrough` for models with spec-gloss materials (three.js shows them black or grey otherwise),
 `glbimg.py in out 1024` (512 for the big ones), `gltfpack -cc -kn -vpf -si <ratio>` (add `-sa` for scans whose UV seams
 stop simplification), and base64-wrapped as `(window.MQDETAIL=…)["p_<name>"]`. Credits go into `app/bio/models/LICENSE.md`.
+Models with many textures (the lichens) need textures at 512 px to stay under ~1.5 MB. A process shown as a series of models
+(mitosis, `mit1`…`mit9`) gives each model a stage text `d`.

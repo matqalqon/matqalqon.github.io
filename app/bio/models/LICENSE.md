@@ -98,6 +98,23 @@ the drawing names the model, its author and the licence, and links to the origin
 | `p_flowanat.js` | [Anatomy of a Flower](https://sketchfab.com/models/4ce0afd091d742e286a0de156e183d95) | arloopa |
 | `p_boletus.js` | [Mushroom (Boletus Edulis) - 3December](https://sketchfab.com/models/a73854935d294308827c9f575c52fe1c) | Šimon Ustal |
 | `p_fern.js` | [fern grass 01](https://sketchfab.com/models/b0a96490483a48d2877d2ed8abc9e436) | POLYSCAN |
+| `p_mit1.js` | [Mitosis Stage 1](https://sketchfab.com/models/009e87f84e764304975d98ecce858392) | jkane326 |
+| `p_mit2.js` | [Mitosis Stage 2](https://sketchfab.com/models/8493cc76ca574acf810ed09e532b75ad) | jkane326 |
+| `p_mit3.js` | [Mitosis Stage 3](https://sketchfab.com/models/e3dea1c6e50a49b4b461a2c2444b66b4) | jkane326 |
+| `p_mit4.js` | [Mitosis Stage 4](https://sketchfab.com/models/a63544b6642745249d3331fdd9951d51) | jkane326 |
+| `p_mit5.js` | [Mitosis Stage 5](https://sketchfab.com/models/2d481b1e23004cd587b754ac14d15841) | jkane326 |
+| `p_mit6.js` | [Mitosis Stage 6](https://sketchfab.com/models/a6d1e36e533543cd96e040330f1097ac) | jkane326 |
+| `p_mit7.js` | [Mitosis Stage 7](https://sketchfab.com/models/eda0bbce41f3438f88dfac3b0d6d9265) | jkane326 |
+| `p_mit8.js` | [Mitosis Stage 8](https://sketchfab.com/models/06533e9706f74f2cb0de634b8f8dd2f8) | jkane326 |
+| `p_mit9.js` | [Mitosis Stage 9](https://sketchfab.com/models/e7e3a8a40dab40c9b0126b3e5fc41ae6) | jkane326 |
+| `p_lichcup.js` | [Cladonia fimbriata-lichen (kopjes-bekermos)](https://sketchfab.com/models/a7be53520e454f7c99105624a15a7c8f) | Rutger Hooftman |
+| `p_lichxan.js` | [Xanthoria parietina - lichen (groot dooiermos)](https://sketchfab.com/models/b9c1b4641f59400fa9a423690f2c0b01) | Rutger Hooftman |
+| `p_volvox.js` | [Volvox algae](https://sketchfab.com/models/b348356495c7449c9bc85f891400d782) | alonzobop |
+| `p_chlamy.js` | [Chlamydomona](https://sketchfab.com/models/201b329f49244ca583256d06fb0913df) | MassWombat7581 |
+| `p_chloro.js` | [Chloroplast](https://sketchfab.com/models/30bc55b2f763415f9222f876c564be97) | arloopa |
+| `p_rootx.js` | [Internal Root Structure](https://sketchfab.com/models/ab72ac8a4c584a8baa35b6dc90bc361f) | arloopa |
+| `p_stemx.js` | [dicot-stem](https://sketchfab.com/models/fe8ef6fb9202430e8e51150cd362b5e0) | swhylina1 |
+| `p_fernspo.js` | [Fern Sporophyte with Sterile Fronds](https://sketchfab.com/models/a4b481934d064bfda31b19073dab3920) | Amanda Zirzow |
 | `p_araucaria.js` | [Bunya Pine (Araucaria bidwillii) - Game-ready](https://sketchfab.com/models/361a8ebd39a1437f83d817551173843d) | revenorror |
 | `p_pinetree.js` | [Pine tree](https://sketchfab.com/models/e52769d653cd4e52a4acff3041961e65) | Andriy Shekh |
 | `p_pinecone.js` | [Pine Cone from Turkey](https://sketchfab.com/models/55372cc6491d438db509bd17b016c75c) | Nik |

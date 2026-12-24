@@ -367,3 +367,18 @@ The constraints behind most choices:
 - **Alternatives:** more detailed code-built cells (still far from the video); showing the models as they come (their parts are not named, and annotation pins and duplicated layers are in them); a full path tracer (too slow on phones).
 - **Expected result:** five cells 400 KB–1 MB each that load in a second or two and look like the video; ambient occlusion is skipped where post-processing is not available.
 - **Update (2026-12-24, the teacher's photos):** models chosen to look like the photos: a 3D-printed hexagonal plant cell, a cut-open animal cell and a human cell, the neutrophil with three colours of granule, and the neuron recoloured as a teaching model. A **cancer cell** is added: the blebbing surface of one model with the inside of the animal cell set into it by the new `mix` rule (nucleus enlarged, nucleoli added; marked for the teacher). The **DNA** is no longer a downloaded model. `cells_spec.mjs` builds it (`gen`) as the glossy bead model of the teacher's photo, to the measured size of B-DNA (2 nm across, 0.34 nm between pairs, 10.5 pairs per turn, backbones about 150° apart for the two grooves), with the bases of the insulin gene. Looks per cell: `shiny` (the DNA), `plastic` (plant, neuron) and `gloss` (cut cells).
+
+## Botanika: processes as series of real models, life cycles as a botanical plate (2026-12-24)
+
+- **What:** a topic whose real models are the stages of one process (each model in `content/bio/plants3d.py` has a stage text `d`) is
+  shown as numbered slides with ‹ › and the stage texts in the side panel (`biology.html`, `isSer`); mitosis uses nine Sketchfab teaching
+  models (jkane326, CC BY 4.0). The fern and moss life cycles are one scene (`plant_stage.js`, `fernCycle`): a parchment plate drawn
+  on a canvas (rings of stages coloured by generation, meiosis and fertilisation marked) and, in front of it, each stage built in 3D
+  with hatched "engraved" materials. The stage texts live once in `content/bio/cycles.py` and feed the stage list, the part
+  descriptions and the theory slides.
+- **Why:** the owner found the code-built mitosis "too simple" and asked for "better models"; a published series of stage models is far
+  more detailed than anything built from primitives, and real models of each life-cycle stage (prothallus, sporangium, protonema) do not
+  exist. For ferns and mosses the owner sent a vintage botanical illustration and asked for that design with the cycle "step by step in slides".
+- **Alternatives:** one animated mitosis built from shapes (rejected twice); one model per topic (cannot show a process); a flat picture
+  of the cycle (no 3D, no labels to tap).
+- **Expected result:** each mitosis stage loads alone (about 650 KB); the plate is light (no files) and shows all 12 stages with labels.

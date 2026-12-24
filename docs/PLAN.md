@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-23 (the teacher's third photo batch: History without 2D, slides keep the reader's zoom, a drag in the scene no longer jumps to another step, yot.1 Greek-like city, yot.2 book and desk, yot.3 starts with I. Karimov, yot.4 maps of Uzbekistan through the years with regions and facts, the referendum as columns, yot.5 the school with the classroom inside it; the teacher's second photo batch: real soldiers in the battles, new scene looks, 1914 borders, lesson 2.1, the body's see-through skin and smooth overview; History yot.5 rebuilt: real Tashkent from Sentinel-2 and Overture, real 3D models (CC BY), the chamber hall; one animation per topic played as slides; maths lock pills and Play reset; student or teacher asked once, teachers without approval; classroom boards: email + board code, 85-minute sessions; History: the teacher's review, a look of its own for every scene, real parliament and battles, quizzes about events; the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
+Last updated: 2026-12-24 (Botanika module 1: mitosis stage models, lichens, the fern and moss life-cycle plate). Before: 2026-12-23 (the teacher's third photo batch: History without 2D, slides keep the reader's zoom, a drag in the scene no longer jumps to another step, yot.1 Greek-like city, yot.2 book and desk, yot.3 starts with I. Karimov, yot.4 maps of Uzbekistan through the years with regions and facts, the referendum as columns, yot.5 the school with the classroom inside it; the teacher's second photo batch: real soldiers in the battles, new scene looks, 1914 borders, lesson 2.1, the body's see-through skin and smooth overview; History yot.5 rebuilt: real Tashkent from Sentinel-2 and Overture, real 3D models (CC BY), the chamber hall; one animation per topic played as slides; maths lock pills and Play reset; student or teacher asked once, teachers without approval; classroom boards: email + board code, 85-minute sessions; History: the teacher's review, a look of its own for every scene, real parliament and battles, quizzes about events; the teacher's review: homework, one settings page, admin for every subject, teacher locks, formulas in one line; History: Globallashuv and YOT in the maths layout with animated maps, timelines and battles; touch boards: tests with real touch at 1920 x 1080, an old-browser bar on every page, the screen check `check.html`; Metodika without the general history of education; Priority 6: realistic male and female bodies on the body page; the maths drawing in one space with its title; Botanika xylem/phloem and algae rebuilt; Metodika theory slides for all 24 topics; earlier: the biology explorer, Botanika drawings, dentistry)
 
 ## How we work (the owner's rules)
 
@@ -267,6 +267,30 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   a teaching neuron, a glossy bead DNA built to B-DNA's measured size), and two new cells, a human cell and a cancer cell, with sourced
   facts (Sender 2016; Hanahan and Weinberg 2000/2011; WHO). For the teacher to check: the cancer cell's inside comes from the animal cell
   model, its nucleus made larger.
+- [x] Botanika module 1 (three photos and nine videos): mitosis is now nine real teaching models, one per stage (interphase to
+  cytokinesis), walked through as numbered slides with a text for each (the models show an animal cell; the text says how a plant cell
+  differs). Fungi and lichens: two real lichens (cup lichen *Cladonia fimbriata*, orange lichen *Xanthoria parietina*) beside the porcini,
+  and slides on what a fungus and a lichen are, how a lichen is built and what each does in nature. Ferns and mosses: a vintage botanical
+  plate (parchment, engraved look) with both life cycles as rings of numbered stages and each of the 12 stages in 3D, the same 12 stages
+  as theory slides, plus "what is it, what does it do" slides; a real fern sporophyte. New real models: a root section, a dicot stem,
+  a chloroplast, Volvox and Chlamydomonas. For the teacher to check: the peat-bog carbon figure (IUCN), the species counts.
+- [ ] Botanika module 1, from the videos: new animations for tissues and the epidermis, xylem and phloem flow, root growth, the
+  vascular cambium, photosynthesis in the leaf, pollination and double fertilisation, a seed growing into a tree, Volvox.
+- [ ] Botanika module 2: the teacher's next videos.
+
+### Work queue (2026-12-24, the teacher's photo batch 5: 20 photos)
+- [ ] A topic's real models: no chips that switch between them; all of them shown together in one place (e.g. the pine and its cone).
+- [ ] Botany and every biology course (not History, Maths, Physics): the "why" mission becomes "what is it, what does it do in nature,
+  why is it important", with the 3D designs.
+- [ ] Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
+  flower), the cotton boll (see-through), the rose (looks dead, stem missing), the sunflower, the tomato, the tulip and lilies
+  (a little bigger), maize, date palm, cattail.
+- [ ] Every diagram: either redraw it (real soil, a background, the plants planted in the soil, better models) or remove it; no
+  topic may show another topic's flower.
+- [ ] Dentistry: the tooth must turn freely and be seen from every side (today the view is held to the sides), in every topic.
+- [ ] Dentistry, caries: the green, purple, white and red circles (bacteria, acid, minerals) are unclear; use better models and name them.
+- [ ] One mouth and teeth design everywhere: the realistic mouth of the organ library (Human mouth detailed, Mince); drop the pink
+  cartoon jaw of the dentistry scenes.
 
 ### Work queue (2026-12-23)
 Done in this change: the four battles of yot.10 rewritten step by step (armies keep ranks and meet front to front, losses stay, the fallen

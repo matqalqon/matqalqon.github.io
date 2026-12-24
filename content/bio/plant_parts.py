@@ -455,9 +455,9 @@ OV = {
     'fungi': ("Qalpoqchali zamburug': yer ostida mitseliy, ustida meva tanasi; plastinkalardan sporalar sochiladi. Yonida lishaynik.",
               "Шляпочный гриб: под землёй мицелий, над ней плодовое тело; из пластинок сыплются споры. Рядом лишайник.",
               "A cap mushroom: mycelium underground, the fruiting body above; spores fall from the gills. Beside it, a lichen."),
-    'fern': ("Yuksak sporali o'simliklar: qirqquloq (ildizpoya, buralgan yosh barg, soruslar) va mox (gametofit va ko'sakcha).",
-             "Высшие споровые: папоротник (корневище, улитка молодого листа, сорусы) и мох (гаметофит и коробочка).",
-             "Higher spore plants: a fern (rhizome, curled young leaf, sori) and a moss (gametophyte and capsule)."),
+    'fern': ("Qadimgi botanika jadvali uslubida: chapda ikki hayot sikli (zaytun rang — sporofit 2n, oxra — gametofit n), o'ngda har bir bosqich 3D da. Bosqichlarni pastdagi ro'yxatdan tanlang.",
+             "В стиле старинной ботанической таблицы: слева два жизненных цикла (оливковый — спорофит 2n, охра — гаметофит n), справа каждая стадия в 3D. Стадии выбирайте в списке ниже.",
+             "In the style of an old botanical plate: on the left the two life cycles (olive: the sporophyte, 2n; ochre: the gametophyte, n), on the right each stage in 3D. Choose a stage in the list below."),
     'pine': ("Qarag'ay: ignabarglar, erkak qubbachalar chang chiqaradi, urg'ochi qubbada ochiq urug'lar yetiladi va qanotchali urug'lar uchib ketadi.",
              "Сосна: хвоя, мужские шишечки пылят, в женской шишке открыто созревают семена, крылатые семена улетают.",
              "Pine: needles, male cones shed pollen, seeds ripen openly in the female cone and winged seeds fly off."),
@@ -469,6 +469,9 @@ OV = {
             "The DNA double helix turns; at the top a replication fork opens and a new strand is built on each."),
 }
 
+from content.bio import cycles as _CY
+DESC.update({k: d for k, t, d in _CY.CYCLE}); DESC.update({k: v for k, v in _CY.PARTS.items() if k not in DESC})
+
 STEPS = {
     'root': ['r_cap', 'r_div', 'r_el', 'r_abs', 'r_con', 'r_lat'],
     'tissue': ['t_mer', 't_epi', 't_par', 't_coll', 't_scl'],
@@ -477,7 +480,7 @@ STEPS = {
     'seed': ['s_swell', 's_coat', 's_rad', 's_sh', 's_leaf'],
     'algae': ['a_swim', 'a_eye', 'a_cup', 'a_spir'],
     'fungi': ['g_myc', 'g_body', 'g_spore', 'g_lich'],
-    'fern': ['n_frond', 'n_sori', 'n_fidd', 'n_moss'],
+    'fern': [k for k, t, d in _CY.CYCLE],   # the two life cycles, stage by stage (content/bio/cycles.py)
     'pine': ['p_needle', 'p_male', 'p_female', 'p_seed'],
     'monodi': ['md_root', 'md_leaf', 'md_flow'],
     'stem': ['st_bark', 'st_water', 'st_sugar', 'st_camb', 'st_rings'],

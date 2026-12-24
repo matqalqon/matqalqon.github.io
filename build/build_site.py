@@ -223,7 +223,7 @@ from content.bio import plants3d as _P3D, plant_parts as _PP
 _dparts = {k: dict(t=ml(a), d=ml(b)) for k, (a, b) in DS.PARTS.items()}
 _dparts.update({a: dict(t=ml(b), d=ml(c)) for a, b, c, d in DT.LAYERS if a not in _dparts})
 biol = dict(dsteps={k: [ml(x) for x in v] for k, v in DS.STEPS.items()}, dparts=_dparts, ui={k: ml(v) for k, v in BC.UI.items()}, lab={k: ml(v) for k, v in BC.LAB.items()}, slab=BC.SCENE_LABELS, parts={k: ml(v) for k, v in _PP.DESC.items()}, ov={k: ml(v) for k, v in _PP.OV.items()},
-            real={k: dict(t=ml(m['t']), la=m['la'], cr=[m['title'], m['author'], m['uid']], labels=m['labels'], turn=m['turn'], cam=m['cam'], cap=m['cap']) for k, m in _P3D.MODELS.items()},
+            real={k: dict(t=ml(m['t']), la=m['la'], cr=[m['title'], m['author'], m['uid']], labels=m['labels'], turn=m['turn'], cam=m['cam'], cap=m['cap'], d=ml(m['d']) if m.get('d') else None) for k, m in _P3D.MODELS.items()},
             courses=[dict(id=c['id'], ic=c['ic'], year=c['year'], sem=c['sem'], code=c['code'], src=c['src'], t=ml(c['t']),
                           topics=[_topic(x) for x in ({'anat': _anat_topics, 'dent': _dent_topics}[c['topics']]() if isinstance(c['topics'], str) else c['topics'])])
                      for c in BC.COURSES])

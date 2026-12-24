@@ -146,7 +146,7 @@ function plantStage(lab, opt = {}) {
         lys.forEach((o, i) => o.l.position.set(0.85 * Math.cos(o.a + t * 0.25), 0.5 * Math.sin(o.a + t * 0.25), 0.25));
         mit.forEach(o => { const a = o.a + t * 0.15; o.m.position.set(0.95 * Math.cos(a), 0.62 * Math.sin(a), -0.15); o.m.rotation.z = a; }); };
     },
-    mitosis(S, A) { return divide(S, A, false); },
+    mitosis(S, A) { return mitosis(S, A); },
     meiosis(S, A) { return divide(S, A, true); },
     tissue(S, A) {
       // one block of plant tissue, every tissue where it really lies: skin with a pore on top, collenchyma and parenchyma inside,
@@ -557,31 +557,7 @@ function plantStage(lab, opt = {}) {
         spo.forEach(o => { const u = loop(t * 0.3 + o.o, 1); o.s.position.set(Math.cos(o.a + u) * (o.r + u * 0.6), 0.4 - u * 0.9, Math.sin(o.a + u) * (o.r + u * 0.6)); o.s.visible = ph === 2 && u < 0.9; });
         S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
-    fern(S, A) {
-      const rh = tube([V3(-1.2, -0.8, 0), V3(-0.3, -0.85, 0.1), V3(0.4, -0.8, -0.05), V3(1.0, -0.82, 0)], 0.06, M('#7a5230'), 30); S.add(rh);
-      const pin = M('#3f8f35', { side: THREE.DoubleSide, emissive: '#7cff6b', emissiveIntensity: 0 }), fronds = [], soM = M('#8b4513', { emissive: '#ff9f5a', emissiveIntensity: 0 });
-      [[-0.6, 0.3], [-0.2, -0.25], [0.25, 0.4]].forEach(([x, lean], fi) => { const f = new THREE.Group(); f.position.set(x, -0.8, 0); f.rotation.z = lean; S.add(f);
-        const pts = [V3(0, 0, 0), V3(0.05, 0.5, 0), V3(0.2, 1.0, 0), V3(0.45, 1.35, 0)]; f.add(tube(pts, 0.018, M('#55802f'), 20)); const c = new THREE.CatmullRomCurve3(pts);
-        for (let i = 2; i < 18; i++) { const q = i / 18, p = c.getPoint(q), L = 0.38 * Math.sin(Math.PI * q) + 0.05; [-1, 1].forEach(s => { const b = mesh(new THREE.PlaneGeometry(L, 0.06), pin); b.position.set(p.x + s * L / 2, p.y, p.z); b.rotation.z = s * 0.25; f.add(b);
-          if (fi === 2 && s > 0 && i % 2 === 0) { const so = at(sph(0.018, soM, 6), p.x + L * 0.5, p.y - 0.035, 0.012); f.add(so); fronds.push(so); } }); } });
-      const fd = mesh(new THREE.BufferGeometry(), M('#7cb342')); at(fd, 0.8, -0.8, 0.1); S.add(fd);
-      const moss = new THREE.Group(); at(moss, 1.25, -0.85, 0.2); S.add(moss); const caps = [], capsM = M('#8d6e63', { emissive: '#ffb37a', emissiveIntensity: 0 });
-      for (let i = 0; i < 22; i++) { const x = (rnd() - 0.5) * 0.5, z = (rnd() - 0.5) * 0.4, s = cyl(0.005, 0.03, 0.16, M('#4caf50'), 6); s.position.set(x, 0.08, z); moss.add(s);
-        if (i % 4 === 0) { const st = cyl(0.004, 0.004, 0.32, M('#c08b5c'), 5); st.position.set(x, 0.3, z); moss.add(st); const cp = sph(0.025, capsM, 8); cp.scale.y = 1.5; cp.position.set(x, 0.48, z); moss.add(cp); caps.push(cp); } }
-      A('frond', V3(-0.5, 0.2, 0)); A('fidd', fd); A('sori', fronds[2] || V3(0.6, 0.2, 0)); A('rhiz', V3(-0.9, -0.82, 0.05)); A('moss', V3(1.25, -0.72, 0.25)); A('caps', caps[0]);
-      S.userData.cam = { pos: [0.4, 0.5, 4.2], target: [0.1, -0.1, 0] };
-      // ferns and mosses step by step (STEPS.fern): the fronds on a rhizome, spores from the sori, a new frond unrolls, the moss and its capsules
-      const PK = ['n_frond', 'n_sori', 'n_fidd', 'n_moss']; S.userData.steps = PK; S.userData.at = [0, 0.25, 0.5, 0.75]; S.userData.dur = 28;
-      const fsp = []; for (let i = 0; i < 18; i++) { const q = sph(0.012, M('#a0522d'), 6); q.visible = false; S.add(q); fsp.push({ q, o: i / 18, a: rnd() * 6.3 }); }
-      return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < S.userData.at.length ? S.userData.at[ph + 1] : 1), pulse = 0.5 + 0.5 * Math.sin(t * 4);
-        pin.emissiveIntensity = ph === 0 ? 0.12 + 0.2 * pulse : 0; soM.emissiveIntensity = ph === 1 ? 0.4 + 0.5 * pulse : 0; capsM.emissiveIntensity = ph === 3 ? 0.4 + 0.5 * pulse : 0;
-        fsp.forEach((o, i) => { const v = loop(t * 0.35 + o.o, 1), src = fronds[i % fronds.length]; o.q.visible = ph === 1 && !!src; if (!o.q.visible) return; src.getWorldPosition(o.q.position); S.worldToLocal(o.q.position);
-          o.q.position.add(V3(Math.cos(o.a) * 0.5 * v, -0.9 * v * v + 0.15 * v, Math.sin(o.a) * 0.3 * v)); });
-        const uf = ph === 2 ? ease(seg(k, 0.05, 0.85)) : ph === 3 ? 1 : 0, u = uf, pts = [];
-        for (let k = 0; k <= 40; k++) { const q = k / 40, h = 0.9 * q; if (q < u) pts.push(V3(0.02 * Math.sin(q * 3), h, 0)); else { const a = (q - u) * 14, r = 0.12 * (1 - (q - u) / (1 - u + 1e-3)) + 0.01; const b = V3(0, 0.9 * u, 0); pts.push(V3(b.x + r * Math.sin(a), b.y + r * (1 - Math.cos(a)) * 0.9 + 0.001 * k, 0)); } }
-        fd.geometry.dispose(); fd.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 6); caps.forEach((c, i) => c.position.x += 0.0006 * Math.sin(t * 2 + i));
-        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
-    },
+    fern(S, A) { return fernCycle(S, A); },
     pine(S, A) {
       const br = tube([V3(-1.5, -0.2, 0), V3(-0.5, 0.0, 0.05), V3(0.5, 0.15, 0), V3(1.4, 0.35, 0)], 0.05, M('#6d4c2f'), 30); S.add(br);
       const nm = M('#2e7d32', { emissive: '#7cff6b', emissiveIntensity: 0 }), c = new THREE.CatmullRomCurve3([V3(-1.5, -0.2, 0), V3(-0.5, 0.0, 0.05), V3(0.5, 0.15, 0), V3(1.4, 0.35, 0)]);
@@ -649,9 +625,240 @@ function plantStage(lab, opt = {}) {
         g.rotation.y = t * 0.35; };
     },
   };
+  // Ferns and mosses as a vintage botanical plate (owner's reference, 2026-12-24: "Fern & Moss Spore Life Cycle"): an aged
+  // parchment with an engraved border; on the left the two life cycles drawn as rings of numbered stages (olive: the 2n
+  // sporophyte generation, ochre: the n gametophyte generation; meiosis and fertilisation marked where the generations change);
+  // on the right the stage itself in 3D, engraved in sepia and olive, one slide per stage (STEPS.fern, texts in plant_parts.py).
+  function fernCycle(S, A) {
+    S.userData.still = 1;
+    const W = 4.6, H = 3.0, CW = 2048, CH = Math.round(CW * H / W), X = x => (x + W / 2) / W * CW, Y = y => (H / 2 - y) / H * CH;
+    const hatch = (base, line, gap = 7, ang = 0.6) => ctex(256, 256, (c, w, h) => { c.fillStyle = base; c.fillRect(0, 0, w, h); c.strokeStyle = line; c.globalAlpha = 0.45; c.lineWidth = 1.3;
+      c.save(); c.translate(w / 2, h / 2); c.rotate(ang); for (let x = -w; x < w; x += gap) { c.beginPath(); c.moveTo(x, -h); c.lineTo(x + rnd() * 2, h); c.stroke(); } c.restore(); });
+    const E = (base, line, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: '#ffffff', map: hatch(base, line), roughness: 0.92, metalness: 0, side: THREE.DoubleSide }, o));
+    const olive = E('#7d8a45', '#3b4320'), dolive = E('#5f6d33', '#2b3217'), sepia = E('#8a5f36', '#3e2a16'), ochre = E('#c49a4a', '#6b4e1f'), pale = E('#a9b763', '#4b5626'), cream = E('#e7d7ae', '#8a7650');
+    const rust = E('#8e4a2a', '#3d1d0f'), glow = new THREE.MeshStandardMaterial({ color: '#d9a441', emissive: '#ffb347', emissiveIntensity: 0.6, roughness: 0.6 });
+    const water = new THREE.MeshPhysicalMaterial({ color: '#9cc3c9', transparent: true, opacity: 0.45, roughness: 0.15, depthWrite: false });
+    const STEPS = ['fc_spo', 'fc_sori', 'fc_rel', 'fc_pro', 'fc_gam', 'fc_fert', 'fc_young', 'mc_gam', 'mc_fert', 'mc_spo', 'mc_rel', 'mc_proto'];
+    const GEN = [2, 2, 2, 1, 1, 1, 2, 1, 1, 2, 2, 1];   // the generation of each stage: 2 = sporophyte (2n), 1 = gametophyte (n)
+    // ---- the parchment, redrawn when the stage changes
+    const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const g2 = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const stains = []; for (let i = 0; i < 26; i++) stains.push([rnd() * CW, rnd() * CH, 40 + rnd() * 200, 0.03 + rnd() * 0.05]);
+    const ringF = { c: [-1.42, 0.33], r: 0.62, n: [0, 1, 2, 3, 4, 5, 6] }, ringM = { c: [-1.42, -0.86], r: 0.44, n: [7, 8, 9, 10, 11] };
+    const nodeXY = i => { const R = i < 7 ? ringF : ringM, j = R.n.indexOf(i), a = Math.PI / 2 - j / R.n.length * Math.PI * 2; return [R.c[0] + R.r * Math.cos(a), R.c[1] + R.r * Math.sin(a), a, R]; };
+    const draw = cur => { const c = g2; const gr = c.createRadialGradient(CW / 2, CH / 2, CW * 0.1, CW / 2, CH / 2, CW * 0.65); gr.addColorStop(0, '#f3e8cc'); gr.addColorStop(1, '#d6bd8c'); c.fillStyle = gr; c.fillRect(0, 0, CW, CH);
+      stains.forEach(([x, y, r, a]) => { c.globalAlpha = a; c.fillStyle = '#8a6a3a'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }); c.globalAlpha = 1;
+      c.strokeStyle = '#5a3d20'; c.lineWidth = 7; c.strokeRect(34, 34, CW - 68, CH - 68); c.lineWidth = 2; c.strokeRect(54, 54, CW - 108, CH - 108);
+      [[54, 54], [CW - 54, 54], [54, CH - 54], [CW - 54, CH - 54]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 16, 0, 7); c.fillStyle = '#5a3d20'; c.fill(); c.beginPath(); c.arc(x, y, 28, 0, 7); c.stroke(); });
+      c.fillStyle = '#3e2a16'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = 'italic 700 70px Georgia, "Times New Roman", serif'; c.fillText(lab('v_title'), CW / 2, 120);
+      c.font = 'italic 34px Georgia, serif'; c.fillText(lab('v_sub'), CW / 2, 182);
+      [ringF, ringM].forEach((R, ri) => { c.strokeStyle = '#7a5a34'; c.lineWidth = 3; c.setLineDash([10, 8]); c.beginPath(); c.arc(X(R.c[0]), Y(R.c[1]), R.r / W * CW, 0, 7); c.stroke(); c.setLineDash([]);
+        c.font = 'italic 700 44px Georgia, serif'; c.fillStyle = '#3e2a16'; c.fillText(lab(ri ? 'v_moss' : 'v_fern'), X(R.c[0]), Y(R.c[1])); });
+      // where the generation changes: meiosis (2n -> n) and fertilisation (n -> 2n)
+      const mark = (i, key) => { const [x0, y0] = nodeXY(i), [x1, y1] = nodeXY(i + 1 < 12 && (i < 6 || i > 6) ? i + 1 : i < 7 ? 0 : 7), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, R = i < 7 ? ringF : ringM, dx = mx - R.c[0], dy = my - R.c[1], L = Math.hypot(dx, dy);
+        c.font = 'italic 700 30px Georgia, serif'; c.fillStyle = '#8b2a1c'; c.textAlign = dx < -0.05 ? 'left' : dx > 0.05 ? 'right' : 'center'; c.fillText(lab(key), Math.max(80, Math.min(CW - 80, X(R.c[0] + dx / L * (R.r + 0.12)))), Y(R.c[1] + dy / L * (R.r + 0.12))); c.textAlign = 'center'; };
+      mark(2, 'v_meio'); mark(5, 'v_fert'); mark(10, 'v_meio'); mark(8, 'v_fert');
+      for (let i = 0; i < 12; i++) { const [x, y] = nodeXY(i), on = i === cur, r = (on ? 0.12 : 0.085) / W * CW; c.beginPath(); c.arc(X(x), Y(y), r, 0, 7); c.fillStyle = GEN[i] === 2 ? '#6b7d3a' : '#b8862b'; c.fill();
+        c.lineWidth = on ? 9 : 3; c.strokeStyle = on ? '#8b2a1c' : '#3e2a16'; c.stroke(); c.fillStyle = '#fff8e6'; c.font = `700 ${on ? 52 : 38}px Georgia, serif`; c.fillText(String(i + 1), X(x), Y(y) + 2); }
+      // the legend, under the stage
+      const ly = Y(-1.3); [['#6b7d3a', 'v_2n'], ['#b8862b', 'v_1n']].forEach(([col, k], i) => { const lx = X(0.15 + i * 1.35); c.beginPath(); c.arc(lx, ly, 18, 0, 7); c.fillStyle = col; c.fill(); c.strokeStyle = '#3e2a16'; c.lineWidth = 2; c.stroke();
+        c.textAlign = 'left'; c.fillStyle = '#3e2a16'; c.font = 'italic 32px Georgia, serif'; c.fillText(lab(k), lx + 32, ly + 2); c.textAlign = 'center'; });
+      c.font = 'italic 700 46px Georgia, serif'; c.fillStyle = '#3e2a16'; c.fillText(`${cur + 1}. ${lab(STEPS[cur])}`, X(0.95), Y(0.86));
+      tex.needsUpdate = true; };
+    draw(0);
+    const board = rbox(W, H, 0.06, 0.02, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 })); S.add(board);
+    // ---- the 3D stages, one group each, in front of the right part of the plate
+    const ST = STEPS.map(() => { const g = new THREE.Group(); g.position.set(0.95, -0.12, 0.32); g.visible = false; S.add(g); return g; });
+    const pin = (g, x, y, z) => { const o = new THREE.Object3D(); o.position.set(x, y, z); g.add(o); return o; };
+    const pinna = (w, h, m) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(w, h * 0.2, w * 0.7, h * 0.85, 0, h); sh.bezierCurveTo(-w * 0.7, h * 0.85, -w, h * 0.2, 0, 0); return mesh(new THREE.ShapeGeometry(sh, 10), m); };
+    const frond = (len, wid, m, n = 16, sori) => { const f = new THREE.Group(), pts = [V3(0, 0, 0), V3(0.03, len * 0.4, 0.02), V3(0.12, len * 0.8, 0), V3(0.28, len, -0.02)], cu = new THREE.CatmullRomCurve3(pts);
+      f.add(tube(pts, 0.012 * len, sepia, 16)); const so = [];
+      for (let i = 1; i < n; i++) { const q = i / n, p = cu.getPoint(q), L = wid * Math.sin(Math.PI * Math.min(1, q * 1.15)) + 0.03; [-1, 1].forEach(s => { const b = pinna(L * 0.28, L, m); b.position.copy(p); b.rotation.z = -s * (1.25 - 0.3 * q); f.add(b);
+        if (sori && i % 2 === 0) for (let j = 1; j < 4; j++) { const d = sph(0.012 * len, rust, 6); d.position.copy(p).add(V3(-s * Math.sin(1.25 - 0.3 * q) * L * j / 4.2, Math.cos(1.25 - 0.3 * q) * L * j / 4.2, -0.01)); f.add(d); so.push(d); } }); }
+      f.userData.so = so; return f; };
+    const sperm = m => { const p = []; for (let i = 0; i <= 24; i++) { const a = i * 0.7; p.push(V3(Math.cos(a) * 0.012, i * 0.004, Math.sin(a) * 0.012)); } const s = tube(p, 0.004, m, 24); return s; };
+    const spores = (g, n, col) => { const a = []; for (let i = 0; i < n; i++) { const s = sph(0.016, col, 6); g.add(s); a.push({ s, d: V3(rnd() - 0.5, rnd() * 0.8 + 0.2, rnd() - 0.5).normalize(), o: rnd() }); } return a; };
+    const soil = (g, w = 1.7) => { const s = rbox(w, 0.12, 0.7, 0.04, sepia); s.position.y = -0.85; g.add(s); return s; };
+    // 1. the sporophyte: fronds from a rhizome, with roots
+    { const g = ST[0]; soil(g); const rh = tube([V3(-0.8, -0.74, 0), V3(-0.2, -0.78, 0.05), V3(0.4, -0.75, -0.03), V3(0.8, -0.77, 0)], 0.05, sepia, 24); g.add(rh);
+      for (let i = 0; i < 14; i++) { const x = -0.7 + i * 0.11; g.add(tube([V3(x, -0.76, 0), V3(x + 0.05, -0.86, 0.05), V3(x - 0.03, -0.98, 0.1)], 0.008, sepia, 6)); }
+      const fr = []; [[-0.45, 0.35, 1.5], [-0.1, 0.1, 1.75], [0.25, -0.2, 1.6], [0.55, -0.45, 1.3]].forEach(([x, lean, L]) => { const f = frond(L, 0.42, olive); f.position.set(x, -0.74, 0); f.rotation.z = lean; f.rotation.y = lean * 0.6; g.add(f); fr.push(f); });
+      const fd = tube([V3(0.75, -0.74, 0.05), V3(0.78, -0.5, 0.05), V3(0.86, -0.36, 0.05), V3(0.92, -0.42, 0.05), V3(0.86, -0.47, 0.05)], 0.025, pale, 20); g.add(fd);
+      A('v_spo', fr[1]); A('rhiz', rh); A('fidd', fd); g.userData.u = (k, t) => fr.forEach((f, i) => f.rotation.x = 0.04 * Math.sin(t * 1.2 + i)); }
+    // 2. the sori under a pinna (the leaf turned over)
+    { const g = ST[1]; const f = frond(2.0, 0.6, dolive, 12, true); f.position.set(-0.15, -1.0, 0); f.rotation.z = -0.15; g.add(f); const ind = f.userData.so;
+      A('sori', ind[Math.floor(ind.length / 2)]); A('v_under', pin(g, -0.4, 0.4, 0)); g.userData.u = (k, t) => { f.rotation.y = Math.PI * (0.15 + 0.85 * ease(seg(k, 0, 0.35))); ind.forEach((d, i) => d.scale.setScalar(1 + 0.25 * ease(seg(k, 0.3 + (i % 9) * 0.03, 0.6)))); }; }
+    // 3. a sporangium: meiosis makes the spores; the annulus dries, bends back and snaps, throwing them out
+    { const g = ST[2]; const st = cyl(0.03, 0.04, 0.6, sepia, 8); st.position.y = -0.4; g.add(st);
+      const body = new THREE.Group(); body.position.y = 0.05; g.add(body); const lo = sph(0.34, ochre, 24), hi = sph(0.34, ochre, 24); lo.scale.set(1, 0.75, 0.6); hi.scale.set(1, 0.75, 0.6);
+      lo.geometry = new THREE.SphereGeometry(0.34, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); hi.geometry = new THREE.SphereGeometry(0.34, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+      const lid = new THREE.Group(); lid.position.x = -0.34; hi.position.x = 0.34; lid.add(hi); body.add(lo, lid);
+      const an = []; for (let i = 0; i < 15; i++) { const a = Math.PI * (0.1 + i / 14 * 0.85), c = rbox(0.07, 0.09, 0.2, 0.015, rust); c.position.set(0.34 * Math.cos(a), 0.34 * 0.75 * Math.sin(a), 0); c.rotation.z = a; hi.add(c); an.push(c); c.position.x -= 0; }
+      hi.children.forEach(c => { if (c !== hi) c.position.x += 0; });
+      const sp = spores(g, 40, ochre); A('v_sporang', lo); A('v_annul', an[7]); A('v_spore', sp[0].s);
+      g.userData.u = (k, t) => { const o = ease(seg(k, 0.25, 0.5)), snap = seg(k, 0.55, 0.6), back = o * (1 - snap) + snap * 0.35; lid.rotation.z = 1.9 * back;
+        sp.forEach(q => { const v = seg(k, 0.55 + q.o * 0.05, 0.98); q.s.visible = k > 0.08; if (v <= 0) { const r = 0.18 * q.o; q.s.position.set(q.d.x * r, 0.05 + q.d.y * 0.1 - 0.05, q.d.z * r * 0.5); q.s.material = k < 0.25 ? glow : ochre; }
+          else q.s.position.set(q.d.x * 1.6 * v, 0.05 + q.d.y * 1.2 * v - 1.1 * v * v, q.d.z * 0.6 * v); }); }; }
+    // 4. a spore on wet soil grows a thread, then the heart-shaped prothallus (the gametophyte), held by rhizoids
+    const heart = m => { const sh = new THREE.Shape(); sh.moveTo(0, -0.5); sh.bezierCurveTo(0.6, -0.3, 0.75, 0.35, 0.35, 0.45); sh.bezierCurveTo(0.15, 0.5, 0.05, 0.38, 0, 0.28); sh.bezierCurveTo(-0.05, 0.38, -0.15, 0.5, -0.35, 0.45); sh.bezierCurveTo(-0.75, 0.35, -0.6, -0.3, 0, -0.5);
+      return mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 20 }), m); };
+    { const g = ST[3]; const sl = soil(g); const wf = rbox(1.7, 0.02, 0.7, 0.01, water); wf.position.y = -0.78; g.add(wf);
+      const spo = sph(0.04, ochre, 10); spo.position.set(0, -0.72, 0.1); g.add(spo); const th = mesh(new THREE.BufferGeometry(), pale); g.add(th);
+      const pr = heart(pale); pr.rotation.x = -1.25; pr.position.set(0, -0.62, 0.1); g.add(pr); const rz = []; for (let i = 0; i < 12; i++) { const r = tube([V3(0, 0, 0), V3((rnd() - 0.5) * 0.15, -0.08, 0), V3((rnd() - 0.5) * 0.25, -0.2, (rnd() - 0.5) * 0.1)], 0.004, cream, 6); r.position.set((rnd() - 0.5) * 0.3, -0.66, 0.1 + (rnd() - 0.2) * 0.3); g.add(r); rz.push(r); }
+      A('v_spore', spo); A('v_proth', pr); A('v_rhizoid', rz[3]);
+      g.userData.u = k => { const a = ease(seg(k, 0.1, 0.35)), b = ease(seg(k, 0.3, 0.85)); th.visible = a > 0 && b < 0.3; if (th.visible) { th.geometry.dispose(); th.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0, -0.72, 0.1), V3(0.02, -0.7 + 0.1 * a, 0.1), V3(0.03, -0.66 + 0.18 * a, 0.12)]), 8, 0.012, 6); }
+        pr.scale.setScalar(0.05 + 0.95 * b); pr.visible = b > 0; rz.forEach(r => { r.visible = b > 0.4; r.scale.setScalar(seg(b, 0.4, 1)); }); spo.visible = b < 0.5; }; }
+    // 5. under the prothallus: antheridia among the rhizoids, archegonia (flask necks) near the notch
+    { const g = ST[4]; const pr = heart(pale); pr.scale.setScalar(1.75); pr.position.set(0, -0.1, 0); g.add(pr);
+      const ant = [], arc = []; for (let i = 0; i < 16; i++) { const d = sph(0.05, ochre, 10); d.scale.z = 0.6; d.position.set((rnd() - 0.5) * 0.7, -0.8 + rnd() * 0.45, 0.12); g.add(d); ant.push(d); }
+      for (let i = 0; i < 5; i++) { const n = cyl(0.025, 0.045, 0.16, rust, 8); n.rotation.x = Math.PI / 2; n.position.set(-0.24 + i * 0.12, 0.3 - Math.abs(i - 2) * 0.04, 0.16); g.add(n); arc.push(n); }
+      for (let i = 0; i < 18; i++) g.add(at(tube([V3(0, 0, 0), V3((rnd() - 0.5) * 0.1, -0.15, 0.1), V3((rnd() - 0.5) * 0.2, -0.3, 0.2)], 0.004, cream, 6), (rnd() - 0.5) * 0.6, -0.75, 0.08));
+      A('v_anther', ant[2]); A('v_archeg', arc[2]); A('v_notch', pin(g, 0, 0.48, 0.1));
+      g.userData.u = (k, t) => { ant.forEach((d, i) => d.material = (k > 0.2 && k < 0.55 && i % 2 === 0) ? glow : ochre); arc.forEach(n => n.material = k > 0.55 ? glow : rust); pr.rotation.y = 0.15 * Math.sin(t * 0.6); }; }
+    // 6. fertilisation: the sperm swim through a film of water to an archegonium; the egg becomes the zygote (2n)
+    { const g = ST[5]; const pr = heart(pale); pr.scale.setScalar(1.75); pr.position.set(0, -0.1, 0); g.add(pr); const wf = rbox(1.5, 1.3, 0.02, 0.2, water); wf.position.set(0, -0.15, 0.14); g.add(wf);
+      const neck = cyl(0.03, 0.05, 0.18, rust, 8); neck.rotation.x = Math.PI / 2; neck.position.set(0, 0.3, 0.18); g.add(neck); const egg = sph(0.07, cream, 16); egg.position.set(0, 0.3, 0.06); g.add(egg);
+      const sp = []; for (let i = 0; i < 10; i++) { const s = sperm(sepia); g.add(s); sp.push({ s, a: V3((rnd() - 0.5) * 1.2, -0.7 + rnd() * 0.3, 0.2), o: rnd() }); }
+      A('v_sperm', sp[0].s); A('v_water', pin(g, 0.6, -0.6, 0.16)); A('v_zyg', egg); A('v_archeg', neck);
+      g.userData.u = (k, t) => { sp.forEach((q, i) => { const v = ease(seg(k, 0.05 + q.o * 0.15, 0.6 + q.o * 0.1)); q.s.visible = !(i === 0 && k > 0.7); q.s.position.lerpVectors(q.a, V3(q.a.x * 0.12, 0.32, 0.2), v).add(V3(0.03 * Math.sin(t * 9 + i), 0.03 * Math.cos(t * 7 + i), 0)); q.s.rotation.z = t * 6 + i; });
+        egg.material = k > 0.7 ? glow : cream; egg.scale.setScalar(k > 0.7 ? 1 + 0.15 * Math.sin(t * 4) : 1); }; }
+    // 7. the young sporophyte: its first leaf and root grow out of the prothallus, which then withers
+    { const g = ST[6]; soil(g); const prM = pale.clone(); const pr = heart(prM); pr.rotation.x = -1.25; pr.scale.setScalar(1.6); pr.position.set(0, -0.72, 0.1); g.add(pr);
+      const lf = new THREE.Group(); lf.position.set(0, -0.7, 0.2); g.add(lf); lf.add(tube([V3(0, 0, 0), V3(0.02, 0.3, 0), V3(0.08, 0.55, 0)], 0.015, olive, 10)); [-1, 1].forEach(s => { const b = pinna(0.12, 0.35, olive); b.position.set(0.08, 0.55, 0); b.rotation.z = -s * 0.9; lf.add(b); }); lf.add(at(pinna(0.14, 0.4, olive), 0.08, 0.55, 0));
+      const rt = tube([V3(0, -0.72, 0.2), V3(0.03, -0.85, 0.2), V3(-0.02, -1.0, 0.25)], 0.012, cream, 8); g.add(rt);
+      A('v_young', lf); A('v_proth', pr); A('v_root', rt);
+      g.userData.u = k => { const a = ease(seg(k, 0.05, 0.6)), b = seg(k, 0.6, 1); lf.scale.setScalar(0.05 + 0.95 * a); rt.scale.setScalar(0.05 + 0.95 * a); prM.color.setRGB(1 - 0.35 * b, 1 - 0.5 * b, 1 - 0.7 * b); pr.scale.setScalar(1.6 * (1 - 0.35 * b)); }; }
+    // the moss: leafy shoots (gametophytes, n); a male shoot ends in a rosette (antheridia), a female shoot hides archegonia
+    const shoot = (h, m, top) => { const s = new THREE.Group(); s.add(at(cyl(0.012, 0.016, h, sepia, 6), 0, h / 2, 0));
+      for (let i = 0; i < 24; i++) { const q = i / 24, l = pinna(0.025, 0.11 * (1 - 0.4 * q), m); const pv = new THREE.Group(); pv.position.y = 0.05 + q * h * 0.92; pv.rotation.y = i * 2.4; l.rotation.z = -0.9; pv.add(l); s.add(pv); }
+      if (top === 'male') { const r = new THREE.Group(); r.position.y = h; for (let i = 0; i < 10; i++) { const l = pinna(0.04, 0.12, rust); const pv = new THREE.Group(); pv.rotation.y = i / 10 * 6.28; l.rotation.z = -1.3; pv.add(l); r.add(pv); } r.add(at(sph(0.04, ochre, 10), 0, 0.02, 0)); s.add(r); s.userData.top = r; }
+      else s.userData.top = at(new THREE.Object3D(), 0, h, 0), s.add(s.userData.top); return s; };
+    const mossBed = (g, n = 9) => { soil(g); const sh = []; for (let i = 0; i < n; i++) { const male = i % 3 === 0, s = shoot(0.55 + rnd() * 0.25, i % 2 ? olive : dolive, male ? 'male' : 'f'); s.position.set(-0.8 + i * 0.2, -0.79, (rnd() - 0.5) * 0.3); s.rotation.z = (rnd() - 0.5) * 0.15; g.add(s); s.userData.male = male; sh.push(s); } return sh; };
+    { const g = ST[7]; const sh = mossBed(g); const m = sh.find(s => s.userData.male), f = sh.find(s => !s.userData.male);
+      A('v_mgam', sh[4]); A('v_male', m.userData.top); A('v_female', f.userData.top); A('rhizm', pin(g, 0, -0.8, 0.2)); g.userData.u = (k, t) => sh.forEach((s, i) => s.rotation.x = 0.03 * Math.sin(t + i)); }
+    { const g = ST[8]; const sh = mossBed(g); const m = sh[3], f = sh[4]; const drop = sph(0.09, water, 16); g.add(drop); const film = rbox(1.7, 0.02, 0.7, 0.01, water); film.position.y = -0.77; g.add(film);
+      const fp = V3(), mp = V3(); const sp = []; for (let i = 0; i < 8; i++) { const s = sperm(sepia); s.scale.setScalar(0.8); g.add(s); sp.push({ s, o: rnd() }); }
+      A('v_drop', drop); A('v_sperm', sp[0].s); A('v_female', f.userData.top);
+      g.userData.u = (k, t) => { m.userData.top.getWorldPosition(mp); g.worldToLocal(mp); f.userData.top.getWorldPosition(fp); g.worldToLocal(fp);
+        const fall = seg(k, 0.02, 0.25); drop.visible = fall < 1; drop.position.set(mp.x, mp.y + 1.2 * (1 - fall), mp.z + 0.05);
+        sp.forEach((q, i) => { const v = ease(seg(k, 0.25 + q.o * 0.1, 0.8)); q.s.visible = k > 0.24 && !(i === 0 && k > 0.85); q.s.position.copy(mp).lerp(fp, v).add(V3(0.02 * Math.sin(t * 8 + i), 0.18 * Math.sin(Math.PI * v) + 0.02 * Math.cos(t * 7 + i), 0.04 * Math.sin(i))); q.s.rotation.z = t * 6 + i; }); }; }
+    // 10. the sporophyte (2n) grows on the female shoot: a stalk (seta) and a capsule under its cap (calyptra)
+    const capsule = () => { const c = new THREE.Group(), body = cap(0.045, 0.13, ochre); body.rotation.z = 1.2; c.add(body); const lid = cyl(0.02, 0.05, 0.05, rust, 10); lid.rotation.z = 1.2 - Math.PI / 2; lid.position.set(-0.1, 0.04, 0); c.add(lid); c.userData.lid = lid; c.userData.body = body; return c; };
+    { const g = ST[9]; const sh = mossBed(g, 7); const f = sh[2]; const fp = V3(); f.userData.top.getWorldPosition(fp); g.worldToLocal(fp);
+      const seta = mesh(new THREE.BufferGeometry(), rust); g.add(seta); const cp = capsule(); g.add(cp); const cal = cyl(0.005, 0.05, 0.12, cream, 10); g.add(cal);
+      A('v_seta', seta); A('v_capsule', cp.userData.body); A('v_calyptra', cal); A('v_female', f.userData.top);
+      g.userData.u = k => { const a = ease(seg(k, 0.05, 0.7)), h = 0.05 + 0.75 * a, tip = V3(fp.x + 0.06 * a, fp.y + h, fp.z); seta.geometry.dispose(); seta.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([fp.clone(), V3(fp.x + 0.02, fp.y + h * 0.5, fp.z), tip]), 12, 0.008, 6);
+        cp.position.copy(tip); cp.scale.setScalar(0.2 + 0.8 * a); cal.position.copy(tip).add(V3(-0.07, 0.06, 0)); cal.rotation.z = 1.2 - Math.PI / 2; cal.visible = k < 0.85; cal.scale.setScalar(0.2 + 0.8 * a); }; }
+    // 11. the capsule opens: the lid (operculum) falls, the peristome teeth bend open in dry air, the spores (n) drift away
+    { const g = ST[10]; const cp = capsule(); cp.scale.setScalar(4); cp.position.set(0.1, 0.1, 0); g.add(cp); g.add(at(cyl(0.03, 0.03, 1.3, rust, 8), 0.45, -0.6, 0)); g.children[1].rotation.z = 0.35;
+      const teeth = []; for (let i = 0; i < 16; i++) { const tt = mesh(new THREE.ConeGeometry(0.018, 0.08, 4), cream); const pv = new THREE.Group(); pv.position.set(-0.36, 0.2, 0); pv.rotation.z = 1.2 - Math.PI / 2 + Math.PI; const r = new THREE.Group(); r.rotation.y = i / 16 * 6.28; tt.position.set(0.15, 0.03, 0); r.add(tt); pv.add(r); g.add(pv); teeth.push(tt); }
+      const lid = cp.userData.lid, sp = spores(g, 40, ochre); A('v_oper', lid); A('v_peri', teeth[4]); A('v_spore', sp[3].s); A('v_capsule', cp.userData.body);
+      g.userData.u = (k, t) => { const o = seg(k, 0.1, 0.35); lid.position.set(-0.1 - 0.3 * o, 0.04 - 0.5 * o * o, 0); lid.rotation.x = 4 * o; lid.visible = o < 1;
+        teeth.forEach(tt => tt.rotation.z = -0.9 * ease(seg(k, 0.3, 0.5)));
+        sp.forEach(q => { const v = seg(k, 0.45 + q.o * 0.25, 1); q.s.visible = v > 0 && v < 1; q.s.position.set(-0.4 - 1.0 * v + 0.1 * Math.sin(t * 2 + q.o * 9), 0.22 + 0.6 * v * q.d.y + 0.05 * Math.sin(t * 3 + q.o * 5), q.d.z * 0.6 * v); }); }; }
+    // 12. a spore grows into the protonema (branching green threads); buds on it become new leafy moss shoots
+    { const g = ST[11]; soil(g); const th = []; const P = [[V3(0, -0.78, 0.1)]];
+      for (let b = 0; b < 7; b++) { const s = V3(-0.6 + b * 0.2, -0.78, 0.1 + (rnd() - 0.5) * 0.3), e = s.clone().add(V3(0.22 + rnd() * 0.12, 0.03, (rnd() - 0.5) * 0.2)); const t1 = tube([V3(0, 0, 0), e.clone().sub(s).multiplyScalar(0.5).add(V3(0, 0.05, 0)), e.clone().sub(s)], 0.012, pale, 8); t1.position.copy(s); g.add(t1); th.push(t1); }
+      const spo = sph(0.04, ochre, 10); spo.position.set(-0.6, -0.76, 0.1); g.add(spo); const buds = [], kids = [];
+      [-0.35, 0.05, 0.45].forEach(x => { const b = sph(0.035, olive, 10); b.position.set(x, -0.74, 0.1); g.add(b); buds.push(b); const s = shoot(0.45, olive, 'f'); s.position.set(x, -0.78, 0.1); g.add(s); kids.push(s); });
+      A('v_spore', spo); A('v_proto', th[2]); A('v_bud', buds[1]); A('v_new', kids[2]);
+      g.userData.u = k => { th.forEach((t1, i) => { const v = seg(k, 0.05 + i * 0.05, 0.4 + i * 0.04); t1.visible = v > 0; t1.scale.setScalar(Math.max(0.01, v)); });
+        buds.forEach((b, i) => { const v = seg(k, 0.45 + i * 0.05, 0.6); b.visible = v > 0 && k < 0.65; b.scale.setScalar(Math.max(0.01, v)); }); kids.forEach((s, i) => { const v = ease(seg(k, 0.62 + i * 0.04, 0.95)); s.visible = v > 0; s.scale.setScalar(Math.max(0.01, v)); }); }; }
+    S.userData.cam = { pos: [0, 0.05, 4.6], target: [0, 0, 0], fit: 0.6 };
+    [1.1, 1.15, 1.25, 1.2, 1, 1, 1.15, 1.1, 1.1, 1.1, 1.05, 1.2].forEach((k, i) => ST[i].userData.s = k);
+    S.userData.steps = STEPS; S.userData.at = STEPS.map((_, i) => i / STEPS.length); S.userData.dur = STEPS.length * 6.5;
+    let last = -1;
+    return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < STEPS.length ? S.userData.at[ph + 1] : 1);
+      if (ph !== last) { last = ph; draw(ph); ST.forEach((g, i) => g.visible = i === ph); }
+      const g = ST[ph], pop = ease(seg(k, 0, 0.08)); g.scale.setScalar((g.userData.s || 1) * (0.9 + 0.1 * pop)); g.rotation.y = 0.12 * Math.sin(t * 0.5); if (g.userData.u) g.userData.u(k, t);
+      S.userData.step = ph; S.userData.badge = ''; };
+  }
   // mitosis / meiosis in a plant cell, phase by phase (STEPS in content/bio/plant_parts.py). The chromosomes are drawn as
   // two sister chromatids joined at the centromere; spindle fibres run from the two polar caps (plants have no centrioles)
   // to the centromeres; at telophase the cell plate grows from the centre out of merging vesicles (the phragmoplast).
+  // Mitosis as in the owner's video (2026-12-24): a glossy see-through plant cell that fills the view; the nucleus with its pores,
+  // nucleolus and chromatin; X-shaped chromosomes (each two sister chromatids held at the centromere; two colours for the two sets
+  // of chromosomes, one from each parent); the nuclear envelope breaking into pieces; spindle fibres from two broad poles (plant
+  // cells have no centrioles) to the kinetochores; chromatids pulled apart into V shapes; two new nuclei; a cell plate of vesicles
+  // that grows from the middle to the side walls (the phragmoplast) and becomes the new wall.
+  function mitosis(S, A) {
+    const W = 3.3, H = 2.15, D = 1.7, N = 8;
+    const glass = (c, op, o = {}) => M(c, Object.assign({ transparent: true, opacity: op, depthWrite: false, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, sheen: 0.6, sheenColor: new THREE.Color('#ffffff') }, o));
+    const wall = rbox(W, H, D, 0.32, glass('#7cc66a', 0.28, { side: THREE.BackSide })); S.add(wall);
+    const wallF = rbox(W, H, D, 0.32, glass('#a8e08f', 0.1, { side: THREE.FrontSide })); S.add(wallF);
+    const memb = rbox(W - 0.14, H - 0.14, D - 0.14, 0.26, glass('#dff3c8', 0.16, { side: THREE.BackSide })); S.add(memb);
+    // the cytoplasm: chloroplasts and mitochondria near the walls, ribosome specks, all drifting slowly
+    const drift = [], chlM = M('#3f9a3a', { roughness: 0.3, clearcoat: 0.8 }), grM = M('#2c6e2a'), mitM = M('#e0895a', { roughness: 0.35, clearcoat: 0.6 });
+    for (let i = 0; i < 14; i++) { const g = new THREE.Group(), b = sph(0.13, chlM, 18); b.scale.set(1.5, 0.75, 0.9); g.add(b);
+      for (let k = -2; k <= 2; k++) { const gr = cyl(0.05, 0.05, 0.05, grM, 12); gr.rotation.z = Math.PI / 2; gr.position.x = k * 0.07; g.add(gr); }
+      const sx = rnd() < 0.5 ? -1 : 1, x = sx * (0.9 + rnd() * 0.55), y = (rnd() - 0.5) * (H - 0.5), z = (rnd() - 0.5) * (D - 0.45); at(g, x, y, z); g.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); S.add(g); drift.push([g, g.position.clone(), rnd() * 6]); }
+    for (let i = 0; i < 8; i++) { const m = cap(0.05, 0.16, mitM); at(m, (rnd() - 0.5) * (W - 0.6), (rnd() < 0.5 ? -1 : 1) * (0.55 + rnd() * 0.3), (rnd() - 0.5) * (D - 0.5)); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); S.add(m); drift.push([m, m.position.clone(), rnd() * 6]); }
+    const riboG = new THREE.SphereGeometry(0.014, 6, 4), riboM = M('#7d5aa8'), ribo = new THREE.InstancedMesh(riboG, riboM, 260), q = new THREE.Object3D();
+    for (let i = 0; i < 260; i++) { q.position.set((rnd() - 0.5) * (W - 0.4), (rnd() - 0.5) * (H - 0.4), (rnd() - 0.5) * (D - 0.4)); q.updateMatrix(); ribo.setMatrixAt(i, q.matrix); } S.add(ribo);
+    // the nucleus: envelope with pores, nucleolus, chromatin threads
+    const nucG = new THREE.Group(); S.add(nucG);
+    const env = blob(0.62, glass('#9b7fd9', 0.42, { roughness: 0.2 }), 0.035, 4, 2); nucG.add(env);
+    const poreM = M('#5a3f93'); for (let i = 0; i < 70; i++) { const ph = Math.acos(1 - 2 * (i + 0.5) / 70), th = Math.PI * (1 + Math.sqrt(5)) * i, n = V3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th));
+      const pr = mesh(new THREE.TorusGeometry(0.028, 0.009, 6, 12), poreM); pr.position.copy(n.clone().multiplyScalar(0.63)); pr.lookAt(n.clone().multiplyScalar(2)); nucG.add(pr); }
+    const nucl = at(blob(0.15, M('#6b2f8f', { roughness: 0.3, clearcoat: 0.8 }), 0.12, 5, 4), 0.18, 0.14, 0.12); nucG.add(nucl);
+    const chrM = [M('#e2508a', { transparent: true, opacity: 1, roughness: 0.4 }), M('#4b7fe0', { transparent: true, opacity: 1, roughness: 0.4 })], chrT = new THREE.Group(); nucG.add(chrT);
+    for (let i = 0; i < 22; i++) { const pts = []; let v = V3((rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7); for (let k = 0; k < 10; k++) { v = v.clone().add(V3((rnd() - 0.5) * 0.25, (rnd() - 0.5) * 0.25, (rnd() - 0.5) * 0.25)); if (v.length() > 0.5) v.setLength(0.5); pts.push(v); } chrT.add(tube(pts, 0.012, chrM[i % 2], 50)); }
+    // the envelope breaking up: curved pieces of a sphere that drift out and fade
+    const frag = [], fragM = glass('#9b7fd9', 0.5, { side: THREE.DoubleSide, roughness: 0.2 });
+    for (let i = 0; i < 26; i++) { const ph = Math.acos(1 - 2 * (i + 0.5) / 26), th = Math.PI * (1 + Math.sqrt(5)) * i, g = new THREE.SphereGeometry(0.62, 8, 6, th, 0.5, ph - 0.25, 0.5), f = mesh(g, fragM); S.add(f); frag.push([f, V3(Math.sin(ph) * Math.cos(th), Math.cos(ph), Math.sin(ph) * Math.sin(th))]); }
+    // two new nuclei (telophase)
+    const nn = [-1, 1].map(s => { const g = new THREE.Group(), e = blob(0.42, glass('#9b7fd9', 0.42, { roughness: 0.2 }), 0.04, 4, s + 3), nl = at(sph(0.09, M('#6b2f8f')), 0.06, 0.05, 0.05); g.add(e, nl); g.position.x = s * 0.95; S.add(g); return g; });
+    // chromosomes: each sister chromatid is two banded arms that turn about the centromere, so an X in metaphase becomes a V in anaphase
+    const band = (c) => ctex(64, 256, (x, w, h) => { x.fillStyle = c; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,0.28)'; for (let y = 0; y < h; y += 22 + (y * 7) % 17) x.fillRect(0, y, w, 6 + (y % 3) * 2); x.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 11; y < h; y += 31) x.fillRect(0, y, w, 4); });
+    const tex = [band('#e2508a'), band('#4b7fe0')], kinM = M('#2b2440', { roughness: 0.3 });
+    const armG = (len) => { const g = new THREE.CapsuleGeometry(0.062, len, 8, 14); g.translate(0, len / 2 + 0.03, 0); return g; };
+    const ch = [];
+    for (let i = 0; i < N; i++) { const c = i % 2, m = M(c ? '#ffffff' : '#ffffff', { map: tex[c], roughness: 0.32, clearcoat: 0.7, transparent: true, opacity: 1 }), g = new THREE.Group(), len = 0.2 + (i >> 1) * 0.035;
+      const sis = [-1, 1].map(sd => { const sg = new THREE.Group(), up = mesh(armG(len), m), dn = mesh(armG(len * 0.8), m); dn.rotation.z = Math.PI; sg.add(up, dn); sg.userData = { up, dn }; sg.position.x = sd * 0.055; g.add(sg); return sg; });
+      const kin = [-1, 1].map(sd => at(sph(0.04, kinM, 12), sd * 0.1, 0, 0)); g.add(...kin); S.add(g);
+      const ang = (i / N) * Math.PI * 2, rr = 0.3 + 0.12 * (i % 3);
+      ch.push({ g, sis, kin, home: V3((rnd() - 0.5) * 0.55, (rnd() - 0.5) * 0.55, (rnd() - 0.5) * 0.5), rot: V3(rnd() * 3, rnd() * 3, rnd() * 3), eq: V3(0, Math.sin(ang) * rr * 1.6, Math.cos(ang) * rr * 1.2), i }); }
+    // spindle fibres: glowing tubes rebuilt each frame from the poles to the kinetochores, plus polar fibres between the poles
+    const fibM = new THREE.MeshBasicMaterial({ color: '#f6d77a', transparent: true, opacity: 0.85 }), fib = new THREE.Group(); S.add(fib);
+    const poleCaps = [-1, 1].map(s => { const p = sph(0.22, glass('#fff2c2', 0.35), 20); p.scale.set(0.35, 1.5, 1.3); p.position.x = s * 1.3; S.add(p); return p; });
+    // the cell plate: vesicles that fuse from the centre outwards, then the new wall
+    const plate = new THREE.Group(); S.add(plate); const vm = M('#b6e37d', { roughness: 0.25, clearcoat: 0.8 }), pv = [];
+    for (let i = 0; i < 220; i++) { const r = Math.sqrt(rnd()), a = rnd() * 6.283, v = sph(0.034, vm, 10); v.position.set((rnd() - 0.5) * 0.05, r * Math.sin(a) * (H / 2 - 0.12), r * Math.cos(a) * (D / 2 - 0.12)); v.userData.r = r; plate.add(v); pv.push(v); }
+    const pwall = rbox(0.05, H - 0.14, D - 0.14, 0.02, M('#6fbf57', { roughness: 0.4, clearcoat: 0.5, transparent: true, opacity: 0.9 })); plate.add(pwall);
+    const plL = at(new THREE.Object3D(), 0, 0.55, 0.45); plate.add(plL);
+    const wallL = at(new THREE.Object3D(), -W / 2 + 0.05, H / 2 - 0.25, D / 2 - 0.1); S.add(wallL);
+    A('wall', wallL); A('nuc', env); A('nucl', nucl); A('chrom', ch[2].sis[1].userData.up); A('spin', V3(-0.75, 0.42, 0.1)); A('plate', plL);
+    const P = ['ph_inter', 'ph_pro', 'ph_meta', 'ph_ana', 'ph_telo'], at0 = [0, 0.16, 0.38, 0.56, 0.74];
+    S.userData.steps = P; S.userData.at = at0; S.userData.dur = 26; S.userData.cam = { pos: [0.35, 0.55, 4.0], target: [0, 0, 0], fit: 0.78 };
+    const lerp = (a, b, k) => a + (b - a) * k, w = V3(), w2 = V3();
+    const fiber = (p, q, bow) => { const m = p.clone().lerp(q, 0.5); m.y += bow * 0.12; m.z += bow * 0.05; const t = mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, m, q), 10, 0.007, 4), fibM); fib.add(t); };
+    return t => {
+      const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((a, i) => { if (u >= a) ph = i; });
+      const cond = ease(seg(u, 0.14, 0.32)), brk = ease(seg(u, 0.24, 0.36)), spin = ease(seg(u, 0.24, 0.4)), line = ease(seg(u, 0.38, 0.52)), sep = ease(seg(u, 0.56, 0.72)), re = ease(seg(u, 0.74, 0.86)), pl = ease(seg(u, 0.76, 0.96));
+      drift.forEach(([o, p0, k]) => { o.position.set(p0.x + 0.03 * Math.sin(t * 0.5 + k), p0.y + 0.025 * Math.cos(t * 0.4 + k), p0.z); o.rotation.y += 0.002; });
+      // interphase: the nucleus whole; prophase: the threads thicken into chromosomes and the envelope breaks
+      nucG.visible = brk < 0.02; env.material.opacity = 0.42; chrT.visible = cond < 0.6; chrM.forEach(m => m.opacity = 1 - cond / 0.6); nucl.scale.setScalar(Math.max(0.01, 1 - cond));
+      frag.forEach(([f, n]) => { f.visible = brk > 0.02 && brk < 0.99; f.position.copy(n).multiplyScalar(0.25 * brk); f.material.opacity = 0.5 * (1 - brk); });
+      nn.forEach(g => { g.visible = re > 0.02; g.scale.setScalar(0.3 + 0.7 * re); });
+      poleCaps.forEach(p => { p.visible = spin > 0.02 && re < 0.98; p.material.opacity = 0.35 * spin * (1 - re); });
+      plate.visible = pl > 0; pv.forEach(v => { v.visible = pl * 1.15 > v.userData.r && pl < 0.995; }); pwall.visible = pl > 0.7; pwall.scale.set(1, Math.max(0.01, seg(pl, 0.7, 1)), Math.max(0.01, seg(pl, 0.7, 1)));
+      while (fib.children.length) { const c = fib.children.pop(); c.geometry.dispose(); }
+      ch.forEach(o => { const show = cond > 0.02 && re < 0.97; o.g.visible = show; if (!show) return;
+        const s0 = 0.35 + 0.65 * cond, fade = 1 - seg(re, 0.4, 1); o.g.scale.setScalar(s0 * (1 - 0.5 * re));
+        o.g.position.set(lerp(o.home.x, o.eq.x, line), lerp(o.home.y, o.eq.y, line), lerp(o.home.z, o.eq.z, line));
+        o.g.rotation.set(o.rot.x * (1 - line), o.rot.y * (1 - line), o.rot.z * (1 - line));
+        // anaphase: the sisters part towards the poles, their arms trailing back to the middle (a V with its point to the pole)
+        const dx = 1.0 * sep + 0.1 * re;
+        o.sis.forEach((sg, j) => { const sd = j ? 1 : -1; sg.position.x = sd * (0.055 + dx); const v = 0.75 * seg(sep, 0, 0.35) * (1 - re);
+          sg.userData.up.rotation.z = -sd * (0.18 * (1 - sep) + v * 1.0) ; sg.userData.dn.rotation.z = Math.PI + sd * (0.18 * (1 - sep) + v * 1.0);
+          sg.children.forEach(m => m.material.opacity = fade); });
+        o.kin.forEach((k, j) => { k.position.x = (j ? 1 : -1) * (0.1 + dx); k.visible = re < 0.5; });
+        if (spin > 0.1 && re < 0.7) { o.g.updateMatrixWorld(); o.kin.forEach((k, j) => { k.getWorldPosition(w); S.worldToLocal(w); const sd = j ? 1 : -1;
+          w2.set(sd * 1.28 * spin, w.y * 0.18, w.z * 0.18); fiber(w2, w.clone(), 0); }); } });
+      if (spin > 0.1 && re < 0.7) for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283, y = Math.sin(a) * 0.5, z = Math.cos(a) * 0.38; fiber(V3(-1.28 * spin, y * 0.25, z * 0.25), V3(1.28 * spin, y * 0.25, z * 0.25), Math.sin(a) * 3); }
+      fibM.opacity = 0.85 * spin * (1 - seg(re, 0, 0.7));
+      S.userData.step = ph; S.userData.badge = lab(P[ph]);
+    };
+  }
   function divide(S, A, meio) {
     const W = 2.8, H = 1.6, D = 1.2;
     const wall = rbox(W, H, D, 0.2, M('#9bd27e', { transparent: true, opacity: 0.5, side: THREE.BackSide, depthWrite: false, clearcoat: 0 })); S.add(wall);
@@ -830,7 +1037,7 @@ function plantStage(lab, opt = {}) {
   function frame(now) {
     requestAnimationFrame(frame); if (!el || !vis || !el.isConnected || !root) return;
     const tt = (now - t0) / 1000; if (upd) upd(calm ? 3 : tt);
-    if (flat || cutK != null) root.rotation.y = 0; else if (!held || (held > 1 && now - held > 5000)) { held = 0; root.rotation.y = 0.3 * Math.sin(tt * 0.25); }
+    if (flat || cutK != null) root.rotation.y = 0; else if (root.userData.still) root.rotation.y = 0; else if (!held || (held > 1 && now - held > 5000)) { held = 0; root.rotation.y = 0.3 * Math.sin(tt * 0.25); }
     const C = flat ? ocam : cam; if (!flat) ctl.update(); r.render(scene, C);
     const st = root.userData.step; if (st !== undefined && st !== lastStep) { lastStep = st; if (opt.onStep) opt.onStep(st); }
     const w = el.clientWidth, h = el.clientHeight; root.updateMatrixWorld();
