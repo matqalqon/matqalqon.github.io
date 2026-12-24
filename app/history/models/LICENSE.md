@@ -51,6 +51,7 @@ CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each frame has a
 | file | what | author | licence | source |
 |---|---|---|---|---|
 | `p_tomyris.js` | Queen Tomyris, fresco from the Cycle of Famous Men and Women (c. 1450), Uffizi | Andrea del Castagno | public domain | https://commons.wikimedia.org/wiki/File:Tomyris-Castagno.jpg |
+| `p_shirak.js` | The Kyzylkum desert, 9 October 2024 | PLBechly | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kyzyl_Kum_Desert.jpg |
 | `p_spitamen.js` | The Zarafshan river near Panjakent, 4 September 2025 | Petar Milošević | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Река_Зеравшан_возле_города_Пенджикент_(river_Zarafshon_by_Panjakent).jpg |
 | `p_jalal.js` | Jalal al-Din crossing the Indus, escaping Chinggis Khan; a page of the Chingiznama (1596–1600), British Museum 1980,0512,0.9 | Banwari Khurd, Dharm Das | public domain | https://commons.wikimedia.org/wiki/File:Jalal_al-Din_Khwarazm-Shah_crossing_the_rapid_Indus_river,_escaping_Chinggis_Khan_and_his_army.jpg |
 | `p_temur.js` | The Gur-e Amir mausoleum, Samarkand | Iaa2023 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Amir_Temur_maqbarasi_01.jpg |
