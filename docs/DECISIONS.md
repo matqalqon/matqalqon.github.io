@@ -491,3 +491,18 @@ The constraints behind most choices:
   animation clip (the skinned mesh did not draw reliably on the map, so the pose is baked); a cartoon conference-room model (too
   toy-like).
 - **Expected result:** scenes that read at a glance, with no repeats, light and close enough to see the routes and labels.
+
+## Globallashuv without maps: six new designs and four more models (2026-12-24)
+- **What:** the map scenes of Globallashuv are replaced (`hist_styles.js`): `cards` (flag cards dealt on a round baize table,
+  glob2 and glob8), `passport` (visa stamps pressed into an open passport, glob5 and glob6), `post` (letters flown into the
+  pigeonholes of a post office, glob7 and glob12), `jigsaw` (flag pieces clicked into a tray, glob9 and glob13), `route` (one
+  railway west to east, a station with a big flag for each country, the CHS2 locomotive and passenger cars running the step's
+  stretch, glob14 and glob15) and `aral` (a cut-open diorama of the Aral basin: the rivers feed it, then turn into cotton fields,
+  the water drops and the fishing boat is left on the dry seabed, glob10). glob1 and glob9 swap their bubble charts for `board`
+  and `rank`. The port of glob5 is rebuilt with real CC BY models from Sketchfab: a ship-to-shore crane, a container ship and
+  sea containers; the Aral uses a rusty fishing boat (all credited in `app/history/models/LICENSE.md`).
+- **Why:** the teacher: "stop using maps... NO MAPS EVER AGAIN"; the gears were "not needed, make some kind of route"; the first
+  Aral shore looked like "a swimming pool"; the port was "too simple".
+- **Alternatives:** more map looks (rejected by the teacher); gears for the corridors (rejected); a flat shore for the Aral (looked
+  like a pool).
+- **Expected result:** no scene of the course is a map, and no design appears more than twice (`styles()` checks it).
