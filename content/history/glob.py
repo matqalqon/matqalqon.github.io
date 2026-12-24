@@ -2101,8 +2101,8 @@ TOPICS.sort(key=lambda t: int(t['id'][4:]))
 STYLES = styles(TOPICS, {
     # owner 2026-12-24: "NO MAPS EVER AGAIN": cards, a passport, a post office, a jigsaw, a railway route and a cut-open Aral diorama replace the maps
     'glob1': ['study', 'compass', 'board'],     'glob2': ['cards', 'calendar'],     'glob3': ['flights', 'city'],
-    'glob4': ['assembly', 'coins'],             'glob5': ['port', 'passport'],      'glob6': ['cash', 'passport'],
-    'glob7': ['post', 'gallery'],            'glob8': ['cards', 'jars'],           'glob9': ['jigsaw', 'rank', 'helix'],
-    'glob10': ['council', 'aral'],             'glob11': ['heritage', 'donut'],       'glob12': ['book', 'post', 'bridge'],
-    'glob13': ['jigsaw', 'city', 'stones'],   'glob14': ['route', 'tree'],        'glob15': ['route', 'bars', 'pillars'],
+    'glob4': ['assembly', 'coins'],             'glob5': ['terminal', 'passport'],      'glob6': ['cash', 'passport'],
+    'glob7': ['post', 'gallery'],            'glob8': ['loom', 'jars'],           'glob9': ['tea', 'hglass', 'helix'],
+    'glob10': ['summit', 'aral'],             'glob11': ['tiles', 'donut'],       'glob12': ['book', 'post', 'bridge'],
+    'glob13': ['yurt', 'city', 'stones'],   'glob14': ['freight', 'tree'],        'glob15': ['amudarya', 'bars', 'pillars'],
 })

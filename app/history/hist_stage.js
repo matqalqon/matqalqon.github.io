@@ -1289,7 +1289,7 @@ function histStage(o) {
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
   }
   const api = {
-    mount, get n() { return SC ? SC.n : 0; }, get i() { return cur; },
+    mount, get n() { return SC ? SC.n : 0; }, get i() { return cur; }, get info() { return { calls: R.info.render.calls, tris: R.info.render.triangles, geo: R.info.memory.geometries, tex: R.info.memory.textures, cost, pr: R.getPixelRatio() }; },
     go(i, dur) { if (!SC) return; i = clamp(i, 0, SC.n - 1); cur = i; SC.go(i, dur == null ? 1500 : dur); draw2D(i); if (o.onStep) o.onStep(i, SC.n); },
     relabel() { if (SC && box) { const sc = box.__sc; if (sc) { const i = cur; mount(box, sc); api.go(i, 0); } } },
     stop

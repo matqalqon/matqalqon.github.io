@@ -22,16 +22,11 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | sprout.js | Seed | alecz1k | https://sketchfab.com/3d-models/seed-5f247d832906402fb71c4af5cba5843d |
 | kalon.js | Minaret Kalon of Bukhara (simplified, untextured; coloured as baked brick in the page) | antoine.moulin | https://sketchfab.com/3d-models/minaret-kalon-of-bukhara-27153e5e640a4bb39ad202535ae8a684 |
 | cashb.js | Cash bundle | Vincent.Corleone | https://sketchfab.com/3d-models/cash-bundle-19c1558f1bbb403b943f338a9a70da89 |
-| rtable.js | Conference Round Table OBJ | fabiantasama | https://sketchfab.com/3d-models/conference-round-table-obj-2d06097495ec4d1faf6387ca34555f0a |
-| ochair.js | Office Chair | Schmoldt5000 | https://sketchfab.com/3d-models/office-chair-41e7d38948654233837e6af281403493 |
 | dove.js | Dove Bird Rigged (recoloured white in the page) | FourthGreen | https://sketchfab.com/3d-models/dove-bird-rigged-6b91be2a28fb4404a2d57d5ca98bd4dc |
 | jclass.js | Modular Classroom Preview (simplified) | lazarys | https://sketchfab.com/3d-models/modular-classroom-preview-3ecfa670dbd946ec80b49d7df74ab453 |
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |
 | pcar.js | Passenger Car(Rail) | Lyskilde | https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88 |
-| stscrane.js | Ship To Shore Crane | JakeBradley | https://sketchfab.com/3d-models/ship-to-shore-crane-401069fccf814da7a4f9ce5a51487548 |
-| cship.js | Container Ship | LavaWave | https://sketchfab.com/3d-models/container-ship-4f7cf10593824061bfe2e36ffd823cde |
-| scont.js | Sea container - Low Poly | Mozhet_Moroz | https://sketchfab.com/3d-models/sea-container-low-poly-979114d6e1754f5591735ef3e5e203d4 |
 | rboat.js | Low Poly Old Rusty Fishing Boat | Ottto3d | https://sketchfab.com/3d-models/low-poly-old-rusty-fishing-boat-3713c37983ea4c04b87fe173e2631b76 |
 | station.js | Station Sablino Building | romeocharlie | https://sketchfab.com/3d-models/station-sablino-building-c7718beabdd84ac58ef3a7baf2337e1f |
 | crane.js | Tower crane KB-674 | Randonavt | https://sketchfab.com/3d-models/tower-crane-kb-674-0667cfae11e44969978ab28eea512d84 |
@@ -42,6 +37,16 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | vroom.js | VINTAGE LIVING ROOM | Oxygen3D | https://sketchfab.com/3d-models/vintage-living-room-5b1e818587aa4a66b726d5a3f8c43736 |
 | dlamp.js | vintage desk lamp | Noah | https://sketchfab.com/3d-models/vintage-desk-lamp-b8e13a49528e4231a0512bb5f18f07e5 |
 | dcup.js | Cup of Coffee | JoeDev | https://sketchfab.com/3d-models/cup-of-coffee-294c5f6a0dc94b808340c0b6654bcae5 |
+| semitruck.js | Yellow semi-truck with trailer | Chenzoss | https://sketchfab.com/3d-models/ee0a8763bd8941f1bc546b43332d4001 |
+| cwagon.js | Train carriage with storage container | brendanwood872 | https://sketchfab.com/3d-models/c8fdea645b324b5ead6c01b1d48c33d3 |
+| cship2.js | Container Ship | RM02 | https://sketchfab.com/3d-models/aaa41cca946b4a08bc08cf692b7757be |
+| pcrane.js | Port crane "Sokol" | Domender | https://sketchfab.com/3d-models/4964eaa7634e47c9bac4c2a74fa91c20 |
+| vl80.js | Electric Freight Locomotive (one VL80 of the model's sections is used) | fabirbige | https://sketchfab.com/3d-models/electric-freight-locomotive-c6defdc4fa134923aab8591a42bb918a |
+| teapot.js | Teapot | dendromery | https://sketchfab.com/3d-models/720803dc59a54590be644537b462befa |
+| piyola.js | Tea_bowl (glazed here in a blue cotton pattern) | _zoon_ | https://sketchfab.com/3d-models/a670a16c94e941158541d959a5960891 |
+| bcarpet.js | Tekeh Bukhara Carpet | mfb64 | https://sketchfab.com/3d-models/ef1d1b09eee740b6914aaf67cfd0d327 |
+| hglass.js | Hourglass (its sand is drawn by the scene) | natcrab | https://sketchfab.com/3d-models/59538eb3cf054896b3aa97249746a53c |
+| lchair.js | Leather Office Chair - Low Polygon / Game Ready (one of the two chairs) | Renend Studio | https://sketchfab.com/3d-models/leather-office-chair-low-polygon-game-ready-aee7ef0361b848d6b66bd3588fc2190c |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 
