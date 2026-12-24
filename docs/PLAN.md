@@ -327,6 +327,24 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [ ] yot.10 gallery (Wikimedia Commons answers 429, too many requests, 2026-12-24; retry later): softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
 
+### Work queue (2026-12-24, the teacher's batch 11: YOT, the body, Globallashuv, Physics and three reference videos)
+- [x] YOT 1–12: sky and stick, Russian words, the flag in its medallion, a sharp calendar torn page by page (no pens), the chosen
+  region lit and the rest dimmed, a faster election, six more reforms (marked "beyond the lecture" for the teacher), a closer
+  timeline, the partner countries on the globe (flags and territories, no names), the tower storey by storey with the rank board
+  ("146-o'rin"), archers that shoot, chalk arrows that keep off the text, a seed planted that grows into a pomegranate tree.
+- [x] Body: the briefs and the bra cover properly at the back and the front.
+- [x] Physics: Play starts the step at once; the camera stands in front of the book like the reference videos, framed on the
+  apparatus; hovering a numbered part shows what it is and does (57 parts, three languages); the energy ball finishes its run;
+  results are printed in a NATIJA card, not over the apparatus; glowing current in clear wires, glowing liquids that tint the
+  paper, each apparatus drawn first as a pencil outline then filled in; a green banker's lamp on the desk behind the book.
+- [ ] Physics, every lecture remade like the reference videos (bigger apparatus on the page, the result shown by an instrument,
+  "Speed: N× slower" and an instruction line on the page). new3jcn.com and glowscript.org could not be opened from here (the
+  network does not allow them); GlowScript's code is MIT, its ideas may be used.
+- [ ] Body: the stray part at the neck, lag, specialists shown without skin and each with its own organs, the male chest, the
+  male genitals like the reference.
+- [ ] Globallashuv 1–15: the batch of 32 photos (neighbours load, compass, bubbles, views, airport and city, parliament with join
+  years, port and map, money, flags, signs, castle, heritage one by one, soil strata, repeated designs).
+
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
 - [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each

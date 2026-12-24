@@ -17,6 +17,9 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | soldier.js | Lowpolymodelsoldier@walking In Place | Creative Mango | https://sketchfab.com/3d-models/lowpolymodelsoldierwalking-in-place-68e372d61fdf4db3931a77bea2565015 |
 | horse.js | Toon Horse with Saddle (Rigged, Animated) | flairetic | https://sketchfab.com/3d-models/toon-horse-with-saddle-rigged-animated-db8fe38f93cb48e7a5c9df446a105f7a |
 | tree.js | Petiolate oak tree | Georgeous | https://sketchfab.com/3d-models/petiolate-oak-tree-748ebed1c5f244bb8f470c4ad5557431 |
+| ftree.js | Realistic Tree Models For Games | MegaTree | https://sketchfab.com/3d-models/realistic-tree-models-for-games-b27168d5dbee4abe878d46aa045d1ddc |
+| pomegranate.js | Pomegranate (Game Ready / 2K PBR) | meerschaumdigital | https://sketchfab.com/3d-models/pomegranate-game-ready-2k-pbr-e4ce3bc6797b49159d2777bf9370eee0 |
+| sprout.js | Seed | alecz1k | https://sketchfab.com/3d-models/seed-5f247d832906402fb71c4af5cba5843d |
 | kalon.js | Minaret Kalon of Bukhara (simplified, untextured; coloured as baked brick in the page) | antoine.moulin | https://sketchfab.com/3d-models/minaret-kalon-of-bukhara-27153e5e640a4bb39ad202535ae8a684 |
 | jclass.js | Modular Classroom Preview (simplified) | lazarys | https://sketchfab.com/3d-models/modular-classroom-preview-3ecfa670dbd946ec80b49d7df74ab453 |
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
@@ -31,7 +34,6 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | vroom.js | VINTAGE LIVING ROOM | Oxygen3D | https://sketchfab.com/3d-models/vintage-living-room-5b1e818587aa4a66b726d5a3f8c43736 |
 | dlamp.js | vintage desk lamp | Noah | https://sketchfab.com/3d-models/vintage-desk-lamp-b8e13a49528e4231a0512bb5f18f07e5 |
 | dcup.js | Cup of Coffee | JoeDev | https://sketchfab.com/3d-models/cup-of-coffee-294c5f6a0dc94b808340c0b6654bcae5 |
-| dpen.js | Fountain Pens | Kai Xiang | https://sketchfab.com/3d-models/fountain-pens-48de5fd3726d4792a474cb9781549155 |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 

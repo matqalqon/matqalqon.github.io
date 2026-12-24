@@ -357,7 +357,7 @@ T(id='yot2', ic='🏛️',
          "In the 18th century three states took shape: the Emirate of Bukhara and the Khanates of Khiva and Kokand. In the second half "
          "of the 19th century the Russian Empire conquered them."), ic='🏰', col='#6d597a'),
       EV("1991", L("Mustaqil O'zbekiston", "Независимый Узбекистан", "Independent Uzbekistan"),
-         L("1991 yil 31 avgustda O'zbekistonning davlat mustaqilligi e'lon qilindi; 1 sentyabr - Mustaqillik kuni. 1992 yil 8 dekabrda "
+         L("1991 yil 31 avgustda O'zbekistonning davlat mustaqilligi e'lon qilindi; 1 sentabr - Mustaqillik kuni. 1992 yil 8 dekabrda "
          "Konstitutsiya qabul qilindi. Shu tariqa 3000 yillik davlatchilik an'analari yangi bosqichga ko'tarildi.",
          "31 августа 1991 г. провозглашена государственная независимость Узбекистана; 1 сентября — День независимости. 8 декабря 1992 г. "
          "принята Конституция. Так трёхтысячелетние традиции государственности вышли на новый этап.",
@@ -1137,6 +1137,51 @@ T(id='yot6', ic='🏭',
            L("Ma'ruzadan tashqari: Toshkent - Samarqand yo'nalishida Talgo 250 poyezdlari, soatiga 250 km gacha.",
              "Вне лекции: поезда Talgo 250 на линии Ташкент — Самарканд, до 250 км/ч.",
              "Beyond the lecture: Talgo 250 trains on the Tashkent - Samarkand line, up to 250 km/h."), '🚄', '#1d6fa5'),
+        # owner 2026-12-24: "where are the other reforms that happened and are still happening? Add the important ones". All beyond the
+        # lecture, from the decrees and reports named in each text (teacher to check)
+        EV('2017.09.05', L("Valyuta erkinlashtirildi", "Либерализация валюты", "The currency set free"),
+           L("Ma'ruzadan tashqari: Prezidentning 2017 yil 2 sentabrdagi PF-5177-son Farmoni bilan 5 sentabrdan so'mni xorijiy valyutaga erkin almashtirish "
+             "boshlandi: korxona va fuqarolar valyutani bankda bozor kursida sotib oladi va sotadi, \"qora bozor\" kursi bilan rasmiy kurs orasidagi farq yo'qoldi.",
+             "Вне лекции: Указом Президента УП-5177 от 2 сентября 2017 года с 5 сентября введена свободная конвертация сума: предприятия и граждане "
+             "покупают и продают валюту в банках по рыночному курсу, разрыв между «чёрным» и официальным курсом исчез.",
+             "Beyond the lecture: by Presidential Decree PF-5177 of 2 September 2017, from 5 September the som could be freely exchanged: firms and "
+             "citizens buy and sell currency at banks at the market rate, and the gap between the black-market and the official rate disappeared."), '💱', '#c9a227'),
+        EV('2019.01.01', L("Yangi soliq siyosati", "Новая налоговая политика", "A new tax policy"),
+           L("Ma'ruzadan tashqari: 2018 yil 29 iyundagi Soliq siyosatini takomillashtirish konsepsiyasi (PF-5468) bo'yicha 2019 yil 1 yanvardan jismoniy "
+             "shaxslar daromad solig'i yagona 12 foiz stavkaga o'tdi, ish haqidan olinadigan to'lovlar kamaydi; 2020 yil 1 yanvardan yangi Soliq kodeksi amal qiladi.",
+             "Вне лекции: по Концепции совершенствования налоговой политики от 29 июня 2018 года (УП-5468) с 1 января 2019 года налог на доходы физических "
+             "лиц стал единым — 12%, нагрузка на зарплату снизилась; с 1 января 2020 года действует новый Налоговый кодекс.",
+             "Beyond the lecture: under the Concept for improving tax policy of 29 June 2018 (PF-5468), from 1 January 2019 personal income tax became a "
+             "single 12% rate and the charges on wages fell; a new Tax Code has been in force since 1 January 2020."), '🧾', '#7c5cff'),
+        EV('2020.03.06', L("Paxta uchun davlat buyurtmasi bekor", "Отменён госзаказ на хлопок", "No more state orders for cotton"),
+           L("Ma'ruzadan tashqari: 2020 yil 6 martdagi Prezident Farmoni bilan 2020 yil hosilidan paxta xomashyosi yetishtirishda davlat buyurtmasi va "
+             "majburiy reja bekor qilindi: fermer va klasterlar paxtani bozor narxida sotadi (farmon raqamini o'qituvchi tekshirsin).",
+             "Вне лекции: Указом Президента от 6 марта 2020 года с урожая 2020 года отменены государственный заказ и обязательный план на хлопок-сырец: "
+             "фермеры и кластеры продают хлопок по рыночной цене (номер указа — проверить преподавателю).",
+             "Beyond the lecture: by a Presidential Decree of 6 March 2020, from the 2020 harvest the state order and the compulsory plan for raw cotton "
+             "were abolished: farmers and clusters sell cotton at the market price (the decree's number is for the teacher to check)."), '🌱', '#13a58a'),
+        EV('2022.01.28', L("Taraqqiyot strategiyasi 2022-2026", "Стратегия развития 2022–2026", "The 2022-2026 Development Strategy"),
+           L("Ma'ruzadan tashqari: Prezidentning 2022 yil 28 yanvardagi PF-60-son Farmoni bilan Yangi O'zbekistonning 2022-2026 yillarga mo'ljallangan "
+             "Taraqqiyot strategiyasi qabul qilindi: yetti ustuvor yo'nalish va 100 maqsad, jumladan aholi jon boshiga daromadni oshirish va kambag'allikni qisqartirish.",
+             "Вне лекции: Указом Президента УП-60 от 28 января 2022 года принята Стратегия развития Нового Узбекистана на 2022–2026 годы: семь "
+             "приоритетных направлений и 100 целей, в том числе рост доходов на душу населения и сокращение бедности.",
+             "Beyond the lecture: by Presidential Decree PF-60 of 28 January 2022 the Development Strategy of New Uzbekistan for 2022-2026 was adopted: "
+             "seven priority areas and 100 goals, among them higher income per person and less poverty."), '🧭', '#1d6fa5'),
+        EV('2022.03.01', L("Paxtada majburiy mehnat yo'q", "Хлопок без принудительного труда", "Cotton without forced labour"),
+           L("Ma'ruzadan tashqari: Xalqaro mehnat tashkiloti 2022 yil 1 martdagi hisobotida 2021 yilgi paxta yig'im-terimida tizimli majburiy va bolalar "
+             "mehnati bo'lmaganini e'lon qildi; shu oyda \"Paxta kampaniyasi\" O'zbekiston paxtasiga qarshi boykotni to'xtatdi.",
+             "Вне лекции: Международная организация труда в отчёте от 1 марта 2022 года объявила, что в сборе хлопка 2021 года не было системного "
+             "принудительного и детского труда; в том же месяце «Хлопковая кампания» прекратила бойкот узбекского хлопка.",
+             "Beyond the lecture: in its report of 1 March 2022 the International Labour Organization found no systemic forced or child labour in the "
+             "2021 cotton harvest; that month the Cotton Campaign ended its boycott of Uzbek cotton."), '🤝', '#e05d7b'),
+        EV('2023.09.11', L("\"O'zbekiston - 2030\" strategiyasi", "Стратегия «Узбекистан — 2030»", "The Uzbekistan-2030 strategy"),
+           L("Ma'ruzadan tashqari: Prezidentning 2023 yil 11 sentabrdagi PF-158-son Farmoni bilan \"O'zbekiston - 2030\" strategiyasi qabul qilindi: "
+             "islohotlar endi 2030 yilgacha bo'lgan maqsadlar bilan davom etmoqda - iqtisodiyotni ikki barobar oshirish, ta'lim, sog'liqni saqlash, "
+             "toza energiya va ekologiya.",
+             "Вне лекции: Указом Президента УП-158 от 11 сентября 2023 года принята стратегия «Узбекистан — 2030»: реформы продолжаются с целями до "
+             "2030 года — удвоение экономики, образование, здравоохранение, чистая энергия и экология.",
+             "Beyond the lecture: by Presidential Decree PF-158 of 11 September 2023 the Uzbekistan-2030 strategy was adopted: the reforms go on with "
+             "goals up to 2030, among them doubling the economy, education, health care, clean energy and the environment."), '🎯', '#ff8a3d'),
       ]),
   ],
   quiz=[
@@ -1335,7 +1380,7 @@ T(id='yot7', ic='🕌',
              "The capital Tashkent's 2200th anniversary was celebrated, recognised by UNESCO. Since ancient times the city has been a key stop on the Great Silk Road."), '🏙️', '#13a58a'),
       ]),
       BARS(L("medal", "медали", "medals"), [(L("Oltin", "Золото", "Gold"), 15), (L("Kumush", "Серебро", "Silver"), 12), (L("Bronza", "Бронза", "Bronze"), 24)], [
-        ST(L("Pusan-2002: oltin", "Пусан-2002: золото", "Busan 2002: gold"), L("XIV Osiyo o'yinlari 2002 yil 29 sentyabr - 14 oktyabrda Janubiy Koreyaning Pusan shahrida o'tdi. O'zbekiston sportchilari 15 ta oltin medal oldi.",
+        ST(L("Pusan-2002: oltin", "Пусан-2002: золото", "Busan 2002: gold"), L("XIV Osiyo o'yinlari 2002 yil 29 sentabr - 14 oktyabrda Janubiy Koreyaning Pusan shahrida o'tdi. O'zbekiston sportchilari 15 ta oltin medal oldi.",
            "XIV Азиатские игры прошли 29 сентября - 14 октября 2002 года в Пусане (Южная Корея). Спортсмены Узбекистана завоевали 15 золотых медалей.",
            "The 14th Asian Games were held in Busan, South Korea, from 29 September to 14 October 2002. Uzbekistan's athletes won 15 gold medals."), on=[0]),
         ST(L("Kumush va bronza", "Серебро и бронза", "Silver and bronze"), L("Oltinlardan tashqari 12 ta kumush va 24 ta bronza medal: har bir medal - sportchining yillar davomidagi mehnati va mamlakat sporti rivojining natijasi.",
@@ -1541,14 +1586,18 @@ T(id='yot8', ic='🌐',
            # the 15 members of the EU in 1996 (after the 1995 enlargement), all lit; Brussels is the seat of its institutions
            hi=dict({'UZB': '#13a58a'}, **{c: '#1d6fa5' for c in _EU15}),
            pins=[(11.25, 43.77, L("Florensiya", "Флоренция", "Florence")), (4.35, 50.85, L("Bryussel (YeI)", "Брюссель (ЕС)", "Brussels (EU)"))], arcs=[_arc(11.25, 43.77)], focus=(25, 48, 1.3)),
-        ST(L("Natija: 120 dan ortiq davlat", "Итог: более 120 государств", "The result: over 120 states"), L("O'zbekistonni 120 dan ortiq davlat tan oldi - Yevropa va Osiyodan tortib Afrika (Misr, Jazoir, Marokash, Tunis, Liviya, Nigeriya, JAR), Amerika (AQSh, Kanada, Braziliya) va Okeaniyagacha (Avstraliya, Yangi Zelandiya). Toshkentda 43 elchixona; O'zbekiston 140 mamlakat bilan savdo qiladi.",
-           "Узбекистан признали более 120 государств — от Европы и Азии до Африки (Египет, Алжир, Марокко, Тунис, Ливия, Нигерия, ЮАР), Америки (США, Канада, Бразилия) и Океании (Австралия, Новая Зеландия). В Ташкенте 43 посольства; Узбекистан торгует со 140 странами.",
-           "Over 120 states recognised Uzbekistan, from Europe and Asia to Africa (Egypt, Algeria, Morocco, Tunisia, Libya, Nigeria, South Africa), the Americas (USA, Canada, Brazil) and Oceania (Australia, New Zealand). 43 embassies in Tashkent; Uzbekistan trades with 140 countries."),
+        ST(L("Natija: 120 dan ortiq davlat", "Итог: более 120 государств", "The result: over 120 states"), L("O'zbekistonni 120 dan ortiq davlat tan oldi - qo'shni Markaziy Osiyo respublikalari (Qozog'iston, Qirg'iziston, Tojikiston, Turkmaniston) va Mo'g'uliston, arab davlatlari (Saudiya Arabistoni, BAA, Qatar, Quvayt, Ummon, Iordaniya), Yevropaning ko'plab davlatlari, Osiyodan tortib Afrika (Misr, Jazoir, Marokash, Tunis, Liviya, Nigeriya, JAR), Amerika (AQSh, Kanada, Braziliya) va Okeaniyagacha (Avstraliya, Yangi Zelandiya). Toshkentda 43 elchixona; O'zbekiston 140 mamlakat bilan savdo qiladi.",
+           "Узбекистан признали более 120 государств — соседние республики Центральной Азии (Казахстан, Кыргызстан, Таджикистан, Туркменистан) и Монголия, арабские государства (Саудовская Аравия, ОАЭ, Катар, Кувейт, Оман, Иордания), многие страны Европы, от Азии до Африки (Египет, Алжир, Марокко, Тунис, Ливия, Нигерия, ЮАР), Америки (США, Канада, Бразилия) и Океании (Австралия, Новая Зеландия). В Ташкенте 43 посольства; Узбекистан торгует со 140 странами.",
+           "Over 120 states recognised Uzbekistan: its Central Asian neighbours (Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan) and Mongolia, the Arab states (Saudi Arabia, the UAE, Qatar, Kuwait, Oman, Jordan), many countries of Europe, and from Asia to Africa (Egypt, Algeria, Morocco, Tunisia, Libya, Nigeria, South Africa), the Americas (USA, Canada, Brazil) and Oceania (Australia, New Zealand). 43 embassies in Tashkent; Uzbekistan trades with 140 countries."),
            # owner 2026-12-23: Africa and Oceania were missing. The countries named are examples of states with diplomatic relations with
            # Uzbekistan (teacher: please check the list against the lecture / the Foreign Ministry's list).
            hi={'UZB': '#13a58a', 'TUR': '#e05d7b', 'CHN': '#ff8a3d', 'KOR': '#7c5cff', 'USA': '#1d6fa5', 'DEU': '#c9a227', 'FRA': '#c9a227', 'GBR': '#c9a227', 'JPN': '#e05d7b', 'ITA': '#1d6fa5', 'RUS': '#3a7d44', 'IND': '#3a7d44', 'PAK': '#3a7d44', 'IRN': '#3a7d44',
-               'EGY': '#e9a23b', 'DZA': '#e9a23b', 'MAR': '#e9a23b', 'TUN': '#e9a23b', 'LBY': '#e9a23b', 'NGA': '#e9a23b', 'ZAF': '#e9a23b', 'CAN': '#1d6fa5', 'BRA': '#43aa8b', 'AUS': '#ff7aa8', 'NZL': '#ff7aa8'},
-           focus=(60, 35, 0.7)),
+               'EGY': '#e9a23b', 'DZA': '#e9a23b', 'MAR': '#e9a23b', 'TUN': '#e9a23b', 'LBY': '#e9a23b', 'NGA': '#e9a23b', 'ZAF': '#e9a23b', 'CAN': '#1d6fa5', 'BRA': '#43aa8b', 'AUS': '#ff7aa8', 'NZL': '#ff7aa8',
+               # owner 2026-12-24: the Central Asian neighbours, Mongolia, the Arab states and more of Europe as well
+               **{c: '#13a58a' for c in ['KAZ', 'KGZ', 'TJK', 'TKM', 'MNG', 'AZE', 'GEO']}, **{c: '#3a7d44' for c in ['SAU', 'ARE', 'QAT', 'KWT', 'OMN', 'BHR', 'JOR']},
+               **{c: '#1d6fa5' for c in ['ESP', 'NLD', 'BEL', 'AUT', 'CHE', 'POL', 'CZE', 'HUN', 'SWE', 'NOR', 'FIN', 'DNK', 'GRC', 'PRT', 'UKR', 'BLR', 'ROU', 'BGR', 'LVA', 'LTU', 'EST']},
+               **{c: '#ff8a3d' for c in ['MYS', 'IDN', 'VNM', 'THA', 'SGP', 'ISR', 'ARG', 'MEX']}},
+           focus=(58, 38, 1.05)),
       ]),
       SCH(nodes=[
         N('uz', L("O'zbekiston", "Узбекистан", "Uzbekistan"), 0, 0, '#13a58a', '🇺🇿'),
@@ -1723,18 +1772,23 @@ T(id='yot9', ic='📈',
              "of Uzbekistan in 2017-2021\". The draft was first put to public discussion. It was carried out through a state programme each year, and "
              "each year had a name: 2017 the \"Year of dialogue with the people and human interests\", 2018 the \"Year of support for active "
              "entrepreneurship, innovative ideas and technologies\". The building is the strategy: each storey is one area."), on=['c']),
-        ST(L("Davlat va huquq", "Государство и право", "State and law"),
+        # owner 2026-12-24: "building each storey should show one step of development at a time": one step per storey
+        ST(L("1-qavat: davlat va jamiyat qurilishi", "1-й этаж: государственное и общественное строительство", "Storey 1: building the state and society"),
            L("Birinchi qavat - davlat va jamiyat qurilishini takomillashtirish: parlament va siyosiy partiyalar rolini oshirish, davlat "
-             "boshqaruvini isloh qilish, odamlar bilan bevosita muloqot (Prezidentning virtual va Xalq qabulxonalari). Ikkinchisi - qonun "
-             "ustuvorligi va sud-huquq tizimi: sud mustaqilligi, fuqarolar huquqlarini kafolatli himoya qilish, korrupsiyaga qarshi kurash.",
+             "boshqaruvini isloh qilish, odamlar bilan bevosita muloqot (Prezidentning virtual va Xalq qabulxonalari).",
              "Первый этаж — совершенствование государственного и общественного строительства: рост роли парламента и политических партий, "
-             "реформа госуправления, прямой диалог с людьми (виртуальная и Народные приёмные Президента). Второй — верховенство закона и "
-             "судебно-правовая система: независимость суда, надёжная защита прав граждан, борьба с коррупцией.",
+             "реформа госуправления, прямой диалог с людьми (виртуальная и Народные приёмные Президента).",
              "The first storey is improving the building of the state and society: a larger role for parliament and political parties, reform of "
-             "public administration, direct dialogue with people (the President's virtual and People's reception offices). The second is the rule "
-             "of law and the courts: judicial independence, reliable protection of citizens' rights and the fight against corruption."), on=['c', 's1', 's2']),
-        ST(L("Iqtisodiyot", "Экономика", "The economy"),
-           L("Uchinchi qavat - iqtisodiyotni rivojlantirish va liberallashtirish. 2017 yil 5 sentyabrdan valyuta siyosati liberallashtirildi: "
+             "public administration, direct dialogue with people (the President's virtual and People's reception offices)."), on=['c', 's1']),
+        ST(L("2-qavat: qonun ustuvorligi va sud", "2-й этаж: верховенство закона и суд", "Storey 2: the rule of law and the courts"),
+           L("Ikkinchi qavat - qonun ustuvorligini ta'minlash va sud-huquq tizimini isloh qilish: sud mustaqilligi, fuqarolar huquqlarini "
+             "kafolatli himoya qilish, korrupsiyaga qarshi kurash.",
+             "Второй этаж — обеспечение верховенства закона и реформа судебно-правовой системы: независимость суда, надёжная защита прав граждан, "
+             "борьба с коррупцией.",
+             "The second storey is the rule of law and reform of the judicial system: judicial independence, reliable protection of citizens' rights "
+             "and the fight against corruption."), on=['c', 's1', 's2']),
+        ST(L("3-qavat: iqtisodiyot", "3-й этаж: экономика", "Storey 3: the economy"),
+           L("Uchinchi qavat - iqtisodiyotni rivojlantirish va liberallashtirish. 2017 yil 5 sentabrdan valyuta siyosati liberallashtirildi: "
              "so'm erkin almashtiriladigan bo'ldi, kurslar yagona bo'ldi. Soliq tizimi soddalashtirildi, tadbirkorlar uchun tekshiruvlar kamaytirildi, "
              "investitsiya muhiti yaxshilandi - \"Biznes yuritish\" reytingi shu yo'nalishning ko'zgusi.",
              "Третий этаж — развитие и либерализация экономики. С 5 сентября 2017 года либерализована валютная политика: сум стал свободно "
@@ -1743,19 +1797,26 @@ T(id='yot9', ic='📈',
              "The third storey is developing and liberalising the economy. From 5 September 2017 currency policy was liberalised: the sum became "
              "freely convertible and the exchange rates were unified. The tax system was simplified, inspections of businesses were cut and the "
              "investment climate improved, mirrored by the Doing Business rating."), on=['c', 's1', 's2', 's3']),
-        ST(L("Inson va xavfsizlik - yuqori qavatlar", "Человек и безопасность — верхние этажи", "People and security: the top storeys"),
-           L("To'rtinchi qavat - ijtimoiy soha: bandlik, daromadlar, sog'liqni saqlash, ta'lim, uy-joy. Beshinchisi - xavfsizlik, millatlararo "
-             "totuvlik, diniy bag'rikenglik va o'zaro manfaatli, ochiq tashqi siyosat, avvalo Markaziy Osiyo qo'shnilari bilan. 2021 yil - "
-             "\"Yoshlarni qo'llab-quvvatlash va aholi salomatligini mustahkamlash yili\" bilan strategiya yakunlandi; uning davomi - 2022 yil "
-             "28 yanvardagi PF-60-son farmon bilan qabul qilingan 2022-2026 yillarga mo'ljallangan Yangi O'zbekistonning taraqqiyot strategiyasi.",
-             "Четвёртый этаж — социальная сфера: занятость, доходы, здравоохранение, образование, жильё. Пятый — безопасность, межнациональное "
-             "согласие, религиозная толерантность и взаимовыгодная открытая внешняя политика, прежде всего с соседями по Центральной Азии. "
-             "2021 год — «Год поддержки молодёжи и укрепления здоровья населения» — завершил стратегию; её продолжение — Стратегия развития "
-             "Нового Узбекистана на 2022–2026 годы, принятая указом УП-60 от 28 января 2022 года.",
-             "The fourth storey is the social sphere: jobs, incomes, health care, education and housing. The fifth is security, interethnic harmony, "
-             "religious tolerance and an open foreign policy of mutual benefit, first of all with the Central Asian neighbours. 2021, the \"Year of "
-             "support for young people and strengthening public health\", completed the strategy; it was followed by the Development Strategy of "
-             "New Uzbekistan for 2022-2026, adopted by decree UP-60 of 28 January 2022."), on=['c', 's1', 's2', 's3', 's4', 's5']),
+        ST(L("4-qavat: ijtimoiy soha", "4-й этаж: социальная сфера", "Storey 4: the social sphere"),
+           L("To'rtinchi qavat - ijtimoiy sohani rivojlantirish: aholi bandligi va real daromadlarini oshirish, sog'liqni saqlash, ta'lim, "
+             "arzon uy-joy, yoshlar va ayollarni qo'llab-quvvatlash.",
+             "Четвёртый этаж — развитие социальной сферы: занятость и реальные доходы населения, здравоохранение, образование, доступное жильё, "
+             "поддержка молодёжи и женщин.",
+             "The fourth storey is the social sphere: jobs and people's real incomes, health care, education, affordable housing, and support for "
+             "young people and women."), on=['c', 's1', 's2', 's3', 's4']),
+        ST(L("5-qavat: xavfsizlik va tashqi siyosat", "5-й этаж: безопасность и внешняя политика", "Storey 5: security and foreign policy"),
+           L("Beshinchi qavat - xavfsizlik, millatlararo totuvlik, diniy bag'rikenglik va o'zaro manfaatli, ochiq tashqi siyosat, avvalo Markaziy "
+             "Osiyo qo'shnilari bilan. 2021 yil - \"Yoshlarni qo'llab-quvvatlash va aholi salomatligini mustahkamlash yili\" bilan strategiya "
+             "yakunlandi; uning davomi - 2022 yil 28 yanvardagi PF-60-son farmon bilan qabul qilingan 2022-2026 yillarga mo'ljallangan Yangi "
+             "O'zbekistonning taraqqiyot strategiyasi. Bino tayyor: besh qavatning hammasi bir poydevorda turadi.",
+             "Пятый этаж — безопасность, межнациональное согласие, религиозная толерантность и взаимовыгодная открытая внешняя политика, прежде "
+             "всего с соседями по Центральной Азии. 2021 год — «Год поддержки молодёжи и укрепления здоровья населения» — завершил стратегию; её "
+             "продолжение — Стратегия развития Нового Узбекистана на 2022–2026 годы, принятая указом УП-60 от 28 января 2022 года. Здание готово: "
+             "все пять этажей стоят на одном фундаменте.",
+             "The fifth storey is security, interethnic harmony, religious tolerance and an open foreign policy of mutual benefit, first of all with "
+             "the Central Asian neighbours. 2021, the \"Year of support for young people and strengthening public health\", completed the strategy; "
+             "it was followed by the Development Strategy of New Uzbekistan for 2022-2026, adopted by decree UP-60 of 28 January 2022. The building "
+             "is finished: all five storeys stand on one foundation."), on=['c', 's1', 's2', 's3', 's4', 's5']),
       ]),
       BARS(L("o'rin (kichik - yaxshi)", "место (меньше — лучше)", "rank (lower is better)"),
            [(L("Taxminan 2013", "Около 2013", "About 2013"), 146), (L("2018 boshi", "Начало 2018", "Early 2018"), 76), (L("Doing Business 2020", "Doing Business 2020", "Doing Business 2020"), 69)], [
@@ -1763,9 +1824,9 @@ T(id='yot9', ic='📈',
            "Пять лет назад — 146-е место.", "Five years earlier, 146th."), on=[0]),
         ST(L("76-o'rin", "76-е место", "76th"), L("2018 yil 5 fevraldagi qarorda qayd etilgan: 70 pog'ona yuqoriga.", "Отмечено в постановлении от 5 февраля 2018: на 70 позиций выше.",
            "Noted in the decision of 5 February 2018: 70 places up."), on=[0, 1]),
-        ST(L("69-o'rin", "69-е место", "69th"), L("Ma'ruzadan tashqari: \"Doing Business 2020\" hisoboti. Ustun qancha past bo'lsa, o'rin shuncha yaxshi.",
-           "Вне лекции: доклад «Doing Business 2020». Чем ниже столбец, тем лучше место.", "Beyond the lecture: the Doing Business 2020 report. The lower the bar, the better the rank."), on=[0, 1, 2]),
-      ]),
+        ST(L("69-o'rin", "69-е место", "69th"), L("Ma'ruzadan tashqari: \"Doing Business 2020\" hisoboti. Chiziq qancha uzun bo'lsa, o'rin shuncha yaxshi.",
+           "Вне лекции: доклад «Doing Business 2020». Чем длиннее полоса, тем лучше место.", "Beyond the lecture: the Doing Business 2020 report. The longer the bar, the better the rank."), on=[0, 1, 2]),
+      ], rank=190),
   ],
   quiz=[
     Q(L("Harakatlar strategiyasining yo'nalishlariga qaysi biri kiradi?", "Что входит в направления Стратегии действий?", "Which is one of the Action Strategy's areas?"),
@@ -2189,7 +2250,7 @@ T(id='yot11', ic='🖋️',
         EV('1906', L("\"Taraqqiy\", \"Xurshid\"", "«Тараккий», «Хуршид»", "\"Taraqqiy\", \"Khurshid\""), L("Toshkentda milliy gazetalar.", "Национальные газеты в Ташкенте.",
            "National newspapers in Tashkent."), '📰', '#c9a227', more=L(
            "1906 yilda Toshkentda jadidlarning birinchi o'zbek tilidagi gazetalari chiqdi: Ismoil Obidov muharrirligidagi \"Taraqqiy\" (iyun) va "
-           "Munavvar qori Abdurashidxonov chiqargan \"Xurshid\" (sentyabr). Ular yangi usul maktablari, ilm va ma'rifatga chaqirdi, chor amaldorlari va "
+           "Munavvar qori Abdurashidxonov chiqargan \"Xurshid\" (sentabr). Ular yangi usul maktablari, ilm va ma'rifatga chaqirdi, chor amaldorlari va "
            "mustamlaka tartibini tanqid qildi. Ikkalasi ham o'sha yili chor hukumati tomonidan yopildi.",
            "В 1906 году в Ташкенте вышли первые узбекоязычные газеты джадидов: «Тараккий» под редакцией Исмаила Обидова (июнь) и «Хуршид» "
            "Мунаввара кори Абдурашидханова (сентябрь). Они звали к школам нового метода, знаниям и просвещению, критиковали колониальные порядки. "
@@ -2377,6 +2438,12 @@ T(id='yot12', ic='🇺🇿',
         N('g', L("Milliy g'urur", "Национальная гордость", "National pride"), 0, 0, '#e05d7b', '❤️'),
         N('p', L("Amaliy vatanparvarlik", "Практический патриотизм", "Practical patriotism"), 0, -2, '#13a58a', '🛠️'),
       ], links=[('h', 'g'), ('l', 'g'), ('s', 'g'), ('g', 'p')], st=[
+        # owner 2026-12-24: the scene starts with a seed planted in the earth; the tree is the picture the topic itself draws
+        ST(L("Urug' ekiladi", "Семя посажено", "A seed is planted"), L("Vatanparvarlik birdaniga paydo bo'lmaydi: u oilada, maktabda, "
+           "mahallada ekilgan urug'dan o'sadi. Har bir qadamda daraxt kattalashadi va bitta g'oya - bitta anor - pishadi.",
+           "Патриотизм не появляется сразу: он вырастает из семени, посаженного в семье, школе, махалле. С каждым шагом дерево растёт, "
+           "и созревает одна идея — один гранат.", "Patriotism does not appear at once: it grows from a seed planted in the family, at "
+           "school and in the mahalla. At every step the tree grows and one idea, one pomegranate, ripens."), on=[]),
         ST(L("Tarixiy xotira", "Историческая память", "Historical memory"), L("Shiroq, Tumaris, Spitamen, Jaloliddin, Temur, olimlar va jadidlar merosi - ma'naviy immunitet.",
            "Наследие Ширака, Томирис, Спитамена, Джалолиддина, Темура, учёных и джадидов — духовный иммунитет.",
            "The legacy of Shirak, Tomyris, Spitamenes, Jaloliddin, Temur, the scholars and the Jadids: spiritual immunity."), on=['h']),
@@ -2436,6 +2503,6 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 STYLES = styles(TOPICS, {
     'yot1': ['puzzle'],                   'yot2': ['book'],                 'yot3': ['calendar'],
     'yot4': ['wood', 'board'],             'yot5': ['vote'],                   'yot6': ['train'],
-    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'flags'],      'yot9': ['build', 'rank'],
+    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'flags'],      'yot9': ['build', 'board'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'chalk', 'scroll'], 'yot12': ['tree', 'helix'],
 })

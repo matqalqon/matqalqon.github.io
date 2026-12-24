@@ -80,13 +80,15 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .hl.unit.u, .hl.unit{z-index:1}
 .hl.leg{translate:-50% 0;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;max-width:520px;white-space:normal;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 10px;font-size:12px}.hl.leg span{display:flex;align-items:center;gap:5px}.hl.leg i{width:10px;height:10px;border-radius:50%}
 .hl.unit:not(.a):not(.b){}
+.hl.pinx b{display:block;transform:translate(-50%,-100%);white-space:normal;width:210px;background:#fff;color:#152030;font:800 19px/1.2 system-ui,sans-serif;padding:8px 16px;border-radius:12px;border:4px solid #1a5e94;box-shadow:0 4px 16px rgba(0,0,0,.45);max-width:240px;text-align:center}
 .hls.dk .hl.nd{color:#e6edf6;text-shadow:0 0 4px #000,0 0 8px #000}.hls.dk .hl.nd.on{color:#fff;text-shadow:0 0 6px #000,0 0 14px rgba(120,190,255,.9)}
 .hls.dk .hl.val{color:#fff;text-shadow:0 0 4px #000,0 0 8px #000}.hls.dk .hl.bn{color:#d6dfeb;text-shadow:0 0 4px #000}
 .hls.dk .hl.ctry{color:#f2f6fb;text-shadow:0 0 3px #000,0 0 6px #000,0 0 10px rgba(0,0,0,.8)}
 .hl.ctry.ink,.hl.pin.ink{font-family:Georgia,'Times New Roman',serif;color:#4a2e12;text-shadow:0 0 3px #f4e6c4,0 0 6px #f4e6c4}.hl.pin.ink{background:#f6ead0;border-color:#b58b52}
 .hl.nd.on{text-shadow:0 0 8px #fff}
 .hl.nd.pr{max-width:230px;font-size:16px;background:rgba(255,255,255,.9);border:1px solid #dfe5ee;border-radius:12px;padding:6px 11px;box-shadow:0 3px 14px rgba(20,40,80,.13);opacity:.9}.hl.nd.pr .ic{font-size:20px}.hl.nd.pr.on{opacity:1;border-color:#7aa7e6;box-shadow:0 0 0 3px rgba(122,167,230,.35),0 3px 14px rgba(20,40,80,.18)}.hl.nd.pr.hub{font-size:19px;max-width:260px}
-.hl.rg{translate:-50% -100%;font-size:15px;font-weight:800;color:#fff;text-shadow:0 0 4px #000,0 0 10px #000,0 0 2px #000;text-align:center;opacity:.95}.hl.rg.on{font-size:18px}.hl.rg.cap{font-size:15px;background:rgba(20,14,8,.72);border:1px solid #ffd34d;border-radius:10px;padding:3px 10px;color:#ffe9a8}.hl.rg.grp{font-size:22px;letter-spacing:.04em;background:rgba(20,14,8,.6);border:2px solid rgba(255,220,140,.8);border-radius:999px;padding:4px 16px;color:#fff3cf}.hl.val.huge{font-size:44px;font-weight:900;color:#fff;text-shadow:0 0 6px #000,0 0 18px rgba(0,0,0,.8)}.hl.nd.big{font-size:17px;max-width:230px;text-shadow:0 0 6px #fff,0 0 12px #fff}.hl.nd.big .ic{font-size:22px}
+.hl.rg{translate:-50% -100%;font-size:15px;font-weight:800;color:#fff;text-shadow:0 0 4px #000,0 0 10px #000,0 0 2px #000;text-align:center;opacity:.95}.hl.rg.on{font-size:18px}.hl.rg.cap{font-size:15px;background:rgba(20,14,8,.72);border:1px solid #ffd34d;border-radius:10px;padding:3px 10px;color:#ffe9a8}.hl.rg.grp{font-size:22px;letter-spacing:.04em;background:rgba(20,14,8,.6);border:2px solid rgba(255,220,140,.8);border-radius:999px;padding:4px 16px;color:#fff3cf}.hl.val.huge{font-size:44px;font-weight:900;color:#fff;text-shadow:0 0 6px #000,0 0 18px rgba(0,0,0,.8)}.hl.nd.bld{max-width:300px;font-size:20px;font-weight:800;color:#152030;background:rgba(255,255,255,.93);border:2px solid #c9a227;border-radius:14px;padding:8px 14px;box-shadow:0 4px 16px rgba(20,40,80,.2)}.hl.nd.bld .ic{font-size:26px}.hl.nd.bld.on{border-color:#1a5e94}
+.hl.nd.big{font-size:17px;max-width:230px;text-shadow:0 0 6px #fff,0 0 12px #fff}.hl.nd.big .ic{font-size:22px}
 .h2d{position:absolute;inset:0;display:none;background:#f3efe6;overflow:auto}
 .stg[data-v="2"] .h2d{display:block}.stg[data-v="2"] canvas.h3d,.stg[data-v="2"] .hls{display:none}
 .h2d > svg{width:100%;height:100%;display:block}.h2d > svg.map{background:#a9d3ea}
@@ -252,7 +254,19 @@ function body(m, tp) {
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 // the steps of a scene: a timeline's steps are its events
-const steps = sc => sc.k === 'tl' ? sc.ev.map(e => ({ t: W(e.date + ' · ' + e.t.uz, e.date + ' · ' + e.t.ru, e.date + ' · ' + e.t.en), d: e.more || e.d })) : sc.st;
+// dates are written the Uzbek way in the data ("mil. avv. VI-IV asr", "1830 yillar", "bugun"): the same rules as the stage's dateL
+// (hist_styles.js) give Russian and English their own (owner 2026-12-24: Uzbek words in the Russian captions)
+const ROMN = { I: 1, V: 5, X: 10, L: 50, C: 100 }, rom = r => { let n = 0; for (let i = 0; i < r.length; i++) { const a = ROMN[r[i]], b = ROMN[r[i + 1]] || 0; n += a < b ? -a : a; } return n; };
+const ordN = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th');
+function dateIn(s, L) { s = s == null ? '' : String(s); if (L === 'uz' || !s) return s;
+  return s.split(/\s+-\s+/).map(p => { const bc = /mil\. avv\./.test(p), ad = !bc && /^mil\.\s/.test(p); p = p.replace(/mil\. avv\.\s*/, '').replace(/^mil\.\s*/, '');
+    const late = /oxiri/.test(p); p = p.replace(/\s*oxiri/, '').trim(); const cent = /asr/.test(p) || (late && /^[IVXLC]+$/.test(p)); p = p.replace(/\s*asr/, '').trim();
+    const yrs = /yillar/.test(p); p = p.replace(/\s*yillar/, '').trim(); if (p === 'bugun') return L === 'ru' ? 'сегодня' : 'today';
+    const many = /-/.test(p); p = p.replace(/-/g, '–');
+    if (cent) p = L === 'en' ? p.replace(/[IVXLC]+/g, r => ordN(rom(r))) + ' c.' : p + (many ? ' вв.' : ' в.');
+    if (yrs) p = L === 'en' ? p + 's' : p + '-е'; if (late) p = L === 'en' ? 'late ' + p : 'конец ' + p;
+    if (bc) p += L === 'en' ? ' BC' : ' до н. э.'; if (ad) p += L === 'en' ? ' AD' : ' н. э.'; return p; }).join(' – '); }
+const steps = sc => sc.k === 'tl' ? sc.ev.map(e => ({ t: W(dateIn(e.date, 'uz') + ' · ' + e.t.uz, dateIn(e.date, 'ru') + ' · ' + e.t.ru, dateIn(e.date, 'en') + ' · ' + e.t.en), d: e.more || e.d })) : sc.st;
 // all the topic's slides in one row: [scene index, step in that scene, step]
 const ALL = () => TP().sc.flatMap((sc, j) => steps(sc).map((s, i) => ({ j, i, s })));
 const OFF = j => TP().sc.slice(0, j).reduce((n, sc) => n + steps(sc).length, 0);

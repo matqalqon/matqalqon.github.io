@@ -172,7 +172,7 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   musc: { c: '#8c2530', c2: '#b0414a', mx: 0.5, amp: 0.13, f: 34, st: [1, 0.12, 1], bump: 0.008, cav: '#3a0a10', ck: 0.9, r: 0.5, cc: 0.35 },
   tendon: { c: '#e8dfcc', c2: '#d6c6a6', st: [1, 0.15, 1], r: 0.35, cc: 0.6 },
   // skin: warm, mottled, fine pores, a rosy tint in its creases; the light scatters under it (FEM_SKIN block in mat())
-  skin: { c: '#a2684a', c2: '#84502f', mx: 0.5, amp: 0.12, f: 9, bump: 0.0016, cav: '#5a311f', ck: 0.85, r: 0.36, cc: 0.3 },   // a warm tan with a soft sheen (the owner's reference photo)
+  skin: { c: '#a2684a', c2: '#84502f', mx: 0.5, amp: 0.12, f: 9, bump: 0.0016, cav: '#5a311f', ck: 0.85, r: 0.56, cc: 0.08 },   // a warm tan with a soft sheen (the owner's reference photo)
   breasts: { c: '#e2b46c', c2: '#d98c86', mx: 0.7, amp: 0.1, f: 7, st: [1, 1, 1], bump: 0.004, cav: '#a0603a', ck: 0.6, r: 0.45, cc: 0.35 },   // yellow fat, pink milk-gland lobes
 };
 const GLSL = `
@@ -449,7 +449,8 @@ function realSkins() {
         x.geometry.computeBoundingBox(); const b = x.geometry.boundingBox, w = b.max.x - b.min.x;
         x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : sx === 'f' ? skinFM : skinM;   // the nails: a small part at hand height
         x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
-    nipples(skinM, 'm', 0.13, 11.4, 12.3); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
+    // owner 2026-12-24: no painted nipples on the male body ("please remove those brown things")
+    nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
   }).catch(e => console.error('body: realistic skin', e));
 }
 // the realistic male body is a base mesh without genitals (owner, 2026-12-22: "why you removed genitals from men?").
@@ -565,7 +566,9 @@ function underwear(skinM, skinFM) {
   const armIn = (sx, p) => { const t = IN[sx], k = Math.round(p.y * 10), s = p.x > 0 ? 1 : -1; let m = 9; for (let d = -2; d <= 2; d++) m = Math.min(m, t.get((k + d) * s) ?? 9); return m; };
   // the torso's side under the arm (facing outwards) is clothed a little past the arm's inner line; the arm's
   // own front and back are not
-  let SX = 'm'; const arm = (p, n, lim) => { const ax = Math.abs(p.x), ai = armIn(SX, p), out = n.x * Math.sign(p.x);
+  // owner 2026-12-24: below the waist the test also caught the inner thighs (the hands hang there), so the briefs came out
+  // ragged and half cut; under 8.6 dm only the width limit holds (the hands are farther out than lim)
+  let SX = 'm'; const arm = (p, n, lim) => { const ax = Math.abs(p.x); if (p.y < 8.6) return ax > lim; const ai = armIn(SX, p), out = n.x * Math.sign(p.x);
     return ax > lim || ax > ai + 0.12 || (ax > ai - 0.03 && out < 0.55); };
   const M = (REALSK.m || []).filter(x => x.material === skinM && !x.userData.gen);
   if (M.length) { slice('m', M); SX = 'm';
@@ -581,7 +584,7 @@ function underwear(skinM, skinFM) {
   if (F.length && A.w) { slice('f', F); SX = 'f';
     const fr = p => ss(-0.45, 0.05, p.z);
     const pant = (p, n) => { if (arm(p, n, 1.8)) return -1; const ax = Math.abs(p.x), f = fr(p);
-      const top = 8.52 + 0.14 * ss(0, 1.6, ax) + 0.06 * (1 - f), bot = (7.6 + 0.38 * ss(0.3, 1.7, ax)) * (1 - f) + (7.7 + 0.62 * ss(0.16, 1.6, ax)) * f;
+      const top = 8.52 + 0.14 * ss(0, 1.6, ax) + 0.55 * (1 - f), bot = (7.12 + 0.3 * ss(0.3, 1.7, ax)) * (1 - f) + (7.38 + 0.86 * ss(0.16, 1.6, ax)) * f;   // the back covers the buttocks down to the fold
       return Math.min(p.y - bot, top - p.y); };
     const bra = (p, n) => { if (arm(p, n, 1.9)) return -1; const ax = Math.abs(p.x), f = ss(0.35, 0.55, p.z), r = Math.hypot(ax - A.x, (p.y - A.y) * 0.95);
       const top = A.y + 0.34 + 0.26 * ss(-0.25, 0.45, ax - A.x);
@@ -597,7 +600,7 @@ function underwear(skinM, skinFM) {
     const pad = p => { const r = Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95); return p.z > A.z - 0.9 ? 0.06 * Math.max(0, 1 - r / 0.8) : 0; };
     const smo = p => Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95) < 0.6 ? 0.6 : 0;
     add('f', garment(F, bra, { th: 0.024, pad, smooth: smo, iter: 20, y: [11, 14] }), fabric('#5a2738'));
-    add('f', garment(F, pant, { th: 0.022, y: [7.4, 8.9] }), fabric('#5a2738'));
+    add('f', garment(F, pant, { th: 0.045, res: 0.05, y: [7.0, 9.4] }), fabric('#5a2738'));
   }
 }
 function maleGenitals(skinM) {
@@ -1188,6 +1191,11 @@ function solo(id) {   // fly to the chosen organ, now alone on the stage; models
 }
 function setFocus(f, frame = true) {
   ST.focus = f;
+  // owner 2026-12-24: a doctor or scientist chosen shows the body without its skin, so their organs are not hidden or poking out;
+  // the skin comes back when the choice is cleared (unless the reader had taken it off already)
+  const sp = !!(f && f.kind === 'spec');
+  if (sp && !ST.hidden.has('skin')) { ST.hidden.add('skin'); ST.skinAuto = true; applyLook(); renderDock(); }
+  else if (!sp && ST.skinAuto) { ST.skinAuto = false; ST.hidden.delete('skin'); applyLook(); renderDock(); }
   const fe = $('focus');
   if (f) { fe.style.display = 'flex';
     $('focusT').textContent = f.kind === 'sys' ? `${SYS[f.id].ic} ${tx(SYS[f.id].t)}` : f.kind === 'spec' ? tx(SPEC[f.id].t) : f.kind === 'topic' ? `${u('topicN')(f.id)}: ${tx(D.course[f.id - 1])}` : tx(ORG[f.id].t);

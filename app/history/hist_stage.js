@@ -42,12 +42,17 @@ function histStage(o) {
     if (!ov) return; const w = box.clientWidth, h = box.clientHeight;
     for (const L of LB) {
       const p = typeof L.p === 'function' ? L.p() : L.p; if (!p) { L.e.style.opacity = 0; continue; }
-      V.copy(p).project(cam); const vis = L.on && V.z < 1 && V.x > -1.15 && V.x < 1.15 && V.y > -1.15 && V.y < 1.15;
+      // a country's name on the far side of the globe is hidden (it showed over the near side)
+      const back = L.gl && p.x * cam.position.x + p.y * cam.position.y + p.z * cam.position.z < .15 * p.length() * cam.position.length();
+      V.copy(p).project(cam); const vis = !back && L.on && V.z < 1 && V.x > -1.15 && V.x < 1.15 && V.y > -1.15 && V.y < 1.15;
       L.x = (V.x + 1) / 2 * w; L.y = (1 - V.y) / 2 * h; L.vis = vis && L.a > .05;
     }
     const sh = LB.filter(L => L.vis && /\b(unit|pin|ctry|place)\b/.test(L.e.className)).sort((a, b) => a.y - b.y), done = [];
     for (const L of sh) { if (!L.w || !(L.n = (L.n || 0) + 1) || L.n % 30 === 0) { L.w = L.e.offsetWidth || 60; L.h = L.e.offsetHeight || 18; }
       let y = L.y; for (let pass = 0; pass < 4; pass++) { let moved = false; for (const M of done) { if (Math.abs(M.x - L.x) < (M.w + L.w) / 2 && Math.abs(M.y2 - y) < (M.h + L.h) / 2) { y = M.y2 + (M.h + L.h) / 2 + 1; moved = true; } } if (!moved) break; }
+      // a country's name that would be pushed far from its country is left out instead (owner 2026-12-24: on the globe with 70 countries
+      // the names stacked into one long column); names are placed top to bottom, so the one higher on the screen keeps its place
+      if (/\bctry\b/.test(L.e.className) && y - L.y > L.h * 1.1) { L.vis = false; continue; }
       L.y2 = y; done.push(L); }
     for (const L of LB) { const y = L.y2 != null && L.vis ? L.y2 : L.y; L.y2 = null;
       L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`; L.e.style.opacity = L.vis ? L.a : 0; }
@@ -351,7 +356,8 @@ function histStage(o) {
         if (e.m) { e.m.visible = true; const c0 = e.m.material.color.clone(), h0 = e.h;
           tween(900, k => { e.h = h0 + (h1 - h0) * k; e.m.scale.y = Math.max(.001, e.h * exH); e.m.material.color.lerpColors(c0, c, k); if (L.exGlow && e.m.material.emissive) e.m.material.emissive.copy(e.m.material.color).multiplyScalar(L.exGlow); }, delay); }
         else e.h = h1;
-        if (!e.L) { const ll = e.c.lx, la = e.c.ly; const L2 = e.L = lab(esc(tx(e.nm)), () => W3(ll, la, globe ? .25 : HX ? .3 + e.h * HX.H : e.h * exH + .1), 'ctry' + (L.paper ? ' ink' : '') + (L.noFog ? ' dk' : '')); L2.a = 0; tween(400, k => { L2.a = k; }, delay + 500); } });
+        // owner 2026-12-24: on the globe, names are not wanted where many countries are lit: the flags on their territories say it
+        if (!e.L && !(globe && Object.keys(hi).length > 10)) { const ll = e.c.lx, la = e.c.ly; const L2 = e.L = lab(esc(tx(e.nm)), () => W3(ll, la, globe ? .25 : HX ? .3 + e.h * HX.H : e.h * exH + .1), 'ctry' + (L.paper ? ' ink' : '') + (L.noFog ? ' dk' : '')); L2.gl = globe; L2.a = 0; tween(400, k => { L2.a = k; }, delay + 500); } });
       // pins and arcs: kept if the next step has the same ones
       const key = p => p[0].toFixed(2) + ',' + p[1].toFixed(2);
       const want = (st.pins || []).map(p => ({ p, k: key(p) }));
@@ -692,7 +698,7 @@ function histStage(o) {
       ],
       arrows: [[], [['a', 44, -42, 12, -40], ['b', -20, 0, -2, 2]], [['b', 2, -22, 14, -34]], [['b', 15, 26, -50, 36], ['a', 16, -34, 4, -12], ['a', 22, 24, 6, 16]]] },
   };
-  const BOW = 22, STEP = 4500;   // bow range (scene units), and one step of a battle (owner: 4-5 s)
+  const BOW = 40, STEP = 4500;   // bow range (scene units), and one step of a battle (owner: 4-5 s)
   const SIDE = { a: { c: '#1f8f68', b: '#e9c46a' }, b: { c: '#b23a3a', b: '#f1f1f1' } };
   const bcol = (B, sd) => (B.col || SIDE)[sd];
   const bmap = (B, sd) => bcol(B, sd).f || bcol(B, sd).c;   // the 2D staff map: the same colour as the side's banners   // the 2D staff map's colour
@@ -1159,7 +1165,7 @@ function histStage(o) {
       (B.arrows[i] || []).forEach(a => { P2.push([a[1], a[2]], [a[3], a[4]]); });
       let xs = P2.map(p => p[0]), zs = P2.map(p => p[1]); const fc = B.cam && B.cam[i]; if (fc) { xs = [fc[0] - fc[2], fc[0] + fc[2]]; zs = [fc[1] - fc[2] * .6, fc[1] + fc[2] * .6]; }   // the step's main event in the middle
       const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-      const r = (Math.max(20, (Math.max(...xs) - Math.min(...xs)) * .6, (Math.max(...zs) - Math.min(...zs)) * .85) + 7) * Math.max(1, Math.min(2.2, 1.45 / cam.aspect));   // a tall phone screen: step back
+      const r = (Math.max(20, (Math.max(...xs) - Math.min(...xs)) * .6, (Math.max(...zs) - Math.min(...zs)) * .85) + 7) * 1.4 * Math.max(1, Math.min(2.2, 1.45 / cam.aspect));   // a tall phone screen: step back; owner 2026-12-24: the default view was too close
       camAt(new THREE.Vector3(cx - r * .3, r * .62, cz + r * 1.22), new THREE.Vector3(cx, 0, cz + 2), prev < 0 ? 0 : 3200);
     }
     // a splash: white drops that fly up and fall back where something hits the water
@@ -1170,7 +1176,7 @@ function histStage(o) {
         g.instanceMatrix.needsUpdate = true; g.material.opacity = .9 * (1 - raw); ring.scale.setScalar(1 + raw * 6); ring.material.opacity = .8 * (1 - raw); }, 0, () => { s.remove(g); s.remove(ring); }); }
     // volleys: arrows flying in arcs from the bowmen to the enemy they aim at (only while the step plays)
     const vg = mergeG([[new THREE.CylinderGeometry(.025, .025, 1, 4), 0, 0, 0, 0, 0, Math.PI / 2], [new THREE.ConeGeometry(.05, .14, 4), .55, 0, 0, 0, 0, -Math.PI / 2]]);
-    const vm = new THREE.InstancedMesh(vg, new THREE.MeshBasicMaterial({ color: 0x1c1712 }), 300); vm.count = 0; vm.frustumCulled = false; s.add(vm);
+    const vm = new THREE.InstancedMesh(vg, new THREE.MeshBasicMaterial({ color: 0x1c1712 }), 300); vm.count = 0; vm.name = 'volley'; vm.frustumCulled = false; s.add(vm);
     function tick(t) {
       const now = performance.now(); SWAY.value = t;
       U.forEach(x => { if (x.g.visible) place(x, t); const pa2 = x.ban.geometry.attributes.position, p0 = x.ban.userData.p0, hw = x.hero ? 1.2 : .95; for (let j = 0; j < pa2.count; j++) { const xx = p0[j * 3] + hw; pa2.array[j * 3 + 2] = Math.sin(xx * 3 - t * 4.5) * .1 * xx + Math.sin(xx * 7 - t * 7) * .02 * xx; } pa2.needsUpdate = true;
@@ -1179,11 +1185,11 @@ function histStage(o) {
       let c = 0; const on = now < shootTo, fade = clamp((shootTo - now) / 600, 0, 1);
       if (on) for (const [x, f] of VO) { if (!x.g.visible || !f.g.visible) continue; for (let k = 0; k < 22 && c < 300; k++) { const ph = (t * .75 + k / 22) % 1; if (fade < 1 && ph < 1 - fade) continue; const j = (k * 7) % x.n, [sx, sz2] = manPos(x, j, t - ph / .75);
         const ex = f.x + Math.sin(k * 5.3) * 2.5, ez = f.z + Math.cos(k * 3.1) * 2.5, d = Math.hypot(ex - sx, ez - sz2), px = sx + (ex - sx) * ph, pz = sz2 + (ez - sz2) * ph, py = Math.max(H(px, pz), -.6) + 1.8 + Math.sin(ph * Math.PI) * d * .28;
-        Mx.compose(Vv.set(px, py, pz), Q.setFromEuler(E.set(0, -Math.atan2(ez - sz2, ex - sx), Math.cos(ph * Math.PI) * .9)), S1.set(1, 1, 1)); vm.setMatrixAt(c, Mx); } }
+        Mx.compose(Vv.set(px, py, pz), Q.setFromEuler(E.set(0, -Math.atan2(ez - sz2, ex - sx), Math.cos(ph * Math.PI) * .9)), S1.set(2.4, 2.4, 2.4)); vm.setMatrixAt(c++, Mx); } }   // owner 2026-12-24: "the riders are not shooting": the counter never moved, so no arrow was drawn
       vm.count = c; vm.instanceMatrix.needsUpdate = true;
       hud(now);
     }
-    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 700, max: 170, box: [-65, 65, -48, 48] };
+    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 900, max: 240, box: [-65, 65, -48, 48] };
   }
   // the 2D battle: a staff map seen from above, units as blocks with the usual symbols, arrows for the moves
   function batSVG(sc, i) {
@@ -1237,6 +1243,8 @@ function histStage(o) {
     // a scene may keep the view on its field: the target stays in box [x0, x1, z0, z1] (owner 2026-12-23: no zooming out of the battle)
     if (SC.box) { const [x0, x1, z0, z1] = SC.box; ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, x0, x1), cz = clamp(t.z, z0, z1); if (cx !== t.x || cz !== t.z) { const dx = cx - t.x, dz = cz - t.z; t.x = cx; t.z = cz; cam.position.x += dx; cam.position.z += dz; } }); }
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
+    // a scene may bound the view's angles (owner 2026-12-24: turning the puzzle room showed the sky behind its walls)
+    if (SC.pol) { ctl.minPolarAngle = SC.pol[0]; ctl.maxPolarAngle = SC.pol[1]; } if (SC.azi) { ctl.minAzimuthAngle = SC.azi[0]; ctl.maxAzimuthAngle = SC.azi[1]; }
     // labels on a dark scene are light (night map, hologram, space, the blueprint, the dusk city...)
     let lum = 1; const bg = scene.background; if (bg && bg.isColor) lum = .3 * bg.r + .59 * bg.g + .11 * bg.b;
     else if (bg && bg.userData && bg.userData.c) { const d = bg.userData.c.getContext('2d').getImageData(2, bg.userData.c.height * .6 | 0, 1, 1).data; lum = (.3 * d[0] + .59 * d[1] + .11 * d[2]) / 255; }

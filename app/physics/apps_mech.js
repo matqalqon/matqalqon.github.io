@@ -352,8 +352,10 @@
         if (step === 0) { lift = Math.min(1, lift + dt * .5); x = lerp(0, X0, ease(lift)); v = 0; }
         else if (step === 4) { if (wait > 0) { wait -= dt; if (wait <= 0) { lift = 0; } } else { lift = Math.min(1, lift + dt * .3); x = lerp(0, X0, ease(lift)); v = 0; if (lift >= 1) wait = 1.5; } }
         else { if (wait > 0) { wait -= dt; if (wait <= 0) { x = X0; v = 0; Q = 0; } }
-          else { const n = 16; for (let k = 0; k < n; k++) { const h = dt / n, s = df(x), c = 1 / Math.sqrt(1 + s * s); let a = -g0 * s * c * c; if (mu && Math.abs(v) > 1e-3) { const fr = mu * Math.sign(v) * c; a -= fr; Q += Math.abs(fr * v) * h; } v += a * h; x += v * h; }
-            if (step === 1 && x > -.01) { x = 0; wait = 1.8; }
+          else { const n = 16, sl = step === 1 ? .3 + .7 * Math.min(1, Math.abs(x) / 1.2) : 1; for (let k = 0; k < n; k++) { const h = dt * sl / n, s = df(x), c = 1 / Math.sqrt(1 + s * s); let a = -g0 * s * c * c; if (mu && Math.abs(v) > 1e-3) { const fr = mu * Math.sign(v) * c; a -= fr; Q += Math.abs(fr * v) * h; } v += a * h; x += v * h; }
+            // owner 2026-12-24 ("animations freeze in the middle"): the ball no longer stops dead at the bottom; it passes the lowest
+            // point in slow motion (all Eₚ is now Eₖ) and climbs to the same height on the other side, then the run starts again
+            if (step === 1 && v < 0 && x > 0) { x = -X0 * .999; v = 0; wait = 1.6; }
             if (step === 3 && (g0 * (f(x) - HB) + v * v / 2) < .04 * E0) { wait = 1.8; } } }
         const y = f(x); b.position.set(x, y + .26 + .02, TZ); b.rotation.z -= v * dt / .26;
         const Ep = g0 * (y - HB), Ek = step === 0 || step === 4 ? 0 : Math.max(0, step === 3 ? E0 - Ep - Q : E0 - Ep);
