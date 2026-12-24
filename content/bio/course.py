@@ -24,6 +24,10 @@ UI = dict(
     next=("Keyingi mavzu", "Следующая тема", "Next topic"),
     prev=("Oldingi", "Назад", "Previous"),
     open3=("3D atlasda ochish", "Открыть в 3D-атласе", "Open in the 3D atlas"),
+    # the credit of a plant model built for the course itself (no openly licensed model existed): tools/bio/cotton.py
+    ownm=("Ochiq litsenziyali model topilmagani uchun kurs uchun botanik tavsif bo'yicha qurilgan 3D model",
+          "3D-модель, построенная для курса по ботаническому описанию (открытой модели не нашлось)",
+          "3D model built for this course from botanical descriptions (no openly licensed one exists)"),
     drag=("Aylantirish uchun suring", "Потяните, чтобы повернуть", "Drag to turn"),
     list=("Mavzular", "Темы", "Topics"),
     home=("Bosh sahifa", "Главная", "Home"),

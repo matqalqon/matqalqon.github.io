@@ -1,0 +1,235 @@
+<!doctype html><html><body style="margin:0"><script type="importmap">{"imports":{"three":"http://local/three/build/three.module.js","three/addons/":"http://local/three/examples/jsm/"}}</script>
+<script type="module">
+// The cotton branch of Botanika module 2, lecture 7 (Malvaceae: Gossypium hirsutum), built part by part because no openly licensed
+// model of a whole cotton branch exists (Sketchfab, Objaverse, Smithsonian searched, 2026-12-24). Run by tools/bio/cotton.py in
+// headless Chromium; it exports one GLB (window.OUT) and preview pictures (window.PREV).
+// What it shows, as in a field of upland cotton late in the season (bolls open from the bottom of a branch up, flowers last at its tip):
+//   open bolls ("ko'sak"): 4 or 5 locks of fibre (lint on the seeds) and the dry, pointed walls of the carpels (the bur) between them;
+//   under each boll 3 bracts (the epicalyx) with long fringed teeth; a green unopened boll with its sutures and dark gossypol glands;
+//   a cream flower of five twisted petals round a column of joined stamens (Malvaceae); palmately 3-5-lobed leaves on long stalks.
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+try {
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
+// a seeded random, so the model is the same on every run
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rr = (a, b) => a + (b - a) * rnd();
+// value noise in 3D
+const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+const sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+function noise(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = sm(x - X), v = sm(y - Y), w = sm(z - Z);
+  const c = (i, j, k) => hash(X + i, Y + j, Z + k);
+  return lerp(lerp(lerp(c(0, 0, 0), c(1, 0, 0), u), lerp(c(0, 1, 0), c(1, 1, 0), u), v), lerp(lerp(c(0, 0, 1), c(1, 0, 1), u), lerp(c(0, 1, 1), c(1, 1, 1), u), v), w) * 2 - 1; }
+const fbm = (p, f) => noise(p.x * f, p.y * f, p.z * f) * .6 + noise(p.x * f * 2.1, p.y * f * 2.1, p.z * f * 2.1) * .28 + noise(p.x * f * 4.3, p.y * f * 4.3, p.z * f * 4.3) * .12;
+
+// ---- textures (drawn on canvases; the exporter embeds them) ----
+function cv(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+function tex(c, srgb = true) { const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; }
+// a normal map from a height canvas (Sobel)
+function normalFrom(hc, k) { const w = hc.width, h = hc.height, d = hc.getContext('2d').getImageData(0, 0, w, h).data;
+  return cv(w, h, (g) => { const o = g.createImageData(w, h), H = (x, y) => d[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = (H(x + 1, y) - H(x - 1, y)) * k, dy = (H(x, y + 1) - H(x, y - 1)) * k, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+      o.data[i] = (-dx / l * .5 + .5) * 255; o.data[i + 1] = (dy / l * .5 + .5) * 255; o.data[i + 2] = (1 / l * .5 + .5) * 255; o.data[i + 3] = 255; }
+    g.putImageData(o, 0, 0); }); }
+// fibres: thousands of fine wavy strands, mostly running one way (lint lies along the lock)
+function fibres(g, w, h, n, col, a, len, wid) { g.lineCap = 'round';
+  for (let i = 0; i < n; i++) { let x = rnd() * w, y = rnd() * h, an = rr(-.9, .9) + (rnd() < .25 ? rr(-1.6, 1.6) : 0); const L = rr(len * .4, len);
+    g.strokeStyle = col(); g.globalAlpha = a * rr(.5, 1); g.lineWidth = rr(wid * .5, wid); g.beginPath(); g.moveTo(x, y);
+    for (let s = 0; s < 6; s++) { an += rr(-.45, .45); x += Math.cos(an) * L / 6; y += Math.sin(an) * L / 6; g.lineTo(x, y); }
+    g.stroke(); }
+  g.globalAlpha = 1; }
+const lintH = cv(512, 512, (g, w, h) => { g.fillStyle = '#777'; g.fillRect(0, 0, w, h); fibres(g, w, h, 9000, () => rnd() < .5 ? '#fff' : '#333', .35, 40, 1.6); });
+const lintC = cv(512, 512, (g, w, h) => { g.fillStyle = '#efebe3'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { const x = rnd() * w, y = rnd() * h, r = rr(30, 120), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  fibres(g, w, h, 7000, () => rnd() < .7 ? '#ffffff' : '#d9d3c7', .45, 44, 1.4); });
+// the fuzz: loose fibres standing off the lock, on a transparent canvas (cut out with alphaTest)
+const fuzzC = cv(256, 256, (g, w, h) => { g.clearRect(0, 0, w, h); fibres(g, w, h, 1500, () => rnd() < .8 ? '#ffffff' : '#e4ded2', .95, 18, 1.1); });
+const burC = cv(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#3e220c'); gr.addColorStop(.2, '#6e4019'); gr.addColorStop(.5, '#8a5524'); gr.addColorStop(.8, '#6e4019'); gr.addColorStop(1, '#3a1f0a');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) { const x = rnd() * w; g.strokeStyle = rnd() < .5 ? 'rgba(60,30,10,.35)' : 'rgba(210,160,100,.25)'; g.lineWidth = rr(.6, 2.4); g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rr(-14, 14), h * .3, x + rr(-14, 14), h * .7, x + rr(-10, 10), h); g.stroke(); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '40,20,5' : '220,180,120'},${rr(.05, .18)})`; g.fillRect(rnd() * w, rnd() * h, rr(1, 4), rr(3, 12)); } });
+const burH = cv(256, 256, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const x = rnd() * w; g.strokeStyle = rnd() < .5 ? '#bbb' : '#444'; g.lineWidth = rr(1, 3); g.beginPath(); g.moveTo(x, 0); g.lineTo(x + rr(-8, 8), h); g.stroke(); } });
+// a leaf (square canvas, the leaf's centre - where the stalk joins - at the middle): palmate veins to each lobe and side veins
+function leafCanvas(base, vein, dark, lobes, H) { return cv(1024, 1024, (g, w, h) => {
+  const cx = w / 2, cy = h / 2, S = w / 2.2; g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 70; i++) { const x = rnd() * w, y = rnd() * h, r = rr(40, 160), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, dark); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  g.strokeStyle = vein; g.lineCap = 'round';
+  lobes.forEach(([th, L]) => { const ex = cx + Math.sin(th) * L * S, ey = cy - Math.cos(th) * L * S; g.lineWidth = H ? 9 : 6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(ex, ey); g.stroke();
+    for (let k = 1; k < 7; k++) { const t = k / 7.5, px = lerp(cx, ex, t), py = lerp(cy, ey, t); [-1, 1].forEach(sd => { const a = th + sd * 0.9, l = (1 - t) * .3 * L * S + 18;
+      g.lineWidth = H ? 4 : 2.4; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo(px + Math.sin(a) * l * .6, py - Math.cos(a) * l * .6, px + Math.sin(a + sd * -.35) * l, py - Math.cos(a + sd * -.35) * l); g.stroke(); }); } });
+  if (!H) for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(255,255,255,${rr(.02, .06)})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }); }
+const LOBES = [[0, 1], [-.82, .86], [.82, .86], [-1.75, .5], [1.75, .5]];
+const leafC = leafCanvas('#4f7f36', 'rgba(185,215,140,.9)', 'rgba(20,50,10,.22)', LOBES), leafHc = leafCanvas('#606060', '#d8d8d8', 'rgba(0,0,0,0)', LOBES, 1);
+const leafDryC = leafCanvas('#8a5a2c', 'rgba(220,170,100,.85)', 'rgba(60,25,5,.3)', LOBES);
+// the green boll: smooth green with the dark dots of gossypol glands
+const gbollC = cv(512, 512, (g, w, h) => { g.fillStyle = '#6f9a3c'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 50; i++) { const x = rnd() * w, y = rnd() * h, r = rr(30, 110), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rnd() < .5 ? 'rgba(170,200,90,.35)' : 'rgba(40,80,20,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(30,40,10,${rr(.4, .85)})`; g.beginPath(); g.arc(rnd() * w, rnd() * h, rr(.8, 2.2), 0, TAU); g.fill(); } });
+const bractC = (c1, c2) => cv(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(0,0,0,.25)'; for (let i = 0; i < 14; i++) { g.lineWidth = rr(1, 2); g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w * (i + .5) / 14, 0); g.stroke(); } });
+const petalC = cv(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#f1e6a6'); gr.addColorStop(.35, '#f8f1cf'); gr.addColorStop(1, '#fbf7e6'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(200,180,110,.35)'; for (let i = 0; i < 40; i++) { g.lineWidth = rr(.8, 1.8); g.beginPath(); g.moveTo(w / 2, h); g.quadraticCurveTo(w / 2 + (i / 40 - .5) * w * .5, h * .5, (i + .5) / 40 * w, 0); g.stroke(); } });
+const barkC = cv(256, 512, (g, w, h) => { g.fillStyle = '#7a5a40'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 300; i++) { g.strokeStyle = rnd() < .5 ? 'rgba(40,25,15,.35)' : 'rgba(170,140,110,.3)'; g.lineWidth = rr(.6, 2); const x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rr(-3, 3), y + rr(20, 80)); g.stroke(); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(70,90,40,.18)'; g.fillRect(rnd() * w, rnd() * h, rr(4, 20), rr(10, 40)); } });
+
+// ---- materials ----
+const lintN = tex(normalFrom(lintH, 5), false);
+const M = {
+  lint: new THREE.MeshPhysicalMaterial({ name: 'lint', map: tex(lintC), normalMap: lintN, normalScale: new THREE.Vector2(1.1, 1.1), roughness: .96, sheen: 1, sheenColor: new THREE.Color('#ffffff'), sheenRoughness: .6 }),
+  fuzz: new THREE.MeshStandardMaterial({ name: 'fuzz', map: tex(fuzzC), alphaTest: .35, transparent: false, roughness: 1, side: THREE.DoubleSide }),
+  bur: new THREE.MeshStandardMaterial({ name: 'bur', map: tex(burC), normalMap: tex(normalFrom(burH, 3), false), roughness: .78, side: THREE.DoubleSide }),
+  bractDry: new THREE.MeshStandardMaterial({ name: 'bract_dry', map: tex(bractC('#5a3a18', '#8c6434')), roughness: .85, side: THREE.DoubleSide }),
+  bractGreen: new THREE.MeshStandardMaterial({ name: 'bract_green', map: tex(bractC('#4a7a2c', '#86ad4c')), roughness: .7, side: THREE.DoubleSide }),
+  gboll: new THREE.MeshPhysicalMaterial({ name: 'green_boll', map: tex(gbollC), roughness: .45, clearcoat: .35, clearcoatRoughness: .5 }),
+  leaf: new THREE.MeshStandardMaterial({ name: 'leaf', map: tex(leafC), normalMap: tex(normalFrom(leafHc, 2.5), false), roughness: .62, side: THREE.DoubleSide }),
+  leafDry: new THREE.MeshStandardMaterial({ name: 'leaf_dry', map: tex(leafDryC), normalMap: tex(normalFrom(leafHc, 2.5), false), roughness: .8, side: THREE.DoubleSide }),
+  petal: new THREE.MeshPhysicalMaterial({ name: 'petal', map: tex(petalC), roughness: .55, sheen: .6, sheenColor: new THREE.Color('#fff8e0'), side: THREE.DoubleSide }),
+  stamen: new THREE.MeshStandardMaterial({ name: 'stamen', color: '#efe3a0', roughness: .6 }),
+  anther: new THREE.MeshStandardMaterial({ name: 'anther', color: '#f1d36b', roughness: .55 }),
+  bark: new THREE.MeshStandardMaterial({ name: 'bark', map: tex(barkC), roughness: .9 }),
+  stalk: new THREE.MeshStandardMaterial({ name: 'stalk', color: '#6f7a3a', roughness: .7 }),
+};
+
+// ---- geometry helpers ----
+// a tube along points whose radius goes from r0 to r1
+function ttube(pts, r0, r1, mat, name, seg = 48, rs = 12) {
+  const c = new THREE.CatmullRomCurve3(pts), fr = c.computeFrenetFrames(seg, false), P = [], UV = [], I = [];
+  for (let i = 0; i <= seg; i++) { const t = i / seg, p = c.getPointAt(t), r = lerp(r0, r1, t) * (1 + .06 * noise(t * 9, 0, 3));
+    for (let j = 0; j <= rs; j++) { const a = j / rs * TAU, n = fr.normals[i].clone().multiplyScalar(Math.cos(a)).add(fr.binormals[i].clone().multiplyScalar(Math.sin(a)));
+      P.push(p.x + n.x * r, p.y + n.y * r, p.z + n.z * r); UV.push(j / rs, t * c.getLength() * 1.5); } }
+  for (let i = 0; i < seg; i++) for (let j = 0; j < rs; j++) { const a = i * (rs + 1) + j, b = a + rs + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.name = name; return { mesh: m, curve: c };
+}
+// a polar sheet: rings from the centre out to an outline r(th); f maps (x, y, s, th) -> 3D point
+function polar(rOf, th0, th1, nth, ns, f, mat, name, uvOf) {
+  const P = [], UV = [], I = [];
+  for (let i = 0; i <= ns; i++) { const s = i / ns; for (let j = 0; j <= nth; j++) { const th = lerp(th0, th1, j / nth), r = rOf(th) * s, x = Math.sin(th) * r, y = Math.cos(th) * r, q = f(x, y, s, th);
+    P.push(q.x, q.y, q.z); const uv = uvOf ? uvOf(x, y, s, th) : [x * .5 + .5, y * .5 + .5]; UV.push(uv[0], uv[1]); } }
+  for (let i = 0; i < ns; i++) for (let j = 0; j < nth; j++) { const a = i * (nth + 1) + j, b = a + nth + 1; I.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); g.setIndex(I); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.name = name; return m;
+}
+// orient a group so that its +Y points along dir, with a twist round it
+function aim(o, dir, twist = 0) { o.quaternion.setFromUnitVectors(V3(0, 1, 0), dir.clone().normalize()); o.rotateY(twist); return o; }
+
+// ---- parts ----
+// one lock of fibre: a lumpy, two-lobed bulge (the seeds inside make the lumps), with a groove down the middle of its outer face
+function lock(sz) {
+  const g = new THREE.SphereGeometry(1, 56, 40), P = g.attributes.position, v = V3(0, 0, 0), o = V3(rr(0, 50), rr(0, 50), rr(0, 50));
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const x = v.x, y = v.y, z = v.z;
+    let r = 1 + .085 * fbm(v.clone().add(o), 2.2) + .03 * fbm(v.clone().add(o), 7);
+    r *= 1 - .16 * Math.exp(-((x / .16) ** 2)) * Math.max(0, z);       // the groove on the outer face (+z)
+    r *= 1 + .06 * Math.cos(y * 3.2) * Math.max(0, z);                   // the seeds' lumps along the lock
+    let X = x * r * .44 * sz, Y = y * r * .6 * sz, Z = z * r * .46 * sz;
+    if (z < 0) Z *= .62;                                                 // flatter where it lies against the others
+    P.setXYZ(i, X, Y, Z); }
+  g.computeVertexNormals();
+  const grp = new THREE.Group(), m = new THREE.Mesh(g, M.lint); m.name = 'lock'; grp.add(m);
+  // two thin shells of loose fibres around it, so its outline is soft, as real lint is
+  [1.035, 1.065].forEach((k, j) => { const f = new THREE.Mesh(g, M.fuzz); f.scale.setScalar(k); f.rotation.set(rr(0, .3), rr(0, 6), j * .7); f.name = 'lock_fuzz'; grp.add(f); });
+  return grp;
+}
+// one dry carpel wall of the bur: a pointed, cupped, brown shell that stands out between two locks
+function burWall(len, wid) {
+  return polar(th => { const u = Math.abs(th) / 1.0; return u > 1 ? 0 : Math.pow(Math.cos(u * Math.PI / 2), .55) * (1 - .15 * u); }, -1, 1, 28, 20,
+    (x, y, s, th) => { const t = y; return V3(x * wid, t * len, -(x * x) * wid * 1.6 + .28 * len * t * t - .12 * len * t ** 4); }, M.bur, 'bur',
+    (x, y) => [x * .5 + .5, y]);
+}
+// a bract of the epicalyx: heart-shaped, with long fringed teeth (Gossypium's laciniate bracteoles)
+function bract(len, mat, curl) {
+  const n = 9;
+  const R = th => { const u = th / 1.25, base = Math.pow(Math.max(0, Math.cos(u * Math.PI / 2)), .5) * .8 + .2 * (1 - u * u);
+    const tooth = Math.pow(Math.max(0, Math.cos(th * n * 1.25)), 18) * (.35 + .45 * (1 - Math.abs(u))); return Math.max(.05, base + tooth); };
+  return polar(R, -1.25, 1.25, 200, 10, (x, y, s) => V3(x * len, y * len, -x * x * len * 1.1 + curl * (y * y) * len), mat, 'bract', (x, y) => [x * .5 + .5, y * .8]);
+}
+// an open boll on its stalk end: locks, bur walls, bracts
+function openBoll(N, sz, open, name) {
+  const b = new THREE.Group(); b.name = name; const tw = rr(0, TAU);
+  for (let k = 0; k < N; k++) { const a = tw + k / N * TAU, tilt = .95 * open + rr(-.08, .08);
+    const dir = V3(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt)), L = lock(sz * rr(.92, 1.05));
+    aim(L, dir); L.rotateY(Math.PI / 2); L.rotateX(-.25 * open);             // its grooved face outward, hanging a little
+    L.position.copy(dir.clone().multiplyScalar(sz * .5)).add(V3(0, sz * .14, 0)); b.add(L);
+    // the wall between this lock and the next: from the base, out through the gap, its point beyond the fibre
+    const a2 = a + Math.PI / N, w = burWall(sz * 1.02, sz * .5), h = new THREE.Group(); h.add(w);
+    h.rotation.y = -a2 + Math.PI / 2; w.rotation.x = .45 + .35 * open; w.position.y = -sz * .02; b.add(h); }
+  // the bracts, open and dry, under the bur
+  for (let k = 0; k < 3; k++) { const br = bract(sz * .6, M.bractDry, .5), h = new THREE.Group(); h.add(br); h.rotation.y = tw + k / 3 * TAU + .5; br.rotation.x = 1.25; br.position.set(0, -sz * .16, sz * .05); b.add(h); }
+  return b;
+}
+// the green boll: an egg with a beak, its four sutures, wrapped by green bracts
+function greenBoll(sz) {
+  const b = new THREE.Group(); b.name = 'green_boll'; const pr = [];
+  for (let i = 0; i <= 40; i++) { const t = i / 40, y = -1 + 2.25 * t, r = Math.sqrt(Math.max(0, 1 - ((y - .05) / 1.08) ** 2)) * (1 - .32 * Math.max(0, y)) ** 1.4; pr.push(new THREE.Vector2(Math.max(r, .001) * .78, y * .8)); }
+  const g = new THREE.LatheGeometry(pr, 64), P = g.attributes.position, v = V3(0, 0, 0);
+  for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); const a = Math.atan2(v.z, v.x), grv = 1 - .06 * Math.pow(Math.abs(Math.cos(a * 2)), 30) - .025 * fbm(v, 3);
+    P.setXYZ(i, v.x * grv * sz, v.y * sz, v.z * grv * sz); }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, M.gboll); m.name = 'green_boll'; b.add(m);
+  for (let k = 0; k < 3; k++) { const br = bract(sz * 1.3, M.bractGreen, .25), h = new THREE.Group(); h.add(br); h.rotation.y = k / 3 * TAU; br.rotation.x = -.32; br.position.set(0, -sz * .65, sz * .55); b.add(h); }
+  return b;
+}
+// the flower: five broad petals, each overlapping the next (convolute), round the column of joined stamens; green fringed bracts
+function flower(sz) {
+  const f = new THREE.Group(); f.name = 'flower';
+  for (let k = 0; k < 5; k++) { const p = polar(th => { const u = th / 1.1; return Math.pow(Math.max(0, Math.cos(u * Math.PI / 2)), .45) * (.55 + .45 * (1 - u * u)); }, -1.1, 1.1, 40, 26,
+      (x, y) => V3(x * sz * .9, y * sz, -x * x * sz * .5 + .3 * y * y * sz - .25 * x * y * sz), M.petal, 'petal', (x, y) => [x * .5 + .5, y]);
+    const h = new THREE.Group(); h.add(p); h.rotation.y = k / 5 * TAU; p.rotation.set(-.95, 0, .3); p.position.set(.05 * sz, 0, .06 * sz); f.add(h); }
+  const col = ttube([V3(0, 0, 0), V3(0, sz * .35, 0), V3(0, sz * .62, 0)], sz * .07, sz * .05, M.stamen, 'stamen_column', 12, 10).mesh; f.add(col);
+  const ag = new THREE.SphereGeometry(sz * .03, 8, 6);
+  for (let i = 0; i < 70; i++) { const t = rr(.2, .62), a = rr(0, TAU), q = new THREE.Mesh(ag, M.anther); q.name = 'stamen_column'; q.position.set(Math.cos(a) * sz * .08, t * sz, Math.sin(a) * sz * .08); f.add(q); }
+  const sty = ttube([V3(0, sz * .6, 0), V3(0, sz * .78, 0)], sz * .022, sz * .03, M.stamen, 'stigma', 6, 8).mesh; f.add(sty);
+  for (let k = 0; k < 3; k++) { const br = bract(sz * .75, M.bractGreen, .2), h = new THREE.Group(); h.add(br); h.rotation.y = k / 3 * TAU + .4; br.rotation.x = -.45; br.position.set(0, -sz * .45, sz * .34); f.add(h); }
+  return f;
+}
+// a leaf: palmately lobed, heart-shaped at the base, drooping at its edges and folded a little along its midrib
+function leaf(sz, mat, droop) {
+  const R = th => { let r = 0; LOBES.forEach(([c, L]) => { const u = (th - c) / .78; if (Math.abs(u) < 1) r = Math.max(r, L * (.34 + .66 * Math.pow(1 - Math.abs(u), 1.6))); });
+    const back = Math.abs(th) > 2.1 ? .34 * Math.max(0, Math.cos((Math.abs(th) - 2.1) / 1.04 * Math.PI / 2)) : 0; return Math.max(r, back, .02); };
+  return polar(R, -Math.PI, Math.PI, 200, 18, (x, y) => { const d = Math.hypot(x, y); return V3(x * sz, y * sz, (-droop * d * d + .18 * Math.abs(x) * (1 - .4 * d) + .03 * Math.sin(x * 9) * d) * sz); }, mat, 'leaf',
+    (x, y) => [x / 2.2 + .5, y / 2.2 + .5]);
+}
+
+// ---- the branch ----
+const root = new THREE.Group(); root.name = 'cotton_branch';
+const main = ttube([V3(-3.6, -2.6, .2), V3(-2.2, -1.6, 0), V3(-.8, -.4, .25), V3(.6, .7, 0), V3(1.8, 1.9, -.2), V3(2.6, 2.9, 0)], .14, .055, M.bark, 'stem', 80, 14);
+root.add(main.mesh);
+// fruiting branches: [where on the stem 0..1, direction, length, what is at the end]
+const SPEC = [
+  [.08, V3(-.3, 1, .7), 1.0, 'open5', 1.0], [.22, V3(.9, .3, .5), 1.1, 'open4', 1.05], [.36, V3(-.7, .9, .5), .9, 'open5', .95],
+  [.5, V3(1, .6, .45), 1.0, 'open4b', .9], [.62, V3(-.8, 1, .3), .9, 'open5', .85], [.76, V3(.9, .5, .6), .8, 'green', .55], [.97, V3(.2, 1, .4), .55, 'flower', .7],
+];
+SPEC.forEach(([t, d, L, what, sz], i) => {
+  const p0 = main.curve.getPointAt(t), dir = d.clone().normalize(), p1 = p0.clone().add(dir.clone().multiplyScalar(L * .55)).add(V3(0, .12, 0)), p2 = p0.clone().add(dir.clone().multiplyScalar(L));
+  const br = ttube([p0, p1, p2], .055, .035, i < 5 ? M.bark : M.stalk, 'stalk', 20, 10); root.add(br.mesh);
+  const tip = br.curve.getTangentAt(1), up = tip.clone().lerp(V3(0, 1, 0), .5).normalize();
+  let o;
+  if (what.startsWith('open')) o = openBoll(what.startsWith('open5') ? 5 : 4, sz, what === 'open4b' ? .75 : 1, 'open_boll');
+  else if (what === 'green') o = greenBoll(sz);
+  else o = flower(sz);
+  aim(o, up, rr(0, TAU)); o.position.copy(p2).add(up.clone().multiplyScalar(what === 'green' ? sz * .75 : sz * .15)); root.add(o);
+});
+// leaves on long stalks (petioles), two green and one drying, as late in the season
+[[.3, V3(1, -.1, -.8), 1.4, 1.9, M.leaf, .16], [.68, V3(-1, .2, -.9), 1.3, 1.7, M.leaf, .2], [.12, V3(1, -.6, -.4), 1.0, 1.2, M.leafDry, .3]].forEach(([t, d, L, sz, mat, dr]) => {
+  const p0 = main.curve.getPointAt(t), dir = d.clone().normalize(), p2 = p0.clone().add(dir.clone().multiplyScalar(L)).add(V3(0, .25, 0));
+  const pt = ttube([p0, p0.clone().lerp(p2, .5).add(V3(0, .2, 0)), p2], .03, .022, mat === M.leaf ? M.stalk : M.bark, 'leaf_stalk', 16, 8); root.add(pt.mesh);
+  const lf = leaf(sz, mat, dr), h = new THREE.Group(); h.add(lf); h.name = mat === M.leaf ? 'leaf' : 'leaf_dry';
+  // the blade lies outward from the stalk, its base (the heart notch) at the stalk's end, facing up and toward the viewer
+  lf.rotation.x = -Math.PI / 2 + 1.0; h.position.copy(p2); h.rotation.y = Math.atan2(dir.x, dir.z) + Math.PI; lf.rotation.z = rr(-.3, .3);
+  root.add(h);
+});
+root.updateMatrixWorld(true);
+
+// ---- preview, then export ----
+const W = 900, H = 900, rd = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); rd.setSize(W, H); rd.toneMapping = THREE.ACESFilmicToneMapping; rd.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(rd.domElement); const sc = new THREE.Scene(); sc.background = new THREE.Color('#e9eef0');
+sc.environment = new THREE.PMREMGenerator(rd).fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .6;
+const sun = new THREE.DirectionalLight('#fff6e6', 2.2); sun.position.set(3, 6, 5); sc.add(sun, new THREE.HemisphereLight('#ffffff', '#b8a68a', .8)); sc.add(root);
+const cam = new THREE.PerspectiveCamera(32, 1, .1, 100), bb = new THREE.Box3().setFromObject(root), ctr = bb.getCenter(V3(0, 0, 0)), rad = bb.getBoundingSphere(new THREE.Sphere()).radius;
+const q = new URLSearchParams(location.hash.slice(1)), views = (q.get('views') || '0.3,0.55,2.7').split(';').map(s => s.split(',').map(Number));
+window.PREV = views.map(([x, y, z, k]) => { const d = V3(x, y, z).normalize(); cam.position.copy(ctr).add(d.multiplyScalar(rad * (k || 3.0) / 1.25)); cam.lookAt(ctr); cam.updateProjectionMatrix(); rd.render(sc, cam); return rd.domElement.toDataURL('image/png'); });
+if (q.get('export') !== '0') { sc.remove(root); const buf = await new GLTFExporter().parseAsync(root, { binary: true });
+  let s = ''; const u8 = new Uint8Array(buf); for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); window.OUT = btoa(s); }
+} catch (e) { window.ERR = String(e && e.stack || e); }
+window.DONE = true;
+</script></body></html>

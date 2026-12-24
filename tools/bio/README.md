@@ -17,6 +17,20 @@ cp out/*.js ../../app/bio/models/
   ankle, the spinal canal); re-measure them if the source or the units change.
 - Licence and credits: `app/bio/models/LICENSE.md`.
 
+## The cotton branch (`app/bio/models/detail/p_cotton.js`)
+
+No openly licensed model of a whole cotton branch exists (Sketchfab, Objaverse on Hugging Face and the Smithsonian were searched), so
+`cotton.html` builds one part by part in headless Chromium, after the owner's reference pictures of *Gossypium hirsutum*: open bolls
+(4-5 lumpy locks of fibre with two shells of loose fibres round them, the dry pointed bur walls between them, three fringed bracts
+under each), a green boll with its sutures and dark gossypol glands, a flower (five petals round the stamen tube) and palmately
+lobed leaves, all with textures drawn on canvases. Every part has a name (`lock`, `bur`, `bract`, `green_boll`, `petal`, `leaf`)
+that the labels of `content/bio/plants3d.py` find.
+
+```bash
+python3 cotton.py --preview   # pictures only, to out/cotton_<i>.png
+python3 cotton.py             # build, shrink the textures (glbimg.py), gltfpack -> app/bio/models/detail/p_cotton.js
+```
+
 ## The cells of the Cell architecture section (`app/bio/models/detail/c_*.js`)
 
 Put the six Sketchfab GLBs (sources in `cells_spec.mjs` and `app/bio/models/LICENSE.md`) in `raw/cells/<cell>.glb`

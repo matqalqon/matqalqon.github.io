@@ -65,8 +65,13 @@ MODELS = dict(
              B("Yong'oq", "Грецкий орех", "Walnut"), 'Juglans regia'),
     acorn=M('84ad040b23644329aa142e502a1d4b14', 'Acorn', '3DScanworx',
             B("Eman yong'og'i (jo'ld)", "Жёлудь", "Acorn"), 'Quercus'),
-    cotton=M('b802e36426634ee7a271f68d84527d0e', 'A ripe opened cotton boll', 'euzaxavier',
-             B("Ochilgan g'o'za ko'sagi", "Раскрытая коробочка хлопчатника", "An open cotton boll"), 'Gossypium'),
+    # no openly licensed model of a whole cotton branch exists (Sketchfab, Objaverse, Smithsonian searched, 2026-12-24): this one is
+    # built part by part by tools/bio/cotton.py after the owner's reference pictures (open bolls, bur, bracts, a green boll, leaves)
+    cotton=M('', 'Cotton branch', '',
+             B("G'o'za shoxi: ochilgan va yashil ko'saklar, gul, barglar", "Ветка хлопчатника: раскрытые и зелёные коробочки, цветок, листья",
+               "A cotton branch: open and green bolls, a flower, leaves"), 'Gossypium hirsutum',
+             [('c_lock', {'n': 'lock', 'd': [-1, 0.2, 0.3]}), ('c_bur', {'n': 'bur', 'd': [0.1, -1, 0.8]}), ('c_bract', {'n': 'bract', 'd': [0.5, -1, 0.3]}),
+              ('c_green', {'n': 'green_boll', 'd': [0.6, -1, 0.4]}), ('c_flower', {'n': 'petal', 'd': [0.3, 1, 0.2]}), ('c_leaf', {'n': 'leaf', 'd': [-0.3, 1, -0.4]})]),
     pumpkin=M('5866a5b13bac4a01918d2b1eb80ad2ff', 'Pumpkin', 'Maurice Svay',
               B("Qovoq", "Тыква", "Pumpkin"), 'Cucurbita'),
     pea=M('782c72ae75934a6d8b437c81feee0855', 'Pea Plant', 'mj.artsi',
@@ -213,6 +218,13 @@ BOT2 = [['pinereal', 'cone2', 'cycad'], ['spruce', 'juniper', 'cone2'], ['lilypu
 
 # the label texts used above that the sketched scenes do not have (course.LAB holds the others)
 LAB = dict(
+    # the cotton branch (Gossypium hirsutum, Malvaceae)
+    c_lock=("Ochilgan ko'sak: tolali chigit bo'lmalari (4-5 ta)", "Раскрытая коробочка: дольки семян с волокном (4-5)", "Open boll: 4-5 locks of seeds with fibre"),
+    c_bur=("Chanoq: quruq meva barglari devori", "Створки коробочки: сухие стенки плодолистиков", "Bur: the dry walls of the carpels"),
+    c_bract=("Uchta qirqma qirrali yonbarg (gulyonbarg)", "Три бахромчатых прицветника", "Three fringed bracts"),
+    c_green=("Pishmagan yashil ko'sak", "Незрелая зелёная коробочка", "Unripe green boll"),
+    c_flower=("Gul: 5 gultojibarg, changchilar naychasi", "Цветок: 5 лепестков, тычиночная трубка", "Flower: 5 petals round a stamen tube"),
+    c_leaf=("Panjasimon bo'lakli barg", "Пальчатолопастный лист", "Palmately lobed leaf"),
     nucl=("Yadrocha", "Ядрышко", "Nucleolus"),
     ribo=("Ribosomalar", "Рибосомы", "Ribosomes"),
     rmeva=("Ildizmeva: zaxira oziq moddalar", "Корнеплод: запас питательных веществ", "Storage root: food reserves"),

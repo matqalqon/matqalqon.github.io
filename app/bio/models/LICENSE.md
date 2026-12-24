@@ -121,7 +121,7 @@ the drawing names the model, its author and the licence, and links to the origin
 | `p_carnation.js` | [Single flower / Carnation * red](https://sketchfab.com/models/1f051fc353e746869844ca45412c850b) | GardenBee |
 | `p_walnut.js` | [Walnut](https://sketchfab.com/models/adf00f118e02477fbfbe23dd813c10bf) | yanix |
 | `p_acorn.js` | [Acorn](https://sketchfab.com/models/84ad040b23644329aa142e502a1d4b14) | 3DScanworx |
-| `p_cotton.js` | [A ripe opened cotton boll](https://sketchfab.com/models/b802e36426634ee7a271f68d84527d0e) | euzaxavier |
+| `p_cotton.js` | Cotton branch (Gossypium hirsutum), built part by part for this course by `tools/bio/cotton.py`: no openly licensed model of it exists | — |
 | `p_pumpkin.js` | [Pumpkin](https://sketchfab.com/models/5866a5b13bac4a01918d2b1eb80ad2ff) | Maurice Svay |
 | `p_pea.js` | [Pea Plant](https://sketchfab.com/models/782c72ae75934a6d8b437c81feee0855) | mj.artsi |
 | `p_sunflower.js` | [Sunflower](https://sketchfab.com/models/3a9514b8df044abe809432201b8f1c6e) | zvanstone |

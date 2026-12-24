@@ -456,3 +456,15 @@ The constraints behind most choices:
 - **Alternatives:** keep the built ones and add detail (still crude); a whole office model (too heavy, and the calendar is the subject).
 - **Expected:** a warm, bright desk where every object is a real model, at about 2.5 MB more for the page.
 
+## Botany: a cotton branch built for the course (2026-12-24)
+- **What:** `tools/bio/cotton.html` + `cotton.py` build the cotton of Botanika module 2, lecture 7 in three.js and export it as a GLB
+  (gltfpack, 1.3 MB as base64): a woody branch with five open bolls, a green boll, a flower and three leaves, each part named for
+  its label. The page credits it as built for the course, not as a Sketchfab model.
+- **Why:** the owner sent pictures of the cotton they want (several open bolls on a branch, brown bur walls, a green boll, lobed
+  leaves). The one CC BY cotton found, a single boll scan, is not that, and no openly licensed branch exists: Sketchfab, Objaverse
+  (which holds Sketchfab's open models, the Smithsonian, GitHub and Thingiverse) were searched; the GitHub files are game props or
+  have no licence, and the owner's pictures come from paid stores.
+- **Alternatives:** keep the single boll (not what was asked); buy a store model (its licence does not allow republishing it in an
+  open web page); a photo cut-out on a card (flat, and the owner dislikes 2D).
+- **Expected:** the branch looks like the reference pictures: soft white locks with loose fibres at their edges, golden-brown walls
+  between them, the parts a student must name (lock, bur, bracts, green boll, flower, leaf) labelled on it.
