@@ -206,12 +206,23 @@
       for (const [x, y] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const r = new THREE.Mesh(new THREE.SphereGeometry(.26, 14, 10), goldM); r.position.set(x * (w / 2 + .62 - .25), y * (h / 2 + .62 - .25), .38); r.scale.z = .6; g.add(r); } };   // rosettes at the corners
     const F = ev.map((e, k) => {
       const sd = k % 2 ? 1 : -1, z = -k * gap, g = new THREE.Group(); g.position.set(sd * (W / 2 - .02), 5.1, z); g.rotation.y = -sd * PI / 2; s.add(g);
-      const pw = 3.9, ph = 4.94, t = paintCanvas(e, k);
+      // a real picture (e.img: a painting or a photo from Wikimedia Commons, models/p_<k>.js) takes the frame in its own shape, with a
+      // brass plaque under it saying what it shows; until it loads (or without one) the frame holds the painted emblem
+      const im = e.img, ph = im ? (im.a > 1.1 ? 4.3 : 4.94) : 4.94, pw = im ? Math.min(7.6, ph * im.a) : 3.9, t = paintCanvas(e, k);
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: t, roughness: .55, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .05 })); pic.position.z = .06; g.add(pic); frame(g, pw, ph);
+      if (im) {
+        rawData('p_' + im.k).then(bin => createImageBitmap(new Blob([bin], { type: 'image/webp' }), { imageOrientation: 'flipY' })).then(bm => {
+          const T = new THREE.Texture(bm); T.flipY = false; T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 8; T.needsUpdate = true;
+          pic.material.map = pic.material.emissiveMap = T; pic.material.needsUpdate = true; pic.userData.real = true; }).catch(() => {});
+        const pq = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(pw, 4.6), .62), new THREE.MeshStandardMaterial({ map: canvasTex(900, 120, (c, w, h) => {
+          const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#d9b968'); gr.addColorStop(1, '#a8842e'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#6e531a'; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#2a1e0a'; c.textAlign = 'center'; c.font = `600 25px ${SERIF}`; wrap(c, tx(im.cap), w / 2, 48, w * .92, 30, 3); }), metalness: .5, roughness: .35 }));
+        pq.position.set(0, -ph / 2 - 1.05, .04); g.add(pq); }
       const lampG = new THREE.Group(); const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .9, 6), goldM); arm.rotation.x = PI / 2; arm.position.set(0, 0, .45); const hood = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, 2.4, 14, 1, false, 0, PI), goldM); hood.rotation.z = PI / 2; hood.position.set(0, 0, .9);
       const glowS = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .12), new THREE.MeshBasicMaterial({ color: 0xfff1c9, transparent: true, opacity: .15 })); glowS.rotation.x = PI / 2; glowS.position.set(0, -.12, .9); lampG.add(arm, hood, glowS); lampG.position.set(0, ph / 2 + .95, 0); g.add(lampG);
       const lab2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.18), new THREE.MeshStandardMaterial({ map: card(e), roughness: .8 })); lab2.position.set(pw / 2 + 1.75, -1.4, .03); g.add(lab2);
       return { g, pic, glowS, sd, z }; });
+    if (ev.some(e => e.img)) { const c = document.createElement('div'); c.className = 'hcr'; c.textContent = tx({ uz: 'Rasmlar: Wikimedia Commons (jamoat mulki, CC BY-SA 4.0; hist/m/LICENSE.md)', ru: 'Изображения: Wikimedia Commons (общественное достояние, CC BY-SA 4.0; hist/m/LICENSE.md)', en: 'Pictures: Wikimedia Commons (public domain, CC BY-SA 4.0; hist/m/LICENSE.md)' }); ov.appendChild(c); }
     const spot = new THREE.SpotLight(0xfff0d6, 120, 30, .42, .7, 1.2); spot.castShadow = true;   // owner 2026-12-23: softer, so the light does not wash out the picture
     s.add(spot, spot.target);
     const fill = new THREE.PointLight(0xffd9a0, 40, 30); s.add(fill);

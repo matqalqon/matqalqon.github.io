@@ -353,6 +353,13 @@ The constraints behind most choices:
 - **Alternatives:** our procedural relief (kept as the fallback while the picture loads); Sentinel-2 cloudless (licence forbids commercial use); drawing each flag in canvas (slow to get right for 36 flags).
 - **Expected result:** a realistic Earth in a starry sky with the Milky Way, twinkling and shooting stars; each step raises the flags of the countries it names.
 
+## The gallery's real pictures (2026-12-24)
+
+- **What:** the museum hall of yot10's timeline hangs real paintings and photos from Wikimedia Commons (public domain or CC BY-SA 4.0), resized to 900 px WebP by `tools/history/paint.py` into `app/history/models/p_<key>.js`, loaded only when the hall is shown; `EV(..., img=PIC(key, aspect, caption))` in `content/history/` says which picture an event gets.
+- **Why:** the owner asked for realistic pictures in the frames instead of the painted emblems; Commons has period art (Castagno's Tomyris, the Chingiznama, a portrait of Navoi) and free photos of the places.
+- **Alternatives:** Sketchfab scans (none of these monuments); drawn portraits (the owner does not want drawn faces shown as real ones).
+- **Expected result:** each frame takes its picture's shape with a plaque saying what it shows; credits are in `app/history/models/LICENSE.md`; an event without a picture keeps the painted emblem.
+
 ## The cells: real models, split into structures, drawn as soft clay (2026-12-24)
 
 - **What:** `cells.html` shows five Sketchfab models (CC BY 4.0) instead of cells built from three.js shapes. `tools/bio/cells_prep.py` runs `cells_prep.html` in headless Chromium: it sorts each model's triangles into the structures of `content/bio/cells.py` by rules in `cells_spec.mjs`, removes duplicates, welds, then gltfpack (meshopt) packs one named mesh per structure. `app/bio/cells_stage.js` draws them with physical materials, a fine noise bent into the normals (a clay texture), three.js's GTAOPass (ambient occlusion) and soft shadows.
