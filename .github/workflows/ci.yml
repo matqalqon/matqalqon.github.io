@@ -35,6 +35,8 @@ jobs:
         run: python tests/check_bio.py
       - name: Physics (worked examples, units, apparatus steps, three languages)
         run: python tests/check_physics.py
+      - name: Computer literacy (parts, prices, lessons, three languages)
+        run: python tests/check_pc.py
 
   # Builds the website (dist/) and the Android copy once. The built files are not committed:
   # Browser tests check this exact build, and Deploy publishes it.

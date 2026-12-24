@@ -506,3 +506,19 @@ The constraints behind most choices:
 - **Alternatives:** more map looks (rejected by the teacher); gears for the corridors (rejected); a flat shore for the Aral (looked
   like a pool).
 - **Expected result:** no scene of the course is a map, and no design appears more than twice (`styles()` checks it).
+
+## Computer literacy: a 3D PC builder in an illustrated style (2026-12-24)
+
+- **What:** `pc.html` (home: *Fanlar → Kompyuter savodxonligi*): explore a built PC, 10 lessons with hints (where and how), then a
+  test without hints, checked on *Yakunlash*. three.js with `OutlineEffect` and `MeshToonMaterial` (three tones) for the look;
+  real Sketchfab CC BY models (`app/computer/models/LICENSE.md`), packed with gltfpack as in the other subjects.
+- **Why:** the owner's PDF spec and reference video ("LEARN ARDUINO": cream blueprint, isometric parts, lessons strip, inspector).
+  The first, realistic render was "not good enough, I want the style to be like" the reference, so the parts are drawn flat with
+  ink outlines and a long lens. The owner asked for a bigger motherboard: on the bench it is 1.9x and it shrinks to real size in the case.
+  Current parts (Intel Core Ultra 9 285K on Z890, DDR5-6000, PCIe 5.0 SSD, RTX 5090, 1000 W PSU) as the owner asked for the latest ones.
+  Prices: launch prices from Intel and NVIDIA; the rest approximate December 2026 street prices (DDR5 is high because of the memory
+  shortage, Tom's Hardware); marked "≈" on the page, for the teacher to check.
+- **Alternatives:** photoreal PBR (rejected by the owner); hand-modelled primitives (crude); a 2D drag-and-drop picture (no 3D).
+- **Expected result:** students learn where each part goes and why, then build one alone; any order is allowed in the test, and
+  mistakes are only shown at the end.
+

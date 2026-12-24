@@ -325,6 +325,25 @@ open(os.path.join(DIST, 'physics.html'), 'w').write(w)
 shutil.copytree(os.path.join(APP, 'physics', 'models'), os.path.join(DIST, 'phys', 'm'), dirs_exist_ok=True)
 print('built physics.html', len(w), 'topics', sum(len(c['topics']) for c in phys['courses']))
 
+# the Computer literacy subject (content/computer/pc.py -> pc.html): a 3D PC builder in the owner's reference style (cream
+# blueprint, isometric bench, lessons strip, inspector with a system log): real CC BY parts (app/computer/models/LICENSE.md),
+# a lesson with hints (where and how), then a test without hints that is checked when the student presses Complete.
+import content.computer.pc as _PC
+def _cj(v):   # (uz, ru, en) tuples -> {uz, ru, en} (the English text is written with its own number style, so no en_dec here)
+    if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): return dict(zip(L3, v))
+    if isinstance(v, (tuple, list)): return [_cj(x) for x in v]
+    if isinstance(v, dict): return {k: _cj(x) for k, x in v.items() if x is not None}
+    return v
+pcd = dict(parts=_cj(_PC.PARTS), steps=_cj(_PC.STEPS), checks=_cj(_PC.CHECKS), ui=_cj(_PC.UI), zones=_cj(_PC.ZONES))
+w = open(os.path.join(APP, 'computer', 'pc.html')).read()
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/'))
+      .replace('/*PCJS*/', open(os.path.join(APP, 'computer', 'pc.js')).read().replace('</', '<\\/'))
+      .replace('/*PC*/null', json.dumps(pcd, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'pc.html'), 'w').write(w)
+shutil.copytree(os.path.join(APP, 'computer', 'models'), os.path.join(DIST, 'pc', 'm'), dirs_exist_ok=True)
+print('built pc.html', len(w), 'parts', len(pcd['parts']), 'lessons', len(pcd['steps']))
+
 # every subject's courses and topic titles, for the home page (one design for all subjects: chapters/courses that open
 # their topics, owner 2026-12-22) and the panel's Topics tab (each topic of every subject can be opened or closed)
 subjc = dict(bio=[dict(id=c['id'], ic=c['ic'], year=c['year'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in biol['courses']],
