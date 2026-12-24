@@ -44,18 +44,34 @@ if (mode === 'dump') {
   for (const t of T) { if (drop(t)) continue; const p = S.parts.find(x => x.test(t));
     if (p) add(p.k, t, p.col || t.col, p.op); else add('rest~' + (t.mat || t.mi), t, (S.recol || {})[t.mat] || t.col, t.op); }
   // copies of a structure (the plant model has one chloroplast): moved, turned and scaled copies of its own triangles
+  // c.box keeps only the triangles whose centre lies in [[x0,y0,z0],[x1,y1,z1]] (one piece of a structure); c.about names the
+  // piece whose centre the copy turns about (so a mitochondrion's cristae move with its outer membrane)
   const orig = {}; for (const c of S.clones || []) if (!orig[c.k]) orig[c.k] = { P: groups.get(c.k).P.slice(), N: groups.get(c.k).N.slice() };
-  for (const c of S.clones || []) { const g = orig[c.k], dst = groups.get(c.k), n = g.P.length / 3, m = new THREE.Vector3(); for (let i = 0; i < n; i++) m.x += g.P[3 * i] / n, m.y += g.P[3 * i + 1] / n, m.z += g.P[3 * i + 2] / n;
+  const inBox = (P, t, b) => { if (!b) return true; for (let a = 0; a < 3; a++) { const x = (P[9 * t + a] + P[9 * t + 3 + a] + P[9 * t + 6 + a]) / 3; if (x < b[0][a] || x > b[1][a]) return false; } return true; };
+  const sub = (g, b) => { const P = [], N = []; for (let t = 0; t < g.P.length / 9; t++) if (inBox(g.P, t, b)) { P.push(...g.P.slice(9 * t, 9 * t + 9)); N.push(...g.N.slice(9 * t, 9 * t + 9)); } return { P, N }; };
+  for (const c of S.clones || []) { const g = sub(orig[c.k], c.box), dst = groups.get(c.k), n = g.P.length / 3, ref = c.about ? sub(orig[c.about.k], c.about.box) : g, rn = ref.P.length / 3, m = new THREE.Vector3();
+    for (let i = 0; i < rn; i++) m.x += ref.P[3 * i] / rn, m.y += ref.P[3 * i + 1] / rn, m.z += ref.P[3 * i + 2] / rn;
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(c.rot || [0, 0, 0]))), v = new THREE.Vector3(), to = new THREE.Vector3(...c.to), P = [], N = [];
     for (let i = 0; i < n; i++) { v.set(g.P[3 * i], g.P[3 * i + 1], g.P[3 * i + 2]).sub(m).multiplyScalar(c.s || 1).applyQuaternion(q).add(to); P.push(v.x, v.y, v.z); v.set(g.N[3 * i], g.N[3 * i + 1], g.N[3 * i + 2]).applyQuaternion(q); N.push(v.x, v.y, v.z); }
-    dst.P.push(...P); dst.N.push(...N); }
+    for (let i = 0; i < P.length; i++) { dst.P.push(P[i]); dst.N.push(N[i]); } }
   const out = new THREE.Scene(), names = [];
+  // a sheet made of two coincident layers facing opposite ways (the animal nucleus's cut face) keeps one layer: the page draws
+  // both sides of every surface, and two layers in one place flicker in the ambient-occlusion pass
+  for (const g of groups.values()) { const seen = new Set(), P = [], N = [], r = x => Math.round(x * 2e4);
+    for (let t = 0; t < g.P.length / 9; t++) { const v = [0, 1, 2].map(i => r(g.P[9 * t + 3 * i]) + ',' + r(g.P[9 * t + 3 * i + 1]) + ',' + r(g.P[9 * t + 3 * i + 2])).sort().join('|');
+      if (seen.has(v)) continue; seen.add(v); for (let i = 0; i < 9; i++) { P.push(g.P[9 * t + i]); N.push(g.N[9 * t + i]); } }
+    g.dup = g.P.length / 9 - P.length / 9; g.P = P; g.N = N; }
+  // S.inset pushes a structure's flat faces back a little (the nucleus's cut face lies in the same plane as the chromatin on it)
+  for (const [k, d] of Object.entries(S.inset || {})) { const g = groups.get(k); if (!g) continue; const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3();
+    for (let t = 0; t < g.P.length / 9; t++) { a.fromArray(g.P, 9 * t); b.fromArray(g.P, 9 * t + 3); c.fromArray(g.P, 9 * t + 6); n.subVectors(c, b).cross(a.clone().sub(b)).normalize().multiplyScalar(-d);
+      for (let i = 0; i < 3; i++) { g.P[9 * t + 3 * i] += n.x; g.P[9 * t + 3 * i + 1] += n.y; g.P[9 * t + 3 * i + 2] += n.z; } } }
   for (const [k, g] of groups) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g.P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.N, 3));
     // weld by position alone and smooth the normals: the simplifier can then work, and the surfaces get the soft clay shading
     geo.deleteAttribute('normal'); const wg = mergeVertices(geo, 1e-5); wg.computeVertexNormals();
-    const m = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: g.col, name: k, transparent: g.op < 1, opacity: g.op ?? 1 })); m.name = k; out.add(m); names.push([k, g.P.length / 9]); }
+    const m = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: g.col, name: k, transparent: g.op < 1, opacity: g.op ?? 1 })); m.name = k; out.add(m); names.push([k, g.P.length / 9, g.dup]); }
   const bin = await new GLTFExporter().parseAsync(out, { binary: true });
   let s = ''; const u = new Uint8Array(bin); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+  if (globalThis.DNA_CHAINS) names.push(['chains', globalThis.DNA_CHAINS]);
   window.NAMES = names; window.OUT = btoa(s);
 }
 } catch (e) { window.ERR = String(e && e.stack || e); }

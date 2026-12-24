@@ -238,9 +238,9 @@ EXTRA = {
              B("DNK gistonlarga o'ralib xromatin, bo'linishda esa xromosomalar hosil qiladi.",
                "ДНК наматывается на гистоны, образуя хроматин, а при делении — хромосомы.",
                "DNA winds round histones into chromatin, and into chromosomes during division."),
-             B("Modeldagi asoslar ranglari odam insulin geni (INS) boshlanishini ko'rsatadi: ATG GCC CTG TGG ATG CGC… (A — qizil, T — sariq, G — yashil, C — ko'k).",
-               "Цвета оснований на модели повторяют начало гена инсулина человека (INS): ATG GCC CTG TGG ATG CGC… (A — красный, T — жёлтый, G — зелёный, C — синий).",
-               "The base colours on the model follow the start of the human insulin gene (INS): ATG GCC CTG TGG ATG CGC… (A red, T yellow, G green, C blue).")]),
+             B("Modeldagi asoslar ranglari odam insulin geni (INS) boshlanishini ko'rsatadi: ATG GCC CTG TGG ATG CGC… (A — to'q sariq, T — sariq, G — yashil, C — binafsha; ikki zanjir — qizil va ko'k).",
+               "Цвета оснований на модели повторяют начало гена инсулина человека (INS): ATG GCC CTG TGG ATG CGC… (A — оранжевый, T — жёлтый, G — зелёный, C — фиолетовый; две цепи — красная и синяя).",
+               "The base colours on the model follow the start of the human insulin gene (INS): ATG GCC CTG TGG ATG CGC… (A orange, T yellow, G green, C purple; the two strands red and blue).")]),
 }
 
 # the longer text that opens under a structure's "+" on the card
@@ -286,7 +286,7 @@ LONG = {
 # the real 3D models (Sketchfab, CC BY 4.0), split into these structures by tools/bio/cells_prep.py (app/bio/models/detail/c_<id>.js)
 MODELS = {
     'plant': ("Plant Cell", "Gouravsuthar", "https://sketchfab.com/models/b25653c367904a3898604363035205ab"),
-    'animal': ("Animal cell 2.0 - annotated in English", "montanna", "https://sketchfab.com/models/0d2d197c89fb4135915cee9c9b1d91a1"),
+    'animal': ("Animal cell 2.0 - annotated in English", "montanna", "https://sketchfab.com/models/0d9f7f4257224975b2ef83a283709b2f"),
     'wbc': ("【Leukocyte】Neutrophil", "Chemy", "https://sketchfab.com/models/b3b89170675a4976876eab0d550ea937"),
     'neuron': ("3D Neuron Cell", "dgedrgegedrfg", "https://sketchfab.com/models/381ed0d5607c43c982b1ab47adea7b9b"),
     'dna': ("Professional realistic DNA Fragment 3D model", "Eclipse-studios", "https://sketchfab.com/models/17cb3bb0472049f8aa0eda9c60db9cf5"),

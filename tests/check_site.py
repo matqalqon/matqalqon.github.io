@@ -695,24 +695,31 @@ async def organs(b):
     check('no JavaScript errors (organs, phone)', not errs, str(errs[:3])); await ph.close()
 
 async def cells(b):
-    # the cell architecture section (dist/cells.html): five cells in 3D, a label for every structure, a card in three languages
+    # the cell architecture section (dist/cells.html): five real cell models in 3D, a label for every structure, a card in three languages
     pg = await b.new_page(viewport={'width': 1400, 'height': 860}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     await pg.goto('file://' + ROOT + '/dist/cells.html#neuron', wait_until='domcontentloaded')
-    await pg.wait_for_function("window.CELL3D && CELL3D.v.cur === 'neuron'", timeout=60000)
+    await pg.wait_for_function("window.CELL3D && CELL3D.v.ready === 'neuron'", timeout=300000)
     check('cells: the hash opens its cell', await pg.evaluate("CELLX.ST.cell") == 'neuron')
+    check('cells: every cell of the list has its picture', await pg.evaluate("document.querySelectorAll('#menu button img').length") == 5)
     for c in ['plant', 'animal', 'wbc', 'neuron', 'dna']:
-        await pg.evaluate(f"CELLX.set('{c}')"); await pg.wait_for_timeout(600)
-        r = await pg.evaluate("[CELL3D.v.parts.slice().sort().join(), CELLX.D.cells.find(c => c.id === CELLX.ST.cell).parts.map(p => p.k).sort().join(), document.querySelectorAll('#stage .lb').length, document.querySelectorAll('#side .pt').length]")
-        check(f'cells: {c} has a 3D part and a label for every structure on its card', r[0] == r[1] and r[2] == r[3] == len(r[1].split(',')), str(r))
-        lab = await pg.evaluate("[...document.querySelectorAll('#stage .lb')].map(e => [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.offsetWidth, e.offsetHeight])")
+        await pg.evaluate(f"CELLX.set('{c}')"); await pg.wait_for_function(f"CELL3D.v.ready === '{c}'", timeout=300000); await pg.wait_for_timeout(400)
+        r = await pg.evaluate("[CELL3D.v.parts.slice().sort().join(), CELLX.D.cells.find(c => c.id === CELLX.ST.cell).parts.map(p => p.k).sort().join(), document.querySelectorAll('#stage .lb').length, document.querySelectorAll('#side .pt').length, document.querySelectorAll('#side .pt img.th').length]")
+        check(f'cells: {c} has a 3D part, a label and a picture for every structure on its card', r[0] == r[1] and r[2] == r[3] == r[4] == len(r[1].split(',')), str(r))
+        lab = await pg.evaluate("[...document.querySelectorAll('#stage .lb')].filter(e => getComputedStyle(e).visibility === 'visible').map(e => [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.offsetWidth, e.offsetHeight])")
         sb = await (await pg.query_selector('#stage')).bounding_box()
-        check(f'cells: {c} labels stay inside the stage', all(x >= sb['x'] - 1 and y >= sb['y'] - 1 and x + w <= sb['x'] + sb['width'] + 1 and y + h <= sb['y'] + sb['height'] + 1 for x, y, w, h in lab), str(lab[:3]))
-    await pg.click('#menu [data-c="neuron"]'); await pg.wait_for_timeout(600)
-    await pg.click('#side .pt[data-p="term"]'); await pg.wait_for_timeout(300)
-    check('cells: a structure on the card lights its 3D label', await pg.evaluate("document.querySelector('#stage .lb.on')?.dataset.k") == 'term')
-    await pg.click('#stage .lb[data-k="axon"]', force=True); await pg.wait_for_timeout(300)
+        check(f'cells: {c} shows a few labels, all inside the stage', 2 <= len(lab) <= 5 and all(x >= sb['x'] - 1 and y >= sb['y'] - 1 and x + w <= sb['x'] + sb['width'] + 1 and y + h <= sb['y'] + sb['height'] + 1 for x, y, w, h in lab), str(lab[:3]))
+        check(f'cells: {c} names its model and author', 'CC BY 4.0' in await pg.inner_text('#credit'))
+    z = await pg.evaluate("(() => { CELL3D.v.zoom(1); const a = +document.getElementById('zm').value; CELL3D.v.zoom(0); return [a, +document.getElementById('zm').value]; })()")
+    check('cells: the zoom bar follows the zoom, within its bounds', z == [100, 0], str(z))
+    await pg.click('#menu [data-c="neuron"]'); await pg.wait_for_function("CELL3D.v.ready === 'neuron'", timeout=300000)
+    await pg.click('#side .pt[data-p="term"] .hd'); await pg.wait_for_timeout(300)
+    check('cells: (+) on the card opens its text and lights its 3D label', await pg.evaluate("[document.querySelector('#stage .lb.on')?.dataset.k, document.querySelector('#side .pt.open')?.dataset.p]") == ['term', 'term'])
+    await pg.evaluate("document.querySelector('#stage .lb[data-k=\"axon\"]').click()"); await pg.wait_for_timeout(300)
     check('cells: a 3D label marks its structure on the card', await pg.evaluate("document.querySelector('#side .pt.on')?.dataset.p") == 'axon')
+    await pg.click('#ctabs [data-ct="fn"]'); check('cells: the Functions tab lists what the cell does', await pg.evaluate("document.querySelectorAll('#cbody .fn').length") >= 3)
+    await pg.fill('#q', 'mito'); check('cells: search finds structures in every cell', await pg.evaluate("document.querySelectorAll('#res [data-rc]').length") >= 3)
+    await pg.fill('#q', ''); await pg.click('#ctabs [data-ct="str"]')
     for l, w in [('ru', 'Нейрон'), ('en', 'Neuron'), ('uz', 'Neyron')]:
         await pg.click(f'#langs [data-l="{l}"]'); await pg.wait_for_timeout(200)
         check(f'cells: the card and labels in {l}', await pg.inner_text('#side h2') == w and await pg.evaluate("document.querySelector('#stage .lb[data-k=\"axon\"] span').textContent") == {'ru': 'Аксон', 'en': 'Axon', 'uz': 'Akson'}[l])

@@ -7,6 +7,7 @@ tools/bio/raw/cells/<cell>.glb (not committed). For each cell this splits the mo
     python3 tools/bio/cells_prep.py                  # all five cells
     python3 tools/bio/cells_prep.py animal            # one
     python3 tools/bio/cells_prep.py animal --dump [material]   # list the connected pieces (to write the spec)
+    python3 tools/bio/cells_prep.py --thumbs          # the cell pictures of the page's list (needs dist/: build first)
 """
 import asyncio, base64, os, subprocess, sys, json
 from playwright.async_api import async_playwright
@@ -61,9 +62,29 @@ async def run(cell, dump=None):
     print(f'  -> app/bio/models/detail/c_{cell}.js', len(data) // 1024, 'KB')
 
 
+async def thumbs():
+    # each cell drawn whole by the page itself (dist/cells.html), 96 px, into app/bio/models/detail/c_thumbs.js, so the list
+    # shows every cell before it has been opened
+    sys.path.insert(0, os.path.join(ROOT, 'tests')); from helpers import route
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
+        pg = await b.new_page(viewport={'width': 1400, 'height': 820}); await pg.route('**/*', route)
+        pg.on('pageerror', lambda e: print('  page error:', e))
+        await pg.goto('file://' + os.path.join(ROOT, 'dist', 'cells.html'), wait_until='domcontentloaded'); out = {}
+        await pg.wait_for_function("window.CELL3D && CELL3D.v.ready", timeout=300000)
+        for c in CELLS:
+            await pg.evaluate(f"CELLX.set('{c}')"); await pg.wait_for_function(f"window.CELL3D && CELL3D.v.ready === '{c}'", timeout=300000)
+            out[c] = await pg.evaluate('CELL3D.v.snap(96)')
+        await b.close()
+    open(os.path.join(OUT, 'c_thumbs.js'), 'w').write('window.MQCELLTH=' + json.dumps(out) + ';\n')
+    print('  -> app/bio/models/detail/c_thumbs.js', sum(len(v) for v in out.values()) // 1024, 'KB')
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if '--dump' in a:
+    if '--thumbs' in a:
+        asyncio.run(thumbs())
+    elif '--dump' in a:
         i = a.index('--dump')
         asyncio.run(run(a[0], a[i + 1] if len(a) > i + 1 else ''))
     else:

@@ -4,68 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MatQalqon — Hujayra arxitekturasi</title>
-<meta name="description" content="Cell architecture in Uzbek, Russian and English: a plant cell, an animal cell, a white blood cell, a neuron and DNA in glossy, cut-open 3D with labelled structures.">
+<meta name="description" content="Cell architecture in Uzbek, Russian and English: a plant cell, an animal cell, a white blood cell, a neuron and DNA as real cut-open 3D models with labelled structures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 <script src="config.js"></script>
+<script src="bio/detail/c_thumbs.js"></script>
 <style>
-/* the owner's video (2026-12-23): a light pink-white page, the cell large in the centre, leader-line labels, a card on the right */
-:root{--ink:#3a2a33;--mut:#9a8590;--line:#f1dfe6;--bg:#fdf6f8;--card:#ffffff;--acc:#e0507f;--acc2:#fde4ec;--serif:Fraunces,Georgia,'Times New Roman',serif}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:radial-gradient(1200px 700px at 50% 45%,#fff 0,#fdf1f5 55%,#f9e6ee 100%);display:grid;grid-template-rows:auto 1fr;height:100dvh;overflow:hidden}
-button{font:inherit;cursor:pointer;color:inherit}
-header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-header .home{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-width:0}
-header b{font-family:var(--serif);font-size:18px}header small{display:block;color:var(--mut);font-size:12px}
-.sp{flex:1}#langs{display:flex;gap:4px}#langs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:12px}#langs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-#app{display:grid;grid-template-columns:220px 1fr 330px;min-height:0}
-nav{padding:16px 12px;overflow:auto;border-right:1px solid var(--line);background:rgba(255,255,255,.55)}
-nav h4{margin:4px 8px 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:14px;padding:10px 12px;margin-bottom:6px;font-size:15px}
-nav button .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--acc2)}
-nav button.on{background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(224,80,127,.12);font-weight:600}
-main{position:relative;min-width:0;min-height:0}
-#stage{position:absolute;inset:0;overflow:hidden}
+/* the owner's video (2026-12-23): a cream-pink page; a top bar with tabs and search; the cells as cards on the left; the cell
+   filling the centre with a few long-leader labels and floating bubbles; a zoom bar under it; a big card on the right */
+:root{--ink:#1d1a22;--mut:#8b8290;--line:#efe4e7;--card:rgba(255,255,255,.82);--acc:#c9579b;--acc2:#f6e4ee;--serif:Fraunces,Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fbf3f1 0%,#f8eeee 50%,#f5e8ec 100%);height:100dvh;overflow:hidden;display:grid;grid-template-rows:64px 1fr}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 22px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:600;font-size:16px}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#f4c6e3 25%,#b98be8 60%,#7e6ad6 100%);box-shadow:0 2px 8px rgba(160,110,220,.35)}
+.logo small{display:block;font-weight:400;color:var(--mut);font-size:11px}
+#tabs{display:flex;gap:28px}#tabs button{border:0;background:none;padding:6px 0;font-size:14px;color:#4a4450;position:relative}
+#tabs button.on{color:var(--ink);font-weight:500}#tabs button.on::after{content:'';position:absolute;left:30%;right:30%;bottom:-4px;height:2px;border-radius:2px;background:var(--ink)}
+.hr{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.srch{position:relative}.srch input{width:230px;border:1px solid var(--line);background:rgba(255,255,255,.85);border-radius:999px;padding:8px 14px 8px 34px;font-size:13px;outline:none}
+.srch::before{content:'';position:absolute;left:13px;top:50%;width:10px;height:10px;margin-top:-7px;border:1.6px solid #6c6470;border-radius:50%}
+.srch::after{content:'';position:absolute;left:23px;top:50%;width:5px;height:1.6px;margin-top:3px;background:#6c6470;transform:rotate(45deg)}
+#res{position:absolute;right:0;top:40px;width:300px;max-height:340px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(80,40,70,.14);padding:6px;display:none;z-index:20}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:8px 10px;font-size:13px}#res button:hover{background:var(--acc2)}#res small{color:var(--mut);display:block}
+#langs{display:flex;gap:3px}#langs button{border:1px solid var(--line);background:rgba(255,255,255,.8);border-radius:999px;padding:5px 9px;font-size:11.5px}#langs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#app{display:grid;grid-template-columns:200px 1fr 360px;gap:14px;padding:0 16px 16px;min-height:0}
+#left{display:flex;flex-direction:column;min-height:0}
+#menu{display:flex;flex-direction:column;gap:10px;overflow:auto;padding:2px}
+#menu button{display:flex;align-items:center;gap:10px;text-align:left;border:1.5px solid transparent;background:var(--card);border-radius:14px;padding:10px;box-shadow:0 4px 16px rgba(120,70,90,.07)}
+#menu button img,#menu button .ic{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:radial-gradient(circle at 40% 35%,#fff,#f3e2ea);display:grid;place-items:center;font-size:22px}
+#menu button b{display:block;font-size:13.5px;font-weight:600}#menu button small{display:block;font-size:11.5px;color:var(--mut);margin-top:2px}
+#menu button span.tx{flex:1;min-width:0}#menu button::after{content:'›';color:#b8aeb6;font-size:18px}
+#menu button.on{border-color:#e3a9c9;background:#fff;box-shadow:0 6px 22px rgba(201,87,155,.16)}
+#nt{font-size:12px;color:var(--mut);margin:12px 6px}
+#motto{margin-top:auto;font-family:var(--serif);font-size:21px;line-height:1.15;font-weight:500;padding:6px}
+main{position:relative;min-width:0;min-height:0;border-radius:22px;overflow:hidden}
+#stage{position:absolute;inset:0}
 #stage canvas.c3{position:absolute;inset:0;display:block;touch-action:none}
 #stage svg.lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#stage svg.lead path{fill:none;stroke:#b98ea0;stroke-width:1.3}
-#stage svg.lead circle{fill:#fff;stroke:var(--acc);stroke-width:2}
+#stage svg.lead path{fill:none;stroke:#3a3340;stroke-opacity:.55;stroke-width:1}
+#stage svg.lead circle{fill:#fff;stroke:#3a3340;stroke-width:1.2}
 #stage .labs{position:absolute;inset:0;pointer-events:none}
-#stage .lb{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:rgba(255,255,255,.94);border-radius:999px;padding:6px 13px 6px 9px;font-size:14px;font-weight:500;box-shadow:0 4px 14px rgba(90,40,60,.08);white-space:nowrap;will-change:transform}
-#stage .lb i{width:9px;height:9px;border-radius:50%;background:var(--acc)}
-#stage .lb.on{background:var(--acc);color:#fff;border-color:var(--acc)}#stage .lb.on i{background:#fff}
-#hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);color:var(--mut);font-size:12.5px;background:rgba(255,255,255,.8);padding:5px 12px;border-radius:999px;pointer-events:none}
-#ttl{position:absolute;left:22px;top:16px;pointer-events:none}
-#ttl h1{margin:0;font-family:var(--serif);font-weight:600;font-size:30px}
-#ttl p{margin:4px 0 0;color:var(--mut);font-size:14px;max-width:480px}
-aside{overflow:auto;padding:16px;border-left:1px solid var(--line);background:rgba(255,255,255,.6)}
-.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(224,80,127,.08)}
-.card h2{margin:0 0 4px;font-family:var(--serif);font-size:22px}
-.card .d{color:#5d4a54;font-size:14.5px;line-height:1.5;margin:8px 0 14px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:14px;margin-bottom:14px}.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
-.card h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px}
-.pt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 10px;margin-bottom:7px}
-.pt .dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc2);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--acc)}
-.pt .th{flex:none;width:52px;height:52px;border-radius:12px;background:radial-gradient(circle at 40% 35%,#fff,#fbe3ec);object-fit:contain}
-.pt.on .th{box-shadow:0 0 0 2px var(--acc)}
-.pt b{display:block;font-size:14px}.pt small{display:block;color:#7b6871;font-size:12.5px;line-height:1.4;margin-top:2px}
-.pt.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}.pt.on .dot{background:var(--acc);color:#fff}
-.fact{margin-top:14px;background:var(--acc2);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.45}.fact b{display:block;font-size:12px;color:var(--acc);margin-bottom:3px}
-@media (max-width:980px){#app{grid-template-columns:1fr;grid-template-rows:auto minmax(52vh,1fr) auto;overflow:auto}body{overflow:auto;height:auto;min-height:100dvh}
-  nav{display:flex;gap:6px;overflow-x:auto;border:0;padding:8px}nav h4{display:none}nav button{flex:none;width:auto;margin:0}
-  main{height:58vh}aside{border:0}#ttl h1{font-size:22px}#ttl p{display:none}#stage .lb{font-size:12px;padding:4px 9px 4px 7px}}
+#stage .lb{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;border:0;background:rgba(255,255,255,.95);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:500;box-shadow:0 3px 12px rgba(60,30,50,.1);white-space:nowrap;will-change:transform}
+#stage .lb i{display:none}#stage .lb.on{background:var(--ink);color:#fff}
+#stage .spin{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px;border-radius:50%;border:3px solid #ead6df;border-top-color:var(--acc);animation:sp 1s linear infinite;display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+#bar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border-radius:14px;padding:7px 12px;box-shadow:0 6px 22px rgba(80,40,70,.12)}
+#bar button{border:0;background:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:16px;color:#4a4450}#bar button:hover{background:var(--acc2)}
+#bar input[type=range]{width:110px;accent-color:#2a2430}
+#bar .sep{width:1px;height:18px;background:var(--line)}
+#credit{position:absolute;right:14px;bottom:10px;font-size:10.5px;color:var(--mut);max-width:34%;text-align:right}#credit a{color:inherit}
+aside{min-height:0;overflow:auto;background:var(--card);border-radius:22px;padding:22px 20px;box-shadow:0 10px 36px rgba(120,70,90,.08)}
+.ey{display:flex;justify-content:space-between;font-size:12px;color:#5f5864}
+.card h2{margin:10px 0 10px;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:36px;letter-spacing:-.02em;line-height:1.05}
+.card .d{color:#4d4652;font-size:14px;line-height:1.5;margin:0 0 16px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}
+.kv b{display:block;color:var(--ink);font-size:14px;font-weight:600;margin-top:3px}.kv .w{grid-column:1/3}
+#ctabs{display:flex;gap:4px;margin:16px 0 12px;background:rgba(240,230,236,.6);border-radius:12px;padding:4px}
+#ctabs button{flex:1;border:0;background:none;border-radius:9px;padding:7px 0;font-size:12.5px;color:#5f5864}#ctabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 2px 8px rgba(80,40,70,.08)}
+.pt{border:1px solid transparent;background:#fff;border-radius:14px;margin-bottom:8px;box-shadow:0 2px 10px rgba(80,40,70,.05)}
+.pt .hd{display:flex;gap:11px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:9px 10px}
+.pt .th{flex:none;width:48px;height:48px;border-radius:10px;background:radial-gradient(circle at 40% 35%,#fff,#f1e2ea);object-fit:contain}
+.pt .tx{flex:1;min-width:0}.pt b{display:block;font-size:13.5px;font-weight:600}.pt small{display:block;color:#7a7280;font-size:12px;line-height:1.35;margin-top:2px}
+.pt .pl{flex:none;width:22px;height:22px;border-radius:50%;border:1.4px solid #8b8290;display:grid;place-items:center;font-size:14px;line-height:1;color:#5f5864;transition:transform .2s}
+.pt .more{display:none;padding:0 12px 12px 69px;font-size:12.5px;line-height:1.5;color:#4d4652}.pt .more a{display:inline-block;margin-top:6px;color:var(--acc);font-weight:600;text-decoration:none;cursor:pointer}
+.pt.open .more{display:block}.pt.open .pl{transform:rotate(45deg)}
+.pt.on{border-color:#e3a9c9;box-shadow:0 0 0 3px var(--acc2)}
+.fn{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:13px;line-height:1.5;color:#3f3944;display:flex;gap:10px}.fn i{flex:none;font-style:normal;font-weight:700;color:var(--acc)}
+.cr{font-size:11.5px;color:var(--mut);margin-top:12px;line-height:1.45}.cr a{color:inherit}
+@media (max-width:1100px){#app{grid-template-columns:170px 1fr 320px}.srch input{width:170px}#tabs{gap:16px}}
+@media (max-width:860px){body{height:auto;min-height:100dvh;overflow:auto;grid-template-rows:auto auto}
+  header{grid-template-columns:1fr auto;gap:8px;padding:10px 12px}#tabs{display:none}.srch input{width:150px}
+  #app{grid-template-columns:1fr;padding:0 10px 14px}#menu{flex-direction:row;overflow-x:auto}#menu button{flex:none;width:170px}#nt,#motto{display:none}
+  main{height:62vh;min-height:360px}aside{overflow:visible}.card h2{font-size:28px}#credit{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
-  <span class="sp"></span><div id="langs"></div>
+  <a class="logo" href="index.html#home"><i></i><span><span id="hT"></span><small>MatQalqon</small></span></a>
+  <nav id="tabs"></nav>
+  <div class="hr"><div class="srch"><input id="q" autocomplete="off"><div id="res"></div></div><div id="langs"></div></div>
 </header>
 <div id="app">
-  <nav id="menu"></nav>
-  <main><div id="stage"></div><div id="ttl"><h1 id="cT"></h1><p id="cD"></p></div><div id="hint"></div></main>
+  <div id="left"><div id="menu"></div><div id="nt"></div><div id="motto"></div></div>
+  <main><div id="stage"></div>
+    <div id="bar"><button id="bRe" aria-label="reset">⌖</button><span class="sep"></span><button id="bOut" aria-label="zoom out">−</button><input id="zm" type="range" min="0" max="100" value="0"><button id="bIn" aria-label="zoom in">+</button><span class="sep"></span><button id="bFs" aria-label="full screen">⛶</button></div>
+    <div id="credit"></div></main>
   <aside id="side"></aside>
 </div>
 <script>
@@ -77,39 +103,74 @@ aside{overflow:auto;padding:16px;border-left:1px solid var(--line);background:rg
 <script>
 // The "Cell architecture" section (dist/cells.html). Its text is content/bio/cells.py, put in by build/build_site.py.
 const D = /*CELLS*/null;
-const L = { uz: {}, ru: {}, en: {} };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const u = k => tx(D.ui[k]);
-const ST = { cell: D.cells[0].id, part: '', thumbs: {} };
+const ST = { cell: D.cells[0].id, part: '', open: '', tab: 'str', thumbs: {}, snaps: Object.assign({}, window.MQCELLTH || {}) };
 const cellOf = id => D.cells.find(c => c.id === id) || D.cells[0];
 window.CELLX = { D, ST, set: id => go(id), pick: k => pickPart(k) };
 function render() {
-  document.title = 'MatQalqon — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
-  $('menu').innerHTML = `<h4>${esc(u('cells'))}</h4>` + D.cells.map(c => `<button data-c="${c.id}" class="${c.id === ST.cell ? 'on' : ''}"><span class="ic">${c.ic}</span><span>${esc(tx(c.t))}</span></button>`).join('');
-  const c = cellOf(ST.cell); $('cT').textContent = tx(c.t); $('cD').textContent = tx(c.type); $('hint').textContent = u('drag') + ' · ' + u('tap');
-  $('side').innerHTML = `<div class="card"><h2>${esc(tx(c.t))}</h2><p class="d">${esc(tx(c.d))}</p>
-    <dl class="kv"><dt>${esc(u('size'))}</dt><dd>${esc(tx(c.size))}</dd><dt>${esc(u('type'))}</dt><dd>${esc(tx(c.type))}</dd><dt>${esc(u('where'))}</dt><dd>${esc(tx(c.where))}</dd></dl>
-    <h3>${esc(u('parts'))}</h3>${c.parts.map((p, i) => `<button class="pt${p.k === ST.part ? ' on' : ''}" data-p="${p.k}">${ST.thumbs[c.id] && ST.thumbs[c.id][p.k] ? `<img class="th" alt="" src="${ST.thumbs[c.id][p.k]}">` : `<span class="dot">${i + 1}</span>`}<span><b>${esc(tx(p.t))}</b><small>${esc(tx(p.d))}</small></span></button>`).join('')}
-    <div class="fact"><b>${esc(u('fact'))}</b>${esc(tx(c.fact))}</div></div>`;
+  document.title = 'MatQalqon — ' + u('title'); $('hT').textContent = u('title'); $('q').placeholder = u('search');
+  $('tabs').innerHTML = [['str', 'explore'], ['types', 'types'], ['det', 'details'], ['fn', 'funcs']].map(([k, l]) => `<button data-t="${k}" class="${ST.tab === k ? 'on' : ''}">${esc(u(l))}</button>`).join('');
+  $('menu').innerHTML = D.cells.map(c => `<button data-c="${c.id}" class="${c.id === ST.cell ? 'on' : ''}">${ST.snaps[c.id] ? `<img alt="" src="${ST.snaps[c.id]}">` : `<span class="ic">${c.ic}</span>`}<span class="tx"><b>${esc(tx(c.t))}</b><small>${esc(tx(c.sub))}</small></span></button>`).join('');
+  $('nt').textContent = u('n_types'); $('motto').textContent = u('motto');
+  const c = cellOf(ST.cell), i = D.cells.indexOf(c), th = ST.thumbs[c.id] || {}, [mn, ma, mu] = c.model;
+  $('credit').innerHTML = `${esc(u('model'))}: <a href="${esc(mu)}" target="_blank" rel="noopener">${esc(mn)}</a> · ${esc(u('lic'))} ${esc(ma)} · CC BY 4.0`;
+  const ct = ST.tab === 'fn' || ST.tab === 'det' ? ST.tab : 'str';
+  const tabs = `<div id="ctabs">${[['str', 'parts'], ['fn', 'funcs'], ['det', 'details']].map(([k, l]) => `<button data-ct="${k}" class="${ct === k ? 'on' : ''}">${esc(u(l))}</button>`).join('')}</div>`;
+  let body;
+  if (ct === 'fn') body = c.func.map((f, j) => `<div class="fn"><i>${j + 1}</i><span>${esc(tx(f))}</span></div>`).join('');
+  else if (ct === 'det') body = c.det.map(f => `<div class="fn"><i>•</i><span>${esc(tx(f))}</span></div>`).join('') + `<div class="fn"><i>★</i><span>${esc(tx(c.fact))}</span></div>`
+    + `<div class="kv" style="border:0"><div class="w">${esc(u('type'))}<b>${esc(tx(c.type))}</b></div></div><p class="cr">${esc(u('model'))}: <a href="${esc(mu)}" target="_blank" rel="noopener">${esc(mn)}</a> — ${esc(ma)}, CC BY 4.0</p>`;
+  else body = c.parts.map(p => `<div class="pt${p.k === ST.part ? ' on' : ''}${p.k === ST.open ? ' open' : ''}" data-p="${p.k}"><button class="hd" data-o="${p.k}">${th[p.k] ? `<img class="th" alt="" src="${th[p.k]}">` : '<span class="th"></span>'}<span class="tx"><b>${esc(tx(p.t))}</b><small>${esc(tx(p.d))}</small></span><span class="pl">+</span></button><div class="more">${esc(tx(p.long))}<br><a data-s="${p.k}">${esc(u('show'))} →</a></div></div>`).join('');
+  $('side').innerHTML = `<div class="card"><div class="ey"><span>${esc(tx(c.sub))}</span><span>${String(i + 1).padStart(2, '0')} / ${String(D.cells.length).padStart(2, '0')}</span></div>
+    <h2>${esc(tx(c.t))}</h2><p class="d">${esc(tx(c.d))}</p>
+    <div class="kv"><div>${esc(u('size'))}<b>${esc(tx(c.size))}</b></div><div>${esc(u('cat'))}<b>${esc(tx(c.cat))}</b></div><div class="w">${esc(u('found'))}<b>${esc(tx(c.where))}</b></div></div>${tabs}<div id="cbody">${body}</div></div>`;
+  $('bRe').title = u('reset'); $('bFs').title = u('full'); $('zm').title = u('zoom');
   if (window.CELL3D) window.CELL3D.relabel();
 }
-function go(id) { ST.cell = cellOf(id).id; ST.part = ''; try { history.replaceState(null, '', '#' + ST.cell); } catch (e) {} render(); if (window.CELL3D) window.CELL3D.show(ST.cell); }
-function pickPart(k) { ST.part = ST.part === k ? '' : k; render(); if (window.CELL3D) { window.CELL3D.pick(k); } }
+function go(id) { ST.cell = cellOf(id).id; ST.part = ''; ST.open = ''; try { history.replaceState(null, '', '#' + ST.cell); } catch (e) {} render(); if (window.CELL3D) window.CELL3D.show(ST.cell); }
+function pickPart(k) { ST.part = ST.part === k && ST.open === k ? '' : k; if (ST.part) { ST.tab = 'str'; ST.open = ST.part; } render(); if (window.CELL3D) window.CELL3D.pick(k);
+  const e = document.querySelector(`#side .pt[data-p="${k}"]`); if (e && ST.part) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 $('menu').onclick = e => { const b = e.target.closest('[data-c]'); if (b) go(b.dataset.c); };
-$('side').onclick = e => { const b = e.target.closest('[data-p]'); if (b) pickPart(b.dataset.p); };
+$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; ST.tab = b.dataset.t; render(); if (ST.tab === 'types') $('menu').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], 500); };
+$('side').onclick = e => { const s = e.target.closest('[data-s]'); if (s) return pickPart(s.dataset.s); const o = e.target.closest('[data-o]'); if (o) { const k = o.dataset.o; if (ST.open === k) { ST.open = ''; if (ST.part === k) pickPart(k); else render(); } else pickPart(k); return; }   // (+) opens the text and lights the structure
+  const t = e.target.closest('[data-ct]'); if (t) { ST.tab = t.dataset.ct; render(); } };
+// search: structures, cells and functions, in the current language
+$('q').oninput = () => { const q = $('q').value.trim().toLowerCase(), r = $('res'); if (q.length < 2) { r.style.display = 'none'; return; } const out = [];
+  D.cells.forEach(c => { if (tx(c.t).toLowerCase().includes(q)) out.push([c.id, '', tx(c.t), tx(c.sub)]);
+    c.parts.forEach(p => { if ((tx(p.t) + ' ' + tx(p.d) + ' ' + tx(p.long)).toLowerCase().includes(q)) out.push([c.id, p.k, tx(p.t), tx(c.t)]); });
+    c.func.forEach(f => { if (tx(f).toLowerCase().includes(q)) out.push([c.id, 'fn', tx(f).slice(0, 60) + '…', tx(c.t)]); }); });
+  r.innerHTML = out.length ? out.slice(0, 14).map(([c, k, a, b]) => `<button data-rc="${c}" data-rk="${k}">${esc(a)}<small>${esc(b)}</small></button>`).join('') : `<button disabled>${esc(u('none'))}</button>`; r.style.display = 'block'; };
+$('res').onclick = e => { const b = e.target.closest('[data-rc]'); if (!b) return; $('res').style.display = 'none'; $('q').value = ''; const k = b.dataset.rk;
+  if (b.dataset.rc !== ST.cell) go(b.dataset.rc); if (k === 'fn') { ST.tab = 'fn'; render(); } else if (k) { const want = () => (window.CELL3D && window.CELL3D.v.ready === ST.cell) ? pickPart(k) : setTimeout(want, 150); want(); } };
+document.addEventListener('click', e => { if (!e.target.closest('.srch')) $('res').style.display = 'none'; });
 { const h = location.hash.slice(1); if (D.cells.some(c => c.id === h)) ST.cell = h; }
 langBar(render); render();
 </script>
 <script type="module">
-// the 3D stage: app/bio/cells_stage.js, built in code (no downloaded models)
+// the 3D stage: app/bio/cells_stage.js with the real models (app/bio/models/detail/c_<cell>.js)
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-const X = window.CELLX, mount = window.MQCELLS(THREE, OrbitControls, RoomEnvironment);
-const lab = (cell, k) => { const c = X.D.cells.find(x => x.id === cell), p = c && c.parts.find(q => q.k === k); return p ? (p.t[LANG] || p.t.uz) : k; };
-const v = mount(document.getElementById('stage'), { lab, onPick: k => { X.ST.part = k; render(); }, onThumbs: (id, t) => { X.ST.thumbs[id] = t; render(); } });
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+const X = window.CELLX, mount = window.MQCELLS(THREE, { OrbitControls, RoomEnvironment, GLTFLoader, MeshoptDecoder, EffectComposer, RenderPass, GTAOPass, OutputPass });
+const cell = id => X.D.cells.find(x => x.id === id);
+const lab = (id, k) => { const p = cell(id) && cell(id).parts.find(q => q.k === k); return p ? (p.t[LANG] || p.t.uz) : k; };
+const v = mount(document.getElementById('stage'), { lab, keys: id => cell(id).parts.map(p => p.k),
+  onPick: k => { X.ST.part = k; if (k) { X.ST.tab = 'str'; X.ST.open = k; } render(); },
+  onThumbs: (id, t) => { X.ST.thumbs[id] = t; if (!X.ST.snaps[id]) X.ST.snaps[id] = v.snap(96); render(); },
+  onZoom: z => { document.getElementById('zm').value = Math.round(z * 100); } });
 if (!v) { document.getElementById('stage').innerHTML = `<p style="padding:40px;text-align:center">${X.D.ui.nogl[LANG] || X.D.ui.nogl.uz}</p>`; }
-else { window.CELL3D = { show: v.show, relabel: v.relabel, pick: k => { if (v.parts.includes(k)) v.pick(k); }, v }; v.show(X.ST.cell); }
+else { window.CELL3D = { show: v.show, relabel: v.relabel, pick: k => { if (v.parts.includes(k)) v.pick(k); }, v }; v.show(X.ST.cell);
+  const zm = document.getElementById('zm'); zm.oninput = () => v.zoom(zm.value / 100);
+  document.getElementById('bIn').onclick = () => v.zoom(zm.value / 100 + 0.15); document.getElementById('bOut').onclick = () => v.zoom(zm.value / 100 - 0.15);
+  document.getElementById('bRe').onclick = () => v.reset();
+  document.getElementById('bFs').onclick = () => { const m = document.querySelector('main'); if (document.fullscreenElement) document.exitFullscreen(); else if (m.requestFullscreen) m.requestFullscreen(); }; }
 </script>
 </body>
 </html>

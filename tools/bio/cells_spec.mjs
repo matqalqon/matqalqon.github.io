@@ -9,13 +9,15 @@ const and = (...f) => t => f.every(g => g(t));
 
 // The colours of the DNA rungs follow the first bases of the coding sequence of the human insulin gene (INS), which encode
 // MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKT (preproinsulin: signal peptide + B chain; tests/check_bio.py translates it).
+// the cut-open mitochondrion of the animal model (normalised coordinates)
+const MITO = [[-0.5, 0.3, 1.3], [0.35, 0.8, 1.9]];
 export const INS = 'ATGGCCCTGTGGATGCGCCTCCTGCCCCTGCTGGCGCTGCTGGCCCTCTGGGGACCTGACCCAGCCGCAGCCTTTGTGAACCAACACCTGTGCGGCTCACACCTGGTGGAAGCTCTCTACCTAGTGTGCGGGGAACGAGGCTTCTTCTACACACCCAAGACC';
 const PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' };
 
 export default {
-  // "Animal cell 2.0 - annotated in English" by montanna, https://sketchfab.com/models/0d2d197c89fb4135915cee9c9b1d91a1
+  // "Animal cell 2.0 - annotated in English" by montanna, https://sketchfab.com/models/0d9f7f4257224975b2ef83a283709b2f
   animal: {
-    src: '0d2d197c89fb4135915cee9c9b1d91a1',
+    src: '0d9f7f4257224975b2ef83a283709b2f',
     drop: t => /^Material\.0(15|17|19|20|22|24)$/.test(t.mat),   // the annotation pins
     recol: { 'Material.004': '#f4eefb', 'Material.028': '#ffd36b', 'Material.029': '#ffd36b', 'Material.030': '#ffd36b' },
     parts: [
@@ -32,6 +34,10 @@ export default {
       { k: 'lyso', test: and(M('Material.025'), t => t.cn > 300), col: '#ffcf4d' },
       { k: 'centr', test: M('Material.025'), col: '#3fb6a8' },
     ],
+    inset: { 'nuc~in': 0.004 },
+    // the model has one cut-open mitochondrion; a cell holds hundreds, so two more copies of it sit in free cytoplasm
+    clones: [[-1.05, 1.2, 0.8], [0.85, 1.55, 0.1]].flatMap(([x, z, a]) => ['mito', 'mito~cr'].map(k =>
+      ({ k, box: MITO, about: { k: 'mito~cr', box: MITO }, to: [x, 0.53, z], rot: [0, a, 0] }))),
   },
   // "Plant Cell" by Gouravsuthar, https://sketchfab.com/models/b25653c367904a3898604363035205ab
   plant: {
@@ -95,6 +101,13 @@ export default {
       const B = [...beads.values()], R = Math.max(...B.map(b => b.r));
       const back = B.filter(b => b.r > 0.8 * R), rung = B.filter(b => b.r <= 0.8 * R);
       back.forEach(b => b.ts.forEach(t => (t.tag = 'back')));
+      // the two strands: beads joined to their two nearest backbone neighbours fall into two chains (as in the owner's video,
+      // one strand red, the other blue)
+      { const par = back.map((_, i) => i), f = i => (par[i] === i ? i : (par[i] = f(par[i])));
+        back.forEach((b, i) => { const ns = back.map((q, j) => [j, q.c.distanceTo(b.c)]).filter(q => q[0] !== i).sort((a, c) => a[1] - c[1]).slice(0, 2); ns.forEach(([j]) => (par[f(i)] = f(j))); });
+        const roots = new Map(); back.forEach((b, i) => { const r = f(i); roots.set(r, (roots.get(r) || 0) + 1); });
+        const big = [...roots.entries()].sort((a, c) => c[1] - a[1]); globalThis.DNA_CHAINS = big.map(q => q[1]);
+        back.forEach((b, i) => { b.strand = f(i) === big[0][0] ? 'a' : 'b'; }); }
       const rows = new Map(); rung.forEach(b => { const x = Math.round(b.c.x / 0.03); let k = [...rows.keys()].find(q => Math.abs(q - x) <= 1); if (k === undefined) { k = x; rows.set(k, []); } rows.get(k).push(b); });
       const order = [...rows.keys()].sort((a, b) => a - b);
       order.forEach((k, i) => { const row = rows.get(k), far = row.reduce((a, b) => (b.r > a.r ? b : a)), d = [far.c.y / far.r, far.c.z / far.r], base = INS[i % INS.length];
@@ -103,17 +116,19 @@ export default {
       const ang = back.map(b => [b.c.x, Math.atan2(b.c.z, b.c.y)]).sort((a, b) => a[0] - b[0]); let turnSum = 0, dx = 0;
       for (let i = 1; i < ang.length; i++) { let d = ang[i][1] - ang[i - 1][1]; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < 1) { turnSum += d; dx += ang[i][0] - ang[i - 1][0]; } }
       const pitch = Math.abs(2 * Math.PI * dx / turnSum) / 2;   // two strands interleave in the sorted list: halve
-      back.forEach(b => { if (Math.abs(b.c.x) <= pitch / 2) b.ts.forEach(t => (t.tag = 'turn')); });
+      back.forEach(b => { const turn = Math.abs(b.c.x) <= pitch / 2; b.ts.forEach(t => (t.tag = (turn ? 'turn' : 'back') + b.strand)); });
       globalThis.DNA_PITCH = pitch;
       globalThis.DNA_ROWS = order.length;
     },
     parts: [
-      { k: 'turn', test: t => t.tag === 'turn', col: '#e9a6c8' },
-      { k: 'back', test: t => t.tag === 'back', col: '#e9a6c8' },
-      { k: 'at~a', test: t => t.tag === 'A', col: '#f2716f' },
-      { k: 'at~t', test: t => t.tag === 'T', col: '#f8c75a' },
-      { k: 'gc~g', test: t => t.tag === 'G', col: '#56c48c' },
-      { k: 'gc~c', test: t => t.tag === 'C', col: '#5b9cf0' },
+      { k: 'turn', test: t => t.tag === 'turna', col: '#e0474c' },
+      { k: 'turn~b', test: t => t.tag === 'turnb', col: '#3f6fd8' },
+      { k: 'back', test: t => t.tag === 'backa', col: '#e0474c' },
+      { k: 'back~b', test: t => t.tag === 'backb', col: '#3f6fd8' },
+      { k: 'at~a', test: t => t.tag === 'A', col: '#ff9f43' },
+      { k: 'at~t', test: t => t.tag === 'T', col: '#f8d24a' },
+      { k: 'gc~g', test: t => t.tag === 'G', col: '#4cc38a' },
+      { k: 'gc~c', test: t => t.tag === 'C', col: '#b07cf0' },
     ],
   },
 };
