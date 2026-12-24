@@ -182,13 +182,13 @@ function renderPanes() {
   side(); fit();
 }
 function body(m, tp) {
-  if (m === 'why') return `<div class="pb why"><p>${esc(tx(tp.why))}</p><h3>${esc(u('theory'))}</h3><div class="toc">${tp.th.map((b, i) => `<button data-toc="${i}"><b>${i + 1}</b><span>${esc(tx(b[0]))}</span></button>`).join('')}</div>`
+  if (m === 'why') return `<div class="pb why">${tp.ab ? ['what', 'nature', 'imp'].map(k => `<h3>${esc(u('ab_' + k))}</h3><p>${esc(tx(tp.ab[k]))}</p>`).join('') : `<p>${esc(tx(tp.why))}</p>`}<h3>${esc(u('theory'))}</h3><div class="toc">${tp.th.map((b, i) => `<button data-toc="${i}"><b>${i + 1}</b><span>${esc(tx(b[0]))}</span></button>`).join('')}</div>`
     + `<button class="go" data-m="th">📖 ${esc(u('theory'))} ›</button></div>`;
   if (m === 'th') return `<div class="pb th"><div class="in">${tp.th.map((b, i) => `<div class="blk" data-b="${i}"><h4>${esc(tx(b[0]))}</h4><p>${esc(tx(b[1]))}</p></div>`).join('')}</div>`
     + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
   // the drawing
   if (tp.scene) return `<div class="pb dr"><div class="stg" id="stg"><span class="bdg" hidden></span><span class="hint">↻ ${esc(u('drag'))}</span>`
-    + (tp.real ? `<div class="vt pv">${[['real', '📷'], ['sx', '✏️']].map(([v, i]) => `<button data-pv="${v}">${i} ${esc(u(v === 'real' ? 'real' : 'scheme'))}</button>`).join('')}</div><div class="rch"></div><div class="crd"></div>` : '')
+    + (tp.real ? `<div class="vt pv"${tp.nosx ? ' hidden' : ''}>${[['real', '📷'], ['sx', '✏️']].map(([v, i]) => `<button data-pv="${v}">${i} ${esc(u(v === 'real' ? 'real' : 'scheme'))}</button>`).join('')}</div><div class="rch"></div><div class="crd"></div>` : '')
     + `<div class="tools"><span class="d32">${['3', '2'].map(v => `<button data-fl="${v}">${v}D</button>`).join('')}</span><button data-cut="1">✂ ${esc(u('cut'))}</button><input type="range" min="0" max="100" value="50" class="cutr" aria-label="${esc(u('cut'))}" hidden></div></div></div>`;
   if (tp.dent) { const d2 = DANIM[tp.dent];
     return `<div class="pb dr"><div class="stg" id="stg" data-v="${d2 ? ST.view : '3'}">${d2 ? `<div class="vt">${['3', '2'].map(v => `<button data-vt="${v}" class="${v === ST.view ? 'on' : ''}">${v}D</button>`).join('')}</div>${d2()}` : ''}</div>`
@@ -202,13 +202,14 @@ function drawUI(tp) {
   const box = document.querySelector('#panes #stg'); if (!box) return; const tl = box.querySelector('.tools');
   if (tl) { const sx = !tp.real || ST.pv !== 'real'; tl.querySelector('.d32').hidden = !sx; tl.querySelectorAll('[data-fl]').forEach(b => b.classList.toggle('on', (b.dataset.fl === '2') === (ST.flat && sx)));
     tl.querySelector('[data-cut]').classList.toggle('on', ST.cut != null); const rg = tl.querySelector('.cutr'); rg.hidden = ST.cut == null; if (ST.cut != null) rg.value = Math.round(ST.cut * 100); }
-  if (!tp.real) return; const real = ST.pv === 'real', nm = tp.real[Math.min(ST.rm, tp.real.length - 1)], m = BIO.real[nm];
+  if (!tp.real) return; if (tp.nosx) ST.pv = 'real'; const real = ST.pv === 'real', nm = tp.real[Math.min(ST.rm, tp.real.length - 1)], m = BIO.real[nm];
   box.dataset.pv = ST.pv; box.querySelectorAll('[data-pv]').forEach(b => b.classList.toggle('on', b.dataset.pv === ST.pv));
   // a series (mitosis: one model per stage, each with its text) shows numbered chips and ‹ › to walk through the stages
   const ser = isSer(tp), i0 = Math.min(ST.rm, tp.real.length - 1);
   box.querySelector('.rch').innerHTML = real && tp.real.length > 1 ? (ser ? `<button data-rm="${Math.max(0, i0 - 1)}" class="nv" ${i0 ? '' : 'disabled'}>‹</button>` + tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}" title="${esc(tx(BIO.real[r].t))}">${i + 1}</button>`).join('') + `<button data-rm="${Math.min(tp.real.length - 1, i0 + 1)}" class="nv" ${i0 < tp.real.length - 1 ? '' : 'disabled'}>›</button><span class="snm">${esc(tx(m.t))}</span>`
-    : tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}">${esc(tx(BIO.real[r].t))}</button>`).join('')) : '';
-  box.querySelector('.crd').innerHTML = real ? `<i>${esc(tx(m.t))}${m.la ? ` · <em>${esc(m.la)}</em>` : ''}</i><a href="https://sketchfab.com/models/${esc(m.cr[2])}" target="_blank" rel="noopener">${esc(m.cr[0])}</a> · ${esc(m.cr[1])} · CC BY 4.0` : '';
+    : tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}">${esc(tx(BIO.real[r].t))}</button>`).join('')) : '';   // owner 2026-12-24: each plant its own button, shown one at a time
+  const crd = x => `<i>${esc(tx(x.t))}${x.la ? ` · <em>${esc(x.la)}</em>` : ''}</i><a href="https://sketchfab.com/models/${esc(x.cr[2])}" target="_blank" rel="noopener">${esc(x.cr[0])}</a> · ${esc(x.cr[1])} · CC BY 4.0`;
+  box.querySelector('.crd').innerHTML = !real ? '' : crd(m);
 }
 function mountDraw(tp) {
   const box = document.querySelector('#panes #stg'); if (!box) return; drawUI(tp);
@@ -218,8 +219,8 @@ function mountDraw(tp) {
 function side() {
   const tp = TP(), D = $('dsec'), ps = window.MQDRAW && window.MQDRAW.plant;
   if (!ST.open.includes('dr') || !tp.scene || !ps) { D.innerHTML = tp.scene && !ST.open.includes('dr') ? `<div class="sech"><span>${esc(u('parts'))}</span><i></i></div><p class="ovw">${esc(u('openDr'))}</p>` : ''; return; }
-  const real = tp.real && ST.pv === 'real', parts = [...new Set(ps.parts)].filter(k => k !== 'name'), steps = !real && ps.steps, d = BIO.parts[ST.part];
-  const nm = real ? tp.real[Math.min(ST.rm, tp.real.length - 1)] : '', ov = real ? (isSer(tp) ? u('serOv') + (tp.scene === 'mitosis' ? ' ' + u('mitAnimal') : '') : u('realOv').replace('{n}', tx(BIO.real[nm].t))) : tx(BIO.ov[tp.scene]);
+  const real = tp.real && ST.pv === 'real', parts = [...new Set(ps.parts)].filter(k => k !== 'name' && !k.startsWith('name:')), steps = !real && ps.steps, d = BIO.parts[ST.part];
+  const nm = real ? tp.real[Math.min(ST.rm, tp.real.length - 1)] : '', ov = real ? (isSer(tp) ? u('serOv') + (tp.scene === 'mitosis' ? ' ' + u('mitAnimal') : '') : u('realOv').replace('{n}', tp.real.map(r => tx(BIO.real[r].t)).join(', '))) : tx(BIO.ov[tp.scene]);
   D.innerHTML = `<div class="sech"><span>${esc(u('happens'))}</span><i></i></div><p class="ovw">${esc(ov)}</p>`
     + (real && isSer(tp) ? `<div class="sech"><span>${esc(u('stages'))}</span><i></i></div><div class="stp">${tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(tx(BIO.real[r].t).replace(/^\d+\.\s*/, ''))}</b><span>${esc(tx(BIO.real[r].d))}</span></span></button>`).join('')}</div>` : '')
     + (steps ? `<div class="sech"><span>${esc(u('stages'))}</span><i></i></div><div class="stp">${steps.map((k, i) => `<button data-st="${i}" class="${i === ps.step ? 'on' : ''}"><em>${i + 1}</em><span><b>${esc(lab(k))}</b><span>${esc(tx(BIO.parts[k]))}</span></span></button>`).join('')}</div>` : '')
@@ -310,7 +311,7 @@ addEventListener('hashchange', () => { const k0 = ST.c + '.' + ST.k; fromHash();
 $('brand').innerHTML = BRAND; langBar(() => { render(); if (window.MQDRAW) window.MQDRAW.relabel(); side(); });
 fromHash(); render();
 subjectLocks(() => render());   // the teacher's closed topics (accounts on the website)
-window.BIOX = { ST, go, openM, step, PG, side, pick, stepOn };
+window.BIOX = { ST, go, openM, step, PG, side, pick, stepOn, isSer };
 </script>
 <script type="module">
 // The drawings: the botany and cell scenes (plant_stage.js) and the dentistry scenes (dental_stage.js), one canvas each.
@@ -334,7 +335,7 @@ const loadPlant = n => loadDet('p_' + n);
 const POPT = { load: loadPlant, onParts: () => BIOX.side(), onStep: i => BIOX.stepOn(i), onPick: k => BIOX.pick(k), name: n => { const m = BIO.real[n]; return m ? (m.t[LANG] || m.t.uz) : ''; }, wait: () => BIO.ui.loading[LANG] };
 function mount(box, tp) {
   if (tp.scene) { if (PS === null) PS = plantStage(lab, POPT) || false; if (!PS) { box.innerHTML = `<p class="none">${BIO.ui.no3d[LANG]}</p>`; return; }
-    const S = BIOX.ST; if (tp.real && S.pv === 'real') { const nm = tp.real[Math.min(S.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam, m.cap); }
+    const S = BIOX.ST; if (tp.nosx) S.pv = 'real'; if (tp.real && S.pv === 'real') { const nm = tp.real[Math.min(S.rm, tp.real.length - 1)], m = BIO.real[nm]; PS.showReal(box, nm, m.labels, m.turn, m.cam, m.cap); }
     else { PS.mountIn(box, tp.scene); PS.set2D(S.flat); } PS.setCut(S.cut); PS.focus(S.part); BIOX.side(); return; }
   if (tp.dent) { if (DS === null) DS = dentalStage(COL, { load: () => loadDet('tooth3d'), loadDent: () => loadDet('dentition'), loadMouth: () => loadDet('mouth'), lang: () => LANG, wait: () => BIO.ui.loading[LANG],
     steps: id => (BIO.dsteps[id] || []).map(tx), name: k => { const p = BIO.dparts[k]; return p ? { t: tx(p.t), d: tx(p.d) } : null; } }) || false; if (!DS) { box.dataset.v = '2'; return; } DS.mountIn(box, tp.dent); }

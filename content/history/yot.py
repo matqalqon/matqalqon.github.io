@@ -1122,12 +1122,14 @@ T(id='yot6', ic='🏭',
         EV('1994.07.01', L("So'm muomalada", "Сум в обращении", "The som is introduced"), L("Milliy valyuta - mustaqillik belgisi.",
            "Национальная валюта — признак независимости.", "A national currency, a mark of independence."), '💵', '#c9a227'),
         EV('1996', L("Neft mustaqilligi; Asakada avtomobillar", "Нефтяная независимость; автомобили в Асаке", "Oil independence; cars in Asaka"),
-           L("Neft mahsulotlari importi to'xtadi; O'zDEUavto 25,3 ming avtomobil chiqardi.", "Импорт нефтепродуктов прекращён; УзДЭУавто выпустил 25,3 тыс. машин.",
-             "Oil-product imports stopped; UzDaewooAuto made 25.3 thousand cars."), '🚗', '#e05d7b'),
-        EV('2001.12', L("Sho'rtan gaz-kimyo majmuasi", "Шуртанский ГХК", "The Shurtan gas-chemical complex"), L("Yiliga 125 ming t polietilen.",
-           "125 тыс. т полиэтилена в год.", "125 thousand t of polyethylene a year."), '🧪', '#ff8a3d'),
-        EV('2003', L("G'alla mustaqilligi", "Зерновая независимость", "Independence in grain"), L("6,1 mln t don, shundan 5,4 mln t bug'doy.",
-           "6,1 млн т зерна, из них 5,4 млн т пшеницы.", "6.1 million t of grain, 5.4 million t of it wheat."), '🌾', '#3a7d44'),
+           L("Neft mahsulotlari importi to'xtadi; Asakadagi (Andijon viloyati) O'zDEUavto (1993-1996) 25,3 ming avtomobil chiqardi.", "Импорт нефтепродуктов прекращён; УзДЭУавто в Асаке (Андижанская область, 1993–1996) выпустил 25,3 тыс. машин.",
+             "Oil-product imports stopped; UzDaewooAuto in Asaka (Andijan region, 1993-1996) made 25.3 thousand cars."), '🚗', '#e05d7b'),
+        EV('2000', L("Samarqand: avtobuslar", "Самарканд: автобусы", "Samarkand: buses"), L("SamKochAvto: 2000 yilda 483 avtobus, 102 yuk mashinasi.",
+           "СамКочАвто: в 2000 году 483 автобуса, 102 грузовика.", "SamKochAvto: 483 buses and 102 trucks in 2000."), '🚌', '#ff8a3d'),
+        EV('2001.12', L("Sho'rtan gaz-kimyo majmuasi", "Шуртанский ГХК", "The Shurtan gas-chemical complex"), L("G'uzor tumani (Qashqadaryo): yiliga 125 ming t polietilen. Buxoroda neftni qayta ishlash zavodi ham ishlaydi.",
+           "Гузарский район (Кашкадарья): 125 тыс. т полиэтилена в год. В Бухаре работает и НПЗ.", "Guzar district (Kashkadarya): 125 thousand t of polyethylene a year. Bukhara also has its refinery."), '🧪', '#ff8a3d'),
+        EV('2003', L("G'alla mustaqilligi", "Зерновая независимость", "Independence in grain"), L("6,1 mln t don, shundan 5,4 mln t bug'doy (1991: 1,9 mln t va 609,5 ming t): 12 yilda don 3,2, bug'doy 8,9 marta ko'paydi (hisoblangan).",
+           "6,1 млн т зерна, из них 5,4 млн т пшеницы (1991: 1,9 млн т и 609,5 тыс. т): за 12 лет зерна в 3,2, пшеницы в 8,9 раза больше (расчёт).", "6.1 million t of grain, 5.4 million t of it wheat (1991: 1.9 million t and 609.5 thousand t): in 12 years grain grew 3.2 and wheat 8.9 times (calculated)."), '🌾', '#3a7d44'),
         EV('2003.10.15', L("So'm konvertatsiyasi", "Конвертируемость сума", "The som convertible"), L("Joriy operatsiyalar bo'yicha.",
            "По текущим операциям.", "For current transactions."), '💱', '#c9a227'),
         # beyond the lecture (teacher to check): the first high-speed line, so the train of the scene becomes today's
@@ -1135,36 +1137,6 @@ T(id='yot6', ic='🏭',
            L("Ma'ruzadan tashqari: Toshkent - Samarqand yo'nalishida Talgo 250 poyezdlari, soatiga 250 km gacha.",
              "Вне лекции: поезда Talgo 250 на линии Ташкент — Самарканд, до 250 км/ч.",
              "Beyond the lecture: Talgo 250 trains on the Tashkent - Samarkand line, up to 250 km/h."), '🚄', '#1d6fa5'),
-      ]),
-      MAP('uz', [
-        ST(L("Yangi sanoat xaritasi", "Карта новой промышленности", "A map of the new industry"), L("Mustaqillik yillarida qurilgan yirik korxonalar.",
-           "Крупные предприятия, построенные за годы независимости.", "Large plants built in the years of independence."), hi={"*": "#f4d58d"}, focus=(64.5, 41.0, 4)),
-        ST(L("Asaka: avtomobillar", "Асака: автомобили", "Asaka: cars"), L("O'zDEUavto (1993-1996) - Andijon viloyati.", "УзДЭУавто (1993–1996) — Андижанская область.",
-           "UzDaewooAuto (1993-1996), Andijan region."), hi={'UZ-AN': '#e05d7b'}, pins=[(72.24, 40.64, L("Asaka", "Асака", "Asaka"))], focus=(71.8, 40.7, 9)),
-        ST(L("Samarqand: avtobuslar", "Самарканд: автобусы", "Samarkand: buses"), L("SamKochAvto: 2000 yilda 483 avtobus, 102 yuk mashinasi.",
-           "СамКочАвто: в 2000 году 483 автобуса, 102 грузовика.", "SamKochAvto: 483 buses and 102 trucks in 2000."), hi={'UZ-SA': '#ff8a3d'}, pins=[(66.96, 39.65, L("Samarqand", "Самарканд", "Samarkand"))], focus=(66.8, 39.7, 9)),
-        ST(L("Qashqadaryo va Buxoro: gaz va neft", "Кашкадарья и Бухара: газ и нефть", "Kashkadarya and Bukhara: gas and oil"),
-           L("Sho'rtan gaz-kimyo majmuasi (G'uzor tumani) va Buxoro neftni qayta ishlash zavodi. Belgilar joyi taxminiy.",
-             "Шуртанский газохимический комплекс (Гузарский район) и Бухарский НПЗ. Места меток приблизительны.",
-             "The Shurtan gas-chemical complex (Guzar district) and the Bukhara refinery. The pins are approximate."),
-           hi={'UZ-QA': '#ff8a3d', 'UZ-BU': '#c9a227'}, pins=[(66.1, 38.6, L("Sho'rtan", "Шуртан", "Shurtan")), (64.8, 39.5, L("Buxoro NQIZ", "Бухарский НПЗ", "Bukhara refinery"))], focus=(65.4, 39.1, 8)),
-        ST(L("Navoiy va Qoraqalpog'iston", "Навои и Каракалпакстан", "Navoi and Karakalpakstan"), L("Zarafshon-Nyumont (oltin) va Qo'ng'irot soda zavodi.",
-           "Зарафшан-Ньюмонт (золото) и Кунградский содовый завод.", "Zarafshan-Newmont (gold) and the Kungrad soda plant."),
-           hi={'UZ-NW': '#c9a227', 'UZ-QR': '#1d6fa5'}, pins=[(64.2, 41.57, L("Zarafshon", "Зарафшан", "Zarafshan")), (58.9, 43.05, L("Qo'ng'irot", "Кунград", "Kungrad"))], focus=(61.5, 42.3, 5.5)),
-      ], names={r[0]: L(r[1], r[2], r[3]) for r in _REG}),
-      BARS(L("mln t", "млн т", "million t"), [(L("Don 1991", "Зерно 1991", "Grain 1991"), 1.9), (L("Don 2003", "Зерно 2003", "Grain 2003"), 6.1),
-                                         (L("Bug'doy 1991", "Пшеница 1991", "Wheat 1991"), 0.61), (L("Bug'doy 2003", "Пшеница 2003", "Wheat 2003"), 5.4)], [
-        ST(L("1991: g'alla chetdan", "1991: зерно извне", "1991: grain from outside"), L("1,9 mln t don, atigi 609,5 ming t bug'doy.",
-           "1,9 млн т зерна, лишь 609,5 тыс. т пшеницы.", "1.9 million t of grain, only 609.5 thousand t of wheat."), on=[0, 2]),
-        ST(L("2003: g'alla mustaqilligi", "2003: зерновая независимость", "2003: independence in grain"), L("6,1 mln t don, 5,4 mln t bug'doy: qariyb to'qqiz barobar.",
-           "6,1 млн т зерна, 5,4 млн т пшеницы: почти в девять раз больше.", "6.1 million t of grain, 5.4 million t of wheat: almost nine times more."), on=[0, 1, 2, 3]),
-        # worked out from the two years above (6.1 / 1.9, 5.4 / 0.6095, their 12th roots, 0.6095 / 1.9 and 5.4 / 6.1)
-        ST(L("O'sish tahlili", "Анализ роста", "Growth analysis"), L("12 yilda don 3,2 marta, bug'doy 8,9 marta ko'paydi: o'rtacha yiliga don 10,2%, bug'doy 19,9% o'sdi (hisoblangan).",
-           "За 12 лет зерна стало в 3,2 раза, пшеницы в 8,9 раза больше: в среднем зерно росло на 10,2% в год, пшеница на 19,9% (расчёт).",
-           "In 12 years grain grew 3.2 times and wheat 8.9 times: on average grain grew 10.2% a year, wheat 19.9% (calculated)."), on=[0, 1, 2, 3], an=1),
-        ST(L("Tarkib: bug'doy ulushi", "Структура: доля пшеницы", "The make-up: wheat's share"), L("Dondagi bug'doy ulushi 1991 yilda 32% edi, 2003 yilda 89% bo'ldi (hisoblangan): mamlakat o'z noni bilan ta'minlandi.",
-           "Доля пшеницы в зерне: 32% в 1991 году, 89% в 2003-м (расчёт): страна обеспечила себя хлебом.",
-           "Wheat's share of the grain: 32% in 1991, 89% in 2003 (calculated): the country fed itself with its own bread."), on=[0, 1, 2, 3], an=1, share=1),
       ]),
   ],
   quiz=[
@@ -1742,45 +1714,45 @@ T(id='yot9', ic='📈',
            L("Prezidentning 2017 yil 7 fevraldagi PF-4947-son farmoni bilan \"2017-2021 yillarda O'zbekiston Respublikasini rivojlantirishning beshta "
              "ustuvor yo'nalishi bo'yicha Harakatlar strategiyasi\" qabul qilindi. Loyiha avval xalq muhokamasiga qo'yildi. Strategiya har yili alohida "
              "davlat dasturi orqali bajarildi va har bir yilga nom berildi: 2017 - \"Xalq bilan muloqot va inson manfaatlari yili\", 2018 - \"Faol "
-             "tadbirkorlik, innovatsion g'oyalar va texnologiyalarni qo'llab-quvvatlash yili\". Tog' - shu yo'l: besh qarorgoh - besh yo'nalish.",
+             "tadbirkorlik, innovatsion g'oyalar va texnologiyalarni qo'llab-quvvatlash yili\". Bino - shu strategiya: har bir qavat - bitta yo'nalish.",
              "Указом Президента УП-4947 от 7 февраля 2017 года принята «Стратегия действий по пяти приоритетным направлениям развития Республики "
              "Узбекистан в 2017–2021 годах». Проект сначала вынесли на всенародное обсуждение. Стратегию выполняли через ежегодные государственные "
              "программы, и каждый год получал название: 2017 — «Год диалога с народом и интересов человека», 2018 — «Год поддержки активного "
-             "предпринимательства, инновационных идей и технологий». Гора — этот путь: пять лагерей — пять направлений.",
+             "предпринимательства, инновационных идей и технологий». Здание — эта стратегия: каждый этаж — одно направление.",
              "Presidential decree UP-4947 of 7 February 2017 adopted the \"Action Strategy on the five priority areas of development of the Republic "
              "of Uzbekistan in 2017-2021\". The draft was first put to public discussion. It was carried out through a state programme each year, and "
              "each year had a name: 2017 the \"Year of dialogue with the people and human interests\", 2018 the \"Year of support for active "
-             "entrepreneurship, innovative ideas and technologies\". The mountain is that road: five camps, five areas."), on=['c']),
+             "entrepreneurship, innovative ideas and technologies\". The building is the strategy: each storey is one area."), on=['c']),
         ST(L("Davlat va huquq", "Государство и право", "State and law"),
-           L("Birinchi qarorgoh - davlat va jamiyat qurilishini takomillashtirish: parlament va siyosiy partiyalar rolini oshirish, davlat "
+           L("Birinchi qavat - davlat va jamiyat qurilishini takomillashtirish: parlament va siyosiy partiyalar rolini oshirish, davlat "
              "boshqaruvini isloh qilish, odamlar bilan bevosita muloqot (Prezidentning virtual va Xalq qabulxonalari). Ikkinchisi - qonun "
              "ustuvorligi va sud-huquq tizimi: sud mustaqilligi, fuqarolar huquqlarini kafolatli himoya qilish, korrupsiyaga qarshi kurash.",
-             "Первый лагерь — совершенствование государственного и общественного строительства: рост роли парламента и политических партий, "
+             "Первый этаж — совершенствование государственного и общественного строительства: рост роли парламента и политических партий, "
              "реформа госуправления, прямой диалог с людьми (виртуальная и Народные приёмные Президента). Второй — верховенство закона и "
              "судебно-правовая система: независимость суда, надёжная защита прав граждан, борьба с коррупцией.",
-             "The first camp is improving the building of the state and society: a larger role for parliament and political parties, reform of "
+             "The first storey is improving the building of the state and society: a larger role for parliament and political parties, reform of "
              "public administration, direct dialogue with people (the President's virtual and People's reception offices). The second is the rule "
              "of law and the courts: judicial independence, reliable protection of citizens' rights and the fight against corruption."), on=['c', 's1', 's2']),
         ST(L("Iqtisodiyot", "Экономика", "The economy"),
-           L("Uchinchi qarorgoh - iqtisodiyotni rivojlantirish va liberallashtirish. 2017 yil 5 sentyabrdan valyuta siyosati liberallashtirildi: "
+           L("Uchinchi qavat - iqtisodiyotni rivojlantirish va liberallashtirish. 2017 yil 5 sentyabrdan valyuta siyosati liberallashtirildi: "
              "so'm erkin almashtiriladigan bo'ldi, kurslar yagona bo'ldi. Soliq tizimi soddalashtirildi, tadbirkorlar uchun tekshiruvlar kamaytirildi, "
              "investitsiya muhiti yaxshilandi - \"Biznes yuritish\" reytingi shu yo'nalishning ko'zgusi.",
-             "Третий лагерь — развитие и либерализация экономики. С 5 сентября 2017 года либерализована валютная политика: сум стал свободно "
+             "Третий этаж — развитие и либерализация экономики. С 5 сентября 2017 года либерализована валютная политика: сум стал свободно "
              "конвертируемым, курсы унифицированы. Упрощена налоговая система, сократились проверки бизнеса, улучшен инвестиционный климат — "
              "рейтинг «Ведение бизнеса» отражает это направление.",
-             "The third camp is developing and liberalising the economy. From 5 September 2017 currency policy was liberalised: the sum became "
+             "The third storey is developing and liberalising the economy. From 5 September 2017 currency policy was liberalised: the sum became "
              "freely convertible and the exchange rates were unified. The tax system was simplified, inspections of businesses were cut and the "
              "investment climate improved, mirrored by the Doing Business rating."), on=['c', 's1', 's2', 's3']),
-        ST(L("Inson va xavfsizlik - cho'qqi", "Человек и безопасность — вершина", "People and security: the summit"),
-           L("To'rtinchi qarorgoh - ijtimoiy soha: bandlik, daromadlar, sog'liqni saqlash, ta'lim, uy-joy. Beshinchisi - xavfsizlik, millatlararo "
+        ST(L("Inson va xavfsizlik - yuqori qavatlar", "Человек и безопасность — верхние этажи", "People and security: the top storeys"),
+           L("To'rtinchi qavat - ijtimoiy soha: bandlik, daromadlar, sog'liqni saqlash, ta'lim, uy-joy. Beshinchisi - xavfsizlik, millatlararo "
              "totuvlik, diniy bag'rikenglik va o'zaro manfaatli, ochiq tashqi siyosat, avvalo Markaziy Osiyo qo'shnilari bilan. 2021 yil - "
              "\"Yoshlarni qo'llab-quvvatlash va aholi salomatligini mustahkamlash yili\" bilan strategiya yakunlandi; uning davomi - 2022 yil "
              "28 yanvardagi PF-60-son farmon bilan qabul qilingan 2022-2026 yillarga mo'ljallangan Yangi O'zbekistonning taraqqiyot strategiyasi.",
-             "Четвёртый лагерь — социальная сфера: занятость, доходы, здравоохранение, образование, жильё. Пятый — безопасность, межнациональное "
+             "Четвёртый этаж — социальная сфера: занятость, доходы, здравоохранение, образование, жильё. Пятый — безопасность, межнациональное "
              "согласие, религиозная толерантность и взаимовыгодная открытая внешняя политика, прежде всего с соседями по Центральной Азии. "
              "2021 год — «Год поддержки молодёжи и укрепления здоровья населения» — завершил стратегию; её продолжение — Стратегия развития "
              "Нового Узбекистана на 2022–2026 годы, принятая указом УП-60 от 28 января 2022 года.",
-             "The fourth camp is the social sphere: jobs, incomes, health care, education and housing. The fifth is security, interethnic harmony, "
+             "The fourth storey is the social sphere: jobs, incomes, health care, education and housing. The fifth is security, interethnic harmony, "
              "religious tolerance and an open foreign policy of mutual benefit, first of all with the Central Asian neighbours. 2021, the \"Year of "
              "support for young people and strengthening public health\", completed the strategy; it was followed by the Development Strategy of "
              "New Uzbekistan for 2022-2026, adopted by decree UP-60 of 28 January 2022."), on=['c', 's1', 's2', 's3', 's4', 's5']),
@@ -2463,7 +2435,7 @@ next(t for t in TOPICS if t['id'] == 'yot11')['sc'][0]['era'] = '1914'
 
 STYLES = styles(TOPICS, {
     'yot1': ['temple'],                  'yot2': ['book'],                 'yot3': ['calendar'],
-    'yot4': ['wood', 'board'],             'yot5': ['vote'],                   'yot6': ['train', 'pop', 'dash'],  
-    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['summit', 'rank'],
+    'yot4': ['wood', 'board'],             'yot5': ['vote'],                   'yot6': ['train'],
+    'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'orbit'],      'yot9': ['build', 'rank'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'chalk', 'scroll'], 'yot12': ['tree', 'helix'],
 })

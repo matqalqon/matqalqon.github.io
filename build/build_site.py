@@ -215,7 +215,7 @@ def _dent_topics():
     return out
 def _topic(x):
     d = dict(t=ml(x['t']), why=ml(x['why']), th=[[ml(h), ml(p)] for h, p in x['th']])
-    for k in ('scene', 'frame', 'frame2', 'dent', 'real'):
+    for k in ('scene', 'frame', 'frame2', 'dent', 'real', 'nosx'):
         if x.get(k): d[k] = x[k]
     if x.get('cap'): d['cap'] = ml(x['cap'])
     return d
@@ -227,6 +227,11 @@ biol = dict(dsteps={k: [ml(x) for x in v] for k, v in DS.STEPS.items()}, dparts=
             courses=[dict(id=c['id'], ic=c['ic'], year=c['year'], sem=c['sem'], code=c['code'], src=c['src'], t=ml(c['t']),
                           topics=[_topic(x) for x in ({'anat': _anat_topics, 'dent': _dent_topics}[c['topics']]() if isinstance(c['topics'], str) else c['topics'])])
                      for c in BC.COURSES])
+# the first mission of the Botanika topics: what it is, what it does in nature, why it is important (content/bio/about.py)
+from content.bio import about as _AB
+for c in biol['courses']:
+    for x, a in zip(c['topics'], _AB.ABOUT.get(c['id'], [])): x['ab'] = {k: ml(v) for k, v in a.items()}
+biol['ui'].update({'ab_' + k: ml(v) for k, v in _AB.HEAD.items()})
 w = open(os.path.join(APP, 'bio', 'biology.html')).read()
 w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*DANIM*/', open(os.path.join(APP, 'bio', 'dental_anim.js')).read().replace('</', '<\\/'))
       .replace('/*DSTAGE*/', open(os.path.join(APP, 'bio', 'dental_stage.js')).read().replace('</', '<\\/'))

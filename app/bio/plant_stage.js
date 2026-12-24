@@ -583,17 +583,17 @@ function plantStage(lab, opt = {}) {
     monodi(S, A) {
       const grp = { root: [], leaf: [], flow: [] }, tag = (kind, o) => { grp[kind].push(o); return o; };
       const side = (x, mono) => { const g = new THREE.Group(); g.position.x = x; S.add(g);
-        g.add(at(mesh(new THREE.BoxGeometry(1.3, 0.02, 0.7), M('#8d6748')), 0, -0.4, 0));
+        g.add(soilCut(1.3, 0.75, 0.7, -0.4));
         if (mono) { for (let i = 0; i < 4; i++) { const l = blade(0.09, 1.1, '#66bb6a', 'par'); l.position.set(-0.08 + i * 0.05, -0.4, 0); l.rotation.set(0, i * 0.8, (i - 1.5) * 0.25); g.add(tag('leaf', l)); }
           for (let i = 0; i < 14; i++) { const a = i / 14 * 6.3; g.add(tube([V3(0, -0.4, 0), V3(Math.cos(a) * 0.15, -0.6, Math.sin(a) * 0.1), V3(Math.cos(a) * 0.3, -0.95 - rnd() * 0.15, Math.sin(a) * 0.2)], 0.008, M('#efe0c0'), 10)); grp.root.push(g.children[g.children.length - 1]); }
-          const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const p = blade(0.12, 0.3, '#ffffff'); p.rotation.set(-1.0, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 3 * 6.28; pv.add(p); fl.add(pv); } at(fl, 0, 0.85, 0); g.add(tag('flow', fl)); g.add(at(cyl(0.012, 0.012, 1.25, M('#66bb6a')), 0.02, 0.22, 0)); }
+          const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const p = blade(0.2, 0.42, '#fbfbf7'); p.rotation.set(-1.0, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 3 * 6.28; pv.add(p); fl.add(pv); } (fl.rotation.x = 0.75, at(fl, 0, 0.85, 0)); g.add(tag('flow', fl)); g.add(at(cyl(0.012, 0.012, 1.25, M('#66bb6a')), 0.02, 0.22, 0)); }
         else { g.add(at(cyl(0.02, 0.025, 0.9, M('#7cb342')), 0, 0.05, 0)); [-1, 1].forEach((s, i) => { const l = blade(0.28, 0.45, '#7cb342', 'net'); l.position.set(0, 0.05 + i * 0.25, 0); l.rotation.set(0, i * 1.2, -s * 1.0); g.add(tag('leaf', l)); });
           g.add(tag('root', tube([V3(0, -0.4, 0), V3(0.02, -0.7, 0), V3(-0.01, -1.1, 0)], 0.04, M('#efe0c0'), 12))); for (let i = 0; i < 6; i++) { const y = -0.5 - i * 0.09, s = i % 2 ? 1 : -1; g.add(tag('root', tube([V3(0, y, 0), V3(s * 0.12, y - 0.05, 0.03), V3(s * 0.22, y - 0.12, 0.05)], 0.007, M('#efe0c0'), 8))); }
-          const fl = new THREE.Group(); for (let i = 0; i < 5; i++) { const p = blade(0.12, 0.25, '#ffd166'); p.rotation.set(-1.1, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 5 * 6.28; pv.add(p); fl.add(pv); } fl.add(sph(0.06, M('#f4a261'), 10)); at(fl, 0, 0.55, 0); g.add(tag('flow', fl)); }
+          const fl = new THREE.Group(); for (let i = 0; i < 5; i++) { const p = blade(0.2, 0.36, '#ffd166'); p.rotation.set(-1.1, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 5 * 6.28; pv.add(p); fl.add(pv); } fl.add(sph(0.08, M('#f4a261'), 12)); (fl.rotation.x = 0.75, at(fl, 0, 0.55, 0)); g.add(tag('flow', fl)); }
         return g; };
-      const m = side(-0.85, true), d = side(0.85, false);
+      const m = side(-0.85, true), d = side(0.85, false); skyBack(S, -3.2, -1.3, 9, 6.2);
       A('mono', V3(-0.85, 0.35, 0.1)); A('dico', V3(0.85, 0.2, 0.15)); A('f3', V3(-0.85, 0.9, 0)); A('f5', V3(0.85, 0.6, 0));
-      S.userData.cam = { pos: [0, 0.4, 4.5], target: [0, -0.05, 0] };
+      S.userData.cam = { pos: [0, 0.3, 4.5], target: [0, -0.15, 0], fit: 0.9 }; S.userData.still = 1;
       // monocots against dicots, feature by feature (STEPS.monodi): roots, leaf veins, flower parts
       const PK = ['md_root', 'md_leaf', 'md_flow']; S.userData.steps = PK; S.userData.at = [0, 0.34, 0.67]; S.userData.dur = 24;
       const mats = {}; Object.entries(grp).forEach(([kk, arr]) => { mats[kk] = []; arr.forEach(o => o.traverse(x => { if (x.material && x.material.emissive) { x.material = x.material.clone(); x.material.emissive.set('#ffe066'); mats[kk].push(x.material); } })); });
@@ -625,6 +625,31 @@ function plantStage(lab, opt = {}) {
         g.rotation.y = t * 0.35; };
     },
   };
+  // a cut-away block of real soil for plants drawn with their roots (owner, 2026-12-24: "plant them to the soil and add
+  // background"): turf with grass on top, dark topsoil, browner subsoil with stones, cut open at the front so the roots show,
+  // and behind it a soft sky with far hills
+  function soilCut(w, h, d, top) {
+    const g = new THREE.Group();
+    const soilT = ctex(512, 512, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3b2a1d'); gr.addColorStop(0.35, '#4d3524'); gr.addColorStop(0.7, '#7a5636'); gr.addColorStop(1, '#8f6a45'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9000; i++) { const y = rnd() * H; c.fillStyle = `rgba(${rnd() < 0.5 ? '20,12,6' : '170,130,90'},${0.12 + 0.2 * rnd()})`; c.fillRect(rnd() * W, y, 1 + rnd() * 3, 1 + rnd() * 2); }
+      for (let i = 0; i < 26; i++) { const x = rnd() * W, y = H * (0.45 + 0.5 * rnd()), r = 4 + rnd() * 11; c.fillStyle = ['#9a8f84', '#b5a898', '#7f756c'][i % 3]; c.beginPath(); c.ellipse(x, y, r, r * 0.7, rnd() * 3, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.2, 0, 0, 7); c.fill(); }
+      c.strokeStyle = 'rgba(230,210,170,.35)'; c.lineWidth = 1; for (let i = 0; i < 30; i++) { let x = rnd() * W, y = rnd() * H * 0.5; c.beginPath(); c.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 30; y += 8 + rnd() * 14; c.lineTo(x, y); } c.stroke(); } });
+    const soil = new THREE.MeshStandardMaterial({ map: soilT, roughness: 0.95, side: THREE.DoubleSide });
+    const back = mesh(new THREE.PlaneGeometry(w, h), soil); back.position.set(0, top - h / 2, -d / 2); g.add(back);
+    [-1, 1].forEach(sg => { const sd = mesh(new THREE.PlaneGeometry(d, h), soil); sd.rotation.y = Math.PI / 2; sd.position.set(sg * w / 2, top - h / 2, 0); g.add(sd); });
+    const fl = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color: '#7d5a39', roughness: 1 })); fl.rotation.x = -Math.PI / 2; fl.position.y = top - h; g.add(fl);
+    const turfT = ctex(512, 256, (c, W, H) => { c.fillStyle = '#5d8a3a'; c.fillRect(0, 0, W, H); for (let i = 0; i < 5000; i++) { c.fillStyle = `rgba(${rnd() < 0.5 ? '40,80,25' : '150,190,90'},${0.3 * rnd()})`; c.fillRect(rnd() * W, rnd() * H, 1, 2 + rnd() * 4); } });
+    const turf = mesh(new THREE.BoxGeometry(w, 0.05, d), [soil, soil, new THREE.MeshStandardMaterial({ map: turfT, roughness: 0.9 }), soil, new THREE.MeshStandardMaterial({ color: '#3b2a1d', roughness: 1 }), soil]); turf.position.y = top - 0.025; g.add(turf);
+    const bl = M('#6a9a3c'); for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * w * 0.96, z = (rnd() - 0.5) * d * 0.9; if (Math.abs(x) < 0.18 && Math.abs(z) < 0.18) continue; const hh = 0.04 + rnd() * 0.07;
+      const b = mesh(new THREE.ConeGeometry(0.008, hh, 3), bl); b.position.set(x, top + hh / 2, z); b.rotation.set((rnd() - 0.5) * 0.5, rnd() * 3, (rnd() - 0.5) * 0.5); g.add(b); }
+    return g;
+  }
+  function skyBack(S, y0 = -0.8, z = -1.4, w = 5.4, h = 3.2) {
+    const t = ctex(1024, 512, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#bfe0f5'); gr.addColorStop(0.62, '#eef6f2'); gr.addColorStop(0.63, '#c9dcb2'); gr.addColorStop(1, '#a9c48d'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      [['#a8c1cf', 0.5, 70], ['#9fb79a', 0.58, 45]].forEach(([col, base, amp]) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, H); for (let x = 0; x <= W; x += 8) c.lineTo(x, H * base - amp * (0.5 + 0.5 * Math.sin(x / 110 + amp)) * (0.6 + 0.4 * Math.sin(x / 47))); c.lineTo(W, H); c.fill(); });
+      c.fillStyle = 'rgba(255,255,255,.75)'; [[180, 90], [640, 60], [880, 120]].forEach(([x, y]) => { for (let k = 0; k < 5; k++) { c.beginPath(); c.ellipse(x + k * 26 - 50, y + Math.sin(k) * 6, 40, 16, 0, 0, 7); c.fill(); } }); });
+    const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t })); m.position.set(0, y0 + h / 2, z); m.userData.nofit = 1; S.add(m); return m;
+  }
   // Ferns and mosses as a vintage botanical plate (owner's reference, 2026-12-24: "Fern & Moss Spore Life Cycle"): an aged
   // parchment with an engraved border; on the left the two life cycles drawn as rings of numbered stages (olive: the 2n
   // sporophyte generation, ochre: the n gametophyte generation; meiosis and fertilisation marked where the generations change);
@@ -942,11 +967,14 @@ function plantStage(lab, opt = {}) {
   let root = null, upd = null, cur = '', el = null, vis = false, held = 0, t0 = performance.now(), anchors = [], lbox = null, flat = false, cutK = null, focusK = '', lastStep = -1;
   ctl.addEventListener('start', () => { held = 1; }); ctl.addEventListener('end', () => { held = performance.now(); });
   // the camera looks from the scene's own direction, far enough back that the whole scene fits the pane (wide or narrow)
+  // the bounds of a scene without its backdrop (objects marked userData.nofit: a sky, a far wall)
+  const boundsOf = o => { const out = []; o.traverse(x => { if (x.userData.nofit) out.push(x); }); const ps = out.map(x => [x, x.parent]); ps.forEach(([x, p]) => p.remove(x));
+    const b = new THREE.Box3().setFromObject(o); ps.forEach(([x, p]) => p.add(x)); return b; };
   const home = () => { const c = (root && root.userData.cam) || { pos: [0.6, 0.5, 4.3], target: [0, 0, 0] }, tg = V3(...c.target), dir = V3(...c.pos).sub(tg), d0 = dir.length();
-    let d = d0; if (root) { const sp = new THREE.Box3().setFromObject(root).getBoundingSphere(new THREE.Sphere()), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
+    let d = d0; if (root) { const sp = boundsOf(root).getBoundingSphere(new THREE.Sphere()), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
       d = Math.max(c.real ? 1.2 : d0 * 0.8, (sp.radius + sp.center.distanceTo(tg) * 0.5) * (c.real ? 0.9 : 1.08) * (c.fit || 1) / Math.sin(Math.min(vf, hf))); }   // c.fit: a scene whose faint parts reach far frames closer
-    cam.position.copy(tg).addScaledVector(dir.normalize(), d); ctl.target.copy(tg); ctl.update(); fitFlat(); placeGround(); };
-  const placeGround = () => { if (!root) return; root.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(root); ground.position.y = isFinite(b.min.y) ? b.min.y - 0.02 : -1.5; ground.visible = !flat; };
+    ctl.maxDistance = Math.max(10, d * 1.4); cam.position.copy(tg).addScaledVector(dir.normalize(), d); ctl.target.copy(tg); ctl.update(); fitFlat(); placeGround(); };
+  const placeGround = () => { if (!root) return; root.updateMatrixWorld(true); const b = boundsOf(root); ground.position.y = isFinite(b.min.y) ? b.min.y - 0.02 : -1.5; ground.visible = !flat; };
   function shadowsOn(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = !(m.material && m.material.transparent && m.material.opacity < 0.5); m.receiveShadow = false; } }); }
   function clear() {
     if (root) { scene.remove(root); root.traverse(o => { if (o.geometry) o.geometry.dispose(); const ms = o.material ? [].concat(o.material) : []; ms.forEach(m => { for (const t of Object.values(m)) if (t && t.isTexture && t !== ENV) t.dispose(); m.dispose(); }); }); }
@@ -960,7 +988,7 @@ function plantStage(lab, opt = {}) {
   }
   function labels() {
     if (!lbox) return; lbox.innerHTML = '';
-    anchors.forEach(a => { a.w = 0; const d = document.createElement('button'); d.type = 'button'; d.className = 'pl' + (a.k === focusK ? ' on' : ''); d.textContent = a.k === 'name' ? (opt.name ? opt.name(cur.slice(5)) : '') : lab(a.k); d.dataset.k = a.k;
+    anchors.forEach(a => { a.w = 0; const d = document.createElement('button'); d.type = 'button'; d.className = 'pl' + (a.k === focusK ? ' on' : ''); d.textContent = a.k === 'name' ? (opt.name ? opt.name(cur.slice(5)) : '') : a.k.startsWith('name:') ? (opt.name ? opt.name(a.k.slice(5)) : '') : lab(a.k); d.dataset.k = a.k;
       d.addEventListener('click', e => { e.stopPropagation(); focus(a.k); if (opt.onPick) opt.onPick(a.k); }); lbox.appendChild(d); a.el = d; });
   }
   // a part chosen (its label or the side list): its label is marked and the camera turns a little toward it
@@ -991,7 +1019,7 @@ function plantStage(lab, opt = {}) {
   function set2D(on) { flat = !!on; toFlat(flat); hemi.intensity = flat ? 2 : 0.55; key.intensity = flat ? 1.2 : 2.1; scene.environment = flat ? null : ENV; ground.visible = !flat; ctl.enabled = !flat; if (root) root.rotation.y = 0; fitFlat(); }
   function anchorAt(model, A) {
     const pts = [], v = new THREE.Vector3(), want = A.n ? A.n.toLowerCase() : '';
-    model.traverse(o => { if (!o.isMesh) return;
+    model.traverse(o => { if (!o.isMesh && !o.isPoints) return;
       if (want) { let x = o, hit = false; while (x && !hit) { hit = (x.name || '').toLowerCase().includes(want); x = x.parent; } if (!hit) return; }
       const P = o.geometry.attributes.position, st = Math.max(1, Math.floor(P.count / 20000));
       for (let i = 0; i < P.count; i += st) pts.push(v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld).clone()); });
@@ -1012,17 +1040,38 @@ function plantStage(lab, opt = {}) {
       stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp }));
     cap.renderOrder = 2; cap.onAfterRender = rr => rr.clearStencil(); cap.visible = false; cap.userData.cap = 1; scene.add(cap); caps.push(cap); return cap;
   }
+  // scans often have faces that point inward (owner, 2026-12-24: "the cotton is see-through"): draw both sides of every surface
+  const solid = m => m.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(x => { if (x) x.side = THREE.DoubleSide; }); });
   function showReal(box, name, spec, turn, camAt, capCol) {
     if (el !== box) mountIn(box, null);
     if (cur === 'real:' + name) return; const my = ++tok; clear(); cur = 'real:' + name; if (flat) set2D(false);
     root.userData.badge = opt.wait ? opt.wait() : '…'; labels(); resize();
     opt.load(name).then(model => {
-      if (my !== tok) return;
+      if (my !== tok) return; solid(model);
       const sp = new THREE.Box3().setFromObject(model).getBoundingSphere(new THREE.Sphere()), k = 1.25 / (sp.radius || 1);
       const g = new THREE.Group(); g.add(model); model.position.copy(sp.center).multiplyScalar(-1); g.scale.setScalar(k); g.rotation.y = turn || 0;
       root.add(g); root.userData.badge = ''; root.userData.cam = { pos: camAt || [0.3, 0.55, 2.7], target: [0, 0, 0], real: 1 }; root.updateMatrixWorld(true);
       spec.forEach(([key, A]) => { const q = anchorAt(model, A); if (q) anchors.push({ k: key, o: q }); });
       shadowsOn(root); if (capCol) capsFor(model, capCol); if (cutK != null) applyCut(); home(); labels(); if (opt.onParts) opt.onParts();
+    }).catch(() => { if (my === tok) root.userData.badge = '⚠'; });
+  }
+  // several real models of one topic side by side on one stage (owner, 2026-12-24: "see all of them in one place"): each is
+  // brought to the same height, they stand in a row on the ground, each with its name label and its own labels
+  function showRealSet(box, list) {
+    if (el !== box) mountIn(box, null);
+    const id = 'real:' + list.map(m => m.name).join('+'); if (cur === id) return; const my = ++tok; clear(); cur = id; if (flat) set2D(false);
+    root.userData.badge = opt.wait ? opt.wait() : '…'; labels(); resize();
+    Promise.all(list.map(m => opt.load(m.name))).then(models => {
+      if (my !== tok) return; models.forEach(solid); const gs = []; let w = 0; const H = 2.0, GAP = 0.35;
+      models.forEach((model, i) => { const m = list[i], g = new THREE.Group(), inner = new THREE.Group(); inner.add(model); inner.rotation.y = m.turn || 0; g.add(inner); g.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(g), sz = b.getSize(V3(0, 0, 0)), c = b.getCenter(V3(0, 0, 0)), k = H / Math.max(sz.y, sz.x * 0.9, sz.z * 0.9, 1e-6);
+        inner.position.set(-c.x, -b.min.y, -c.z); g.scale.setScalar(k); gs.push({ g, wd: sz.x * k, model, m }); w += sz.x * k; });
+      w += GAP * (gs.length - 1); let x = -w / 2;
+      gs.forEach(({ g, wd, model, m }) => { g.position.set(x + wd / 2, -H / 2, 0); x += wd + GAP; root.add(g); });
+      root.userData.badge = ''; const tf = Math.tan(cam.fov * Math.PI / 360), z = Math.max(H * 0.56 / tf, (w * 0.54) / (tf * Math.max(cam.aspect, 0.5)));
+      root.userData.cam = { pos: [0.1, z * 0.32, z], target: [0, -0.1, 0], real: 1, fit: 1.02 }; root.updateMatrixWorld(true);
+      gs.forEach(({ model, m }) => (m.labels || []).forEach(([key, A]) => { const q = anchorAt(model, A); if (q) anchors.push({ k: key === 'name' ? 'name:' + m.name : key, o: q }); }));
+      shadowsOn(root); home(); labels(); if (opt.onParts) opt.onParts();
     }).catch(() => { if (my === tok) root.userData.badge = '⚠'; });
   }
   function resize() { if (!el) return; const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; const a0 = cam.aspect; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (Math.abs(a0 - cam.aspect) > 0.05 && !held) home(); }
@@ -1053,5 +1102,5 @@ function plantStage(lab, opt = {}) {
     const bd = el.querySelector('.bdg'); if (bd) { bd.textContent = root.userData.badge || ''; bd.hidden = !root.userData.badge; }
   }
   requestAnimationFrame(frame); addEventListener('resize', resize);
-  return { mountIn, showReal, resize, set, relabel: labels, renderer: r, focus, seek, setCut, set2D, get parts() { return anchors.map(a => a.k); }, get steps() { return root && root.userData.steps || null; }, get step() { return root ? root.userData.step : undefined; }, get flat() { return flat; }, ids: Object.keys(SC), get cur() { return cur; }, canvas: r.domElement };
+  return { mountIn, showReal, showRealSet, resize, set, relabel: labels, renderer: r, focus, seek, setCut, set2D, get parts() { return anchors.map(a => a.k); }, get steps() { return root && root.userData.steps || null; }, get step() { return root ? root.userData.step : undefined; }, get flat() { return flat; }, ids: Object.keys(SC), get cur() { return cur; }, canvas: r.domElement };
 }

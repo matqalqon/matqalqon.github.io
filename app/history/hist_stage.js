@@ -131,7 +131,11 @@ function histStage(o) {
       if (L.paper) { paperNoise(g, w, h); g.fillStyle = 'rgba(60,130,190,.3)'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,60,30,.10)'; g.lineWidth = 2; for (let y = 20; y < h; y += 26) { g.beginPath(); for (let x = 0; x <= w; x += 40) g.lineTo(x, y + Math.sin(x * .02 + y) * 3); g.stroke(); } }
       if (L.real) { if (!realBase && !NASA) { realBase = document.createElement('canvas'); realBase.width = w; realBase.height = h; realEarth(realBase.getContext('2d'), w, h, layer, ring, cx, cy); } g.drawImage(realBase, 0, 0);
         // a lit country keeps its relief: its colour is laid over the land, not instead of it
-        g.globalAlpha = .72; for (const c of layer.concat(uz ? GEO.uzr : [])) { if (!hiNow[c.id]) continue; g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = hiNow[c.id]; g.fill(); } g.globalAlpha = 1; }
+        g.globalAlpha = .72; for (const c of layer.concat(uz ? GEO.uzr : [])) { if (!hiNow[c.id]) continue; g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = hiNow[c.id]; g.fill(); } g.globalAlpha = 1;
+        // owner 2026-12-24: each lit country painted in its own flag (flag-icons, MIT), the flag stretched over the country's largest part
+        if (globe) for (const c of layer) { const im = hiNow[c.id] && flagImg(c.id); if (!im) continue; const big = c.r.reduce((a2, r) => r.length > a2.length ? r : a2, c.r[0]);
+          let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; big.forEach(([lo, la]) => { x0 = Math.min(x0, cx(lo)); x1 = Math.max(x1, cx(lo)); y0 = Math.min(y0, cy(la)); y1 = Math.max(y1, cy(la)); });
+          g.save(); g.beginPath(); c.r.forEach(r => ring(g, r)); g.clip(); g.globalAlpha = .95; g.drawImage(im, x0, y0, Math.max(2, x1 - x0), Math.max(2, y1 - y0)); g.restore(); } }
       else for (const c of layer) { g.beginPath(); c.r.forEach(r => ring(g, r)); g.fillStyle = (globe && hiNow[c.id]) || L.land(c.id, uz); g.fill(); }
       if (L.lights) { if (!lights) { lights = document.createElement('canvas'); lights.width = w; lights.height = h; cityLights(lights.getContext('2d'), layer, cx, cy, globe ? 6000 : 4000); } g.drawImage(lights, 0, 0); }
       if (v.fine && !L.lights) { const mt = [[73, 39.4, 3.2], [71, 39, 1.8], [75.5, 41.8, 3.4], [80, 42.5, 4], [86, 43, 3.4], [70.5, 36.5, 2.6], [76, 36, 3.8], [82, 35, 5], [88, 33, 5]];
@@ -177,7 +181,7 @@ function histStage(o) {
       // the atmosphere: a soft blue rim, brighter at the edge of the disc
       const atm = new THREE.Mesh(new THREE.SphereGeometry(10.9, 64, 48), new THREE.ShaderMaterial({ transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
         vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-        fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.2); gl_FragColor = vec4(0.35, 0.65, 1.0, f * 0.9); }' })); s.add(atm);
+        fragmentShader: 'varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 2.2); gl_FragColor = vec4(0.35, 0.65, 1.0, f * 0.9); }' })); if (!L.real) s.add(atm);   // owner 2026-12-24: no blue ring round the real Earth
       stars(s, 1800, 160);
       s.userData.sun.position.set(-40, 25, 50); s.userData.sun.intensity = 2.4;
       // owner, 2026-12-23 (photos 15-16): the Earth as it looks from space (NASA Blue Marble, public domain; tools/history/earth.py), its
@@ -196,6 +200,8 @@ function histStage(o) {
         for (let k = 0; k < 9000; k++) { const band = Math.random() < .55, x = Math.random() * w, y = band ? h * .5 + Math.sin(x / w * 6.283) * h * .18 + (Math.random() - .5) * h * .22 : Math.random() * h, a = Math.random();
           g.fillStyle = `rgba(255,${235 + Math.random() * 20 | 0},${220 + Math.random() * 35 | 0},${.25 + a * .6})`; g.fillRect(x, y, a > .97 ? 2 : 1, a > .97 ? 2 : 1); } });
       const skyM = new THREE.Mesh(new THREE.SphereGeometry(190, 48, 32), new THREE.MeshBasicMaterial({ map: sky, side: THREE.BackSide, depthWrite: false, fog: false })); skyM.rotation.z = .5; s.add(skyM);
+      // the real sky: ESO's 360-degree photograph of the Milky Way (ESO/S. Brunier, CC BY 4.0), in place of the drawn one once loaded
+      if (L.real) rawData('milkyway').then(u => { const im = new Image(); im.onload = () => { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; skyM.material.map = t; skyM.material.color.setScalar(.85); skyM.material.needsUpdate = true; }; im.src = URL.createObjectURL(new Blob([u], { type: 'image/jpeg' })); }).catch(() => {});
       // bright stars that twinkle
       { const n = 160, g2 = new THREE.BufferGeometry(), p = [], c = []; for (let k = 0; k < n; k++) { const a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1), r = 150; p.push(r * Math.sin(b) * Math.cos(a), r * Math.cos(b), r * Math.sin(b) * Math.sin(a)); const t = [[1, .9, .8], [.8, .9, 1], [1, 1, 1]][k % 3]; c.push(...t); }
         g2.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g2.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
@@ -317,8 +323,10 @@ function histStage(o) {
       ITA: [12.5, 41.9], RUS: [37.62, 55.75], IND: [77.2, 28.6], PAK: [73.05, 33.7], IRN: [51.4, 35.7], AUT: [16.37, 48.21], BEL: [4.35, 50.85], DNK: [12.57, 55.68], FIN: [24.94, 60.17], GRC: [23.73, 37.98],
       IRL: [-6.26, 53.35], LUX: [6.13, 49.61], NLD: [4.9, 52.37], PRT: [-9.14, 38.72], ESP: [-3.7, 40.42], SWE: [18.07, 59.33], EGY: [31.24, 30.04], DZA: [3.06, 36.75], MAR: [-6.84, 34.02], TUN: [10.18, 36.8],
       LBY: [13.19, 32.89], ZAF: [28.19, -25.75], NGA: [7.49, 9.06], AUS: [149.13, -35.28], NZL: [174.78, -41.29], BRA: [-47.88, -15.79], CAN: [-75.7, 45.42] };
+    const FIM = {}; let FPAINT = 0;
+    function flagImg(id) { if (!FSVG || !FSVG[id]) return null; let f = FIM[id]; if (!f) { f = FIM[id] = { ok: false, im: new Image() }; f.im.onload = () => { f.ok = true; clearTimeout(FPAINT); FPAINT = setTimeout(() => { paint(tex.userData.c.getContext('2d'), TW, TH); tex.needsUpdate = true; }, 60); }; f.im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FSVG[id]); } return f.ok ? f.im : null; }
     const FLG = {}, FS = 2.2; let FSVG = null;   // FS: the flags' size on the globe (seen from the default distance)
-    if (globe && L.real) rawData('flags').then(u => { FSVG = JSON.parse(new TextDecoder().decode(u)); if (CUR >= 0) flagsFor(sc.st[CUR] || {}); }).catch(() => { });
+    if (globe && L.real) rawData('flags').then(u => { FSVG = JSON.parse(new TextDecoder().decode(u)); paint(tex.userData.c.getContext('2d'), TW, TH); tex.needsUpdate = true; }).catch(() => { });   // the flags are painted on the land, not on poles (owner 2026-12-24)
     function flagMesh(id) { const g = new THREE.Group(), tex2 = canvasTex(240, 180, (c, w, h) => { c.fillStyle = '#ddd'; c.fillRect(0, 0, w, h); });
       const im = new Image(); im.onload = () => { const c = tex2.userData.c.getContext('2d'); c.drawImage(im, 0, 0, 240, 180); tex2.needsUpdate = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(FSVG[id]);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, .95, 8), mat('#e8e8e8', { metalness: .8, roughness: .3 })); pole.position.y = .475;
@@ -329,7 +337,7 @@ function histStage(o) {
       Object.keys(FLG).forEach(id => { if (!want.has(id) && FLG[id].on) { const f = FLG[id]; f.on = false; const k0 = f.k; tween(500, q => { f.k = k0 * (1 - q); f.g.scale.setScalar(Math.max(.001, f.k * FS)); }); } });
       [...want].forEach((id, n) => { const f = FLG[id] || (FLG[id] = flagMesh(id)); if (f.on) return; f.on = true; const k0 = f.k; tween(700, q => { f.k = k0 + (1 - k0) * ease(q); f.g.scale.setScalar(Math.max(.001, f.k * FS)); }, 400 + n * 90); }); }
     function go(i, dur = 1400) {
-      const st = sc.st[i] || {}; let hi = seqHi(st); CUR = i; if (globe && L.real) flagsFor(st);
+      const st = sc.st[i] || {}; let hi = seqHi(st); CUR = i;
       if (hi['*']) { const c = hi['*']; delete hi['*']; allReg().forEach(id => { if (!hi[id]) hi[id] = c; }); }
       const ends = arcEnds(st, layer, hi); Object.assign(hi, ends);
       const order = Array.isArray(st.seq) ? st.seq.concat(Object.keys(ends)) : Object.keys(hi);

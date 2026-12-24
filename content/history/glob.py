@@ -122,7 +122,7 @@ T(id='glob1', ic='🧭',
            hi={'UZB': '#13a58a', 'KAZ': '#c9a227', 'KGZ': '#e05d7b', 'TJK': '#7c5cff', 'TKM': '#1d6fa5', 'AFG': '#888888'}, seq=True, focus=(66, 41, 0.8)),
         ST(L("Dengizdan uzoq", "Далеко от моря", "Far from the sea"), L("Eng yaqin okeangacha ikki davlat chegarasini kesib o'tish kerak.",
            "До ближайшего океана нужно пересечь границы двух государств.", "Reaching the nearest ocean means crossing two countries' borders."),
-           hi={'UZB': '#13a58a'}, pins=[_p(66.96, 39.65, "Samarqand", "Самарканд", "Samarkand"), _p(69.28, 41.31, "Toshkent", "Ташкент", "Tashkent")], focus=(64, 38, 0.6)),
+           hi={'UZB': '#13a58a'}, pins=[_p(66.96, 39.65, "Samarqand", "Самарканд", "Samarkand"), _p(69.28, 41.31, "Toshkent", "Ташкент", "Tashkent")], focus=(64, 38, 0.6), sea=True),
       ]),
       TL([
         EV('1991.08.31', L("Mustaqillik", "Независимость", "Independence"), L("Tashqi siyosat mustaqil yuritila boshlandi.", "Началась самостоятельная внешняя политика.",
@@ -2095,7 +2095,7 @@ TOPICS.sort(key=lambda t: int(t['id'][4:]))
 
 # each scene's look (no look more than twice in the course; app/history/hist_styles.js)
 STYLES = styles(TOPICS, {
-    'glob1': ['table', 'pillars', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
+    'glob1': ['council', 'compass', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
     'glob4': ['assembly', 'coins'],             'glob5': ['port', 'atlas'],         'glob6': ['cash', 'holo'],
     'glob7': ['plaza', 'gallery'],           'glob8': ['route', 'jars'],           'glob9': ['plaza', 'bubbles', 'helix'],
     'glob10': ['fort', 'holo'],             'glob11': ['heritage', 'donut'],       'glob12': ['strata', 'atlas', 'bridge'],
