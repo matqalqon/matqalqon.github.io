@@ -300,8 +300,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
 - [x] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations. Done
   2026-12-24: a jigsaw puzzle (`STY.sch.puzzle`, see batch 10).
-- [ ] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
-  is the focus and its text bigger.
+- [x] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
+  is the focus and its text bigger. Done 2026-12-24: the camera stands over the open book, title 58 px and story up to 48 px on the
+  page, and the turning page has its texture from the start, so a turn swaps pictures without rebuilding a shader (the flash).
 - [ ] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at.
 - [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
   beside the flag goes or moves.

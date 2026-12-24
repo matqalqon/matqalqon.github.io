@@ -552,10 +552,10 @@
       g.fillStyle = '#4a2c10'; fit(g, dateL(e.date), w - 160, 84, 800, SERIF); g.fillText(dateL(e.date), w / 2, 760);
       g.font = `italic 30px ${SERIF}`; g.fillStyle = '#7a5530'; g.fillText(`${k + 1} / ${n}`, w / 2, 900); }); }
     function rightPage(k) { if (RC[k]) return RC[k]; return RC[k] = page((g, w, h) => { if (k < 0 || k >= n) return; const e = ev[k];
-      g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = `800 50px ${SERIF}`; const lines = wrap(g, tx(e.t), w / 2, 175, w - 180, 58, 3);
-      const y0 = 175 + lines * 58 - 20; g.strokeStyle = '#8b5e2b'; g.lineWidth = 3; g.beginPath(); g.moveTo(180, y0); g.lineTo(w - 180, y0); g.stroke(); g.fillStyle = '#8b5e2b'; g.beginPath(); g.arc(w / 2, y0, 8, 0, 6.283); g.fill();
+      g.fillStyle = '#3a2410'; g.textAlign = 'center'; g.font = `800 58px ${SERIF}`; const lines = wrap(g, tx(e.t), w / 2, 175, w - 150, 66, 3);
+      const y0 = 175 + lines * 66 - 20; g.strokeStyle = '#8b5e2b'; g.lineWidth = 3; g.beginPath(); g.moveTo(180, y0); g.lineTo(w - 180, y0); g.stroke(); g.fillStyle = '#8b5e2b'; g.beginPath(); g.arc(w / 2, y0, 8, 0, 6.283); g.fill();
       // the story: the largest size whose lines fit above the line of eras
-      const room = 790 - (y0 + 60); let fs = 38; for (; fs > 24; fs -= 2) { g.font = `500 ${fs}px ${SERIF}`; const words = tx(e.d).split(/\s+/); let ln = 1, cur = ''; words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > w - 170 && cur) { ln++; cur = wd; } else cur = t; }); if (ln * fs * 1.32 <= room) break; }
+      const room = 790 - (y0 + 60); let fs = 48; for (; fs > 28; fs -= 2) { g.font = `500 ${fs}px ${SERIF}`; const words = tx(e.d).split(/\s+/); let ln = 1, cur = ''; words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (g.measureText(t).width > w - 170 && cur) { ln++; cur = wd; } else cur = t; }); if (ln * fs * 1.32 <= room) break; }
       g.fillStyle = '#4a3420'; g.font = `500 ${fs}px ${SERIF}`; wrap(g, tx(e.d), w / 2, y0 + 60, w - 170, fs * 1.32, 14);
       const x0 = 110, x1 = w - 110, yy = 850; g.strokeStyle = '#8b5e2b'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke();
       ev.forEach((q, j) => { const x = x0 + (x1 - x0) * j / Math.max(1, n - 1); g.fillStyle = j === k ? (e.col || '#b23a3a') : j < k ? '#8b5e2b' : '#d8c49a'; g.beginPath(); g.arc(x, yy, j === k ? 16 : 9, 0, 6.283); g.fill(); });
@@ -578,7 +578,7 @@
     const SEG = 30, fg = new THREE.PlaneGeometry(W, H, SEG, 1); fg.translate(W / 2, 0, 0); const base = fg.attributes.position.array.slice();
     const bgeo = new THREE.BufferGeometry(); bgeo.setIndex(fg.index); bgeo.setAttribute('position', fg.attributes.position); bgeo.setAttribute('normal', fg.attributes.normal);
     { const uv = fg.attributes.uv.array.slice(); for (let v = 0; v < uv.length; v += 2) uv[v] = 1 - uv[v]; bgeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); }   // the back is seen mirrored
-    const front = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ side: THREE.FrontSide, roughness: .9 })), back = new THREE.Mesh(bgeo, new THREE.MeshStandardMaterial({ side: THREE.BackSide, roughness: .9 }));
+    const front = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: leftPage(-1), side: THREE.FrontSide, roughness: .9 })), back = new THREE.Mesh(bgeo, new THREE.MeshStandardMaterial({ map: leftPage(-1), side: THREE.BackSide, roughness: .9 }));   /* a map from the start: a later swap needs no shader rebuild (the white flash) */
     const flip = new THREE.Group(); flip.add(front, back); flip.position.y = .83; flip.visible = false; s.add(flip);
     function bend(th) { const ps = fg.attributes.position; for (let v = 0; v < ps.count; v++) { const u = base[v * 3], z = base[v * 3 + 1], a = th - .55 * Math.sin(th) * (u / W); ps.setXYZ(v, u * Math.cos(a), u * Math.sin(a), -z); } ps.needsUpdate = true; fg.computeVertexNormals(); }
     // a stack of books behind, each with a coloured cover, a page block and gold bands on the spine
@@ -612,16 +612,16 @@
       const seal = new THREE.Mesh(new THREE.CylinderGeometry(.5, .55, .12, 20), mat('#9b1c1c', { roughness: .35 })); seal.position.set(-.2, .1, 8.3); s.add(seal); }
     let at = -1;
     function go(i, dur = 1600) {
-      if (!dur || at < 0) { at = i; L0.material.map = leftPage(i); R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; if (dur || at === i) camAt(new THREE.Vector3(0, 17.5, 14), new THREE.Vector3(0, 0, 1.4), dur); return; }
+      if (!dur || at < 0) { at = i; L0.material.map = leftPage(i); R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; if (dur || at === i) camAt(new THREE.Vector3(0, 13, 8.6), new THREE.Vector3(0, .4, .5), dur); return; }
       if (i === at) return; const fwd = i > at, from = at; at = i;
       // forward: the right page turns to the left (its back is the new left page); backward: the other way
       front.material.map = fwd ? rightPage(from) : leftPage(i); back.material.map = fwd ? leftPage(i) : rightPage(from);
-      [front, back].forEach(m => { m.material.needsUpdate = true; });
-      if (fwd) R0.material.map = rightPage(i); else L0.material.map = leftPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true;
+      
+      if (fwd) R0.material.map = rightPage(i); else L0.material.map = leftPage(i);
       flip.visible = true; let swapped = false;
       tween(1300, k => { const th = fwd ? PI * ease(k) : PI * (1 - ease(k)); bend(th);
         // once the page is past the spine, the page under it already shows what it will land on: nothing changes when it lands
-        if (!swapped && k > .5) { swapped = true; if (fwd) L0.material.map = leftPage(i); else R0.material.map = rightPage(i); L0.material.needsUpdate = R0.material.needsUpdate = true; } },
+        if (!swapped && k > .5) { swapped = true; if (fwd) L0.material.map = leftPage(i); else R0.material.map = rightPage(i); } },
       0, () => { flip.visible = false; });
       if (!fwd) bend(PI);
     }
