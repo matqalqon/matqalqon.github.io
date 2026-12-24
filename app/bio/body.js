@@ -172,7 +172,7 @@ const TIS = {   // overrides of the defaults made from COL: c2 second colour, mx
   musc: { c: '#8c2530', c2: '#b0414a', mx: 0.5, amp: 0.13, f: 34, st: [1, 0.12, 1], bump: 0.008, cav: '#3a0a10', ck: 0.9, r: 0.5, cc: 0.35 },
   tendon: { c: '#e8dfcc', c2: '#d6c6a6', st: [1, 0.15, 1], r: 0.35, cc: 0.6 },
   // skin: warm, mottled, fine pores, a rosy tint in its creases; the light scatters under it (FEM_SKIN block in mat())
-  skin: { c: '#a2684a', c2: '#84502f', mx: 0.5, amp: 0.12, f: 9, bump: 0.0016, cav: '#5a311f', ck: 0.85, r: 0.36, cc: 0.3 },   // a warm tan with a soft sheen (the owner's reference photo)
+  skin: { c: '#a2684a', c2: '#84502f', mx: 0.5, amp: 0.12, f: 9, bump: 0.0016, cav: '#5a311f', ck: 0.85, r: 0.56, cc: 0.08 },   // a warm tan with a soft sheen (the owner's reference photo)
   breasts: { c: '#e2b46c', c2: '#d98c86', mx: 0.7, amp: 0.1, f: 7, st: [1, 1, 1], bump: 0.004, cav: '#a0603a', ck: 0.6, r: 0.45, cc: 0.35 },   // yellow fat, pink milk-gland lobes
 };
 const GLSL = `
@@ -449,7 +449,7 @@ function realSkins() {
         x.geometry.computeBoundingBox(); const b = x.geometry.boundingBox, w = b.max.x - b.min.x;
         x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : sx === 'f' ? skinFM : skinM;   // the nails: a small part at hand height
         x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
-    nipples(skinM, 'm', 0.13, 11.4, 12.3); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
+    nipples(skinM, 'm', 0.13, 11.85, 12.4); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
   }).catch(e => console.error('body: realistic skin', e));
 }
 // the realistic male body is a base mesh without genitals (owner, 2026-12-22: "why you removed genitals from men?").
@@ -1190,6 +1190,11 @@ function solo(id) {   // fly to the chosen organ, now alone on the stage; models
 }
 function setFocus(f, frame = true) {
   ST.focus = f;
+  // owner 2026-12-24: a doctor or scientist chosen shows the body without its skin, so their organs are not hidden or poking out;
+  // the skin comes back when the choice is cleared (unless the reader had taken it off already)
+  const sp = !!(f && f.kind === 'spec');
+  if (sp && !ST.hidden.has('skin')) { ST.hidden.add('skin'); ST.skinAuto = true; applyLook(); renderDock(); }
+  else if (!sp && ST.skinAuto) { ST.skinAuto = false; ST.hidden.delete('skin'); applyLook(); renderDock(); }
   const fe = $('focus');
   if (f) { fe.style.display = 'flex';
     $('focusT').textContent = f.kind === 'sys' ? `${SYS[f.id].ic} ${tx(SYS[f.id].t)}` : f.kind === 'spec' ? tx(SPEC[f.id].t) : f.kind === 'topic' ? `${u('topicN')(f.id)}: ${tx(D.course[f.id - 1])}` : tx(ORG[f.id].t);

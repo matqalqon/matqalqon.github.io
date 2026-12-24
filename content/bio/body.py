@@ -250,10 +250,14 @@ SPEC = [
 SHOW = {
     'anatom': ['skull', 'spine', 'ribs', 'pelvis', 'femur', 'humerus', 'heart', 'cerebrum', 'lungR', 'lungL', 'liver'],
     'fiziolog': ['heart', 'lungR', 'lungL', 'diaphragm', 'cerebrum', 'nerves', 'kidneys', 'stomach'],
-    'gistolog': ['skin', 'liver', 'stomach', 'smallint', 'quadriceps', 'femur', 'nerves'],
-    'sitolog': ['liver', 'skin', 'smallint', 'lymphnodes', 'thyroid', 'spleen'],
-    'embriolog': ['uterus', 'ovaries', 'tubes', 'testes', 'prostate'],
-    'genetik': ['ovaries', 'testes', 'uterus', 'tubes', 'prostate'],
+    # tissues: epithelium (stomach, small intestine, trachea), muscle (skeletal, heart), bone, nerve tissue
+    'gistolog': ['stomach', 'smallint', 'trachea', 'quadriceps', 'heart', 'femur', 'nerves'],
+    # cytology tests: the cervical smear (uterus), thyroid and breast needle samples, sputum (lungs), urine (bladder), lymph nodes
+    'sitolog': ['uterus', 'thyroid', 'breasts', 'lungR', 'lungL', 'bladder', 'lymphnodes'],
+    # fertilisation in the tube, growth in the uterus; the heart is the first organ to work, the neural tube becomes the brain and cord
+    'embriolog': ['tubes', 'uterus', 'ovaries', 'heart', 'spinalcord', 'cerebrum'],
+    # heredity through the sex cells; inherited diseases: cystic fibrosis (lungs, pancreas), colour blindness (eye)
+    'genetik': ['testes', 'ovaries', 'lungR', 'lungL', 'pancreas', 'eye'],
     'biokimyogar': ['liver', 'pancreas', 'kidneys', 'thyroid', 'adrenals', 'stomach'],
     'patolog': ['heart', 'lungR', 'lungL', 'liver', 'kidneys', 'stomach', 'largeint'],
     'farmakolog': ['liver', 'kidneys', 'stomach', 'smallint', 'heart'],

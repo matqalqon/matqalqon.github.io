@@ -494,7 +494,7 @@ function physStage(o) {
       G.traverse(q => { if (!q.isMesh || !q.geometry) return; for (let v = q; v && v !== G; v = v.parent) if (!v.visible) return; q.geometry.computeBoundingBox(); bb.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld); bb.min.sub(G.position); bb.max.sub(G.position); mn.min(bb.min); mx.max(bb.max); }); }
       // owner 2026-12-24: "make those models bigger, the right side looks empty": each apparatus is scaled (up to 2.2 times) to fill the
       // page above the legend (x -5..5, z -6.6..3.6), centred there
-      if (mx.x > mn.x && !(A.board === false)) { const S = clamp(Math.min(9.4 / (mx.x - mn.x + .4), 9.6 / (mx.z - mn.z + .4), 6.5 / Math.max(.5, mx.y)), 1, 2.2);
+      if (mx.x > mn.x && !(A.board === false)) { const S = clamp(Math.min(9.4 / (mx.x - mn.x + .4), 9.6 / (mx.z - mn.z + .4), 6.5 / Math.max(.5, mx.y)), 1, 3);
         const cx = (mn.x + mx.x) / 2, cz = (mn.z + mx.z) / 2, X0 = -5, X1 = 5, Z0 = -6.6, Z1 = 3.6;
         const ox = clamp(-cx * S, X0 - mn.x * S + .3, X1 - mx.x * S - .3), oz = clamp(-1.5 - cz * S, Z0 - mn.z * S + .3, Z1 - mx.z * S - .3);
         G.scale.setScalar(S); G.position.x += isFinite(ox) ? ox : 0; G.position.z += isFinite(oz) ? oz : 0; G.userData.S = S;
