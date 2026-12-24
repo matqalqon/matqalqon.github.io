@@ -19,11 +19,12 @@ cp out/*.js ../../app/bio/models/
 
 ## The cells of the Cell architecture section (`app/bio/models/detail/c_*.js`)
 
-Put the five Sketchfab GLBs (sources in `cells_spec.mjs` and `app/bio/models/LICENSE.md`) in `raw/cells/<cell>.glb`
-(`plant`, `animal`, `wbc`, `neuron`, `dna`; not committed), then:
+Put the six Sketchfab GLBs (sources in `cells_spec.mjs` and `app/bio/models/LICENSE.md`) in `raw/cells/<cell>.glb`
+(`plant`, `animal`, `human`, `wbc`, `neuron`, `cancer`; not committed). The DNA needs no file: `cells_spec.mjs` builds it from the
+measured size of B-DNA; the cancer cell also reads `animal.glb` (its `mix` rule). Then:
 
 ```bash
-python3 cells_prep.py                 # all five: split into structures (cells_spec.mjs), weld, gltfpack -> app/bio/models/detail/c_<cell>.js
+python3 cells_prep.py                 # all seven: split into structures (cells_spec.mjs), weld, gltfpack -> app/bio/models/detail/c_<cell>.js
 python3 cells_prep.py animal --dump Material.009   # list a material's connected pieces (centre, size, triangles) to write rules
 python3 ../../build/build_site.py && python3 cells_prep.py --thumbs   # the list's cell pictures -> c_thumbs.js
 ```

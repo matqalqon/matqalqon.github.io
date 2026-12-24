@@ -148,7 +148,7 @@ for f in ['kidneys2', 'breast']: check(f'body close-up {f}.js exists and is cred
 # real model (app/bio/models/detail/c_<cell>.js, made by tools/bio/cells_prep.py) and every model credited
 import content.bio.cells as CL
 tri = lambda v: isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) and x.strip() for x in v)
-check('cells: plant, animal, white blood cell, neuron and DNA', [c['id'] for c in CL.CELLS] == ['plant', 'animal', 'wbc', 'neuron', 'dna'])
+check('cells: plant, animal, human, white blood cell, neuron, DNA and cancer cell', [c['id'] for c in CL.CELLS] == ['plant', 'animal', 'human', 'wbc', 'neuron', 'dna', 'cancer'])
 check('cells: the page texts in uz, ru and en', all(tri(v) for v in CL.UI.values()))
 for c in CL.CELLS:
     check(f"cell {c['id']}: name, size, type, where, description and fact in uz, ru and en", all(tri(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')))
@@ -162,7 +162,10 @@ for c in CL.CELLS:
     names = {m.get('name', '').split('~')[0] for m in js.get('materials', [])}
     check(f"cell {c['id']}: its 3D model has a part for every structure", all(k in names for k, _, _ in c["parts"]))
     m = CL.MODELS.get(c['id'])
-    check(f"cell {c['id']}: its model is credited (name, author, Sketchfab link) here and in LICENSE.md", m and len(m) == 3 and m[2].startswith('https://sketchfab.com/') and m[2].rstrip("/").split("/")[-1].split("-")[-1] in LIC)
+    if c['id'] == 'dna':   # built from the measured B-DNA dimensions, no downloaded model
+        check("cell dna: built from data (no model to credit), the page says so", m is None and tri(CL.UI.get('built')))
+    else:
+        check(f"cell {c['id']}: its model is credited (name, author, Sketchfab link) here and in LICENSE.md", m and len(m) == 3 and m[2].startswith('https://sketchfab.com/') and m[2].rstrip("/").split("/")[-1].split("-")[-1] in LIC)
 check('cells: no longer text without its structure', all(any(c['id'] == i and any(k == q for q, _, _ in c['parts']) for c in CL.CELLS) for i, k in CL.LONG))
 # the DNA model's bases follow the start of the human insulin gene (INS): the sequence in cells_spec.mjs translates to preproinsulin
 INS = re.search(r"export const INS = '([ACGT]+)'", open(os.path.join(ROOT, 'tools', 'bio', 'cells_spec.mjs')).read()).group(1)

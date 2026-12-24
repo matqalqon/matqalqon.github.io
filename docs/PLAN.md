@@ -263,8 +263,10 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   stay in its tooltip), so the titles fit again; the chapter lock the same.
 - [x] Home: the biology courses (Botanika, anatomy, Metodika, dentistry) sit inside the biology box under its four tiles; the home page
   has its own UZ / RU / EN switch at the top.
-- [ ] Cell architecture: models like the teacher's photos (a 3D-printed plant cell, cut-open animal and human cells, a cut neutrophil,
-  a teaching neuron, a bead DNA), and two new cells, a cancer cell and a human cell, with sourced facts.
+- [x] Cell architecture: models like the teacher's photos (a 3D-printed plant cell, cut-open animal and human cells, a cut neutrophil,
+  a teaching neuron, a glossy bead DNA built to B-DNA's measured size), and two new cells, a human cell and a cancer cell, with sourced
+  facts (Sender 2016; Hanahan and Weinberg 2000/2011; WHO). For the teacher to check: the cancer cell's inside comes from the animal cell
+  model, its nucleus made larger.
 
 ### Work queue (2026-12-23)
 Done in this change: the four battles of yot.10 rewritten step by step (armies keep ranks and meet front to front, losses stay, the fallen

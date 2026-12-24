@@ -16,10 +16,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 NM = os.path.join(ROOT, 'node_modules')
 OUT = os.path.join(ROOT, 'app', 'bio', 'models', 'detail')
-CELLS = ['plant', 'animal', 'wbc', 'neuron', 'dna']
+CELLS = ['plant', 'animal', 'human', 'wbc', 'neuron', 'dna', 'cancer']
 # gltfpack: -si share of triangles kept, -se error limit (share of the mesh size); the animal's 2000 ribosomes and the plant's
 # finely made Golgi and ER need a looser limit to come down to a few hundred KB
-PACK = {'plant': ['-si', '0.25'], 'animal': ['-si', '0.25'], 'wbc': ['-si', '0.3'], 'neuron': ['-si', '0.8'], 'dna': ['-si', '0.45']}
+PACK = {'plant': ['-si', '0.9'], 'animal': ['-si', '0.1', '-sa'], 'human': ['-si', '0.16', '-sa'], 'cancer': ['-si', '0.08', '-sa'], 'wbc': ['-si', '0.3'], 'neuron': ['-si', '0.8'], 'dna': ['-si', '1']}
 
 
 async def run(cell, dump=None):

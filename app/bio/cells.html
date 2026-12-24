@@ -113,14 +113,16 @@ function render() {
   $('tabs').innerHTML = [['str', 'explore'], ['types', 'types'], ['det', 'details'], ['fn', 'funcs']].map(([k, l]) => `<button data-t="${k}" class="${ST.tab === k ? 'on' : ''}">${esc(u(l))}</button>`).join('');
   $('menu').innerHTML = D.cells.map(c => `<button data-c="${c.id}" class="${c.id === ST.cell ? 'on' : ''}">${ST.snaps[c.id] ? `<img alt="" src="${ST.snaps[c.id]}">` : `<span class="ic">${c.ic}</span>`}<span class="tx"><b>${esc(tx(c.t))}</b><small>${esc(tx(c.sub))}</small></span></button>`).join('');
   $('nt').textContent = u('n_types'); $('motto').textContent = u('motto');
-  const c = cellOf(ST.cell), i = D.cells.indexOf(c), th = ST.thumbs[c.id] || {}, [mn, ma, mu] = c.model;
-  $('credit').innerHTML = `${esc(u('model'))}: <a href="${esc(mu)}" target="_blank" rel="noopener">${esc(mn)}</a> · ${esc(u('lic'))} ${esc(ma)} · CC BY 4.0`;
+  const c = cellOf(ST.cell), i = D.cells.indexOf(c), th = ST.thumbs[c.id] || {}, [mn, ma, mu] = c.model || [];
+  // a downloaded model is credited; the DNA is built from measured data, which the credit line says instead
+  const cred = c.model ? `${esc(u('model'))}: <a href="${esc(mu)}" target="_blank" rel="noopener">${esc(mn)}</a> · ${esc(u('lic'))} ${esc(ma)} · CC BY 4.0` : esc(u('built'));
+  $('credit').innerHTML = cred;
   const ct = ST.tab === 'fn' || ST.tab === 'det' ? ST.tab : 'str';
   const tabs = `<div id="ctabs">${[['str', 'parts'], ['fn', 'funcs'], ['det', 'details']].map(([k, l]) => `<button data-ct="${k}" class="${ct === k ? 'on' : ''}">${esc(u(l))}</button>`).join('')}</div>`;
   let body;
   if (ct === 'fn') body = c.func.map((f, j) => `<div class="fn"><i>${j + 1}</i><span>${esc(tx(f))}</span></div>`).join('');
   else if (ct === 'det') body = c.det.map(f => `<div class="fn"><i>•</i><span>${esc(tx(f))}</span></div>`).join('') + `<div class="fn"><i>★</i><span>${esc(tx(c.fact))}</span></div>`
-    + `<div class="kv" style="border:0"><div class="w">${esc(u('type'))}<b>${esc(tx(c.type))}</b></div></div><p class="cr">${esc(u('model'))}: <a href="${esc(mu)}" target="_blank" rel="noopener">${esc(mn)}</a> — ${esc(ma)}, CC BY 4.0</p>`;
+    + `<div class="kv" style="border:0"><div class="w">${esc(u('type'))}<b>${esc(tx(c.type))}</b></div></div><p class="cr">${cred}</p>`;
   else body = c.parts.map(p => `<div class="pt${p.k === ST.part ? ' on' : ''}${p.k === ST.open ? ' open' : ''}" data-p="${p.k}"><button class="hd" data-o="${p.k}">${th[p.k] ? `<img class="th" alt="" src="${th[p.k]}">` : '<span class="th"></span>'}<span class="tx"><b>${esc(tx(p.t))}</b><small>${esc(tx(p.d))}</small></span><span class="pl">+</span></button><div class="more">${esc(tx(p.long))}<br><a data-s="${p.k}">${esc(u('show'))} →</a></div></div>`).join('');
   $('side').innerHTML = `<div class="card"><div class="ey"><span>${esc(tx(c.sub))}</span><span>${String(i + 1).padStart(2, '0')} / ${String(D.cells.length).padStart(2, '0')}</span></div>
     <h2>${esc(tx(c.t))}</h2><p class="d">${esc(tx(c.d))}</p>

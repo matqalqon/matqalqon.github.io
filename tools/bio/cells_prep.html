@@ -10,11 +10,12 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import SPEC from 'http://local/spec.mjs';
 const q = new URLSearchParams(location.hash.slice(1)), id = q.get('id'), mode = q.get('mode') || 'build', S = SPEC[id];
 try {
-const root = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('http://local/raw/' + id + '.glb')).scene;
+const loadRoot = async n => (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('http://local/raw/' + n + '.glb')).scene;
+const root = S.gen ? S.gen(THREE) : await loadRoot(id);   // S.gen: a model built from measured data (the DNA)
 if (S.rot) root.rotation.set(...S.rot); root.updateMatrixWorld(true);
+function collect(root, T) {
 const meshes = []; root.traverse(m => { if (m.isMesh) meshes.push(m); });
 // every triangle in world space, with the connected piece (component) it belongs to
-const T = [];
 meshes.forEach((m, mi) => {
   let g = m.geometry.clone(); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
   g.applyMatrix4(m.matrixWorld); if (!g.attributes.normal) g.computeVertexNormals();
@@ -28,6 +29,8 @@ meshes.forEach((m, mi) => {
     T.push({ mi, mat: m.material.name || '', mesh: m.name || '', col: '#' + m.material.color.getHexString(), op: m.material.opacity, ci: comp.get(r),
       P: v.map(i => new THREE.Vector3().fromBufferAttribute(P, i)), N: v.map(i => new THREE.Vector3().fromBufferAttribute(N, i)) }); }
 });
+return T; }
+const T = collect(root, []);
 const drop = S.drop || (() => false);
 // normalise: centre the kept triangles, longest side = 4 page units
 const box = new THREE.Box3(); T.forEach(t => { t.p = t.P[0].clone().add(t.P[1]).add(t.P[2]).divideScalar(3); });
@@ -36,12 +39,22 @@ const C = box.getCenter(new THREE.Vector3()), SZ = box.getSize(new THREE.Vector3
 const cs = new Map(); T.forEach(t => { const key = t.mi + ':' + t.ci; let c = cs.get(key); if (!c) { c = { b: new THREE.Box3(), n: 0 }; cs.set(key, c); } t.P.forEach(p => c.b.expandByPoint(p)); c.n++; });
 T.forEach(t => { const c = cs.get(t.mi + ':' + t.ci); t.cc = c.b.getCenter(new THREE.Vector3()).sub(C).multiplyScalar(K); t.cs = c.b.getSize(new THREE.Vector3()).length() * K; t.cn = c.n; t.p.sub(C).multiplyScalar(K); });
 if (S.prep) S.prep(T);
+// S.mix: structures of a second model (normalised the same way: its own centre, longest side 4), scaled by s and moved to 'to'
+// (the cancer cell's inside is the animal cell's, its nucleus enlarged); each part of S.mix.parts tests the second model's triangles
+if (S.mix) { const r2 = await loadRoot(S.mix.id); if (S.mix.rot) r2.rotation.set(...S.mix.rot); r2.updateMatrixWorld(true);
+  const T2 = collect(r2, []), b2 = new THREE.Box3(); T2.forEach(t => t.P.forEach(p => b2.expandByPoint(p)));
+  const c2 = b2.getCenter(new THREE.Vector3()), z2 = b2.getSize(new THREE.Vector3()), k2 = 4 / Math.max(z2.x, z2.y, z2.z);
+  for (const t of T2) { t.p = t.P[0].clone().add(t.P[1]).add(t.P[2]).divideScalar(3).sub(c2).multiplyScalar(k2);
+    const p = S.mix.parts.find(x => x.test(t)); if (!p) continue; const s = p.s || S.mix.s || 1, about = new THREE.Vector3(...(p.about || [0, 0, 0])), to = new THREE.Vector3(...(p.to || S.mix.to || [0, 0, 0]));
+    // back into the main model's raw space, so the shared normalisation below puts it at 'to' (page units)
+    t.P = t.P.map(q => q.clone().sub(c2).multiplyScalar(k2).sub(about).multiplyScalar(s).add(about).add(to).divideScalar(K).add(C));
+    t.mix = p; t.mat = '~mix'; T.push(t); } }
 if (mode === 'dump') {
   const seen = new Map(); T.forEach(t => { const key = t.mi + ':' + t.ci; if (!seen.has(key)) seen.set(key, [t.mat, t.mesh, t.ci, t.cc.toArray().map(v => +v.toFixed(2)), +t.cs.toFixed(2), t.cn, t.col]); });
   const want = q.get('mat'); window.OUT = 'box ' + JSON.stringify(SZ.clone().multiplyScalar(K).toArray().map(v => +v.toFixed(2))) + '\n' + JSON.stringify([...seen.values()].filter(r => !want || r[0] === want), null, 0).replace(/\],\[/g, '],\n[');
 } else {
   const groups = new Map(), add = (k, t, col, op) => { if (!groups.has(k)) groups.set(k, { col, op, P: [], N: [] }); const g = groups.get(k); t.P.forEach(p => g.P.push(...p.clone().sub(C).multiplyScalar(K).toArray())); t.N.forEach(n => g.N.push(...n.toArray())); };
-  for (const t of T) { if (drop(t)) continue; const p = S.parts.find(x => x.test(t));
+  for (const t of T) { if (t.mix ? false : drop(t)) continue; const p = t.mix || S.parts.find(x => x.test(t));
     if (p) add(p.k, t, p.col || t.col, p.op); else add('rest~' + (t.mat || t.mi), t, (S.recol || {})[t.mat] || t.col, t.op); }
   // copies of a structure (the plant model has one chloroplast): moved, turned and scaled copies of its own triangles
   // c.box keeps only the triangles whose centre lies in [[x0,y0,z0],[x1,y1,z1]] (one piece of a structure); c.about names the
