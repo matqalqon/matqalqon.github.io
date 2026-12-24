@@ -1345,49 +1345,59 @@
     return schOut(s, go, tick, sc, { min: 8, far: 70, max: 60 });
   };
 
-  // ------------------------------------------------------------------------------------------- diagram: a fortress of watchtowers
-  // Security as a fortress on the steppe: the hub is the keep in the middle; every other node is a watchtower on the ring that
-  // raises its banner and lights its beacon when it turns on, a paved road runs to it from the keep, and the curtain wall rises
-  // between two neighbouring towers once both stand guard.
-  STY.sch.fort = sc => {
-    const s = stage('#e9eef0', 0, 0); s.fog = new THREE.Fog('#dfe8ee', 160, 600); s.background = skyTex('#5b9bd8', '#f1efe8', '#bcd6ea'); dim(s, .7, 1.6);
-    const hub = hubOf(sc), sats = sc.nodes.filter(n => n !== hub), n = sats.length, R = 16;
-    const gT = grain(512, 512, '#b9a873', ['#a99a66', '#c7b883', '#9c8c5c', '#8f9a5a'], 5000, 5); gT.wrapS = gT.wrapT = THREE.RepeatWrapping; gT.repeat.set(30, 30);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(700, 64), new THREE.MeshStandardMaterial({ map: gT, roughness: 1 })); ground.rotation.x = -PI / 2; ground.receiveShadow = true; s.add(ground);
-    { const hills = new THREE.Mesh(new THREE.CylinderGeometry(420, 420, 60, 96, 6, true), new THREE.MeshStandardMaterial({ color: 0x9fb0b8, side: THREE.BackSide, roughness: 1 })); const hp = hills.geometry.attributes.position;
-      for (let k = 0; k < hp.count; k++) { const y = hp.getY(k); if (y > 0) { const a = Math.atan2(hp.getZ(k), hp.getX(k)); hp.setY(k, -30 + (y + 30) * (.35 + .45 * Math.abs(Math.sin(a * 5) * Math.cos(a * 3 + 1)))); } } hills.geometry.computeVertexNormals(); hills.position.y = 20; s.add(hills); }
-    const stone = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#cdb994'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) for (let x = -(y / 32 % 2) * 32; x < w; x += 64) { g.fillStyle = `hsl(36,${25 + Math.random() * 12}%,${62 + Math.random() * 12}%)`; g.fillRect(x + 2, y + 2, 60, 28); } });
-    stone.wrapS = stone.wrapT = THREE.RepeatWrapping;
-    const sm = (rx, ry) => { const t = stone.clone(); t.needsUpdate = true; t.repeat.set(rx, ry); return new THREE.MeshStandardMaterial({ map: t, roughness: .9 }); };
-    const tower = (r, h, mt) => { const g = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.12, h, 28), mt); body.position.y = h / 2; body.castShadow = body.receiveShadow = true; g.add(body);
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r * 1.15, .5, 28), mt); ring.position.y = h + .25; g.add(ring);
-      const m = Math.round(r * 7); for (let k = 0; k < m; k++) { if (k % 2) continue; const a = k / m * PI * 2, cr = new THREE.Mesh(new THREE.BoxGeometry(r * .5, .8, .5), mt); cr.position.set(Math.cos(a) * r * 1.05, h + .9, Math.sin(a) * r * 1.05); cr.rotation.y = -a; g.add(cr); }
-      return g; };
-    // the keep
-    const keep = tower(4, 11, sm(4, 3)); s.add(keep);
-    const KL = lab(ndHTML(hub), new THREE.Vector3(0, 17.5, 0), 'nd big'); KL.a = .6;
-    const kflag = new THREE.Mesh(new THREE.PlaneGeometry(3, 1.8), new THREE.MeshStandardMaterial({ color: col(hub.col || '#f4a261'), side: THREE.DoubleSide, roughness: .8 })); kflag.position.set(1.5, 14.4, 0); s.add(kflag);
-    const kpole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 4, 6), mat('#6b5a44')); kpole.position.set(0, 13.3, 0); s.add(kpole);
-    const posOf = k => { const a = -PI / 2 - PI + (k + .5) / n * PI * 2; return new THREE.Vector3(Math.cos(a) * R, 0, Math.sin(a) * R); };
-    const T = sats.map((nd, k) => { const p = posOf(k), c = col(nd.col || '#13a58a'), g = tower(1.7, 7.5, sm(2, 2)); g.position.copy(p); s.add(g);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 3, 6), mat('#6b5a44')); pole.position.set(p.x, 9.3, p.z); s.add(pole);
-      const fl = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.2, 8, 2).translate(1, 0, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .8 })); fl.position.set(p.x, 10.2, p.z); fl.scale.y = .05; s.add(fl);
-      const fire = glow('#ffb347', 3.2, 0); fire.position.set(p.x, 8.9, p.z); s.add(fire); const core = glow('#ffe08a', 1.4, 0); core.position.copy(fire.position); s.add(core);
-      const road = new THREE.Mesh(new THREE.BoxGeometry(1.6, .06, R - 5.8), new THREE.MeshStandardMaterial({ color: 0xcdbf9c, emissive: c, emissiveIntensity: 0, roughness: .9 })); road.position.copy(p.clone().multiplyScalar((4 + (R - 1.8)) / 2 / R)).setY(.04); road.lookAt(new THREE.Vector3(0, .04, 0)); s.add(road);
-      const L = lab(ndHTML(nd), new THREE.Vector3(p.x, 12.6, p.z), 'nd'); L.a = .4;
-      return { nd, p, fl, fire, core, road, L, k: 0, on: false }; });
-    // curtain walls between neighbours
-    const Wl = T.map((t, k) => { const q = T[(k + 1) % n], a = t.p, b = q.p, len = a.distanceTo(b) - 3.2, w = new THREE.Mesh(new THREE.BoxGeometry(len, 4.2, 1.1), sm(len / 4, 1)); w.position.copy(a).lerp(b, .5).setY(0); w.lookAt(b.x, 0, b.z); w.rotateY(PI / 2); w.scale.y = .01; w.castShadow = true; s.add(w); return { w, a: k, b: (k + 1) % n, h: 0 }; });
+  // ------------------------------------------------------------------------------------------- diagram: a council at a round table
+  // owner 2026-12-24 ("this won't work, change the idea of a castle"): the organisations meet at one round table in a bright hall.
+  // The hub (the region) is the inlay in the middle of the table; every other node has a seat: a real leather chair (Sketchfab,
+  // CC BY), a desk flag in its colour and a nameplate. A seat that turns on lights up, its flag rises and a band of light runs to
+  // it across the table from the centre.
+  STY.sch.council = sc => {
+    const s = stage('#f3efe6', 0, 0); s.fog = null; s.background = skyTex('#e9eef4', '#fbf8f2', '#f2ece2');
+    const hub = hubOf(sc), sats = sc.nodes.filter(n => n !== hub), n = sats.length, R = 7, TH = 2.05, RS = 9.2;
+    // the hall: a light marble floor, a wine carpet under the table, a ring of columns and tall windows of light behind them
+    const marble = canvasTex(1024, 1024, (g, w, h) => { g.fillStyle = '#ece6da'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 128) for (let x = 0; x < w; x += 128) { g.fillStyle = (x + y) / 128 % 2 ? '#e4dccd' : '#f1ece2'; g.fillRect(x, y, 128, 128); }
+      g.strokeStyle = 'rgba(150,135,110,.25)'; g.lineWidth = 2; for (let k = 0; k < 40; k++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (Math.random() - .5) * 120; y += Math.random() * 60; g.lineTo(x, y); } g.stroke(); } });
+    marble.wrapS = marble.wrapT = THREE.RepeatWrapping; marble.repeat.set(8, 8);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ map: marble, roughness: .35 })); floor.rotation.x = -PI / 2; floor.receiveShadow = true; s.add(floor);
+    const carpet = new THREE.Mesh(new THREE.CircleGeometry(RS + 3.4, 64), new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#7c1f2b'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#d9b45a'; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 14, 0, 6.283); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 34, 0, 6.283); g.stroke(); }), roughness: 1 }));
+    carpet.rotation.x = -PI / 2; carpet.position.y = .02; carpet.receiveShadow = true; s.add(carpet);
+    const colM = mat('#f6f1e7', { roughness: .5 });
+    for (let k = 0; k < 12; k++) { const a = k / 12 * PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(.75, .85, 16, 24), colM); c.position.set(Math.cos(a) * 30, 8, Math.sin(a) * 30); c.castShadow = true; s.add(c);
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 12), new THREE.MeshBasicMaterial({ color: 0xfff8e6 })); w.position.set(Math.cos(a + PI / 12) * 34, 7, Math.sin(a + PI / 12) * 34); w.lookAt(0, 7, 0); s.add(w); }
+    { const ring = new THREE.Mesh(new THREE.TorusGeometry(30, .8, 10, 96), colM); ring.rotation.x = PI / 2; ring.position.y = 16.2; s.add(ring); }
+    // the table: a drawn round top until the real one loads
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R, .25, 64), mat('#5a3a22', { roughness: .4 })); top.position.y = TH; top.castShadow = top.receiveShadow = true; s.add(top);
+    const inlay = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48), new THREE.MeshStandardMaterial({ color: col(hub.col || '#13a58a'), emissive: col(hub.col || '#13a58a'), emissiveIntensity: .25, roughness: .4 }));
+    inlay.rotation.x = -PI / 2; inlay.position.y = TH + .14; s.add(inlay); const iglow = glow(hub.col || '#13a58a', 7, .2); iglow.position.y = TH + .5; s.add(iglow);
+    const HL = lab(ndHTML(hub), new THREE.Vector3(0, TH + 3.2, 0), 'nd big'); HL.a = .6;
+    const posOf = (k, r) => { const a = PI / 2 + (k + .5) / n * PI * 2; return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r); };
+    const T = sats.map((nd, k) => { const c = col(nd.col || '#13a58a'), pc = posOf(k, RS), pe = posOf(k, R - .9), g = new THREE.Group(); g.position.copy(pc); g.lookAt(0, 0, 0); s.add(g);
+      // a drawn chair until the real one loads
+      const ch = new THREE.Group(), seat = new THREE.Mesh(new THREE.BoxGeometry(1.6, .3, 1.6), mat('#222')), back = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.2, .3), mat('#222')); seat.position.y = 1.3; back.position.set(0, 2.5, -.7); ch.add(seat, back); g.add(ch);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, 1.5, 6), mat('#c9a43a', { metalness: .8, roughness: .3 })); pole.position.set(pe.x, TH + .85, pe.z); s.add(pole);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, .08, 16), pole.material); base.position.set(pe.x, TH + .16, pe.z); s.add(base);
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(.95, .6, 8, 2).translate(.475, 0, 0), new THREE.MeshStandardMaterial({ color: c, side: THREE.DoubleSide, roughness: .7 })); fl.position.set(pe.x, TH + .3, pe.z); fl.scale.y = .1; fl.rotation.y = Math.atan2(-pe.x, -pe.z) + PI / 2; s.add(fl);
+      const pn = posOf(k, R - .35), plate = new THREE.Mesh(new THREE.BoxGeometry(1.2, .32, .06), new THREE.MeshStandardMaterial({ color: 0xf4ead0, emissive: c, emissiveIntensity: 0, roughness: .5 })); plate.position.set(pn.x, TH + .3, pn.z); plate.lookAt(pc.x * 2, TH + .3, pc.z * 2); plate.rotation.x = -.35; s.add(plate);
+      const band = new THREE.Mesh(new THREE.PlaneGeometry(.45, 1), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      band.rotation.x = -PI / 2; band.rotation.z = -Math.atan2(pe.z, pe.x) + PI / 2; const len = R - 3.2; band.scale.y = len; band.position.copy(posOf(k, 2.2 + len / 2)).setY(TH + .15); s.add(band);
+      const spot = glow(nd.col || '#ffd27a', 5, 0); spot.position.set(pc.x * .93, 3.2, pc.z * .93); s.add(spot);
+      const L = lab(ndHTML(nd), new THREE.Vector3(pc.x * 1.05, 5.6, pc.z * 1.05), 'nd'); L.a = .4;
+      return { nd, g, ch, fl, plate, band, spot, L, k: 0, on: false }; });
+    // the real table and chairs (CC BY): the table scaled to the drawn top, the chair to a seat height that fits it
+    model('rtable').then(F => { const b = new THREE.Box3().setFromObject(F), w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), hgt = b.max.y - b.min.y, k = 2 * R / w;
+      F.scale.set(k, (TH + .12) / hgt, k); F.position.set(-(b.min.x + b.max.x) / 2 * k, -b.min.y * (TH + .12) / hgt, -(b.min.z + b.max.z) / 2 * k); F.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); s.add(F); top.visible = false; }).catch(() => {});
+    model('ochair').then(C => { const b = new THREE.Box3().setFromObject(C), k = 3.3 / (b.max.y - b.min.y), cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+      // the chair model faces +z; turn it to the table (the group looks at the centre along its +z)
+      T.forEach(t => { const m = C.clone(); m.scale.setScalar(k); m.position.set(-cx * k, -b.min.y * k, -cz * k); m.traverse(o => { if (o.isMesh) o.castShadow = true; }); t.g.add(m); t.ch.visible = false; }); }).catch(() => {});
     function go(i, dur = 1400) { const on = onAt(sc, i), d = dur ? 1 : 0; let order = 0;
-      KL.a = on.has(hub.id) ? 1 : .6; KL.e.classList.toggle('on', on.has(hub.id));
+      const hOn = on.has(hub.id); HL.a = hOn ? 1 : .6; HL.e.classList.toggle('on', hOn); inlay.material.emissiveIntensity = hOn ? .2 : .08; iglow.material.opacity = hOn ? .25 : .08;
       T.forEach(t => { const want = on.has(t.nd.id); if (want === t.on) return; t.on = want; const k0 = t.k;
-        tween(d ? 1500 : 1, q => { t.k = k0 + ((want ? 1 : 0) - k0) * q; t.fl.scale.y = Math.max(.05, t.k); t.road.material.emissiveIntensity = .45 * t.k; t.L.a = .4 + .6 * t.k; }, d && want ? (order++) * 300 : 0); t.L.e.classList.toggle('on', want); });
-      Wl.forEach(w => { const want = T[w.a].on && T[w.b].on ? 1 : 0, h0 = w.h; if (want === h0) return; tween(d ? 1800 : 1, q => { w.h = h0 + (want - h0) * q; w.w.scale.y = Math.max(.01, w.h); w.w.position.y = 2.1 * w.h; }, d ? 600 : 0); });
-      if (i === 0 || dur === 0) camAt(new THREE.Vector3(R * .9, R * 1.05, R * 2.4), new THREE.Vector3(0, 4, 0), dur);
+        tween(d ? 1500 : 1, q => { t.k = k0 + ((want ? 1 : 0) - k0) * q; t.fl.scale.y = Math.max(.1, t.k); t.fl.position.y = TH + .3 + 1.05 * t.k; t.plate.material.emissiveIntensity = .5 * t.k; t.band.material.opacity = .55 * t.k; t.spot.material.opacity = .75 * t.k; t.L.a = .4 + .6 * t.k; }, d && want ? (order++) * 350 : 0);
+        t.L.e.classList.toggle('on', want); });
+      if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, 17, 25), new THREE.Vector3(0, 1.5, 0), dur);
     }
-    function tick(t) { kflag.rotation.y = Math.sin(t * 1.7) * .2;
-      T.forEach((q, j) => { const f = q.k * (.85 + .15 * Math.sin(t * 9 + j * 2) * Math.sin(t * 5.3 + j)); q.fire.material.opacity = .8 * f; q.core.material.opacity = f; q.fire.scale.setScalar(3.2 + Math.sin(t * 7 + j) * .4); q.fl.rotation.y = Math.sin(t * 2 + j) * .25; }); }
-    return schOut(s, go, tick, sc, { min: 10, far: 160, max: 110 });
+    function tick(t) { T.forEach((q, j) => { if (q.k > .05) { q.fl.rotation.x = Math.sin(t * 2.2 + j) * .08; q.band.material.opacity = .55 * q.k * (.75 + .25 * Math.sin(t * 3 + j)); } }); }
+    return schOut(s, go, tick, sc, { min: 8, far: 120, max: 70 });
   };
 
   // ------------------------------------------------------------------------------------------- diagram: a bridge between two countries
@@ -2204,6 +2214,9 @@
     const desk = new THREE.Mesh(new THREE.BoxGeometry(W + 16, 1.2, 18), new THREE.MeshStandardMaterial({ map: marble, roughness: .25, metalness: .05 })); desk.position.y = -.6; desk.receiveShadow = true; s.add(desk);
     const edgeB = new THREE.Mesh(new THREE.BoxGeometry(W + 16.4, .3, 18.4), mat('#b48a3c', { metalness: .8, roughness: .3 })); edgeB.position.y = -1.3; s.add(edgeB);
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(W + 80, 60), new THREE.MeshStandardMaterial({ map: woodTex('#c79a68', '#8f6540'), roughness: .7 })); wall.position.set(0, 18, -14); s.add(wall);
+    // a dark parquet floor below the table, so no empty white shows under it
+    { const ft = woodTex('#6e4a2c', '#4a2f1a'); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(6, 6); const fl = new THREE.Mesh(new THREE.PlaneGeometry(W + 120, 120), new THREE.MeshStandardMaterial({ map: ft, roughness: .55 })); fl.rotation.x = -PI / 2; fl.position.set(0, -9, 30); fl.receiveShadow = true; s.add(fl);
+      const leg = mat('#b48a3c', { metalness: .8, roughness: .3 }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b2]) => { const l = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 7.6, 12), leg); l.position.set(a * (W / 2 + 6), -5.2, b2 * 7.6); s.add(l); }); }
     const note = canvasTex(512, 218, (g, w, h) => { g.fillStyle = '#d9e6cf'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3f6b45'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); g.lineWidth = 2; g.strokeRect(22, 22, w - 44, h - 44);
       for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(63,107,69,${.05 + Math.random() * .08})`; g.beginPath(); g.ellipse(w / 2, h / 2, 40 + k * 5, 20 + k * 2.5, 0, 0, 6.283); g.stroke(); }
       g.fillStyle = '#2f5636'; g.font = `900 46px ${FONT}`; g.textAlign = 'left'; g.fillText('100', 34, 70); g.textAlign = 'right'; g.fillText('100', w - 34, h - 34);
@@ -2218,12 +2231,23 @@
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), V = new THREE.Vector3(), O = new THREE.Vector3(1, 1, 1);
     function put(st) { const full = Math.floor(st.f), frac = st.f - full, nn = Math.min(st.c, Math.ceil(st.f)); st.im.count = st.band.count = nn;
       for (let j = 0; j < nn; j++) { const [dx, dz, r] = st.jit[j], drop = j === full ? (1 - frac) : 0, y = th / 2 + j * th + drop * drop * 10; V.set(st.x + dx, y, dz); Q.setFromEuler(E.set(0, r + drop * 1.2, 0)); M.compose(V, Q, O); st.im.setMatrixAt(j, M); st.band.setMatrixAt(j, M); }
-      st.im.instanceMatrix.needsUpdate = st.band.instanceMatrix.needsUpdate = true; st.top.visible = st.on && st.f >= st.c - .01; }
+      st.im.instanceMatrix.needsUpdate = st.band.instanceMatrix.needsUpdate = true; st.top.visible = !real && st.on && st.f >= st.c - .01; }
+    // owner 2026-12-24 ("what kind of money models and designs... they suck"): a real $100 bundle with its paper band (Sketchfab,
+    // CC BY) replaces the drawn bundle; its geometry is baked to the bundle's size and drawn instanced, one per layer of a stack
+    let real = false;
+    model('cashb').then(M => { let mesh = null; M.updateMatrixWorld(true); M.traverse(o => { if (o.isMesh && !mesh) mesh = o; }); if (!mesh) return;
+      const geo = new THREE.BufferGeometry();
+      for (const [nm, a] of Object.entries(mesh.geometry.attributes)) { const f = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) f[i * a.itemSize + j] = a.getComponent(i, j); geo.setAttribute(nm, new THREE.BufferAttribute(f, a.itemSize)); }
+      if (mesh.geometry.index) geo.setIndex(Array.from(mesh.geometry.index.array));
+      geo.applyMatrix4(mesh.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+      const swap = sz.z > sz.x; geo.translate(-c.x, -c.y, -c.z); if (swap) geo.rotateY(PI / 2); geo.scale(BW / Math.max(sz.x, sz.z), th / sz.y, BD / Math.min(sz.x, sz.z)); geo.computeVertexNormals();
+      const mt = [].concat(mesh.material)[0]; mt.roughness = .75; real = true;
+      S.forEach(st => { st.im.geometry = geo; st.im.material = mt; st.band.visible = false; st.top.visible = false; }); }).catch(() => {});
     const Ls = barLabels(sc, k => new THREE.Vector3(S[k].x, S[k].f * th + 2, 0), k => new THREE.Vector3(S[k].x, .1, 3.4));
     unitLab(sc, new THREE.Vector3(-W / 2 - 1, BMAX * th + 3.5, 0));
     function go(i, dur = 1300) { const on = onB(sc, i);
       S.forEach((st, k) => { const want = on.has(k); if (want === st.on) return; st.on = want; const a = st.f, z = want ? st.c : 0; tween(want ? 700 + st.c * 90 : 700, q => { st.f = a + (z - a) * q; put(st); Ls[k].Lv.a = want ? q : 1 - q; Ls[k].Ln.a = want ? .5 + .5 * q : 1 - .5 * q; }, want ? 220 * k : 0); });
-      if (i === 0 || dur === 0) { const [p, t] = frontCam(W, BMAX * th, 0, .35); camAt(p, t, dur); }
+      if (i === 0 || dur === 0) { const [p, t] = frontCam(W * .9, BMAX * th * .8, 0, .62); camAt(p, t, dur); }
     }
     function tick(t) { S.forEach((st, k) => { if (!st.top.visible) return; const q = (t * .9 + k * .37) % 1, a = q < .5 ? Math.sin(q * 2 * PI) * 1.3 : 0;
       st.top.position.set(st.x + st.jit[st.c - 1][0] - Math.cos(a) * BW / 2 + BW / 2, st.c * th + .02 + Math.sin(a) * BW / 2 * .35, st.jit[st.c - 1][1]); st.top.rotation.set(-PI / 2, -a * .35, 0); }); }
@@ -2775,8 +2799,12 @@
       const L = lab('', g.position.clone().setY(13.4), 'nd big'); L.a = 0; g.scale.y = .026; return { g, paint, beam, L, on: 0, key: '' }; });
     function go(i, dur = 1400) { const st = sc.st[i] || {}, pins = st.pins || [], d = dur ? 1 : 0;
       ST2.forEach((q, k) => { const p = pins[k], on = p ? 1 : 0; if (p) { const full = tx(p[2]), m = full.match(/^(.*)\s(\d{4})$/), key = full; if (key !== q.key) { q.key = key; q.paint(m ? m[1] : full, m ? m[2] : ''); q.L.e.innerHTML = `<span class="ic">🏛️</span><b>${esc(full)}</b>`; } }
-        q.L.a = on;
-        const y0 = q.g.scale.y / 1.3, fresh = on && !q.on; q.on = on; tween(d ? 1500 : 1, t2 => { q.g.scale.y = 1.3 * Math.max(.02, y0 + (on - y0) * t2); q.beam.material.opacity = fresh ? Math.sin(t2 * PI) * .9 : 0; }, d && fresh ? 300 : 0); });
+        // owner 2026-12-24 ("show each historical building one by one, the texts are overlapping"): the step's newest site stands
+        // alone, big, in the middle; the ones already listed step back into a low row behind it, without their floating labels
+        const last = k === pins.length - 1, P0 = q.g.position.clone(), R0 = q.g.rotation.y, S0 = q.g.scale.x,
+          P1 = last ? new THREE.Vector3(0, 0, 8) : new THREE.Vector3((k - (pins.length - 2) / 2) * 7.5, 0, -8), S1 = last ? 1.75 : .8;
+        q.L.a = on && last ? 1 : 0; q.L.p.copy(P1).setY(last ? 17.4 : 8);
+        const y0 = q.g.scale.y / S0, fresh = on && !q.on; q.on = on; tween(d ? 1500 : 1, t2 => { const sx = S0 + (S1 - S0) * t2; q.g.scale.set(sx, sx * Math.max(.02, y0 + (on - y0) * t2), sx); q.g.position.lerpVectors(P0, P1, t2); q.g.rotation.y = R0 * (1 - t2); q.beam.material.opacity = fresh ? Math.sin(t2 * PI) * .9 : 0; }, d && fresh ? 300 : 0); });
       if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, 11, 46), new THREE.Vector3(0, 9, 0), dur);
     }
     function tick(t) { water.material.color.setHSL(.53, .5, .37 + Math.sin(t * 1.3) * .015); }
@@ -3013,13 +3041,17 @@
   const hashC = (id, list) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return list[h % list.length]; };
   const LOOK = {
     table: { bg: '#cfe3ee', sea: ['#a9d3ea', '#8cc0dd'], land: (id, uz) => uz && id === 'UZB' ? '#f3ead2' : '#e9e1c8', border: 'rgba(110,95,70,.75)', grat: 'rgba(255,255,255,.35)', river: '#4f9fd1', lake: '#7fbde0', slab: '#8b7a5c', ex: () => mat('#13a58a', { roughness: .5, metalness: .1 }), pin: 'pin', arc: 'tube', arcC: 0xf4a261 },
+    // the railway (glob15): a bright relief table on which every route is laid as a track with a locomotive running on it
+    rail: { bg: '#e4eedb', sea: ['#9fd0ea', '#7dbbe0'], land: (id, uz) => uz && id === 'UZB' ? '#f3ead2' : '#eadfbf', border: 'rgba(110,95,70,.75)', grat: 'rgba(255,255,255,.35)', river: '#4f9fd1', lake: '#7fbde0', slab: '#8b7a5c', ex: () => mat('#13a58a', { roughness: .5, metalness: .1 }), pin: 'pin', arc: 'tube', arcC: 0x6b4a2e, rail: true },
+    // peace (glob8): the light museum table in sky blues, with a white dove flying each route
+    peace: { bg: '#eaf4fb', sea: ['#cfe8f6', '#b9dcf0'], land: (id, uz) => uz && id === 'UZB' ? '#f3ead2' : '#e9e1c8', border: 'rgba(110,95,70,.75)', grat: 'rgba(255,255,255,.35)', river: '#4f9fd1', lake: '#7fbde0', slab: '#8b7a5c', ex: () => mat('#13a58a', { roughness: .5, metalness: .1 }), pin: 'pin', arc: 'tube', arcC: 0x7fc4ea, doves: true },
     atlas: { bg: '#0f2b43', sea: ['#1f6391', '#123f63'], land: id => hashC(id, ['#e8dcb5', '#d9e4bb', '#f1d7b7', '#d6dfc9', '#e9d3c6', '#dfe7c5', '#f0e2c2']), border: 'rgba(255,255,255,.85)', grat: 'rgba(255,255,255,.10)', river: '#6db6e6', lake: '#4d9bd0', vign: '#0f2b43', clouds: true,
       ex: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .35, metalness: .15 }), exGlow: .12, pin: 'pin', arc: 'glow', arcC: 0xffc857 },
     night: { bg: '#02050c', sea: ['#061226', '#02060f'], land: () => '#131b29', border: 'rgba(110,180,255,.55)', grat: 'rgba(90,140,220,.07)', river: 'rgba(90,160,255,.45)', lake: '#0a1a33', vign: '#02050c', lights: true, noFog: true, dim: [.35, .5],
       ex: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .4, transparent: true, opacity: .92 }), exGlow: .7, pin: 'beam', arc: 'glow', arcC: 0x6fd3ff },
     holo: { bg: '#031118', sea: ['#05222c', '#03141b'], land: () => 'rgba(0,255,220,.10)', border: 'rgba(80,255,230,.95)', grat: 'rgba(0,220,255,.13)', river: 'rgba(80,255,230,.35)', lake: 'rgba(80,255,230,.15)', vign: '#031118', noFog: true, dim: [.3, .4], platform: true, scan: true, glowB: true,
       ex: () => new THREE.MeshBasicMaterial({ color: 0x40ffe0, transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending }), edges: true, pin: 'ring', arc: 'glow', arcC: 0x40ffe0 },
-    parch: { bg: '#2a1e14', sea: ['#dcc89c', '#cfb987'], land: () => '#efe1ba', border: 'rgba(84,56,28,.9)', grat: 'rgba(120,80,40,.14)', river: 'rgba(70,100,140,.7)', lake: 'rgba(120,150,170,.6)', vign: 'parch', paper: true, compass: true, desk: true, dim: [.7, 1.4], exK: .35,
+    parch: { bg: '#8a6a48', deskC: ['#a5774c', '#6e4a2c'], sea: ['#dcc89c', '#cfb987'], land: () => '#efe1ba', border: 'rgba(84,56,28,.9)', grat: 'rgba(120,80,40,.14)', river: 'rgba(70,100,140,.7)', lake: 'rgba(120,150,170,.6)', vign: 'parch', paper: true, compass: true, desk: true, dim: [1.15, 2.1], exK: .35,
       ex: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, transparent: true, opacity: .85 }), pin: 'seal', arc: 'ink', arcC: 0x5a3a1a },
     hex: { bg: '#e6ecf2', sea: ['#c7dbea', '#b6cee0'], land: () => '#dfe4ea', border: 'rgba(0,0,0,0)', grat: 'rgba(255,255,255,.25)', river: 'rgba(79,159,209,.0)', lake: '#9cc4df', vign: '#e6ecf2', hex: true, pin: 'pin', arc: 'tube', arcC: 0xe76f51 },
     globe: { bg: '#02040a', sea: ['#0d3b66', '#0a2a4c'], real: true, land: () => '#7f9a5a', border: 'rgba(255,255,255,.28)', grat: 'rgba(255,255,255,.05)', river: 'rgba(90,170,230,.8)', lake: '#1d5a8c', clouds: true, pin: 'beam', arc: 'glow', arcC: 0xffc857 },

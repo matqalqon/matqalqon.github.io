@@ -21,6 +21,10 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | pomegranate.js | Pomegranate (Game Ready / 2K PBR) | meerschaumdigital | https://sketchfab.com/3d-models/pomegranate-game-ready-2k-pbr-e4ce3bc6797b49159d2777bf9370eee0 |
 | sprout.js | Seed | alecz1k | https://sketchfab.com/3d-models/seed-5f247d832906402fb71c4af5cba5843d |
 | kalon.js | Minaret Kalon of Bukhara (simplified, untextured; coloured as baked brick in the page) | antoine.moulin | https://sketchfab.com/3d-models/minaret-kalon-of-bukhara-27153e5e640a4bb39ad202535ae8a684 |
+| cashb.js | Cash bundle | Vincent.Corleone | https://sketchfab.com/3d-models/cash-bundle-19c1558f1bbb403b943f338a9a70da89 |
+| rtable.js | Conference Round Table OBJ | fabiantasama | https://sketchfab.com/3d-models/conference-round-table-obj-2d06097495ec4d1faf6387ca34555f0a |
+| ochair.js | Office Chair | Schmoldt5000 | https://sketchfab.com/3d-models/office-chair-41e7d38948654233837e6af281403493 |
+| dove.js | Dove Bird Rigged (recoloured white in the page) | FourthGreen | https://sketchfab.com/3d-models/dove-bird-rigged-6b91be2a28fb4404a2d57d5ca98bd4dc |
 | jclass.js | Modular Classroom Preview (simplified) | lazarys | https://sketchfab.com/3d-models/modular-classroom-preview-3ecfa670dbd946ec80b49d7df74ab453 |
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |

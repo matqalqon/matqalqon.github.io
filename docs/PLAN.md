@@ -344,6 +344,12 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   male genitals like the reference.
 - [ ] Globallashuv 1–15: the batch of 32 photos (neighbours load, compass, bubbles, views, airport and city, parliament with join
   years, port and map, money, flags, signs, castle, heritage one by one, soil strata, repeated designs).
+  2026-12-24, the second queue (12 photos) done: yot8 has no country names on the globe; glob6 real $100 bundles on a table with a
+  floor; glob7 a bright parchment map, closer (no flag plaza); glob8 a peace look, a white dove flying each route, wider views;
+  glob9 the hexagon map (no plaza repeat); glob10 "change the idea of a castle": a council at a real round table, a leather chair,
+  desk flag and nameplate for each organisation; glob11 one heritage site at a time in the middle; glob12 the treaties as a book
+  (no soil strata); glob14 the museum table, closer; glob15 a railway look (each route laid sleeper by sleeper, a locomotive running
+  on it, on the Central Asia map) and stone pillars for its events. No look is used more than twice in the course.
 
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
