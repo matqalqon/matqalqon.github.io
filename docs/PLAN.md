@@ -340,7 +340,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] Physics, all 30 lectures, the shared look (`phys_stage.js`): pencil hatching in the shader (white lit faces, diagonal strokes on
   faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 2.2x) to fill the
   page, pencil numbers on leader lines with a printed legend, chamfered boxes, a closer camera on the right page.
-- [x] Physics: a "why it happens" note under every step's caption, all 30 lectures (168 steps, uz/ru/en; `content/physics/why1.py`, `why2.py`):
+- [x] Physics: a "why it happens" note under every step's caption, all 30 lectures (166 steps, uz/ru/en; `content/physics/why1.py`, `why2.py`):
   the law behind what the step shows, its discoverer and year, and the numbers to check (2026-12-24).
 - [~] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference. 2026-12-24: shared
   parts in `phys_stage.js` (`screw`, `screws4`, `post`, `foot`, `cable`, `knob`, `vents`); lecture 1 has levelling feet, end stops,
