@@ -40,4 +40,5 @@ shutil.copy(os.path.join(ROOT, 'dist', 'check.html'), WWW + '/check.html')   # t
 shutil.copy(os.path.join(ROOT, 'settings', 'config.js'), WWW + '/config.js')
 shutil.copytree(os.path.join(ROOT, 'app', 'bio', 'models'), WWW + '/bio', dirs_exist_ok=True)   # the anatomy models
 shutil.copytree(os.path.join(ROOT, 'app', 'history', 'models'), WWW + '/hist/m', dirs_exist_ok=True)   # the History scenes' models
+shutil.copytree(os.path.join(ROOT, 'app', 'physics', 'models'), WWW + '/phys/m', dirs_exist_ok=True)   # the Physics desk's models
 print('fonts', len(faces))

@@ -468,3 +468,13 @@ The constraints behind most choices:
   open web page); a photo cut-out on a card (flat, and the owner dislikes 2D).
 - **Expected:** the branch looks like the reference pictures: soft white locks with loose fibres at their edges, golden-brown walls
   between them, the parts a student must name (lock, bur, bracts, green boll, flower, leaf) labelled on it.
+
+## Physics: glow, a result card and real desk models (2026-12-24)
+- **What:** light where energy is (`halo()`, `pool()` and the glowing `flow()` in `app/physics/phys_stage.js`: a shared radial
+  texture, normal blending so the colour tints the white paper), clear wire sheaths with the current inside, a NATIJA (result)
+  card for every value, a pencil-outline-first reveal, and a real banker's lamp (Sketchfab, CC BY 4.0, `app/physics/models/`,
+  credited in its LICENSE.md, loaded as `phys/m/lamp.js` with the same meshopt loader as History).
+- **Why:** the owner's three reference videos: glowing current and liquids, the apparatus sketched then filled, the result shown.
+- **Alternatives:** a bloom post-process (UnrealBloomPass): the white page is near the bloom threshold and would glow too, and it
+  costs a full-screen pass on phones; additive sprites: invisible on white paper.
+- **Expected result:** the same scenes, but the moving charge, heat and light read at a glance, and the result is always visible.

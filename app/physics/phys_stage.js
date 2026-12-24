@@ -110,18 +110,22 @@ function physStage(o) {
   let LB = [];
   // owner 2026-12-24 (reference photo): a part is named by a pencil number at the end of a leader line, the names are printed on the
   // page under the figure ("1 wall socket  2 plug ..."); so a tag "N name" shows N on a line from the part and goes to the legend
-  let LK = null;
+  let LK = null, RES = null;
   function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true, val: / val/.test(' ' + cls) };
     const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; L.key = NAMES.get(m[2]); e.className = 'pl num'; e.textContent = m[1];
       if (!LK) { LK = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); LK.setAttribute('class', 'plk'); ov.prepend(LK); }
       L.ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); L.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); L.dot.setAttribute('r', '2.2'); LK.append(L.ln, L.dot); }
     else e.innerHTML = html;
+    // owner 2026-12-24 ("show what this thing is doing and what is the result"): values and results are printed in the result card
+    if (L.val) { if (!RES || !RES.isConnected) { RES = document.createElement('div'); RES.className = 'pres'; RES.innerHTML = `<i>${esc(tx(W3('Natija', 'Результат', 'Result')))}</i>`; ov.appendChild(RES); }
+      e.className = 'pl val rs'; RES.appendChild(e); LB.push(L); return L; }
     ov.appendChild(e); LB.push(L); return L; }
   const VV = new THREE.Vector3();
   function labels() {
     if (!ov) return; const w = box.clientWidth, h = box.clientHeight;
     const sh = [];
     for (const L of LB) {
+      if (L.val) { const p = typeof L.p === 'function' ? L.p() : L.p; const on = !!p && L.on && !!L.e.textContent; L.e.style.display = on ? '' : 'none'; continue; }
       const p = typeof L.p === 'function' ? L.p() : L.p; if (!p || !L.on) { L.e.style.opacity = 0; L.vis = false; continue; }
       VV.copy(p).project(cam); L.vis = VV.z < 1 && VV.x > -1.1 && VV.x < 1.1 && VV.y > -1.1 && VV.y < 1.1;
       L.x = (VV.x + 1) / 2 * w; L.y = (1 - VV.y) / 2 * h; L.e.style.opacity = L.vis ? 1 : 0;
@@ -232,13 +236,33 @@ function physStage(o) {
     g.mat = m; return g;
   }
   // a dashed ink line (guides, radii, orbits)
-  function dashed(pts, c = 0x3b3b3b, w = 1.4, ds = .18) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, dashed: true, dashSize: ds, gapSize: ds * .8, transparent: true, opacity: .85 }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.computeLineDistances(); return l; }
+  function dashed(pts, c = 0x3b3b3b, w = 1.4, ds = .18) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, dashed: true, dashSize: ds, gapSize: ds * .8, transparent: true, opacity: .85 }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.computeLineDistances(); l.setPts = ps => { g.setPositions(ps.flatMap(p => [p.x, p.y, p.z])); l.computeLineDistances(); }; return l; }
   function line(pts, c = 0x2b2b2b, w = 1.8, op = .95) { const g = new LineGeometry(); g.setPositions(pts.flatMap(p => [p.x, p.y, p.z])); const m = new LineMaterial({ color: c, linewidth: w, transparent: op < 1, opacity: op }); m.resolution.set(box.clientWidth, box.clientHeight); INKS.push(m); const l = new Line2(g, m); l.setPts = ps => { g.setPositions(ps.flatMap(p => [p.x, p.y, p.z])); l.computeLineDistances(); }; return l; }
-  // glowing dots running along a curve (electrons, current, a gas jet): speed in units/s; colour
+  // ---- light (owner 2026-12-24, reference videos: "eye-catching"): whatever carries energy glows: a soft halo, and its colour
+  // spills on the paper around it. GLOWT: a radial falloff texture shared by every halo, pool and spark
+  let GLOWT = null;
+  const glowTex = () => GLOWT || (GLOWT = canvasTex(128, 128, (g, w, h) => { const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.55)'); r.addColorStop(.6, 'rgba(255,255,255,.14)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); }));
+  // a halo: a camera-facing glow of colour c and size s (set its .k from 0 to 1 to dim or light it)
+  function halo(c, s = 1, k = 1) { const m = new THREE.SpriteMaterial({ map: glowTex(), color: col(c), transparent: true, opacity: k, depthWrite: false });
+    const sp = new THREE.Sprite(m); sp.scale.set(s, s, 1); sp.renderOrder = 5; Object.defineProperty(sp, 'k', { get: () => m.opacity, set: v => { m.opacity = clamp(v, 0, 1); sp.visible = m.opacity > .01; } }); return sp; }
+  // a pool of coloured light lying on the paper (radius r, in G's frame at height y)
+  function pool(c, r = 2, k = .6, y = .02) { const m = new THREE.MeshBasicMaterial({ map: glowTex(), color: col(c), transparent: true, opacity: k, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(2 * r, 2 * r), m); pl.rotation.x = -Math.PI / 2; pl.position.y = y; pl.renderOrder = 4; pl.userData.board = true;
+    Object.defineProperty(pl, 'k', { get: () => m.opacity, set: v => { m.opacity = clamp(v, 0, 1); pl.visible = m.opacity > .01; } }); return pl; }
+  // glowing dots running along a curve (electrons, current, a gas jet): speed in units/s; colour. Each dot is a bright bead in
+  // a soft halo of its colour (the reference's blue electrons), the whole stream lighting the paper under it
   function flow(curve, n, c = '#3a7bd5', r = .07) {
-    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshStandardMaterial({ color: col(c), emissive: col(c), emissiveIntensity: .7, roughness: .3 }), n);
+    if (n >= 6) n = Math.min(600, Math.max(n, Math.round(curve.getLength() / (r * 3.4))));   // a wire full of electrons, a bead every ~1.7 diameters
+    const cc = col(c === '#1f5fb5' || c === '#3a7bd5' ? '#2a6dff' : c), core = cc.clone().lerp(col('#ffffff'), .12);
+    const im = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 12, 8), new THREE.MeshStandardMaterial({ color: core, emissive: cc, emissiveIntensity: .8, roughness: .3, toneMapped: false }), n);
     const L = curve.getLength(), M = new THREE.Matrix4(); let s = 0; im.speed = 0; im.frustumCulled = false;
-    im.step = dt => { s = (s + im.speed * dt / L) % 1; if (s < 0) s += 1; for (let i = 0; i < n; i++) { const u = (s + i / n) % 1; M.makeTranslation(curve.getPointAt(u)); im.setMatrixAt(i, M); } im.instanceMatrix.needsUpdate = true; };
+    const hp = new Float32Array(n * 3), hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.BufferAttribute(hp, 3));
+    const hm = new THREE.PointsMaterial({ map: glowTex(), color: cc, size: r * 7.5, sizeAttenuation: true, transparent: true, opacity: .7, depthWrite: false });
+    const hl = new THREE.Points(hg, hm); hl.frustumCulled = false; hl.renderOrder = 5; im.add(hl);
+    const P = new THREE.Vector3();
+    im.step = dt => { s = (s + im.speed * dt / L) % 1; if (s < 0) s += 1; for (let i = 0; i < n; i++) { const u = (s + i / n) % 1; curve.getPointAt(u, P); M.makeTranslation(P); im.setMatrixAt(i, M); hp[i * 3] = P.x; hp[i * 3 + 1] = P.y; hp[i * 3 + 2] = P.z; }
+      im.instanceMatrix.needsUpdate = true; hg.attributes.position.needsUpdate = true; hl.visible = im.visible; };
     im.step(0); return im;
   }
   // a glass tube on a rack with coloured liquid (the videos' energy gauges): set(level 0..1)
@@ -248,8 +272,11 @@ function physStage(o) {
     glass.position.y = h / 2; g.add(glass); const rim = inkOf(new THREE.CylinderGeometry(r, r, h, 32, 1, true), 28); rim.position.y = h / 2; g.add(rim);
     const bot = sk(new THREE.CylinderGeometry(r, r, .06, 32), {}); bot.position.y = .03; g.add(bot);
     const liq = new THREE.Mesh(new THREE.CylinderGeometry(r * .9, r * .9, 1, 32), new THREE.MeshStandardMaterial({ color: col(c), roughness: .3, emissive: col(c), emissiveIntensity: .18, transparent: true, opacity: .92 }));
-    liq.position.y = .06; g.add(liq); let lv = 0;
-    g.set = v => { lv = clamp(v, 0, 1); liq.visible = lv > .005; liq.scale.y = Math.max(.001, lv * (h - .14)); liq.position.y = .06 + liq.scale.y / 2; };
+    liq.material.emissiveIntensity = .55; liq.position.y = .06; g.add(liq); let lv = 0;
+    // the liquid glows and tints the paper around the glass, brighter the fuller it is
+    const hh = halo(c, r * 5, 0); g.add(hh); const pl = pool(c, r * 4.5, 0, .01); g.add(pl);
+    g.set = v => { lv = clamp(v, 0, 1); liq.visible = lv > .005; liq.scale.y = Math.max(.001, lv * (h - .14)); liq.position.y = .06 + liq.scale.y / 2;
+      hh.position.y = .06 + liq.scale.y * .6; hh.scale.setScalar(r * (3 + 4 * lv)); hh.k = .45 * Math.sqrt(lv); pl.k = .55 * Math.sqrt(lv); };
     g.get = () => lv; g.top = () => g.position.clone().add(V3(0, (h + .25) * g.scale.y, 0)); g.set(0); return g;
   }
   // a paper card on a little easel with a live drawing (graphs, spectra, scope traces): draw(g, w, h) then up()
@@ -410,13 +437,38 @@ function physStage(o) {
     shape(0); G.visible = false; if (ov) ov.style.opacity = '0';
     tween(1100, k => shape(k), 0, () => { scene.remove(sheet); g.dispose(); front.dispose(); if (dir < 0) back.dispose(); [mF, mB].forEach(m => m.material.dispose());
       // the apparatus rises out of the right page as a sketch drawn upward
-      const S0 = G.userData.S || 1; G.visible = true; G.scale.set(S0, .02 * S0, S0); tween(700, e => { G.scale.y = Math.max(.02, e) * S0; if (ov) ov.style.opacity = String(e); }); });
+      const S0 = G.userData.S || 1; G.visible = true; G.scale.set(S0, .02 * S0, S0); reveal(G, 650); tween(700, e => { G.scale.y = Math.max(.02, e) * S0; if (ov) ov.style.opacity = String(e); }); });
+  }
+  // ---- real models (app/physics/models, CC BY; loaded once as phys/m/<name>.js, kept across lectures)
+  const PM = {}, GLL = new GLTFLoader(); GLL.setMeshoptDecoder(MeshoptDecoder);
+  function model(name) {
+    if (!PM[name]) PM[name] = new Promise((ok, no) => { if (window.MQPM && window.MQPM[name]) return ok();
+      const e = document.createElement('script'); e.src = `phys/m/${name}.js`; e.onload = ok; e.onerror = no; document.head.appendChild(e);
+    }).then(async () => { await MeshoptDecoder.ready; const bin = Uint8Array.from(atob(window.MQPM[name]), c => c.charCodeAt(0)); delete window.MQPM[name];
+      const g = await new Promise((r, j) => GLL.parse(bin.buffer, '', r, j)); g.scene.traverse(m => { m.userData.keep = true; if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); return g.scene; });
+    return PM[name].then(sc => { const c = sc.clone(true); c.traverse(m => { m.userData.keep = true; }); return c; });
+  }
+  // the reference videos' green banker's lamp stands on the desk behind the book: its warm light falls on the pages (the
+  // videos' "then look up": turn the view up to see it)
+  function deskLamp(sc0) {
+    model('lamp').then(L => { if (scene !== sc0) return; const b = new THREE.Box3().setFromObject(L), k = 8.5 / (b.max.y - b.min.y); L.scale.setScalar(k);
+      L.position.set(-5 - (b.min.x + b.max.x) / 2 * k, -b.min.y * k, -PD / 2 - 9 - (b.min.z + b.max.z) / 2 * k); L.rotation.y = .25;
+      L.traverse(m => { if (m.isMesh && m.material && /green|shade|glass/i.test((m.material.name || '') + (m.name || ''))) { m.material = m.material.clone(); m.material.emissive = col('#1f8a3a'); m.material.emissiveIntensity = .55; m.material.userData.keep = true; } });
+      sc0.add(L);
+      const sp = new THREE.SpotLight(0xffe2b0, 60, 40, .75, .6, 1.4); sp.position.set(-5, 7.2, -PD / 2 - 7.4); sp.target.position.set(1, 0, 0); sp.castShadow = false; sc0.add(sp, sp.target);
+      const gl = halo('#ffd98a', 5, .35); gl.position.set(-5, 6.4, -PD / 2 - 8); sc0.add(gl); }).catch(() => {});
+  }
+  // owner 2026-12-24 (reference videos): an apparatus first appears as a pencil drawing (its ink lines), then fills in
+  function reveal(G, delay = 500) {
+    const mats = new Map(); G.traverse(m => { if (!(m.isMesh || m.isPoints) || m.isLineSegments2 || m.isLine2) return; [].concat(m.material).forEach(x => { if (x && !mats.has(x) && x.map !== GLOWT) mats.set(x, [x.transparent, x.opacity]); }); });
+    mats.forEach((v, x) => { x.transparent = true; x.opacity = 0; x.needsUpdate = true; });
+    tween(1300, e => { mats.forEach((v, x) => { x.opacity = v[1] * e; }); }, delay, () => { mats.forEach((v, x) => { x.transparent = v[0]; x.opacity = v[1]; x.needsUpdate = true; }); });
   }
   let lastPg = null;
   function mount(el, sc) {
     const pg = o.order ? o.order() : 0, same = el.__sc === sc, oldC = BK && !same && lastPg != null ? snap(pg >= lastPg ? BK.RT : BK.LT) : null, dir = lastPg != null && pg < lastPg ? -1 : 1; lastPg = pg;
-    box = el; box.__sc = sc; stop(); tw = []; LB = []; LK = null; cur = -1; INKS.length = 0;
-    if (scene) scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (!x || !x.dispose) return; if (x.map) x.map.dispose(); x.dispose(); }); });
+    box = el; box.__sc = sc; stop(); tw = []; LB = []; LK = null; RES = null; cur = -1; INKS.length = 0;
+    if (scene) scene.traverse(m => { if (m.userData.keep) return; if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (!x || !x.dispose) return; if (x.map) x.map.dispose(); x.dispose(); }); });
     box.querySelectorAll('.h3d,.hls').forEach(e => e.remove());
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov);
     INK = inkMat(); INKF = inkMat(0x2b2b2b, 1.1, .6);
@@ -428,12 +480,12 @@ function physStage(o) {
     const sun = new THREE.DirectionalLight(0xfff4e2, 2.6); sun.position.set(-9, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera; c.left = -16; c.right = 16; c.top = 14; c.bottom = -14; c.far = 80; sun.shadow.bias = -.0005; sun.shadow.radius = 4; scene.add(sun);
     const fill = new THREE.DirectionalLight(0xdfe8ff, .5); fill.position.set(14, 10, -8); scene.add(fill);
-    BK = book(o.sem()); scene.add(BK.G);
+    BK = book(o.sem()); scene.add(BK.G); deskLamp(scene);
     SCN = sc; const G = GG = new THREE.Group(); G.position.set(PW / 2 + .1, PY - .02, -.2); scene.add(G);
     // apparatus code works in G's frame: labels given there are moved to the world here
     const labG = (h, p, c) => lab(h, typeof p === 'function' ? () => { const q = p(); return q ? G.localToWorld(q.clone()) : q; } : p && G.localToWorld(p.clone()), c);
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
-    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
+    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, halo, pool, model, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
     const mk = APP[sc.a]; A = mk ? mk(ctx) : { go() {} };
     // the apparatus stands on a white base board (owner's reference photo): sized to its parts at the first step, kept clear of the legend
     { const mn = V3(1e9, 1e9, 1e9), mx = V3(-1e9, -1e9, -1e9), bb = new THREE.Box3();
@@ -489,7 +541,7 @@ function physStage(o) {
       else if (A.click) A.click(rc); };
     size(); if (RO) { RO.disconnect(); RO.observe(box); }
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
-    if (oldC && !(o.still && o.still())) turnPage(dir, oldC, G);
+    if (oldC && !(o.still && o.still())) turnPage(dir, oldC, G); else if (!same && !(o.still && o.still())) reveal(G, 300);
   }
   const api = {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },

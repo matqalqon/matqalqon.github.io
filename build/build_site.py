@@ -321,6 +321,8 @@ w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\
       .replace('/*PHYS*/null', json.dumps(phys, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'physics.html'), 'w').write(w)
+# real 3D models for the Physics desk (Sketchfab, CC BY 4.0; app/physics/models/LICENSE.md), loaded as phys/m/<name>.js
+shutil.copytree(os.path.join(APP, 'physics', 'models'), os.path.join(DIST, 'phys', 'm'), dirs_exist_ok=True)
 print('built physics.html', len(w), 'topics', sum(len(c['topics']) for c in phys['courses']))
 
 # every subject's courses and topic titles, for the home page (one design for all subjects: chapters/courses that open

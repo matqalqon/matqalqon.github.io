@@ -17,7 +17,10 @@
     for (let i = 0; i < 1400; i++) { const [ex, ez] = E(x, z), L = Math.hypot(ex, ez) || 1; x += -ez / L * .04; z += ex / L * .04; if (i % 3 === 0) pts.push(V3(x, Y, z)); if (i > 40 && Math.hypot(x - x0, z - z0) < .05) break; if (Math.abs(x) > 6 || Math.abs(z) > 5) break; }
     pts.push(V3(x0, Y, z0)); return pts; }); }
   // a wire along points with ink
-  const wire = (C, pts, p = {}) => C.tube(pts, p.r || .05, Object.assign({ c: p.c || '#c77d3a', m: .4, r: .35, ten: 0 }, p));
+  // owner 2026-12-24 (reference videos): a wire is a clear sheath with the current glowing inside it, so the electrons are seen
+  // running; a wire given its own colour (p.c) stays solid
+  const wire = (C, pts, p = {}) => p.c ? C.tube(pts, p.r || .05, Object.assign({ m: .4, r: .35, ten: 0 }, p))
+    : C.tube(pts, Math.max(.085, (p.r || .05) * 1.6), Object.assign({ c: '#eef4fb', op: .34, r: .15, m: 0, hull: 0, ten: 0, sh: false }, p));
   // a battery cell lying on the page: + end at +x
   function cell(C, L = 1.4) { const { THREE } = C; const g = new THREE.Group(); const b = C.cyl(.32, .32, L, { c: '#2b2b2b', e: '#000' }); b.rotation.z = Math.PI / 2; g.add(b);
     const w = C.cyl(.33, .33, L * .3, { c: '#e0a526' }); w.rotation.z = Math.PI / 2; w.position.x = L * .35; g.add(w); const t = C.cyl(.12, .12, .12, { c: '#cfd3da', m: .5 }); t.rotation.z = Math.PI / 2; t.position.x = L / 2 + .06; g.add(t);
