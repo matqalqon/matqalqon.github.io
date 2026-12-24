@@ -4,4 +4,5 @@ Third-party 3D models used on the Physics page (`dist/phys/m/`), each under CC B
 
 | File | Model | Author | Source | License |
 |---|---|---|---|---|
-| lamp.js | Lamp (Bankers Lamp) | patrickmatthew | https://sketchfab.com/3d-models/fb7b850b5aa04cb48999f4cd58d7eaca | CC BY 4.0 |
+
+None at present: the banker's lamp was taken off the desk on 2026-12-24 (the owner: "no extra things, just the book, its content and animations").

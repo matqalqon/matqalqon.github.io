@@ -29,6 +29,10 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |
 | pcar.js | Passenger Car(Rail) | Lyskilde | https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88 |
+| stscrane.js | Ship To Shore Crane | JakeBradley | https://sketchfab.com/3d-models/ship-to-shore-crane-401069fccf814da7a4f9ce5a51487548 |
+| cship.js | Container Ship | LavaWave | https://sketchfab.com/3d-models/container-ship-4f7cf10593824061bfe2e36ffd823cde |
+| scont.js | Sea container - Low Poly | Mozhet_Moroz | https://sketchfab.com/3d-models/sea-container-low-poly-979114d6e1754f5591735ef3e5e203d4 |
+| rboat.js | Low Poly Old Rusty Fishing Boat | Ottto3d | https://sketchfab.com/3d-models/low-poly-old-rusty-fishing-boat-3713c37983ea4c04b87fe173e2631b76 |
 | station.js | Station Sablino Building | romeocharlie | https://sketchfab.com/3d-models/station-sablino-building-c7718beabdd84ac58ef3a7baf2337e1f |
 | crane.js | Tower crane KB-674 | Randonavt | https://sketchfab.com/3d-models/tower-crane-kb-674-0667cfae11e44969978ab28eea512d84 |
 | tower.js | Singapore Office Skyscraper [FREE] | 99.Miles | https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f |

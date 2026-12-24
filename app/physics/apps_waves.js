@@ -67,6 +67,8 @@
     function drawRes() { cd.draw((g, w, h) => { const Ax = axes(g, w, h, 'Ω', 'A'); const f = u => { const O = u * 2 * W0, a = 1 / Math.sqrt(Math.pow(W0 * W0 - O * O, 2) + 4 * .25 * .25 * O * O) * W0 * W0 * .12; return Math.min(1, a); };
       curveOn(g, Ax, f, '#c0392b', 5); const u = Om / (2 * W0); g.fillStyle = '#1d3f8f'; g.beginPath(); g.arc(Ax.X(u), Ax.Y(f(u)), 12, 0, 7); g.fill();
       g.strokeStyle = '#999'; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(Ax.X(.5), Ax.Y(0)); g.lineTo(Ax.X(.5), 18); g.stroke(); g.setLineDash([]); g.fillStyle = '#2b2b2b'; g.font = 'italic 34px Georgia'; g.fillText('ω₀', Ax.X(.5) - 18, h - 18); }); }
+    C.key(str, W3("ip", 'нить', 'string'), W3("Mayatnik ipi; uzunligi l davrni belgilaydi: T = 2π√(l/g).", 'Нить маятника; её длина l задаёт период: T = 2π√(l/g).', 'The string of the pendulum; its length l sets the period: T = 2π√(l/g).'));
+    C.key(cd, W3("x(t) grafigi", 'график x(t)', 'graph of x(t)'), W3("Tebranuvchi yukning siljishi vaqtga bog'liq ravishda — sinusoida.", 'Смещение груза в зависимости от времени — синусоида.', 'The displacement of the mass against time: a sine curve.'));
     const api = { n: 6,
       go(i) { step = i; t = 0; hist = []; x = A; v = 0; Om = .3 * W0; hy = 0; bk.visible = rod.visible = vane.visible = i === 4; str.visible = bob.visible = i === 2; wheel.visible = crank.visible = i === 5; cd.visible = i === 5; },
       tick(T, dt) { t += dt;
@@ -122,6 +124,12 @@
       const tr = (j, c) => { g.strokeStyle = c; g.lineWidth = 5; g.beginPath(); hist.forEach((p, k) => { k ? g.lineTo(X(p[0]), Y(p[j])) : g.moveTo(X(p[0]), Y(p[j])); }); g.stroke(); };
       if (step === 4) { g.strokeStyle = '#ffd34d'; g.setLineDash([14, 10]); g.lineWidth = 3; for (const s of [1, -1]) { g.beginPath(); g.moveTo(0, Y(s / Math.SQRT2)); g.lineTo(w, Y(s / Math.SQRT2)); g.stroke(); } g.setLineDash([]); g.fillStyle = '#ffd34d'; g.font = 'italic bold 30px Georgia'; g.fillText('I = I₀/√2', 16, Y(1 / Math.SQRT2) - 10); }
       if (step !== 4) tr(1, '#ff6b5a'); tr(2, '#6fd3ff'); g.font = 'bold 30px Georgia'; g.fillStyle = '#ff6b5a'; if (step !== 4) g.fillText('q', 16, 40); g.fillStyle = '#6fd3ff'; g.fillText('i', 50, 40); }); }
+    C.key([fa, fb], W3("tok (elektronlar)", 'ток (электроны)', 'current (electrons)'), W3("Ko'k nuqtalar kondensator va g'altak orasida borib-keladi; tok yo'nalishi har yarim davrda almashinadi.", 'Синие точки бегают между конденсатором и катушкой; направление тока меняется каждые полпериода.', 'The blue dots run to and fro between the capacitor and the coil; the current reverses every half period.'));
+    C.key(ea, W3("E — kondensatordagi elektr maydon", 'E — электрическое поле конденсатора', 'E — the electric field in the capacitor'), W3("Kondensator zaryadlanganda paydo bo'ladi: energiya Wₑ = q²/2C.", 'Появляется, когда конденсатор заряжен: энергия Wₑ = q²/2C.', 'It appears when the capacitor is charged: energy Wₑ = q²/2C.'));
+    C.key(ba, W3("B — g'altakdagi magnit maydon", 'B — магнитное поле катушки', 'B — the magnetic field in the coil'), W3("Tok o'tganda paydo bo'ladi: energiya Wₘ = LI²/2.", 'Появляется при токе: энергия Wₘ = LI²/2.', 'It appears when current flows: energy Wₘ = LI²/2.'));
+    C.key(gE, W3("elektr energiyasi Wₑ", 'энергия электрического поля Wₑ', 'electric energy Wₑ'), W3("Sariq ustun.", 'Жёлтый столбик.', 'The yellow column.'), { k: 'band', c: '#e0a526' });
+    C.key(gB, W3("magnit energiyasi Wₘ", 'энергия магнитного поля Wₘ', 'magnetic energy Wₘ'), W3("Ko'k ustun. Ikkala ustun yig'indisi (qarshilik bo'lmasa) o'zgarmaydi.", 'Синий столбик. Сумма столбиков (без сопротивления) постоянна.', 'The blue column. Without resistance the two together stay the same.'), { k: 'band', c: '#1f5fb5' });
+    C.key(cd, W3("q(t) va i(t) grafiklari", 'графики q(t) и i(t)', 'graphs of q(t) and i(t)'), W3("Zaryad va tok garmonik tebranadi; ular chorak davrga siljigan.", 'Заряд и ток колеблются гармонически со сдвигом на четверть периода.', 'The charge and current swing harmonically, a quarter period apart.'));
     const api = { n: 5,
       go(k) { step = k; t = 0; hist = []; res.visible = k === 2; src.visible = srcF.visible = k >= 3; Om = .3 * W0; },
       tick(T, dt) { t += dt;
@@ -166,6 +174,8 @@
     lab(tx(W3('siqilish', 'сжатие', 'compression')), () => step === 1 ? V3(compX, 1.6, ZL) : null, 'sym');
     lab('S₁', () => step === 5 ? V3(S1.x, 1.8, S1.z) : null, 'sym'); lab('S₂', () => step === 5 ? V3(S2.x, 1.8, S2.z) : null, 'sym');
     const A = .55, LAM = 2.7, V = 1.6, K = 2 * Math.PI / LAM, W = K * V, Lh = (X1 - X0) / 4; let step = 0, t = 0, lamW = LAM, compX = 0;
+    C.key(rope, W3("ko'ndalang to'lqin", 'поперечная волна', 'transverse wave'), W3("Zarralar to'lqin yo'nalishiga tik tebranadi.", 'Частицы колеблются поперёк направления волны.', 'The particles swing across the direction of the wave.'));
+    C.key(sprL, W3("bo'ylama to'lqin", 'продольная волна', 'longitudinal wave'), W3("Prujina o'ramlari to'lqin bo'ylab siqiladi va kengayadi.", 'Витки пружины сжимаются и расходятся вдоль волны.', 'The coils of the spring crowd and spread along the wave.'));
     const api = { n: 6,
       go(i) { step = i; t = 0; const rows = i < 5; bT.concat(bL).forEach(b => b.visible = rows); rope.visible = sprL.visible = pad.visible = rows; tank.visible = i === 5; lamL.visible = i === 2; nodes.forEach(n => n.visible = i === 4); vA.visible = false; },
       tick(T, dt) { t += dt; const f = num;
@@ -224,6 +234,10 @@
     lab('c', () => step === 1 ? V3(WX1 + .2, AY + .4, Z0) : null, 'vec k'); lab('S', () => step === 3 ? sA[4].position.clone().add(V3(.4, .3, 0)) : null, 'vec g');
     lab('1 ' + tx(W3('antenna', 'антенна', 'antenna')), V3(AX - .2, AY + 2.2, Z0), 'tag'); lab(tx(W3('siljish toki', 'ток смещения', 'displacement current')), () => step === 2 ? V3(0, AY + 1.8, Z0) : null, 'tag');
     const W = 2 * Math.PI * .45; let step = 0, t = 0, LAMv = 3.6;
+    C.key(eL, W3("E — elektr maydon to'lqini", 'E — волна электрического поля', 'E — the electric field wave'), W3("Qizil — elektr maydon; u B ga va tarqalish yo'nalishiga tik.", 'Красная — электрическое поле; оно перпендикулярно B и направлению распространения.', 'Red is the electric field; it is at right angles to B and to the direction of travel.'));
+    C.key(bL, W3("B — magnit maydon to'lqini", 'B — волна магнитного поля', 'B — the magnetic field wave'), W3("Ko'k — magnit maydon; E bilan bir fazada tebranadi.", 'Синяя — магнитное поле; колеблется в одной фазе с E.', 'Blue is the magnetic field; it swings in step with E.'));
+    C.key(sA, W3("S — energiya oqimi", 'S — поток энергии', 'S — energy flow'), W3("Yashil strelkalar to'lqin energiyani tashiydigan yo'nalish (Umov–Poynting vektori).", 'Зелёные стрелки — направление переноса энергии волной (вектор Умова–Пойнтинга).', 'The green arrows show which way the wave carries energy (the Poynting vector).'));
+    C.key(axis, W3("tarqalish o'qi", 'ось распространения', 'axis of travel'), W3("To'lqin shu chiziq bo'ylab c tezlikda yuradi.", 'Волна бежит вдоль этой линии со скоростью c.', 'The wave runs along this line at speed c.'), { k: 'dash', c: '#2b2b2b' });
     const api = { n: 5,
       go(i) { step = i; t = 0; cap.visible = i === 2; spec.visible = i === 4; axis.visible = i !== 2; sA.forEach(s => s.visible = false); specU = .05; },
       tick(T, dt) { t += dt; const f = num;
@@ -283,6 +297,8 @@
       const k = (y * w + x) * 4; im.data[k] = 255 * (.25 + .75 * ch[0]); im.data[k + 1] = 255 * (.25 + .75 * ch[1]); im.data[k + 2] = 255 * (.25 + .75 * ch[2]); im.data[k + 3] = u < .03 ? 60 : 200; } g.putImageData(im, 0, 0); }); }
     function drawRings() { C.redraw(nT, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const r = Math.hypot(x - w / 2, y - h / 2) / (w / 2), v = Math.pow(Math.sin(Math.PI * r * r * 12), 2);
       const k = (y * w + x) * 4; im.data[k] = 40 + 215 * v; im.data[k + 1] = 30 + 170 * v; im.data[k + 2] = 10 + 20 * v; im.data[k + 3] = 255; } g.putImageData(im, 0, 0); }); }
+    C.key(() => arcs.filter((a, i) => i < 9), W3("1-tirqishdan to'lqin o'rkachlari", 'гребни волн от 1-й щели', 'wave crests from slit 1'), W3("To'q sariq yoylar. Ikki yoy kesishgan joyda to'lqinlar kuchayadi.", 'Оранжевые дуги. Там, где пересекаются дуги, волны усиливаются.', 'Orange arcs. Where they cross the crests of the other slit, the waves add up.'), { k: 'line', c: '#c56a12' });
+    C.key(() => arcs.filter((a, i) => i >= 9), W3("2-tirqishdan to'lqin o'rkachlari", 'гребни волн от 2-й щели', 'wave crests from slit 2'), W3("Yashil yoylar.", 'Зелёные дуги.', 'Green arcs.'), { k: 'line', c: '#1f8d4e' });
     const api = { n: 5,
       go(i) { step = i; t = 0; bench.visible = i <= 2; film.visible = i === 3; rings.visible = i === 4; lnm = 650; P.visible = r1.visible = r2.visible = i === 1; if (i <= 2) drawScr(); if (i === 4) drawRings(); },
       tick(T, dt) { t += dt; const f = num;
@@ -338,6 +354,7 @@
     lab('d', () => step === 4 ? V3(-2.9, 1.07, -.1) : null, 'sym'); lab('θ', () => step === 4 ? V3(-.9, 3.3, -.3) : null, 'sym'); lab('2d·sinθ', () => step === 4 ? V3(.2, 2.4, -.1) : null, 'vec o');
     let step = 0, t = 0, th = .3;
     const sinc2 = x => x === 0 ? 1 : Math.pow(Math.sin(x) / x, 2);
+    C.key(zl, W3("Frenel zonalari chegaralari", 'границы зон Френеля', 'edges of the Fresnel zones'), W3("Qo'shni zonalardan kelgan to'lqinlar yarim to'lqin farq qiladi va bir-birini so'ndiradi.", 'Волны от соседних зон отличаются на полволны и гасят друг друга.', 'Waves from neighbouring zones differ by half a wave and cancel each other.'), { k: 'line', c: '#c56a12' });
     const api = { n: 5,
       go(i) { step = i; t = 0; table.visible = i !== 1 && i !== 4; zone.visible = i === 1; cry.visible = i === 4; cd.visible = i === 0; spots.forEach(s => s.visible = false);
         if (i === 0) { const a = 2.0, l = .55; [[0, 1, .26], [Math.asin(1.43 * l / a), .047, .1], [-Math.asin(1.43 * l / a), .047, .1], [Math.asin(2.46 * l / a), .016, .07], [-Math.asin(2.46 * l / a), .016, .07]].forEach(([p, I, r], k) => putSpot(spots[k], p, lamCol(532, .4 + .6 * Math.sqrt(I) * 1.5), r / .12));

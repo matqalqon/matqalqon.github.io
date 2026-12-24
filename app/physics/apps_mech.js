@@ -78,6 +78,8 @@
     const wedge = box3(1.0, 1, 1.2, { c: '#e9d9b8' }); wedge.position.set(X0 - 1.0, 0, TZ); G.add(wedge); wedge.visible = false;
     let shown = -1, tilt = 0, plotT = 0;
     function setTilt(a, dur) { const a0 = tilt; tween(dur, k => { tilt = a0 + (a - a0) * k; rig.rotation.z = -tilt; rig.position.y = Math.sin(tilt) * 5.2; const hh = Math.sin(tilt) * 10.3; wedge.visible = hh > .05; wedge.scale.y = Math.max(.01, hh); wedge.position.y = hh / 2; }); }
+    C.key(gc, W3('x(t) grafigi', 'график x(t)', 'graph of x(t)'), W3("Aravaning koordinatasi vaqtga bog'liq ravishda. Tekis harakatda — to'g'ri chiziq, tezlanuvchan harakatda — parabola.", 'Координата тележки в зависимости от времени. При равномерном движении — прямая, при ускоренном — парабола.', 'The position of the cart against time: a straight line for steady motion, a parabola for accelerated motion.'));
+    C.key(pathL, W3("bosib o'tilgan yo'l s", 'пройденный путь s', 'path travelled, s'), W3("Jism haqiqatda yurgan izning uzunligi; har doim musbat.", 'Длина следа, который тело действительно прошло; всегда положительна.', 'The length of the track the body actually covered; always positive.'));
     const api = { n: 6,
       go(i, dur) { shown = i; t = 0; ticks = []; hist = []; pause = 0;
         mode = i <= 1 ? 'rest' : i <= 3 ? 'uni' : i === 4 ? 'acc' : 'back';
@@ -127,6 +129,8 @@
     const lC = lab('1 ' + tx(W3('kanal', 'жёлоб', 'channel')), V3(-3.2, .5, 3.6), 'tag'), lB = lab('2 ' + tx(W3('sharcha', 'шарик', 'ball')), () => b.position.clone().add(V3(0, .7, 0)), 'tag');
     let step = 0, s = 0, v = 2.2, aT = 0, wait = 0;
     const VS = .45, AS = .32;
+    C.key(circ, W3("egrilik aylanasi va radiusi R", 'окружность кривизны и радиус R', 'circle of curvature and its radius R'), W3("Ko'k uzuq chiziqlar — shu nuqtada traektoriyaga eng yaqin aylana va uning radiusi. aₙ = v²/R.", 'Синие пунктиры — окружность, ближе всего прилегающая к траектории в этой точке, и её радиус. aₙ = v²/R.', 'The blue dashed lines are the circle that best fits the path at this point, and its radius. aₙ = v²/R.'), { k: 'dash', c: '#1f5fb5' });
+    C.key(par, W3("tezlanishlar parallelogrammi", 'параллелограмм ускорений', 'parallelogram of accelerations'), W3("Binafsha uzuq chiziqlar aₙ va aτ ni qo'shib to'liq tezlanish a ni hosil qiladi: a = √(aₙ² + aτ²).", 'Фиолетовые пунктиры складывают aₙ и aτ в полное ускорение a: a = √(aₙ² + aτ²).', 'The purple dashed lines add aₙ and aτ into the total acceleration a: a = √(aₙ² + aτ²).'), { k: 'dash', c: '#7a3fc4' });
     const api = { n: 6, go(i) { step = i; s = 0; wait = 0; v = i >= 3 && i <= 4 ? 1.0 : 2.2; aT = i >= 3 && i <= 4 ? .3 : 0; },
       tick(T, dt) {
         if (wait > 0) { wait -= dt; if (wait <= 0) { s = 0; v = step >= 3 && step <= 4 ? 1.0 : 2.2; } return; }
@@ -170,14 +174,21 @@
     const axisL = dashed([ctr.clone().add(V3(0, 0, -2.0)), ctr.clone().add(V3(0, 0, 2.6))], 0x3b3b3b, 1.6, .2); G.add(axisL);
     const wA = arrow('#c0392b', .08), eA = arrow('#d4741c', .07); G.add(wA, eA);
     const vAa = arrow('#1f9d55', .05), vBa = arrow('#1f9d55', .055), nAa = arrow('#1f5fb5', .05), nBa = arrow('#1f5fb5', .055), tAa = arrow('#d4741c', .045), tBa = arrow('#d4741c', .05); G.add(vAa, vBa, nAa, nBa, tAa, tBa);
-    const lw = lab('ω', () => wA.visible ? ctr.clone().add(V3(.35, .35, 2.4)) : null, 'vec r'), le = lab('ε', () => eA.visible ? ctr.clone().add(V3(-.5, .25, 1.9)) : null, 'vec o');
-    const lA = lab('A (r)', () => C.lw(pA, V3(0, .5, 0)), 'sym'), lB = lab('B (R)', () => C.lw(pB, V3(0, .5, 0)), 'sym');
+    const lw = lab('ω', () => wA.visible ? wA.tip : null, 'vec r'), le = lab('ε', () => eA.visible ? ctr.clone().add(V3(-.55, -.35, 1.2)) : null, 'vec o');
+    const lA = lab('A', () => C.lw(pA, V3(.25, .32, 0)), 'sym'), lB = lab('B', () => C.lw(pB, V3(.3, .32, 0)), 'sym');
     const lphi = lab('φ', () => step >= 1 ? ctr.clone().add(V3(Math.cos(phi / 2) * 1.3, Math.sin(phi / 2) * 1.3, .2)) : null, 'sym');
     const lval = lab('', () => ctr.clone().add(V3(0, Rw + 1.0, 0)), 'val');
-    const lAx = lab(tx(W3("aylanish o'qi", 'ось вращения', 'axis of rotation')), ctr.clone().add(V3(0, -.3, 2.7)), 'tag');
     let step = 0, phi = 0, w = 0, eps = 0, wait = 0;
     function arc() { arcG.clear(); if (step !== 1) return; const ps = []; const n = Math.max(2, Math.round(phi * 30)); for (let i = 0; i <= n; i++) { const a = phi * i / n; ps.push(ctr.clone().add(V3(Math.cos(a) * (Rw + .18), Math.sin(a) * (Rw + .18), .1))); } arcG.add(tube(ps, .06, { c: '#e07b20', e: '#e07b20', ei: .3, hull: 0 })); }
     const tan = (a, r) => V3(-Math.sin(a) * r, Math.cos(a) * r, 0), rad = (a, r) => V3(Math.cos(a) * r, Math.sin(a) * r, 0);
+    C.key(pA, W3("A nuqta — o'qdan r masofada", 'точка A — на расстоянии r от оси', 'point A — at distance r from the axis'), W3("Gardishning yarim radiusidagi nuqta. Burchak tezligi B bilan bir xil, chiziqli tezligi esa ikki marta kichik: v = ωr.", 'Точка на половине радиуса. Угловая скорость та же, что у B, а линейная вдвое меньше: v = ωr.', 'A point at half the radius. Its angular speed is the same as B’s, its linear speed half: v = ωr.'), { k: 'dot', c: '#e74c3c' });
+    C.key(pB, W3("B nuqta — gardishda, R masofada", 'точка B — на ободе, на расстоянии R', 'point B — on the rim, at distance R'), W3("Gardishdagi nuqta: bir aylanishda eng uzun yo'lni bosadi, shuning uchun eng tez yuradi.", 'Точка на ободе: за оборот проходит самый длинный путь, поэтому движется быстрее всех.', 'A point on the rim: it covers the longest path in a turn, so it moves fastest.'), { k: 'dot', c: '#2f6fd1' });
+    C.key(axisL, W3("aylanish o'qi", 'ось вращения', 'axis of rotation'), W3("G'ildirak shu to'g'ri chiziq atrofida aylanadi; ω va ε vektorlari shu o'q bo'ylab yo'nalgan (o'ng vint qoidasi).", 'Колесо вращается вокруг этой прямой; векторы ω и ε направлены вдоль неё (правило буравчика).', 'The wheel turns about this line; the vectors ω and ε lie along it (right-hand screw rule).'), { k: 'dash', c: '#3b3b3b' });
+    C.key(zero, W3("hisob boshi (φ = 0)", 'начало отсчёта (φ = 0)', 'zero line (φ = 0)'), W3("Burilish burchagi shu chiziqdan o'lchanadi.", 'Угол поворота отсчитывается от этой линии.', 'The angle of turn is measured from this line.'), { k: 'line', c: '#3b3b3b' });
+    C.key(sec, W3("burilish burchagi φ", 'угол поворота φ', 'angle of turn φ'), W3("Sariq sektor — radius burilgan burchak; to'q sariq yoy — gardish nuqtasi bosgan yo'l s = φR.", 'Жёлтый сектор — угол, на который повернулся радиус; оранжевая дуга — путь точки обода s = φR.', 'The yellow sector is the angle the radius has turned; the orange arc is the path of a rim point, s = φR.'), { k: 'band', c: '#f2b134' });
+    C.key([vAa, vBa], W3("v — chiziqli tezlik", 'v — линейная скорость', 'v — linear speed'), W3("Aylanaga urinma; uzunligi o'qdan masofaga proporsional: v = ωr.", 'По касательной к окружности; длина пропорциональна расстоянию до оси: v = ωr.', 'Along the tangent; its length grows with the distance from the axis: v = ωr.'));
+    C.key([nAa, nBa], W3("aₙ — markazga intilma tezlanish", 'aₙ — центростремительное ускорение', 'aₙ — centripetal acceleration'), W3("Markazga yo'nalgan: aₙ = ω²r.", 'Направлено к центру: aₙ = ω²r.', 'Points to the centre: aₙ = ω²r.'));
+    C.key([tAa, tBa], W3("aτ — tangensial tezlanish", 'aτ — тангенциальное ускорение', 'aτ — tangential acceleration'), W3("Tezlik kattaligini o'zgartiradi: aτ = εr.", 'Меняет величину скорости: aτ = εr.', 'It changes the size of the speed: aτ = εr.'));
     const api = { n: 6,
       go(i) { step = i; phi = 0; wait = 0; w = i === 2 || i === 3 ? .8 : i === 5 ? 1.1 : 0; eps = i === 4 ? .22 : 0; if (i === 4) w = .15; W.rotation.z = 0; arc(); },
       tick(T, dt) {
@@ -236,6 +247,8 @@
       if (step === 2 || step === 3) { x1 = -.75; x2 = .9; v1 = v2 = 0; m1 = M1; m2 = M2; hold = 1.2; }
       if (step === 4) { x1 = -3.2; v1 = 1.4; x2 = .8; v2 = 0; m1 = m2 = M1; }
       if (step === 5) { x1 = -3.2; v1 = 1.4; x2 = .8; v2 = 0; m1 = m2 = M1; } }
+    C.key(cm, W3("massa markazi", 'центр масс', 'centre of mass'), W3("Sariq nuqta. Tashqi kuch bo'lmasa, aravalar to'qnashsa ham u tekis harakatlanadi.", 'Жёлтая точка. Без внешних сил она движется равномерно, даже когда тележки сталкиваются.', 'The yellow dot. With no outside force it moves steadily, even when the carts collide.'), { k: 'dot', c: '#f1c40f' });
+    C.key(thr, W3("ip", 'нить', 'thread'), W3("Blok orqali osilgan yukni aravaga ulaydi: yukning og'irligi aravani tortadi.", 'Связывает тележку через блок с висящим грузом: вес груза тянет тележку.', 'It joins the cart over the pulley to the hanging weight: the weight pulls the cart.'));
     const api = { n: 6,
       go(i) { step = i; run = 0; reset(); },
       tick(T, dt) {
@@ -298,6 +311,7 @@
     let step = 0, r = 1.0, rT = 1.0, w = 0, ang = 0, y = 0, wait = 0, I = 0;
     const I0 = .35, m0 = .25, MT = .6;
     const Iof = rr => I0 + 4 * m0 * rr * rr;
+    C.key(thr, W3("ip", 'нить', 'thread'), W3("Shkivga o'ralgan; tushayotgan yuk uni tortib, krestovinaga M = T·r moment beradi.", 'Намотана на шкив; падающий груз тянет её и создаёт момент M = T·r.', 'Wound on the pulley; the falling load pulls it and gives the cross a torque M = T·r.'));
     const api = { n: 5,
       go(i) { step = i; wait = 0; ang = X.rotation.y; y = 0; w = i === 4 ? 2.2 : 0; rT = i === 2 ? 2.3 : i === 4 ? 2.3 : 1.0; if (i !== 4) r = rT; else r = 2.3; },
       tick(T, dt) {
@@ -346,6 +360,10 @@
     const g0 = 4.0, X0 = -3.2, E0 = g0 * (f(X0) - HB);
     let step = 0, x = X0, v = 0, Q = 0, mu = 0, wait = 0, lift = 0, held = 0;
     function hline(on) { hL.clear(); hL.visible = on; if (on) hL.add(dashed([V3(-XM - .5, f(X0), TZ + .7), V3(XM + .5, f(X0), TZ + .7)], 0x8e44ad, 1.4, .2), dashed([V3(-XM - .5, HB, TZ + .7), V3(-XM - .5, f(X0), TZ + .7)], 0x8e44ad, 1.4, .12)); }
+    C.key(gP, W3("potensial energiya Eₚ", 'потенциальная энергия Eₚ', 'potential energy Eₚ'), W3("Binafsha ustun: balandlik bilan oshadi.", 'Фиолетовый столбик: растёт с высотой.', 'Purple column: it grows with height.'), { k: 'band', c: '#8e44ad' });
+    C.key(gK, W3("kinetik energiya Eₖ", 'кинетическая энергия Eₖ', 'kinetic energy Eₖ'), W3("Ko'k ustun: tezlik bilan oshadi. Ishqalanish bo'lmasa Eₚ + Eₖ o'zgarmaydi.", 'Синий столбик: растёт со скоростью. Без трения Eₚ + Eₖ не меняется.', 'Blue column: it grows with speed. Without friction Eₚ + Eₖ stays the same.'), { k: 'band', c: '#2f80ed' });
+    C.key(gQ, W3("issiqlik Q", 'теплота Q', 'heat Q'), W3("To'q sariq ustun: ishqalanishda mexanik energiyaning issiqlikka aylangan qismi.", 'Оранжевый столбик: часть механической энергии, перешедшая в тепло при трении.', 'Orange column: the part of the mechanical energy turned into heat by friction.'), { k: 'band', c: '#e67e22' });
+    C.key(hL, W3("balandlik h", 'высота h', 'height h'), W3("Binafsha uzuq chiziqlar sharning boshlang'ich balandligini ko'rsatadi.", 'Фиолетовые пунктиры показывают начальную высоту шарика.', 'The purple dashed lines show the starting height of the ball.'), { k: 'dash', c: '#8e44ad' });
     const api = { n: 5,
       go(i) { step = i; wait = 0; Q = 0; lift = 0; mu = i === 3 ? .35 : 0; x = X0; v = 0; hline(i === 0 || i === 2 || i === 4); if (i === 4 || i === 0) { x = 0; } },
       tick(T, dt) {
@@ -398,6 +416,9 @@
     function sector(t0, t1, c) { const ps = [V3(FX, Y, CZ)]; for (let i = 0; i <= 24; i++) ps.push(pos(t0 + (t1 - t0) * i / 24, A1, E1, CX, T1)); const sh = new THREE.BufferGeometry(); const v = []; for (let i = 1; i < ps.length - 1; i++) v.push(...ps[0].toArray(), ...ps[i].toArray(), ...ps[i + 1].toArray()); sh.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
       const m = new THREE.Mesh(sh, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false })); m.position.y = .01; return m; }
     function makeField() { field.clear(); for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) { const p = V3(FX + i * 1.05, Y, CZ + j * 1.05), d = V3(FX, Y, CZ).sub(p), r = d.length(); if (r < 1.1 || p.x < -5 || p.x > 5.2) continue; const L = Math.min(.9, 1.8 / (r * r)); const a = arrow('#1f5fb5', .03); a.set(p, d.normalize().multiplyScalar(L)); field.add(a); } }
+    C.key(field, W3("tortishish maydoni", 'поле тяготения', 'gravitational field'), W3("Ko'k strelkalar har nuqtada Quyosh tortishish kuchini ko'rsatadi; uzoqlashgan sari 1/r² kabi kamayadi.", 'Синие стрелки показывают силу притяжения Солнца в каждой точке; она убывает как 1/r².', 'The blue arrows show the pull of the Sun at each point; it falls off as 1/r².'), { k: 'arrow', c: '#1f5fb5' });
+    C.key(foc, W3("fokuslar F₁, F₂", 'фокусы F₁, F₂', 'foci F₁, F₂'), W3("Quyosh ellipsning bir fokusida. Binafsha chiziqlar: fokuslargacha masofalar yig'indisi har doim bir xil.", 'Солнце в одном из фокусов эллипса. Фиолетовые линии: сумма расстояний до фокусов всегда одинакова.', 'The Sun sits at one focus of the ellipse. The purple lines: the sum of the distances to the foci is always the same.'), { k: 'dot', c: '#2b2b2b' });
+    C.key(ring2, W3("ikkinchi sayyora orbitasi", 'орбита второй планеты', 'orbit of a second planet'), W3("Kichik orbita — qisqa davr: T² ∝ a³ (Keplerning uchinchi qonuni).", 'Меньшая орбита — меньший период: T² ∝ a³ (третий закон Кеплера).', 'A smaller orbit means a shorter period: T² ∝ a³ (Kepler’s third law).'), { k: 'ring', c: '#e3d7b0' });
     const api = { n: 6,
       go(i) { step = i; t = i === 0 ? T1 / 2 : 0; secs.clear(); foc.clear(); field.clear();
         if (i === 2) { secs.add(sector(-.6, .6, 0xe67e22), sector(T1 / 2 - .6, T1 / 2 + .6, 0x8e44ad)); }
@@ -438,6 +459,9 @@
     const t1 = lab('1 ' + tx(W3('tinch soat', 'неподвижные часы', 'clock at rest')), V3(-1.6, 1.6, -2.2), 'tag'), t2 = lab('2 ' + tx(W3('platformadagi soat', 'часы на платформе', 'clock on the car')), () => car.position.clone().add(V3(1.6, 1.6, .6)), 'tag');
     const lval = lab('', V3(1.8, 4.6, -1.0), 'val');
     let step = 0, t = 0, k1 = 0, k2 = 0, trail = [], x0 = -3.4;
+    C.key([ph1, ph2], W3("yorug'lik impulsi", 'световой импульс', 'light pulse'), W3("Ikki ko'zgu orasida boradi-keladi; bir borib kelish — soatning bir 'tiq'i.", 'Бегает между двумя зеркалами; один проход туда-обратно — один «тик» часов.', 'It runs to and fro between two mirrors; one round trip is one tick of the clock.'), { k: 'dot', c: '#f1c40f' });
+    C.key(tr, W3("impuls yo'li", 'путь импульса', 'path of the pulse'), W3("Harakatlanayotgan soatda yorug'lik qiya yo'l bosadi — uzunroq, shuning uchun tiq sekinroq: t = t₀/√(1 − v²/c²).", 'В движущихся часах свет идёт по косой — длиннее, поэтому тик медленнее: t = t₀/√(1 − v²/c²).', 'In the moving clock the light runs on a slant, a longer path, so its tick is slower: t = t₀/√(1 − v²/c²).'));
+    C.key(ghost, W3("tinch holatdagi uzunlik", 'длина в покое', 'length at rest'), W3("Binafsha uzuq chiziq — platformaning tinch holatdagi o'lchami; harakatda u qisqaradi: l = l₀·√(1 − v²/c²).", 'Фиолетовый пунктир — размер платформы в покое; в движении она короче: l = l₀·√(1 − v²/c²).', 'The purple dashed outline is the size of the car at rest; moving, it is shorter: l = l₀·√(1 − v²/c²).'), { k: 'dash', c: '#7a3fc4' });
     const api = { n: 6,
       go(i) { step = i; t = 0; k1 = k2 = 0; trail = []; ghost.clear(); car.scale.x = 1; if (i === 4) { ghost.add(dashed([V3(-1.5, .75, -.62), V3(1.5, .75, -.62), V3(1.5, .75, .62), V3(-1.5, .75, .62), V3(-1.5, .75, -.62)].map(p => p.add(V3(0, 0, RZ))), 0x7a3fc4, 1.6, .15)); } },
       tick(T, dt) {

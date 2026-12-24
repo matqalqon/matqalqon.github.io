@@ -327,6 +327,19 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [ ] yot.10 gallery (Wikimedia Commons answers 429, too many requests, 2026-12-24; retry later): softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
 
+### Work queue (2026-12-24, the teacher's Globallashuv batch: 20 photos, then 4 more)
+- [x] No maps any more: glob2/glob8 flag cards on a table, glob5/glob6 a passport with visa stamps, glob7/glob12 a post office,
+  glob9/glob13 a jigsaw of flags, glob14/glob15 a railway route with big flags (no gears), glob10 a cut-open Aral diorama
+  (not "a swimming pool"); glob1 and glob9 lose their bubble charts.
+- [x] glob1 globe without pinned flags and lag, a compass without letters; glob2 a paper calendar torn page by page; glob3 the
+  airport off the road, its board with each step and "✓ done"; glob4 the UN flag unrolls on opening, no Uzbek flag over the hall,
+  banners for the organisations, euro coins and the full sourced text; glob5 a real container port; glob6 the cash without a loop.
+- [x] Body: the female brief high-waisted and full at the back, slate blue (no purple).
+- [ ] glob11 heritage: a museum with real photos (Commons was rate-limited; try again).
+- [ ] Next subject (the owner, 2026-12-24): *Kompyuter savodxonligi*, a 3D PC builder from the owner's specification and video:
+  the latest parts with prices and what each does, a tutorial with hints, then a test without hints (build freely, used parts
+  leave the list, a Complete button).
+
 ### Work queue (2026-12-24, the teacher's batch 11: YOT, the body, Globallashuv, Physics and three reference videos)
 - [x] YOT 1–12: sky and stick, Russian words, the flag in its medallion, a sharp calendar torn page by page (no pens), the chosen
   region lit and the rest dimmed, a faster election, six more reforms (marked "beyond the lecture" for the teacher), a closer
