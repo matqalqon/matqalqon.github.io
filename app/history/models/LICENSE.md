@@ -29,6 +29,9 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | compass.js | Compass, brass in Victorian style. Glass, copper (its face covered in the page by the events' dial) | Rylae Shylna (risteralline) | https://sketchfab.com/3d-models/compass-brass-in-victorian-style-glass-copper-e31ff1e1715d4fffad5634919c83c6dc |
 | ptab.js | Wooden Table | FlukierJupiter | https://sketchfab.com/3d-models/wooden-table-0dc1c7d6cbab4d74bef7c4f82abf2caf |
 | vroom.js | VINTAGE LIVING ROOM | Oxygen3D | https://sketchfab.com/3d-models/vintage-living-room-5b1e818587aa4a66b726d5a3f8c43736 |
+| dlamp.js | vintage desk lamp | Noah | https://sketchfab.com/3d-models/vintage-desk-lamp-b8e13a49528e4231a0512bb5f18f07e5 |
+| dcup.js | Cup of Coffee | JoeDev | https://sketchfab.com/3d-models/cup-of-coffee-294c5f6a0dc94b808340c0b6654bcae5 |
+| dpen.js | Fountain Pens | Kai Xiang | https://sketchfab.com/3d-models/fountain-pens-48de5fd3726d4792a474cb9781549155 |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 
@@ -48,7 +51,7 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | `earth.js` | the Earth by day, "Blue Marble" (land, ocean, ice) | NASA Visible Earth / Goddard Space Flight Center, via the npm package three-globe (MIT) | public domain (NASA) |
 | `earthnight.js` | the Earth at night (city lights) | NASA Earth Observatory, via three-globe | public domain (NASA) |
 | `flags.js` | every country's flag (250, keyed by ISO alpha-3): the globe, glob.1's council of neighbours | flag-icons by Panayiotis Lipiridis | MIT |
-| `milkyway.js` | the sky round the globe (yot.8): ESO's 360-degree panorama of the Milky Way, resized | ESO/S. Brunier (https://www.eso.org/public/images/eso0932a/, via Wikimedia Commons) | CC BY 4.0 |
+| `milkyway.js` | the sky round the globe (yot.8): ESO's 360-degree panorama of the Milky Way, resized | ESO/S. Brunier (https://www.eso.org/public/images/eso0932a/, via Wikimedia Commons) |
 
 ## Not 3D models: the gallery's pictures (yot10), packed by `tools/history/paint.py`
 

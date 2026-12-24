@@ -446,3 +446,13 @@ The constraints behind most choices:
   "the true picture is whole only when every principle is in", and it is in no other topic.
 - **Alternatives:** the prism bench (built and rejected the same day); a library with books (books are already yot.2).
 - **Expected:** one label at a time (the piece in flight), names printed large on the pieces, a bright room with real furniture.
+
+## History yot.3: real desk objects (2026-12-24)
+- **What:** in `STY.tl.calendar` the lamp, the cup and the pens are now Sketchfab models (CC BY): "vintage desk lamp" (Noah),
+  "Cup of Coffee" (JoeDev) and "Fountain Pens" (Kai Xiang, its backing card hidden). They are packed with gltfpack like the other models.
+  A spot light under the lamp's shade lights the calendar and the notepaper.
+- **Why:** the owner asked for better lamp, cup and pen models, and said the lamp must light what it points at. The ones built from
+  cylinders and lathes looked crude.
+- **Alternatives:** keep the built ones and add detail (still crude); a whole office model (too heavy, and the calendar is the subject).
+- **Expected:** a warm, bright desk where every object is a real model, at about 2.5 MB more for the page.
+

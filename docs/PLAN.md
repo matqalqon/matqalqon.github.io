@@ -303,7 +303,9 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
   is the focus and its text bigger. Done 2026-12-24: the camera stands over the open book, title 58 px and story up to 48 px on the
   page, and the turning page has its texture from the start, so a turn swaps pictures without rebuilding a shader (the flash).
-- [ ] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at.
+- [x] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at. Done 2026-12-24: a real banker's
+  lamp, a real cup of coffee and real fountain pens (Sketchfab, CC BY) on a brighter desk; a spot under the green shade lights the
+  calendar and the notepaper.
 - [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
   beside the flag goes or moves.
 - [x] (one train timeline of 10 stops to the end, 36 m between stops, 2.3 s rides, a real station building, mountains behind the line, signs raised) yot.6 trains: stations further apart and bigger, dates readable, a background; 2-2.5 s smooth ride between stations; trains to the
