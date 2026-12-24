@@ -314,9 +314,13 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
 
 ### Work queue (2026-12-24, the teacher's batch 9)
-- [ ] glob.1: the council and the compass "won't work, too simple": a new design with better models.
-- [ ] Physics, all 30 lectures: models and animations like the teacher's reference (white models, pencil cross-hatching, ink outlines,
-  numbered leader lines, smooth motion); better, more detailed apparatus.
+- [x] glob.1: the council and the compass "won't work, too simple": now a real antique floor globe in a sunlit study (its ball
+  painted with Natural Earth countries, the lit ones in their flags, flag pins at the capitals, the dashed way to the Arabian Sea),
+  and the events' dial inside a real Victorian brass compass, its lid open, the globe and books on the desk.
+- [x] Physics, all 30 lectures, the shared look (`phys_stage.js`): pencil hatching in the shader (white lit faces, diagonal strokes on
+  faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 2.2x) to fill the
+  page, pencil numbers on leader lines with a printed legend, chamfered boxes, a closer camera on the right page.
+- [ ] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference.
 
 ### Work queue (2026-12-24, the teacher's batch 8: 4 photos)
 - [x] glob.1 timeline: pillars again; something else: a brass navigator's compass whose needle swings to each event's mark (`STY.tl.compass`).

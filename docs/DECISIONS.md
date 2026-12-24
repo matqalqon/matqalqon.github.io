@@ -409,3 +409,19 @@ The constraints behind most choices:
   and asked for countries painted in their flags rather than flags on poles, without the blue ring, with a real space background.
 - **Alternatives:** stacking separate storey boxes (looked like toys); a drawn starfield (rejected as not real).
 - **Expected:** a realistic, readable scene; about 7 MB of models, loaded only when the topic opens.
+
+## Physics: a pencil-hatched look for every apparatus (2026-12-24)
+- **What:** a fragment-shader hatching (`hatch()` in `app/physics/phys_stage.js`): strokes in screen space whose density follows the lit
+  brightness; a base board sized to the apparatus; automatic scaling (up to 2.2x) to fill the page; numbered tags drawn as pencil numbers
+  (Caveat, Google Fonts) on SVG leader lines, their names printed as the figure's legend; boxes chamfered (RoundedBoxGeometry).
+- **Why:** the teacher's reference (a white plaster-like apparatus drawn in pencil on an open book) and "too simple, too small,
+  the right page is empty".
+- **Alternatives:** a post-processing sketch filter (costlier on phones, blurs the text); hand-drawn textures per part (no shading).
+- **Expected:** all 30 apparatus share the look at once; per-lecture detail is added next.
+
+## History glob.1: a real globe and a real compass (2026-12-24)
+- **What:** `STY.map.study` (an antique floor globe, Sketchfab CC BY, whose ball is replaced by a sphere painted from Natural Earth, with
+  flags clipped to each lit country) and the compass timeline inside a real Victorian brass compass (Sketchfab CC BY).
+- **Why:** the owner rejected the round council table and the lathe-made compass as too simple.
+- **Alternatives:** a conference-room model (the CC BY ones found were a medieval hall or a plain box); another flat map (too many maps).
+- **Expected:** glob.1 opens on a real object that turns to Central Asia, then the timeline on a real instrument.
