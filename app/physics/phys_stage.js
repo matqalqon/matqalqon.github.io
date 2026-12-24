@@ -119,6 +119,28 @@ function physStage(o) {
   // a tube along points (wires, rods, tracks)
   function tube(pts, r, p = {}) { const c = pts.isCurve ? pts : new THREE.CatmullRomCurve3(pts, !!p.closed, 'catmullrom', p.ten != null ? p.ten : .1);
     const g = new THREE.TubeGeometry(c, p.seg || Math.max(24, (pts.length || 8) * 12), r, p.rs || 10, !!p.closed); const o = sk(g, Object.assign({ ink: false, hull: p.hull != null ? p.hull : Math.max(.01, r * .35) }, p)); o.userData.curve = c; return o; }
+  // ---- small hardware, so an apparatus reads as a real instrument (owner 2026-12-24: "more detailed: screws, housings, cables")
+  // a screw head seen from its axis (default up, y): a low dome with a slot; dir turns it to face +x / -x / +z / -z
+  const STEEL = { c: '#d6d9de', m: .55, r: .35 };
+  function screw(r = .06, dir = 'y', p = {}) { const g = new THREE.Group(); const hd = cyl(r, r * 1.05, r * .55, Object.assign({ seg: 16, ink: false, hull: .008 }, STEEL, p)); hd.position.y = r * .27; g.add(hd);
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(r * 1.7, r * .2, r * .22), new THREE.MeshBasicMaterial({ color: 0x3a3a3a })); sl.position.y = r * .56; sl.rotation.y = Math.random() * Math.PI; g.add(sl);
+    if (dir === 'x') g.rotation.z = -Math.PI / 2; else if (dir === '-x') g.rotation.z = Math.PI / 2; else if (dir === 'z') g.rotation.x = Math.PI / 2; else if (dir === '-z') g.rotation.x = -Math.PI / 2; return g; }
+  // screws at the corners of a w × d face lying at height y (inset k)
+  function screws4(w, d, y, k = .12, r = .05, o = V3()) { const g = new THREE.Group(); for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(at(screw(r), o.x + sx * (w / 2 - k), o.y + y, o.z + sz * (d / 2 - k))); return g; }
+  // a binding post (a terminal): a coloured knurled cap on a brass stud
+  function post(c = '#c0392b', s = 1) { const g = new THREE.Group(); g.add(at(cyl(.05 * s, .05 * s, .12 * s, { c: '#c9a14a', m: .6, r: .3, seg: 12, ink: false, hull: .006 }), 0, .06 * s, 0));
+    g.add(at(cyl(.1 * s, .11 * s, .18 * s, { c, r: .45, seg: 18, thr: 60 }), 0, .21 * s, 0)); g.add(at(cyl(.06 * s, .06 * s, .04 * s, { c: '#c9a14a', m: .6, r: .3, seg: 12, ink: false }), 0, .32 * s, 0)); return g; }
+  // a levelling foot: a threaded stem and a knurled disc
+  function foot(h = .25, r = .14) { const g = new THREE.Group(); g.add(at(cyl(r, r * 1.1, .07, { c: '#3d3f44', r: .5, seg: 20 }), 0, .035, 0)); g.add(at(cyl(.035, .035, h, Object.assign({ seg: 10, ink: false, hull: .006 }, STEEL)), 0, h / 2 + .07, 0));
+    g.add(at(cyl(r * .75, r * .75, .06, { c: '#2f3135', r: .45, seg: 12, thr: 20 }), 0, h * .7, 0)); return g; }
+  // a cable from a to b that sags by `sag` (in G's frame), with a plug at each end
+  function cable(a, b, sag = .4, c = '#c0392b', r = .028) { const m = a.clone().lerp(b, .5); m.y -= sag; const q1 = a.clone().lerp(m, .5), q2 = b.clone().lerp(m, .5); q1.y -= sag * .45; q2.y -= sag * .45;
+    const g = new THREE.Group(); g.add(tube([a, q1, m, q2, b], r, { c, r: .55, seg: 60, rs: 8, hull: .006 })); for (const e of [a, b]) g.add(at(cyl(r * 1.8, r * 1.8, r * 5, { c, seg: 12, ink: false, hull: .006 }), e.x, e.y + r * 2.2, e.z)); return g; }
+  // a knurled knob on a short shaft, facing +z
+  function knob(r = .16, c = '#2f3135') { const g = new THREE.Group(); const k = cyl(r, r, r * .7, { c, r: .45, seg: 24, thr: 20 }); k.rotation.x = Math.PI / 2; k.position.z = r * .35; g.add(k);
+    const mk = new THREE.Mesh(new THREE.BoxGeometry(r * .14, r * .9, .01), new THREE.MeshBasicMaterial({ color: 0xffffff })); mk.position.set(0, r * .4, r * .71); g.add(mk); return g; }
+  // vent slots cut in a housing face (w × h, n slots), facing +z
+  function vents(w, h, n = 6) { const g = new THREE.Group(); for (let i = 0; i < n; i++) { const v = new THREE.Mesh(new THREE.BoxGeometry(w, h / (n * 2.2), .02), new THREE.MeshBasicMaterial({ color: 0x3a3a3a })); v.position.y = (i - (n - 1) / 2) * h / n; g.add(v); } return g; }
   // a spring along y from 0 to 1 (scale.y sets its length)
   function spring(R0, turns, wire, p = {}) { const pts = []; const N = turns * 24; for (let i = 0; i <= N; i++) { const a = i / 24 * Math.PI * 2; pts.push(V3(Math.cos(a) * R0, i / N, Math.sin(a) * R0)); }
     const c = new THREE.CatmullRomCurve3(pts); const g = new THREE.TubeGeometry(c, N * 2, wire, 6, false); return sk(g, Object.assign({ ink: false, c: '#d9dbe0', m: .3, r: .4, hull: wire * .4 }, p)); }
@@ -327,7 +349,7 @@ function physStage(o) {
     // apparatus code works in G's frame: labels given there are moved to the world here
     const labG = (h, p, c) => lab(h, typeof p === 'function' ? () => { const q = p(); return q ? G.localToWorld(q.clone()) : q; } : p && G.localToWorld(p.clone()), c);
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
-    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, box3, cyl, ball, tube, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
+    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
     const mk = APP[sc.a]; A = mk ? mk(ctx) : { go() {} };
     // the apparatus stands on a white base board (owner's reference photo): sized to its parts at the first step, kept clear of the legend
     { api.go(0, 0); G.updateMatrixWorld(true); const mn = V3(1e9, 1e9, 1e9), mx = V3(-1e9, -1e9, -1e9), bb = new THREE.Box3();
@@ -346,7 +368,7 @@ function physStage(o) {
           const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .5), new THREE.MeshBasicMaterial({ map: canvasTex(480, 100, (g, w, h) => { g.fillStyle = '#efe7d2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b2b2b'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#2b2b2b'; g.font = '700 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.lectureNo ? o.lectureNo() : '№ ' + (o.pageNo ? o.pageNo() : ''), w / 2, h / 2 + 2); }), transparent: false }));
           pl.rotation.x = -Math.PI / 2; pl.position.set(W2 - 1.1, TH / 2 + .012, D2 + .05); bd.add(pl);
           G.position.y += TH; } } }
-    HOME = Object.assign({ pos: V3(-1.2, 22.5, 19.5), tgt: V3(2.2, 1.2, .8), min: 8, max: 34 }, A.home || {});
+    HOME = Object.assign({ pos: V3(-1.2, 22.5, 19.5), tgt: V3(2.2, 1.2, .8), min: 6, max: 34 }, A.home || {});   // min 6: the reader can come close to see the screws and cables
     cam.position.copy(HOME.pos); ctl.target.copy(HOME.tgt); fitCam(); const a = cam.aspect, k = a < 1.25 ? clamp(1.25 / a, 1, 1.9) : 1; cam.position.copy(HOME.tgt.clone().add(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(k)));
     // panning stays over the book
     ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, -6, 9), cz = clamp(t.z, -5, 5), cy = clamp(t.y, 0, 5); if (cx !== t.x || cz !== t.z || cy !== t.y) { const d = V3(cx - t.x, cy - t.y, cz - t.z); t.add(d); cam.position.add(d); } });

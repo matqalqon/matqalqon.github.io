@@ -5,11 +5,16 @@
   // M1: a cart on a track pulls a paper tape through a ticker timer (a dot every 0.1 s): equal gaps = uniform motion,
   // growing gaps = acceleration; an x–t graph card draws the motion; finally there and back: path versus displacement.
   APP.track = function (C) {
-    const { G, THREE, V3, box3, cyl, at, arrow, card, axes, curveOn, lab, tx, W3, tween, line } = C;
+    const { G, THREE, V3, box3, cyl, at, arrow, card, axes, curveOn, lab, tx, W3, tween, line, screw, post, foot, cable, knob, vents } = C;
     const X0 = -3.2, X1 = 4.4, TZ = 1.2;
     const rig = new THREE.Group(); G.add(rig);   // the track and all on it (tilts in step 5)
     rig.add(at(box3(9.6, .28, 1.3, { c: '#eceef1' }), .2, .14, TZ));
     rig.add(at(box3(9.6, .1, .12, { c: '#d3d7dd' }), .2, .33, TZ - .45), at(box3(9.6, .1, .12, { c: '#d3d7dd' }), .2, .33, TZ + .45));
+    // the track's hardware: levelling feet under both ends, rubber-faced end stops, the rails screwed down every 1.2
+    for (const x of [-4.4, 4.8]) for (const dz of [-.5, .5]) rig.add(at(foot(.12, .12), x, -.2, TZ + dz));
+    { const st = box3(.22, .42, 1.2, { c: '#7d8590' }); rig.add(at(st, 4.92, .45, TZ)); rig.add(at(box3(.06, .3, .9, { c: '#2f3135', r: .9 }), 4.78, .45, TZ));
+      rig.add(at(screw(.05, 'x'), 5.03, .5, TZ - .4), at(screw(.05, 'x'), 5.03, .5, TZ + .4)); }
+    for (let x = -4.2; x <= 4.7; x += 1.2) for (const dz of [-.45, .45]) rig.add(at(screw(.035), x, .38, TZ + dz));
     // the scale with marks every 1 unit (metres in the caption)
     const scl = C.canvasTex(2048, 128, (g, w, h) => { g.fillStyle = '#fffdf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2b2b'; g.strokeStyle = '#2b2b2b'; g.font = 'bold 44px Georgia, serif'; g.textAlign = 'center';
       for (let i = 0; i <= 40; i++) { const x = 40 + (w - 80) * i / 40; g.lineWidth = i % 5 ? 2 : 4; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, i % 5 ? 30 : 52); g.stroke(); if (i % 5 === 0) g.fillText(String(i / 5), x, 104); } });
@@ -17,11 +22,29 @@
     sm.position.set(.2 + (X0 + X1) / 2 - .6, .3, TZ + 1.0); sm.scale.x = (X1 - X0 + .9) / 9; rig.add(sm);
     const U = (X1 - X0) / 8;   // world units per metre on the scale
     // the ticker timer at the left end
-    const tim = new THREE.Group(); tim.add(at(box3(1.1, .7, 1.1, { c: '#f1e9d6' }), 0, .35, 0)); const ham = box3(.12, .5, .12, { c: '#c0392b' }); ham.position.set(.2, .95, 0); tim.add(ham);
+    // the ticker timer: a housing on a base plate with four screws, vent slots, a name plate; on top a striker arm on a pivot over
+    // a carbon-paper disc; two terminals at the back, cabled to a low-voltage supply (a box with a dial, a switch and a lamp)
+    const tim = new THREE.Group(); tim.add(at(box3(1.3, .08, 1.3, { c: '#5b6068' }), 0, .04, 0)); tim.add(at(box3(1.1, .62, 1.1, { c: '#f1e9d6' }), 0, .39, 0));
+    for (const [x, z] of [[-.55, -.55], [.55, -.55], [-.55, .55], [.55, .55]]) tim.add(at(screw(.04), x, .08, z));
+    tim.add(at(vents(.5, .3, 5), -.15, .4, .56)); tim.add(at(box3(.42, .14, .02, { c: '#c9a14a', m: .5, r: .35, ink: false }), .22, .58, .56));
+    tim.add(at(cyl(.24, .24, .03, { c: '#1d1d1f', r: .6, seg: 28 }), .2, .72, 0));                       // the carbon-paper disc
+    tim.add(at(cyl(.06, .06, .3, { c: '#7d8590', seg: 12 }), -.32, .85, 0));                             // the pivot post
+    const ham = new THREE.Group(); ham.add(at(box3(.66, .07, .12, { c: '#c0392b' }), .25, 0, 0)); ham.add(at(cyl(.04, .03, .16, { c: '#d6d9de', m: .5, seg: 10 }), .52, -.1, 0));
+    ham.position.set(-.3, 1.0, 0); tim.add(ham); ham.userData.y0 = 1.0;
+    tim.add(at(post('#c0392b', .8), -.3, .7, -.42), at(post('#2b2b2b', .8), .05, .7, -.42));
     tim.position.set(X0 - 1.35, .28, TZ); rig.add(tim);
+    const PS = new THREE.Group(); PS.add(at(box3(1.3, .8, .9, { c: '#e9e4d8' }), 0, .4, 0)); PS.add(at(knob(.15), -.25, .45, .45), at(box3(.1, .2, .08, { c: '#2f3135' }), .25, .5, .47));
+    const lamp = C.ball(.06, { c: '#ffb347', e: '#ff8a00', ei: .9 }); lamp.position.set(.42, .62, .45); PS.add(lamp); PS.add(at(vents(.9, .22, 4), 0, .62, -.46));
+    PS.add(at(post('#c0392b', .8), -.3, .8, -.15), at(post('#2b2b2b', .8), .1, .8, -.15)); PS.position.set(-4.3, 0, TZ - 2.4); G.add(PS);
+    G.add(cable(V3(-4.6, 1.05, TZ - 2.55), V3(X0 - 1.65, 1.2, TZ - .42), .55, '#c0392b'), cable(V3(-4.2, 1.05, TZ - 2.55), V3(X0 - 1.3, 1.2, TZ - .42), .5, '#2b2b2b'));
+
     // the cart: a body, four wheels, a stand for the tape
     const cart = new THREE.Group(); cart.add(at(box3(1.3, .45, .9, { c: '#fbfaf5' }), 0, .5, 0));
     for (const [x, z] of [[-.42, -.47], [.42, -.47], [-.42, .47], [.42, .47]]) { const wh = cyl(.2, .2, .12, { c: '#e3e5ea' }); wh.rotation.x = Math.PI / 2; wh.position.set(x, .25, z); cart.add(wh); }
+    cart.add(at(box3(.7, .22, .6, { c: '#9aa0a8' }), .05, .83, 0));                                    // a slotted load on top
+    for (const [x, z] of [[-.25, -.22], [.35, -.22], [-.25, .22], [.35, .22]]) cart.add(at(screw(.035), x, .94, z));
+    for (const [x, z] of [[-.42, -.54], [.42, -.54], [-.42, .54], [.42, .54]]) { const hb = cyl(.07, .07, .04, { c: '#7d8590', seg: 12, ink: false }); hb.rotation.x = Math.PI / 2; hb.position.set(x, .25, z); cart.add(hb); }
+    cart.add(at(cyl(.03, .03, .2, { c: '#d6d9de', m: .5, seg: 8, ink: false }), -.72, .5, 0));        // the hook the tape is clipped to
     rig.add(cart); const ptX = V3(); cart.position.set(X0, .2, TZ);
     // the paper tape from the timer to the cart, and its dots
     const tape = new THREE.Mesh(new THREE.BoxGeometry(1, .012, .34), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .9 })); tape.position.set(0, .43, TZ); rig.add(tape);
@@ -61,13 +84,13 @@
         ax.visible = true; mp.visible = i === 1; va.visible = i === 3 || i === 4; pathL.visible = disp.visible = false; dm.count = 0;
         setTilt(i === 4 ? .05 : 0, Math.min(dur, 900)); plot(); },
       tick(T, dt) {
-        if (mode === 'rest') { cart.position.x = X0; tape.visible = false; dm.count = 0; ham.position.y = .95 + Math.max(0, Math.sin(T * 9)) * .1 * 0; return; }
+        if (mode === 'rest') { cart.position.x = X0; tape.visible = false; dm.count = 0; ham.rotation.z = 0; return; }
         if (pause > 0) { pause -= dt; if (pause <= 0) { t = 0; ticks = []; hist = []; } return; }
         t += dt; const te = tEnd(); if (t >= te) { t = te; pause = 1.6; }
         const x = xOf(t); cart.position.x = X0 + x * U;
         // the timer strikes every 0.1 s
         if (!ticks.length || t - ticks[ticks.length - 1].t >= .1) ticks.push({ t, x });
-        ham.position.y = .95 - (((t * 10) % 1) < .3 ? .12 : 0);
+        ham.rotation.z = (((t * 10) % 1) < .3 ? -.14 : 0);   // the striker taps the disc every 0.1 s
         const tl = cart.position.x - .65 - (tim.position.x + .55); tape.visible = tl > .02; tape.scale.x = Math.max(.01, tl); tape.position.x = tim.position.x + .55 + tl / 2;
         let k = 0; for (const tk of ticks) { const dx = (x - tk.x) * U; const px = tim.position.x + .55 + dx; if (px > cart.position.x - .65 || k >= DOTS) continue; M4.makeTranslation(px, .445, TZ); dm.setMatrixAt(k++, M4); } dm.count = k; dm.instanceMatrix.needsUpdate = true;
         hist.push(t); if (T - plotT > .12) { plotT = T; plot(); }
