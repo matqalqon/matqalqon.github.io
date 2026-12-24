@@ -62,6 +62,15 @@ function histStage(o) {
   // only when a scene asks for it. model(name) gives a fresh copy (people keep their own skeleton, so each can take a pose).
   // a soft room reflected in metal (brass and steel are black without something to reflect); made once, on first use
   let ENV = null; const envMap = () => ENV || (ENV = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture);
+  // the dove of the peace look (glob8): the rigged model's pose baked once into a plain white mesh of length 1, nose along +z
+  // (its skinned mesh and clip did not draw reliably on the map)
+  let DOVEG = null; const DOVEM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5 });
+  const doveGeo = () => DOVEG || (DOVEG = model('dove').then(D => { D.updateMatrixWorld(true); const pos = [], idx = []; let base = 0; const v = new THREE.Vector3();
+    D.traverse(o => { if (!o.isMesh) return; const ga = o.geometry.attributes.position, n = ga.count;
+      for (let k = 0; k < n; k++) { v.fromBufferAttribute(ga, k); if (o.isSkinnedMesh) { o.applyBoneTransform(k, v); v.applyMatrix4(o.bindMatrix.clone().invert()).applyMatrix4(o.matrixWorld); } else v.applyMatrix4(o.matrixWorld); pos.push(v.x, v.y, v.z); }
+      const ix = o.geometry.index; if (ix) for (let k = 0; k < ix.count; k++) idx.push(base + ix.getX(k)); else for (let k = 0; k < n; k++) idx.push(base + k); base += n; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeBoundingBox();
+    const b = g.boundingBox, sz = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.scale(1 / Math.max(sz.x, sz.y, sz.z), 1 / Math.max(sz.x, sz.y, sz.z), 1 / Math.max(sz.x, sz.y, sz.z)); g.computeVertexNormals(); return g; }));
   const GL = new GLTFLoader(); GL.setMeshoptDecoder(MeshoptDecoder); const HM = {}, HA = {};   // HA[name]: the model's animations
   function model(name) {
     if (!HM[name]) HM[name] = new Promise((ok, no) => {
@@ -223,7 +232,7 @@ function histStage(o) {
       // owner 2026-12-23: name the Kokand khanate. It was abolished in 1876 and became Russia's Fergana province, so on a map of a later
       // year the province is named with what it had been (an HTML label: painted on the map it showed twice under the raised regions)
       { const yr = parseInt(sc.era, 10); if (!globe && yr >= 1876 && yr <= 1924 && v.lon0 < 71 && v.lon1 > 73) lab(`<b>${esc(tx({ uz: "Farg'ona viloyati", ru: 'Ферганская область', en: 'Fergana province' }))}</b><br><small>${esc(tx({ uz: "(1876 yilgacha Qo'qon xonligi)", ru: '(до 1876 г. Кокандское ханство)', en: '(the Kokand khanate until 1876)' }))}</small>`, W3(72.8, 42.1, .2), 'place'); }
-      if (L.desk) { const d = new THREE.Mesh(new THREE.PlaneGeometry(w * 3, h * 3), new THREE.MeshStandardMaterial({ map: woodTex('#3e2a1a', '#1d120a'), roughness: .6 })); d.material.map.repeat.set(4, 3); d.rotation.x = -Math.PI / 2; d.position.set(c.x, -.3, -c.y); d.receiveShadow = true; s.add(d); /* .3 under the paper: closer, the desk showed through it when zoomed in */ }
+      if (L.desk) { const d = new THREE.Mesh(new THREE.PlaneGeometry(w * 3, h * 3), new THREE.MeshStandardMaterial({ map: woodTex(...(L.deskC || ['#3e2a1a', '#1d120a'])), roughness: .6 })); d.material.map.repeat.set(4, 3); d.rotation.x = -Math.PI / 2; d.position.set(c.x, -.3, -c.y); d.receiveShadow = true; s.add(d); /* .3 under the paper: closer, the desk showed through it when zoomed in */ }
       if (L.platform) { const r = Math.hypot(w, h) * .56, pf = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.02, 1.4, 96), mat('#0b1a22', { metalness: .8, roughness: .35 })); pf.position.set(c.x, -.72, -c.y); s.add(pf);
         const rim = new THREE.Mesh(new THREE.TorusGeometry(r, .18, 8, 128), new THREE.MeshBasicMaterial({ color: 0x40ffe0 })); rim.rotation.x = Math.PI / 2; rim.position.set(c.x, 0, -c.y); s.add(rim);
         scan = new THREE.Mesh(new THREE.PlaneGeometry(w, .5), new THREE.MeshBasicMaterial({ color: 0x80fff0, transparent: true, opacity: .25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); scan.position.set(c.x, .6, 0); s.add(scan); scan.userData = { z0: -c.y - h / 2, h }; }
@@ -313,6 +322,9 @@ function histStage(o) {
         tween(1100, k => halo.geometry.setDrawRange(0, Math.floor(halo.geometry.index.count * k / 6) * 6), 250 * i + 300); }
       tween(1100, k => geo.setDrawRange(0, Math.floor(n * k / 6) * 6), 250 * i + 300);
       out.dots = [0, 1, 2].map(k => { const d = glowA ? glow('#ffffff', r * 9, .95) : new THREE.Mesh(new THREE.SphereGeometry(r * 2.4, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe6a8 })); d.visible = false; s.add(d); out.parts.push(d); return d; });
+      // the peace look (glob8, owner 2026-12-24: "peace and security are not represented"): a white dove flies each route
+      if (L.doves) doveGeo().then(G => { if (!out.parts.length || !out.parts[0].parent) return;
+        const m = new THREE.Mesh(G, DOVEM), g = new THREE.Group(); m.scale.setScalar(v.fine ? 2.4 : 4.6); m.castShadow = true; g.add(m); g.visible = false; s.add(g); out.parts.push(g); out.dove = g; }).catch(() => {});
       const end = new THREE.Mesh(new THREE.RingGeometry(r * 2, r * 3.2, 32), new THREE.MeshBasicMaterial({ color: L.arcC, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); end.position.copy(pts[pts.length - 1]); if (globe) end.lookAt(0, 0, 0); else end.rotation.x = -Math.PI / 2; s.add(end); out.parts.push(end); out.end = end;
       return out;
     }
@@ -368,7 +380,10 @@ function histStage(o) {
     }
     function tick(t) {
       for (const q of PINS) { const k = (t * .8 + q.lon * .01) % 1; q.ring.scale.setScalar(1 + k * 2.2); q.ring.material.opacity = .7 * (1 - k); if (q.g.userData.spin) q.g.userData.spin.forEach((r, j) => { r.rotation.z = t * (j ? -1.5 : 2); }); }
-      const now = performance.now(); for (const a of ARCS) { if (now < a.t0 || !a.dots) continue; a.dots.forEach((d, k) => { d.visible = true; d.position.copy(a.cur.getPoint(((now - a.t0) / 2400 + a.ph + k / 3) % 1)); }); if (a.end) { const f = ((now - a.t0) / 1200) % 1; a.end.scale.setScalar(1 + f * 1.6); a.end.material.opacity = .8 * (1 - f); } }
+      const now = performance.now(); for (const a of ARCS) { if (a.dove && now >= a.t0) { const u = ((now - a.t0) / 5200 + a.ph) % 1, p = a.cur.getPointAt(u), n2 = a.cur.getPointAt(Math.min(1, u + .01));
+        a.dove.visible = true; a.dove.position.copy(p).add(new THREE.Vector3(0, .6, 0)); a.dove.lookAt(n2.x, n2.y + .6, n2.z); a.dove.rotateZ(Math.sin(now / 700 + a.ph * 6) * .18);
+        a.dots && a.dots.forEach(d => d.visible = false); continue; }
+        if (now < a.t0 || !a.dots) continue; a.dots.forEach((d, k) => { d.visible = true; d.position.copy(a.cur.getPoint(((now - a.t0) / 2400 + a.ph + k / 3) % 1)); }); if (a.end) { const f = ((now - a.t0) / 1200) % 1; a.end.scale.setScalar(1 + f * 1.6); a.end.material.opacity = .8 * (1 - f); } }
       if (clouds) { if (globe) clouds.rotation.y = t * .01; else clouds.position.x += Math.sin(t * .2) * .002; }
       if (globe && L.real) {
         SUNV.value.copy(s.userData.sun.position).normalize().transformDirection(cam.matrixWorldInverse);

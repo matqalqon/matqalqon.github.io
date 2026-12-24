@@ -24,6 +24,7 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | cashb.js | Cash bundle | Vincent.Corleone | https://sketchfab.com/3d-models/cash-bundle-19c1558f1bbb403b943f338a9a70da89 |
 | rtable.js | Conference Round Table OBJ | fabiantasama | https://sketchfab.com/3d-models/conference-round-table-obj-2d06097495ec4d1faf6387ca34555f0a |
 | ochair.js | Office Chair | Schmoldt5000 | https://sketchfab.com/3d-models/office-chair-41e7d38948654233837e6af281403493 |
+| dove.js | Dove Bird Rigged (recoloured white in the page) | FourthGreen | https://sketchfab.com/3d-models/dove-bird-rigged-6b91be2a28fb4404a2d57d5ca98bd4dc |
 | jclass.js | Modular Classroom Preview (simplified) | lazarys | https://sketchfab.com/3d-models/modular-classroom-preview-3ecfa670dbd946ec80b49d7df74ab453 |
 | a320.js | White Airbus A320-200 | Dave Love SketchFab (Tyler_Dave) | https://sketchfab.com/3d-models/white-airbus-a320-200-cf7c3f80fced48d18d6409af66579c62 |
 | chs2.js | CHS2 Electric locomotive | Mozhet_Moroz | https://sketchfab.com/3d-models/chs2-electric-locomotive-8f5ac6be28fb48388ea81968d69eb40c |
