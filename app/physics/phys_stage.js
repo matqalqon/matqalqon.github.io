@@ -451,12 +451,13 @@ function physStage(o) {
   // the reference videos' green banker's lamp stands on the desk behind the book: its warm light falls on the pages (the
   // videos' "then look up": turn the view up to see it)
   function deskLamp(sc0) {
-    model('lamp').then(L => { if (scene !== sc0) return; const b = new THREE.Box3().setFromObject(L), k = 8.5 / (b.max.y - b.min.y); L.scale.setScalar(k);
-      L.position.set(-5 - (b.min.x + b.max.x) / 2 * k, -b.min.y * k, -PD / 2 - 9 - (b.min.z + b.max.z) / 2 * k); L.rotation.y = .25;
+    model('lamp').then(L => { if (scene !== sc0) return; const b = new THREE.Box3().setFromObject(L), k = 7 / (b.max.y - b.min.y); L.scale.setScalar(k);
+      // beside the book, at its far left corner, seen whole (owner 2026-12-24: the lamp's base poked in at the top edge)
+      L.position.set(-PW - 4.2 - (b.min.x + b.max.x) / 2 * k, -b.min.y * k, -PD / 2 + 1.5 - (b.min.z + b.max.z) / 2 * k); L.rotation.y = .9;
       L.traverse(m => { if (m.isMesh && m.material && /green|shade|glass/i.test((m.material.name || '') + (m.name || ''))) { m.material = m.material.clone(); m.material.emissive = col('#1f8a3a'); m.material.emissiveIntensity = .55; m.material.userData.keep = true; } });
       sc0.add(L);
-      const sp = new THREE.SpotLight(0xffe2b0, 60, 40, .75, .6, 1.4); sp.position.set(-5, 7.2, -PD / 2 - 7.4); sp.target.position.set(1, 0, 0); sp.castShadow = false; sc0.add(sp, sp.target);
-      const gl = halo('#ffd98a', 5, .35); gl.position.set(-5, 6.4, -PD / 2 - 8); sc0.add(gl); }).catch(() => {});
+      const sp = new THREE.SpotLight(0xffe2b0, 60, 40, .75, .6, 1.4); sp.position.set(-PW - 3, 6, -PD / 2 + 2.5); sp.target.position.set(1, 0, 0); sp.castShadow = false; sc0.add(sp, sp.target);
+      const gl = halo('#ffd98a', 5, .35); gl.position.set(-PW - 3.4, 5.3, -PD / 2 + 2); sc0.add(gl); }).catch(() => {});
   }
   // owner 2026-12-24 (reference videos): an apparatus first appears as a pencil drawing (its ink lines), then fills in
   function reveal(G, delay = 500) {
