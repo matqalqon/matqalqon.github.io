@@ -65,6 +65,7 @@ for sem, mod in (('s1', S1), ('s2', S2)):
         check(f'{tid}: its apparatus APP.{a} exists', a in NS, a)
         check(f'{tid}: APP.{a} has as many steps as the LAB ({NS.get(a)} vs {len(sc["st"])})', NS.get(a) == len(sc['st']))
         check(f'{tid}: every step has a title and a caption in three languages', all(tri(s['t']) and tri(s['d']) for s in sc['st']))
+        check(f'{tid}: every step has its why-it-happens note in three languages', all(tri(s.get('w')) for s in sc['st']))
         strs = []; walk(t, strs)
         bad = [u for u in (units_ok(s) for s in strs) if u]
         check(f'{tid}: every [unit] is in the build table', not bad, str(bad))

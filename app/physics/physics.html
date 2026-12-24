@@ -66,7 +66,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;color:var(--acc2)}.ctl button.pp{background:var(--acc);color:#fff;border-color:var(--acc);width:46px;height:46px;font-size:17px}
 .ctl button:disabled{opacity:.35}
 .cap .ttl{display:flex;align-items:baseline;gap:8px;min-width:0}.cap .ttl em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:1px;color:#fff;background:var(--acc);border-radius:999px;padding:1px 8px;flex:none}.cap .ttl b{font-size:1.02em;color:#2b2116}
-.cap .txt{font-size:.94em;line-height:1.45;color:#2f3744;max-height:7.5em;overflow:auto}.cap .src{display:block;font-size:.8em;color:var(--mut);margin-top:2px;font-style:italic}
+.cap .txt{font-size:.94em;line-height:1.45;color:#2f3744;max-height:12em;overflow:auto}.cap .why{display:block;margin-top:6px;padding:6px 10px;border-left:3px solid var(--acc);background:#f6f1e4;border-radius:0 8px 8px 0;font-size:.95em;color:#3b4250}.cap .why b{color:var(--acc);margin-right:4px}.cap .src{display:block;font-size:.8em;color:var(--mut);margin-top:2px;font-style:italic}
 .cap .dots{grid-column:1/3;display:flex;gap:4px;justify-content:center;margin-top:4px}.cap .dots b{width:8px;height:8px;border-radius:50%;background:#e1dccf;cursor:pointer}.cap .dots b.on{background:var(--acc);width:20px;border-radius:5px}.cap .dots b.past{background:#d9c49a}
 .none{padding:30px;color:var(--mut)}
 /* quiz */
@@ -151,7 +151,7 @@ const UI = {
   score: W("To'g'ri javoblar", 'Правильных ответов', 'Correct answers'), again: W('Qaytadan', 'Заново', 'Try again'), no3d: W("Bu qurilmada 3D ishlamadi.", 'На этом устройстве 3D не работает.', '3D does not work on this device.'),
   goDr: W("Tajribani ko'rish", 'Смотреть опыт', 'Watch the experiment'), goEx: W('Misollar', 'Примеры', 'Worked examples'), goQz: W('Testni yechish', 'Пройти тест', 'Take the quiz'),
   show: W("Yechimni ko'rsatish", 'Показать решение', 'Show the solution'), hide: W('Yechimni yashirish', 'Скрыть решение', 'Hide the solution'), ans: W('Javob', 'Ответ', 'Answer'),
-  flap: W("Javob varag'i", 'Листок с ответом', 'Answer flap'), lect: W("ma'ruza", 'лекция', 'lecture')
+  whyit: W('Nega shunday?', 'Почему так?', 'Why it happens:'), flap: W("Javob varag'i", 'Листок с ответом', 'Answer flap'), lect: W("ma'ruza", 'лекция', 'lecture')
 };
 const u = k => tx(UI[k]);
 const ST = { c: 0, k: 0, open: ['why'], pg: 0, play: false, quiz: {}, ex: {} };
@@ -200,7 +200,7 @@ const steps = () => TP().sc.st;
 function caption(i) {
   const cap = $('cap'); if (!cap) return; const ss = steps(), s = ss[i] || {};
   cap.querySelector('.ttl').innerHTML = `<em>${esc(u('step'))} ${i + 1} / ${ss.length}</em><b>${esc(tx(s.t))}</b>`;
-  cap.querySelector('.txt').innerHTML = esc(tx(s.d));
+  cap.querySelector('.txt').innerHTML = esc(tx(s.d)) + (s.w ? `<span class="why"><b>${esc(u('whyit'))}</b> ${esc(tx(s.w))}</span>` : '');
   cap.querySelector('.dots').innerHTML = ss.map((_, k) => `<b data-dot="${k}" class="${k === i ? 'on' : k < i ? 'past' : ''}"></b>`).join('');
   cap.querySelector('.bk').disabled = i <= 0; cap.querySelector('.fw').disabled = i >= ss.length - 1;
   document.querySelectorAll('#dsec [data-st]').forEach(b => b.classList.toggle('on', +b.dataset.st === i)); const ob = document.querySelector('#dsec [data-st].on'); if (ob) ob.scrollIntoView({ block: 'nearest' });
