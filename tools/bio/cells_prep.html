@@ -1,0 +1,63 @@
+<!doctype html><html><body><script type="importmap">{"imports":{"three":"http://local/three/build/three.module.js","three/addons/":"http://local/three/examples/jsm/"}}</script>
+<script type="module">
+// Splits a downloaded cell model into its named structures (tools/bio/cells_spec.mjs) and exports one clean GLB, one mesh per
+// structure. Run by tools/bio/cells_prep.py in headless Chromium. #id=<cell>&mode=dump lists the connected pieces instead.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import SPEC from 'http://local/spec.mjs';
+const q = new URLSearchParams(location.hash.slice(1)), id = q.get('id'), mode = q.get('mode') || 'build', S = SPEC[id];
+try {
+const root = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('http://local/raw/' + id + '.glb')).scene;
+if (S.rot) root.rotation.set(...S.rot); root.updateMatrixWorld(true);
+const meshes = []; root.traverse(m => { if (m.isMesh) meshes.push(m); });
+// every triangle in world space, with the connected piece (component) it belongs to
+const T = [];
+meshes.forEach((m, mi) => {
+  let g = m.geometry.clone(); for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+  g.applyMatrix4(m.matrixWorld); if (!g.attributes.normal) g.computeVertexNormals();
+  const w = mergeVertices(new THREE.BufferGeometry().setAttribute('position', g.attributes.position.clone()).setIndex(g.index ? g.index.clone() : null), 1e-5);
+  const wi = w.index.array, n = wi.length / 3, par = new Int32Array(w.attributes.position.count).map((_, i) => i);
+  const f = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; };
+  for (let t = 0; t < n; t++) { const a = f(wi[3 * t]), b = f(wi[3 * t + 1]), c = f(wi[3 * t + 2]); par[b] = a; par[f(c)] = a; }
+  const gi = g.index ? g.index.array : null, P = g.attributes.position, N = g.attributes.normal, comp = new Map();
+  for (let t = 0; t < n; t++) { const r = f(wi[3 * t]); if (!comp.has(r)) comp.set(r, comp.size);
+    const v = [0, 1, 2].map(j => gi ? gi[3 * t + j] : 3 * t + j);
+    T.push({ mi, mat: m.material.name || '', mesh: m.name || '', col: '#' + m.material.color.getHexString(), op: m.material.opacity, ci: comp.get(r),
+      P: v.map(i => new THREE.Vector3().fromBufferAttribute(P, i)), N: v.map(i => new THREE.Vector3().fromBufferAttribute(N, i)) }); }
+});
+const drop = S.drop || (() => false);
+// normalise: centre the kept triangles, longest side = 4 page units
+const box = new THREE.Box3(); T.forEach(t => { t.p = t.P[0].clone().add(t.P[1]).add(t.P[2]).divideScalar(3); });
+const pre = T.filter(t => !drop(t)); pre.forEach(t => t.P.forEach(p => box.expandByPoint(p)));
+const C = box.getCenter(new THREE.Vector3()), SZ = box.getSize(new THREE.Vector3()), K = 4 / Math.max(SZ.x, SZ.y, SZ.z);
+const cs = new Map(); T.forEach(t => { const key = t.mi + ':' + t.ci; let c = cs.get(key); if (!c) { c = { b: new THREE.Box3(), n: 0 }; cs.set(key, c); } t.P.forEach(p => c.b.expandByPoint(p)); c.n++; });
+T.forEach(t => { const c = cs.get(t.mi + ':' + t.ci); t.cc = c.b.getCenter(new THREE.Vector3()).sub(C).multiplyScalar(K); t.cs = c.b.getSize(new THREE.Vector3()).length() * K; t.cn = c.n; t.p.sub(C).multiplyScalar(K); });
+if (S.prep) S.prep(T);
+if (mode === 'dump') {
+  const seen = new Map(); T.forEach(t => { const key = t.mi + ':' + t.ci; if (!seen.has(key)) seen.set(key, [t.mat, t.mesh, t.ci, t.cc.toArray().map(v => +v.toFixed(2)), +t.cs.toFixed(2), t.cn, t.col]); });
+  const want = q.get('mat'); window.OUT = 'box ' + JSON.stringify(SZ.clone().multiplyScalar(K).toArray().map(v => +v.toFixed(2))) + '\n' + JSON.stringify([...seen.values()].filter(r => !want || r[0] === want), null, 0).replace(/\],\[/g, '],\n[');
+} else {
+  const groups = new Map(), add = (k, t, col, op) => { if (!groups.has(k)) groups.set(k, { col, op, P: [], N: [] }); const g = groups.get(k); t.P.forEach(p => g.P.push(...p.clone().sub(C).multiplyScalar(K).toArray())); t.N.forEach(n => g.N.push(...n.toArray())); };
+  for (const t of T) { if (drop(t)) continue; const p = S.parts.find(x => x.test(t));
+    if (p) add(p.k, t, p.col || t.col, p.op); else add('rest~' + (t.mat || t.mi), t, (S.recol || {})[t.mat] || t.col, t.op); }
+  // copies of a structure (the plant model has one chloroplast): moved, turned and scaled copies of its own triangles
+  const orig = {}; for (const c of S.clones || []) if (!orig[c.k]) orig[c.k] = { P: groups.get(c.k).P.slice(), N: groups.get(c.k).N.slice() };
+  for (const c of S.clones || []) { const g = orig[c.k], dst = groups.get(c.k), n = g.P.length / 3, m = new THREE.Vector3(); for (let i = 0; i < n; i++) m.x += g.P[3 * i] / n, m.y += g.P[3 * i + 1] / n, m.z += g.P[3 * i + 2] / n;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(c.rot || [0, 0, 0]))), v = new THREE.Vector3(), to = new THREE.Vector3(...c.to), P = [], N = [];
+    for (let i = 0; i < n; i++) { v.set(g.P[3 * i], g.P[3 * i + 1], g.P[3 * i + 2]).sub(m).multiplyScalar(c.s || 1).applyQuaternion(q).add(to); P.push(v.x, v.y, v.z); v.set(g.N[3 * i], g.N[3 * i + 1], g.N[3 * i + 2]).applyQuaternion(q); N.push(v.x, v.y, v.z); }
+    dst.P.push(...P); dst.N.push(...N); }
+  const out = new THREE.Scene(), names = [];
+  for (const [k, g] of groups) { const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(g.P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.N, 3));
+    // weld by position alone and smooth the normals: the simplifier can then work, and the surfaces get the soft clay shading
+    geo.deleteAttribute('normal'); const wg = mergeVertices(geo, 1e-5); wg.computeVertexNormals();
+    const m = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: g.col, name: k, transparent: g.op < 1, opacity: g.op ?? 1 })); m.name = k; out.add(m); names.push([k, g.P.length / 9]); }
+  const bin = await new GLTFExporter().parseAsync(out, { binary: true });
+  let s = ''; const u = new Uint8Array(bin); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768));
+  window.NAMES = names; window.OUT = btoa(s);
+}
+} catch (e) { window.ERR = String(e && e.stack || e); }
+window.DONE = 1;
+</script></body></html>
