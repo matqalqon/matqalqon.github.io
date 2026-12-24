@@ -137,7 +137,24 @@ for sc, keys in BC.SCENE_LABELS.items():
     for k in keys: check(f'plant part {sc}.{k}: described in uz, ru and en', k in PP.DESC and len(PP.DESC[k]) == 3 and all(x.strip() for x in PP.DESC[k]))
 for sc, v in PP.OV.items(): check(f'scene {sc}: "what is happening" in uz, ru and en', len(v) == 3 and all(x.strip() for x in v))
 for sc, st in PP.STEPS.items(): check(f'scene {sc}: every stage is described', all(k in PP.DESC for k in st))
+# every stage has a label in three languages, and the scene in app/bio/plant_stage.js plays exactly these stages in this order
+PSJ = open(os.path.join(os.path.dirname(MODELS), 'plant_stage.js'), encoding='utf-8').read()
+for sc, st in PP.STEPS.items():
+    check(f'scene {sc}: every stage has a label in uz, ru and en', all(k in BC.LAB and len(BC.LAB[k]) == 3 and all(x.strip() for x in BC.LAB[k]) for k in st))
+    if sc in ('mitosis', 'meiosis'): continue
+    check(f'scene {sc}: plant_stage.js plays the stages of STEPS', '[' + ', '.join(f"'{k}'" for k in st) + ']' in PSJ)
 for f in ['kidneys2', 'breast']: check(f'body close-up {f}.js exists and is credited', os.path.exists(os.path.join(MODELS, 'detail', f + '.js')) and f'`{f}.js`' in LIC)
+# the cell architecture section (content/bio/cells.py): five cells, every text in three languages, each structure built in cells_stage.js
+import content.bio.cells as CL
+tri = lambda v: isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) and x.strip() for x in v)
+CSJ = open(os.path.join(os.path.dirname(MODELS), 'cells_stage.js'), encoding='utf-8').read()
+check('cells: plant, animal, white blood cell, neuron and DNA', [c['id'] for c in CL.CELLS] == ['plant', 'animal', 'wbc', 'neuron', 'dna'])
+check('cells: the page texts in uz, ru and en', all(tri(v) for v in CL.UI.values()))
+for c in CL.CELLS:
+    check(f"cell {c['id']}: name, size, type, where, description and fact in uz, ru and en", all(tri(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')))
+    check(f"cell {c['id']}: every structure in uz, ru and en, none twice", all(tri(t) and tri(d) for _, t, d in c['parts']) and len({k for k, _, _ in c['parts']}) == len(c['parts']))
+    body = CSJ.split(f"    {c['id']}(S, P) {{")[1].split('\n    },')[0] if f"    {c['id']}(S, P) {{" in CSJ else ''
+    check(f"cell {c['id']}: its 3D scene marks every structure", body and all(f"P('{k}'," in body for k, _, _ in c['parts']))
 used = {n for c in BC.COURSES if isinstance(c['topics'], list) for tp in c['topics'] for n in tp.get('real', [])}
 check('plants: every real plant of a topic exists, and every model is used', used == set(P3.MODELS))
 print(nc, 'course texts,', len(BC.COURSES), 'courses,', len(P3.MODELS), 'real plants')

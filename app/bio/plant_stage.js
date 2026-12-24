@@ -80,10 +80,58 @@ function plantStage(lab, opt = {}) {
       A('wall', V3(W / 2, H / 2 - 0.25, D / 2 - 0.1)); A('memb', V3(W / 2 - 0.08, -H / 2 + 0.2, D / 2 - 0.08)); A('vac', V3(0.4, 0.05, 0.4)); A('nuc', env); A('nucl', nucl); A('chl', chl[4].c); A('mito', mit[0].m);
       A('er', V3(-0.5, 0.55, 0.15)); A('golgi', gol); A('ribo', ribF[3]); A('cyto', V3(-1.0, -0.55, 0.5));
       S.userData.cam = { pos: [0.6, 1.3, 4.0], target: [0, 0, 0] };
-      return t => { chl.forEach(o => { const a = o.a + t * 0.3; o.c.position.set((0.98 * Math.cos(a) + 0.12) * o.r, 0.58 * Math.sin(a) * o.r, o.z); o.c.rotation.set(0.3, a, a * 0.5); });
-        mit.forEach(o => { const a = o.a - t * 0.18; o.m.position.set(0.92 * Math.cos(a), 0.52 * Math.sin(a), o.z); o.m.rotation.set(a, 0, a + 1); });
+      // the cell at work, step by step (STEPS.cell in content/bio/plant_parts.py): each step lights its organelle and moves
+      // the real cargo — mRNA out of a nuclear pore, a protein vesicle ER -> Golgi -> membrane, light into a chloroplast and
+      // sugar out, sugar into a mitochondrion and ATP out, water into the vacuole (turgor), then the streaming cytoplasm
+      const P = ['c_wall', 'c_nuc', 'c_prot', 'c_photo', 'c_resp', 'c_vac', 'c_stream'], at0 = [0, 0.14, 0.28, 0.43, 0.57, 0.71, 0.85];
+      S.userData.steps = P; S.userData.at = at0; S.userData.dur = 42;
+      const tag = (txt, col, h) => { const tx = ctex(256, 96, (g, w, hh) => { g.font = '700 54px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.lineWidth = 10; g.strokeStyle = '#ffffff'; g.strokeText(txt, w / 2, hh / 2); g.fillStyle = col; g.fillText(txt, w / 2, hh / 2); });
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthTest: false })); sp.scale.set(h * 2.67, h, 1); sp.renderOrder = 5; sp.visible = false; S.add(sp); return sp; };
+      const glow = (o, col) => { const ms = []; o.traverse(x => { if (x.material && x.material.emissive) ms.push(x.material); }); const c = new THREE.Color(col); return k => ms.forEach(m => { m.emissive.copy(c); m.emissiveIntensity = k; }); };
+      const gWall = glow(wall, '#5fbf3a'), gMem = glow(mem, '#ffffff'), gNuc = glow(env, '#b48cff'), gEr = glow(er, '#ff7fb0'), gGol = glow(gol, '#ffcc33'), gVac = glow(vac, '#3fa9f5');
+      const mrna = []; const rnaM = M('#e63946', { roughness: 0.3 }); for (let i = 0; i < 7; i++) { const b = sph(0.03, rnaM, 10); b.visible = false; S.add(b); mrna.push(b); }
+      const ves = sph(0.085, M('#f2c14e', { roughness: 0.2, clearcoat: 1 }), 14); ves.visible = false; S.add(ves);
+      const ray = lines('#ffd23f'); ray.material.opacity = 0.9; ray.visible = false; S.add(ray);
+      const sug = [0, 1, 2].map(() => tag('C₆H₁₂O₆', '#c77d00', 0.2)), o2 = [0, 1].map(() => tag('O₂', '#1f78b4', 0.19)), atp = [0, 1, 2].map(() => tag(lab('c_atp'), '#d1495b', 0.2)), h2o = [0, 1, 2, 3].map(() => tag('H₂O', '#1f78b4', 0.19));
+      const sp = lines('#2a9d8f'); sp.material.opacity = 0.8; sp.visible = false; S.add(sp);
+      const path = (pts, k) => new THREE.CatmullRomCurve3(pts).getPoint(Math.min(1, Math.max(0, k)));
+      cm.emissive.set('#7cff6b'); const c4m = cm.clone(); chl[4].c.children[0].material = c4m;
+      const NUC = V3(-0.86, 0.22, 0.12), w = V3(); let ca = 0, ma = 0, last = 0;
+      return t => { const dt = Math.min(0.1, Math.max(0, t - last)); last = t; const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.35 + 0.35 * Math.sin(t * 4);
+        // streaming: the chloroplasts and mitochondria ride the cytoplasm; much faster in the last step
+        const fast = ph === 6 ? 1 + 4 * ease(seg(k, 0, 0.25)) : 1; ca += dt * 0.3 * fast; ma -= dt * 0.18 * fast;
+        chl.forEach(o => { const a = o.a + ca; o.c.position.set((0.98 * Math.cos(a) + 0.12) * o.r, 0.58 * Math.sin(a) * o.r, o.z); o.c.rotation.set(0.3, a, a * 0.5); });
+        mit.forEach(o => { const a = o.a + ma; o.m.position.set(0.92 * Math.cos(a), 0.52 * Math.sin(a), o.z); o.m.rotation.set(a, 0, a + 1); });
         ribF.forEach((r, i) => { r.position.x += 0.0008 * Math.sin(t + i); r.position.y += 0.0008 * Math.cos(t * 1.3 + i); });
-        nuc.rotation.y = t * 0.15; vac.scale.x = 0.82 + 0.01 * Math.sin(t * 0.7); };
+        nuc.rotation.y = t * 0.15;
+        gWall(ph === 0 ? pulse : 0); gMem(ph === 0 ? pulse * 0.6 : 0); gNuc(ph === 1 ? pulse : 0); gEr(ph === 2 && k < 0.45 ? pulse : 0); gGol(ph === 2 && k >= 0.35 && k < 0.75 ? pulse : 0); gVac(ph === 5 ? pulse * 0.6 : 0);
+        // 1: an mRNA strand leaves the nucleus through a pore and reaches the ribosomes of the rough ER
+        mrna.forEach((b, i) => { const kk = ease(seg(k, 0.15, 0.85)) - i * 0.03; b.visible = ph === 1 && kk > 0;
+          b.position.copy(path([V3(0, 0, 0), V3(0.2, 0.12, 0.2), V3(0.31, 0.2, 0.2), V3(0.42, 0.32, 0.18)], kk)).add(NUC); });
+        // 2: a protein vesicle buds off the ER, passes through the Golgi stack and fuses with the membrane
+        ves.visible = ph === 2; if (ph === 2) { gol.getWorldPosition(w); S.worldToLocal(w); ves.position.copy(path([V3(-0.5, 0.5, 0.2), V3(-0.45, 0, 0.35), w.clone(), V3(0.2, -0.65, 0.45), V3(0.6, -H / 2 + 0.1, 0.5)], ease(k))); ves.scale.setScalar(k > 0.92 ? 1 - seg(k, 0.92, 1) : 1); }
+        // 3: light falls on a chloroplast; sugar and oxygen come out (6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂)
+        const c3 = chl[4].c.position; ray.visible = ph === 3 && k < 0.85;
+        if (ray.visible) { const pts = []; for (let i = -2; i <= 2; i++) { const s = V3(c3.x + i * 0.08 - 0.3, c3.y + 1.6, c3.z + 0.3); pts.push(s, s.clone().lerp(c3, Math.min(1, k * 3))); } setLines(ray, pts); }
+        cm.emissiveIntensity = ph === 3 ? 0.12 : 0; c4m.emissiveIntensity = ph === 3 ? pulse * 1.4 : 0;
+        sug.forEach((sp, i) => { const kk = seg(k, 0.3 + i * 0.15, 0.6 + i * 0.15); sp.visible = ph === 3 && kk > 0; sp.position.copy(c3).add(V3(0.1 + 0.25 * kk, 0.1 + 0.35 * kk, 0.15)); sp.material.opacity = 1 - seg(kk, 0.8, 1); });
+        o2.forEach((sp, i) => { const kk = seg(k, 0.35 + i * 0.2, 0.75 + i * 0.2); sp.visible = ph === 3 && kk > 0; sp.position.copy(c3).add(V3(-0.2 - 0.3 * kk, 0.15 + 0.4 * kk, 0.2)); });
+        // 4: sugar enters a mitochondrion and the energy comes out as ATP
+        const m0 = mit[0].m.position; mo.emissive.set('#ff9a3c'); mo.emissiveIntensity = ph === 4 ? pulse : 0;
+        if (ph === 4) { sug.forEach((sp, i) => { const kk = seg(k, i * 0.12, 0.4 + i * 0.12); sp.visible = kk > 0 && kk < 1; sp.position.copy(m0).add(V3(0.6 * (1 - kk) + 0.05, 0.5 * (1 - kk) + 0.05, 0.15)); sp.material.opacity = 1; });
+          atp.forEach((sp, i) => { const kk = seg(k, 0.45 + i * 0.12, 0.8 + i * 0.12); sp.visible = kk > 0; const a = i * 2.1; sp.position.copy(m0).add(V3(Math.cos(a) * 0.4 * kk, Math.sin(a) * 0.35 * kk + 0.08, 0.2)); }); }
+        else atp.forEach(sp => sp.visible = false);
+        // 5: water comes in by osmosis; the vacuole swells and presses the membrane against the wall (turgor)
+        const sw = ph === 5 ? ease(seg(k, 0.1, 0.7)) : ph === 6 ? 1 - ease(seg(k, 0, 0.3)) : 0;
+        vac.scale.set(0.82 + 0.16 * sw, 0.5 + 0.12 * sw, 0.44 + 0.1 * sw); mem.scale.setScalar(1 + 0.025 * sw);
+        h2o.forEach((sp, i) => { const kk = seg(k, i * 0.12, 0.45 + i * 0.12), a = i * 1.6 + 0.4; sp.visible = ph === 5 && kk > 0 && kk < 1;
+          sp.position.set(0.28 + Math.cos(a) * (1.5 - 1.1 * kk), Math.sin(a) * (0.95 - 0.6 * kk), 0.45); });
+        // 6: arrows of the streaming cytoplasm (cyclosis) around the vacuole
+        sp.visible = ph === 6; if (ph === 6) { const pts = []; for (let i = 0; i < 6; i++) { const a0 = i / 6 * 6.283 + ca, a1 = a0 + 0.5, p0 = V3(1.12 * Math.cos(a0), 0.7 * Math.sin(a0), 0.55), p1 = V3(1.12 * Math.cos(a1), 0.7 * Math.sin(a1), 0.55);
+            const d = p1.clone().sub(p0).normalize(), n = V3(-d.y, d.x, 0).multiplyScalar(0.05); pts.push(p0, p1, p1, p1.clone().sub(d.clone().multiplyScalar(0.08)).add(n), p1, p1.clone().sub(d.clone().multiplyScalar(0.08)).sub(n)); } setLines(sp, pts); }
+        S.userData.step = ph; S.userData.badge = lab(P[ph]); };
     },
     acell(S, A) {
       const mem = sph(1, T('#f6b8c4', 0.28, { roughness: 0.2 }), 40); mem.scale.set(1.35, 0.95, 0.85); S.add(mem);
@@ -136,8 +184,16 @@ function plantStage(lab, opt = {}) {
       const divs = mer.filter((c, i) => c.position.z > 0.3 && i % 5 === 0).map(c => { const w = mesh(new THREE.PlaneGeometry(0.002, 0.11), M('#8e244d')); w.scale.x = 0; w.rotation.y = Math.PI / 2; w.position.set(0, 0, 0.061); c.add(w); return { c, w }; });
       A('epi', front(epi.filter(c => c.position.x < -0.5))); A('stoma', pore); A('guard', gc[1]); A('par', front(par.filter(c => c.position.x > 0 && c.position.y > 0.2))); A('coll', front(coll)); A('scl', front(scl)); A('mer', front(mer.filter(c => c.position.x > -0.2)));
       S.userData.cam = { pos: [0.9, 1.1, 3.4], target: [0, 0, 0] };
-      return t => { const o = 0.5 + 0.5 * Math.sin(t * 0.9); gc[0].position.z = -0.012 - 0.03 * o; gc[1].position.z = 0.012 + 0.03 * o; pore.scale.set(0.35 + 0.75 * o, 0.35 + 0.75 * o, 1);
-        divs.forEach((d, i) => { const u = loop(t * 0.5 + i * 0.37, 1), k = seg(u, 0.2, 0.6); d.c.scale.set(1 + 0.25 * Math.sin(k * Math.PI), 1, 1); d.w.visible = u > 0.45 && u < 0.95; d.w.scale.y = seg(u, 0.45, 0.7); }); };
+      // the tissues one by one (STEPS.tissue), from where they are made to what they do: each lights up in turn
+      const PK = ['t_mer', 't_epi', 't_par', 't_coll', 't_scl'], at0 = [0, 0.2, 0.4, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 32;
+      const hl = [[meM, '#ff4d8d'], [epM, '#9be15d'], [paM, '#7cff6b'], [coM, '#c6f432'], [scM, '#ffb347']]; hl.forEach(([m, c]) => m.emissive.set(c)); gcM.emissive.set('#7cff6b');
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; }); const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        hl.forEach(([m], i) => m.emissiveIntensity = i === ph ? 0.25 + 0.3 * pulse : 0); gcM.emissiveIntensity = ph === 1 ? 0.25 + 0.3 * pulse : 0;
+        // the stoma opens and closes while the skin is shown; the meristem cells divide while it is shown
+        const o = ph === 1 ? 0.5 + 0.5 * Math.sin(t * 1.6) : 0.4; gc[0].position.z = -0.012 - 0.03 * o; gc[1].position.z = 0.012 + 0.03 * o; pore.scale.set(0.35 + 0.75 * o, 0.35 + 0.75 * o, 1);
+        divs.forEach((d, i) => { const v = ph === 0 ? loop(t * 0.5 + i * 0.37, 1) : 0, k = seg(v, 0.2, 0.6); d.c.scale.set(1 + 0.25 * Math.sin(k * Math.PI), 1, 1); d.w.visible = v > 0.45 && v < 0.95; d.w.scale.y = Math.max(0.01, seg(v, 0.45, 0.7)); });
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     xylem(S, A) {
       // a vascular bundle opened lengthwise: on the left the xylem (vessel elements stacked into an open pipe, their walls
@@ -148,7 +204,7 @@ function plantStage(lab, opt = {}) {
         for (let i = 0; i < 160; i++) { const x = rnd() * w, y = rnd() * h; c.fillStyle = 'rgba(150,105,45,.55)'; c.beginPath(); c.ellipse(x, y, 5, 3, 0, 0, 7); c.fill(); c.fillStyle = '#f7e7c0'; c.beginPath(); c.ellipse(x, y, 2.2, 1.2, 0, 0, 7); c.fill(); } });
       wall.wrapS = wall.wrapT = THREE.RepeatWrapping; wall.repeat.set(2, 3);
       const wallM = M('#ffffff', { map: wall, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, roughness: 0.6 });
-      const lig = M('#9c6a2c', { roughness: 0.5, clearcoat: 0.4 });
+      const lig = M('#9c6a2c', { roughness: 0.5, clearcoat: 0.4, emissive: '#ffb347' }), trM = wallM.clone(); trM.emissive.set('#ffd166');
       // vessels: three elements each, end walls dissolved (only a rim left), so the pipe is open
       const vx = [-1.15, -0.72];
       vx.forEach((x, vi) => { const r = 0.19, n = 3, L = H / n;
@@ -161,26 +217,32 @@ function plantStage(lab, opt = {}) {
       // tracheids: long narrow cells with tapered ends, side by side behind the vessels
       for (let k = 0; k < 2; k++) { const x = -0.45 + k * 0.0, z = -0.18 + k * 0.36, prof = [];
         for (let i = 0; i <= 24; i++) { const q = i / 24, rr = 0.075 * Math.min(1, Math.sin(Math.PI * q) * 3); prof.push(new THREE.Vector2(Math.max(0.004, rr), y0 + 0.1 + q * (H - 0.2))); }
-        S.add(at(mesh(new THREE.LatheGeometry(prof, 20), wallM), x, 0, z));
+        S.add(at(mesh(new THREE.LatheGeometry(prof, 20), trM), x, 0, z));
         for (let i = 0; i < 10; i++) put(S, at(mesh(new THREE.TorusGeometry(0.07, 0.008, 6, 20), lig), x, y0 + 0.4 + i * 0.22, z)).rotation.x = Math.PI / 2; }
       // phloem: sieve tubes (living, green-grey) with sieve plates; companion cells beside them
       const plateT = ctex(256, 256, (c, w, h) => { c.fillStyle = '#5f8f3a'; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, 7); c.fill(); c.fillStyle = '#e9f5d8';
         for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) { const x = w / 2 + i * 26 + (j % 2) * 13, y = h / 2 + j * 24; if ((x - w / 2) ** 2 + (y - h / 2) ** 2 < (w / 2 - 16) ** 2) { c.beginPath(); c.arc(x, y, 8, 0, 7); c.fill(); } } });
       const plateM = M('#ffffff', { map: plateT, alphaTest: 0, side: THREE.DoubleSide, roughness: 0.5 });
       const sieveM = M('#b9dc95', { transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false, roughness: 0.35, clearcoat: 0.6 });
-      const plates = [], comps = [];
+      const plates = [], comps = [], compM = M('#7fb24f', { transparent: true, opacity: 0.85, roughness: 0.4, emissive: '#b5ff6b' }); plateM.emissive.set('#9be15d');
       [0.3, 0.82].forEach((x, i) => { const r = 0.16;
         S.add(at(cyl(r, r, H, sieveM, 32, true), x, 0, 0));
         for (let k = 1; k < 4; k++) { const p = mesh(new THREE.CircleGeometry(r, 32), plateM); p.rotation.x = -Math.PI / 2; at(p, x, y0 + k * H / 4, 0); S.add(p); plates.push(p); }
-        for (let k = 0; k < 4; k++) { const yc = y0 + (k + 0.5) * H / 4, cc = cap(0.055, H / 4 - 0.2, M('#7fb24f', { transparent: true, opacity: 0.85, roughness: 0.4 })); at(cc, x + r + 0.06, yc, 0.04); S.add(cc); comps.push(cc);
+        for (let k = 0; k < 4; k++) { const yc = y0 + (k + 0.5) * H / 4, cc = cap(0.055, H / 4 - 0.2, compM); at(cc, x + r + 0.06, yc, 0.04); S.add(cc); comps.push(cc);
           S.add(at(sph(0.035, M('#6a4c93', { roughness: 0.3, clearcoat: 0.5 }), 12), x + r + 0.07, yc + 0.05, 0.085)); }
         for (let k = 0; k < 8; k++) { const s = mesh(new THREE.OctahedronGeometry(0.04), M('#ffb703', { emissive: '#fb8500', emissiveIntensity: 0.35, roughness: 0.2, clearcoat: 1 })); S.add(s); dn.push({ s, x, o: k / 8 + i * 0.07, a: k * 1.7 }); } });
       // the boundary between them: a strip of dividing cambium cells
-      for (let k = 0; k < 9; k++) S.add(at(rbox(0.09, 0.28, 0.22, 0.03, M('#d8e9b0', { roughness: 0.6 })), 0.02, y0 + 0.17 + k * 0.31, 0));
+      const cambM = M('#d8e9b0', { roughness: 0.6, emissive: '#5fd06a' }); for (let k = 0; k < 9; k++) S.add(at(rbox(0.09, 0.28, 0.22, 0.03, cambM), 0.02, y0 + 0.17 + k * 0.31, 0));
       A('xyl', V3(-0.93, -0.75, 0.2)); A('phl', V3(0.56, 1.05, 0.18)); A('sieve', plates[4] || plates[1]); A('comp', comps[2] || comps[0]);
       S.userData.cam = { pos: [1.7, 0.9, 4.2], target: [-0.15, 0, 0] };
-      return t => { up.forEach(o => { const u = loop(t * 0.22 + o.o, 1), a = o.a + t * 1.5; o.d.position.set(o.x + Math.cos(a) * o.r, y0 + H * u, Math.sin(a) * o.r); o.d.visible = u > 0.02 && u < 0.98; });
-        dn.forEach(o => { const u = loop(t * 0.15 + o.o, 1), a = o.a + t; o.s.position.set(o.x + Math.cos(a) * 0.06, -y0 - H * u, Math.sin(a) * 0.06); o.s.rotation.set(t, t * 1.3, 0); o.s.visible = u > 0.02 && u < 0.98; }); };
+      // the bundle part by part (STEPS.xylem): vessels carry water up, tracheids too, sieve tubes carry sugar down, the companion cells run them, the cambium makes new ones
+      const PK = ['x_vessel', 'x_trach', 'x_sieve', 'x_comp', 'x_camb'], at0 = [0, 0.2, 0.4, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 32;
+      return t => { const uu = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (uu >= x) ph = i; }); const pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        [lig, trM, plateM, compM, cambM].forEach((m, i) => m.emissiveIntensity = i === ph ? 0.25 + 0.35 * pulse : 0);
+        up.forEach(o => { const u = loop(t * 0.22 + o.o, 1), a = o.a + t * 1.5; o.d.position.set(o.x + Math.cos(a) * o.r, y0 + H * u, Math.sin(a) * o.r); o.d.visible = (ph === 0 || ph === 1) && u > 0.02 && u < 0.98; });
+        dn.forEach(o => { const u = loop(t * 0.15 + o.o, 1), a = o.a + t; o.s.position.set(o.x + Math.cos(a) * 0.06, -y0 - H * u, Math.sin(a) * 0.06); o.s.rotation.set(t, t * 1.3, 0); o.s.visible = (ph === 2 || ph === 3) && u > 0.02 && u < 0.98; });
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     root(S, A) {
       // one root tip, as under a microscope: cap, dividing cells, stretching cells, root hairs, the conducting part with a side root.
@@ -203,7 +265,7 @@ function plantStage(lab, opt = {}) {
       const body = mesh(new THREE.LatheGeometry(prof, 48), M('#ffffff', { map: tex, roughness: 0.55, clearcoat: 0.2 })); root.add(body);
       // the central cylinder (xylem and phloem) inside: the cut shows it
       const sp = []; for (let i = 0; i <= 40; i++) { const y = zs.div + 0.1 + i / 40 * (Y1 - zs.div - 0.1), k = Math.min(1, (y - zs.div - 0.1) / 0.25); sp.push(new THREE.Vector2(i ? 0.075 * dome(k) : 0, y)); }
-      root.add(mesh(new THREE.LatheGeometry(sp, 32), M('#d9a93a', { roughness: 0.5 })));
+      const stele = mesh(new THREE.LatheGeometry(sp, 32), M('#d9a93a', { roughness: 0.5, emissive: '#ffb703', emissiveIntensity: 0 })); root.add(stele);
       // the root cap: a translucent hood over the tip that wears away and is renewed
       const cp = []; for (let i = 0; i <= 24; i++) { const y = Y0 - 0.04 + i / 24 * (zs.cap - Y0 + 0.06), k = Math.min(1, (y - Y0 + 0.04) / 0.84); cp.push(new THREE.Vector2(i ? (R + 0.02) * dome(k) : 0, y)); }
       const capM = mesh(new THREE.LatheGeometry(cp, 40), M('#b9784a', { transparent: true, opacity: 0.7, roughness: 0.8, side: THREE.DoubleSide, depthWrite: false })); root.add(capM);
@@ -214,16 +276,32 @@ function plantStage(lab, opt = {}) {
         const d = V3(Math.cos(a), 0, Math.sin(a)), p0 = d.clone().multiplyScalar(R * 0.96).setY(y);
         const h = tube([p0, p0.clone().addScaledVector(d, l * 0.5).setY(y - 0.015), p0.clone().addScaledVector(d, l).setY(y - 0.05 * l)], 0.0055, hairM, 6); root.add(h); hairs.push({ h, a, y, l }); }
       // a side root: it starts inside, at the central cylinder, and breaks out through the cortex
-      root.add(tube([V3(0.04, 0.85, 0), V3(0.26, 0.78, 0.05), V3(0.55, 0.62, 0.1), V3(0.85, 0.42, 0.14)], 0.045, M('#e3cfa6', { roughness: 0.6 }), 24));
+      const latM = M('#e3cfa6', { roughness: 0.6, emissive: '#ff8c42', emissiveIntensity: 0 }); root.add(tube([V3(0.04, 0.85, 0), V3(0.26, 0.78, 0.05), V3(0.55, 0.62, 0.1), V3(0.85, 0.42, 0.14)], 0.045, latM, 24));
       const W = []; for (let i = 0; i < 22; i++) { const d = sph(0.022, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.35 }), 8); root.add(d); const hh = hairs[Math.floor(rnd() * hairs.length)]; W.push({ d, hh, o: rnd() }); }
       const mk = (y, k = 1) => { const o = new THREE.Object3D(); o.position.set(R * 0.72 * k, y, R * 0.72 * k); root.add(o); return o; };
       A('cap', mk(Y0 + 0.06, 0.6)); A('zdiv', mk((zs.cap + zs.div) / 2)); A('zel', mk((zs.div + zs.el) / 2)); A('zabs', hairs.reduce((m, o) => (o.a > 0.3 && o.a < 1.2 && o.l > (m ? m.l : 0)) ? o : m, null).h); A('zcon', mk(1.05));
       S.userData.cam = { pos: [1.2, 0.2, 3.6], target: [0, 0, 0] };
-      return t => {
-        W.forEach(o => { const u = loop(t * 0.35 + o.o, 1), { a, y, l } = o.hh; let r, yy;
+      // the root at work, step by step (STEPS.root): each zone is lit in turn by a glowing sleeve over it
+      const P = ['r_cap', 'r_div', 'r_el', 'r_abs', 'r_con', 'r_lat'], at0 = [0, 0.16, 0.33, 0.5, 0.68, 0.85];
+      S.userData.steps = P; S.userData.at = at0; S.userData.dur = 36;
+      const sleeve = (y0, y1, col) => { const q = []; for (let i = 0; i <= 30; i++) { const y = y0 + i / 30 * (y1 - y0), k = Math.min(1, (y - Y0) / 0.8); q.push(new THREE.Vector2((R + 0.03) * Math.max(0.05, dome(k)), y)); }
+        const m = mesh(new THREE.LatheGeometry(q, 48), M(col, { transparent: true, opacity: 0, emissive: col, emissiveIntensity: 0.6, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; root.add(m); return m; };
+      const sl = [sleeve(Y0 - 0.06, zs.cap, '#ff9f1c'), sleeve(zs.cap, zs.div, '#ff4d6d'), sleeve(zs.div, zs.el, '#ffd166'), sleeve(zs.el, zs.abs, '#4cc9f0')];
+      // growth arrows under the tip (the dividing and stretching cells push the tip down through the soil)
+      const arw = lines('#c1121f'); arw.material.opacity = 0.9; root.add(arw);
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        sl.forEach((m, i) => { m.visible = i === ph; m.material.opacity = 0.14 + 0.14 * pulse; });
+        stele.material.emissiveIntensity = ph === 4 ? 0.25 + 0.4 * pulse : 0; latM.emissiveIntensity = ph === 5 ? 0.3 + 0.5 * pulse : 0;
+        arw.visible = ph === 1 || ph === 2; if (arw.visible) { const y = Y0 - 0.12 - 0.12 * k, pts = []; for (const x of [-0.12, 0, 0.12]) pts.push(V3(x, y + 0.1, 0.3), V3(x, y - 0.1, 0.3), V3(x, y - 0.1, 0.3), V3(x - 0.04, y - 0.05, 0.3), V3(x, y - 0.1, 0.3), V3(x + 0.04, y - 0.05, 0.3)); setLines(arw, pts); }
+        // the stretching cells: the zone grows longer and the tip moves down
+        root.scale.y = ph === 2 ? 1 + 0.06 * ease(k) : 1;
+        W.forEach(o => { const u = ph === 3 ? Math.min(0.69, loop(t * 0.35 + o.o, 1)) : ph === 4 ? 0.7 + 0.3 * loop(t * 0.35 + o.o, 1) : -1, { a, y, l } = o.hh; let r, yy;
+          o.d.visible = u >= 0; if (u < 0) return;
           if (u < 0.45) { r = R + l * (1 - u / 0.45); yy = y; } else if (u < 0.7) { r = R - (R - 0.06) * (u - 0.45) / 0.25; yy = y; } else { r = 0.04; yy = y + (u - 0.7) * 2.6; }
           o.d.position.set(Math.cos(a) * r, yy, Math.sin(a) * r); o.d.visible = yy < Y1 - 0.05; });
-        shed.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.c.position.set(Math.cos(o.a) * (0.16 + u * 0.25), Y0 + 0.08 - u * 0.25, Math.sin(o.a) * (0.16 + u * 0.25)); o.c.material.opacity = 0.8 * (1 - u); }); };
+        shed.forEach(o => { const u = loop(t * 0.3 + o.o, 1); o.c.visible = ph === 0; o.c.position.set(Math.cos(o.a) * (0.16 + u * 0.25), Y0 + 0.08 - u * 0.25, Math.sin(o.a) * (0.16 + u * 0.25)); o.c.material.opacity = 0.8 * (1 - u); });
+        S.userData.step = ph; S.userData.badge = lab(P[ph]); };
     },
     stem(S, A) {
       // a piece of a tree trunk with a wedge cut out: on the cut faces the layers as they look on a real cut
@@ -261,9 +339,23 @@ function plantStage(lab, opt = {}) {
       const pA = (r, a, y) => V3(Math.sin(a) * r, y, Math.cos(a) * r), aT = th0 + thL - 0.3;
       const yT = y0 + Hh; A('bark', pA(1.0, th0 + 0.25, yT - 0.6)); A('bast', pA(0.77, th0 + 0.02, yT - 0.9)); A('camb', pA(0.72, th0 + 0.02, yT - 0.35)); A('wood', pA(0.45, th0 + thL - 0.02, yT - 0.5)); A('pith', V3(0, yT, 0)); A('rings', pA(0.5, th0 + thL * 0.75, yT));
       S.userData.cam = { pos: [2.4, 2.4, 3.0], target: [0, 0, 0] };
-      return t => { W.forEach(o => { const u = loop(t * 0.25 + o.o, 1); o.d.position.copy(pA(o.r, o.a, -Hh / 2 + Hh * u)); });
-        Sg.forEach(o => { const u = loop(t * 0.18 + o.o, 1); o.d.position.copy(pA(o.r, o.a, Hh / 2 - Hh * u)); o.d.rotation.y = t; });
-        camb.material.emissiveIntensity = 0.25 + 0.2 * Math.sin(t * 2); };
+      // the stem at work, step by step (STEPS.stem): bark, water up the wood, sugar down the bast, the cambium, a year's ring
+      const PK = ['st_bark', 'st_water', 'st_sugar', 'st_camb', 'st_rings'], at0 = [0, 0.2, 0.4, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 32;
+      const band = (r0, r1, col) => { const m = mesh(new THREE.RingGeometry(r0, r1, 96, 1, th0 - Math.PI / 2, thL), M(col, { transparent: true, opacity: 0, emissive: col, emissiveIntensity: 0.7, depthWrite: false, side: THREE.DoubleSide }));
+        m.rotation.x = -Math.PI / 2; m.position.y = Hh / 2 + 0.012; m.visible = false; g.add(m); return m; };
+      const bd = [band(rad.bast, rad.bark, '#ff9f1c'), band(rad.pith, rad.wood, '#4cc9f0'), band(rad.camb, rad.bast, '#ffd166'), band(rad.wood - 0.005, rad.camb + 0.01, '#5fd06a')];
+      const ring = band(0.2, 0.215, '#e63946'); ring.material.emissiveIntensity = 1;
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        bd.forEach((m, i) => { m.visible = i === ph; m.material.opacity = 0.25 + 0.25 * pulse; });
+        W.forEach(o => { const v = loop(t * 0.25 + o.o, 1); o.d.visible = ph === 1 || ph === 4; o.d.position.copy(pA(o.r, o.a, -Hh / 2 + Hh * v)); });
+        Sg.forEach(o => { const v = loop(t * 0.18 + o.o, 1); o.d.visible = ph === 2 || ph === 4; o.d.position.copy(pA(o.r, o.a, Hh / 2 - Hh * v)); o.d.rotation.y = t; });
+        camb.material.emissiveIntensity = ph === 3 ? 0.4 + 0.6 * pulse : 0.2;
+        // one ring a year: the cambium lays down wood ring after ring, from the pith outward
+        ring.visible = ph === 4; if (ring.visible) { const n = Math.min(ringsR.length - 1, Math.floor(ease(k) * ringsR.length)), r1 = ringsR[n];
+          ring.scale.setScalar(r1 / 0.215); ring.material.opacity = 0.9; }
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     leaf(S, A) {
       // a block cut out of a leaf: rounded cells with chloroplasts, as under a microscope
@@ -284,10 +376,24 @@ function plantStage(lab, opt = {}) {
       const rays = []; for (let i = 0; i < 5; i++) { const r = cyl(0.015, 0.015, 1.2, T('#ffd166', 0.6, { emissive: '#ffb703', emissiveIntensity: 0.6 }), 6); r.rotation.z = 0.35; at(r, -0.9 + i * 0.4, 1.35, 0); S.add(r); rays.push(r); }
       const gas = []; for (let i = 0; i < 10; i++) { const inn = i % 2 === 0, d = sph(0.035, M(inn ? '#8d99ae' : '#90e0ef', { emissive: inn ? '#000' : '#48cae4', emissiveIntensity: 0.3 }), 8); S.add(d); gas.push({ d, inn, o: i / 10 }); }
       A('upep', V3(-1.0, 0.68, 0.45)); A('pal', V3(-0.7, 0.4, 0.45)); A('spg', V3(-0.6, -0.25, 0.45)); A('vein', vein); A('stoma', V3(0.12, -0.66, 0.1)); A('co2', V3(-0.35, -1.05, 0)); A('o2', V3(0.55, -0.85, 0)); A('sun', rays[1]);
-      S.userData.badge = '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂'; S.userData.cam = { pos: [1.4, 0.9, 3.9], target: [0, 0.05, 0] };
-      return t => { rays.forEach((r, i) => r.material.opacity = 0.35 + 0.3 * Math.sin(t * 2 + i));
-        gas.forEach(o => { const u = loop(t * 0.3 + o.o, 1); if (o.inn) o.d.position.set(0.12 + 0.1 * Math.sin(u * 9), -1.1 + 1.3 * u, 0); else o.d.position.set(0.12 + 0.3 * u, 0.15 - 1.3 * u, 0.05); o.d.visible = u < 0.97; });
-        const op = 0.5 + 0.5 * Math.sin(t * 0.8); gcs[0].position.x = 0.12 - 0.02 - 0.03 * op; gcs[1].position.x = 0.12 + 0.02 + 0.03 * op; };
+      S.userData.cam = { pos: [1.4, 0.9, 3.9], target: [0, 0.05, 0] };
+      // photosynthesis in the leaf, step by step (STEPS.leaf): light, CO₂ in, sugar made and sent to the vein, O₂ and water out, the stoma closes
+      const PK = ['l_light', 'l_co2', 'l_sugar', 'l_o2', 'l_close'], at0 = [0, 0.2, 0.4, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 32; chlM.emissive.set('#7cff6b');
+      const sug = []; for (let i = 0; i < 10; i++) { const d = mesh(new THREE.OctahedronGeometry(0.026), M('#ffb703', { emissive: '#fb8500', emissiveIntensity: 0.5 })); d.visible = false; g.add(d); sug.push({ d, x: -1.1 + i * 0.2, o: i / 10 }); }
+      const wat = []; for (let i = 0; i < 8; i++) { const d = sph(0.022, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.5 }), 8); d.visible = false; g.add(d); wat.push({ d, x: -1.1 + i * 0.25, o: i / 8 }); }
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const lo = at0[ph], hi = ph + 1 < at0.length ? at0[ph + 1] : 1, k = seg(u, lo, hi), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        rays.forEach((r, i) => { r.visible = ph < 4; r.material.opacity = ph === 0 ? 0.55 + 0.35 * Math.sin(t * 3 + i) : 0.3; });
+        chlM.emissiveIntensity = ph === 0 || ph === 2 ? 0.25 + 0.35 * pulse : 0;
+        gas.forEach(o => { const v = loop(t * 0.3 + o.o, 1); if (o.inn) o.d.position.set(0.12 + 0.1 * Math.sin(v * 9), -1.1 + 1.3 * v, 0); else o.d.position.set(0.12 + 0.3 * v, 0.15 - 1.3 * v, 0.05);
+          o.d.visible = v < 0.97 && (o.inn ? ph === 1 || ph === 2 : ph === 3); });
+        // sugar from the palisade cells runs to the phloem of the vein; water comes out of the xylem to the cells
+        sug.forEach(o => { const v = loop(t * 0.35 + o.o, 1); o.d.visible = ph === 2; o.d.position.set(o.x + (0.75 - o.x) * v, 0.3 - 0.55 * v, 0.46); o.d.rotation.y = t; });
+        wat.forEach(o => { const v = loop(t * 0.3 + o.o, 1); o.d.visible = ph === 0 || ph === 3; o.d.position.set(0.75 + (o.x - 0.75) * v, -0.02 + 0.35 * v, 0.46); });
+        // the guard cells: open in light, closed in the last step (heat or night: the leaf keeps its water)
+        const op = ph === 4 ? 1 - ease(seg(k, 0, 0.4)) : 0.7 + 0.3 * Math.sin(t * 0.8); gcs[0].position.x = 0.12 - 0.02 - 0.03 * op; gcs[1].position.x = 0.12 + 0.02 + 0.03 * op;
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     flower(S, A) {
       // a lily-like flower cut lengthwise (as in a textbook): the back half solid, the front half a faint ghost, so the inside reads as part of a whole flower
@@ -332,14 +438,26 @@ function plantStage(lab, opt = {}) {
       const tTip = mk(0, 0, 0);
       A('sep', sep0); A('pet', pets[1] || pets[0]); A('stam', anth[0]); A('stig', stg); A('sty', mk(0.02, 0.8, 0.03)); A('ova', ovl[2]); A('tube', tTip);
       S.userData.cam = { pos: [0.3, 0.42, 1.75], target: [0, 0.12, 0], fit: 0.72 };
-      return t => { const u = loop(t, 10);
-        pol.forEach(o => { const k = seg(u, 0.04 + o.o * 0.18, 0.26 + o.o * 0.18), a = o.a.position; o.p.visible = k > 0 && k < 1 && u < 0.5;
-          o.p.position.set(a.x * (1 - k), a.y + (STY1 + 0.07 - a.y) * k + Math.sin(k * Math.PI) * 0.25, a.z * (1 - k) + 0.02); });
-        const gr = seg(u, 0.42, 0.78); tb.geometry.setDrawRange(0, Math.floor(gr * tb.geometry.index.count / 3) * 3); tb.visible = u > 0.42 && u < 0.97;
+      // from flower to seed, step by step (STEPS.flower): the parts, pollination, the pollen tube, double fertilisation, the ovule becomes a seed
+      const PK = ['f_parts', 'f_pol', 'f_tube', 'f_fert', 'f_seed'], at0 = [0, 0.16, 0.36, 0.6, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 30;
+      const spM = M('#d62828', { emissive: '#ff3b3b', emissiveIntensity: 0.6 }), sperm = [0, 1].map(() => { const q = sph(0.014, spM, 10); q.visible = false; g.add(q); return q; });
+      const ov4 = ovl[4], ovHome = ov4.position.clone(), ovC = ov4.material.color.clone(), seedC = new THREE.Color('#c58b4a'), pM = petM.clone(); pets.forEach(p => p.traverse(x => { if (x.material === petM) x.material = pM; }));
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; }); const k = seg(u, at0[ph], ph < 4 ? at0[ph + 1] : 1);
+        pol.forEach(o => { const kk = seg(u, 0.17 + o.o * 0.1, 0.3 + o.o * 0.1), a = o.a.position; o.p.visible = kk > 0 && kk < 1 && ph === 1;
+          o.p.position.set(a.x * (1 - kk), a.y + (STY1 + 0.07 - a.y) * kk + Math.sin(kk * Math.PI) * 0.25, a.z * (1 - kk) + 0.02); });
+        const gr = ph < 2 ? 0 : ph === 2 ? ease(k) : 1; tb.geometry.setDrawRange(0, Math.floor(gr * tb.geometry.index.count / 3) * 3); tb.visible = ph === 2 || ph === 3;
         tTip.position.copy(curve.getPoint(Math.max(0.15, gr))); tTip.visible = tb.visible;
-        ovl[4].material.emissiveIntensity = u > 0.78 && u < 0.97 ? 0.6 + 0.4 * Math.sin(t * 8) : 0;
+        // two sperm cells run down the tube; at the ovule one meets the egg (-> embryo), the other the central cell (-> endosperm)
+        sperm.forEach((q, i) => { q.visible = ph === 3; if (!q.visible) return; const run = seg(k, 0, 0.55), sp = seg(k, 0.55, 0.85);
+          q.position.copy(curve.getPoint(Math.min(1, run - i * 0.06))); if (sp > 0) q.position.add(V3((i ? 1 : -1) * 0.02 * sp, (i ? 0.02 : -0.02) * sp, 0)); });
+        ov4.material.emissiveIntensity = ph === 3 && k > 0.55 ? 0.6 + 0.4 * Math.sin(t * 8) : 0;
+        // the ovule swells into a seed and turns brown; the ovary grows into the fruit; the petals wilt
+        const gs = ph === 4 ? ease(seg(k, 0, 0.7)) : 0; ov4.scale.set(1 + 0.6 * gs, 1.2 * (1 + 0.6 * gs), 0.6 * (1 + 0.6 * gs)); ov4.material.color.copy(ovC).lerp(seedC, gs);
+        ovW.scale.set(1 + 0.18 * gs, OVK * (1 + 0.12 * gs), 1 + 0.18 * gs); pM.opacity = 1 - 0.7 * gs; pM.transparent = gs > 0;
         anth.forEach((an, i) => an.rotation.z = 1.35 + 0.06 * Math.sin(t * 1.3 + i));
-        pets.forEach((p, i) => p.rotation.x = 0.42 + 0.03 * Math.sin(t * 0.8 + i)); };
+        pets.forEach((p, i) => p.rotation.x = 0.42 + 0.03 * Math.sin(t * 0.8 + i) + 0.5 * gs);
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     seed(S, A) {
       const soil = mesh(new THREE.BoxGeometry(3, 1.4, 1.2), T('#8d6748', 0.35)); at(soil, 0, -0.75, 0); S.add(soil);
@@ -355,10 +473,16 @@ function plantStage(lab, opt = {}) {
       const mR = new THREE.Object3D(), mS = new THREE.Object3D(); sd.add(mR, mS);   // the labels ride on the growing tips
       A('coat', coat[1]); A('cot', cots[0]); A('rad', mR); A('plu', mS);
       S.userData.cam = { pos: [0.8, 0.4, 3.6], target: [0, -0.15, 0] };
-      return t => { const u = loop(t, 10), sw = ease(seg(u, 0.05, 0.2)), r = seg(u, 0.15, 0.5), s = seg(u, 0.45, 0.8), l = ease(seg(u, 0.75, 0.9));
-        coat.forEach((c, i) => c.rotation.z = (i ? -1 : 1) * 0.5 * seg(u, 0.12, 0.25)); sd.scale.setScalar(0.9 + 0.12 * sw);
+      // germination step by step (STEPS.seed): water in, the coat splits, the radicle, the shoot, the first leaves
+      const PK = ['s_swell', 's_coat', 's_rad', 's_sh', 's_leaf'], at0 = [0, 0.16, 0.32, 0.56, 0.8];
+      S.userData.steps = PK; S.userData.at = at0; S.userData.dur = 26;
+      const drops = []; for (let i = 0; i < 10; i++) { const d = sph(0.025, M('#3a86ff', { emissive: '#1d4ed8', emissiveIntensity: 0.4 }), 8); d.visible = false; S.add(d); drops.push({ d, a: i / 10 * 6.283, o: i / 10 }); }
+      return t => { const u = loop(t, S.userData.dur); let ph = 0; at0.forEach((x, i) => { if (u >= x) ph = i; });
+        const sw = ease(seg(u, 0.02, 0.16)), r = seg(u, 0.32, 0.56), s = seg(u, 0.56, 0.8), l = ease(seg(u, 0.8, 0.95));
+        drops.forEach(o => { const v = loop(t * 0.5 + o.o, 1); o.d.visible = ph === 0; o.d.position.set(Math.cos(o.a) * 0.75 * (1 - v), -0.3 + Math.sin(o.a) * 0.45 * (1 - v), 0.3); });
+        coat.forEach((c, i) => c.rotation.z = (i ? -1 : 1) * 0.5 * seg(u, 0.17, 0.3)); sd.scale.setScalar(0.9 + 0.12 * sw);
         rad.geometry.setDrawRange(0, Math.floor(r * rad.geometry.index.count / 3) * 3); rad.visible = r > 0;
-        sh.geometry.setDrawRange(0, Math.floor(s * sh.geometry.index.count / 3) * 3); sh.visible = s > 0; mR.position.copy(rc.getPoint(Math.max(0.05, r))); mR.visible = r > 0.2; mS.position.copy(sc.getPoint(Math.max(0.05, s))); mS.visible = s > 0.2; lv.forEach(x => { x.scale.setScalar(Math.max(0.001, l)); x.visible = l > 0; }); };
+        sh.geometry.setDrawRange(0, Math.floor(s * sh.geometry.index.count / 3) * 3); sh.visible = s > 0; mR.position.copy(rc.getPoint(Math.max(0.05, r))); mR.visible = r > 0.2; mS.position.copy(sc.getPoint(Math.max(0.05, s))); mS.visible = s > 0.2; lv.forEach(x => { x.scale.setScalar(Math.max(0.001, l)); x.visible = l > 0; }); S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     algae(S, A) {
       // Chlamydomonas (one cell, swims with two flagella) above, a Spirogyra filament (ribbon chloroplasts) below
@@ -368,7 +492,7 @@ function plantStage(lab, opt = {}) {
       const chlT = noiseTex('#3d9a3a', '#1f5f1f', 1400);
       const prof = []; for (let k = 0; k <= 20; k++) { const a = Math.PI * (0.38 + 0.62 * k / 20); prof.push(new THREE.Vector2(Math.sin(a) * 0.37, Math.cos(a) * 0.37)); }
       for (let k = 20; k >= 0; k--) { const a = Math.PI * (0.38 + 0.62 * k / 20); prof.push(new THREE.Vector2(Math.max(0.001, Math.sin(a) * 0.37 - 0.09 * Math.sin(Math.PI * k / 20) - 0.02), Math.cos(a) * 0.37 * 0.8)); }
-      const cup = mesh(new THREE.LatheGeometry(prof, 48), M('#ffffff', { map: chlT, side: THREE.DoubleSide, roughness: 0.45 })); cup.scale.set(1, 1.3, 1); ch.add(cup);
+      const cup = mesh(new THREE.LatheGeometry(prof, 48), M('#ffffff', { map: chlT, side: THREE.DoubleSide, roughness: 0.45, emissive: '#7cff6b', emissiveIntensity: 0 })); cup.scale.set(1, 1.3, 1); ch.add(cup);
       const pyr = at(sph(0.075, M('#c9e7a0', { roughness: 0.3, clearcoat: 0.6 }), 16), 0, -0.36, 0); ch.add(pyr);
       const nuc = at(sph(0.1, M('#8e6bbf', { roughness: 0.3, clearcoat: 0.5 }), 20), 0, 0.08, 0); ch.add(nuc); ch.add(at(sph(0.035, M('#5b3f8c'), 10), 0.02, 0.1, 0.06));
       const eye = at(sph(0.045, M('#e63946', { emissive: '#e63946', emissiveIntensity: 0.4 }), 12), 0.3, 0.2, 0.17); eye.scale.set(1, 1.5, 0.5); ch.add(eye);
@@ -390,78 +514,118 @@ function plantStage(lab, opt = {}) {
       put(sp, at(mesh(new THREE.CircleGeometry(0.17, 32), T('#a7d89a', 0.45, { side: THREE.DoubleSide })), 1.2, 0, 0)).rotation.y = Math.PI / 2;
       A('flag', V3(0, 0.95, 0)); A('eye', eye); A('cupc', V3(-0.3, -0.25, 0.25)); A('spir', V3(0.3, -1.1, 0.15));
       S.userData.cam = { pos: [0.6, 0.25, 4.4], target: [0, -0.35, 0] };
-      return t => { ch.position.set(0.45 * Math.sin(t * 0.4), 0.4 + 0.12 * Math.sin(t * 0.8), 0.2 * Math.cos(t * 0.4)); ch.rotation.z = 0.2 * Math.sin(t * 0.4); ch.rotation.y = t * 0.3;
+      // the algae step by step (STEPS.algae): swimming, the eyespot steers to the light, the cup chloroplast, Spirogyra
+      const PK = ['a_swim', 'a_eye', 'a_cup', 'a_spir']; S.userData.steps = PK; S.userData.at = [0, 0.25, 0.5, 0.75]; S.userData.dur = 28;
+      const sun = at(sph(0.16, M('#ffd23f', { emissive: '#ffb703', emissiveIntensity: 1 }), 20), 1.7, 0.75, 0.2); S.add(sun); const sunR = lines('#ffd23f'); sunR.material.opacity = 0.8; S.add(sunR);
+      const pyrM = pyr.material; pyrM.emissive.set('#fff3a0'); ribM.emissive.set('#7cff6b');
+      return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < S.userData.at.length ? S.userData.at[ph + 1] : 1), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        const go = ph === 1 ? ease(seg(k, 0.1, 0.8)) : 0; sun.visible = sunR.visible = ph === 1;
+        if (sun.visible) { const pts = []; for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + t * 0.5; pts.push(V3(1.7 + 0.22 * Math.cos(a), 0.75 + 0.22 * Math.sin(a), 0.2), V3(1.7 + 0.36 * Math.cos(a), 0.75 + 0.36 * Math.sin(a), 0.2)); } setLines(sunR, pts); }
+        ch.position.set(0.45 * Math.sin(t * 0.4) * (1 - go) + 0.9 * go, 0.4 + 0.12 * Math.sin(t * 0.8) + 0.2 * go, 0.2 * Math.cos(t * 0.4) * (1 - go)); ch.rotation.z = 0.2 * Math.sin(t * 0.4) * (1 - go) - 0.9 * go; ch.rotation.y = t * 0.3 * (1 - go);
+        eye.material.emissiveIntensity = ph === 1 ? 0.6 + 0.6 * pulse : 0.3; cup.material.emissiveIntensity = ph === 2 ? 0.2 + 0.3 * pulse : 0; pyrM.emissiveIntensity = ph === 2 ? 0.3 + 0.4 * pulse : 0; ribM.emissiveIntensity = ph === 3 ? 0.2 + 0.35 * pulse : 0;
         const beat = (t * 3) % 1;   // breaststroke: a stiff power stroke backwards, then a curled recovery
         cv.forEach((v, i) => v.scale.setScalar(0.6 + 0.4 * Math.abs(Math.sin(t * 1.2 + i * 1.6))));
         fl.forEach((m, i) => { const s = i ? 1 : -1, pts = [], sw = beat < 0.4 ? beat / 0.4 : 1 - (beat - 0.4) / 0.6, curl = beat < 0.4 ? 0.2 : 1;
           for (let k = 0; k <= 14; k++) { const q = k / 14, a = (0.25 + 2.1 * sw) * q + curl * 1.2 * q * q * (1 - sw);
             pts.push(V3(s * (0.03 + 0.9 * q * Math.sin(0.15 + sw * 1.3) * (1 - 0.3 * curl * q)), 0.56 + 0.9 * q * Math.cos(0.15 + sw * 1.3) - 0.25 * curl * q * q, 0.05 * Math.sin(a))); }
           m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.012, 6); });
-        sp.rotation.x = t * 0.3; };
+        sp.rotation.x = t * 0.3; S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     fungi(S, A) {
       const soil = mesh(new THREE.BoxGeometry(3.2, 1, 1.4), T('#7a5636', 0.35)); at(soil, 0, -0.9, 0); S.add(soil);
       S.add(at(mesh(new THREE.BoxGeometry(3.2, 0.02, 1.4), M('#5c4128')), 0, -0.4, 0));
-      const st = at(cyl(0.12, 0.16, 0.9, M('#f4ead5')), 0, 0.05, 0); S.add(st);
-      const cp = mesh(new THREE.SphereGeometry(0.6, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), M('#9c5a2e')); cp.scale.y = 0.55; at(cp, 0, 0.45, 0); S.add(cp);
-      const under = mesh(new THREE.CircleGeometry(0.6, 32), M('#e9d7b9', { side: THREE.DoubleSide })); under.rotation.x = Math.PI / 2; at(under, 0, 0.449, 0); S.add(under);
-      for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28, gl = mesh(new THREE.PlaneGeometry(0.45, 0.08), M('#d9c09a', { side: THREE.DoubleSide })); gl.position.set(Math.cos(a) * 0.36, 0.41, Math.sin(a) * 0.36); gl.rotation.y = -a; S.add(gl); }
-      for (let i = 0; i < 26; i++) { const a = rnd() * 6.3, r = 0.3 + rnd() * 1.1; S.add(tube([V3(0, -0.4, 0), V3(Math.cos(a) * r * 0.4, -0.55 - rnd() * 0.2, Math.sin(a) * r * 0.3), V3(Math.cos(a) * r, -0.6 - rnd() * 0.6, Math.sin(a) * r * 0.5)], 0.008, M('#fdf8ec'), 12)); }
+      const body = new THREE.Group(); body.position.y = -0.4; S.add(body); const bodyM = M('#f4ead5', { emissive: '#fff3c4', emissiveIntensity: 0 }), capM = M('#9c5a2e', { emissive: '#ff9f5a', emissiveIntensity: 0 });
+      const st = at(cyl(0.12, 0.16, 0.9, bodyM), 0, 0.45, 0); body.add(st);
+      const cp = mesh(new THREE.SphereGeometry(0.6, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), capM); cp.scale.y = 0.55; at(cp, 0, 0.85, 0); body.add(cp);
+      const under = mesh(new THREE.CircleGeometry(0.6, 32), M('#e9d7b9', { side: THREE.DoubleSide })); under.rotation.x = Math.PI / 2; at(under, 0, 0.849, 0); body.add(under);
+      const gillM = M('#d9c09a', { side: THREE.DoubleSide, emissive: '#ffe08a', emissiveIntensity: 0 });
+      for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28, gl = mesh(new THREE.PlaneGeometry(0.45, 0.08), gillM); gl.position.set(Math.cos(a) * 0.36, 0.81, Math.sin(a) * 0.36); gl.rotation.y = -a; body.add(gl); }
+      const hyM = M('#fdf8ec', { emissive: '#ffffff', emissiveIntensity: 0 }), hy = [];
+      for (let i = 0; i < 26; i++) { const a = rnd() * 6.3, r = 0.3 + rnd() * 1.1; hy.push(put(S, tube([V3(0, -0.4, 0), V3(Math.cos(a) * r * 0.4, -0.55 - rnd() * 0.2, Math.sin(a) * r * 0.3), V3(Math.cos(a) * r, -0.6 - rnd() * 0.6, Math.sin(a) * r * 0.5)], 0.008, hyM, 12))); }
       const spo = []; for (let i = 0; i < 24; i++) { const s = sph(0.015, M('#6d4c2f'), 6); S.add(s); spo.push({ s, a: rnd() * 6.3, r: 0.15 + rnd() * 0.4, o: rnd() }); }
       const rock = at(mesh(new THREE.DodecahedronGeometry(0.35), M('#9aa0a6', { flatShading: true })), 1.15, -0.2, 0.2); S.add(rock);
-      for (let i = 0; i < 9; i++) { const p = sph(0.08, M(i % 2 ? '#c5d86d' : '#e9c46a'), 10); p.scale.set(1, 0.35, 1); const a = rnd() * 6.3; p.position.set(1.15 + Math.cos(a) * 0.2, -0.02 + rnd() * 0.12, 0.2 + Math.sin(a) * 0.2 + 0.1); S.add(p); }
+      const lichM = [M('#c5d86d', { emissive: '#d9ff6b', emissiveIntensity: 0 }), M('#e9c46a', { emissive: '#ffd166', emissiveIntensity: 0 })];
+      for (let i = 0; i < 9; i++) { const p = sph(0.08, lichM[i % 2], 10); p.scale.set(1, 0.35, 1); const a = rnd() * 6.3; p.position.set(1.15 + Math.cos(a) * 0.2, -0.02 + rnd() * 0.12, 0.2 + Math.sin(a) * 0.2 + 0.1); S.add(p); }
       A('capf', V3(0.3, 0.7, 0.2)); A('gill', V3(-0.35, 0.4, 0.2)); A('stalk', st); A('myc', V3(-0.9, -0.75, 0.3)); A('lich', V3(1.15, 0.1, 0.35));
       S.userData.cam = { pos: [0.8, 0.9, 4.2], target: [0, 0, 0] };
-      return t => spo.forEach(o => { const u = loop(t * 0.3 + o.o, 1); o.s.position.set(Math.cos(o.a + u) * (o.r + u * 0.6), 0.4 - u * 0.9, Math.sin(o.a + u) * (o.r + u * 0.6)); o.s.visible = u < 0.9; });
+      // the fungus step by step (STEPS.fungi): the mycelium spreads, the fruit body rises, spores fall from the gills, the lichen
+      const PK = ['g_myc', 'g_body', 'g_spore', 'g_lich']; S.userData.steps = PK; S.userData.at = [0, 0.25, 0.5, 0.75]; S.userData.dur = 28;
+      return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < S.userData.at.length ? S.userData.at[ph + 1] : 1), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        const gm = ph === 0 ? ease(seg(k, 0, 0.8)) : 1; hy.forEach((h, i) => h.geometry.setDrawRange(0, Math.floor(Math.min(1, gm * (1.2 - (i % 5) * 0.05)) * h.geometry.index.count / 3) * 3)); hyM.emissiveIntensity = ph === 0 ? 0.3 + 0.4 * pulse : 0;
+        const rise = ph === 0 ? 0 : ph === 1 ? ease(seg(k, 0, 0.7)) : 1; body.scale.set(0.3 + 0.7 * rise, Math.max(0.01, rise), 0.3 + 0.7 * rise); body.visible = rise > 0.01;
+        bodyM.emissiveIntensity = capM.emissiveIntensity = ph === 1 ? 0.15 + 0.25 * pulse : 0; gillM.emissiveIntensity = ph === 2 ? 0.3 + 0.4 * pulse : 0; lichM.forEach(m => m.emissiveIntensity = ph === 3 ? 0.25 + 0.4 * pulse : 0);
+        spo.forEach(o => { const u = loop(t * 0.3 + o.o, 1); o.s.position.set(Math.cos(o.a + u) * (o.r + u * 0.6), 0.4 - u * 0.9, Math.sin(o.a + u) * (o.r + u * 0.6)); o.s.visible = ph === 2 && u < 0.9; });
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     fern(S, A) {
       const rh = tube([V3(-1.2, -0.8, 0), V3(-0.3, -0.85, 0.1), V3(0.4, -0.8, -0.05), V3(1.0, -0.82, 0)], 0.06, M('#7a5230'), 30); S.add(rh);
-      const pin = M('#3f8f35', { side: THREE.DoubleSide }), fronds = [];
+      const pin = M('#3f8f35', { side: THREE.DoubleSide, emissive: '#7cff6b', emissiveIntensity: 0 }), fronds = [], soM = M('#8b4513', { emissive: '#ff9f5a', emissiveIntensity: 0 });
       [[-0.6, 0.3], [-0.2, -0.25], [0.25, 0.4]].forEach(([x, lean], fi) => { const f = new THREE.Group(); f.position.set(x, -0.8, 0); f.rotation.z = lean; S.add(f);
         const pts = [V3(0, 0, 0), V3(0.05, 0.5, 0), V3(0.2, 1.0, 0), V3(0.45, 1.35, 0)]; f.add(tube(pts, 0.018, M('#55802f'), 20)); const c = new THREE.CatmullRomCurve3(pts);
         for (let i = 2; i < 18; i++) { const q = i / 18, p = c.getPoint(q), L = 0.38 * Math.sin(Math.PI * q) + 0.05; [-1, 1].forEach(s => { const b = mesh(new THREE.PlaneGeometry(L, 0.06), pin); b.position.set(p.x + s * L / 2, p.y, p.z); b.rotation.z = s * 0.25; f.add(b);
-          if (fi === 2 && s > 0 && i % 2 === 0) { const so = at(sph(0.018, M('#8b4513'), 6), p.x + L * 0.5, p.y - 0.035, 0.012); f.add(so); fronds.push(so); } }); } });
+          if (fi === 2 && s > 0 && i % 2 === 0) { const so = at(sph(0.018, soM, 6), p.x + L * 0.5, p.y - 0.035, 0.012); f.add(so); fronds.push(so); } }); } });
       const fd = mesh(new THREE.BufferGeometry(), M('#7cb342')); at(fd, 0.8, -0.8, 0.1); S.add(fd);
-      const moss = new THREE.Group(); at(moss, 1.25, -0.85, 0.2); S.add(moss); const caps = [];
+      const moss = new THREE.Group(); at(moss, 1.25, -0.85, 0.2); S.add(moss); const caps = [], capsM = M('#8d6e63', { emissive: '#ffb37a', emissiveIntensity: 0 });
       for (let i = 0; i < 22; i++) { const x = (rnd() - 0.5) * 0.5, z = (rnd() - 0.5) * 0.4, s = cyl(0.005, 0.03, 0.16, M('#4caf50'), 6); s.position.set(x, 0.08, z); moss.add(s);
-        if (i % 4 === 0) { const st = cyl(0.004, 0.004, 0.32, M('#c08b5c'), 5); st.position.set(x, 0.3, z); moss.add(st); const cp = sph(0.025, M('#8d6e63'), 8); cp.scale.y = 1.5; cp.position.set(x, 0.48, z); moss.add(cp); caps.push(cp); } }
+        if (i % 4 === 0) { const st = cyl(0.004, 0.004, 0.32, M('#c08b5c'), 5); st.position.set(x, 0.3, z); moss.add(st); const cp = sph(0.025, capsM, 8); cp.scale.y = 1.5; cp.position.set(x, 0.48, z); moss.add(cp); caps.push(cp); } }
       A('frond', V3(-0.5, 0.2, 0)); A('fidd', fd); A('sori', fronds[2] || V3(0.6, 0.2, 0)); A('rhiz', V3(-0.9, -0.82, 0.05)); A('moss', V3(1.25, -0.72, 0.25)); A('caps', caps[0]);
       S.userData.cam = { pos: [0.4, 0.5, 4.2], target: [0.1, -0.1, 0] };
-      return t => { const u = ease(loop(t, 8) < 0.85 ? seg(loop(t, 8), 0, 0.85) : 1 - seg(loop(t, 8), 0.85, 1)), pts = [];
+      // ferns and mosses step by step (STEPS.fern): the fronds on a rhizome, spores from the sori, a new frond unrolls, the moss and its capsules
+      const PK = ['n_frond', 'n_sori', 'n_fidd', 'n_moss']; S.userData.steps = PK; S.userData.at = [0, 0.25, 0.5, 0.75]; S.userData.dur = 28;
+      const fsp = []; for (let i = 0; i < 18; i++) { const q = sph(0.012, M('#a0522d'), 6); q.visible = false; S.add(q); fsp.push({ q, o: i / 18, a: rnd() * 6.3 }); }
+      return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < S.userData.at.length ? S.userData.at[ph + 1] : 1), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        pin.emissiveIntensity = ph === 0 ? 0.12 + 0.2 * pulse : 0; soM.emissiveIntensity = ph === 1 ? 0.4 + 0.5 * pulse : 0; capsM.emissiveIntensity = ph === 3 ? 0.4 + 0.5 * pulse : 0;
+        fsp.forEach((o, i) => { const v = loop(t * 0.35 + o.o, 1), src = fronds[i % fronds.length]; o.q.visible = ph === 1 && !!src; if (!o.q.visible) return; src.getWorldPosition(o.q.position); S.worldToLocal(o.q.position);
+          o.q.position.add(V3(Math.cos(o.a) * 0.5 * v, -0.9 * v * v + 0.15 * v, Math.sin(o.a) * 0.3 * v)); });
+        const uf = ph === 2 ? ease(seg(k, 0.05, 0.85)) : ph === 3 ? 1 : 0, u = uf, pts = [];
         for (let k = 0; k <= 40; k++) { const q = k / 40, h = 0.9 * q; if (q < u) pts.push(V3(0.02 * Math.sin(q * 3), h, 0)); else { const a = (q - u) * 14, r = 0.12 * (1 - (q - u) / (1 - u + 1e-3)) + 0.01; const b = V3(0, 0.9 * u, 0); pts.push(V3(b.x + r * Math.sin(a), b.y + r * (1 - Math.cos(a)) * 0.9 + 0.001 * k, 0)); } }
-        fd.geometry.dispose(); fd.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 6); caps.forEach((c, i) => c.position.x += 0.0006 * Math.sin(t * 2 + i)); };
+        fd.geometry.dispose(); fd.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.018, 6); caps.forEach((c, i) => c.position.x += 0.0006 * Math.sin(t * 2 + i));
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     pine(S, A) {
       const br = tube([V3(-1.5, -0.2, 0), V3(-0.5, 0.0, 0.05), V3(0.5, 0.15, 0), V3(1.4, 0.35, 0)], 0.05, M('#6d4c2f'), 30); S.add(br);
-      const nm = M('#2e7d32'), c = new THREE.CatmullRomCurve3([V3(-1.5, -0.2, 0), V3(-0.5, 0.0, 0.05), V3(0.5, 0.15, 0), V3(1.4, 0.35, 0)]);
+      const nm = M('#2e7d32', { emissive: '#7cff6b', emissiveIntensity: 0 }), c = new THREE.CatmullRomCurve3([V3(-1.5, -0.2, 0), V3(-0.5, 0.0, 0.05), V3(0.5, 0.15, 0), V3(1.4, 0.35, 0)]);
       for (let i = 0; i < 46; i++) { const p = c.getPoint(0.05 + i / 46 * 0.9), a = i * 2.4; [-0.18, 0.18].forEach(d => { const n = cyl(0.006, 0.004, 0.42, nm, 4); const dir = V3(Math.cos(a) * 0.4, 0.5 + 0.4 * Math.sin(a), Math.sin(a) * 0.6 + d).normalize(); n.position.copy(p).addScaledVector(dir, 0.21); n.quaternion.setFromUnitVectors(V3(0, 1, 0), dir); S.add(n); }); }
-      const cone = new THREE.Group(); at(cone, 0.1, -0.35, 0.15); S.add(cone); const sc = [];
-      for (let i = 0; i < 60; i++) { const q = i / 60, y = -0.45 + q * 0.6, r = 0.2 * Math.sin(Math.PI * (0.15 + q * 0.75)); const s = mesh(new THREE.BoxGeometry(0.11, 0.02, 0.09), M('#8d5a32')); const pv = new THREE.Group(); pv.position.y = y; pv.rotation.y = i * 2.4; s.position.x = r; pv.add(s); cone.add(pv); sc.push(s); }
+      const cone = new THREE.Group(); at(cone, 0.1, -0.35, 0.15); S.add(cone); const sc = [], scM = M('#8d5a32', { emissive: '#ffb37a', emissiveIntensity: 0 });
+      for (let i = 0; i < 60; i++) { const q = i / 60, y = -0.45 + q * 0.6, r = 0.2 * Math.sin(Math.PI * (0.15 + q * 0.75)); const s = mesh(new THREE.BoxGeometry(0.11, 0.02, 0.09), scM); const pv = new THREE.Group(); pv.position.y = y; pv.rotation.y = i * 2.4; s.position.x = r; pv.add(s); cone.add(pv); sc.push(s); }
       cone.add(at(cyl(0.02, 0.02, 0.25, M('#6d4c2f')), 0, 0.2, 0));
       const ws = []; for (let i = 0; i < 5; i++) { const g = new THREE.Group(), sd = sph(0.025, M('#4e342e'), 8), wg = mesh(new THREE.PlaneGeometry(0.12, 0.05), T('#d7b98e', 0.85, { side: THREE.DoubleSide })); wg.position.x = 0.07; g.add(sd, wg); S.add(g); ws.push({ g, o: i / 5 }); }
-      const mc = []; for (let i = 0; i < 6; i++) { const m = cap(0.03, 0.08, M('#f4d35e')); const p = c.getPoint(0.82 + (i % 3) * 0.04); m.position.set(p.x + (i > 2 ? 0.05 : -0.05), p.y + 0.12, p.z + (i % 2 ? 0.06 : -0.06)); S.add(m); mc.push(m); }
+      const mcM = M('#f4d35e', { emissive: '#ffe066', emissiveIntensity: 0 }), mc = []; for (let i = 0; i < 6; i++) { const m = cap(0.03, 0.08, mcM); const p = c.getPoint(0.82 + (i % 3) * 0.04); m.position.set(p.x + (i > 2 ? 0.05 : -0.05), p.y + 0.12, p.z + (i % 2 ? 0.06 : -0.06)); S.add(m); mc.push(m); }
       const pol = []; for (let i = 0; i < 20; i++) { const s = sph(0.012, M('#ffe066', { emissive: '#ffd60a', emissiveIntensity: 0.5 }), 6); S.add(s); pol.push({ s, o: rnd(), m: mc[i % 6] }); }
       A('needle', V3(-0.9, 0.3, 0.2)); A('fcone', cone); A('mcone', mc[0]); A('wseed', ws[0].g);
       S.userData.cam = { pos: [0.4, 0.4, 4.3], target: [0, -0.05, 0] };
-      return t => { const u = loop(t, 10), op = ease(seg(u, 0.1, 0.4)) * (1 - seg(u, 0.92, 1));
+      // a conifer step by step (STEPS.pine): needles, pollen from the male cones, the female cone, winged seeds
+      const PK = ['p_needle', 'p_male', 'p_female', 'p_seed']; S.userData.steps = PK; S.userData.at = [0, 0.25, 0.5, 0.75]; S.userData.dur = 28;
+      return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < S.userData.at.length ? S.userData.at[ph + 1] : 1), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        nm.emissiveIntensity = ph === 0 ? 0.12 + 0.2 * pulse : 0; mcM.emissiveIntensity = ph === 1 ? 0.3 + 0.4 * pulse : 0; scM.emissiveIntensity = ph === 2 ? 0.2 + 0.3 * pulse : 0;
+        const op = ph === 2 ? ease(seg(k, 0.1, 0.6)) : ph === 3 ? 1 : 0, u = ph === 3 ? 0.4 + 0.55 * k : 0;
         sc.forEach(s => s.rotation.z = -0.5 * op);
-        ws.forEach(o => { const k = seg(u, 0.4 + o.o * 0.1, 0.85 + o.o * 0.05); o.g.visible = k > 0 && k < 1; o.g.position.set(0.1 + 0.9 * k + 0.1 * Math.sin(k * 12 + o.o * 6), -0.35 - 1.2 * k, 0.15 + 0.3 * Math.sin(o.o * 6)); o.g.rotation.y = t * 6 + o.o * 6; });
-        pol.forEach(o => { const k = loop(t * 0.3 + o.o, 1); o.s.position.copy(o.m.position).add(V3(-1.2 * k, 0.15 * Math.sin(k * 8) - 0.2 * k, 0.3 * Math.sin(o.o * 9) * k)); o.s.visible = k < 0.9; }); };
+        ws.forEach(o => { const k = ph === 3 ? seg(u, 0.4 + o.o * 0.1, 0.85 + o.o * 0.05) : 0; o.g.visible = k > 0 && k < 1; o.g.position.set(0.1 + 0.9 * k + 0.1 * Math.sin(k * 12 + o.o * 6), -0.35 - 1.2 * k, 0.15 + 0.3 * Math.sin(o.o * 6)); o.g.rotation.y = t * 6 + o.o * 6; });
+        pol.forEach(o => { const k = loop(t * 0.3 + o.o, 1); o.s.position.copy(o.m.position).add(V3(-1.2 * k, 0.15 * Math.sin(k * 8) - 0.2 * k, 0.3 * Math.sin(o.o * 9) * k)); o.s.visible = ph === 1 && k < 0.9; });
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     monodi(S, A) {
+      const grp = { root: [], leaf: [], flow: [] }, tag = (kind, o) => { grp[kind].push(o); return o; };
       const side = (x, mono) => { const g = new THREE.Group(); g.position.x = x; S.add(g);
         g.add(at(mesh(new THREE.BoxGeometry(1.3, 0.02, 0.7), M('#8d6748')), 0, -0.4, 0));
-        if (mono) { for (let i = 0; i < 4; i++) { const l = blade(0.09, 1.1, '#66bb6a', 'par'); l.position.set(-0.08 + i * 0.05, -0.4, 0); l.rotation.set(0, i * 0.8, (i - 1.5) * 0.25); g.add(l); }
-          for (let i = 0; i < 14; i++) { const a = i / 14 * 6.3; g.add(tube([V3(0, -0.4, 0), V3(Math.cos(a) * 0.15, -0.6, Math.sin(a) * 0.1), V3(Math.cos(a) * 0.3, -0.95 - rnd() * 0.15, Math.sin(a) * 0.2)], 0.008, M('#efe0c0'), 10)); }
-          const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const p = blade(0.12, 0.3, '#ffffff'); p.rotation.set(-1.0, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 3 * 6.28; pv.add(p); fl.add(pv); } at(fl, 0, 0.85, 0); g.add(fl); g.add(at(cyl(0.012, 0.012, 1.25, M('#66bb6a')), 0.02, 0.22, 0)); }
-        else { g.add(at(cyl(0.02, 0.025, 0.9, M('#7cb342')), 0, 0.05, 0)); [-1, 1].forEach((s, i) => { const l = blade(0.28, 0.45, '#7cb342', 'net'); l.position.set(0, 0.05 + i * 0.25, 0); l.rotation.set(0, i * 1.2, -s * 1.0); g.add(l); });
-          g.add(tube([V3(0, -0.4, 0), V3(0.02, -0.7, 0), V3(-0.01, -1.1, 0)], 0.04, M('#efe0c0'), 12)); for (let i = 0; i < 6; i++) { const y = -0.5 - i * 0.09, s = i % 2 ? 1 : -1; g.add(tube([V3(0, y, 0), V3(s * 0.12, y - 0.05, 0.03), V3(s * 0.22, y - 0.12, 0.05)], 0.007, M('#efe0c0'), 8)); }
-          const fl = new THREE.Group(); for (let i = 0; i < 5; i++) { const p = blade(0.12, 0.25, '#ffd166'); p.rotation.set(-1.1, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 5 * 6.28; pv.add(p); fl.add(pv); } fl.add(sph(0.06, M('#f4a261'), 10)); at(fl, 0, 0.55, 0); g.add(fl); }
+        if (mono) { for (let i = 0; i < 4; i++) { const l = blade(0.09, 1.1, '#66bb6a', 'par'); l.position.set(-0.08 + i * 0.05, -0.4, 0); l.rotation.set(0, i * 0.8, (i - 1.5) * 0.25); g.add(tag('leaf', l)); }
+          for (let i = 0; i < 14; i++) { const a = i / 14 * 6.3; g.add(tube([V3(0, -0.4, 0), V3(Math.cos(a) * 0.15, -0.6, Math.sin(a) * 0.1), V3(Math.cos(a) * 0.3, -0.95 - rnd() * 0.15, Math.sin(a) * 0.2)], 0.008, M('#efe0c0'), 10)); grp.root.push(g.children[g.children.length - 1]); }
+          const fl = new THREE.Group(); for (let i = 0; i < 3; i++) { const p = blade(0.12, 0.3, '#ffffff'); p.rotation.set(-1.0, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 3 * 6.28; pv.add(p); fl.add(pv); } at(fl, 0, 0.85, 0); g.add(tag('flow', fl)); g.add(at(cyl(0.012, 0.012, 1.25, M('#66bb6a')), 0.02, 0.22, 0)); }
+        else { g.add(at(cyl(0.02, 0.025, 0.9, M('#7cb342')), 0, 0.05, 0)); [-1, 1].forEach((s, i) => { const l = blade(0.28, 0.45, '#7cb342', 'net'); l.position.set(0, 0.05 + i * 0.25, 0); l.rotation.set(0, i * 1.2, -s * 1.0); g.add(tag('leaf', l)); });
+          g.add(tag('root', tube([V3(0, -0.4, 0), V3(0.02, -0.7, 0), V3(-0.01, -1.1, 0)], 0.04, M('#efe0c0'), 12))); for (let i = 0; i < 6; i++) { const y = -0.5 - i * 0.09, s = i % 2 ? 1 : -1; g.add(tag('root', tube([V3(0, y, 0), V3(s * 0.12, y - 0.05, 0.03), V3(s * 0.22, y - 0.12, 0.05)], 0.007, M('#efe0c0'), 8))); }
+          const fl = new THREE.Group(); for (let i = 0; i < 5; i++) { const p = blade(0.12, 0.25, '#ffd166'); p.rotation.set(-1.1, 0, 0); const pv = new THREE.Group(); pv.rotation.y = i / 5 * 6.28; pv.add(p); fl.add(pv); } fl.add(sph(0.06, M('#f4a261'), 10)); at(fl, 0, 0.55, 0); g.add(tag('flow', fl)); }
         return g; };
       const m = side(-0.85, true), d = side(0.85, false);
       A('mono', V3(-0.85, 0.35, 0.1)); A('dico', V3(0.85, 0.2, 0.15)); A('f3', V3(-0.85, 0.9, 0)); A('f5', V3(0.85, 0.6, 0));
       S.userData.cam = { pos: [0, 0.4, 4.5], target: [0, -0.05, 0] };
-      return t => { m.rotation.y = 0.3 * Math.sin(t * 0.4); d.rotation.y = -0.3 * Math.sin(t * 0.4); };
+      // monocots against dicots, feature by feature (STEPS.monodi): roots, leaf veins, flower parts
+      const PK = ['md_root', 'md_leaf', 'md_flow']; S.userData.steps = PK; S.userData.at = [0, 0.34, 0.67]; S.userData.dur = 24;
+      const mats = {}; Object.entries(grp).forEach(([kk, arr]) => { mats[kk] = []; arr.forEach(o => o.traverse(x => { if (x.material && x.material.emissive) { x.material = x.material.clone(); x.material.emissive.set('#ffe066'); mats[kk].push(x.material); } })); });
+      const order = ['root', 'leaf', 'flow'];
+      return t => { const u0 = loop(t, S.userData.dur); let ph = 0; S.userData.at.forEach((x, i) => { if (u0 >= x) ph = i; }); const k = seg(u0, S.userData.at[ph], ph + 1 < S.userData.at.length ? S.userData.at[ph + 1] : 1), pulse = 0.5 + 0.5 * Math.sin(t * 4);
+        order.forEach((kk, i) => mats[kk].forEach(mm => mm.emissiveIntensity = i === ph ? 0.25 + 0.35 * pulse : 0));
+        m.rotation.y = 0.3 * Math.sin(t * 0.4); d.rotation.y = -0.3 * Math.sin(t * 0.4);
+        S.userData.step = ph; S.userData.badge = lab(PK[ph]); };
     },
     dna(S, A) {
       const g = new THREE.Group(); S.add(g); const N = 22, H = 2.6, R = 0.42;

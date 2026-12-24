@@ -694,6 +694,31 @@ async def organs(b):
     await ph.screenshot(path=ROOT + '/.shots/organs-phone.png')
     check('no JavaScript errors (organs, phone)', not errs, str(errs[:3])); await ph.close()
 
+async def cells(b):
+    # the cell architecture section (dist/cells.html): five cells in 3D, a label for every structure, a card in three languages
+    pg = await b.new_page(viewport={'width': 1400, 'height': 860}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto('file://' + ROOT + '/dist/cells.html#neuron', wait_until='domcontentloaded')
+    await pg.wait_for_function("window.CELL3D && CELL3D.v.cur === 'neuron'", timeout=60000)
+    check('cells: the hash opens its cell', await pg.evaluate("CELLX.ST.cell") == 'neuron')
+    for c in ['plant', 'animal', 'wbc', 'neuron', 'dna']:
+        await pg.evaluate(f"CELLX.set('{c}')"); await pg.wait_for_timeout(600)
+        r = await pg.evaluate("[CELL3D.v.parts.slice().sort().join(), CELLX.D.cells.find(c => c.id === CELLX.ST.cell).parts.map(p => p.k).sort().join(), document.querySelectorAll('#stage .lb').length, document.querySelectorAll('#side .pt').length]")
+        check(f'cells: {c} has a 3D part and a label for every structure on its card', r[0] == r[1] and r[2] == r[3] == len(r[1].split(',')), str(r))
+        lab = await pg.evaluate("[...document.querySelectorAll('#stage .lb')].map(e => [e.getBoundingClientRect().x, e.getBoundingClientRect().y, e.offsetWidth, e.offsetHeight])")
+        sb = await (await pg.query_selector('#stage')).bounding_box()
+        check(f'cells: {c} labels stay inside the stage', all(x >= sb['x'] - 1 and y >= sb['y'] - 1 and x + w <= sb['x'] + sb['width'] + 1 and y + h <= sb['y'] + sb['height'] + 1 for x, y, w, h in lab), str(lab[:3]))
+    await pg.click('#menu [data-c="neuron"]'); await pg.wait_for_timeout(600)
+    await pg.click('#side .pt[data-p="term"]'); await pg.wait_for_timeout(300)
+    check('cells: a structure on the card lights its 3D label', await pg.evaluate("document.querySelector('#stage .lb.on')?.dataset.k") == 'term')
+    await pg.click('#stage .lb[data-k="axon"]', force=True); await pg.wait_for_timeout(300)
+    check('cells: a 3D label marks its structure on the card', await pg.evaluate("document.querySelector('#side .pt.on')?.dataset.p") == 'axon')
+    for l, w in [('ru', 'Нейрон'), ('en', 'Neuron'), ('uz', 'Neyron')]:
+        await pg.click(f'#langs [data-l="{l}"]'); await pg.wait_for_timeout(200)
+        check(f'cells: the card and labels in {l}', await pg.inner_text('#side h2') == w and await pg.evaluate("document.querySelector('#stage .lb[data-k=\"axon\"] span').textContent") == {'ru': 'Аксон', 'en': 'Axon', 'uz': 'Akson'}[l])
+    await pg.screenshot(path=ROOT + '/.shots/cells.png')
+    check('no JavaScript errors (cells)', not errs, str(errs[:3])); await pg.close()
+
 async def dental(b):
     # the dentistry section (dist/dental.html): text in three languages, the 3D tooth and jaw, the 2D diagrams, caries, quiz
     pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
@@ -748,7 +773,9 @@ async def dental(b):
     check('dental: touching a part of the 3D tooth names it (owner photo 10)', 'Dentin' in nm and any(x in nm for x in ('Milk (gingiva)', 'Alveolyar suyak')), str(nm))
     await pg.click('#t-implant [data-vt="2"]'); await pg.wait_for_timeout(100)
     check('dental: the 2D tab shows the drawing in every card', await pg.evaluate("[...document.querySelectorAll('figure.anim')].every(f => f.dataset.v === '2') && getComputedStyle(document.querySelector('#t-implant figure.anim > svg')).display !== 'none'"))
-    t1 = await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()"); await pg.wait_for_timeout(600)
+    t1 = await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()")
+    try: await pg.wait_for_function(f"document.querySelector('#t-implant figure.anim > svg').getCurrentTime() > {t1}", timeout=10000)
+    except Exception: pass
     check('dental: the open card\'s 2D picture moves', await pg.evaluate("document.querySelector('#t-implant figure.anim > svg').getCurrentTime()") > t1)
     await pg.click('#t-implant [data-vt="3"]'); await pg.click('[data-s="dis"]'); await pg.click('#d-perio summary'); await pg.click('#d-perio summary'); await pg.wait_for_timeout(200)
     check('dental: one section at a time, ‹ › go through them (owner: no long scrolling page)', await pg.evaluate("document.querySelectorAll('#main section.on').length === 1 && document.querySelector('#main section.on').id === 'dis'"))
@@ -813,8 +840,11 @@ async def biology(b):
     await pg.evaluate("location.hash = '#bot1.2'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]'); await pg.wait_for_timeout(300)
     check('biology: a microscope topic (mitosis) has only the animated diagram', await pg.locator('#stg [data-pv]').count() == 0 and await pg.evaluate("MQDRAW.plant.cur") == 'mitosis')
     check('biology: mitosis lists its 5 stages', await pg.locator('#dsec [data-st]').count() == 5)
-    await pg.click('#dsec [data-st="3"]'); await pg.wait_for_timeout(400)
-    check('biology: a stage pressed jumps the animation there', await pg.evaluate("MQDRAW.plant.step") == 3)
+    await pg.click('#dsec [data-st="3"]')
+    # the step is set by the next frame drawn, which a slow runner can take more than a few hundred ms to draw
+    try: await pg.wait_for_function("MQDRAW.plant.step === 3", timeout=10000)
+    except Exception: pass
+    check('biology: a stage pressed jumps the animation there', await pg.evaluate("MQDRAW.plant.step") == 3, str(await pg.evaluate("MQDRAW.plant.step")))
     await pg.evaluate("location.hash = '#bot2.8'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="th"]'); await pg.wait_for_timeout(200)
     check('biology: Botanika module 2 follows the program (lecture 8: Rosidae, its families first)', 'Rosidae' in await pg.inner_text('#hd') and 'Rosaceae' in await pg.inner_text('#panes'), await pg.inner_text('#hd'))
     await pg.evaluate("location.hash = '#oan.3'"); await pg.wait_for_timeout(200); await pg.click('#missions [data-m="dr"]')
@@ -957,7 +987,7 @@ async def physics(b):
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     await pg.goto(PHYSICS_URL + '#s1.1', wait_until='domcontentloaded'); await pg.wait_for_timeout(500)
     n = await pg.evaluate("PHYS.courses.map(c => c.id + ':' + c.topics.length).join(' ')")
-    check('physics: semester 1 has its 18 lectures', n.startswith('s1:18'), n)
+    check('physics: semester 1 has its 18 lectures and semester 2 its 12', n == 's1:18 s2:12', n)
     bad = await pg.evaluate("PHYS.courses.flatMap(c => c.topics).filter(t => !(t.th.length >= 4 && t.ex.length >= 3 && t.quiz.length >= 5 && t.why.uz && t.why.ru && t.why.en && t.sc && t.sc.st.length)).map(t => t.id)")
     check('physics: every lecture has a why, theory slides, worked examples, a quiz and an apparatus, in three languages', not bad, str(bad))
     check('physics: a lecture opens with "why" alone; missions why, theory, drawing, examples, quiz', await pg.evaluate("[...document.querySelectorAll('#panes .pane')].map(p => p.dataset.m).join() === 'why'")
@@ -1003,6 +1033,7 @@ async def main():
         await body(b)
         await organs(b)
         await dental(b)
+        await cells(b)
         await biology(b)
         await history(b)
         await physics(b)

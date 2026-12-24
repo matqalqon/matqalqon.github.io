@@ -236,9 +236,34 @@ function dentalStage(COL, opt = {}) {
     for (let i = 0; i < 8; i++) for (let j = 0; j < 3; j++) { const t = cyl(0.012, 0.012, 0.1, (i + j) % 3 ? bm : bm2, 0, 6); t.position.set(-0.04 + i * 0.038, 0.03, -0.035 + j * 0.035); g.add(t); }
     return tag(g, 'brush'); }
   function iceCube() { const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2, 3, 3, 3), M('#dff4ff', { transparent: true, opacity: 0.75, roughness: 0.05, clearcoat: 1 })); return tag(m, 'ice'); }
-  // bacteria: chains of round cocci (streptococci), as in plaque
-  function bacteria(n = 5) { const g = new THREE.Group(), mt = M('#8e5cc7', { roughness: 0.45, clearcoat: 0.5 }); for (let i = 0; i < n; i++) { const s = sph(0.017, mt); s.position.set(i * 0.03, 0.008 * Math.sin(i * 1.7), 0.006 * Math.cos(i * 2.3)); g.add(s); } return tag(g, 'bacteria'); }
-  function drop(c, r = 0.025) { const m = sph(r, c, { transparent: true, opacity: 0.8, roughness: 0.05, clearcoat: 1 }); m.scale.y = 1.25; return m; }
+  // bacteria as micrographs show them (owner: "not purple balls"): streptococci are chains of slightly oval cocci, each pair
+  // pinched where it divides, inside a thin slime layer (the plaque matrix); the anaerobes of pulp and gum infections are rods
+  // with a flagellum. Coloured like stained bacteria in a textbook (green-teal), with a bumpy cell wall.
+  const BACT = M('#4fae7e', { roughness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.25, sheen: 1, sheenColor: '#bff5d6', sheenRoughness: 0.5 });
+  const SLIME = M('#d9f2e6', { transparent: true, opacity: 0.28, roughness: 0.15, depthWrite: false });
+  const cellGeo = (() => { const g = new THREE.SphereGeometry(0.019, 24, 16), pa = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i); const k = 1 + 0.045 * Math.sin(v.x * 900) * Math.sin(v.y * 820) * Math.sin(v.z * 760); v.multiplyScalar(k); v.y *= 0.9; v.x *= 1.12; pa.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g; })();
+  function bacteria(n = 5) { const g = new THREE.Group(), pts = [];
+    for (let i = 0; i < n; i++) { const c = new THREE.Mesh(cellGeo, BACT), x = i * 0.036, y = 0.008 * Math.sin(i * 1.7), z = 0.006 * Math.cos(i * 2.3); c.position.set(x, y, z); c.rotation.z = 0.25 * Math.sin(i * 2.1); g.add(c); pts.push(new THREE.Vector3(x, y, z)); }
+    if (n > 1) { const sl = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8 * n, 0.03, 12, false), SLIME); g.add(sl); }
+    return tag(g, 'bacteria'); }
+  const rodGeo = new THREE.CapsuleGeometry(0.011, 0.04, 6, 14); rodGeo.rotateZ(Math.PI / 2);
+  function rod() { const g = new THREE.Group(), b = new THREE.Mesh(rodGeo, BACT); g.add(b);
+    const fl = []; for (let i = 0; i <= 16; i++) fl.push(new THREE.Vector3(-0.03 - i * 0.005, 0.006 * Math.sin(i * 0.9), 0.004 * Math.cos(i * 0.9)));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fl), 24, 0.0018, 5, false), M('#2e6b4c', { roughness: 0.6 })));
+    g.rotation.z = Math.random() * 6.28; return tag(g, 'bacteria'); }
+  // a liquid drop: a real teardrop (lathe), not a ball
+  const dropGeo = (() => { const p = []; for (let i = 0; i <= 16; i++) { const t = i / 16, a = t * Math.PI; p.push(new THREE.Vector2(Math.max(0.0001, Math.sin(a) * (1 - 0.55 * t) * Math.pow(Math.sin(a / 2), 0.6)), 1.25 * Math.cos(a) - 0.2)); } return new THREE.LatheGeometry(p, 20); })();
+  function drop(c, r = 0.025) { const m = new THREE.Mesh(dropGeo, mat(c, { transparent: true, opacity: 0.85, roughness: 0.04, clearcoat: 1, ior: 1.33 })); m.scale.setScalar(r); m.rotation.x = Math.PI; return m; }
+  // ions and hazes are drawn as sprites: an acid is its H⁺ ions, an anaesthetic a soft cloud in the tissue
+  const sprTex = {};
+  function spriteTex(key, draw) { if (sprTex[key]) return sprTex[key]; const c = document.createElement('canvas'); c.width = c.height = 128; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return (sprTex[key] = t); }
+  function ion(txt = 'H⁺', col = '#e63946', size = 0.075) { const t = spriteTex('ion' + txt + col, g => { const gr = g.createRadialGradient(54, 50, 6, 64, 64, 60); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, col); gr.addColorStop(1, col + '00');
+      g.fillStyle = gr; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 54px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = 'rgba(80,0,10,.55)'; g.strokeText(txt, 64, 68); g.fillText(txt, 64, 68); });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.setScalar(size); return s; }
+  function haze(col, size) { const t = spriteTex('haze' + col, g => { const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, col + 'aa'); gr.addColorStop(0.5, col + '55'); gr.addColorStop(1, col + '00'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.userData.base = size; s.scale.setScalar(size); return s; }
   // the implant: a threaded titanium screw (origin at its top), an abutment on it
   function implantScrew() { const g = new THREE.Group(), ti = M('#a7b1bd', { metalness: 0.95, roughness: 0.32 }), pts = [[0, -0.66], [0.04, -0.66], [0.062, -0.6], [0.07, -0.1], [0.08, 0], [0, 0]].map(([x, y]) => new THREE.Vector2(x, y));
     g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 28), ti)); const hp = []; for (let i = 0; i <= 260; i++) { const a = i / 260 * Math.PI * 2 * 10, y = -0.06 - i / 260 * 0.56; hp.push(V3(Math.cos(a) * 0.078, y, Math.sin(a) * 0.078)); }
@@ -322,7 +347,7 @@ function dentalStage(COL, opt = {}) {
     caries(S) { S.userData.T = [4, 4.5, 4, 4.5, 4.5]; const T = one(S), U = T.U; near(S);
       const chains = [[-0.2, 0.5, 0.2], [0.15, 0.52, 0.5], [-0.05, 0.49, -0.3], [0.25, 0.48, 0.1], [-0.28, 0.46, -0.1], [0.05, 0.5, 0.6]].map(([x, y, a]) => { const b = bacteria(4 + (x > 0 ? 1 : 0)); b.position.set(x, y + 0.05, FZ - 0.06 - 0.1 * Math.abs(a)); b.rotation.y = a; T.tf.add(b); b.userData.x0 = x; return b; });
       const sugar = [0, 1, 2].map(i => { const c = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), M('#ffffff', { roughness: 0.4, clearcoat: 0.6 })); tag(c, 'sugar'); c.position.set(-0.15 + i * 0.15, 1.2, FZ - 0.1); T.tf.add(c); return c; });
-      const acid = [0, 1, 2, 3, 4].map(() => { const d = drop('#d4e157', 0.02); tag(d, 'acid'); T.tf.add(d); return d; });
+      const acid = [0, 1, 2, 3, 4].map(() => { const d = ion('H⁺', '#e63946', 0.07); tag(d, 'acid'); T.tf.add(d); return d; });
       return (tt, i, f) => { U.uPlq.value = i === 0 ? ease(f) : 1;
         chains.forEach((b, k) => { b.scale.setScalar(Math.max(0.001, i === 0 ? ease(f * 1.6 - k * 0.1) : 1)); b.position.x = b.userData.x0 + 0.01 * Math.sin(tt * 1.5 + k); b.rotation.z = 0.15 * Math.sin(tt * 2 + k); });
         sugar.forEach((c, k) => { const q = i === 1 ? f : 0; c.visible = i === 1 && q < 0.7; c.position.y = Math.max(0.62, 1.2 - 1.4 * q); c.scale.setScalar(Math.max(0.001, 1 - seg(q, 0.35, 0.7))); c.rotation.set(tt + k, tt * 0.7, 0); });
@@ -332,7 +357,7 @@ function dentalStage(COL, opt = {}) {
         S.userData.badge = i === 1 ? 'pH ' + num((7 - 2 * ease(f)).toFixed(1)) : i === 2 || i === 3 ? 'pH < ' + num('5.5') : ''; }; },
     // ---------------- pulpitis ----------------
     pulpitis(S) { S.userData.T = [4, 4.5, 4.5, 5]; const T = one(S), U = T.U; U.uCar.value = 0.47; U.uCav.value = 1;
-      const tox = [0, 1, 2, 3, 4, 5].map(() => { const d = sph(0.016, '#8e5cc7', { emissive: '#8e5cc7', emissiveIntensity: 0.4 }); tag(d, 'bacteria'); T.tf.add(d); return d; });
+      const tox = [0, 1, 2, 3, 4, 5].map(() => { const d = rod(); T.tf.add(d); return d; });
       const ice = iceCube(); T.tf.add(ice); const rings = [0, 1, 2].map(() => { const r = ringM('#ff3b3b'); T.tf.add(r); return r; });
       return (tt, i, f) => { tox.forEach((d, k) => { const q = loop(tt * 0.6 + k / 6, 1); d.visible = i <= 1; d.position.set(-0.08 + 0.032 * k + 0.02 * Math.sin(tt + k), 0.33 - 0.12 * q, FZ + 0.01); });
         U.uPulse.value = 0.5 + 0.5 * Math.sin(tt * (i === 3 ? 9 : 5)); U.uPulp.value = i === 0 ? 0 : i === 1 ? ease(f) : 1; U.uDead.value = i === 3 ? 0.3 * ease(f) : 0;
@@ -342,7 +367,7 @@ function dentalStage(COL, opt = {}) {
         S.userData.badge = i === 2 ? (touch ? '⚡ 1–2 s' : '❄️') : i === 3 ? '🌙 ⚡⚡⚡' : ''; }; },
     // ---------------- an abscess at the root tip ----------------
     abscess(S) { S.userData.T = [3.5, 4, 4.5, 4.5, 4.5]; const T = one(S), U = T.U, G = T.G; U.uCar.value = 0.55; U.uCav.value = 1; const ap = APEX[0];
-      const bugs = [0, 1, 2, 3, 4].map(() => { const d = sph(0.016, '#8e5cc7'); tag(d, 'bacteria'); T.tf.add(d); return d; });
+      const bugs = [0, 1, 2, 3, 4].map(() => { const d = rod(); T.tf.add(d); return d; });
       const pus = blob(0.09, '#efd36a', { emissive: '#c9a227', emissiveIntensity: 0.25 }); tag(pus, 'pus'); pus.position.set(ap.x, ap.y - 0.04, FZ - 0.02); pus.scale.z = 0.4; T.tf.add(pus);
       const path = new THREE.CatmullRomCurve3([V3(ap.x - 0.02, ap.y, FZ + 0.01), V3(-0.55, -0.6, FZ + 0.01), V3(-0.66, -0.25, FZ + 0.01), V3(-0.62, 0.02, FZ - 0.02)]);
       const tract = new THREE.Mesh(new THREE.TubeGeometry(path, 40, 0.018, 8), M('#e7c25a')); tag(tract, 'fistula'); T.tf.add(tract);
@@ -372,7 +397,7 @@ function dentalStage(COL, opt = {}) {
     erosion(S) { S.userData.T = [4, 4, 4.5, 4.5]; const T = one(S), U = T.U; near(S);
       const can = new THREE.Group(), body = cyl(0.17, 0.17, 0.5, M('#d7263d', { metalness: 0.6, roughness: 0.3 })), lid = cyl(0.16, 0.17, 0.04, steel()); lid.position.y = 0.27; can.add(body, lid); tag(can, 'drink');
       can.position.set(0.85, 1.05, FZ - 0.2); can.rotation.z = 1.9; T.tf.add(can);
-      const acid = [0, 1, 2, 3, 4, 5].map(() => { const d = drop('#f3a03b', 0.024); tag(d, 'acid'); T.tf.add(d); return d; });
+      const acid = [0, 1, 2, 3, 4, 5].map(() => { const d = ion('H⁺', '#f07a1a', 0.075); tag(d, 'acid'); T.tf.add(d); return d; });
       const fizz = [0, 1, 2, 3, 4, 5, 6, 7].map(() => { const b = sph(0.012, '#ffffff', { transparent: true, opacity: 0.8 }); T.tf.add(b); return b; });
       const straw = cyl(0.025, 0.025, 0.9, M('#ffffff', { roughness: 0.3 })); straw.position.set(0.7, 0.9, FZ - 0.1); straw.rotation.z = 0.9; T.tf.add(straw);
       const water = [0, 1, 2].map(() => { const d = drop('#8ecae6', 0.024); T.tf.add(d); return d; });
@@ -384,9 +409,9 @@ function dentalStage(COL, opt = {}) {
     // ---------------- a filling, in the five steps of the card ----------------
     filling(S) { S.userData.T = [3.5, 5, 4.5, 5.5, 4.5]; const T = one(S), U = T.U; near(S); U.uCar.value = 0.36; U.uCav.value = 1;
       const sy = syringe(), hp = handpiece('bur'), lamp = curingLamp(), dam = rubberDam(), pol = handpiece('cup'), paper = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.006, 0.22), M('#2b54d6', { roughness: 0.7 }));
-      tag(paper, 'paper'); T.tf.add(sy, hp, lamp, dam, pol, paper); const numb = sph(0.13, '#b9a6ff', { transparent: true, opacity: 0.35, depthWrite: false }); T.tf.add(numb);
+      tag(paper, 'paper'); T.tf.add(sy, hp, lamp, dam, pol, paper); const numb = haze('#9b8cff', 0.26); T.tf.add(numb);
       const spray = [0, 1, 2, 3, 4, 5].map(() => { const d = sph(0.01, '#cfeaff', { transparent: true }); T.tf.add(d); return d; }), chips = [0, 1, 2, 3].map(() => { const d = sph(0.014, '#4a2e17'); T.tf.add(d); return d; });
-      return (tt, i, f) => { sy.visible = i === 0; SYR(sy, f); numb.visible = i === 0 && f > 0.45; numb.position.set(-0.5, -0.05, FZ - 0.1); numb.scale.setScalar(0.5 + 1.2 * seg(f, 0.45, 1));
+      return (tt, i, f) => { sy.visible = i === 0; SYR(sy, f); numb.visible = i === 0 && f > 0.45; numb.position.set(-0.5, -0.05, FZ - 0.1); numb.scale.setScalar(0.26 * (0.5 + 1.2 * seg(f, 0.45, 1)));
         hp.visible = i === 1; const dep = 0.5 - 0.32 * ease(f); hp.position.set(0.02 * Math.sin(tt * 9), dep, FZ - 0.05); hp.userData.bit.rotation.y = tt * 60; U.uClean.value = i === 1 ? ease(f) : i > 1 ? 1 : 0;
         spray.forEach((d, k) => { const q = loop(tt * 2 + k / 6, 1); d.visible = i === 1; d.position.set(0.05 + 0.25 * q, dep + 0.1 + 0.1 * q, FZ - 0.05 + 0.1 * (k % 2)); d.material.opacity = 1 - q; });
         chips.forEach((d, k) => { const q = loop(tt * 1.5 + k / 4, 1); d.visible = i === 1; d.position.set(-0.05 - 0.4 * q * (k % 2 ? 1 : -1), dep + 0.05 + 0.3 * q - 0.4 * q * q, FZ); });
@@ -527,8 +552,9 @@ function dentalStage(COL, opt = {}) {
       const W = { uW: { value: 0 } };
       D.T.forEach(t => { const cut = { uC: { value: t.up ? t.b.min.y : t.b.max.y }, uD: { value: t.up ? 1 : -1 } }; t.m.material.side = THREE.DoubleSide; t.m.userData.part = 'wear';
         hook(t.m.material, Object.assign(cut, W), `if ((vW.y - (uC + uD * uW)) * uD < 0.0 && uW > 0.0) discard; if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.84, 0.68, 0.4);`, '', 'brux'); });
-      const sp = [0, 1, 2, 3].map(() => { const d = glowDot('#ffd166', 0.02); S.add(d); return d; });
-      const musc = [-1, 1].map(s => { const m = sph(0.3, '#ff3b3b', { transparent: true, opacity: 0.3, emissive: '#ff2020', emissiveIntensity: 0.8, depthWrite: false }); m.scale.set(0.5, 1, 0.8); m.position.set(s * 1.55, 0.0, -1.0); S.add(m); return m; });
+      const sp = [0, 1, 2, 3, 4, 5].map(() => { const d = blob(0.012, '#f3eee0', { transparent: true, roughness: 0.7 }); tag(d, 'wear'); S.add(d); return d; });   // ground-off enamel dust (no sparks: teeth do not spark)
+      const musGeo = new THREE.LatheGeometry([...Array(13)].map((_, i) => new THREE.Vector2(0.0001 + 0.3 * Math.pow(Math.sin(i / 12 * Math.PI), 1.3), -0.42 + 0.84 * i / 12)), 24);
+      const musc = [-1, 1].map(s => { const m = new THREE.Mesh(musGeo, M('#c8434b', { transparent: true, opacity: 0.55, emissive: '#ff2020', emissiveIntensity: 0.5, depthWrite: false, roughness: 0.6 })); m.scale.set(0.5, 1, 0.8); m.rotation.z = s * 0.25; m.position.set(s * 1.55, 0.0, -1.0); S.add(m); return m; });
       const guard = tag(archWall(D.up, true, { mat: M('#bfe6ff', { transparent: true, opacity: 0.35, roughness: 0.05, clearcoat: 1, depthWrite: false }), dw: 0.05, drop: -0.25 }), 'tray'); D.U.add(guard);
       return (tt, i, f) => { const w = i === 0 ? 0 : i === 1 ? ease(f) : 1; W.uW.value = 0.11 * w; const x = Math.sin(tt * 5);
         D.L.position.x = 0.05 * x; D.L.position.z = 1.9 + 0.015 * Math.cos(tt * 5); D.L.position.y = -0.55 + 1.6 * W.uW.value;

@@ -264,7 +264,7 @@ lie where they fell, panels on their army's side, the Tatar card moves to Temur,
 Temur on a long hill with the lake behind; sarissa phalanx, peltasts, xyston riders; texts follow the steps); yot.4 numbers in one column;
 yot.5 commission members sit with their hands on the table, the woman's hair black.
 
-History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics is the current work:
+History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics is finished (both semesters); next: Botany and dentistry, then Cell architecture:
     # Owner's queue (2026-12-23)
     ## Battles (yot.10) - follow each step's text exactly
     - [x] zoom/pan limits all slides
@@ -300,7 +300,21 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
       orange and empty; the course list's open dropdown must close on a second click.
     - Dentistry: replace the purple and yellow balls with proper things on every page; "next" must advance past slide 1.
     - A small Biology section "Cell architecture": plant cell, animal cell, white blood cell, neuron, DNA (the owner's video).
-    ## Physics (owner 2026-12-23, two videos) — IN PROGRESS (History is finished)
+    - [x] The course dropdown closes on a second click (biology, physics, history).
+    - [x] Dentistry: the balls are now bacteria (chains of cocci in slime, rods with a flagellum), H⁺ ions, teardrop drops, an
+      anaesthetic haze, enamel dust; the masseter is a spindle. "Next" advanced on every page tested (could not reproduce slide 1 repeating).
+    - [x] Root: a real root system (X-ray CT of a wheat seedling, CC BY, first chip) before the carrot.
+    - [x] Step animations (STEPS in `content/bio/plant_parts.py`, the steps listed beside the drawing): cell (7: wall, nucleus → mRNA,
+      ER → Golgi → vesicle, photosynthesis, respiration and ATP, vacuole turgor, streaming), root (6 zones), stem (5: bark, water up,
+      sugar down, cambium, annual rings), leaf (5: light, CO₂ in, sugar to the vein, O₂ out, the stoma closes).
+    - [x] Step animations for the rest of module 1: tissues (5), xylem/phloem (5), flower (5: parts, pollination, the pollen tube,
+      double fertilisation, ovule → seed), seed germination (5), algae (4), fungi and lichens (4), ferns and mosses (4); module 2 uses
+      the pine (4), monocot/dicot (3) and flower scenes, all with steps now. `tests/check_bio.py` checks each scene plays its STEPS.
+    - [x] The Biology "Cell architecture" section, `cells.html` (home: Biologiya → 🧫): five cells built in code (no downloaded
+      models), the cut-open quarter facing the viewer, leader-line labels on both sides that never cross, a right card (size, type,
+      where found, structures, a fact), gentle animation (chloroplasts stream, vesicles leave the Golgi, the neutrophil eats a
+      bacterium, an impulse jumps node to node, the DNA zip opens at the fork). Checked by `check_bio.py` and `check_site.py`.
+    ## Physics (owner 2026-12-23, two videos) — DONE (both semesters, 30 lectures)
     - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
       apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.
     - [x] `physics.html`: the textbook stage (`app/physics/phys_stage.js`), missions why / theory / experiment / examples / quiz.
@@ -309,9 +323,12 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
       (`apps_elec.js`, `elec.py`: Coulomb and field lines, capacitor, DC circuit, Lorentz force and motor, Biot–Savart and solenoid, induction).
     - [x] Home card ⚛️, admin Topics (open/close each lecture), homework subject, Android copy; `tests/check_physics.py` (every example
       checked, units known to the build, apparatus steps = lecture steps) in the Maths job; `physics(b)` in `check_site.py`.
-    - [ ] Semester 2 (12 lectures: oscillations, EM oscillations, waves, EM waves, interference, diffraction, dispersion and polarisation,
-      quantum optics, solids and bands, semiconductors, p–n junction, the nucleus), `content/physics/sem2.py`.
-    - [ ] Page-turn animation between lectures.
+    - [x] Semester 2, all 12 lectures (`content/physics/sem2.py` = `waves.py` 1–6 + `quant.py` 7–12), each with its own apparatus on a light
+      desk with a felt mat: spring pendulum, LC circuit, wave tank, dipole antenna, Young's slits, grating (`apps_waves.js`); prism and
+      polariser, photocell and the Bohr atom, crystal energy bands, silicon lattice with donors and acceptors, p–n diode, nucleus and
+      decays (`apps_quant.js`).
+    - [x] Page turn between lectures: the old page lifts at the spine, curls over and lands; then the new apparatus is drawn upward
+      out of the page (skipped with reduced motion).
     - **Teacher:** the theory and the dates of discoveries were written from standard textbooks (Savelyev, Trofimova, Halliday); please check.
 
     ## Batch 5 (16 photos, Globallashuv) — owner 2026-12-23

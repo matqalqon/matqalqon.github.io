@@ -88,6 +88,7 @@ the drawing names the model, its author and the licence, and links to the origin
 | File | Model | Author |
 |---|---|---|
 | `p_cell.js` | [Plant Cell / Biology](https://sketchfab.com/models/0640c7a14f41400fbdac382c7de1d776) | Oliver |
+| `p_wheatroot.js` | [Wheat seedling root system Xray-CT](https://sketchfab.com/models/80995d0401f74d53abfef9bf6e4d8cd7) | marcusgriffiths (University of Nottingham Hounsfield Facility) |
 | `p_carrot.js` | [Carrot(3d Scan)](https://sketchfab.com/models/896181392c1f4e2d9316bf2eeafc3042) | tanophotogrammetry |
 | `p_seedling.js` | [Bean Sprouting Scan 01 (Low Poly)](https://sketchfab.com/models/83d907b3dbd848af8fb20620464a6ba3) | Marcos Silva |
 | `p_bean.js` | [Bean Sprouting Scan 02 (Low Poly)](https://sketchfab.com/models/b1a34a492ced415295202543af6b408c) | Marcos Silva |

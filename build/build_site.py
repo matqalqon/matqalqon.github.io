@@ -183,6 +183,16 @@ w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'dental.html'), 'w').write(w)
 print('built dental.html', len(w), 'diseases', len(DT.DISEASES), 'treatments', len(DT.TREATS))
 
+# the cell architecture section (content/bio/cells.py -> cells.html): five cells in glossy cut-open 3D with leader labels
+import content.bio.cells as CL
+cel = dict(ui={k: ml(v) for k, v in CL.UI.items()},
+           cells=[dict(id=c['id'], ic=c['ic'], **{k: ml(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')}, parts=[dict(k=k, t=ml(t), d=ml(d)) for k, t, d in c['parts']]) for c in CL.CELLS])
+w = open(os.path.join(APP, 'bio', 'cells.html')).read()
+w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*CSTAGE*/', open(os.path.join(APP, 'bio', 'cells_stage.js')).read().replace('</', '<\\/')).replace('/*CELLS*/null', json.dumps(cel, ensure_ascii=False).replace('</', '<\\/'))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'cells.html'), 'w').write(w)
+print('built cells.html', len(w), 'cells', len(CL.CELLS))
+
 # the biology explorer (content/bio/course.py -> biology.html): the university courses by year in the maths layout
 import content.bio.course as BC
 def _anat_topics():
@@ -273,11 +283,11 @@ try:
     import content.physics.sem2 as _PS2
 except ImportError:
     pass
-_UNIT = {'m': ('m', 'м'), 'km': ('km', 'км'), 'cm': ('sm', 'см'), 'mm': ('mm', 'мм'), 'nm': ('nm', 'нм'), 'μm': ('mkm', 'мкм'), 's': ('s', 'с'), 'ms': ('ms', 'мс'), 'μs': ('mks', 'мкс'), 'min': ('min', 'мин'), 'h': ('soat', 'ч'),
+_UNIT = {'m': ('m', 'м'), 'km': ('km', 'км'), 'cm': ('sm', 'см'), 'mm': ('mm', 'мм'), 'nm': ('nm', 'нм'), 'fm': ('fm', 'фм'), 'pm': ('pm', 'пм'), 'mg': ('mg', 'мг'), 'μm': ('mkm', 'мкм'), 's': ('s', 'с'), 'ms': ('ms', 'мс'), 'μs': ('mks', 'мкс'), 'min': ('min', 'мин'), 'h': ('soat', 'ч'),
          'kg': ('kg', 'кг'), 'g': ('g', 'г'), 'N': ('N', 'Н'), 'J': ('J', 'Дж'), 'kJ': ('kJ', 'кДж'), 'MJ': ('MJ', 'МДж'), 'W': ('Vt', 'Вт'), 'kW': ('kVt', 'кВт'), 'Pa': ('Pa', 'Па'), 'kPa': ('kPa', 'кПа'), 'MPa': ('MPa', 'МПа'),
          'K': ('K', 'К'), '°C': ('°C', '°C'), 'mol': ('mol', 'моль'), 'V': ('V', 'В'), 'kV': ('kV', 'кВ'), 'mV': ('mV', 'мВ'), 'A': ('A', 'А'), 'mA': ('mA', 'мА'), 'μA': ('mkA', 'мкА'), 'Ω': ('Om', 'Ом'), 'kΩ': ('kOm', 'кОм'),
          'C': ('Kl', 'Кл'), 'μC': ('mkKl', 'мкКл'), 'nC': ('nKl', 'нКл'), 'F': ('F', 'Ф'), 'μF': ('mkF', 'мкФ'), 'nF': ('nF', 'нФ'), 'pF': ('pF', 'пФ'), 'T': ('Tl', 'Тл'), 'mT': ('mTl', 'мТл'), 'Wb': ('Vb', 'Вб'),
-         'H': ('Gn', 'Гн'), 'mH': ('mGn', 'мГн'), 'Hz': ('Gs', 'Гц'), 'kHz': ('kGs', 'кГц'), 'MHz': ('MGs', 'МГц'), 'eV': ('eV', 'эВ'), 'MeV': ('MeV', 'МэВ'), 'rad': ('rad', 'рад'), 'u': ('m.a.b.', 'а.е.м.'), 'L': ('l', 'л'),
+         'H': ('Gn', 'Гн'), 'mH': ('mGn', 'мГн'), 'Hz': ('Gts', 'Гц'), 'kHz': ('kGts', 'кГц'), 'MHz': ('MGts', 'МГц'), 'eV': ('eV', 'эВ'), 'MeV': ('MeV', 'МэВ'), 'rad': ('rad', 'рад'), 'u': ('m.a.b.', 'а.е.м.'), 'L': ('l', 'л'),
          'rev': ('ayl', 'об'), 'm³': ('m³', 'м³'), 'cm³': ('sm³', 'см³'), 'm²': ('m²', 'м²'), 'cm²': ('sm²', 'см²'), 'kWh': ('kVt·soat', 'кВт·ч'), 'yr': ('yil', 'лет'), 'day': ('sutka', 'сут')}
 def _unit1(tok, li):
     if li == 2 or re.fullmatch(r'[\d.,]+', tok): return tok
