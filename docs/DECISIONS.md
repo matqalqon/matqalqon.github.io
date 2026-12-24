@@ -425,3 +425,34 @@ The constraints behind most choices:
 - **Why:** the owner rejected the round council table and the lathe-made compass as too simple.
 - **Alternatives:** a conference-room model (the CC BY ones found were a medieval hall or a plain box); another flat map (too many maps).
 - **Expected:** glob.1 opens on a real object that turns to Central Asia, then the timeline on a real instrument.
+
+- **Update (2026-12-24, batch 10):** the owner found the first globe model bad; it is now a Victorian floor globe (Rylae Shylna,
+  CC BY, `vglobe.js`, 0.9 MB) with turned legs, a brass meridian and a horizon ring. Its ball is part of one mesh, so the painted
+  ball is laid 0.8 % over it (centre and radius measured from the model's vertices).
+## History yot.8: the organisations as a flag plaza (2026-12-24)
+- **What:** `STY.sch.flags`: a granite plaza in the real Tashkent (Sentinel-2, Overture/OpenStreetMap), the Uzbek flag on a central pole,
+  one pole per organisation; each step hoists that organisation's banner (its name and the date of joining, in text; no emblem is drawn)
+  with the Uzbek flag beneath it.
+- **Why:** the owner asked for the organisations "without maps or planets" (the solar-system scheme was rejected).
+- **Alternatives:** drawn emblems (would be imitations of real logos); a conference table (rejected for glob.1 as too simple).
+- **Expected:** the order of joining reads as a row of flags going up one by one.
+
+## History yot.1: a jigsaw puzzle on a real table (2026-12-24)
+- **What:** `STY.sch.puzzle`: a real wooden table (FlukierJupiter) in a real vintage living room (Oxygen3D), both Sketchfab CC BY;
+  on it a 3 × 3 jigsaw with real cut knobs and sockets. The picture is the outline of Uzbekistan (Natural Earth) in the stripes of its
+  flag; each piece is printed with its name. The title and "Xolis tarix" lie in place at the start; each step lifts one principle's
+  piece from the table and lays it in; the last step shows the whole picture from above.
+- **Why:** the owner rejected the temple of pillars and then a prism bench ("very bad design and models"); a puzzle reads at once as
+  "the true picture is whole only when every principle is in", and it is in no other topic.
+- **Alternatives:** the prism bench (built and rejected the same day); a library with books (books are already yot.2).
+- **Expected:** one label at a time (the piece in flight), names printed large on the pieces, a bright room with real furniture.
+
+## History yot.3: real desk objects (2026-12-24)
+- **What:** in `STY.tl.calendar` the lamp, the cup and the pens are now Sketchfab models (CC BY): "vintage desk lamp" (Noah),
+  "Cup of Coffee" (JoeDev) and "Fountain Pens" (Kai Xiang, its backing card hidden). They are packed with gltfpack like the other models.
+  A spot light under the lamp's shade lights the calendar and the notepaper.
+- **Why:** the owner asked for better lamp, cup and pen models, and said the lamp must light what it points at. The ones built from
+  cylinders and lathes looked crude.
+- **Alternatives:** keep the built ones and add detail (still crude); a whole office model (too heavy, and the calendar is the subject).
+- **Expected:** a warm, bright desk where every object is a real model, at about 2.5 MB more for the page.
+

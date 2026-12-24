@@ -293,12 +293,22 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   cartoon jaw of the dentistry scenes.
 
 ### Work queue (2026-12-24, the teacher's photo batch 6: 20 photos)
-- [ ] Cells page (and the other biology pages): slow and lagging; make it smooth.
-- [ ] Neuron: torn in the middle "like ripped jeans"; a better model and design.
-- [ ] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations.
-- [ ] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
-  is the focus and its text bigger.
-- [ ] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at.
+- [~] Cells page (and the other biology pages): slow and lagging; make it smooth. Cells done 2026-12-24: the quality steps down
+  while frames are slow (ambient occlusion off, then pixel ratio 1, then the shadow redrawn every third frame); a smaller shadow map on
+  phones. The other biology pages still to do.
+- [x] Neuron: torn in the middle "like ripped jeans": the model's cell body had a ragged cut-open front and no back half; it is now
+  one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
+- [x] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations. Done
+  2026-12-24: a jigsaw puzzle (`STY.sch.puzzle`, see batch 10).
+- [x] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
+  is the focus and its text bigger. Done 2026-12-24: the camera stands over the open book, title 58 px and story up to 48 px on the
+  page, and the turning page has its texture from the start, so a turn swaps pictures without rebuilding a shader (the flash).
+- [x] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at. Done 2026-12-24: a real banker's
+  lamp, a real cup of coffee and real fountain pens (Sketchfab, CC BY) on a brighter desk; a spot under the green shade lights the
+  desk. The light sits inside the shade and points straight down (the owner: "the lamp is not pointed there at all"), so its pool
+  lies under the lamp.
+- [x] yot.5 smoothness: the Tashkent city drew 35 000 trees (3.6 million triangles) every frame. Now the crowns are low-poly, trunks
+  only near the school, and hidden trees are left out: 12.3 → 4–6 million triangles a frame (also faster in yot.8 and the summit).
 - [~] (roots sunk into the ground, the person at the rostrum removed, the tally board moved to the side wall; smoothness still to do) yot.5: tree roots stand outside the soil; loading and animation must be smooth; remove the person in the parliament; the dark box
   beside the flag goes or moves.
 - [x] (one train timeline of 10 stops to the end, 36 m between stops, 2.3 s rides, a real station building, mountains behind the line, signs raised) yot.6 trains: stations further apart and bigger, dates readable, a background; 2-2.5 s smooth ride between stations; trains to the
@@ -306,12 +316,19 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] (batch 8: one button per plant, shown one at a time) Botany: every topic shows its models separately side by side (as in topic 2.1).
 - [x] yot.7: no magnifying glass; stickers appear and are glued into their empty places, for every place (`STY.tl.stamps`: glue shine, the sticker curls down, smooths, flashes).
 - [~] yot.8: done: each lit country painted in its own flag (no poles), no blue ring, ESO's real Milky Way panorama behind. To do: every
-  country that recognised Uzbekistan, Central Asia included (the MFA's list is on gov.uz, which this session cannot reach); the
-  organisations shown another way (no maps, no planets).
+  country that recognised Uzbekistan, Central Asia included (the MFA's list is on gov.uz, which this session cannot reach). Done
+  2026-12-24: the organisations as a flag plaza in the real Tashkent (`STY.sch.flags`): one pole per organisation, its banner
+  (name and date, no emblem drawn) hoisted with the Uzbek flag beneath it, step by step.
 - [x] yot.9: no mountain and no two people: a building site (`STY.sch.build`): a real office tower rises one fifth per area, a real
   tower crane lowers a beam to the work band, in the real Tashkent with the TV Tower on the skyline (batch 9: "the building and background is bad": redone with real models).
-- [ ] yot.10 gallery: softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
+- [ ] yot.10 gallery (Wikimedia Commons answers 429, too many requests, 2026-12-24; retry later): softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
+
+### Work queue (2026-12-24, the teacher's batch 10)
+- [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
+- [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each
+  principle is a piece laid into the picture of Uzbekistan (`STY.sch.puzzle`).
+- [x] yot.8: labels ran together: only the banner just hoisted has a label (already so since the flag plaza).
 
 ### Work queue (2026-12-24, the teacher's batch 9)
 - [x] glob.1: the council and the compass "won't work, too simple": now a real antique floor globe in a sunlit study (its ball

@@ -14,7 +14,7 @@ window.MQCELLS = function (THREE, X) {
     animal: { dir: [0.66, 0.64, -0.38], fit: 0.86, look: 'gloss', feat: ['nuc', 'rer', 'mito', 'golgi'], tex: { memb: [0.35, 2.6], nuc: [0.3, 5], def: [0.18, 5] } },
     human: { dir: [0.09, 0.87, 0.49], fit: 0.84, look: 'gloss', feat: ['nuc', 'rer', 'mito', 'golgi'], tex: { memb: [0.3, 3], def: [0.15, 5] } },
     wbc: { dir: [0.62, 0.38, 0.82], fit: 0.9, look: 'gloss', cut: true, feat: ['memb', 'lobes', 'gran'], tex: { memb: [0.7, 3.4], lobes: [1.0, 9], def: [0.3, 6] } },
-    neuron: { dir: [0.18, 0.1, 1], fit: 0.95, look: 'plastic', pulse: true, feat: ['dend', 'nuc', 'myel', 'term'], tex: { soma: [0.25, 3.5], def: [0.12, 5] } },
+    neuron: { dir: [0.18, 0.1, 1], fit: 0.95, look: 'plastic', pulse: true, open: ['soma', 'nuc', -0.05], feat: ['dend', 'nuc', 'myel', 'term'], tex: { soma: [0.25, 3.5], def: [0.12, 5] } },
     dna: { dir: [0.0, 0.12, 1], fit: 0.95, look: 'shiny', up: true, feat: ['back', 'at', 'gc', 'turn'], tex: { def: [0, 1] } },
     cancer: { dir: [0.62, 0.42, 0.82], fit: 0.9, look: 'gloss', cut: true, feat: ['memb', 'nuc', 'nucl', 'mito'], tex: { memb: [0.9, 2.4], nuc: [0.4, 5], def: [0.2, 6] } },
   };
@@ -50,7 +50,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t; }
     scene.environment = new THREE.PMREMGenerator(r).fromScene(new X.RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.7;
     scene.add(new THREE.HemisphereLight(0xfff8f4, 0xe9d4dc, 0.85));
-    const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key, key.target);
+    const key = new THREE.DirectionalLight(0xffffff, 1.7); key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key, key.target);
     const rim = new THREE.DirectionalLight(0xffe2ee, 0.7); scene.add(rim);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.ShadowMaterial({ opacity: 0.14 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     // white bubbles floating behind the cell
@@ -84,6 +84,15 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
         if (k) { if (!parts.has(k)) parts.set(k, []); parts.get(k).push(o); } });
       const b = new THREE.Box3().setFromObject(gl), c = b.getCenter(V3()); gl.position.sub(c); gl.updateMatrixWorld(true);
       const R = b.getSize(V3()).length() / 2;
+      // owner 2026-12-24: the neuron was "torn in the middle like ripped jeans": the model's cell body is cut open with a ragged edge.
+      // Its shell is cut here by one clean plane through the nucleus, facing the viewer (kept in the model's frame as it turns)
+      let open = null; if (V.open && parts.has(V.open[0]) && parts.has(V.open[1])) { const d = V3(...V.dir).normalize(), bb = new THREE.Box3(); parts.get(V.open[1]).forEach(o => bb.expandByObject(o));
+        const local = new THREE.Plane(d.clone().negate(), d.dot(bb.getCenter(V3())) + V.open[2] * R), wp = local.clone();
+        const sb = new THREE.Box3(); parts.get(V.open[0]).forEach(o => sb.expandByObject(o)); const sc = sb.getCenter(V3()), sz = sb.getSize(V3()), src = parts.get(V.open[0])[0].material;
+        // the model's shell has no back half: a smooth dome of the same size and material stands behind the organelles, cut by the plane
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.5, 96, 64), src.clone()); dome.material.clippingPlanes = [wp]; dome.material.clipShadows = true;
+        dome.material.color.set('#efd9a8'); dome.material.sheenColor && dome.material.sheenColor.set('#fff3d6'); dome.scale.set(sz.x * 1.02, sz.y * 1.02, sz.z * 1.02); dome.position.copy(gl.worldToLocal(sc.clone())); dome.castShadow = dome.receiveShadow = true; dome.userData.base = dome.material.color.clone(); dome.userData.k = V.open[0]; gl.add(dome);
+        parts.get(V.open[0]).forEach(o => { o.visible = false; }); parts.set(V.open[0], [dome]); all.push(dome); open = { local, wp }; }
       // where each label's leader line ends: the point of the structure that lies furthest out from the cell's centre
       // (a structure centred on the cell, a shell or the DNA's rungs, gets its point nearest the upper left of the middle, each
       // next one a little lower)
@@ -100,7 +109,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
         if (parts.has('myel')) { const bb = box3('myel'), p1 = V3(bb.min.x, bb.max.y, bb.min.z), p2 = V3(bb.max.x, bb.min.y, bb.max.z); s = p1.distanceTo(a) < p2.distanceTo(a) ? p1 : p2; }
         const g = new THREE.Group(), core = new THREE.Mesh(new THREE.SphereGeometry(R * 0.018, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffe066' })), halo = new THREE.Mesh(new THREE.SphereGeometry(R * 0.045, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffb347', transparent: true, opacity: 0.35, depthWrite: false }));
         g.add(core, halo); root.add(g); pulse = { g, a: s, z, halo }; }
-      return { id, root, parts, all, anchors, R, pulse };
+      return { id, root, parts, all, anchors, R, pulse, open };
     }
     function show(id) { cur = id; ready = ''; sel = ''; hov = ''; spin.style.display = 'block';
       (cache[id] ? Promise.resolve(cache[id]) : load(id).then(gl => (cache[id] = build(id, gl)))).then(c => { if (cur !== id) return; place(c, true); }).catch(e => { spin.style.display = 'none'; console.error(e); }); }
@@ -164,14 +173,23 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
           path += `M${ax},${o.ly}L${bx},${o.ly}L${o.x},${o.y}`; dots += `<circle cx="${o.x}" cy="${o.y}" r="3.5"/>`; }); });
       svg.innerHTML = `<path d="${path}"/>` + dots; }
     const still = matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const Q = { ao: true, lv: 0, acc: 0, n: 0, last: 0, sh: 0 };
     (function frame() { requestAnimationFrame(frame); if (!el.isConnected) return; const t = (performance.now() - t0) / 1000, T = performance.now() / 1000;
       bubbles.children.forEach(m => { const [x, y, z, i] = m.userData.p, s = C ? C.R : 2; m.position.set(x * s * 0.32 + Math.sin(T * 0.13 + i) * s * 0.05, y * s * 0.32 + Math.sin(T * 0.21 + i * 1.3) * s * 0.06, z * s * 0.3); });
       if (C) { const V = VIEW[C.id];
         if (!still) C.root.rotation.y = V.up ? t * 0.28 : 0.22 * Math.sin(t * 0.16);
+        if (C.open) { C.root.updateMatrixWorld(true); C.open.wp.copy(C.open.local).applyMatrix4(C.root.matrixWorld); }
         if (C.pulse) { const u = still ? 0.5 : (t * 0.45) % 1.25, p = C.pulse; p.g.visible = u < 1; p.g.position.copy(p.a).lerp(p.z, Math.min(1, u)); p.halo.scale.setScalar(1 + 0.25 * Math.sin(t * 9)); }
         if (sel && C.parts.get(sel)) { const e = 0.22 + 0.12 * Math.sin(t * 3.2); C.parts.get(sel).forEach(o => o.material.emissiveIntensity = e); } }
       if (tween) { const u = Math.min(1, (performance.now() - tween.t) / 650), k = u * u * (3 - 2 * u); cam.position.lerpVectors(tween.a, tween.b, k); if (u >= 1) tween = null; }
-      ctl.update(); if (comp && C) comp.render(); else r.render(scene, cam); if (C && ready) lead(); })();
-    return { show, pick, reset, zoom, snap, resize, relabel, get cur() { return cur; }, get ready() { return ready; }, get parts() { return C && ready ? [...box.querySelectorAll('.lb')].map(b => b.dataset.k) : []; }, canvas: r.domElement };
+      ctl.update(); if (comp && C && Q.ao) comp.render(); else r.render(scene, cam); if (C && ready) lead(); perf(); })();
+    // owner 2026-12-24: "the cells page lags": the quality steps down while frames are slow (the ambient occlusion first, then the
+    // pixel ratio, then the shadow redrawn every third frame), measured over two seconds once a cell is on screen
+    function perf() { const now = performance.now(), dt = now - (Q.last || now); Q.last = now; if (!C || !ready || dt > 250) return; Q.acc += dt; Q.n++;
+      if (Q.n < 120) return; const avg = Q.acc / Q.n; Q.acc = 0; Q.n = 0; if (avg < 24 || Q.lv >= 3) return; Q.lv++;
+      if (Q.lv === 1) Q.ao = false;
+      else if (Q.lv === 2) { r.setPixelRatio(1); resize(); }
+      else { r.shadowMap.autoUpdate = false; Q.sh = setInterval(() => { r.shadowMap.needsUpdate = true; }, 50); } }
+    return { show, pick, reset, zoom, snap, resize, relabel, get C() { return C; }, get cur() { return cur; }, get ready() { return ready; }, get parts() { return C && ready ? [...box.querySelectorAll('.lb')].map(b => b.dataset.k) : []; }, canvas: r.domElement };
   };
 };
