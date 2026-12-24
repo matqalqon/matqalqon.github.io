@@ -50,3 +50,12 @@ def T(id, ic, t, why, th, page, sc, ex, quiz):
     assert len(quiz) >= 5, (id, 'at least 5 quiz questions')
     assert len(th) >= 4, (id, 'at least 4 theory slides')
     return dict(id=id, ic=ic, t=t, why=why, th=th, page=page, sc=sc, ex=ex, quiz=quiz)
+
+
+def attach(topics, notes):
+    """Puts each "why it happens" note (why1.py, why2.py) on its apparatus step as s['w']; the notes must match the steps."""
+    for t in topics:
+        st, ws = t['sc']['st'], notes[t['id']]
+        assert len(st) == len(ws), (t['id'], 'one why-note per step', len(st), len(ws))
+        for s, w in zip(st, ws):
+            s['w'] = w

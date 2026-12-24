@@ -282,7 +282,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] A topic's real models: no chips that switch between them; all of them shown together in one place (e.g. the pine and its cone).
 - [~] (botany done; anatomy, Metodika, dentistry to come) Botany and every biology course (not History, Maths, Physics): the "why" mission becomes "what is it, what does it do in nature,
   why is it important", with the 3D designs.
-- [~] (done: pine, cones on a branch, cycad, spruce, juniper, rose, sunflower head, tomato plants, lily, maize scan, date palm, saguaro; still poor: cotton, carnation; 2026-12-24 checked again: the cotton branch on Sketchfab has no textures and the only Dianthus scan is the wild Carthusian pink, not the carnation, so the current models stay) Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
+- [~] (done: pine, cones on a branch, cycad, spruce, juniper, rose, sunflower head, tomato plants, lily, maize scan, date palm, saguaro; still poor: cotton, carnation; 2026-12-24 checked again: the cotton branch on Sketchfab has no textures and the only Dianthus scan is the wild Carthusian pink, not the carnation, so the current models stay; then searched Objaverse on Hugging Face, which holds Sketchfab's open-licence models plus the Smithsonian, GitHub and Thingiverse sets: the only CC BY cotton is a twiggy shrub with tiny white dots, not a cotton plant, and the GitHub ones are game props or carry no licence; the carnation already used is the best one there); 2026-12-24, after the owner sent reference pictures of the cotton they want: the cotton is now a whole branch built for the course by `tools/bio/cotton.py` (five open bolls with locks, bur walls and fringed bracts, a green boll, a flower, three leaves; six labels) Better models: the Bunya pine and the pine cone, the conifer tree, the flower used in every diagram (topics 3-11 all show the same
   flower), the cotton boll (see-through), the rose (looks dead, stem missing), the sunflower, the tomato, the tulip and lilies
   (a little bigger), maize, date palm, cattail.
 - [~] (flower topics show their real plants only; monocot/dicot drawn in cut soil with a sky) Every diagram: either redraw it (real soil, a background, the plants planted in the soil, better models) or remove it; no
@@ -340,11 +340,14 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] Physics, all 30 lectures, the shared look (`phys_stage.js`): pencil hatching in the shader (white lit faces, diagonal strokes on
   faces turned away, cross-hatched shadows), a white base board under each apparatus, each apparatus scaled up (to 2.2x) to fill the
   page, pencil numbers on leader lines with a printed legend, chamfered boxes, a closer camera on the right page.
+- [x] Physics: a "why it happens" note under every step's caption, all 30 lectures (166 steps, uz/ru/en; `content/physics/why1.py`, `why2.py`):
+  the law behind what the step shows, its discoverer and year, and the numbers to check (2026-12-24).
 - [~] Physics: more detailed apparatus, lecture by lecture (screws, cut-away housings, cables), as in the reference. 2026-12-24: shared
   parts in `phys_stage.js` (`screw`, `screws4`, `post`, `foot`, `cable`, `knob`, `vents`); lecture 1 has levelling feet, end stops,
   rail screws, a timer housing with vents, a striker on a pivot, a carbon disc and a cabled power supply; lecture 15 has corner
   terminals, board screws and a cell holder; every ammeter, voltmeter and galvanometer (`meter`) has a plinth, a bezel, a zero screw,
-  binding posts and case screws. The other lectures still to do. (A closer camera was tried and dropped: it cut the left page.)
+  binding posts and case screws. Lecture 2.9 (crystal) fixed: the energy levels and band blocks no longer run off the page, the atoms
+  stand on a rail, the band diagrams on a plate with an energy axis, and the board is sized from all its steps (`fitAll`). The other lectures still to do. (A closer camera was tried and dropped: it cut the left page.)
 
 ### Work queue (2026-12-24, the teacher's batch 8: 4 photos)
 - [x] glob.1 timeline: pillars again; something else: a brass navigator's compass whose needle swings to each event's mark (`STY.tl.compass`).

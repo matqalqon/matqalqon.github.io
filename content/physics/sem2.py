@@ -3,3 +3,7 @@
 from content.physics import waves, quant
 
 TOPICS = waves.TOPICS + quant.TOPICS
+
+from content.physics.base import attach as _attach
+from content.physics.why2 import W2 as _W2
+_attach(TOPICS, _W2)

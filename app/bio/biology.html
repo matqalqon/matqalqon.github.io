@@ -208,7 +208,7 @@ function drawUI(tp) {
   const ser = isSer(tp), i0 = Math.min(ST.rm, tp.real.length - 1);
   box.querySelector('.rch').innerHTML = real && tp.real.length > 1 ? (ser ? `<button data-rm="${Math.max(0, i0 - 1)}" class="nv" ${i0 ? '' : 'disabled'}>‹</button>` + tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}" title="${esc(tx(BIO.real[r].t))}">${i + 1}</button>`).join('') + `<button data-rm="${Math.min(tp.real.length - 1, i0 + 1)}" class="nv" ${i0 < tp.real.length - 1 ? '' : 'disabled'}>›</button><span class="snm">${esc(tx(m.t))}</span>`
     : tp.real.map((r, i) => `<button data-rm="${i}" class="${r === nm ? 'on' : ''}">${esc(tx(BIO.real[r].t))}</button>`).join('')) : '';   // owner 2026-12-24: each plant its own button, shown one at a time
-  const crd = x => `<i>${esc(tx(x.t))}${x.la ? ` · <em>${esc(x.la)}</em>` : ''}</i><a href="https://sketchfab.com/models/${esc(x.cr[2])}" target="_blank" rel="noopener">${esc(x.cr[0])}</a> · ${esc(x.cr[1])} · CC BY 4.0`;
+  const crd = x => !x.cr[2] ? `<i>${esc(tx(x.t))}${x.la ? ` · <em>${esc(x.la)}</em>` : ''}</i>${esc(u('ownm'))}` : `<i>${esc(tx(x.t))}${x.la ? ` · <em>${esc(x.la)}</em>` : ''}</i><a href="https://sketchfab.com/models/${esc(x.cr[2])}" target="_blank" rel="noopener">${esc(x.cr[0])}</a> · ${esc(x.cr[1])} · CC BY 4.0`;
   box.querySelector('.crd').innerHTML = !real ? '' : crd(m);
 }
 function mountDraw(tp) {

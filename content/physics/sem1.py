@@ -198,3 +198,6 @@ from content.physics import heat as _heat
 TOPICS.extend(_heat.TOPICS)
 from content.physics import elec as _elec
 TOPICS.extend(_elec.TOPICS)
+from content.physics.base import attach as _attach
+from content.physics.why1 import W1 as _W1
+_attach(TOPICS, _W1)

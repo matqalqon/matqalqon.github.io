@@ -359,8 +359,10 @@ function physStage(o) {
     const ctx = { G, THREE, V3, num, un, lw, col, sk, at, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
     const mk = APP[sc.a]; A = mk ? mk(ctx) : { go() {} };
     // the apparatus stands on a white base board (owner's reference photo): sized to its parts at the first step, kept clear of the legend
-    { api.go(0, 0); G.updateMatrixWorld(true); const mn = V3(1e9, 1e9, 1e9), mx = V3(-1e9, -1e9, -1e9), bb = new THREE.Box3();
-      G.traverse(q => { if (!q.isMesh || !q.geometry) return; for (let v = q; v && v !== G; v = v.parent) if (!v.visible) return; q.geometry.computeBoundingBox(); bb.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld); bb.min.sub(G.position); bb.max.sub(G.position); mn.min(bb.min); mx.max(bb.max); });
+    { const mn = V3(1e9, 1e9, 1e9), mx = V3(-1e9, -1e9, -1e9), bb = new THREE.Box3();
+      // A.fitAll: an apparatus whose steps spread wider than its first one sizes the board from every step together
+      for (const k of (A.fitAll ? [...Array(A.n || 1).keys()].reverse() : [0])) { api.go(k, 0); if (A.tick) A.tick(0, .5); G.updateMatrixWorld(true);
+      G.traverse(q => { if (!q.isMesh || !q.geometry) return; for (let v = q; v && v !== G; v = v.parent) if (!v.visible) return; q.geometry.computeBoundingBox(); bb.copy(q.geometry.boundingBox).applyMatrix4(q.matrixWorld); bb.min.sub(G.position); bb.max.sub(G.position); mn.min(bb.min); mx.max(bb.max); }); }
       // owner 2026-12-24: "make those models bigger, the right side looks empty": each apparatus is scaled (up to 2.2 times) to fill the
       // page above the legend (x -5..5, z -6.6..3.6), centred there
       if (mx.x > mn.x && !(A.board === false)) { const S = clamp(Math.min(9.4 / (mx.x - mn.x + .4), 9.6 / (mx.z - mn.z + .4), 6.5 / Math.max(.5, mx.y)), 1, 2.2);

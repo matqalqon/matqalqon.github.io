@@ -130,7 +130,7 @@ LIC = open(os.path.join(ROOT, 'app', 'bio', 'models', 'LICENSE.md'), encoding='u
 for k, m in P3.MODELS.items():
     nc += walk(m['t'], f'plant {k}')
     check(f'plant {k}: the model file exists', os.path.exists(os.path.join(MODELS, 'detail', f'p_{k}.js')))
-    check(f'plant {k}: credited in LICENSE.md', m['uid'] in LIC)
+    check(f'plant {k}: credited in LICENSE.md', (m['uid'] or f'`p_{k}.js`') in LIC)
     check(f'plant {k}: every label has a text', all(key == 'name' or key in BC.LAB for key, a in m['labels']))
 import content.bio.plant_parts as PP
 for sc, keys in BC.SCENE_LABELS.items():

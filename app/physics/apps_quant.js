@@ -143,35 +143,40 @@
     // levels -> bands (step 2)
     const bands = new THREE.Group(); G.add(bands); const atoms = []; for (let k = 0; k < 6; k++) { const b = C.ball(.2, { c: '#9aa3ad' }); bands.add(b); atoms.push(b); }
     const lv = []; for (let L = 0; L < 2; L++) for (let k = 0; k < 6; k++) { const l = line([V3(), V3(1, 0, 0)], L ? 0x1f5fb5 : 0xc0392b, 2.4); bands.add(l); lv.push(l); }
+    // the atoms ride on a rail with a small cup under each, so they stand on the page instead of floating; an energy axis beside the levels
+    bands.add(C.at(box3(5.4, .08, .3, { c: '#c9b48a' }), -.8, .2, Z0)); const cups = atoms.map(() => { const c = C.cyl(.1, .14, .25, { c: '#8a8f96' }); bands.add(c); return c; });
+    bands.add(C.arrow('#2b2b2b', .04).set(V3(-3.7, .4, Z0), V3(0, 3.0, 0))); lab('E', () => step === 2 ? V3(-3.7, 3.6, Z0) : null, 'sym');
     // band pictures (steps 3-4)
     const bp = new THREE.Group(); G.add(bp); const mkB = (x, gap, fillC, name) => { const g = new THREE.Group(); g.position.set(x, 0, Z0); bp.add(g); const v = box3(1.5, .9, .7, { c: '#f4c9a8', op: .85 }); v.position.set(0, 1.0, 0); const c = box3(1.5, .9, .7, { c: '#cfe0f5', op: .85 }); c.position.set(0, 1.9 + gap, 0); g.add(v, c);
       const es = []; for (let k = 0; k < 10; k++) { const e = C.ball(.07, { c: '#1f5fb5', e: '#1f5fb5', ei: .3 }); e.position.set(-.6 + (k % 5) * .3, .75 + Math.floor(k / 5) * .45 + (fillC ? .1 : 0), .4); g.add(e); es.push(e); } g.es = es; g.c = c; g.v = v; g.gap = gap; g.name = name; return g; };
     const B3 = [mkB(-2.6, -.55, true, W3('metall', 'металл', 'metal')), mkB(0, .45, false, W3("yarimo'tkazgich", 'полупроводник', 'semiconductor')), mkB(2.6, 1.6, false, W3('dielektrik', 'диэлектрик', 'insulator'))];
     const hole = new THREE.Mesh(new THREE.TorusGeometry(.08, .02, 6, 18), new THREE.MeshBasicMaterial({ color: 0x2b2b2b })); bp.add(hole);
-    const lval = lab('', () => V3(0, step === 4 ? 5.5 : 4.7, Z0), 'val');
+    // the three band diagrams stand on one base plate with an energy axis, as on a classroom display board
+    const bbase = C.at(box3(8.2, .12, 1.3, { c: '#d9cdb4' }), 0, .45, Z0); bp.add(bbase); const legs = [-3.7, 3.7].map(x => { const l = C.at(C.cyl(.08, .08, .42, { c: '#8a8f96' }), x, .22, Z0); bp.add(l); return l; }); const bax = C.arrow('#2b2b2b', .04).set(V3(-3.75, .5, Z0 + .5), V3(0, 3.6, 0)); bp.add(bax); lab('E', () => step === 3 ? V3(-3.43, 3.05, (Z0 + .5) * .7) : null, 'sym');
+    const lval = lab('', () => V3(-.6, step === 4 ? 4.4 : 4.2, Z0), 'val');
     lab('Na⁺', () => step === 0 ? V3(-1.6 + .93, 1.9 + 1.2, Z0 + .93) : null, 'vec p'); lab('Cl⁻', () => step === 0 ? V3(-1.6 - .93, 1.9 + 1.2, Z0 + .93) : null, 'vec g'); lab('a', () => step === 0 ? V3(-1.6 - .31, 1.9 - 1.3, Z0 + .95) : null, 'sym');
     lab('r', () => step === 1 ? V3((A1.position.x + A2.position.x) / 2, 1.4, Z0) : null, 'sym');
-    B3.forEach((g, k) => { lab(tx(g.name), () => step === 3 ? V3(g.position.x, 3.7 + (k === 2 ? .6 : 0), Z0) : null, 'tag'); });
-    lab(tx(W3("o'tkazuvchanlik zonasi", 'зона проводимости', 'conduction band')), () => step === 4 ? V3(-3.9, 3.8, Z0) : null, 'tag'); lab(tx(W3('valent zona', 'валентная зона', 'valence band')), () => step === 4 ? V3(-3.6, 1.1, Z0) : null, 'tag');
-    lab('ΔE', () => step === 3 ? V3(.95, 1.68, Z0) : step === 4 ? V3(2.4, 2.45, Z0) : null, 'sym');
-    lab(tx(W3('kovak', 'дырка', 'hole')), () => step === 4 ? hole.position.clone().add(V3(0, -.45, .2)) : null, 'vec k'); lab('e⁻', () => { if (step !== 4) return null; const p = B3[1].es[2].position; return V3(p.x * 2, -.9 + p.y * 2 + .4, Z0 + p.z * 2); }, 'vec b');
+    B3.forEach((g, k) => { lab(tx(g.name), () => step === 3 ? V3(g.position.x * .7 - .8, [2.0, 2.65, 3.4][k], Z0 * .7) : null, 'tag'); });
+    lab(tx(W3("o'tkazuvchanlik zonasi", 'зона проводимости', 'conduction band')), () => step === 4 ? V3(-2.7, 3.1, Z0) : null, 'tag'); lab(tx(W3('valent zona', 'валентная зона', 'valence band')), () => step === 4 ? V3(-2.7, 1.05, Z0) : null, 'tag');
+    lab('ΔE', () => step === 3 ? V3(-.13, 1.18, Z0 * .7) : step === 4 ? V3(1.45, 2.06, Z0) : null, 'sym');
+    lab(tx(W3('kovak', 'дырка', 'hole')), () => step === 4 ? hole.position.clone().add(V3(0, -.45, .2)) : null, 'vec k'); lab('e⁻', () => { if (step !== 4) return null; const p = B3[1].es[2].position; return V3(p.x * 1.5, -.45 + p.y * 1.5 + .4, Z0 + p.z * 1.5); }, 'vec b');
     let step = 0, t = 0;
     const U = r => 4 * (Math.pow(1 / r, 12) - Math.pow(1 / r, 6));
-    const api = { n: 5,
-      go(i) { step = i; t = 0; lat.visible = i === 0; pair.visible = i === 1; bands.visible = i === 2; bp.visible = i >= 3; cd.visible = i === 1 || i === 2; hole.visible = i === 4; B3.forEach((g, k) => { g.visible = i === 3 || k === 1; g.position.set([-2.6, 0, 2.6][k], i === 4 && k === 1 ? -.9 : 0, Z0); g.scale.setScalar(i === 4 && k === 1 ? 2 : 1); }); },
+    const api = { n: 5, fitAll: true,
+      go(i) { step = i; t = 0; lat.visible = i === 0; pair.visible = i === 1; bands.visible = i === 2; bp.visible = i >= 3; cd.visible = i === 1 || i === 2; hole.visible = i === 4; bbase.visible = bax.visible = legs[0].visible = legs[1].visible = i === 3; bp.position.x = i === 3 ? -.8 : 0; bp.scale.setScalar(i === 3 ? .7 : 1); B3.forEach((g, k) => { g.visible = i === 3 || k === 1; g.position.set([-2.6, 0, 2.6][k], i === 4 && k === 1 ? -.45 : 0, Z0); g.scale.setScalar(i === 4 && k === 1 ? 1.5 : 1); }); },
       tick(T, dt) { t += dt; const f = num;
         if (step === 0) { lat.rotation.y = t * .25; lval.e.textContent = 'NaCl · a = 0,564 nm'.replace('nm', C.un('nm')); }
         if (step === 1) { const r = 1.122 + .12 * Math.sin(t * 2.2) + .5 * Math.max(0, Math.cos(t * .3)) * 0; A1.position.set(-.6 - r * .8, 1.2, Z0); A2.position.set(-.6 + r * .8, 1.2, Z0);
           if ((t * 8 | 0) % 2 === 0) cd.draw((g, w, h) => { const Ax = axes(g, w, h, 'r', 'U'); curveOn(g, Ax, u => { const rr = .9 + u * 1.6; return .55 - U(rr) * .5; }, '#c0392b', 5); g.strokeStyle = '#999'; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(Ax.X(0), Ax.Y(.55)); g.lineTo(w, Ax.Y(.55)); g.stroke(); g.setLineDash([]);
             const u = (r - .9) / 1.6; g.fillStyle = '#1d3f8f'; g.beginPath(); g.arc(Ax.X(u), Ax.Y(.55 - U(r) * .5), 12, 0, 7); g.fill(); g.fillStyle = '#2b2b2b'; g.font = 'italic 30px Georgia'; g.fillText('r₀', Ax.X((1.122 - .9) / 1.6) - 10, h - 16); });
           lval.e.textContent = 'F = −dU/dr = 0 · r = r₀'; }
-        if (step === 2) { const s = .5 - .5 * Math.cos(t * 2 * Math.PI / 10), d = 1.6 - 1.0 * s; atoms.forEach((b, k) => b.position.set(-.2 + (k - 2.5) * d, .5, Z0));
-          lv.forEach((l, j) => { const L = Math.floor(j / 6), k = j % 6, y0 = L ? 3.4 : 1.6, w = L ? .9 : .4, y = y0 + (k - 2.5) / 2.5 * w * s * (L ? 1 : .6); l.setPts([V3(-.2 - 2.5 * d - .3, y, Z0), V3(-.2 + 2.5 * d + .3, y, Z0)]); });
+        if (step === 2) { const s = .5 - .5 * Math.cos(t * 2 * Math.PI / 10), d = .85 - .45 * s; atoms.forEach((b, k) => { b.position.set(-.8 + (k - 2.5) * d, .55, Z0); cups[k].position.set(-.8 + (k - 2.5) * d, .32, Z0); });
+          lv.forEach((l, j) => { const L = Math.floor(j / 6), k = j % 6, y0 = L ? 2.6 : 1.5, w = L ? .55 : .3, y = y0 + (k - 2.5) / 2.5 * w * s * (L ? 1 : .6); l.setPts([V3(-.8 - 2.5 * d - .3, y, Z0), V3(-.8 + 2.5 * d + .3, y, Z0)]); });
           if ((t * 8 | 0) % 2 === 0) cd.draw((g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b2b2b'; g.font = 'italic 32px Georgia'; g.fillText('E', 20, 40); g.fillText('1/r', w - 70, h - 20); for (let L = 0; L < 2; L++) for (let k = 0; k < 9; k++) { const yy = L ? 140 : 340; g.strokeStyle = L ? '#1f5fb5' : '#c0392b'; g.lineWidth = 3; g.beginPath(); g.moveTo(60, yy); for (let x = 60; x < w - 20; x += 6) { const u = (x - 60) / (w - 80); g.lineTo(x, yy + (k - 4) / 4 * (L ? 70 : 40) * Math.max(0, u - .3) / .7); } g.stroke(); } });
           lval.e.textContent = `N ${tx(W3('ta sath → soha', 'уровней → зона', 'levels → a band'))} · d = ${f(d, 2)}`; }
         if (step === 3) { B3.forEach((g, k) => g.es.forEach((e, j) => { if (k === 0 && j >= 5) { const x = -.6 + ((j - 5) * .3 + t * .5 * (j % 2 ? 1 : -1)) % 1.4; e.position.set(x < -.7 ? x + 1.4 : x, 1.25, .4); } if (k === 1 && j === 9) { const up = Math.sin(t * 1.5) > .6; e.position.set(.6, up ? 1.9 + g.gap + .1 : 1.2, .4); } }));
           lval.e.textContent = `ΔE: ${tx(W3('metall', 'металл', 'metal'))} 0 · Si 1,12 eV · ${tx(W3('olmos', 'алмаз', 'diamond'))} 5,5 eV`.replace(/eV/g, C.un('eV')); }
-        if (step === 4) { const g = B3[1], e = g.es[2], c = (t % 8) / 8, S = 2, dr = Math.min(.6, Math.max(0, (c - .3) * 1.3)); e.position.set(c < .2 ? 0 : -dr, c < .2 ? .75 : 1.9 + g.gap + .2, .4); hole.position.set(dr * S, -.9 + .75 * S, Z0 + .4 * S + .05);
+        if (step === 4) { const g = B3[1], e = g.es[2], c = (t % 8) / 8, S = 1.5, dr = Math.min(.6, Math.max(0, (c - .3) * 1.3)); e.position.set(c < .2 ? 0 : -dr, c < .2 ? .75 : 1.9 + g.gap + .2, .4); hole.position.set(dr * S, -.45 + .75 * S, Z0 + .4 * S + .05);
           lval.e.textContent = `e⁻ + ${tx(W3('kovak', 'дырка', 'hole'))} · E ≥ ΔE`; } } };
     return api;
   };
