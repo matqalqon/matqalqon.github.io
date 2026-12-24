@@ -27,6 +27,8 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | tower.js | Singapore Office Skyscraper [FREE] | 99.Miles | https://sketchfab.com/3d-models/singapore-office-skyscraper-free-2305f0fe03ba44229a1f768dcb48bd8f |
 | vglobe.js | Globe on a wooden stand in Victorian style (its ball covered in the page by one painted with Natural Earth countries) | Rylae Shylna | https://sketchfab.com/3d-models/globe-on-a-wooden-stand-in-victorian-style-54245a6f6f8a425d93dfa3892445cab4 |
 | compass.js | Compass, brass in Victorian style. Glass, copper (its face covered in the page by the events' dial) | Rylae Shylna (risteralline) | https://sketchfab.com/3d-models/compass-brass-in-victorian-style-glass-copper-e31ff1e1715d4fffad5634919c83c6dc |
+| ptab.js | Wooden Table | FlukierJupiter | https://sketchfab.com/3d-models/wooden-table-0dc1c7d6cbab4d74bef7c4f82abf2caf |
+| vroom.js | VINTAGE LIVING ROOM | Oxygen3D | https://sketchfab.com/3d-models/vintage-living-room-5b1e818587aa4a66b726d5a3f8c43736 |
 
 ## tashkent.js: the real city (made by `tools/history/tashkent.py`)
 

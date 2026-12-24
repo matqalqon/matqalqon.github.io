@@ -299,7 +299,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] Neuron: torn in the middle "like ripped jeans": the model's cell body had a ragged cut-open front and no back half; it is now
   one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
 - [x] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations. Done
-  2026-12-24: six lamps on an optical bench light one by one and their beams meet in a prism as one white beam (`STY.sch.prism`).
+  2026-12-24: a jigsaw puzzle (`STY.sch.puzzle`, see batch 10).
 - [ ] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
   is the focus and its text bigger.
 - [ ] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at.
@@ -320,7 +320,8 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
-- [ ] yot.1: the prism bench "won't work, very bad design and models": redo again.
+- [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each
+  principle is a piece laid into the picture of Uzbekistan (`STY.sch.puzzle`).
 - [x] yot.8: labels ran together: only the banner just hoisted has a label (already so since the flag plaza).
 
 ### Work queue (2026-12-24, the teacher's batch 9)
