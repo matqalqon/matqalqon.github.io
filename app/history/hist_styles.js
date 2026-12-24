@@ -3041,6 +3041,8 @@
   const hashC = (id, list) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return list[h % list.length]; };
   const LOOK = {
     table: { bg: '#cfe3ee', sea: ['#a9d3ea', '#8cc0dd'], land: (id, uz) => uz && id === 'UZB' ? '#f3ead2' : '#e9e1c8', border: 'rgba(110,95,70,.75)', grat: 'rgba(255,255,255,.35)', river: '#4f9fd1', lake: '#7fbde0', slab: '#8b7a5c', ex: () => mat('#13a58a', { roughness: .5, metalness: .1 }), pin: 'pin', arc: 'tube', arcC: 0xf4a261 },
+    // the railway (glob15): a bright relief table on which every route is laid as a track with a locomotive running on it
+    rail: { bg: '#e4eedb', sea: ['#9fd0ea', '#7dbbe0'], land: (id, uz) => uz && id === 'UZB' ? '#f3ead2' : '#eadfbf', border: 'rgba(110,95,70,.75)', grat: 'rgba(255,255,255,.35)', river: '#4f9fd1', lake: '#7fbde0', slab: '#8b7a5c', ex: () => mat('#13a58a', { roughness: .5, metalness: .1 }), pin: 'pin', arc: 'tube', arcC: 0x6b4a2e, rail: true },
     // peace (glob8): the light museum table in sky blues, with a white dove flying each route
     peace: { bg: '#eaf4fb', sea: ['#cfe8f6', '#b9dcf0'], land: (id, uz) => uz && id === 'UZB' ? '#f3ead2' : '#e9e1c8', border: 'rgba(110,95,70,.75)', grat: 'rgba(255,255,255,.35)', river: '#4f9fd1', lake: '#7fbde0', slab: '#8b7a5c', ex: () => mat('#13a58a', { roughness: .5, metalness: .1 }), pin: 'pin', arc: 'tube', arcC: 0x7fc4ea, doves: true },
     atlas: { bg: '#0f2b43', sea: ['#1f6391', '#123f63'], land: id => hashC(id, ['#e8dcb5', '#d9e4bb', '#f1d7b7', '#d6dfc9', '#e9d3c6', '#dfe7c5', '#f0e2c2']), border: 'rgba(255,255,255,.85)', grat: 'rgba(255,255,255,.10)', river: '#6db6e6', lake: '#4d9bd0', vign: '#0f2b43', clouds: true,

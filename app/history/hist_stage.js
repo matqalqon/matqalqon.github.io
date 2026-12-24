@@ -307,14 +307,27 @@ function histStage(o) {
       if (globe) { const A = W3(l1, b1).normalize(), B = W3(l2, b2).normalize(), ang = A.angleTo(B);
         for (let k = 0; k <= 64; k++) { const t = k / 64, q = new THREE.Vector3().copy(A).multiplyScalar(Math.sin((1 - t) * ang)).add(B.clone().multiplyScalar(Math.sin(t * ang))).divideScalar(Math.sin(ang) || 1);
           pts.push(q.normalize().multiplyScalar(10.08 + Math.sin(Math.PI * t) * (.5 + ang * 2.4))); } }
+      else if (L.rail) { for (let k = 0; k <= 64; k++) { const t = k / 64, lo = l1 + (l2 - l1) * t, la = b1 + (b2 - b1) * t; pts.push(W3(lo, la, EX_H(lo, la) + .06)); } }
       else { const A = W3(l1, b1, EX_H(l1, b1) + .05), B = W3(l2, b2, EX_H(l2, b2) + .05), d = A.distanceTo(B);
-        for (let k = 0; k <= 64; k++) { const t = k / 64, q = A.clone().lerp(B, t); q.y += Math.sin(Math.PI * t) * d * (L.arc === 'ink' ? .06 : .28); pts.push(q); } }
+        for (let k = 0; k <= 64; k++) { const t = k / 64, q = A.clone().lerp(B, t); q.y += Math.sin(Math.PI * t) * d * (L.arc === 'ink' ? .06 : L.rail ? .012 : .28); pts.push(q); } }
       const cur = new THREE.CatmullRomCurve3(pts), r = globe ? .05 : v.fine ? .07 : .25, out = { cur, ph: Math.random(), t0: performance.now() + 250 * i + 1400, parts: [] };
       if (L.arc === 'ink') { const n = 46, im = new THREE.InstancedMesh(new THREE.CylinderGeometry(r * .45, r * .45, 1, 6), new THREE.MeshStandardMaterial({ color: L.arcC, roughness: .9 }), n), M = new THREE.Matrix4(), Q = new THREE.Quaternion();
         for (let k = 0; k < n; k++) { const t = (k + .25) / n, p = cur.getPointAt(t), d = cur.getTangentAt(t); Q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); M.compose(p, Q, new THREE.Vector3(1, cur.getLength() / n * .55, 1)); im.setMatrixAt(k, M); }
         im.count = 0; s.add(im); out.parts.push(im); tween(1300, k => { im.count = Math.floor(n * k); }, 250 * i + 300);
         const tipG = new THREE.ConeGeometry(r * 1.6, r * 4, 8); tipG.rotateX(Math.PI / 2); const tip = new THREE.Mesh(tipG, new THREE.MeshStandardMaterial({ color: L.arcC })); tip.position.copy(pts[pts.length - 1]); tip.lookAt(pts[pts.length - 1].clone().add(cur.getTangentAt(1))); tip.visible = false; s.add(tip); out.parts.push(tip); tween(1, () => { tip.visible = true; }, 250 * i + 1600);
         out.dot = null; return out; }
+      // the railway look (glob15, owner 2026-12-24: "remake it in a completely different, reactive way"): every route is laid as a
+      // track, sleeper by sleeper, and a real locomotive (CHS2, CC BY) then runs along it
+      if (L.rail) { const len = cur.getLength(), n = Math.max(12, Math.floor(len / (r * 2.2))), w = r * 4.2, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+        const sl = new THREE.InstancedMesh(new THREE.BoxGeometry(w, r * .5, r * .9), new THREE.MeshStandardMaterial({ color: 0x6b4a2e, roughness: .9 }), n); sl.castShadow = true;
+        for (let k = 0; k < n; k++) { const t = (k + .5) / n, p = cur.getPointAt(t), tg = cur.getTangentAt(t); Q.setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), tg, up)); M.compose(p, Q, new THREE.Vector3(1, 1, 1)); sl.setMatrixAt(k, M); }
+        sl.count = 0; s.add(sl); out.parts.push(sl); tween(1500, k => { sl.count = Math.floor(n * k); }, 250 * i + 300);
+        const rails = [-1, 1].map(sd => { const P = []; for (let k = 0; k <= 96; k++) { const t = k / 96, p = cur.getPointAt(t), tg = cur.getTangentAt(t), side = new THREE.Vector3().crossVectors(up, tg).normalize(); P.push(p.clone().addScaledVector(side, sd * w * .32).add(new THREE.Vector3(0, r * .4, 0))); }
+          const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 96, r * .14, 5, false), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .8, roughness: .35, envMap: envMap() })); const c = g.index.count; g.setDrawRange(0, 0); s.add(m); out.parts.push(m);
+          tween(1500, k => g.setDrawRange(0, Math.floor(c * k / 6) * 6), 250 * i + 300); return m; });
+        model('chs2').then(T => { if (!out.parts[0].parent) return; const b = new THREE.Box3().setFromObject(T), lz = Math.max(b.max.x - b.min.x, b.max.z - b.min.z), k = Math.min(len * .22, r * 30) / lz, along = (b.max.x - b.min.x) > (b.max.z - b.min.z);
+          const g = new THREE.Group(), c = b.getCenter(new THREE.Vector3()); T.scale.setScalar(k); T.position.set(-c.x * k, -b.min.y * k + r * .55, -c.z * k); if (along) { const h = new THREE.Group(); h.add(T); h.rotation.y = -Math.PI / 2; g.add(h); } else g.add(T); g.visible = false; s.add(g); out.parts.push(g); out.loco = g; }).catch(() => {});
+        out.dots = null; return out; }
       const glowA = L.arc === 'glow', geo = new THREE.TubeGeometry(cur, 96, r, 8, false);
       const m = new THREE.Mesh(geo, glowA ? new THREE.MeshBasicMaterial({ color: L.arcC, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }) : new THREE.MeshStandardMaterial({ color: L.arcC, emissive: 0x7a3a00, roughness: .4 }));
       const n = geo.index.count; geo.setDrawRange(0, 0); s.add(m); out.parts.push(m);
@@ -380,7 +393,9 @@ function histStage(o) {
     }
     function tick(t) {
       for (const q of PINS) { const k = (t * .8 + q.lon * .01) % 1; q.ring.scale.setScalar(1 + k * 2.2); q.ring.material.opacity = .7 * (1 - k); if (q.g.userData.spin) q.g.userData.spin.forEach((r, j) => { r.rotation.z = t * (j ? -1.5 : 2); }); }
-      const now = performance.now(); for (const a of ARCS) { if (a.dove && now >= a.t0) { const u = ((now - a.t0) / 5200 + a.ph) % 1, p = a.cur.getPointAt(u), n2 = a.cur.getPointAt(Math.min(1, u + .01));
+      const now = performance.now(); for (const a of ARCS) { if (a.loco && now >= a.t0 + 1300) { const u = Math.min(1, ((now - a.t0 - 1300) / 7000) % 1.15), p = a.cur.getPointAt(Math.min(.999, u)), n2 = a.cur.getPointAt(Math.min(1, u + .01));
+        a.loco.visible = u < 1; a.loco.position.copy(p); a.loco.lookAt(n2); continue; }
+        if (a.dove && now >= a.t0) { const u = ((now - a.t0) / 5200 + a.ph) % 1, p = a.cur.getPointAt(u), n2 = a.cur.getPointAt(Math.min(1, u + .01));
         a.dove.visible = true; a.dove.position.copy(p).add(new THREE.Vector3(0, .6, 0)); a.dove.lookAt(n2.x, n2.y + .6, n2.z); a.dove.rotateZ(Math.sin(now / 700 + a.ph * 6) * .18);
         a.dots && a.dots.forEach(d => d.visible = false); continue; }
         if (now < a.t0 || !a.dots) continue; a.dots.forEach((d, k) => { d.visible = true; d.position.copy(a.cur.getPoint(((now - a.t0) / 2400 + a.ph + k / 3) % 1)); }); if (a.end) { const f = ((now - a.t0) / 1200) % 1; a.end.scale.setScalar(1 + f * 1.6); a.end.material.opacity = .8 * (1 - f); } }

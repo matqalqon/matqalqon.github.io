@@ -478,3 +478,16 @@ The constraints behind most choices:
 - **Alternatives:** a bloom post-process (UnrealBloomPass): the white page is near the bloom threshold and would glow too, and it
   costs a full-screen pass on phones; additive sprites: invisible on white paper.
 - **Expected result:** the same scenes, but the moving charge, heat and light read at a glance, and the result is always visible.
+
+## Globallashuv: new looks and real models for the second queue (2026-12-24)
+- **What:** real CC BY models from Sketchfab (credited in `app/history/models/LICENSE.md`): a $100 cash bundle (glob6), a round
+  conference table and a leather office chair (glob10), a rigged dove (glob8, its pose baked into a plain white mesh). Three new map
+  looks in `LOOK` (`hist_styles.js`): `peace` (doves fly the routes), `rail` (routes laid as track with the CHS2 locomotive on them),
+  and the `parch` look made brighter. A new diagram style, `STY.sch.council`.
+- **Why:** the teacher rejected the money, the flag plazas, the signposts, the castle and the repeated designs. Each scene now
+  shows its subject (peace as doves, corridors as railways, organisations as seats at one table) and no look appears more than
+  twice in the course.
+- **Alternatives:** a real mud-brick fort for glob10 (tried; "this won't work, change the idea of a castle"); the dove's own
+  animation clip (the skinned mesh did not draw reliably on the map, so the pose is baked); a cartoon conference-room model (too
+  toy-like).
+- **Expected result:** scenes that read at a glance, with no repeats, light and close enough to see the routes and labels.
