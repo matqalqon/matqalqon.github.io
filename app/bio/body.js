@@ -449,7 +449,8 @@ function realSkins() {
         x.geometry.computeBoundingBox(); const b = x.geometry.boundingBox, w = b.max.x - b.min.x;
         x.material = b.min.y > 14.5 && w > 1.2 ? hairM : b.min.y > 14.5 && b.max.y - b.min.y < 0.6 ? eyeM : b.max.y - b.min.y < 2 && b.max.y < 10 ? nailM : sx === 'f' ? skinFM : skinM;   // the nails: a small part at hand height
         x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
-    nipples(skinM, 'm', 0.13, 11.85, 12.4); nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
+    // owner 2026-12-24: no painted nipples on the male body ("please remove those brown things")
+    nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
   }).catch(e => console.error('body: realistic skin', e));
 }
 // the realistic male body is a base mesh without genitals (owner, 2026-12-22: "why you removed genitals from men?").
