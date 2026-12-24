@@ -384,23 +384,23 @@ T(id='glob3', ic='🌍',
   ],
   sc=[MAP('world', [
         ST(L("Ikki yo'nalish", "Два направления", "Two directions"), L("G'arbda Yevropa, Sharqda Osiyo.", "На западе — Европа, на востоке — Азия.", "Europe to the west, Asia to the east."),
-           hi={'UZB': '#13a58a'}, focus=(60, 40, 0.7)),
+           board=L("Ikki yo'nalish: Yevropa va Osiyo", "Два направления: Европа и Азия", "Two ways: Europe and Asia"), hi={'UZB': '#13a58a'}, focus=(60, 40, 0.7)),
         ST(L("Florensiya, 1996", "Флоренция, 1996", "Florence, 1996"), L("Yevropa Ittifoqi bilan Sheriklik va hamkorlik bitimi; 1999 yildan kuchda.",
            "Соглашение о партнёрстве и сотрудничестве с ЕС; в силе с 1999 года.", "The Partnership and Cooperation Agreement with the EU, in force from 1999."),
            hi={'UZB': '#13a58a', 'DEU': '#1d6fa5', 'FRA': '#1d6fa5', 'ITA': '#1d6fa5', 'ESP': '#1d6fa5', 'BEL': '#1d6fa5', 'NLD': '#1d6fa5', 'AUT': '#1d6fa5', 'GRC': '#1d6fa5', 'POL': '#1d6fa5'},
-           pins=[_p(11.25, 43.77, "Florensiya", "Флоренция", "Florence")], arcs=[_arc(11.25, 43.77)], focus=(35, 46, 1.2)),
+           board=L("Florensiya 1996: hamkorlik tuzildi", "Флоренция 1996: партнёрство заключено", "Florence 1996: partnership signed"), pins=[_p(11.25, 43.77, "Florensiya", "Флоренция", "Florence")], arcs=[_arc(11.25, 43.77)], focus=(35, 46, 1.2)),
         ST(L("Yevropa poytaxtlari", "Столицы Европы", "European capitals"), L("Bonn/Berlin 1993-2001, Parij 1993, Rim 1996-2000, Madrid 2003-2009.",
            "Бонн/Берлин 1993–2001, Париж 1993, Рим 1996–2000, Мадрид 2003–2009.", "Bonn/Berlin 1993-2001, Paris 1993, Rome 1996-2000, Madrid 2003-2009."),
            hi={'UZB': '#13a58a', 'DEU': '#7c5cff', 'FRA': '#7c5cff', 'ITA': '#7c5cff', 'ESP': '#7c5cff'}, seq=True,
-           arcs=[_arc(7.1, 50.73), _arc(2.35, 48.86), _arc(12.5, 41.9), _arc(-3.7, 40.42)], focus=(30, 46, 1.1)),
+           board=L("Yevropa poytaxtlarida elchixonalar", "Посольства в столицах Европы", "Embassies in European capitals"), arcs=[_arc(7.1, 50.73), _arc(2.35, 48.86), _arc(12.5, 41.9), _arc(-3.7, 40.42)], focus=(30, 46, 1.1)),
         ST(L("Sharq elchixonalari, 1992-1995", "Посольства на Востоке, 1992–1995", "Embassies in the East, 1992-1995"), L("Anqara, Tehron, Dehli, Pekin, Seul.",
            "Анкара, Тегеран, Дели, Пекин, Сеул.", "Ankara, Tehran, Delhi, Beijing, Seoul."),
            hi={'UZB': '#13a58a', 'TUR': '#e05d7b', 'IRN': '#e05d7b', 'IND': '#e05d7b', 'CHN': '#e05d7b', 'KOR': '#e05d7b'}, seq=True,
-           arcs=[_arc(32.85, 39.93), _arc(51.39, 35.69), _arc(77.2, 28.6), _arc(116.4, 39.9), _arc(126.98, 37.57)], focus=(85, 37, 0.8)),
+           board=L("Sharqda 5 elchixona, 1992-1995", "5 посольств на Востоке, 1992–1995", "5 embassies in the East, 1992-1995"), arcs=[_arc(32.85, 39.93), _arc(51.39, 35.69), _arc(77.2, 28.6), _arc(116.4, 39.9), _arc(126.98, 37.57)], focus=(85, 37, 0.8)),
         ST(L("Savdo hamkorlari", "Торговые партнёры", "Trade partners"), L("Xitoy, Koreya, Yaponiya, Hindiston, Malayziya bilan savdo va sarmoya.",
            "Торговля и инвестиции с Китаем, Кореей, Японией, Индией, Малайзией.", "Trade and investment with China, Korea, Japan, India and Malaysia."),
            hi={'UZB': '#13a58a', 'CHN': '#c9a227', 'KOR': '#c9a227', 'JPN': '#c9a227', 'IND': '#c9a227', 'MYS': '#c9a227'},
-           arcs=[_arc(139.7, 35.7), _arc(101.7, 3.14)], focus=(100, 28, 0.7)),
+           board=L("Osiyo bilan savdo va sarmoya", "Торговля и инвестиции с Азией", "Trade and investment with Asia"), arcs=[_arc(139.7, 35.7), _arc(101.7, 3.14)], focus=(100, 28, 0.7)),
       ]),
       BARS(L("ta", "шт.", "count"), [
         (L("Yevropa firmalari vakolatxonalari", "Представительства фирм ЕС", "EU company offices"), 145),
@@ -546,10 +546,14 @@ T(id='glob4', ic='🏛️',
            "With UN Tourism, the \"Safe travel guaranteed\" initiative (2020)."), on=['uz', 'un', 'eu', 'os', 'wto', 'sco', 'tw']),
       ]),
       BARS(L("mln yevro", "млн евро", "million euros"), [
-        (L("YeI: 2014-2020 dasturi", "ЕС: программа 2014–2020", "EU: 2014-2020 programme"), 168), (L("YeI: COVID-19", "ЕС: COVID-19", "EU: COVID-19"), 30),
+        (L("YeI: 2014-2020 dasturi", "ЕС: программа 2014–2020", "EU: 2014-2020 programme"), 168), (L("YeI: COVID-19 (30 dan ortiq)", "ЕС: COVID-19 (более 30)", "EU: COVID-19 (over 30)"), 30),
         (L("YeI: Orol trast fondi", "ЕС: трастовый фонд Арала", "EU: Aral trust fund"), 5), (L("Finlyandiya: Orol fondi", "Финляндия: фонд Арала", "Finland: Aral fund"), 1)],
-        [ST(L("Yevropa yordami", "Помощь Европы", "European aid"), L("Ma'ruza raqamlari; COVID uchun \"30 mln dan ortiq\".", "Цифры лекции; на COVID «более 30 млн».",
-            "The lecture's figures; COVID aid \"more than 30 million\"."), on=[0, 1, 2, 3])]),
+        [ST(L("Yevropa yordami", "Помощь Европы", "European aid"), L("2014-2020 yillar dasturi bo'yicha Yevropa Ittifoqi qariyb 168 mln yevro beg'araz yordam berdi; COVID-19 davrida 30 mln yevrodan ortiq; "
+            "BMT ning Orolbo'yi Inson xavfsizligi trast fondiga Yevropa Ittifoqi 5 mln yevro, Finlyandiya 1 mln yevro qo'shdi (Norvegiya 1,1 mln dollar).",
+            "По программе 2014–2020 годов ЕС выделил около 168 млн евро безвозмездной помощи; во время COVID-19 — более 30 млн евро; в трастовый фонд ООН "
+            "по безопасности человека для Приаралья ЕС внёс 5 млн евро, Финляндия — 1 млн евро (Норвегия — 1,1 млн долларов).",
+            "Under the 2014-2020 programme the EU gave about 168 million euros in grants; over 30 million euros during COVID-19; to the UN Human Security "
+            "Trust Fund for the Aral Sea region the EU gave 5 million euros and Finland 1 million euros (Norway 1.1 million dollars)."), on=[0, 1, 2, 3])]),
   ],
   quiz=[
     Q(L("Qaysi tashkilot qarorlari a'zolar uchun majburiy?", "Решения какого органа обязательны для членов?", "Whose decisions bind the members?"),
@@ -652,7 +656,7 @@ T(id='glob5', ic='🇪🇺',
        "The EBRD forecasts average growth of 5.2% for the region's economy. Areas of cooperation: democratic institutions and civil society, "
        "economic reform, green growth, and linking the landlocked region to European markets through \"Central Asia - Europe\" corridors.")),
   ],
-  sc=[BARS(L("ta tovar", "товаров", "goods"), [
+  sc=[BARS(L("tovar", "товаров", "goods"), [
         (L("GSP: bojsiz", "GSP: без пошлин", "GSP: duty-free"), 3000), (L("GSP: arzon stavka", "GSP: сниж. ставка", "GSP: reduced rate"), 3200),
         (L("GSP+: bojsiz", "GSP+: без пошлин", "GSP+: duty-free"), 6200)],
         [ST(L("Oddiy GSP", "Обычная GSP", "Ordinary GSP"), L("3000 tovar bojsiz, 3200 tasi arzon stavkada.", "3000 товаров без пошлин, 3200 по сниженной ставке.",
@@ -2095,9 +2099,10 @@ TOPICS.sort(key=lambda t: int(t['id'][4:]))
 
 # each scene's look (no look more than twice in the course; app/history/hist_styles.js)
 STYLES = styles(TOPICS, {
-    'glob1': ['study', 'compass', 'bubbles'],   'glob2': ['globe', 'calendar'],     'glob3': ['flights', 'city'],
-    'glob4': ['assembly', 'coins'],             'glob5': ['port', 'atlas'],         'glob6': ['cash', 'holo'],
-    'glob7': ['parch', 'gallery'],           'glob8': ['peace', 'jars'],           'glob9': ['hex', 'bubbles', 'helix'],
-    'glob10': ['council', 'holo'],             'glob11': ['heritage', 'donut'],       'glob12': ['book', 'atlas', 'bridge'],
-    'glob13': ['globe', 'city', 'stones'],   'glob14': ['table', 'tree'],        'glob15': ['rail', 'bars', 'pillars'],
+    # owner 2026-12-24: "NO MAPS EVER AGAIN": cards, a passport, a post office, a jigsaw, a railway route and a cut-open Aral diorama replace the maps
+    'glob1': ['study', 'compass', 'board'],     'glob2': ['cards', 'calendar'],     'glob3': ['flights', 'city'],
+    'glob4': ['assembly', 'coins'],             'glob5': ['port', 'passport'],      'glob6': ['cash', 'passport'],
+    'glob7': ['post', 'gallery'],            'glob8': ['cards', 'jars'],           'glob9': ['jigsaw', 'rank', 'helix'],
+    'glob10': ['council', 'aral'],             'glob11': ['heritage', 'donut'],       'glob12': ['book', 'post', 'bridge'],
+    'glob13': ['jigsaw', 'city', 'stones'],   'glob14': ['route', 'tree'],        'glob15': ['route', 'bars', 'pillars'],
 })
