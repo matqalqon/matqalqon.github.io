@@ -433,3 +433,14 @@ The constraints behind most choices:
 - **Why:** the owner asked for the organisations "without maps or planets" (the solar-system scheme was rejected).
 - **Alternatives:** drawn emblems (would be imitations of real logos); a conference table (rejected for glob.1 as too simple).
 - **Expected:** the order of joining reads as a row of flags going up one by one.
+
+## History yot.1: six lamps and a prism (2026-12-24)
+- **What:** `STY.sch.prism`: an optical breadboard in a bright studio; the six principles are six lamps in a half ring, each step lights
+  one and its beam runs into a glass prism; the beams that are lit leave the prism as one white beam that fills a glass sphere
+  ("Xolis tarix"). Built in three.js (glass with transmission, additive beams, dust drifting along the light); no outside model.
+- **Why:** the owner rejected the temple of pillars twice ("something else than pillars", no historic buildings, a new background,
+  texts that fit). Coloured light recombining into white (Newton, *Opticks*, 1704) shows "the principles together give an objective
+  picture" without inventing anything about the history itself.
+- **Alternatives:** a real Sketchfab stage light per lamp (none CC BY of a fitting size and weight found); a balance or a loom (no
+  clear reading for six inputs).
+- **Expected:** each label is a readable card (16 px, up to 230 px wide); the lamps sit side by side in front, so no label covers another.

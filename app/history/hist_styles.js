@@ -1574,6 +1574,78 @@
 
   // ------------------------------------------------------------------------------------------- diagram: a temple of principles
   // the hub is the roof; each principle raises a column under it
+  // ------------------------------------------------------------------------------------------- diagram: six lights, one prism
+  // The owner (2026-12-24): yot.1 "something else than pillars", no historic buildings, a new background, texts that fit. A bright
+  // optical bench: six lamps (the six principles) each send a beam of their colour into a glass prism; the beams that are lit meet in
+  // it and leave as one white beam that fills a glass sphere: objective history (Newton showed coloured light recombines into white).
+  STY.sch.prism = sc => {
+    const s = stage('#eef3f8', 120, 600); s.background = skyTex('#cfe0f0', '#fbfaf6', '#eaf1f7'); s.environment = envMap(); s.environmentIntensity = 1;
+    s.userData.sun.position.set(-18, 40, 26); s.userData.sun.intensity = 1.8; { const sn = s.userData.sun.shadow, c = sn.camera; sn.bias = -.0006; sn.normalBias = .06; c.left = -30; c.right = 30; c.top = 30; c.bottom = -30; c.near = 1; c.far = 120; c.updateProjectionMatrix(); }
+    const hub = hubOf(sc), ring = sc.nodes.filter(n => n !== hub), m = ring.length, R = 15;
+    const white = new THREE.MeshStandardMaterial({ color: '#f6f5f1', roughness: .55 }), steel = new THREE.MeshStandardMaterial({ color: '#c9ced6', metalness: .9, roughness: .25 }), dark = new THREE.MeshStandardMaterial({ color: '#2a3140', metalness: .6, roughness: .35 });
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(160, 64), new THREE.MeshStandardMaterial({ color: '#eef1f4', roughness: .9 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; s.add(floor);
+    // an optical breadboard: dark anodised plate with its grid of threaded holes (as in a real optics lab), so the beams show on it
+    const holes = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#323a46'; g.fillRect(0, 0, w, h); for (let y = 16; y < h; y += 32) for (let x = 16; x < w; x += 32) { g.fillStyle = '#1b2029'; g.beginPath(); g.arc(x, y, 5, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.arc(x + 1, y + 1, 5, 0, 3.1); g.fill(); } });
+    holes.wrapS = holes.wrapT = THREE.RepeatWrapping; holes.repeat.set(12, 12);
+    const table = new THREE.Mesh(new THREE.CylinderGeometry(24, 24, 1.2, 96), [new THREE.MeshStandardMaterial({ color: '#2b313b', metalness: .6, roughness: .4 }), new THREE.MeshStandardMaterial({ color: '#2b313b', metalness: .6, roughness: .4 }), white]);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(23.8, 96), new THREE.MeshStandardMaterial({ map: holes, metalness: .45, roughness: .6 })); top.rotation.x = -Math.PI / 2; top.position.y = .01; top.receiveShadow = true; s.add(top); table.position.y = -.6; s.add(table);
+    // a curved studio wall behind the bench, light at the top, so the scene is not floating in white
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(70, 70, 60, 96, 1, true, Math.PI * .62, Math.PI * .76), new THREE.MeshBasicMaterial({ map: skyTex('#bcd6ee', '#f4f1ea', '#dfe9f3'), side: THREE.BackSide })); wall.position.y = 22; s.add(wall);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(24, .18, 12, 120), steel); rim.rotation.x = Math.PI / 2; s.add(rim);
+    // the prism: a triangular glass bar on a steel stand
+    const P0 = new THREE.Vector3(0, 2.6, 0), tri = new THREE.Shape(); [0, 1, 2].forEach(k => { const a = Math.PI / 2 + k * 2 * Math.PI / 3; tri[k ? 'lineTo' : 'moveTo'](Math.cos(a) * 1.7, Math.sin(a) * 1.7); }); tri.closePath();
+    const glass = new THREE.MeshPhysicalMaterial({ color: '#d8f0ff', metalness: 0, roughness: .04, transmission: .85, thickness: 1.6, ior: 1.52, transparent: true, opacity: .8, envMapIntensity: 1.8, clearcoat: 1 });
+    const prism = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 3.2, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 2 }), glass);
+    prism.rotation.x = -Math.PI / 2; prism.rotation.z = Math.PI; prism.position.set(0, 1.1, 0); prism.castShadow = true; s.add(prism); prism.add(new THREE.LineSegments(new THREE.EdgesGeometry(prism.geometry, 30), new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9 })));
+    const core = new THREE.Mesh(new THREE.SphereGeometry(.55, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); core.position.copy(P0); s.add(core);
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.7, 1.1, 40), steel); ped.position.y = .55; ped.castShadow = true; s.add(ped);
+    // the beams: an open tube from the lamp to the prism, grown along its length
+    const beamGeo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true); beamGeo.translate(0, .5, 0); beamGeo.rotateX(Math.PI / 2);
+    const beam = (c, r) => { const b = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); b.scale.set(r, r, .001); return b; };
+    const L = ring.map((nd, j) => { const a = Math.PI * (.84 - .68 * j / Math.max(1, m - 1)), c = col(nd.col || '#3a86ff');   /* a half ring in front, left to right */
+      const g = new THREE.Group(); g.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); s.add(g);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, 2.2, 16), steel); post.position.y = 1.1; const foot = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1, .25, 32), dark); foot.position.y = .12;
+      const head = new THREE.Group(); head.position.y = P0.y; g.add(post, foot, head); g.updateMatrixWorld(true); head.lookAt(P0);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(.75, .9, 2.4, 32), new THREE.MeshStandardMaterial({ color: c, metalness: .35, roughness: .3 })); body.rotation.x = Math.PI / 2;
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(.68, 32), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: c, emissiveIntensity: .1, roughness: .1 })); lens.position.z = 1.21;
+      const cap = new THREE.Mesh(new THREE.TorusGeometry(.72, .09, 10, 40), steel); cap.position.z = 1.2; const back = new THREE.Mesh(new THREE.CircleGeometry(.9, 32), dark); back.position.z = -1.23; back.rotation.y = Math.PI;
+      [post, foot, body].forEach(q => { q.castShadow = true; }); head.add(body, lens, cap, back);
+      const b = beam(c, .42); b.position.z = 1.22; head.add(b); const len = head.getWorldPosition(new THREE.Vector3()).distanceTo(P0) - 1.3;
+      const spot = new THREE.PointLight(c, 0, 9, 1.6); spot.position.set(0, 0, 2); head.add(spot);
+      const glowS = glow('#' + c.getHexString(), 3.2, 0); glowS.position.z = 1.4; head.add(glowS);
+      const lb = lab(ndHTML(nd), new THREE.Vector3(Math.cos(a) * (R + 3.2), .6 + (j % 2) * 1.6, Math.sin(a) * (R + 3.2)), 'nd pr'); lb.a = .55;
+      return { nd, g, head, lens, b, len, spot, glowS, lb, on: false, k: 0, c }; });
+    // the white beam and the glass sphere it fills
+    const OUT = new THREE.Vector3(0, P0.y + .4, -13), ob = beam('#fff6dc', .8); ob.position.copy(P0); ob.lookAt(OUT); s.add(ob); const olen = P0.distanceTo(OUT) - 2.6;
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(2.6, 64, 40), new THREE.MeshPhysicalMaterial({ color: '#e4f2ff', roughness: .04, transmission: .8, thickness: 2, ior: 1.45, transparent: true, opacity: .7, clearcoat: 1, envMapIntensity: 1.8 })); sph.position.copy(OUT); s.add(sph);
+    const fill = new THREE.Mesh(new THREE.SphereGeometry(2.3, 40, 28), new THREE.MeshBasicMaterial({ color: '#fff7dc', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); fill.position.copy(OUT); s.add(fill);
+    const sl = new THREE.PointLight('#fff4d6', 0, 26, 1.4); sl.position.copy(OUT); s.add(sl); const sg = glow('#fff1c4', 12, 0); sg.position.copy(OUT); s.add(sg);
+    const sst = new THREE.Mesh(new THREE.CylinderGeometry(.9, 1.4, P0.y - 2.2 + .4, 40), steel); sst.position.set(OUT.x, (P0.y - 2.2 + .4) / 2, OUT.z); sst.castShadow = true; s.add(sst);
+    const HL = lab(ndHTML(hub), new THREE.Vector3(OUT.x, OUT.y + 4.6, OUT.z), 'nd pr hub'); HL.a = .6;
+    // light dust that drifts along the lit beams
+    const dust = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ size: .16, color: '#ffffff', transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const DN = 420, dp = new Float32Array(DN * 3), du = Array.from({ length: DN }, () => [Math.random(), Math.random(), Math.random() * 6.3]); dust.geometry.setAttribute('position', new THREE.BufferAttribute(dp, 3)); s.add(dust);
+    let W = 0, wantW = 0;
+    function go(i, dur = 1400) { const on = onAt(sc, i); let d = 0;
+      L.forEach(l => { const want = on.has(l.nd.id); l.lb.a = want ? 1 : .55; l.lb.e.classList.toggle('on', want); if (want === l.on) return; l.on = want; const k0 = l.k;
+        tween(dur === 0 ? 1 : 1100, q => { l.k = k0 + ((want ? 1 : 0) - k0) * q; }, want && dur ? (d++) * 260 : 0); });
+      const lit = L.filter(l => on.has(l.nd.id)).length, hOn = on.has(hub.id); wantW = hOn && lit ? lit / m : 0; HL.a = hOn ? 1 : .6; HL.e.classList.toggle('on', hOn && lit > 0);
+      const nw = L.filter(l => on.has(l.nd.id)); if (i === 0 || dur === 0 || nw.length !== 1) camAt(new THREE.Vector3(0, 30, 40), new THREE.Vector3(0, 0, 0), dur);
+      else { const p = nw[0].g.position; camAt(new THREE.Vector3(p.x * .35, 27, 37), new THREE.Vector3(p.x * .3, 0, p.z * .15), dur); }
+    }
+    const tmp = new THREE.Vector3();
+    function tick(t) {
+      L.forEach(l => { const k = l.k; l.b.scale.z = Math.max(.001, l.len * Math.min(1, k * 1.25)); l.b.material.opacity = .34 * k; l.lens.material.emissiveIntensity = .1 + 2.2 * k; l.spot.intensity = 18 * k; l.glowS.material.opacity = .9 * k; });
+      W += (wantW * Math.min(1, ...L.filter(l => l.on).map(l => l.k), 1) - W) * .06; ob.scale.z = Math.max(.001, olen * Math.min(1, W * 3)); ob.material.opacity = .45 + .4 * W; sg.material.opacity = W; if (W < .01) ob.material.opacity = 0;
+      core.material.opacity = Math.min(1, L.reduce((a, l) => a + l.k, 0) / 2) * .9; fill.material.opacity = .85 * W; fill.scale.setScalar(.35 + .65 * W); sl.intensity = 60 * W;
+      const lit = L.filter(l => l.k > .9); du.forEach((u, n) => { u[0] = (u[0] + .0025 + n % 5 * .0004) % 1; let a, b;
+        if (lit.length && n % 3) { const l = lit[n % lit.length]; a = l.head.getWorldPosition(tmp).clone(); b = P0; } else if (W > .05) { a = P0; b = OUT; } else { dp[n * 3 + 1] = -50; return; }
+        const r = .3 * Math.sin(u[2] + t * .8); dp[n * 3] = a.x + (b.x - a.x) * u[0] + Math.cos(u[2]) * r; dp[n * 3 + 1] = a.y + (b.y - a.y) * u[0] + Math.sin(u[2] * 1.7) * r; dp[n * 3 + 2] = a.z + (b.z - a.z) * u[0] + Math.sin(u[2]) * r; });
+      dust.geometry.attributes.position.needsUpdate = true; prism.rotation.z = Math.PI + Math.sin(t * .25) * .05;
+    }
+    return schOut(s, go, tick, sc, { min: 10, far: 90, max: 60 });
+  };
+
   STY.sch.temple = sc => {
     const s = stage('#dfe9f1', 160, 1000); s.background = skyTex('#6fa8dc', '#e8f0f4'); s.userData.sun.position.set(25, 50, 40);
     const hub = hubOf(sc), cols = sc.nodes.filter(n => n !== hub).sort((p, q) => p.x - q.x || q.y - p.y), m = cols.length, gap = 6, W = m * gap + 2.4, CH = 9;

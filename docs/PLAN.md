@@ -298,7 +298,8 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   phones. The other biology pages still to do.
 - [x] Neuron: torn in the middle "like ripped jeans": the model's cell body had a ragged cut-open front and no back half; it is now
   one smooth dome of the same size cut by a clean plane through the nucleus (`open` in `app/bio/cells_stage.js`), the organelles in it.
-- [ ] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations.
+- [x] yot.1: no pillars, no historic buildings, a new background; the texts do not fit; redo the design and animations. Done
+  2026-12-24: six lamps on an optical bench light one by one and their beams meet in a prism as one white beam (`STY.sch.prism`).
 - [ ] yot.2 book: real-looking models (not cartoon); turning a page must not reload, flash white or jump: one smooth page-turn; the book
   is the focus and its text bigger.
 - [ ] yot.3 desk: better lamp, cup, pen and notebook models; the lamp must light what it points at.
@@ -314,7 +315,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   (name and date, no emblem drawn) hoisted with the Uzbek flag beneath it, step by step.
 - [x] yot.9: no mountain and no two people: a building site (`STY.sch.build`): a real office tower rises one fifth per area, a real
   tower crane lowers a beam to the work band, in the real Tashkent with the TV Tower on the skyline (batch 9: "the building and background is bad": redone with real models).
-- [ ] yot.10 gallery: softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
+- [ ] yot.10 gallery (Wikimedia Commons answers 429, too many requests, 2026-12-24; retry later): softer light; the Tumaris picture is not Tumaris; Spitamen shows a lake, Amir Temur shows Samarkand: only pictures
   that fit; step 27: the Shomaxmudovs picture is not that mother: check facts, drop what does not match.
 
 ### Work queue (2026-12-24, the teacher's batch 9)
