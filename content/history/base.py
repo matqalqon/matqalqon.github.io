@@ -12,12 +12,19 @@ def Q(q, a, ok, why):
     return dict(q=q, a=a, ok=ok, why=why)
 
 
-def EV(date, t, d, ic='•', col='#13a58a', more=None):
+def EV(date, t, d, ic='•', col='#13a58a', more=None, img=None):
     """A timeline event: date as written ('1991.08.31', 'XIV-XV asr', 'mil. avv. 329'), title, text (short, on the card), emoji
-    ('gerb' draws the state emblem), colour, and an optional longer text for the step caption."""
+    ('gerb' draws the state emblem), colour, and an optional longer text for the step caption. img: a real picture for the
+    gallery's frame, PIC(key, aspect, caption): app/history/models/p_<key>.js (tools/history/paint.py; credits in LICENSE.md)."""
     e = dict(date=date, t=t, d=d, ic=ic, col=col)
     if more: e['more'] = more
+    if img: e['img'] = img
     return e
+
+
+def PIC(k, a, cap):
+    """A gallery picture: its key (models/p_<k>.js), its aspect (width / height, printed by tools/history/paint.py) and what it shows (uz, ru, en)."""
+    return dict(k=k, a=round(a, 3), cap=cap)
 
 
 def TL(ev, cam='road'):

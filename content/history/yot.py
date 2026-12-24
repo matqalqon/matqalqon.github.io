@@ -3,7 +3,7 @@
 # 'src' (a well-known outside source, named). Uzbek in Latin with ' (o', g'). Each topic:
 #   t: title, ic: emoji, why: why it matters (summary), th: theory slides [(heading, text)],
 #   sc: the drawing (a scene of app/history/hist_stage.js), quiz: [(question, [answers], right index, why)].
-from content.history.base import L, Q, TL, EV, MAP, ST, SCH, N, BAT, BARS, PARL, styles
+from content.history.base import L, Q, TL, EV, PIC, MAP, ST, SCH, N, BAT, BARS, PARL, styles
 
 TOPICS = []
 T = lambda **k: TOPICS.append(k)
@@ -2014,21 +2014,28 @@ T(id='yot10', ic='⚔️',
       ], place=L("Anqara, hozirgi Turkiya", "Анкара, нынешняя Турция", "Ankara, today's Turkey"), lon=32.9, lat=40.0),
       TL([
         EV('mil. avv. ~530', L("Tumaris", "Томирис", "Tomyris"), L("Massagetlar malikasi Kir II ni yengadi (Gerodot).", "Царица массагетов побеждает Кира II (Геродот).",
-           "The Massagetae queen defeats Cyrus II (Herodotus)."), '👑', '#e05d7b'),
+           "The Massagetae queen defeats Cyrus II (Herodotus)."), '👑', '#e05d7b',
+           img=PIC('tomyris', 0.63, L("Andrea del Kastanyo, \"Malika Tumaris\" (taxm. 1450, Florensiya, Uffitsi).", "Андреа дель Кастаньо, «Царица Томирис» (ок. 1450, Флоренция, Уффици).", "Andrea del Castagno, \"Queen Tomyris\" (c. 1450, Florence, Uffizi)."))),
         EV('mil. avv. VI asr', L("Shiroq (afsona)", "Ширак (легенда)", "Shirak (legend)"), L("Doro I qo'shinini cho'lga yetaklaydi (Polien).", "Заводит войско Дария I в пустыню (Полиэн).",
            "Leads Darius I's army into the desert (Polyaenus)."), '🐎', '#c9a227'),
         EV('mil. avv. 329-328', L("Spitamen", "Спитамен", "Spitamenes"), L("Iskandarga qarshi qo'zg'olon; Politimet bo'yidagi g'alaba (Arrian).",
-           "Восстание против Александра; победа на Политимете (Арриан).", "The revolt against Alexander; the victory on the Polytimetus (Arrian)."), '🏹', '#ff8a3d'),
+           "Восстание против Александра; победа на Политимете (Арриан).", "The revolt against Alexander; the victory on the Polytimetus (Arrian)."), '🏹', '#ff8a3d',
+           img=PIC('spitamen', 1.412, L("Zarafshon (qadimgi Politimet) daryosi Panjakent yonida (2025 yil surati).", "Река Зеравшан (древний Политимет) у Пенджикента (фото 2025 года).", "The Zarafshan river (the ancient Polytimetus) near Panjakent (a 2025 photo)."))),
         EV('1221-1231', L("Jaloliddin Manguberdi", "Джалолиддин Мангуберды", "Jaloliddin Manguberdi"), L("Parvon g'alabasi, Sind jangi, o'n yillik kurash.",
-           "Победа при Парване, битва на Инде, десять лет борьбы.", "Victory at Parwan, the Indus battle, ten years of struggle."), '⚔️', '#1d6fa5'),
+           "Победа при Парване, битва на Инде, десять лет борьбы.", "Victory at Parwan, the Indus battle, ten years of struggle."), '⚔️', '#1d6fa5',
+           img=PIC('jalal', 0.644, L("Jaloliddin Sinddan o'tib, Chingizxondan qutuladi: \"Chingiznoma\" miniatyurasi, Banvari Xurd va Dharm Das (1596-1600, Britaniya muzeyi).", "Джалолиддин переправляется через Инд, уходя от Чингисхана: миниатюра «Чингиз-наме», Банвари Хурд и Дхарм Дас (1596-1600, Британский музей).", "Jaloliddin crosses the Indus, escaping Genghis Khan: a miniature of the Chingiznama by Banwari Khurd and Dharm Das (1596-1600, British Museum)."))),
         EV('1370-1405', L("Amir Temur", "Амир Темур", "Amir Temur"), L("Markazlashgan davlat; Anqara g'alabasi (1402).", "Централизованное государство; победа при Анкаре (1402).",
-           "A centralised state; the victory at Ankara (1402)."), '🏰', '#7c5cff'),
+           "A centralised state; the victory at Ankara (1402)."), '🏰', '#7c5cff',
+           img=PIC('temur', 1.567, L("Amir Temur maqbarasi (Go'ri Amir), Samarqand.", "Мавзолей Амира Темура (Гур-Эмир), Самарканд.", "The mausoleum of Amir Temur (Gur-e Amir), Samarkand."))),
         EV('1441-1501', L("Alisher Navoiy", "Алишер Навои", "Alisher Navoi"), L("Turkiy til va ma'rifat yo'lida.", "За тюркский язык и просвещение.",
-           "For the Turkic language and learning."), '📜', '#13a58a'),
+           "For the Turkic language and learning."), '📜', '#13a58a',
+           img=PIC('navoi', 0.432, L("Alisher Navoiy portreti, Mahmud Muzahhibga nisbat beriladi (XV-XVI asr, Mashhad, Ostoni Quds muzeyi).", "Портрет Алишера Навои, приписывается Махмуду Музаххибу (XV-XVI вв., Мешхед, музей Астан-е Кодс).", "A portrait of Alisher Navoi attributed to Mahmud Muzahhib (15th-16th c., Mashhad, Astan-e Qods museum)."))),
         EV('XIX oxiri - 1938', L("Jadidlar", "Джадиды", "The Jadids"), L("Maktab, matbuot, teatr; qatag'on qurbonlari.", "Школа, печать, театр; жертвы репрессий.",
-           "Schools, press, theatre; victims of repression."), '🖋️', '#3a7d44'),
+           "Schools, press, theatre; victims of repression."), '🖋️', '#3a7d44',
+           img=PIC('jadid', 0.556, L("Mahmudxo'ja Behbudiy chiqargan \"Oyina\" jurnalining birinchi soni muqovasi (1913).", "Обложка первого номера журнала «Ойина», который издавал Махмудходжа Бехбуди (1913).", "The cover of the first issue of Oyina, the journal Mahmudkhoja Behbudiy published (1913)."))),
         EV('1941-1945', L("Shomahmudovlar oilasi", "Семья Шамахмудовых", "The Shomahmudov family"), L("14 yetimni asrab olgan oila.", "Семья, усыновившая 14 сирот.",
-           "The family that adopted 14 orphans."), '❤️', '#e05d7b'),
+           "The family that adopted 14 orphans."), '❤️', '#e05d7b',
+           img=PIC('family', 1.502, L("\"Motamsaro ona\" haykali, Xotira va qadrlash maydoni, Toshkent (2023 yil surati): urushda halok bo'lganlar xotirasiga.", "Памятник «Скорбящая мать», площадь Памяти и почестей, Ташкент (фото 2023 года): в память о погибших на войне.", "The Grieving Mother monument, the Square of Memory and Honour, Tashkent (a 2023 photo): in memory of those killed in the war."))),
       ]),
   ],
   quiz=[

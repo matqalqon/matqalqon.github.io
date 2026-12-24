@@ -277,7 +277,10 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
     - [x] Shirak: Darius from left straight; Shirak orange; camera centred
     - [x] Ankara: Temur on a long hill, longer lake; Bayezid climbs; step18 title "Betrayal in Bayezid's army"; Tatar card to Temur;
       step19 fight + deaths then Serbs flee; Tatars attack; Bayezid army bigger
-    - gallery (yot.10 timeline): realistic pictures per window — still waiting: Wikimedia answers 429 to this session and Sketchfab has no scans of these monuments
+    - [x] gallery (yot.10 timeline): real pictures in 7 of 8 frames (Wikimedia Commons, public domain or CC BY-SA 4.0, `tools/history/paint.py`,
+      credited in `app/history/models/LICENSE.md`), each frame in its picture's shape with a plaque saying what it shows; Shirak still has
+      the painted emblem (no suitable desert photo fetched yet: Commons rate-limits). Teacher to check: the Shomahmudov frame shows the
+      Grieving Mother memorial, as their own monument has no free photo
     ## Other
     - [x] yot.4 board: % labels not aligned with bars
     - [x] yot.5: hands; woman's hair black
@@ -292,7 +295,7 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
       ("18 noyabr 1991 yil") on signs and on every timeline card, big topic icons over the stations, bigger labels
     - [x] stage: a tween started inside another tween was dropped (the Afrosiyob train never appeared); now kept
     - [x] from earlier: yot.5 route (no yellow line or beams), the hall (seats rise to 120, then 150 split 135 + 15, lamps in each group's colour, a tally board, a speaker at the rostrum, darker); yot.1 places (the Kalon minaret of Bukhara, a Sketchfab scan, on an old-town hill with flat roofs and blue domes); every ball-and-stick tree is now the real oak
-    - from earlier: yot.10 gallery paintings (Wikimedia rate-limited: retry)
+    - [x] from earlier: yot.10 gallery paintings (7 of 8; Shirak to come)
 
     ## Botany and dentistry (owner 2026-12-23, 16 photos) — after History and Physics
     - Botany module 1 and 2: every topic gets real step animations, not only 3D views (cell, mitosis, tissues, xylem/phloem, root,

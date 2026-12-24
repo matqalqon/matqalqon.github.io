@@ -41,3 +41,23 @@ The soldier and the horse of the battles are baked into animation frames in the 
 | `earth.js` | the Earth by day, "Blue Marble" (land, ocean, ice) | NASA Visible Earth / Goddard Space Flight Center, via the npm package three-globe (MIT) | public domain (NASA) |
 | `earthnight.js` | the Earth at night (city lights) | NASA Earth Observatory, via three-globe | public domain (NASA) |
 | `flags.js` | the flags of the countries the globe pins | flag-icons by Panayiotis Lipiridis | MIT |
+
+## Not 3D models: the gallery's pictures (yot10), packed by `tools/history/paint.py`
+
+Real paintings and photographs from Wikimedia Commons, shown in the museum hall of yot10's timeline (resized to 900 px and saved as
+WebP; nothing else changed). The paintings are old works in the public domain; the photographs keep their authors' licence,
+CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each frame has a plaque that says what the picture shows.
+
+| file | what | author | licence | source |
+|---|---|---|---|---|
+| `p_tomyris.js` | Queen Tomyris, fresco from the Cycle of Famous Men and Women (c. 1450), Uffizi | Andrea del Castagno | public domain | https://commons.wikimedia.org/wiki/File:Tomyris-Castagno.jpg |
+| `p_spitamen.js` | The Zarafshan river near Panjakent, 4 September 2025 | Petar Milošević | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Река_Зеравшан_возле_города_Пенджикент_(river_Zarafshon_by_Panjakent).jpg |
+| `p_jalal.js` | Jalal al-Din crossing the Indus, escaping Chinggis Khan; a page of the Chingiznama (1596–1600), British Museum 1980,0512,0.9 | Banwari Khurd, Dharm Das | public domain | https://commons.wikimedia.org/wiki/File:Jalal_al-Din_Khwarazm-Shah_crossing_the_rapid_Indus_river,_escaping_Chinggis_Khan_and_his_army.jpg |
+| `p_temur.js` | The Gur-e Amir mausoleum, Samarkand | Iaa2023 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Amir_Temur_maqbarasi_01.jpg |
+| `p_navoi.js` | Portrait of Amir Ali-Shir Navoi, attributed to Mahmud-e Mozahheb; Astan-e Qods-e Razavi Museum, Mashhad | (attributed) Mahmud-e Mozahheb | public domain | https://commons.wikimedia.org/wiki/File:File-0111Navoii.jpeg |
+| `p_jadid.js` | The cover of the first issue of Oyina, published by Mahmudkhoja Behbudiy (1913) | from E. Allworth (ed.), *Central Asia: 120 Years of Russian Rule* (1989) | public domain | https://commons.wikimedia.org/wiki/File:Oyina_Cover.jpg |
+| `p_family.js` | The Grieving Mother monument, the Memory and Honour memorial, Tashkent, 10 September 2023 | Humoyun Mehridinov | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Motamsaro_ona_haykali_1.jpg |
+
+For the teacher to check: the Shomahmudov family's own monument (Tashkent) has no free photo on Commons, so their frame shows the
+city's war memorial instead, and its plaque says so. The date of the Navoi portrait is given on Commons as "15th century"; the
+attribution to Mahmud Mozahheb (a 16th-century painter) is the museum's.
