@@ -183,10 +183,12 @@ w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'dental.html'), 'w').write(w)
 print('built dental.html', len(w), 'diseases', len(DT.DISEASES), 'treatments', len(DT.TREATS))
 
-# the cell architecture section (content/bio/cells.py -> cells.html): five cells in glossy cut-open 3D with leader labels
+# the cell architecture section (content/bio/cells.py -> cells.html): five real cut-open cell models (app/bio/models/detail/c_*.js) in the owner's video layout
 import content.bio.cells as CL
 cel = dict(ui={k: ml(v) for k, v in CL.UI.items()},
-           cells=[dict(id=c['id'], ic=c['ic'], **{k: ml(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')}, parts=[dict(k=k, t=ml(t), d=ml(d)) for k, t, d in c['parts']]) for c in CL.CELLS])
+           cells=[dict(id=c['id'], ic=c['ic'], **{k: ml(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')}, sub=ml(CL.EXTRA[c['id']]['sub']), cat=ml(CL.EXTRA[c['id']]['cat']),
+                       func=[ml(x) for x in CL.EXTRA[c['id']]['func']], det=[ml(x) for x in CL.EXTRA[c['id']]['det']], model=CL.MODELS[c['id']],
+                       parts=[dict(k=k, t=ml(t), d=ml(d), long=ml(CL.LONG[(c['id'], k)])) for k, t, d in c['parts']]) for c in CL.CELLS])
 w = open(os.path.join(APP, 'bio', 'cells.html')).read()
 w = w.replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*CSTAGE*/', open(os.path.join(APP, 'bio', 'cells_stage.js')).read().replace('</', '<\\/')).replace('/*CELLS*/null', json.dumps(cel, ensure_ascii=False).replace('</', '<\\/'))
 w = w.replace('</title>', '</title>\n' + icon, 1)

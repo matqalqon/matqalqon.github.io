@@ -352,3 +352,10 @@ The constraints behind most choices:
 - **Why:** the owner asked for the Earth "as it looks here" (a photo of the real Earth) and for the countries to be shown by their flags; a drawn Earth looked flat, and flag emoji show as two letters on Windows.
 - **Alternatives:** our procedural relief (kept as the fallback while the picture loads); Sentinel-2 cloudless (licence forbids commercial use); drawing each flag in canvas (slow to get right for 36 flags).
 - **Expected result:** a realistic Earth in a starry sky with the Milky Way, twinkling and shooting stars; each step raises the flags of the countries it names.
+
+## The cells: real models, split into structures, drawn as soft clay (2026-12-24)
+
+- **What:** `cells.html` shows five Sketchfab models (CC BY 4.0) instead of cells built from three.js shapes. `tools/bio/cells_prep.py` runs `cells_prep.html` in headless Chromium: it sorts each model's triangles into the structures of `content/bio/cells.py` by rules in `cells_spec.mjs`, removes duplicates, welds, then gltfpack (meshopt) packs one named mesh per structure. `app/bio/cells_stage.js` draws them with physical materials, a fine noise bent into the normals (a clay texture), three.js's GTAOPass (ambient occlusion) and soft shadows.
+- **Why:** the owner found the code-built cells "very amateur" and asked for the cells of their reference video (realistic, dense, clay-like, deep soft shadows between the organelles). Real models carry that detail; naming the meshes after the structures keeps labels, picking and the card's thumbnails exact, and lets `check_bio.py` prove every structure on the card exists in the model.
+- **Alternatives:** more detailed code-built cells (still far from the video); showing the models as they come (their parts are not named, and annotation pins and duplicated layers are in them); a full path tracer (too slow on phones).
+- **Expected result:** five cells 400 KB–1 MB each that load in a second or two and look like the video; ambient occlusion is skipped where post-processing is not available.

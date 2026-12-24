@@ -3,7 +3,7 @@
 #  - every text is a (uz, ru, en) tuple with three non-empty strings; Uzbek in Latin script (no Cyrillic), Russian in Cyrillic
 #  - every organ has a known system, a course topic 1-12, at least one specialist, a Latin name, and a shape in app/bio/body.js
 #  - every specialist is used (or works with the whole body), every system and every course topic has organs
-import os, re, sys
+import base64, json, os, re, struct, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from content.bio.body import SYS, SPEC, PATH, COURSE, SCHOOL, UNI, ORG
@@ -144,17 +144,30 @@ for sc, st in PP.STEPS.items():
     if sc in ('mitosis', 'meiosis'): continue
     check(f'scene {sc}: plant_stage.js plays the stages of STEPS', '[' + ', '.join(f"'{k}'" for k in st) + ']' in PSJ)
 for f in ['kidneys2', 'breast']: check(f'body close-up {f}.js exists and is credited', os.path.exists(os.path.join(MODELS, 'detail', f + '.js')) and f'`{f}.js`' in LIC)
-# the cell architecture section (content/bio/cells.py): five cells, every text in three languages, each structure built in cells_stage.js
+# the cell architecture section (content/bio/cells.py): five cells, every text in three languages, each structure a named part of its
+# real model (app/bio/models/detail/c_<cell>.js, made by tools/bio/cells_prep.py) and every model credited
 import content.bio.cells as CL
 tri = lambda v: isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) and x.strip() for x in v)
-CSJ = open(os.path.join(os.path.dirname(MODELS), 'cells_stage.js'), encoding='utf-8').read()
 check('cells: plant, animal, white blood cell, neuron and DNA', [c['id'] for c in CL.CELLS] == ['plant', 'animal', 'wbc', 'neuron', 'dna'])
 check('cells: the page texts in uz, ru and en', all(tri(v) for v in CL.UI.values()))
 for c in CL.CELLS:
     check(f"cell {c['id']}: name, size, type, where, description and fact in uz, ru and en", all(tri(c[k]) for k in ('t', 'size', 'type', 'where', 'd', 'fact')))
     check(f"cell {c['id']}: every structure in uz, ru and en, none twice", all(tri(t) and tri(d) for _, t, d in c['parts']) and len({k for k, _, _ in c['parts']}) == len(c['parts']))
-    body = CSJ.split(f"    {c['id']}(S, P) {{")[1].split('\n    },')[0] if f"    {c['id']}(S, P) {{" in CSJ else ''
-    check(f"cell {c['id']}: its 3D scene marks every structure", body and all(f"P('{k}'," in body for k, _, _ in c['parts']))
+    ex = CL.EXTRA.get(c['id'], {})
+    check(f"cell {c['id']}: subtitle, category, functions and details in uz, ru and en", tri(ex.get('sub')) and tri(ex.get('cat')) and len(ex.get('func', [])) >= 3 and len(ex.get('det', [])) >= 3 and all(tri(x) for x in ex['func'] + ex['det']))
+    check(f"cell {c['id']}: every structure has its longer text in uz, ru and en", all(tri(CL.LONG.get((c['id'], k))) for k, _, _ in c['parts']))
+    mf = os.path.join(MODELS, 'detail', f"c_{c['id']}.js")
+    glb = base64.b64decode(open(mf).read().split('"')[-2]) if os.path.exists(mf) else b''
+    js = json.loads(glb[20:20 + struct.unpack('<I', glb[12:16])[0]]) if glb[:4] == b'glTF' else {}
+    names = {m.get('name', '').split('~')[0] for m in js.get('materials', [])}
+    check(f"cell {c['id']}: its 3D model has a part for every structure", all(k in names for k, _, _ in c["parts"]))
+    m = CL.MODELS.get(c['id'])
+    check(f"cell {c['id']}: its model is credited (name, author, Sketchfab link) here and in LICENSE.md", m and len(m) == 3 and m[2].startswith('https://sketchfab.com/') and m[2].rstrip("/").split("/")[-1].split("-")[-1] in LIC)
+check('cells: no longer text without its structure', all(any(c['id'] == i and any(k == q for q, _, _ in c['parts']) for c in CL.CELLS) for i, k in CL.LONG))
+# the DNA model's bases follow the start of the human insulin gene (INS): the sequence in cells_spec.mjs translates to preproinsulin
+INS = re.search(r"export const INS = '([ACGT]+)'", open(os.path.join(ROOT, 'tools', 'bio', 'cells_spec.mjs')).read()).group(1)
+CODON = {a + b + c: 'FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG'[16 * i + 4 * j + k] for i, a in enumerate('TCAG') for j, b in enumerate('TCAG') for k, c in enumerate('TCAG')}
+check('cells: the DNA colours spell the start of the insulin gene (MALWMRLLPLL…)', ''.join(CODON[INS[i:i + 3]] for i in range(0, len(INS) - 2, 3)) == 'MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKT')
 used = {n for c in BC.COURSES if isinstance(c['topics'], list) for tp in c['topics'] for n in tp.get('real', [])}
 check('plants: every real plant of a topic exists, and every model is used', used == set(P3.MODELS))
 print(nc, 'course texts,', len(BC.COURSES), 'courses,', len(P3.MODELS), 'real plants')

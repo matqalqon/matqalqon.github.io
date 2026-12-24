@@ -17,6 +17,21 @@ cp out/*.js ../../app/bio/models/
   ankle, the spinal canal); re-measure them if the source or the units change.
 - Licence and credits: `app/bio/models/LICENSE.md`.
 
+## The cells of the Cell architecture section (`app/bio/models/detail/c_*.js`)
+
+Put the five Sketchfab GLBs (sources in `cells_spec.mjs` and `app/bio/models/LICENSE.md`) in `raw/cells/<cell>.glb`
+(`plant`, `animal`, `wbc`, `neuron`, `dna`; not committed), then:
+
+```bash
+python3 cells_prep.py                 # all five: split into structures (cells_spec.mjs), weld, gltfpack -> app/bio/models/detail/c_<cell>.js
+python3 cells_prep.py animal --dump Material.009   # list a material's connected pieces (centre, size, triangles) to write rules
+python3 ../../build/build_site.py && python3 cells_prep.py --thumbs   # the list's cell pictures -> c_thumbs.js
+```
+
+`cells_spec.mjs` says, per cell, which triangles make each structure of `content/bio/cells.py` (by material, piece size or
+position), what to drop (annotation pins), recolour, copy (`clones`) or push back (`inset`); the mesh names are the structure
+keys (`key~x` is a second piece of the same structure), which `check_bio.py` checks against the card.
+
 ## The realistic outer bodies
 
 `node skins.mjs male.glb female.glb hair.glb` (the three Sketchfab GLBs, see `app/bio/models/LICENSE.md`) fits them onto the

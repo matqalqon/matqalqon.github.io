@@ -119,3 +119,21 @@ the drawing names the model, its author and the licence, and links to the origin
 | `p_maize.js` | [Maize Corn Plant](https://sketchfab.com/models/5fd3b104d8104519b061469c365d4974) | gilles.schaeck |
 | `p_datepalm.js` | [Date Palm](https://sketchfab.com/models/11acf710e6c149daa8d6fb8cdc5d087f) | evolveduk |
 | `p_cattail.js` | [Cattail Plant](https://sketchfab.com/models/c50630051edd4a7daa9708f6b31c021f) | SXuno |
+
+## The cells of the "Cell architecture" section (`detail/c_*.js`)
+
+Each file is one model from [Sketchfab](https://sketchfab.com), licensed by its author under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Changes made** (`tools/bio/cells_prep.py`, rules in
+`tools/bio/cells_spec.mjs`): the model's triangles sorted into the structures of the card (one mesh per structure), annotation
+pins removed, colours changed, duplicate triangles removed, a few organelles copied (more chloroplasts in the plant cell, more
+mitochondria in the animal cell), the DNA's bases recoloured after the human insulin gene and its two strands told apart, then
+simplified and compressed (gltfpack) and wrapped as base64 in a script. `cells.html` names the model, its author and the
+licence under the stage and links to the original (`content/bio/cells.py`).
+
+| File | Model | Author |
+|---|---|---|
+| `c_plant.js` | [Plant Cell](https://sketchfab.com/models/b25653c367904a3898604363035205ab) | Gouravsuthar |
+| `c_animal.js` | [Animal cell 2.0 - annotated in English](https://sketchfab.com/models/0d9f7f4257224975b2ef83a283709b2f) | montanna |
+| `c_wbc.js` | [【Leukocyte】Neutrophil](https://sketchfab.com/models/b3b89170675a4976876eab0d550ea937) | Chemy |
+| `c_neuron.js` | [3D Neuron Cell](https://sketchfab.com/models/381ed0d5607c43c982b1ab47adea7b9b) | dgedrgegedrfg |
+| `c_dna.js` | [Professional realistic DNA Fragment 3D model](https://sketchfab.com/models/17cb3bb0472049f8aa0eda9c60db9cf5) | Eclipse-studios |

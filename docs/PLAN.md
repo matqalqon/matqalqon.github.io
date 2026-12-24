@@ -310,10 +310,16 @@ History is finished (except the yot.10 gallery, waiting on Wikimedia). Physics i
     - [x] Step animations for the rest of module 1: tissues (5), xylem/phloem (5), flower (5: parts, pollination, the pollen tube,
       double fertilisation, ovule → seed), seed germination (5), algae (4), fungi and lichens (4), ferns and mosses (4); module 2 uses
       the pine (4), monocot/dicot (3) and flower scenes, all with steps now. `tests/check_bio.py` checks each scene plays its STEPS.
-    - [x] The Biology "Cell architecture" section, `cells.html` (home: Biologiya → 🧫): five cells built in code (no downloaded
-      models), the cut-open quarter facing the viewer, leader-line labels on both sides that never cross, a right card (size, type,
-      where found, structures, a fact), gentle animation (chloroplasts stream, vesicles leave the Golgi, the neutrophil eats a
-      bacterium, an impulse jumps node to node, the DNA zip opens at the fork). Checked by `check_bio.py` and `check_site.py`.
+    - [x] The Biology "Cell architecture" section, `cells.html` (home: Biologiya → 🧫). Round 2 (owner 2026-12-24: "these cells
+      look very amateur… I want exactly like that cells", "all cells still dont look good enough"): the code-built cells are
+      replaced by five real Sketchfab models (CC BY 4.0, credited under the stage and in `app/bio/models/LICENSE.md`), split into
+      the card's structures by `tools/bio/cells_prep.py` + `cells_spec.mjs` (more chloroplasts and mitochondria copied in, the
+      DNA's strands red and blue with its bases after the human insulin gene, checked by `check_bio.py`). The stage draws them as
+      soft clay with a fine surface texture, ambient occlusion (GTAO) and soft shadows, the cell filling the stage, floating
+      bubbles, 3–4 leader-line labels (others on hover or pick), tap a structure to light it; the page is the video's layout: top
+      tabs and search, the cells as picture cards on the left with the motto, a bounded zoom bar with recentre and full screen,
+      a right card (eyebrow, 0N / 05, big title, size, category, found in, Structures / Functions / Details, (+) opening the
+      longer text). Checked by `check_bio.py` and `check_site.py`.
     ## Physics (owner 2026-12-23, two videos) — DONE (both semesters, 30 lectures)
     - The look of the videos: an open textbook on a desk, the formula and a lift-the-flap question on the left page, a pencil-sketch 3D
       apparatus rising from the right page that animates; a page turn between topics. Topics from the owner's docx.
