@@ -565,7 +565,9 @@ function underwear(skinM, skinFM) {
   const armIn = (sx, p) => { const t = IN[sx], k = Math.round(p.y * 10), s = p.x > 0 ? 1 : -1; let m = 9; for (let d = -2; d <= 2; d++) m = Math.min(m, t.get((k + d) * s) ?? 9); return m; };
   // the torso's side under the arm (facing outwards) is clothed a little past the arm's inner line; the arm's
   // own front and back are not
-  let SX = 'm'; const arm = (p, n, lim) => { const ax = Math.abs(p.x), ai = armIn(SX, p), out = n.x * Math.sign(p.x);
+  // owner 2026-12-24: below the waist the test also caught the inner thighs (the hands hang there), so the briefs came out
+  // ragged and half cut; under 8.6 dm only the width limit holds (the hands are farther out than lim)
+  let SX = 'm'; const arm = (p, n, lim) => { const ax = Math.abs(p.x); if (p.y < 8.6) return ax > lim; const ai = armIn(SX, p), out = n.x * Math.sign(p.x);
     return ax > lim || ax > ai + 0.12 || (ax > ai - 0.03 && out < 0.55); };
   const M = (REALSK.m || []).filter(x => x.material === skinM && !x.userData.gen);
   if (M.length) { slice('m', M); SX = 'm';
@@ -581,7 +583,7 @@ function underwear(skinM, skinFM) {
   if (F.length && A.w) { slice('f', F); SX = 'f';
     const fr = p => ss(-0.45, 0.05, p.z);
     const pant = (p, n) => { if (arm(p, n, 1.8)) return -1; const ax = Math.abs(p.x), f = fr(p);
-      const top = 8.52 + 0.14 * ss(0, 1.6, ax) + 0.06 * (1 - f), bot = (7.6 + 0.38 * ss(0.3, 1.7, ax)) * (1 - f) + (7.7 + 0.62 * ss(0.16, 1.6, ax)) * f;
+      const top = 8.52 + 0.14 * ss(0, 1.6, ax) + 0.55 * (1 - f), bot = (7.12 + 0.3 * ss(0.3, 1.7, ax)) * (1 - f) + (7.38 + 0.86 * ss(0.16, 1.6, ax)) * f;   // the back covers the buttocks down to the fold
       return Math.min(p.y - bot, top - p.y); };
     const bra = (p, n) => { if (arm(p, n, 1.9)) return -1; const ax = Math.abs(p.x), f = ss(0.35, 0.55, p.z), r = Math.hypot(ax - A.x, (p.y - A.y) * 0.95);
       const top = A.y + 0.34 + 0.26 * ss(-0.25, 0.45, ax - A.x);
@@ -597,7 +599,7 @@ function underwear(skinM, skinFM) {
     const pad = p => { const r = Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95); return p.z > A.z - 0.9 ? 0.06 * Math.max(0, 1 - r / 0.8) : 0; };
     const smo = p => Math.hypot(Math.abs(p.x) - A.x, (p.y - A.y) * 0.95) < 0.6 ? 0.6 : 0;
     add('f', garment(F, bra, { th: 0.024, pad, smooth: smo, iter: 20, y: [11, 14] }), fabric('#5a2738'));
-    add('f', garment(F, pant, { th: 0.022, y: [7.4, 8.9] }), fabric('#5a2738'));
+    add('f', garment(F, pant, { th: 0.045, res: 0.05, y: [7.0, 9.4] }), fabric('#5a2738'));
   }
 }
 function maleGenitals(skinM) {

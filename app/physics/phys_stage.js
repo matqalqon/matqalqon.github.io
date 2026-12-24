@@ -11,11 +11,74 @@ function physStage(o) {
   R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const CV = R.domElement; CV.className = 'h3d';
-  const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[o.lang()] || v.uz || ''));
+  const tx = v => { if (v == null) return ''; if (typeof v === 'string') return v; const s = v[o.lang()] || v.uz || ''; if (v.en && typeof NAMES !== 'undefined') NAMES.set(s, v.en); return s; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, k) => a + (b - a) * k;
   const col = c => new THREE.Color(c), V3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const W3 = (uz, ru, en) => ({ uz, ru, en });
+  // owner 2026-12-24 ("when hovering it should show some kind of information about those things"): the role of each numbered part,
+  // shown in a card when the pointer is over the part or its number. Keyed by the part's English name (as the apparatus tags it).
+  const PART = {
+    'AC source': W3("Tok yo'nalishi va kattaligi davriy o'zgaradigan manba (o'zgaruvchan tok).", 'Источник, у которого направление и величина тока периодически меняются (переменный ток).', 'A source whose current reverses direction and changes size periodically (alternating current).'),
+    'Hall plate': W3("Yupqa yarimo'tkazgich plastinka: magnit maydonida tok o'tganda uning chetlari orasida Xoll kuchlanishi hosil bo'ladi.", 'Тонкая полупроводниковая пластинка: в магнитном поле с током между её краями возникает напряжение Холла.', 'A thin semiconductor plate: with a current in a magnetic field, a Hall voltage appears across its edges.'),
+    'ammeter': W3("Zanjirdagi tok kuchini o'lchaydi; zanjirga ketma-ket ulanadi.", 'Измеряет силу тока; включается в цепь последовательно.', 'Measures the current; it is connected in series.'),
+    'antenna': W3("O'zgaruvchan tok elektromagnit to'lqin nurlatadigan (yoki uni qabul qiladigan) o'tkazgich.", 'Проводник, в котором переменный ток излучает (или принимает) электромагнитную волну.', 'A conductor in which an alternating current radiates (or receives) an electromagnetic wave.'),
+    'ball': W3("Tajriba jismi: uning tezligi va balandligi energiyani ko'rsatadi.", 'Тело опыта: его скорость и высота показывают энергию.', 'The test body: its speed and height show the energy.'),
+    'battery': W3("Kimyoviy energiyani elektr energiyasiga aylantiradigan EYuK manbai.", 'Источник ЭДС: превращает химическую энергию в электрическую.', 'A source of EMF: turns chemical energy into electrical energy.'),
+    'capacitor': W3("Ikki qoplama va dielektrikdan iborat: zaryad va elektr maydon energiyasini to'playdi.", 'Две обкладки и диэлектрик: накапливает заряд и энергию электрического поля.', 'Two plates and a dielectric: it stores charge and the energy of the electric field.'),
+    'cart': W3("Relsda kam ishqalanish bilan harakatlanadigan jism (moddiy nuqta modeli).", 'Тело, которое движется по рельсу почти без трения (модель материальной точки).', 'A body moving on the rail with little friction (a model of a material point).'),
+    'channel': W3("Yarimo'tkazgichdagi zaryad tashuvchilar oqadigan yo'l.", 'Путь, по которому в полупроводнике текут носители заряда.', 'The path along which charge carriers flow in the semiconductor.'),
+    'clock at rest': W3("Kuzatuvchi bilan tinch turgan soat: xususiy vaqtni o'lchaydi.", 'Часы, покоящиеся относительно наблюдателя: отсчитывают его собственное время.', 'A clock at rest with the observer: it measures that observer\'s own time.'),
+    'clock on the car': W3("Harakatlanayotgan vagondagi yorug'lik soati: tinch kuzatuvchiga sekinroq yurgandek ko'rinadi.", 'Световые часы в движущемся вагоне: покоящемуся наблюдателю кажется, что они идут медленнее.', 'A light clock on the moving car: to an observer at rest it seems to run slower.'),
+    'coil': W3("Sim o'ramlari: tok o'tganda magnit maydon hosil qiladi, maydon o'zgarganda unda EYuK induksiyalanadi.", 'Витки провода: с током создают магнитное поле, при изменении поля в них наводится ЭДС.', 'Turns of wire: with a current they make a magnetic field; a changing field induces an EMF in them.'),
+    'collimator': W3("Tirqish va linzadan iborat: yorug'likni parallel dasta qilib beradi.", 'Щель и линза: делает из света параллельный пучок.', 'A slit and a lens: it makes the light into a parallel beam.'),
+    'compass': W3("Magnit strelka: magnit maydon yo'nalishini ko'rsatadi.", 'Магнитная стрелка: показывает направление магнитного поля.', 'A magnetic needle: it shows the direction of the magnetic field.'),
+    'cooler': W3("Sovutgich: ishchi jism undan Q₂ issiqlikni beradi (past T₂ harorat).", 'Холодильник: рабочее тело отдаёт ему теплоту Q₂ (низкая температура T₂).', 'The cooler: the working body gives it the heat Q₂ (low temperature T₂).'),
+    'cross': W3("Kristall panjaraning bir tuguni yoki kesishma belgisi: tuzilmani o'lchash uchun.", 'Узел кристаллической решётки или метка-перекрестие для отсчёта.', 'A node of the crystal lattice or a cross mark used as a reference.'),
+    'dielectric': W3("Tok o'tkazmaydigan qatlam: qutblanadi va kondensator sig'imini ε marta oshiradi.", 'Непроводящий слой: поляризуется и увеличивает ёмкость конденсатора в ε раз.', 'A non-conducting layer: it polarises and raises the capacitance ε times.'),
+    'electron beam': W3("Tez uchayotgan elektronlar dastasi: magnit maydonida Lorens kuchi uni buradi.", 'Пучок быстрых электронов: в магнитном поле его отклоняет сила Лоренца.', 'A beam of fast electrons: the Lorentz force bends it in a magnetic field.'),
+    'falling load m': W3("Tushayotgan yuk: ip orqali shkivga kuch momenti beradi.", 'Падающий груз: через нить создаёт момент силы на шкиве.', 'The falling load: through the thread it gives the pulley a torque.'),
+    'flywheel': W3("Maxovik: katta inersiya momenti tufayli aylanishni bir tekis saqlaydi.", 'Маховик: благодаря большому моменту инерции сохраняет равномерное вращение.', 'The flywheel: its large moment of inertia keeps the rotation steady.'),
+    'galvanometer': W3("Juda kichik toklarni sezadigan asbob: strelka tok yo'nalishini ham ko'rsatadi.", 'Прибор для очень малых токов: стрелка показывает и направление тока.', 'An instrument for very small currents: its needle also shows the direction.'),
+    'gas molecules': W3("Tartibsiz harakatlanayotgan gaz molekulalari: devorga urilib bosim hosil qiladi.", 'Хаотически движущиеся молекулы газа: ударяясь о стенки, создают давление.', 'Gas molecules in random motion: hitting the walls, they make the pressure.'),
+    'heater': W3("Isitgich: ishchi jismga Q₁ issiqlik beradi (yuqori T₁ harorat).", 'Нагреватель: отдаёт рабочему телу теплоту Q₁ (высокая температура T₁).', 'The heater: it gives the working body the heat Q₁ (high temperature T₁).'),
+    'horseshoe magnet': W3("Taqa shaklidagi doimiy magnit: qutblari orasida deyarli bir jinsli maydon.", 'Постоянный подковообразный магнит: между полюсами почти однородное поле.', 'A permanent horseshoe magnet: an almost uniform field between its poles.'),
+    'insulating stand': W3("Izolyator ustun: zaryad yerga oqib ketmasligi uchun.", 'Изолирующая подставка: чтобы заряд не стекал в землю.', 'An insulating stand: it keeps the charge from leaking to the ground.'),
+    'iron core': W3("Temir o'zak: magnit maydonni yuzlab marta kuchaytiradi.", 'Железный сердечник: усиливает магнитное поле в сотни раз.', 'An iron core: it makes the magnetic field hundreds of times stronger.'),
+    'junction': W3("Tugun: uch yoki undan ko'p o'tkazgich tutashgan nuqta (Kirxgofning 1-qoidasi).", 'Узел: точка, где сходятся три и более проводника (1-е правило Кирхгофа).', 'A junction: a point where three or more wires meet (Kirchhoff\'s first rule).'),
+    'lamp': W3("Lampa: tok o'tganda yonadi; yorqinligi quvvatni ko'rsatadi.", 'Лампа: светится при токе; яркость показывает мощность.', 'A lamp: it glows with a current; its brightness shows the power.'),
+    'laser': W3("Lazer: bir rangli, kogerent va ingichka yorug'lik dastasi manbai.", 'Лазер: источник монохроматического, когерентного узкого пучка.', 'A laser: a source of a narrow, single-colour, coherent beam.'),
+    'longitudinal': W3("Bo'ylama to'lqin: zarralar to'lqin yo'nalishi bo'ylab tebranadi (tovush).", 'Продольная волна: частицы колеблются вдоль направления волны (звук).', 'A longitudinal wave: the particles move along the direction of the wave (sound).'),
+    'magnet': W3("Doimiy magnit: atrofida magnit maydon hosil qiladi.", 'Постоянный магнит: создаёт вокруг себя магнитное поле.', 'A permanent magnet: it makes a magnetic field around itself.'),
+    'metal sphere': W3("Metall shar: zaryad uning sirtida tekis taqsimlanadi.", 'Металлический шар: заряд распределяется по его поверхности.', 'A metal sphere: the charge spreads evenly over its surface.'),
+    'motor': W3("Elektr motor: magnit maydondagi tokli ramka aylanadi (elektr energiyasi → mexanik).", 'Электромотор: рамка с током в магнитном поле вращается (электрическая энергия → механическая).', 'An electric motor: a loop with current turns in a magnetic field (electrical energy → mechanical).'),
+    'paper band': W3("Qog'oz lenta: taymer unga nuqtalar qo'yadi, oraliqlar ko'chishni ko'rsatadi.", 'Бумажная лента: таймер ставит на ней точки, промежутки показывают перемещения.', 'A paper band: the timer marks dots on it; the gaps show the displacements.'),
+    'partition': W3("To'siq: ikki gazni ajratib turadi; olinganda diffuziya boshlanadi.", 'Перегородка: разделяет два газа; когда её убирают, начинается диффузия.', 'A partition: it keeps the two gases apart; when it is lifted, diffusion begins.'),
+    'pendulum': W3("Mayatnik: muvozanat atrofida davriy tebranadi.", 'Маятник: периодически колеблется около положения равновесия.', 'A pendulum: it swings periodically about its equilibrium.'),
+    'piston': W3("Porshen: gaz bosimi uni suradi, u gaz ustida ish bajaradi yoki gaz ish bajaradi.", 'Поршень: давление газа двигает его; газ совершает работу или работа совершается над газом.', 'A piston: the gas pressure moves it; the gas does work, or work is done on the gas.'),
+    'plates': W3("Kondensator qoplamalari: teng va qarama-qarshi zaryadlarni oladi.", 'Обкладки конденсатора: получают равные противоположные заряды.', 'The capacitor plates: they take equal and opposite charges.'),
+    'pressure gauge': W3("Manometr: gaz bosimini o'lchaydi.", 'Манометр: измеряет давление газа.', 'A pressure gauge: it measures the gas pressure.'),
+    'prism': W3("Prizma: yorug'likni sindiradi; har xil rang turlicha sinadi (dispersiya).", 'Призма: преломляет свет; разные цвета преломляются по-разному (дисперсия).', 'A prism: it refracts light; each colour bends by a different amount (dispersion).'),
+    'pulley': W3("Shkiv: ip unga o'ralgan, yuk tortganda kuch momenti hosil bo'ladi.", 'Шкив: на него намотана нить; груз создаёт момент силы.', 'A pulley: the thread is wound on it; the load makes a torque.'),
+    'rheostat': W3("Reostat: surgich bilan qarshilikni va shu bilan tok kuchini o'zgartiradi.", 'Реостат: ползунком меняет сопротивление, а значит и силу тока.', 'A rheostat: its slider changes the resistance, and so the current.'),
+    'screen': W3("Ekran: unda nurlar, yorug' va qorong'i polosalar ko'rinadi.", 'Экран: на нём видны лучи, светлые и тёмные полосы.', 'A screen: the beams and the bright and dark fringes show on it.'),
+    'solenoid': W3("Solenoid: uzun g'altak; ichida bir jinsli magnit maydon B = μ₀nI.", 'Соленоид: длинная катушка; внутри однородное поле B = μ₀nI.', 'A solenoid: a long coil; inside it the field is uniform, B = μ₀nI.'),
+    'spectrum': W3("Spektr: yorug'lik ranglarga (to'lqin uzunliklariga) ajralgan tasma.", 'Спектр: свет, разложенный на цвета (длины волн).', 'A spectrum: light spread out into its colours (wavelengths).'),
+    'spring': W3("Prujina: cho'zilganda yoki siqilganda F = kx elastiklik kuchi beradi.", 'Пружина: при растяжении или сжатии даёт силу упругости F = kx.', 'A spring: stretched or squeezed, it gives the elastic force F = kx.'),
+    'switch': W3("Kalit: zanjirni ulaydi yoki uzadi.", 'Ключ: замыкает или размыкает цепь.', 'A switch: it closes or opens the circuit.'),
+    'tape': W3("Lenta: taymer qo'ygan nuqtalar harakatni yozib oladi.", 'Лента: точки таймера записывают движение.', 'A tape: the timer\'s dots record the motion.'),
+    'telescope': W3("Ko'rish trubasi: spektr chiziqlari va ularning burchagini o'lchaydi.", 'Зрительная труба: наблюдает линии спектра и измеряет их углы.', 'A viewing telescope: it shows the spectral lines and measures their angles.'),
+    'test charge': W3("Sinov zaryadi: kichik musbat zaryad; unga ta'sir etuvchi kuch maydonni ko'rsatadi.", 'Пробный заряд: малый положительный заряд; сила на него показывает поле.', 'A test charge: a small positive charge; the force on it shows the field.'),
+    'thermometer': W3("Termometr: haroratni o'lchaydi.", 'Термометр: измеряет температуру.', 'A thermometer: it measures the temperature.'),
+    'timer': W3("Taymer: teng vaqt oraliqlarida (masalan, har 0,1 s) belgi qo'yadi — soat vazifasini bajaradi.", 'Таймер: ставит метку через равные промежутки (например, каждые 0,1 с) — играет роль часов.', 'A timer: it makes a mark at equal intervals (e.g. every 0.1 s); it is the clock.'),
+    'transverse': W3("Ko'ndalang to'lqin: zarralar to'lqin yo'nalishiga tik tebranadi.", 'Поперечная волна: частицы колеблются поперёк направления волны.', 'A transverse wave: the particles move across the direction of the wave.'),
+    'two different gases': W3("Ikki xil gaz: molekulalari aralashib ketadi (diffuziya).", 'Два разных газа: их молекулы перемешиваются (диффузия).', 'Two different gases: their molecules mix (diffusion).'),
+    'two slits': W3("Ikki tirqish: ikkita kogerent manba, ekranda interferensiya polosalari beradi.", 'Две щели: два когерентных источника; на экране интерференционные полосы.', 'Two slits: two coherent sources; they give interference fringes on the screen.'),
+    'water': W3("Suv: issiqlik sig'imi katta, harorat o'zgarishini ko'rsatadi.", 'Вода: большая теплоёмкость, показывает изменение температуры.', 'Water: a large heat capacity; it shows the change of temperature.'),
+    'weights m₀': W3("Sterjendagi yuklar m₀: ularni surib inersiya momenti I = I₀ + 4m₀r² o'zgartiriladi.", 'Грузы m₀ на стержнях: передвигая их, меняют момент инерции I = I₀ + 4m₀r².', 'The weights m₀ on the rods: moving them changes the moment of inertia I = I₀ + 4m₀r².'),
+    'wire with current': W3("Tokli o'tkazgich: atrofida halqasimon magnit maydon hosil bo'ladi.", 'Проводник с током: вокруг него кольцевое магнитное поле.', 'A wire with current: a ring-shaped magnetic field forms around it.'),
+    'working body': W3("Ishchi jism (gaz): isitgichdan issiqlik olib, porshenni surib ish bajaradi.", 'Рабочее тело (газ): получает теплоту от нагревателя и, толкая поршень, совершает работу.', 'The working body (a gas): it takes heat from the heater and does work by pushing the piston.') };
+  const NAMES = new Map();   // a part's name in the reader's language -> its English key
   // numbers and units on the apparatus in the reader's language (decimal comma in uz/ru; the same unit names as the build's [unit])
   const UNIT = { m: ['m', 'м'], km: ['km', 'км'], cm: ['sm', 'см'], s: ['s', 'с'], kg: ['kg', 'кг'], g: ['g', 'г'], N: ['N', 'Н'], J: ['J', 'Дж'], W: ['Vt', 'Вт'], Pa: ['Pa', 'Па'], kPa: ['kPa', 'кПа'], K: ['K', 'К'],
     mol: ['mol', 'моль'], V: ['V', 'В'], A: ['A', 'А'], mA: ['mA', 'мА'], 'Ω': ['Om', 'Ом'], C: ['Kl', 'Кл'], F: ['F', 'Ф'], 'μF': ['mkF', 'мкФ'], T: ['Tl', 'Тл'], mT: ['mTl', 'мТл'], Wb: ['Vb', 'Вб'], H: ['Gn', 'Гн'], Hz: ['Gts', 'Гц'],
@@ -48,8 +111,8 @@ function physStage(o) {
   // owner 2026-12-24 (reference photo): a part is named by a pencil number at the end of a leader line, the names are printed on the
   // page under the figure ("1 wall socket  2 plug ..."); so a tag "N name" shows N on a line from the part and goes to the legend
   let LK = null;
-  function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true };
-    const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; e.className = 'pl num'; e.textContent = m[1];
+  function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true, val: / val/.test(' ' + cls) };
+    const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; L.key = NAMES.get(m[2]); e.className = 'pl num'; e.textContent = m[1];
       if (!LK) { LK = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); LK.setAttribute('class', 'plk'); ov.prepend(LK); }
       L.ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); L.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); L.dot.setAttribute('r', '2.2'); LK.append(L.ln, L.dot); }
     else e.innerHTML = html;
@@ -65,6 +128,10 @@ function physStage(o) {
       if (L.ln) { const ax = L.x, ay = L.y, dx = (ax > w * .55 ? 1 : -1) * 46; L.x = ax + dx; L.y = ay - 40; L.ax = ax; L.ay = ay; L.ln.style.opacity = L.dot.style.opacity = L.vis ? 1 : 0; }
       if (L.vis) sh.push(L);
     }
+    // owner 2026-12-24 (a formula written over the flywheel): a value or vector label that lands inside the apparatus's outline on
+    // the screen goes above it (or below, if there is no room), so nothing is hidden under the text
+    if (GB) { const r = gbRect(w, h); if (r) for (const L of sh) if (L.val && !L.ln) { const lw = L.w || 120, lh = L.h || 24;
+      if (L.x + lw / 2 > r.x0 && L.x - lw / 2 < r.x1 && L.y > r.y0 && L.y - lh < r.y1) { const up = r.y0 - 6; L.y = up - lh > 4 ? up : Math.min(h - 4, r.y1 + lh + 6); } } }
     // labels never cover each other: a later one moves up past an earlier one
     sh.sort((a, b) => b.y - a.y); const done = [];
     for (const L of sh) { if (!L.w || (L.n = (L.n || 0) + 1) % 40 === 0) { L.w = L.e.offsetWidth || 60; L.h = L.e.offsetHeight || 20; }
@@ -72,6 +139,16 @@ function physStage(o) {
       L.y2 = y; done.push(L); L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`;
       if (L.ln) { const ux = L.x - L.ax, uy = y - L.ay, ul = Math.hypot(ux, uy) || 1; L.ln.setAttribute('x1', L.ax.toFixed(1)); L.ln.setAttribute('y1', L.ay.toFixed(1)); L.ln.setAttribute('x2', (L.x - ux / ul * 13).toFixed(1)); L.ln.setAttribute('y2', (y - uy / ul * 13).toFixed(1)); L.dot.setAttribute('cx', L.ax.toFixed(1)); L.dot.setAttribute('cy', L.ay.toFixed(1)); } }
   }
+  // the apparatus's outline on the screen: its solid parts' box (GB, in world space, measured at each step), projected
+  let GB = null, GG = null; const GC = [...Array(8)].map(() => new THREE.Vector3());
+  function gbRect(w, h) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let k = 0; k < 8; k++) { const q = GC[k].set(k & 1 ? GB.max.x : GB.min.x, k & 2 ? GB.max.y : GB.min.y, k & 4 ? GB.max.z : GB.min.z).applyMatrix4(GG.matrixWorld).project(cam); if (q.z > 1) return null;
+      const X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
+    // the box's top corners overstate the outline; its upper fifth is usually open air between the parts
+    return { x0: x0 + (x1 - x0) * .06, x1: x1 - (x1 - x0) * .06, y0: y0 + (y1 - y0) * .1, y1 }; }
+  function measure(G, local) { const b = new THREE.Box3(), q = new THREE.Box3(); G.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(G.matrixWorld).invert(), M = new THREE.Matrix4();
+    G.traverse(m => { if (!m.isMesh || !m.geometry || m.userData.board) return; for (let v = m; v && v !== G; v = v.parent) if (!v.visible) return; if (m.material && m.material.transparent && m.material.opacity < .5) return;
+      m.geometry.computeBoundingBox(); q.copy(m.geometry.boundingBox).applyMatrix4(local ? M.multiplyMatrices(inv, m.matrixWorld) : m.matrixWorld); b.union(q); }); return b.isEmpty() ? null : b; }
   // ---------------------------------------------------------------------------------------------------- canvas textures
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.c = c; if (draw) draw(c.getContext('2d'), w, h); return t; }
   function redraw(t, draw) { const c = t.userData.c, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); draw(g, c.width, c.height); t.needsUpdate = true; }
@@ -352,7 +429,7 @@ function physStage(o) {
     const c = sun.shadow.camera; c.left = -16; c.right = 16; c.top = 14; c.bottom = -14; c.far = 80; sun.shadow.bias = -.0005; sun.shadow.radius = 4; scene.add(sun);
     const fill = new THREE.DirectionalLight(0xdfe8ff, .5); fill.position.set(14, 10, -8); scene.add(fill);
     BK = book(o.sem()); scene.add(BK.G);
-    SCN = sc; const G = new THREE.Group(); G.position.set(PW / 2 + .1, PY - .02, -.2); scene.add(G);
+    SCN = sc; const G = GG = new THREE.Group(); G.position.set(PW / 2 + .1, PY - .02, -.2); scene.add(G);
     // apparatus code works in G's frame: labels given there are moved to the world here
     const labG = (h, p, c) => lab(h, typeof p === 'function' ? () => { const q = p(); return q ? G.localToWorld(q.clone()) : q; } : p && G.localToWorld(p.clone()), c);
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
@@ -370,15 +447,39 @@ function physStage(o) {
         const ox = clamp(-cx * S, X0 - mn.x * S + .3, X1 - mx.x * S - .3), oz = clamp(-1.5 - cz * S, Z0 - mn.z * S + .3, Z1 - mx.z * S - .3);
         G.scale.setScalar(S); G.position.x += isFinite(ox) ? ox : 0; G.position.z += isFinite(oz) ? oz : 0; G.userData.S = S;
         const x0 = Math.max(X0, mn.x * S + ox - .6), x1 = Math.min(X1, mx.x * S + ox + .6), z0 = Math.max(Z0, mn.z * S + oz - .6), z1 = Math.min(Z1, mx.z * S + oz + .6);
-        if (x1 - x0 > 1 && z1 - z0 > 1) { const TH = .3, bd = box3(x1 - x0, TH, z1 - z0, { thr: 10 }); bd.position.set(((x0 + x1) / 2 - ox) / S, (-TH / 2 + .01) / S, ((z0 + z1) / 2 - oz) / S); bd.scale.set(1 / S, 1 / S, 1 / S); G.add(bd);
+        if (x1 - x0 > 1 && z1 - z0 > 1) { const TH = .3, bd = box3(x1 - x0, TH, z1 - z0, { thr: 10 }); bd.position.set(((x0 + x1) / 2 - ox) / S, (-TH / 2 + .01) / S, ((z0 + z1) / 2 - oz) / S); bd.scale.set(1 / S, 1 / S, 1 / S); G.add(bd); bd.traverse(q => { q.userData.board = true; });
           /* the board's four brass-headed screws and a small plate with the lecture number, as on a school demonstration board */
           const W2 = (x1 - x0) / 2 - .35, D2 = (z1 - z0) / 2 - .35; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { const sc2 = cyl(.13, .13, .05, { seg: 20, c: '#d9cfae' }); sc2.position.set(sx * W2, TH / 2 + .02, sz * D2); bd.add(sc2);
             const sl = box3(.2, .02, .03, { sharp: true, hatch: false, c: '#2b2b2b' }); sl.position.set(sx * W2, TH / 2 + .05, sz * D2); sl.rotation.y = (sx * sz) * .6; bd.add(sl); });
           const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .5), new THREE.MeshBasicMaterial({ map: canvasTex(480, 100, (g, w, h) => { g.fillStyle = '#efe7d2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b2b2b'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#2b2b2b'; g.font = '700 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.lectureNo ? o.lectureNo() : '№ ' + (o.pageNo ? o.pageNo() : ''), w / 2, h / 2 + 2); }), transparent: false }));
           pl.rotation.x = -Math.PI / 2; pl.position.set(W2 - 1.1, TH / 2 + .012, D2 + .05); bd.add(pl);
           G.position.y += TH; } } }
-    HOME = Object.assign({ pos: V3(-1.2, 22.5, 19.5), tgt: V3(2.2, 1.2, .8), min: 6, max: 34 }, A.home || {});   // min 6: the reader can come close to see the screws and cables
+    // owner 2026-12-24 (three reference videos, "the same positioning of the camera"): straight in front of the book, about 55° above
+    // it, the open book filling the width of the frame with a strip of desk above it
+    HOME = Object.assign({ pos: V3(0, 20.6, 15.4), tgt: V3(0, .4, 1.2), min: 6, max: 34 }, A.home || {});   // min 6: the reader can come close to see the screws and cables
     cam.position.copy(HOME.pos); ctl.target.copy(HOME.tgt); fitCam(); const a = cam.aspect, k = a < 1.25 ? clamp(1.25 / a, 1, 1.9) : 1; cam.position.copy(HOME.tgt.clone().add(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(k)));
+    // owner 2026-12-24 ("by default show everything, don't cut anything"): the first view backs off until every step's apparatus
+    // (and the room its labels need above it) is inside the frame
+    { const all = new THREE.Box3(); for (let k = 0; k < (A.n || 1); k++) { api.go(k, 0); if (A.tick) A.tick(0, .5); const b = measure(G); if (b) all.union(b); }
+      api.go(0, 0); cur = -1;
+      if (!all.isEmpty()) { const c = all.getCenter(V3()), t = ctl.target.clone(); t.x = lerp(t.x, c.x, .6); t.z = lerp(t.z, c.z, .4); ctl.target.copy(t);
+        const d0 = HOME.pos.clone().sub(HOME.tgt); let f = .72; cam.position.copy(t).add(d0.clone().multiplyScalar(f));
+        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8; k++) { const q = GC[k].set(k & 1 ? all.max.x : all.min.x, k & 2 ? all.max.y : all.min.y, k & 4 ? all.max.z : all.min.z).project(cam); if (Math.abs(q.x) > 1 - 50 / (box.clientWidth || 800) || q.y > 1 - 80 / (box.clientHeight || 500) || q.y < -.98) return false; } return true; };
+        while (f < 3 && !fits()) { f += .03; cam.position.copy(t).add(d0.clone().multiplyScalar(f)); }
+        HOME.max = Math.max(HOME.max, d0.length() * f + 4); HOME.f = f; HOME.tgt = t.clone(); HOME.pos = cam.position.clone(); fitCam(); } }
+    // hovering a numbered part (or its number) shows what it is and what it does
+    const tip = document.createElement('div'); tip.className = 'ptip'; ov.appendChild(tip); let hovT = 0;
+    const hover = e => { if (e.buttons) { tip.style.opacity = 0; return; } const r = CV.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+      let best = null, bd2 = 34 * 34;
+      for (const L of LB) if (L.ln && L.vis && L.on) for (const [qx, qy] of [[L.x, L.y2 != null ? L.y2 : L.y], [L.ax, L.ay]]) { const d = (qx - mx) ** 2 + (qy - my) ** 2; if (d < bd2) { bd2 = d; best = L; } }
+      if (!best) { const m = new THREE.Vector2(mx / r.width * 2 - 1, -my / r.height * 2 + 1), rc = new THREE.Raycaster(); rc.setFromCamera(m, cam);
+        const hit = rc.intersectObject(G, true).find(h => !h.object.userData.board && h.object.isMesh);
+        if (hit) { let bw = 1e9; for (const L of LB) { if (!L.ln || !L.vis || !L.on) continue; const p = typeof L.p === 'function' ? L.p() : L.p; if (!p) continue; const d = p.distanceTo(hit.point); if (d < bw) { bw = d; best = L; } } if (bw > 3.2 * (G.userData.S || 1)) best = null; } }
+      if (!best) { tip.style.opacity = 0; CV.style.cursor = ''; return; }
+      const info = best.key && PART[best.key]; tip.innerHTML = `<b>${esc(best.num)}</b> ${esc(best.leg)}${info ? `<span>${esc(tx(info))}</span>` : ''}`; CV.style.cursor = 'help';
+      tip.style.opacity = 1; const tw2 = tip.offsetWidth || 240, th2 = tip.offsetHeight || 60; tip.style.transform = `translate(${clamp(mx + 16, 4, r.width - tw2 - 4)}px,${clamp(my + 18, 4, r.height - th2 - 4)}px)`; };
+    CV.onpointermove = e => { const now = performance.now(); if (now - hovT < 40) return; hovT = now; hover(e); };
+    CV.onpointerleave = () => { tip.style.opacity = 0; };
     // panning stays over the book
     ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, -6, 9), cz = clamp(t.z, -5, 5), cy = clamp(t.y, 0, 5); if (cx !== t.x || cz !== t.z || cy !== t.y) { const d = V3(cx - t.x, cy - t.y, cz - t.z); t.add(d); cam.position.add(d); } });
     // a click on the flap lifts it (and lowers it again)
@@ -392,11 +493,12 @@ function physStage(o) {
   }
   const api = {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
-    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; paint(i); A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length); },
+    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; paint(i); A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
+      if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
     stop, apps: () => Object.keys(APP), nSteps: a => APP[a] && APP[a].n
   };
-  api.dbg = () => ({ cam, ctl, scene, R, A, BK });
+  api.dbg = () => ({ cam, ctl, scene, R, A, BK, G: GG, GB, HOME });
   return api;
 }
