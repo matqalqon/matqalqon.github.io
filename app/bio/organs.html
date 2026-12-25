@@ -121,6 +121,8 @@ header .tg{border:1px solid var(--line);background:#fff;border-radius:10px;width
   #side{margin-top:8px}
   #info h1{font-size:28px}
 }
+/* a phone held sideways: a slim organ strip and the 3D view nearly the screen height (owner, 2026-12-25: smooth on phones) */
+@media (max-height:520px) and (max-width:1100px) and (orientation:landscape){#stage{height:84vh;min-height:0}.row img,.row .ph{width:34px;height:34px}.row{min-width:70px;padding:3px}#lib{padding:6px 8px}header{padding:4px 10px}}
 /* the panel toggles sit in the panels' inner top corners (owner, 2026-12-22); with a panel closed, in the gutter it leaves */
 #app{position:relative}#app > .tg{position:absolute;top:22px;z-index:6;width:30px;height:28px;border:1px solid var(--line);background:#fff;border-radius:9px;font-size:15px;color:var(--mut);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.06)}#app > .tg.on{background:#f6efe9;color:var(--ink)}#tgL{left:22px}#tgR{right:22px}#lib,#side{padding-top:44px!important}#app.noL{padding-left:44px}#app.noR{padding-right:44px}#app.noL #tgL{left:8px}#app.noR #tgR{right:8px}@media (max-width:900px){#app > .tg{display:none}#lib,#side{padding-top:10px!important}#app.noL,#app.noR{padding-left:8px;padding-right:8px}}
 </style>

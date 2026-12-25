@@ -43,7 +43,7 @@ export function createStage(host) {
     renderer.setSize(w, h, false); renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
     lab.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
     // the drawing pane changes shape when missions open beside it or a side panel is hidden: fit the scene again
-    if (host.clientWidth && host.clientHeight) { if (lastAsp && Math.abs(w / h / lastAsp - 1) > .15) resetView(); lastAsp = w / h; }
+    if (host.clientWidth && host.clientHeight) { if (!lastAsp || Math.abs(w / h / lastAsp - 1) > .15) resetView(); lastAsp = w / h; }   // the first real size too: a scene loaded while its pane was hidden was framed for a square (phones, 2026-12-25)
   }
   new ResizeObserver(resize).observe(host); resize();
 
@@ -266,6 +266,11 @@ export function createStage(host) {
     const vf = camera.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * camera.aspect), f = Math.min(vf, hf);
     const d = R / Math.sin(f / 2) * (SC.zoom || .86);
     controls.target.copy(ctr); camera.position.copy(ctr).addScaledVector(dir, d); camera.near = d / 100; camera.far = d * 10; camera.updateProjectionMatrix(); controls.update();
+    // a tall, narrow phone screen (owner, 2026-12-25: smooth on phones): the sphere fit can still cut the sides of a wide
+    // drawing, so step back until every corner of the drawing is inside the view (portrait views only, and only ever farther: desktops look the same)
+    if (camera.aspect < 1) for (let k = 0, dd = d; k < 4; k++) { camera.updateMatrixWorld(true); let m = 0;
+      for (let i = 0; i < 8; i++) { const v = new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).project(camera); if (v.z < 1) m = Math.max(m, Math.abs(v.x), Math.abs(v.y)); }
+      if (m <= .95) break; dd *= m / .95 * 1.02; camera.position.copy(ctr).addScaledVector(dir, dd); camera.near = dd / 100; camera.far = dd * 10; camera.updateProjectionMatrix(); controls.update(); }
   }
   let reframe = false;
   function set(k, v) { P[k] = v; dirty = true; const q = SC && SC.params.find(x => x.k === k); if (q && q.view) reframe = true; }   // a 'view' param (2D/3D) moves the camera

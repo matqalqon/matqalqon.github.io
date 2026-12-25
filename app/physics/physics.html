@@ -88,7 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .stp button em{font-style:normal;width:22px;height:22px;border-radius:50%;background:#f0f2f5;display:grid;place-items:center;font-weight:800;font-size:11px}
 .stp button.on{border-color:var(--acc);background:var(--soft)}.stp button.on em{background:var(--acc);color:#fff}.stp button b{display:block;font-size:12.5px}
 .ovw{font-size:13px;line-height:1.5;color:#4a5262;margin:4px 2px 8px}
-@media (max-width:760px){
+@media (max-width:760px), (max-height:520px) and (max-width:1100px) and (orientation:landscape){
   body{grid-template-columns:minmax(0,1fr);height:auto;min-height:100dvh;overflow:auto}#main{min-height:100dvh}.miss{display:flex}#rp{border-left:0;border-top:1px solid var(--line)}#rp .msec{display:none}#side{position:fixed;z-index:20;inset:0 22% 0 0;box-shadow:0 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s}
   body.side #side{transform:none}#tog{display:block}
   #main{padding:10px}#panes{grid-template-columns:minmax(0,1fr);overflow:auto}.pane{min-height:78dvh}
@@ -119,6 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .exq .sol div{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.05em;margin:3px 0}.exq .ans{margin-top:8px;font-weight:800;color:#1f6f52}
 .exq .shw{border:1px solid var(--acc);background:#fff;color:var(--acc2);border-radius:999px;padding:6px 14px;font-weight:700}
 .fm{font-family:"Cambria Math",Cambria,Georgia,serif;font-style:italic}
+@media (max-height:520px) and (max-width:1100px) and (orientation:landscape){.stg{min-height:84dvh!important}.pane{min-height:88dvh!important}}
 </style>
 </head>
 <body>

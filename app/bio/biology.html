@@ -108,12 +108,13 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .tools button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;color:var(--mut)}.tools button.on{background:#18323a;border-color:#18323a;color:#fff}
 .tools input{width:110px;accent-color:var(--acc)}.tools input[hidden]{display:none}
 /* phones: one column, the list slides in */
-@media (max-width:760px){
+@media (max-width:760px), (max-height:520px) and (max-width:1100px) and (orientation:landscape){
   body{grid-template-columns:minmax(0,1fr);height:auto;min-height:100dvh;overflow:auto}#main{min-height:100dvh}.miss{display:flex}#rp{border-left:0;border-top:1px solid var(--line)}#rp .msec{display:none}.tools{bottom:44px}#side{position:fixed;z-index:20;inset:0 22% 0 0;box-shadow:0 0 40px rgba(0,0,0,.25);transform:translateX(-105%);transition:transform .25s}
   body.side #side{transform:none}body.noside #side{display:flex}#tog{display:block}
   #main{padding:10px}#panes{grid-template-columns:minmax(0,1fr);overflow:auto}.pane{min-height:70dvh}
   .miss{flex-wrap:nowrap;overflow:auto}.mc{flex:none}
 }
+@media (max-height:520px) and (max-width:1100px) and (orientation:landscape){.stg{min-height:84dvh!important}.pane{min-height:88dvh!important}}
 </style>
 </head>
 <body>
