@@ -753,7 +753,7 @@ function dentalStage(COL, opt = {}) {
   function snapOne() { const j = SNAPQ.findIndex(q => have(need(q.id))); if (j < 0) return; const { id, w, h, res } = SNAPQ.splice(j, 1)[0];
     try { const root = new THREE.Group(), upd = SC[id](root), T = root.userData.T, cam = new THREE.PerspectiveCamera(32, w / h, 0.05, 50), tgt = V3();
       if (need(id) === 't') { cam.position.set(0.8, 0.25, 4.5); tgt.set(0, -0.32, 0); } else { cam.position.set(1.2, 0.6, 4.7); tgt.set(0, -0.1, 0); }
-      if (root.userData.cam) cam.position.fromArray(root.userData.cam); if (root.userData.tgt) tgt.fromArray(root.userData.tgt); cam.lookAt(tgt);
+      if (root.userData.cam) cam.position.fromArray(root.userData.cam); if (root.userData.tgt) tgt.fromArray(root.userData.tgt); cam.position.sub(tgt).multiplyScalar(0.62).add(tgt); cam.lookAt(tgt);   // closer than the card's view: the thumbnail is small
       if (upd && T) { const P = T.reduce((a, b) => a + b, 0), u = 0.6 * P; let i = 0, s0 = 0; while (i < T.length - 1 && u >= s0 + T[i]) { s0 += T[i]; i++; } upd(u, i, Math.min(1, (u - s0) / T[i])); } else if (upd) upd(1.5, 0, 0.5);
       root.updateMatrixWorld(true); const pw = Math.round(w * PR), ph = Math.round(h * PR);
       if (w > RW || h > RH) { RW = Math.max(RW, w); RH = Math.max(RH, h); r.setSize(RW, RH, false); }

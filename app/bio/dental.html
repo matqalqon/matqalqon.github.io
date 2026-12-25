@@ -296,7 +296,7 @@ function stillThumbs() {
 // the closed cards show a still of their own 3D scene (the real tooth, teeth or mouth), not the 2D drawing (owner: one mouth
 // and teeth design everywhere, no pink cartoon jaw); each is drawn once, when its card scrolls into view; without WebGL the drawing stays
 let SNIO = null;
-function snapThumbs() { let st = null; try { st = STAGE; } catch (e) { return; } if (!st || !st.snap) return;
+function snapThumbs() { const st = window.MQSTAGE && window.MQSTAGE.stage; if (!st || !st.snap) return;   // the stage is made in the module script below
   const put = el => { el.dataset.snapping = '1'; st.snap(el.dataset.snap, 192, 144).then(u => { if (!u || !el.isConnected) return; const im = new Image(); im.alt = ''; im.src = u; im.className = 'snp'; el.textContent = ''; el.appendChild(im); }); };
   if (!SNIO && 'IntersectionObserver' in window) SNIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { SNIO.unobserve(e.target); put(e.target); } }), { rootMargin: '300px' });
   document.querySelectorAll('.th[data-snap]:not([data-snapping])').forEach(el => { if (SNIO) SNIO.observe(el); else put(el); }); }
