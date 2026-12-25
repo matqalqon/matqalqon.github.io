@@ -246,7 +246,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [x] **Owner, once:** Supabase → *Authentication → Sign In / Providers → Email* → *Enable Email provider* → *Save*. Done 2026-12-25 (the live auth settings report `email: true` beside Google), so board sign-in is on.
 - [ ] Sketchfab models are CC BY: their credits must stay visible on the pages that use them (they are).
 - [x] **The teacher's second photo batch (2026-12-23).** History: the four battles with real soldiers and horses (Sketchfab, CC BY, baked into walk and gallop frames), flags, terrain and trees; the workshop gears and the mountain rebuilt; the solar system (textured planets, a sun, an asteroid belt), the rivers (valleys, flowing water), the scroll (paper, rollers, a cord), the growing tree and the spiral (real leafy trees, grassy hills, clouds) and the museum gallery (gilt frames, picture lights, wall cards); these looks are shared by Globallashuv. The Jadids' map shows the borders of 1914 (CShapes 2.0). Maths: lessons 2.1, 2.5, 2.6, 2.8, 2.9, 3.1, 3.2, 3.3, 3.4, 3.5 and 3.6 one subsection at a time (a lesson without scene steps gives each subsection its own formula, `f`, or its own scene values, `p`; the 2.9 scene got a node count, so 2.9.2 shows a line through 2 nodes and 2.9.3 a parabola through 3; a check fails when a lesson formula does not fit the pane). Lessons still to write: 2.3 (one subsection in the plan), 2.2, 2.4 and 2.7 (none in the plan) and chapters 4–7. Body: the see-through view uses the atlas's own skin (no more "four legs"); the overview draws light copies of the models (a third of the triangles) so it turns smoothly.
-- [ ] **Gallery portraits:** upload.wikimedia.org and commons.wikimedia.org are now allowed, but Wikimedia answers this environment with 429 (too many requests from its shared address); try again in a later session. Until then the paintings show each person's emblem (no invented faces).
+- [x] **Gallery portraits** (2026-12-25: now the teacher's pictures, see yot.10 gallery below): upload.wikimedia.org and commons.wikimedia.org are now allowed, but Wikimedia answers this environment with 429 (too many requests from its shared address); try again in a later session. Until then the paintings show each person's emblem (no invented faces).
 
 ### Priority 5: Later
 - **Problem generator** (the teacher's top request): 10–20 new, randomised, SymPy-verified practice problems per topic, mixing multiple choice and typed answers. Includes all 10 rows of the integral table (`docs/ROADMAP.md`).
@@ -424,15 +424,13 @@ YOT:
   the Doing Business board has a heading and a legend line (`title=`, `note=` on `BARS`); the horse archers shoot only when near (`NEAR`) and circle closer;
   step 5 names Caranus, the Macedonian hipparch (Arrian IV.5.7); unit cards count the living and grey out a unit all but wiped out; Shiroq is a plain
   horse-herd whom the Persian horse rides down; at Ankara the Tatars stand where the Serbs stood, wheel round and strike the Janissaries from behind.
-- yot.10 gallery (still open: Wikimedia Commons answered 429 "too many requests" to every request on 2026-12-25; retry later) (replace these pictures with the ones the teacher sent; check each picture's licence first, and if one cannot be published, say so and offer a free alternative):
-  - [ ] Tomiris (the current fresco is not her): the "To'maris" book cover painting (a queen archer on a rearing horse).
-  - [ ] Shiroq (now a desert photo): the shepherd in a sheepskin with a staff (an illustration).
-  - [ ] Spitamen (now a river photo): a mounted commander with banners (an illustration).
-  - [ ] Amir Temur (now the Gur-e Amir photo): the seated portrait with a crown and sword.
-  - [ ] Alisher Navoi: the portrait the teacher sent (the one with a turban and globe is Ulugbek-like: check which picture goes with which hero).
-  - [ ] The Jadids: the collage of Jadid portraits.
-  - [ ] The Shamakhmudov family (now the eternal-flame photo): the Tashkent monument to the family (the father with the children).
-- The teacher's pictures are kept outside the repository until their licences are checked.
+- [x] yot.10 gallery (2026-12-25, the owner: "you havent changed pictures in the portraits to what i told you to change"): the
+  frames now show the teacher's pictures: Tomiris (the *To'maris* book cover painting), Shiroq (the herdsman with a staff),
+  Spitamen (on horseback with banners), Amir Temur (seated, crown and sword), Alisher Navoi (the portrait sent), the Jadids (the
+  collage), the Shomahmudov family (their monument in Tashkent); Jaloliddin keeps the Chingiznama miniature. Overlaid text and
+  black bars were cropped; the plaques say what each shows. **For the teacher:** these pictures came without an author or
+  licence (`app/history/models/LICENSE.md`): confirm they may be shown on the public website, and that the turban-and-globe
+  portrait is Navoi (that look is often Ulugbek's).
 
 ### Computer literacy (2026-12-24): the 3D PC builder
 - ✅ `pc.html`: a new subject on the home page (*Fanlar → Kompyuter savodxonligi*) from the owner's PDF spec and reference video.

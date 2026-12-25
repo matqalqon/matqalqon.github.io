@@ -70,21 +70,23 @@ The soldier and the horse of the battles are baked into animation frames in the 
 
 ## Not 3D models: the gallery's pictures (yot10), packed by `tools/history/paint.py`
 
-Real paintings and photographs from Wikimedia Commons, shown in the museum hall of yot10's timeline (resized to 900 px and saved as
-WebP; nothing else changed). The paintings are old works in the public domain; the photographs keep their authors' licence,
-CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Each frame has a plaque that says what the picture shows.
+Shown in the museum hall of yot10's timeline (resized to at most 900 px and saved as WebP; text printed over a picture, a book
+title, a name and black bars, was cropped off; nothing else changed). Each frame has a plaque that says what the picture shows.
+
+Seven of them are the pictures the teacher chose and sent (2026-12-24: "replace with this photo"). They came without an author or a
+licence, so **their rights are not checked**: the teacher should confirm that each may be shown on the public website, or send a
+free one in its place. One is still from Wikimedia Commons.
 
 | file | what | author | licence | source |
 |---|---|---|---|---|
-| `p_tomyris.js` | Queen Tomyris, fresco from the Cycle of Famous Men and Women (c. 1450), Uffizi | Andrea del Castagno | public domain | https://commons.wikimedia.org/wiki/File:Tomyris-Castagno.jpg |
-| `p_shirak.js` | The Kyzylkum desert, 9 October 2024 | PLBechly | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kyzyl_Kum_Desert.jpg |
-| `p_spitamen.js` | The Zarafshan river near Panjakent, 4 September 2025 | Petar Milošević | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Река_Зеравшан_возле_города_Пенджикент_(river_Zarafshon_by_Panjakent).jpg |
+| `p_tomyris.js` | Tomyris, a queen archer on a rearing horse: the cover painting of Mirkarim Osim's book *To'maris* | not known (the book's cover artist) | not checked | sent by the teacher |
+| `p_shirak.js` | Shirak, a herdsman in a sheepskin with a staff: a modern illustration | not known | not checked | sent by the teacher |
+| `p_spitamen.js` | Spitamenes on horseback with banners and horsemen: a modern illustration | not known | not checked | sent by the teacher |
 | `p_jalal.js` | Jalal al-Din crossing the Indus, escaping Chinggis Khan; a page of the Chingiznama (1596–1600), British Museum 1980,0512,0.9 | Banwari Khurd, Dharm Das | public domain | https://commons.wikimedia.org/wiki/File:Jalal_al-Din_Khwarazm-Shah_crossing_the_rapid_Indus_river,_escaping_Chinggis_Khan_and_his_army.jpg |
-| `p_temur.js` | The Gur-e Amir mausoleum, Samarkand | Iaa2023 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Amir_Temur_maqbarasi_01.jpg |
-| `p_navoi.js` | Portrait of Amir Ali-Shir Navoi, attributed to Mahmud-e Mozahheb; Astan-e Qods-e Razavi Museum, Mashhad | (attributed) Mahmud-e Mozahheb | public domain | https://commons.wikimedia.org/wiki/File:File-0111Navoii.jpeg |
-| `p_jadid.js` | The cover of the first issue of Oyina, published by Mahmudkhoja Behbudiy (1913) | from E. Allworth (ed.), *Central Asia: 120 Years of Russian Rule* (1989) | public domain | https://commons.wikimedia.org/wiki/File:Oyina_Cover.jpg |
-| `p_family.js` | The Grieving Mother monument, the Memory and Honour memorial, Tashkent, 10 September 2023 | Humoyun Mehridinov | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Motamsaro_ona_haykali_1.jpg |
+| `p_temur.js` | Amir Temur seated, with a crown and a sword: a modern painting | not known | not checked | sent by the teacher |
+| `p_navoi.js` | A man in a feathered turban with a globe and a scroll, given by the teacher as Alisher Navoi: a modern painting (it carries a website's mark, kept) | not known | not checked | sent by the teacher |
+| `p_jadid.js` | A collage of portraits of the Jadids | not known | not checked | sent by the teacher |
+| `p_family.js` | The monument to the Shomahmudov family, Tashkent | not known | not checked | sent by the teacher |
 
-For the teacher to check: the Shomahmudov family's own monument (Tashkent) has no free photo on Commons, so their frame shows the
-city's war memorial instead, and its plaque says so. The date of the Navoi portrait is given on Commons as "15th century"; the
-attribution to Mahmud Mozahheb (a 16th-century painter) is the museum's.
+For the teacher to check: the globe and scroll in the Navoi picture are often painted with Mirzo Ulugbek; please confirm the picture
+is meant to be Navoi.

@@ -238,7 +238,7 @@
       const glowS = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .12), new THREE.MeshBasicMaterial({ color: 0xfff1c9, transparent: true, opacity: .15 })); glowS.rotation.x = PI / 2; glowS.position.set(0, -.12, .9); lampG.add(arm, hood, glowS); lampG.position.set(0, ph / 2 + .95, 0); g.add(lampG);
       const lab2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.18), new THREE.MeshStandardMaterial({ map: card(e), roughness: .8 })); lab2.position.set(pw / 2 + 1.75, -1.4, .03); g.add(lab2);
       return { g, pic, glowS, sd, z }; });
-    if (ev.some(e => e.img)) { const c = document.createElement('div'); c.className = 'hcr'; c.textContent = tx({ uz: 'Rasmlar: Wikimedia Commons (jamoat mulki, CC BY-SA 4.0; hist/m/LICENSE.md)', ru: 'Изображения: Wikimedia Commons (общественное достояние, CC BY-SA 4.0; hist/m/LICENSE.md)', en: 'Pictures: Wikimedia Commons (public domain, CC BY-SA 4.0; hist/m/LICENSE.md)' }); ov.appendChild(c); }
+    if (ev.some(e => e.img)) { const c = document.createElement('div'); c.className = 'hcr'; c.textContent = tx({ uz: "Rasmlar: o'qituvchi tanlagan suratlar va Wikimedia Commons (hist/m/LICENSE.md)", ru: 'Изображения: подобраны преподавателем и Wikimedia Commons (hist/m/LICENSE.md)', en: 'Pictures: chosen by the teacher, and Wikimedia Commons (hist/m/LICENSE.md)' }); ov.appendChild(c); }
     const spot = new THREE.SpotLight(0xfff0d6, 120, 30, .42, .7, 1.2); spot.castShadow = true;   // owner 2026-12-23: softer, so the light does not wash out the picture
     s.add(spot, spot.target);
     const fill = new THREE.PointLight(0xffd9a0, 40, 30); s.add(fill);
