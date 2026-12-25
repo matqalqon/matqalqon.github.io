@@ -406,15 +406,19 @@ Physics (photos 13–19):
 
 ### Batch 12 (2026-12-25, the teacher's 19 photos): queued LAST, after all earlier requests
 YOT:
-- [ ] yot.3 (calendar): tearing the pages off and laying them beside the calendar looks poor: a proper animation (the page tears, falls and lands in a neat row).
-- [ ] yot.9 (ratings chart, step 9): no overview of what the animation shows: a clear heading and legend for what the bars mean.
+- [x] yot.3 (calendar): tearing the pages off and laying them beside the calendar looks poor: a proper animation (the page tears, falls and lands in a neat row).
+- [x] yot.9 (ratings chart, step 9): no overview of what the animation shows: a clear heading and legend for what the bars mean.
 - yot.10 battles:
-  - [ ] Polytimetus, step 3: the horse archers shoot from too far away: they start shooting only once the two sides are closer.
-  - [ ] Polytimetus, step 5: "the cavalry commander": say which army's commander and which cavalry (Arrian IV.5.7–9).
-  - [ ] Indus, step 11: by this step almost all of Jaloliddin's army is already dead: show that.
-  - [ ] Shiroq, step 15: show the blue (Persian) army killing Shiroq; in the battle, Shiroq is an ordinary shepherd, not a soldier.
-  - [ ] Ankara, step 16: move the Tatar cavalry to the right, swapping places with the Serbian cavalry, and have them strike the Ottoman army from behind (they went over to Temur).
-- yot.10 gallery (replace these pictures with the ones the teacher sent; check each picture's licence first, and if one cannot be published, say so and offer a free alternative):
+  - [x] Polytimetus, step 3: the horse archers shoot from too far away: they start shooting only once the two sides are closer.
+  - [x] Polytimetus, step 5: "the cavalry commander": say which army's commander and which cavalry (Arrian IV.5.7–9).
+  - [x] Indus, step 11: by this step almost all of Jaloliddin's army is already dead: show that.
+  - [x] Shiroq, step 15: show the blue (Persian) army killing Shiroq; in the battle, Shiroq is an ordinary shepherd, not a soldier.
+  - [x] Ankara, step 16: move the Tatar cavalry to the right, swapping places with the Serbian cavalry, and have them strike the Ottoman army from behind (they went over to Temur).
+- Done 2026-12-25: the calendar page is pulled, tears along the perforation from left to right, flutters down and lands in a neat fanned row beside the calendar;
+  the Doing Business board has a heading and a legend line (`title=`, `note=` on `BARS`); the horse archers shoot only when near (`NEAR`) and circle closer;
+  step 5 names Caranus, the Macedonian hipparch (Arrian IV.5.7); unit cards count the living and grey out a unit all but wiped out; Shiroq is a plain
+  horse-herd whom the Persian horse rides down; at Ankara the Tatars stand where the Serbs stood, wheel round and strike the Janissaries from behind.
+- yot.10 gallery (still open: Wikimedia Commons answered 429 "too many requests" to every request on 2026-12-25; retry later) (replace these pictures with the ones the teacher sent; check each picture's licence first, and if one cannot be published, say so and offer a free alternative):
   - [ ] Tomiris (the current fresco is not her): the "To'maris" book cover painting (a queen archer on a rearing horse).
   - [ ] Shiroq (now a desert photo): the shepherd in a sheepskin with a staff (an illustration).
   - [ ] Spitamen (now a river photo): a mounted commander with banners (an illustration).

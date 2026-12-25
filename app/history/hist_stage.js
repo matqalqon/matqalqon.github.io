@@ -683,9 +683,9 @@ function histStage(o) {
         { u: 'a', k: 'inf', n: 30, t: W2("So'g'd piyodalari", 'Согдийская пехота', 'Sogdian foot'), at: [[-27, -20, 270], [88, -14, 90], null, null, null, null] },
         { u: 'a', k: 'cav', n: 36, t: W2("So'g'd otliqlari (Spitamen)", 'Согдийская конница (Спитамен)', "Sogdian horse (Spitamenes)"), at: [[-25, -3, 300], [42, -6, 270], [46, -4, 270],
           [30, 41, 180, '', 9, 1, [[52, 8, .35], [52, 40, .75]]], [20, 41, 180, 'fight', 9, .85], [12, 40, 270, '', 9, .8]] },
-        { u: 'a', k: 'arch', n: 18, sh: 1, t: W2('Sak otliq kamonchilari', 'Сакские конные лучники', 'Saka horse archers'), at: [[-28, -38, 240], [48, -22, 270], [3, 5, 0, 'circle', 24],
+        { u: 'a', k: 'arch', n: 18, sh: 1, t: W2('Sak otliq kamonchilari', 'Сакские конные лучники', 'Saka horse archers'), at: [[-28, -38, 240], [48, -22, 270], [3, 5, 0, 'circle', 19],
           [31, 13, 270, 'hide', 9, 1, [[34, -4, .4]]], [22, 16, 270, 'fight', 9, .9], [6, 14, 270, '', 9, .88]] },
-        { u: 'a', k: 'arch', n: 18, sh: 1, t: W2('Sak otliqlari (shimoldan)', 'Сакская конница (с севера)', 'Saka horse (from the north)'), at: [[-14, -28, 260], [52, 8, 270], [3, 5, 0, 'circle', 29],
+        { u: 'a', k: 'arch', n: 18, sh: 1, t: W2('Sak otliqlari (shimoldan)', 'Сакская конница (с севера)', 'Saka horse (from the north)'), at: [[-14, -28, 260], [52, 8, 270], [3, 5, 0, 'circle', 22],
           [5, -22, 0], [5, -2, 0, 'fight', 9, .9], [-6, -6, 270, '', 9, .88]] },
       ],
       arrows: [[['a', -20, -3, -34, -14]], [['b', -96, 8, -66, 8], ['a', -22, -8, 38, -6]], [], [['a', 46, -4, 52, 30], ['b', -2, 8, 6, 14]], [['b', 4, 18, 18, 28], ['a', 34, 13, 24, 16], ['a', 5, -18, 5, -4], ['a', 30, 40, 22, 38]], [['b', 2, 8, -32, -2]]] },
@@ -711,11 +711,13 @@ function histStage(o) {
       cam: [[-30, -4, 30], [-20, -2, 24], [14, -2, 36], [28, -2, 22]],
       units: [
         { u: 'b', k: 'inf', n: 70, t: W2('Doro I qo\'shini', 'Войско Дария I', "Darius I's army"), at: [[-30, 4, 90, '', 9, 1, [], [-92, 4]], [-30, 4, 90], [16, 4, 90, '', 9, .72], [22, 4, 90, 'hold', 9, .25]] },
-        { u: 'b', k: 'cav', n: 24, t: W2('Fors otliqlari', 'Персидская конница', 'Persian horse'), at: [[-34, -13, 90, '', 9, 1, [], [-96, -13]], [-34, -13, 90], [12, -13, 90, '', 9, .7], [18, -13, 90, 'hold', 9, .25]] },
-        { u: 'a', k: 'hero', n: 1, t: W2('Shiroq', 'Ширак', 'Shirak'), at: [null, [-12, -2, 270, '', 9, 1, [], [30, -2]], [32, -2, 90], [30, -2, 270, 'fall']] },
+        { u: 'b', k: 'cav', n: 24, t: W2('Fors otliqlari', 'Персидская конница', 'Persian horse'), at: [[-34, -13, 90, '', 9, 1, [], [-96, -13]], [-34, -13, 90], [12, -13, 90, '', 9, .7], [23, -4, 90, 'fight', 9, .3, [[14, -10, .2], [21, -5, .4, 'fight']]]] },
+        // owner 2026-12-25: Shiroq is an ordinary horse-herd (Polyaenus), not a commander: a plain figure, no hero ring; the Persian horse rides him down
+        { u: 'a', k: 'inf', n: 1, t: W2('Shiroq (otboqar)', 'Ширак (конюх)', 'Shirak (horse-herd)'), at: [null, [-12, -2, 270, '', 9, 1, [], [30, -2]], [32, -2, 90], [30, -2, 270, 'fall', 9, 0]] },
       ],
-      arrows: [[['b', -70, 0, -38, 0]], [['a', 20, -2, -8, -2]], [['b', -18, 0, 12, 1]], []] },
+      arrows: [[['b', -70, 0, -38, 0]], [['a', 20, -2, -8, -2]], [['b', -18, 0, 12, 1]], [['b', 14, -11, 24, -4]]] },
     // Ankara: Temur on a long hill (Çubuk), the lake and the stream he held behind him; Bayezid's army climbs; the Tatars change sides
+    // (owner 2026-12-25: the Tatars stand where the Serbs stood before, then wheel round behind the Ottoman centre and strike it from behind)
     ankara: { nm: W2('Anqara', 'Анкара', 'Ankara'), terr: 'plain', hill: [42, 0, 30, 62, 6.5], lake: [76, 0, 8, 56], stream: [[70, -54], [40, -50], [10, -47], [-20, -51], [-80, -48]],
       col: { a: { c: '#3f6b4f', b: '#8a6a44', m: '#b8bec6', h: 'cone', l: '#3a3530', f: '#1f7a4d', f2: '#f2d27a' }, b: { c: '#2f4f8f', b: '#d8d2c2', m: '#b8bec6', h: 'cap', l: '#3a3530', f: '#b3262c', f2: '#f4efe2' } },
       sides: { a: W2('Amir Temur', 'Амир Темур', 'Amir Temur'), b: W2('Boyazid I', 'Баязид I', 'Bayezid I') },
@@ -725,16 +727,16 @@ function histStage(o) {
         { u: 'a', k: 'cav', n: 26, sh: 1, t: W2("O'ng qanot", 'Правое крыло', 'Right wing'), at: [[34, -24, 270], [34, -24, 270], [22, -30, 250, 'fight', 9, .9], [-8, -8, 120, 'fight', 9, .85, [[6, -20, .5]]]] },
         { u: 'a', k: 'cav', n: 26, t: W2('Chap qanot', 'Левое крыло', 'Left wing'), at: [[34, 24, 270], [34, 24, 270], [25, 24, 270, 'fight', 9, .88], [4, 15, 180, 'fight', 9, .8, [[22, 24, .45, 'fight']]]] },
         { u: 'a', k: 'cav', n: 20, t: W2('Suv yonidagi qism', 'Отряд у воды', 'The force at the water'), at: [[46, -40, 270], [8, -40, 270, '', 9, 1, [[30, -44, .5]]], [8, -40, 270], [8, -40, 270]] },
-        { u: 'b', k: 'inf', n: 56, sh: 1, t: W2('Yangicherilar', 'Янычары', 'Janissaries'), at: [[-24, 2, 90], [2, 2, 90], [12, 2, 90, 'fight', 9, .82], [4, 2, 90, 'fight', 9, .22]] },
-        { u: 'b', k: 'cav', n: 26, t: W2('Tatar otliqlari', 'Татарская конница', 'Tatar horse'), at: [[-22, -20, 90], [4, -20, 90], [16, -36, 270, 'swap', 9, 1, [[-4, -26, .35]]], [4, -9, 180, 'swap fight', 9, .9]] },
-        { u: 'b', k: 'cav', n: 26, t: W2('Anadolu sipohiylari', 'Анатолийские сипахи', 'Anatolian sipahis'), at: [[-26, -36, 90], [-2, -34, 90], [6, -34, 90, 'fight', 9, .7], [-52, -40, 250, 'rout', 9, .3]] },
-        { u: 'b', k: 'cav', n: 26, t: W2('Serb otliqlari', 'Сербская конница', 'Serbian horse'), at: [[-22, 24, 90], [4, 24, 90], [15, 24, 90, 'fight', 9, .85], [-62, 38, 250, 'rout', 9, .35, [[15, 24, .5, 'fight']]]] },
-        { u: 'b', k: 'hero', n: 1, t: W2('Boyazid I', 'Баязид I', 'Bayezid I'), at: [[-38, 0, 90], [-14, 0, 90], [-6, 0, 90], [-4, 4, 90]] },
+        { u: 'b', k: 'inf', n: 56, sh: 1, t: W2('Yangicherilar', 'Янычары', 'Janissaries'), at: [[-24, 2, 90], [2, 2, 90], [12, 2, 90, 'fight', 9, .82], [8, 2, 90, 'fight', 9, .22]] },
+        { u: 'b', k: 'cav', n: 26, t: W2('Tatar otliqlari', 'Татарская конница', 'Tatar horse'), at: [[-22, 20, 90], [4, 20, 90], [-6, 9, 90, 'swap', 9, 1, [[-2, 26, .2], [-14, 18, .5]]], [0, 3, 90, 'swap fight', 9, .9, [[-6, 7, .3]]]] },
+        { u: 'b', k: 'cav', n: 26, t: W2('Anadolu sipohiylari', 'Анатолийские сипахи', 'Anatolian sipahis'), at: [[-26, 36, 90], [-2, 36, 90], [8, 34, 90, 'fight', 9, .7], [-52, 44, 250, 'rout', 9, .3]] },
+        { u: 'b', k: 'cav', n: 26, t: W2('Serb otliqlari', 'Сербская конница', 'Serbian horse'), at: [[-22, -22, 90], [4, -22, 90], [15, -24, 90, 'fight', 9, .85], [-62, -40, 290, 'rout', 9, .35, [[15, -24, .45, 'fight'], [0, -28, .6, 'rout']]]] },
+        { u: 'b', k: 'hero', n: 1, t: W2('Boyazid I', 'Баязид I', 'Bayezid I'), at: [[-38, 0, 90], [-14, 0, 90], [-16, -4, 90], [-20, -6, 90]] },
         { u: 'a', k: 'hero', n: 1, t: W2('Amir Temur', 'Амир Темур', 'Amir Temur'), at: [[50, 0, 270], [50, 0, 270], [40, 0, 270], [26, 2, 270]] },
       ],
-      arrows: [[], [['a', 44, -42, 12, -40], ['b', -20, 0, -2, 2]], [['b', 2, -22, 14, -34]], [['b', 15, 26, -50, 36], ['a', 16, -34, 4, -12], ['a', 22, 24, 6, 16]]] },
+      arrows: [[], [['a', 44, -42, 12, -40], ['b', -20, 0, -2, 2]], [['a', 2, 24, -12, 17], ['a', -13, 16, -7, 10]], [['b', 15, -26, -50, -38], ['a', -6, 7, -1, 4], ['a', 16, -34, 4, -12], ['a', 22, 24, 6, 16]]] },
   };
-  const BOW = 40, STEP = 4500;   // bow range (scene units), and one step of a battle (owner: 4-5 s)
+  const BOW = 40, NEAR = 31, STEP = 4500;   // bow range (scene units), the distance at which shooting starts while units move, and one step of a battle (owner: 4-5 s)
   const SIDE = { a: { c: '#1f8f68', b: '#e9c46a' }, b: { c: '#b23a3a', b: '#f1f1f1' } };
   const bcol = (B, sd) => (B.col || SIDE)[sd];
   const bmap = (B, sd) => bcol(B, sd).f || bcol(B, sd).c;   // the 2D staff map: the same colour as the side's banners   // the 2D staff map's colour
@@ -1072,7 +1074,7 @@ function histStage(o) {
     cards.innerHTML = ['a', 'b'].map(sd => `<div class="bside ${sd}" style="--f:${C(sd).f || C(sd).c};--f2:${C(sd).f2 || '#fff'}"><div class="bsn"><i></i>${esc(tx(B.sides[sd]))}</div><div class="bcs">${U.map((x, k) => x.side === sd ? `<div class="bc" data-k="${k}" title="${esc(tx(x.u.t))}"><svg viewBox="0 0 24 24">${UICON[x.kind]}</svg><span>${esc(tx(x.u.t))}</span><em>${x.hero ? '★' : '×' + x.n}</em><u><s></s></u></div>` : '').join('')}</div></div>`).join('');
     ov.appendChild(cards);
     { const mx = sd => { const v = B.units.filter(u => u.u === sd && u.at[0]).map(u => u.at[0][0]); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : 0; }; if (mx('a') > mx('b')) cards.classList.add('flip'); }   // owner: each side's panel on the side its army stands
-    const CE = [...cards.querySelectorAll('.bc')].map(e => ({ e, k: +e.dataset.k, s: e.querySelector('s') }));
+    const CE = [...cards.querySelectorAll('.bc')].map(e => ({ e, k: +e.dataset.k, s: e.querySelector('s'), em: e.querySelector('em') }));
     const mm = document.createElement('canvas'); mm.className = 'bmini'; mm.width = 280; mm.height = 200; ov.appendChild(mm); const mg = mm.getContext('2d');
     const MX = x => (x + 90) / 180 * 280, MZ = z => (z + 64) / 128 * 200;
     function mini() { mg.fillStyle = desert ? '#e7cf9c' : B.terr === 'plain' ? '#cbc78a' : '#a9c17d'; mg.fillRect(0, 0, 280, 200);
@@ -1088,7 +1090,10 @@ function histStage(o) {
       mg.strokeStyle = 'rgba(60,45,25,.6)'; mg.lineWidth = 3; mg.strokeRect(1.5, 1.5, 277, 197); }
     let hudT = 0;
     function hud(now) { if (now - hudT < 200) return; hudT = now; mini();
-      CE.forEach(c => { const x = U[c.k], on = x.g.visible, sw = on && x.u.at[step] && /swap/.test(x.u.at[step][3] || ''); c.e.classList.toggle('off', !on); if (sw !== !!c.sw) { c.sw = sw; c.e.style.cssText = sw ? `--f:${C('a').f};--f2:${C('a').f2}` : ''; } c.e.classList.toggle('rout', on && x.mode === 'rout'); c.s.style.width = (on ? Math.round(x.alive * 100) : 0) + '%'; }); }
+      CE.forEach(c => { const x = U[c.k], on = x.g.visible, sw = on && x.u.at[step] && /swap/.test(x.u.at[step][3] || ''); c.e.classList.toggle('off', !on); if (sw !== !!c.sw) { c.sw = sw; c.e.style.cssText = sw ? `--f:${C('a').f};--f2:${C('a').f2}` : ''; } c.e.classList.toggle('rout', on && x.mode === 'rout'); c.s.style.width = (on ? Math.round(x.alive * 100) : 0) + '%';
+        // owner 2026-12-25: the cards count the living, and a unit all but wiped out greys out with its banner
+        if (!x.hero && c.em) { const left = on ? Math.max(0, Math.round(x.n * x.alive)) : x.n; if (c.left !== left) { c.left = left; c.em.textContent = '×' + left; } }
+        const gone = on && !x.hero && x.alive < .12; c.e.classList.toggle('gone', gone); x.L.e.classList.toggle('gone', gone); }); }
     const DEADC = new THREE.Color(.5, .47, .44), LIVEC = new THREE.Color(1, 1, 1);
     const Mx = new THREE.Matrix4(), M2 = new THREE.Matrix4(), PV = new THREE.Matrix4(), RX = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), Vv = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1);
     const manPos = (x, k, t) => { const [ox, oz] = x.off[k];
@@ -1219,7 +1224,9 @@ function histStage(o) {
         if (x.ring) x.ring.scale.setScalar(1 + Math.sin(t * 3) * .1); });
       waters.forEach(w => { w.material.map.offset.x = -t * .12; });
       let c = 0; const on = now < shootTo, fade = clamp((shootTo - now) / 600, 0, 1);
-      if (on) for (const [x, f] of VO) { if (!x.g.visible || !f.g.visible) continue; for (let k = 0; k < 22 && c < 300; k++) { const ph = (t * .75 + k / 22) % 1; if (fade < 1 && ph < 1 - fade) continue; const j = (k * 7) % x.n, [sx, sz2] = manPos(x, j, t - ph / .75);
+      if (on) for (const [x, f] of VO) { if (!x.g.visible || !f.g.visible) continue;
+        // owner 2026-12-25: no shooting from far off: only once the riders are near (a circle's edge counts, not its centre)
+        if (Math.hypot(x.x - f.x, x.z - f.z) + (x.mode === 'circle' ? x.cr : 0) > NEAR) continue; for (let k = 0; k < 22 && c < 300; k++) { const ph = (t * .75 + k / 22) % 1; if (fade < 1 && ph < 1 - fade) continue; const j = (k * 7) % x.n, [sx, sz2] = manPos(x, j, t - ph / .75);
         const ex = f.x + Math.sin(k * 5.3) * 2.5, ez = f.z + Math.cos(k * 3.1) * 2.5, d = Math.hypot(ex - sx, ez - sz2), px = sx + (ex - sx) * ph, pz = sz2 + (ez - sz2) * ph, py = Math.max(H(px, pz), -.6) + 1.8 + Math.sin(ph * Math.PI) * d * .28;
         Mx.compose(Vv.set(px, py, pz), Q.setFromEuler(E.set(0, -Math.atan2(ez - sz2, ex - sx), Math.cos(ph * Math.PI) * .9)), S1.set(2.4, 2.4, 2.4)); vm.setMatrixAt(c++, Mx); } }   // owner 2026-12-24: "the riders are not shooting": the counter never moved, so no arrow was drawn
       vm.count = c; vm.instanceMatrix.needsUpdate = true;

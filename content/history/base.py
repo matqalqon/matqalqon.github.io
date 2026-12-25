@@ -59,7 +59,7 @@ def BAT(b, st, **k):
 
 
 def BARS(unit, data, st, **k):
-    """A chart scene: 3D bars growing from the floor (2D: a bar chart); data [(label, value)]."""
+    """A chart scene: 3D bars growing from the floor; data [(label, value)]; optional title= (heading) and note= (legend line) for the board look."""
     return dict(k='bars', unit=unit, data=data, st=st, **k)
 
 

@@ -107,8 +107,8 @@
       // the back of a page is plain paper, not the print seen through a mirror
       const back = new THREE.Mesh(geo, backM); back.castShadow = true; pv.add(back);
       pg.castShadow = true; pg.receiveShadow = true; pv.add(pg); s.add(pv); pg.userData.base = geo.attributes.position.array.slice();
-      const hang = new THREE.Vector3(0, top, -.2 + (n - k) * .012), pile = new THREE.Vector3(7.5 + Math.sin(k * 2.3) * 1, .03 + k * .03, -6 + Math.cos(k * 1.7) * .7);
-      return { pv, pg, hang, pile, rz: (Math.random() - .5) * .7, u: 0 };
+      const hang = new THREE.Vector3(0, top, -.2 + (n - k) * .012), sp = Math.min(1.5, 7 / Math.max(1, n - 1)), pile = new THREE.Vector3(7.6 + k * sp, .03 + k * .014, -6.6 + k * .05);
+      return { pv, pg, hang, pile, rz: -.06, sw: k % 2 ? 1 : -1, u: 0 };
     });
     // a tear-off page: the hand takes its lower right corner and peels it up and away round a curl (a cylinder whose axis runs
     // across the page and moves up it); the page comes free at the perforation, drifts down to the desk swaying like paper
@@ -123,11 +123,21 @@
     // owner 2026-12-24 ("why is the page going inside the calendar? just a normal tearing down of a paper"): the page is pulled
     // forward from its bottom edge, hinged at the perforation, its corner bending a little; it tears off, comes away towards the
     // reader (never back into the board), sways down and lies on the pile
-    function put(p) { const u = p.u;
-      if (u < .4) { const k = ease(u / .4); curl(p, k * .22); p.pv.position.copy(p.hang); p.pv.rotation.set(-k * .5, 0, 0); }
-      else { const k = (u - .4) / .6, e = ease(k); curl(p, .22 * (1 - ease(Math.min(1, k * 2))));
-        p.pv.position.lerpVectors(p.hang, p.pile, e); p.pv.position.z += Math.sin(k * PI) * 5 + (1 - e) * .6; p.pv.position.y += Math.sin(k * PI) * .8 * (1 - k); p.pv.position.x += Math.sin(k * PI * 2) * 1.0 * (1 - k);
-        p.pv.rotation.set(-.5 + (-PI / 2 + .5) * e + Math.sin(k * PI * 3) * .25 * (1 - k), 0, p.rz * e + Math.sin(k * PI * 2) * .25 * (1 - k)); } }
+    // owner 2026-12-25 ("tearing the pages off and laying them beside the calendar looks poor"): 1) the bottom edge is pulled
+    // forward, hinged at the perforation; 2) the page tears along the perforation from left to right, so for a moment it hangs
+    // from its top right corner; 3) free, it flutters down in front of the board, rocking like paper; 4) it lands flat in a
+    // neat, slightly fanned row on the desk beside the calendar, each page a little to the right of the one before
+    const HW = PW / 2;
+    function put(p) { const u = p.u, v = p.pv;
+      if (u < .28) { const k = ease(u / .28); curl(p, k * .2); v.position.copy(p.hang); v.rotation.set(-k * .55, 0, 0); return; }
+      if (u < .46) { const k = ease((u - .28) / .18), a = -k * .32;   // the tear runs from left to right: the page swings about its top right corner
+        curl(p, .2); v.rotation.set(-.55 + k * .15, 0, a); v.position.set(p.hang.x + HW - HW * Math.cos(a), p.hang.y - HW * Math.sin(a), p.hang.z + k * .3); return; }
+      const k = (u - .46) / .54, e = ease(k), a0 = -.32, fx = p.hang.x + HW - HW * Math.cos(a0), fy = p.hang.y - HW * Math.sin(a0), fz = p.hang.z + .3;
+      curl(p, .2 * (1 - ease(Math.min(1, k * 1.6))));
+      const rock = Math.sin(k * PI * 3) * (1 - k) * (1 - k);
+      v.position.set(fx + (p.pile.x - fx) * e + rock * .5 * p.sw, fy + (p.pile.y - fy) * (k < .5 ? e * e * 1.6 : e) + Math.sin(k * PI) * .6 * (1 - k), fz + (p.pile.z - fz) * e + Math.sin(k * PI) * 4.2);
+      if (k >= 1) v.position.copy(p.pile);
+      v.rotation.set(-.4 + (-PI / 2 + .4) * e + rock * .35, rock * .2 * p.sw, a0 + (p.rz - a0) * e + rock * .3 * p.sw); }
     P.forEach(put);
     // owner 2026-12-24: "better lamp, cup, pen and notebook; the lamp must light what it points at": a real banker's lamp (Noah), a real
     // cup of coffee (JoeDev) and real fountain pens (Kai Xiang), all Sketchfab CC BY. The lamp stands at the left with its green shade
@@ -153,8 +163,8 @@
     function go(i, dur = 1500) {
       const ch = P.map((p, k) => (k < i ? 1 : 0) !== p.u ? k : -1).filter(k => k >= 0), lo = Math.min(...ch), hi = Math.max(...ch);
       P.forEach((p, k) => { const want = k < i ? 1 : 0; if (p.u === want) return; const a = p.u, delay = dur ? (want ? k - lo : hi - k) * 280 : 0;
-        tween(dur ? 2600 : 1, q => { p.u = a + (want - a) * q; put(p); }, delay); });
-      camAt(new THREE.Vector3(-1.5 + (i % 2 ? .6 : -.6), PH * .7, 19), new THREE.Vector3(.5, PH * .5, 0), dur ? 1400 : 0);
+        tween(dur ? 3400 : 1, (q, raw) => { p.u = a + (want - a) * raw; put(p); }, delay); });   // linear: put() eases each phase itself
+      camAt(new THREE.Vector3(1 + (i % 2 ? .6 : -.6), PH * .75, 20), new THREE.Vector3(3, PH * .42, 0), dur ? 1400 : 0);   // a little to the right: the row of torn pages is in view
     }
     function tick(t) { steam.forEach((m, k) => { const q = (t * .25 + k / steam.length) % 1; m.position.set(CUP.x + Math.sin(t * 1.3 + k * 2) * .25 * q, CUP.y + 2.2 + q * 3, CUP.z + Math.cos(t + k) * .2 * q); m.material.opacity = .22 * Math.sin(q * PI); m.scale.setScalar(.6 + q * 1.6); }); }
     return tlOut(s, go, tick, sc, { min: 6, far: 200 });
@@ -2294,11 +2304,14 @@
     // a percentage (unit '%') runs on 0 … 100 %; a count (owner 2026-12-25: 130 states drawn as 130 %) on 0 … a round top above the largest
     const pct = /%/.test(tx(sc.unit) || '%'), mxv = Math.max(...sc.data.map(d => d[1])), raw = mxv * 1.08 / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw))),
       TOP = pct ? 100 : 4 * p10 * [1, 2, 2.5, 4, 5, 8, 10].find(m => m * p10 >= raw);   // four even steps: 130 → 0, 40, 80, 120, 160
-    const n = sc.data.length, BW = 34, RH = 4.4, BH = 7 + n * RH, C = ['#0099b5', '#1eb53a', '#d4a017', '#ce1126'], X0 = -6, BL = 15;
+    const n = sc.data.length, BW = 34, RH = 4.4, BH = 7 + n * RH + (sc.note ? 1.2 : 0), C = ['#0099b5', '#1eb53a', '#d4a017', '#ce1126'], X0 = -6, BL = 15;
     const fl = new THREE.Mesh(new THREE.CircleGeometry(60, 96), mat('#dfe7ee', { roughness: .4 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; s.add(fl);
     const boardT = canvasTex(2040, Math.round(2040 * BH / BW), (g, w, h) => { const u = w / BW, Y = y => (BH - y) * u;
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#0b4f8a'; g.fillRect(0, 0, w, 3.6 * u); g.fillStyle = '#1eb53a'; g.fillRect(0, 3.6 * u, w, .14 * u);
-      g.fillStyle = '#ffffff'; g.textAlign = 'left'; fit(g, sc.date ? tx(sc.date) : '', w * .55, 1.9 * u, 900); g.fillText(sc.date ? tx(sc.date) : '', 7.4 * u, 2.45 * u);
+      const head = sc.title ? tx(sc.title) : sc.date ? tx(sc.date) : '';   // owner 2026-12-25 (yot.9): a heading says what the chart shows
+      g.fillStyle = '#ffffff'; g.textAlign = 'left'; fit(g, head, w - 8.4 * u, 1.9 * u, 900); g.fillText(head, 7.4 * u, 2.45 * u);
+      // and a legend line under it: what a bar and its number mean
+      if (sc.note) { const nt = tx(sc.note); g.fillStyle = '#0b4f8a'; g.fillRect(1.0 * u, 4.5 * u, 1.6 * u, .85 * u); g.fillStyle = '#33414f'; fit(g, nt, (pct || sc.rank ? BW - 4.0 : BW - 12) * u, 1.0 * u, 700); g.fillText(nt, 3.0 * u, 5.25 * u); }
       // the scale: 0 … 100 %
       g.textAlign = 'center'; g.font = `600 ${Math.round(.75 * u)}px ${FONT}`;
       for (let k = 0; k <= 4; k++) { const x = (BW / 2 + X0 + BL * k / 4) * u; g.fillStyle = 'rgba(11,79,138,.12)'; g.fillRect(x - 2, 4.6 * u, 4, h - 6.2 * u); g.fillStyle = '#6b7a88'; g.fillText(sc.rank ? String(k === 4 ? 1 : Math.round(sc.rank - sc.rank * k / 4) || 1) : pct ? k * 25 + '%' : numL(String(TOP * k / 4)), x, h - .5 * u); }
