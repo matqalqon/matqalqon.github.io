@@ -173,6 +173,13 @@
     const zero = dashed([ctr.clone().add(V3(0, 0, .1)), ctr.clone().add(V3(Rw + .6, 0, .1))], 0x3b3b3b, 1.4); G.add(zero);
     const axisL = dashed([ctr.clone().add(V3(0, 0, -2.0)), ctr.clone().add(V3(0, 0, 2.6))], 0x3b3b3b, 1.6, .2); G.add(axisL);
     const wA = arrow('#c0392b', .08), eA = arrow('#d4741c', .07); G.add(wA, eA);
+    // the sense of turning (owner, 2026-12-25: "shouldn't it turn the other way?"): a curved red arrow round the hub; seen from the
+    // tip of ω (the viewer) the wheel turns counter-clockwise, which is the right-hand rule
+    const turn = new THREE.Group(); turn.position.copy(ctr).add(V3(0, 0, .42)); G.add(turn);
+    { const m = new THREE.MeshStandardMaterial({ color: '#c0392b', emissive: '#c0392b', emissiveIntensity: .25, roughness: .5 }), Rt = 1.05, A0 = -.15, A1 = Math.PI * 1.08;
+      const t = new THREE.Mesh(new THREE.TorusGeometry(Rt, .045, 8, 64, A1 - A0), m); t.rotation.z = A0; turn.add(t);
+      const hd = new THREE.Mesh(new THREE.ConeGeometry(.13, .32, 16), m), a = A1; hd.position.set(Math.cos(a) * Rt, Math.sin(a) * Rt, 0); hd.rotation.z = a; turn.add(hd); }
+    C.key(turn, W3("aylanish yo'nalishi", 'направление вращения', 'sense of rotation'), W3("ω strelkasi uchidan qaraganda g'ildirak soat strelkasiga qarshi aylanadi: o'ng qo'l barmoqlari aylanish bo'ylab bukilsa, bosh barmoq ω ni ko'rsatadi.", 'Если смотреть с конца стрелки ω, колесо вращается против часовой стрелки: согните пальцы правой руки по вращению — большой палец покажет ω.', "Seen from the tip of the ω arrow, the wheel turns counter-clockwise: curl the fingers of your right hand along the turning and your thumb shows ω."));
     const vAa = arrow('#1f9d55', .05), vBa = arrow('#1f9d55', .055), nAa = arrow('#1f5fb5', .05), nBa = arrow('#1f5fb5', .055), tAa = arrow('#d4741c', .045), tBa = arrow('#d4741c', .05); G.add(vAa, vBa, nAa, nBa, tAa, tBa);
     const lw = lab('ω', () => wA.visible ? wA.tip : null, 'vec r'), le = lab('ε', () => eA.visible ? ctr.clone().add(V3(-.55, -.35, 1.2)) : null, 'vec o');
     const lA = lab('A', () => C.lw(pA, V3(.25, .32, 0)), 'sym'), lB = lab('B', () => C.lw(pB, V3(.3, .32, 0)), 'sym');
@@ -195,7 +202,7 @@
         if (step === 0) { W.rotation.z = 0; } else if (step === 1) { if (wait > 0) { wait -= dt; if (wait <= 0) phi = 0; } else { phi = Math.min(1, phi + dt * .35); if (phi >= 1) wait = 2; } W.rotation.z = phi; arc(); }
         else { if (step === 4) { w += eps * dt; if (w > 2.2) w = .15; } phi += w * dt; W.rotation.z = phi; }
         sec.geometry.dispose(); sec.geometry = new THREE.CircleGeometry(Rw * .96, 64, 0, Math.max(.001, step === 1 ? phi : 0)); sec.visible = step === 1;
-        wA.visible = step >= 2; if (wA.visible) wA.set(ctr.clone().add(V3(0, 0, .3)), V3(0, 0, .6 + w * 1.1));
+        turn.visible = step >= 2; wA.visible = step >= 2; if (wA.visible) wA.set(ctr.clone().add(V3(0, 0, .3)), V3(0, 0, .6 + w * 1.1));
         eA.visible = step === 4; if (eA.visible) eA.set(ctr.clone().add(V3(-.25, 0, .3)), V3(0, 0, .5 + eps * 4));
         const a = W.rotation.z, PA = ctr.clone().add(rad(a, Rw / 2)).add(V3(0, 0, .25)), PB = ctr.clone().add(rad(a, Rw)).add(V3(0, 0, .3));
         const vs = .9; vAa.visible = vBa.visible = step === 3 || step === 4; if (vAa.visible) { vAa.set(PA, tan(a, w * Rw / 2 * vs)); vBa.set(PB, tan(a, w * Rw * vs)); }

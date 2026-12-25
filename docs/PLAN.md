@@ -478,6 +478,19 @@ YOT:
 - [x] The test: opens on the motherboard; when the processor, memory, disk and cooler are on, the camera moves to the case.
   "How do I put parts here?": a click on a card takes the part into the hand (a tag follows the pointer), a click on its place puts it
   there (dragging still works; Esc or a second click cancels); the intro says so.
+- [x] Test, "I need to see that I picked the processor; on its place it says Не сюда": the part in the hand is now its real 3D model
+  (owner: "not a picture, a real 3D model"), turned as it will sit, hovering just above whatever the pointer is over, with a small
+  "✋ In your hand" tag; the test's intro in the system log follows the language; a click on the right place that is not ready yet says what is
+  missing (the socket: "first lift the processor lock lever"; the disk slot, the case, the cables likewise) instead of "Not here".
+- [x] The 3D view showed flat parts edge-on (the processor as a thin line): it now looks across the part's thin side.
+- [x] Physics s1.3, step 3 ("shouldn't the wheel turn the other way?"): the turning was right (ω points at the viewer, so seen from
+  its tip the wheel turns counter-clockwise, the right-hand rule), but ω points into the camera and is hard to read; a curved red arrow
+  round the hub now shows the turning, and the step text says so (`app/physics/apps_mech.js`, `content/physics/mech.py`).
+- [x] The rear audio jacks all lit up green ("this hole is black but the highlight is green"), and each box sat 1.7 mm above its
+  jack: every colour-coded port now lights up in its own colour (the five jacks, the optical out, the red, black and blue USB, the
+  gold antenna sockets; dark ones with a white outline), and the jack boxes sit on the jacks (checked from the rear).
+- [x] The shared loading card (sign-in, admin, homework): its five study icons sat in one clump in the middle (their spin replaced
+  their placement); each is now placed around the ring and keeps orbiting it (`app/web/common.js`).
 
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).

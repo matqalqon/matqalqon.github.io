@@ -22,7 +22,8 @@ function toast(msg, bad) {
   el.textContent = msg; el.className = bad ? 'bad' : ''; el.style.display = 'block';
   clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
 }
-// the loading card (owner, 2026-12-21: the error text showed for a moment before every page load): study icons circle a ring
+// the loading card (owner, 2026-12-21: the error text showed for a moment before every page load): study icons circle a ring;
+// each icon is placed with left/top, because its own upright-keeping spin animation replaces any transform (2026-12-25: they sat in one clump)
 const LOADW = { uz: 'Yuklanmoqda…', ru: 'Загрузка…', en: 'Loading…' };
 function spinner() {
   if (!document.getElementById('mqSpinCss')) { const st = document.createElement('style'); st.id = 'mqSpinCss';
@@ -32,7 +33,7 @@ function spinner() {
       + '@keyframes mqrot{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mqspin .rg,.mqspin .rg::before,.mqspin .rg i{animation-duration:6s}}';
     document.head.appendChild(st); }
   const ic = ['📚', '∫', '🧬', '✏️', '🔬'];
-  return `<div class="mqspin" role="status"><div class="rg">${ic.map((c, k) => { const a = k / ic.length * 2 * Math.PI; return `<i style="transform:translate(${Math.round(Math.cos(a) * 40)}px,${Math.round(Math.sin(a) * 40)}px)">${c}</i>`; }).join('')}</div><span>${LOADW[LANG] || LOADW.uz}</span></div>`;
+  return `<div class="mqspin" role="status"><div class="rg">${ic.map((c, k) => { const a = k / ic.length * 2 * Math.PI; return `<i style="left:calc(50% + ${Math.round(Math.cos(a) * 40)}px);top:calc(50% + ${Math.round(Math.sin(a) * 40)}px)">${c}</i>`; }).join('')}</div><span>${LOADW[LANG] || LOADW.uz}</span></div>`;
 }
 // returns a Supabase client, or null (and shows why) when config.js is empty or the library cannot load
 async function client(opts) {
