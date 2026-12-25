@@ -1,10 +1,12 @@
 // The PC builder (app/computer/pc.js, inlined into pc.html as a module). Kompyuter savodxonligi: build a real PC in 3D.
 // Data: PC (content/computer/pc.py, (uz, ru, en) as {uz, ru, en}). Models: app/computer/models/<name>.js (Sketchfab, CC BY 4.0,
 // meshopt + WebP, credited in models/LICENSE.md), loaded as pc/m/<name>.js; each sets window.MQPC[name] to a GLB in base64.
-// Modes: Explore (the built PC, click a part to read what it does and what it costs), Lesson (10 steps in the order of the
-// owner's specification, with hints of where and how: the target glows, an arrow and a numbered callout point at it), Test
-// (no hints at all: build freely in any order, mistakes are not interrupted, used parts leave the list, Complete checks the build).
-// World units: centimetres. The case stands at the origin (glass side towards +z, front towards +x); the board starts on the mat.
+// Modes: Explore (the built PC: point at or click any part or port to read what it is; See inside makes the case see-through),
+// Lesson (18 steps in the order of a real build; the student drags each part from the list at the bottom onto its place and clicks
+// levers and screws; progress is kept per step; key steps open only after the steps they need; hints can be closed and brought
+// back), Test (no hints: build freely in any order, mistakes are not interrupted, used parts leave the list, Complete checks the build).
+// Pointing at anything lights it in its own colour (a legend dot on its label). World units: centimetres. The case stands at
+// x = CX (glass side towards +z, front towards +x), away from the anti-static mat where the board is assembled first.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -20,7 +22,13 @@ const U = k => tx(PC.ui[k]);
 const ZN = k => tx(PC.zones[k]) || k;
 const PART = Object.fromEntries(PC.parts.map(p => [p.id, p]));
 const COUNT = { ram: 2 };
-const FIXED = { case: 1 };                                  // the case stands on the table from the start (its card shows its price)
+const FIXED = { case: 1 };                                  // the case is not dragged: it is there when a step needs it (its card shows its price)
+const FEAT = PC.feat;
+// each part and each place has its own highlight colour (shown as the dot on its label)
+const HL = { mb: '#2f6fe4', cpu: '#f0a020', ram: '#a855f7', ssd: '#10b981', cool: '#06b6d4', gpu: '#ef4444', psu: '#f97316', case: '#64748b', stand: '#d4a017',
+  paste: '#94a3b8', mount: '#0ea5e9', glass: '#38bdf8', c24: '#e11d48', c8: '#db2777', cg: '#dc2626', cfan: '#0891b2', cfp: '#7c3aed', cusb: '#2563eb', cusbc: '#4f46e5', caud: '#16a34a', csys: '#0d9488', ac: '#57534e' };
+const PAL = ['#e11d48', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16', '#06b6d4', '#ef4444'];
+const FCOL = Object.fromEntries(Object.keys(FEAT).map((k, i) => [k, PAL[i % PAL.length]]));
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const money = n => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : ' ');
@@ -45,15 +53,17 @@ function toon(root, tints = {}) { root.traverse(o => { if (o.isMesh && !o.userDa
 const SC = new THREE.Scene(); SC.background = new THREE.Color('#f3ecdc');
 SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = .75;
 const CAM = new THREE.PerspectiveCamera(17, 1, 4, 4000);   // a long lens: the near-isometric look of the owner's reference
-const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 380;
+const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 640;
 CT.maxPolarAngle = Math.PI * .47; CT.enablePan = true; CT.screenSpacePanning = true;
-const HOME = { pos: V(185, 170, 250), tgt: V(26, 12, 12) };
+const CX = -46;                                             // the case stands well away from the mat (owner, 2026-12-25: "too close to the motherboard")
+const HOME = { pos: V(150, 230, 380), tgt: V(4, 8, 14) };
 CAM.position.copy(HOME.pos); CT.target.copy(HOME.tgt);
 SC.add(new THREE.HemisphereLight('#ffffff', '#efe6d2', 1.5));
 const KEY = new THREE.DirectionalLight('#ffffff', 1.9); KEY.position.set(60, 120, 80); KEY.castShadow = true; KEY.shadow.mapSize.set(2048, 2048);
-Object.assign(KEY.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80, near: 10, far: 400 }); KEY.shadow.bias = -0.0004; KEY.shadow.normalBias = .02; SC.add(KEY);
+KEY.target.position.set(8, 0, 10); SC.add(KEY.target);
+Object.assign(KEY.shadow.camera, { left: -120, right: 120, top: 110, bottom: -110, near: 10, far: 450 }); KEY.shadow.bias = -0.0004; KEY.shadow.normalBias = .02; SC.add(KEY);
 const FILL = new THREE.DirectionalLight('#fff4e6', .6); FILL.position.set(-80, 40, 60); SC.add(FILL);
-const INNER = new THREE.PointLight('#ffffff', 500, 60, 2); INNER.position.set(0, 26, 4); SC.add(INNER);
+const INNER = new THREE.PointLight('#ffffff', 90, 60, 2); INNER.position.set(CX, 38, -2); SC.add(INNER);
 
 // the floor: cream blueprint paper with a fine grid and circuit traces (the owner's reference), and a mat for the bench work
 function paperTex() {
@@ -114,34 +124,51 @@ function fit(src, s, X, Y, Z, a) {
 const bl = (u, v, h) => V(u / 10, -v / 10, h / 10);          // a point on the board: mm from its left (rear) edge, from its top edge, above the PCB back
 
 // ---------- the world ----------
-const W = { parts: {}, zones: {}, hit: [], anim: [], fans: [], rgb: [] };
-const CASE = new THREE.Group(); CASE.position.set(0, 1.56, 0); SC.add(CASE);
+const W = { parts: {}, zones: {}, hit: [], anim: [], fans: [], rgb: [], feat: [], marks: {} };
+const CASE = new THREE.Group(); CASE.position.set(CX, 1.56, 0); SC.add(CASE);
 const BOARD = new THREE.Group(); SC.add(BOARD);
 const BENCH = { s: BIG, pos: V(MAT.x - 12.2 * BIG, .62, MAT.z - 15.25 * BIG), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0)) };
-const INCASE = { s: 1, pos: V(-20.2, 40.78 + 1.56, -9.2), q: new THREE.Quaternion() };
-const glassM = new THREE.MeshBasicMaterial({ color: '#cfe0f0', transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide }); glassM.userData.outlineParameters = NOLINE;
-let LEVER = null, CASEGLASS = [], ROCKER = null, PWR = null, COVERS = [];
+const INCASE = { s: 1, pos: V(CX - 20.2, 40.78 + 1.56, -9.2), q: new THREE.Quaternion() };
+const glassM = new THREE.MeshBasicMaterial({ color: '#cfe0f0', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide }); glassM.userData.outlineParameters = NOLINE;
+let LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [];
 
 function tween(dur, fn, done) { W.anim.push({ t0: performance.now(), dur, fn, done }); need(); }
+function invisBox(size) { const b = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color: '#2f6fe4', transparent: true, opacity: 0, depthWrite: false }));
+  b.material.userData.outlineParameters = NOLINE; b.userData.keepMat = 1; b.castShadow = false; return b; }
 function zone(id, o) { const z = W.zones[id] = Object.assign({ id, accepts: [], need: () => true }, o);
-  const box = new THREE.Mesh(new THREE.BoxGeometry(...o.size), new THREE.MeshBasicMaterial({ color: '#2f6fe4', transparent: true, opacity: 0, depthWrite: false }));
-  box.material.userData.outlineParameters = NOLINE; box.userData.keepMat = 1; box.position.copy(o.pos); box.userData.zone = id; o.parent.add(box); z.box = box;
+  const box = invisBox(o.size); box.position.copy(o.pos); box.userData.zone = id; o.parent.add(box); z.box = box;
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: '#e59a16', transparent: true, opacity: 0 })); box.add(edges); z.edges = edges;
   W.hit.push(box); return z; }
+// a feature: a place that explains itself on hover (socket, slots, headers, ports, buttons); several boxes may share one id
+function feat(id, parent, pos, size) {
+  const box = invisBox(size); box.position.copy(pos); box.userData.feat = id; parent.add(box); box.material.color.set(FCOL[id]);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: FCOL[id], transparent: true, opacity: 0 })); box.add(edges); box.userData.edges = edges;
+  W.feat.push(box); return box; }
 const zw = id => W.zones[id].box.getWorldPosition(V());
+const toonC = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: GRAD }, o));
 
 async function build() {
   const [mb, gpu, ram, ssd, psu, cool, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'cool', 'case', 'cpu'].map(model));
   // the case (Corsair 4000D Airflow model, recoloured white: the owner likes bright scenes)
   cs.traverse(m => { if (!m.isMesh) return; const n = m.material.name || '';
-    if (/glass/.test(n)) { m.material = glassM; m.userData.keepMat = 1; m.castShadow = false; CASEGLASS.push(m); m.visible = false; return; }
+    if (/glass/.test(n)) { m.material = glassM; m.userData.keepMat = 1; m.userData.noPick = 1; m.castShadow = false; CASEGLASS.push(m); return; }
     m.material = m.material.clone(); m.material.color.set(/dust/.test(n) ? '#8f969e' : /plastic/.test(n) ? '#e6e8ea' : '#f1f2f3'); m.material.metalness = .25; m.material.roughness = .5;
     if (m.material.map && !/dust|d343/.test(n)) m.material.map = null; });
   mergeStatic(cs, m => CASEGLASS.includes(m)); cs.scale.setScalar(100); CASE.add(cs); cs.userData.pid = 'case'; W.parts.case = cs;
-  // the power button on the top front, and the two expansion slot covers in front of the top PCIe slot
+  // the front I/O on the top front (owner, 2026-12-25: "there are usually USB, microphone and many other holes"): power, reset,
+  // USB-C, two USB-A and the headphone and microphone jacks
   PWR = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .35, 32), new THREE.MeshStandardMaterial({ color: '#30343a', metalness: .6, roughness: .35, emissive: '#000000' }));
-  PWR.position.set(18.5, 45.05, 3); CASE.add(PWR);
+  PWR.position.set(18.5, 45.05, 3.4); CASE.add(PWR);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(.9, .09, 8, 40), new THREE.MeshStandardMaterial({ color: '#9fb3c8', emissive: '#000000' })); ring.rotation.x = Math.PI / 2; ring.position.y = .18; PWR.add(ring); PWR.userData.ring = ring;
+  const io = new THREE.Group(); io.position.set(18.5, 44.92, 0); CASE.add(io);
+  const ioM = toonC('#22252b'), ioIn = toonC('#3a6fd8'), metal = toonC('#c9ced6');
+  const rst = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .3, 24), toonC('#30343a')); rst.position.set(0, .12, 6.0); io.add(rst);
+  const usbc = new THREE.Mesh(new RoundedBoxGeometry(.38, .2, .95, 2, .12), ioM); usbc.position.set(0, .02, 1.1); io.add(usbc);
+  for (const z of [-.9, -2.7]) { const a = new THREE.Mesh(new THREE.BoxGeometry(.55, .2, 1.3), metal); a.position.set(0, .02, z); io.add(a);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(.22, .22, 1.1), ioIn); t.position.set(-.08, .03, z); io.add(t); }
+  for (const [z, c] of [[-4.6, '#22a45d'], [-6.0, '#e0559a']]) { const j = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .2, 20), ioM); j.position.set(0, .02, z); io.add(j);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 6, 24), toonC(c)); r.rotation.x = Math.PI / 2; r.position.set(0, .1, z); io.add(r); }
+  // the expansion slot covers in front of the top PCIe slot
   for (const [k, y] of [[0, 22.93], [1, 20.88]]) {
     const c = new THREE.Mesh(new THREE.BoxGeometry(.25, 1.75, 10.6), new THREE.MeshStandardMaterial({ color: '#e9ebed', metalness: .5, roughness: .4 }));
     c.position.set(-21.05, y, -3.6); c.castShadow = true; CASE.add(c); COVERS.push(c); }
@@ -155,20 +182,23 @@ async function build() {
   const hide = /^(Ram\dM|CPU_BaseM|CPULidM|M2_BaseM|M2_Chip\dm|M2_StickerM)$/;
   const lev = [];
   mb.traverse(m => { if (!m.isMesh) return; const n = m.material.name;
-    if (hide.test(n) || (n === 'RGBM' && m.geometry.boundingBox == null && false)) m.visible = false;
+    if (hide.test(n)) m.visible = false;
     if (n === 'RGBM') { m.geometry.computeBoundingBox(); const bb = new THREE.Box3().setFromObject(m); if (bb.max.z > -7 && bb.getCenter(V()).x > 1.5) m.visible = false; }
     if (n === 'CPUBracketM' || n === 'CPULatch') lev.push(m); });
   const dead = []; mb.traverse(m => { if (m.isMesh && !m.visible) dead.push(m); }); dead.forEach(m => m.parent.remove(m));
   const box = new THREE.Box3().setFromObject(mb), s = 24.4 / (box.max.x - box.min.x);
   mergeStatic(mb, m => lev.includes(m));
   const mbG = new THREE.Group(); mbG.add(mb); mb.position.set(-box.min.x, -box.max.y, -box.min.z); mbG.scale.setScalar(s); BOARD.add(mbG); mbG.userData.pid = 'mb'; W.parts.mb = mbG;
-  // the lever and the load plate turn about the plate's hinge (u, v = 123 mm)
   mbG.updateMatrixWorld(true); const piv = new THREE.Group(); piv.position.copy(bl(134, 123, 5)); BOARD.add(piv); BOARD.updateMatrixWorld(true); piv.updateMatrixWorld(true);
   lev.forEach(m => piv.attach(m)); LEVER = { g: piv, open: false, a: 0 };
-  // marks that help to set the processor right: a gold triangle in the socket's corner
   const tri = new THREE.Shape(); tri.moveTo(0, 0); tri.lineTo(.6, 0); tri.lineTo(0, .6); tri.closePath();
   const triM = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshBasicMaterial({ color: '#d7a326' })); triM.position.copy(bl(115.5, 106, 5.2)); BOARD.add(triM);
   BOARD.position.copy(BENCH.pos); BOARD.quaternion.copy(BENCH.q); BOARD.scale.setScalar(BENCH.s);
+  // the M.2 screw at the end of the slot (it comes out before the SSD goes in)
+  const scr = new THREE.Group(); scr.position.copy(bl(161, 159.5, 5.6)); BOARD.add(scr);
+  { const hd = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .12, 20), metal); hd.rotation.x = Math.PI / 2; hd.position.z = .1; scr.add(hd);
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(.36, .05, .05), toonC('#555b66')); sl.position.z = .17; scr.add(sl); }
+  W.marks.m2 = scr;
 
   // the parts, each fitted to its place (bases: where the model's x, y, z axes go; anchors in the model's own units)
   const P = W.parts;
@@ -180,54 +210,97 @@ async function build() {
   P.gpu = fit(gpu, 7.365, [-1, 0, 0], [0, 0, -1], [0, -1, 0], [1.946, 1.0727, -.05]);
   P.psu = fit(psu, 100, [0, 0, -1], [0, -1, 0], [-1, 0, 0], [0, .086, .0722]);
   P.paste = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 12), new THREE.MeshStandardMaterial({ color: '#b9bcc0', roughness: .35, metalness: .2 })); P.paste.scale.y = .45;
-  // fans and lights for the power-on
-  cool.traverse(m => { if (m.isMesh && /fan/.test(m.name) && !/base/.test(m.name)) W.fans.push(pivotOf(m, 'z')); });
-  gpu.traverse(m => { if (m.isMesh && /^Fan/.test(m.name)) W.fans.push(pivotOf(m, 'z')); });
+  // the cooler mount: two black bars across the socket on four spacers (the cooler screws into them)
+  P.mount = new THREE.Group();
+  for (const dv of [-3.9, 3.9]) { const b = new THREE.Mesh(new RoundedBoxGeometry(9.6, .9, .3, 2, .1), toonC('#2b2e35')); b.position.set(0, dv, .9); P.mount.add(b);
+    for (const du of [-3.9, 3.9]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .9, 12), metal); sp.rotation.x = Math.PI / 2; sp.position.set(du, dv, .45); P.mount.add(sp); } }
+  // fans spin about their own hub axis: the thinnest side of each blade set (owner, 2026-12-25: the old fans wobbled in and out)
+  cool.traverse(m => { if (m.isMesh && /fan/.test(m.name) && !/base/.test(m.name)) W.fans.push(pivotOf(m)); });
+  gpu.traverse(m => { if (m.isMesh && /^Fan/.test(m.name)) W.fans.push(pivotOf(m)); });
   P.ram.forEach(r => r.traverse(m => { if (m.isMesh && m.material.name === 'Material.005') { m.material = m.material.clone(); W.rgb.push(m.material); } }));
   for (const k of ['ssd', 'psu']) mergeStatic(P[k], () => false);
   psu.traverse(m => { if (m.isMesh && /rocker_paddle/.test(m.material.name)) ROCKER = m; }); if (ROCKER) ROCKER = pivotOf(ROCKER, 'x');
   cool.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set('#34373c'); m.material.metalness = .35; m.material.roughness = .55; } });
-  for (const [k, o] of Object.entries(P)) for (const x of [].concat(o)) { x.userData.pid = k; x.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); }
+  for (const [k, o] of Object.entries(P)) for (const x of [].concat(o)) { if (x.userData.pid == null) x.userData.pid = k; x.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); }
 
   // the illustrated look: every model in flat toon tones; the PCB a deep blue as in the reference, metals light
   toon(cs); toon(mb, { '^BaseBoardM$': '#3e5aa8', 'BoardPlate|BoardChipset|BoardM2Cover|I_O_Cover': '#d3d7de', '^CapacitorsM$': '#b8bec8', 'BasePLasticM|Cubes1M|^ChipM$|Capacitor1M|Audio1m|USB2M|VideoPort': '#30343f', '^RGBM$': '#eef0f4', 'lambert1': '#9aa3ad', 'Pins2M': '#d8b35c' });
-  for (const k of ['cpu', 'ssd', 'cool', 'gpu', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
+  for (const k of ['cpu', 'ssd', 'cool', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
+  // the graphics card in plain dark grey (the owner did not recognise the washed-out silver; no maker's lettering)
+  toon(P.gpu); P.gpu.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.map = null; m.material.color.set(/^Fan/.test(m.name) ? '#2a2d33' : '#41454d'); } });
   toon(so); [PWR, ...COVERS].forEach(o => toon(o)); toon(P.paste); toon(triM);
+  cs.traverse(m => { if (m.isMesh && !CASEGLASS.includes(m)) CASEMESH.push(m); });
   W.rgb.length = 0; P.ram.forEach(r => r.traverse(m => { if (m.isMesh && m.material.name === 'Material.005') W.rgb.push(m.material); }));
+
   // ---------- zones (where a part can go; a click zone is a thing to press) ----------
   const ramZ = (id, u) => zone(id, { parent: BOARD, pos: bl(u, 87, 16), size: [.75, 13.8, 3.2], accepts: ['ram'], at: bl(u, 87, 6.2) });
-  zone('socket', { parent: BOARD, pos: bl(134, 87, 6), size: [4.4, 4.4, 1.2], accepts: ['cpu'], at: bl(134, 87, 3.8) });
-  zone('cpu', { parent: BOARD, pos: bl(134, 87, 11), size: [4.6, 4.6, 1.2], accepts: ['paste', 'cool'], need: () => has('cpu'), at: bl(134, 87, 8.3) });
+  zone('socket', { parent: BOARD, pos: bl(134, 87, 6), size: [4.4, 4.4, 1.2], accepts: ['cpu'], need: () => ST.lever, at: bl(134, 87, 3.8) });
+  zone('cpu', { parent: BOARD, pos: bl(134, 87, 11), size: [5.2, 5.2, 1.6], accepts: ['mount', 'paste', 'cool'], need: () => has('cpu') && !ST.lever, at: bl(134, 87, 8.3) });
   ramZ('A1', 187); ramZ('A2', 196); ramZ('B1', 205); ramZ('B2', 214);
-  zone('m2', { parent: BOARD, pos: bl(117, 159.5, 9), size: [8.4, 2.6, 1], accepts: ['ssd'], at: bl(157, 159.5, 7) });
-  zone('pcie1', { parent: BOARD, pos: bl(95.5, 178.5, 10), size: [8.8, 1.3, 1.4], accepts: ['gpu'], at: bl(12, 178.5, 8) });
-  zone('pcie2', { parent: BOARD, pos: bl(95.5, 237.5, 10), size: [8.8, 1.3, 1.4], accepts: ['gpu'], at: bl(12, 237.5, 8) });
+  zone('m2', { parent: BOARD, pos: bl(117, 159.5, 9), size: [8.4, 2.6, 1], accepts: ['ssd'], need: () => ST.m2out, at: bl(157, 159.5, 7) });
+  zone('pcie1', { parent: BOARD, pos: bl(95.5, 178.5, 10), size: [8.8, 1.3, 1.4], accepts: ['gpu'], need: () => inCase(), at: bl(12, 178.5, 8) });
+  zone('pcie2', { parent: BOARD, pos: bl(95.5, 237.5, 10), size: [8.8, 1.3, 1.4], accepts: ['gpu'], need: () => inCase(), at: bl(12, 237.5, 8) });
   zone('atx24', { parent: BOARD, pos: bl(237.5, 102, 12), size: [1.3, 5.3, 1.6], accepts: ['c24'], need: () => has('psu') && inCase(), at: bl(237.5, 102, 12) });
   zone('eps', { parent: BOARD, pos: bl(65.5, 10, 12), size: [2, 1.1, 1.4], accepts: ['c8'], need: () => has('psu') && inCase(), at: bl(65.5, 10, 12) });
   zone('fanhdr', { parent: BOARD, pos: bl(177, 19.5, 6), size: [1.4, .9, 1], accepts: ['cfan'], need: () => has('cool'), at: bl(177, 19.5, 6) });
-  zone('fpanel', { parent: BOARD, pos: bl(204, 290, 6), size: [3, 1, 1], accepts: ['cfp'], need: () => inCase(), at: bl(204, 290, 6) });
-  zone('tray', { parent: CASE, pos: V(-7.5, 25.8, -9.6), size: [24, 29.5, .6], accepts: ['stand'], need: () => !inCase() });
-  zone('case', { parent: CASE, pos: V(-7.5, 25.8, -7.8), size: [24.5, 30, 1.4], accepts: ['mb'] });
-  zone('bay', { parent: CASE, pos: V(-13.4, 6.3, -4), size: [14.4, 8.8, 15.2], accepts: ['psu'], at: V(-20.5, 2.0, -4.0) });
-  zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'] });
+  zone('fpanel', { parent: BOARD, pos: bl(205, 292, 6), size: [2.6, 1.2, 1], accepts: ['cfp'], need: () => inCase(), at: bl(205, 292, 6) });
+  zone('usb3', { parent: BOARD, pos: bl(238, 182, 6), size: [1.2, 2.6, 1], accepts: ['cusb'], need: () => inCase(), at: bl(238, 182, 6) });
+  zone('usbc', { parent: BOARD, pos: bl(238, 150, 6), size: [1.2, 1.6, 1], accepts: ['cusbc'], need: () => inCase(), at: bl(238, 150, 6) });
+  zone('hdaudio', { parent: BOARD, pos: bl(45, 293, 6), size: [2, 1.2, 1], accepts: ['caud'], need: () => inCase(), at: bl(45, 293, 6) });
+  zone('sysfan', { parent: BOARD, pos: bl(160, 293, 6), size: [1.4, 1.2, 1], accepts: ['csys'], need: () => inCase(), at: bl(160, 293, 6) });
+  zone('tray', { parent: CASE, pos: V(-7.5, 25.8, -9.6), size: [24, 29.5, .6], accepts: ['stand'], need: () => !inCase() && !has('glass') });
+  zone('case', { parent: CASE, pos: V(-7.5, 25.8, -7.8), size: [24.5, 30, 1.4], accepts: ['mb'], need: () => !has('glass') });
+  zone('bay', { parent: CASE, pos: V(-13.4, 6.3, -4), size: [14.4, 8.8, 15.2], accepts: ['psu'], need: () => !has('glass'), at: V(-20.5, 2.0, -4.0) });
+  zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'], need: () => !has('glass') });
   zone('gpupwr', { parent: P.gpu, pos: V(15, 0, 14.6), size: [2.4, 1.6, 1.2], accepts: ['cg'], need: () => has('gpu') && has('psu') && inCase() });
   zone('inlet', { parent: P.psu, pos: V(0, 0, 0), size: [2.6, 2.4, 1.4], accepts: ['ac'], need: () => has('psu') });
-  zone('lever', { parent: BOARD, pos: bl(164, 90, 6), size: [1.4, 7, 1.4], click: true });
-  zone('cover0', { parent: CASE, pos: COVERS[0].position.clone(), size: [.8, 1.8, 10.6], click: true, need: () => !ST.covers[0] });
-  zone('cover1', { parent: CASE, pos: COVERS[1].position.clone(), size: [.8, 1.8, 10.6], click: true, need: () => !ST.covers[1] });
+  zone('lever', { parent: BOARD, pos: bl(164, 90, 6), size: [1.4, 7, 1.4], click: true, need: () => !has('mount') });
+  zone('m2screw', { parent: BOARD, pos: bl(161, 159.5, 6.5), size: [1.2, 1.2, 1.2], click: true });
+  zone('panel', { parent: CASE, pos: V(-.15, 22.6, 10.6), size: [41.5, 42.5, .8], click: true, need: () => has('glass') });
+  zone('psuscrew', { parent: CASE, pos: V(-21.6, 6.3, -4), size: [.8, 8.8, 15.2], click: true, need: () => has('psu') });
+  zone('mbscrew', { parent: BOARD, pos: bl(140, 160, 7), size: [3, 3, 1.4], click: true, need: () => inCase() });
+  zone('gpuscrew', { parent: CASE, pos: V(-21.1, 23.6, -3.6), size: [.9, 2.6, 2], click: true, need: () => has('gpu') });
+  zone('tidy', { parent: CASE, pos: V(9.5, 18, -6), size: [3.2, 12, 4], click: true, need: () => inCase() });
+  zone('cover0', { parent: CASE, pos: COVERS[0].position.clone(), size: [.8, 1.8, 10.6], click: true, need: () => !ST.covers[0] && !has('glass') });
+  zone('cover1', { parent: CASE, pos: COVERS[1].position.clone(), size: [.8, 1.8, 10.6], click: true, need: () => !ST.covers[1] && !has('glass') });
   zone('psusw', { parent: P.psu, pos: V(0, 0, 0), size: [1.4, 2, 1.4], click: true, need: () => has('psu') });
   zone('power', { parent: CASE, pos: PWR.position.clone(), size: [2.2, 1, 2.2], click: true });
   // the inlet and the rocker sit at the PSU's rear (in the PSU's fitted frame: model z max is the rear)
   P.psu.updateMatrixWorld(true); const pr = new THREE.Box3().setFromObject(ROCKER || psu);
   W.zones.psusw.box.position.copy(P.psu.worldToLocal(pr.getCenter(V())));
   W.zones.inlet.box.position.copy(W.zones.psusw.box.position).add(V(0, 0, 3.6));
+  // screw marks (a ring that turns green once the screws are in) and the cable tie
+  for (const [k, par, pos, r] of [['psuscrew', CASE, V(-21.5, 6.3, -4), 1.4], ['mbscrew', BOARD, bl(140, 160, 6.2), .7], ['gpuscrew', CASE, V(-21.3, 23.7, -3.6), .55]]) {
+    const g = new THREE.Group(); g.position.copy(pos); par.add(g);
+    const pts = k === 'mbscrew' ? [[20, 14], [140, 14], [232, 14], [20, 160], [140, 160], [232, 160], [20, 288], [140, 288], [232, 288]].map(([u, v]) => bl(u, v, 6.2).sub(pos)) : k === 'psuscrew' ? [V(0, 3.4, 6.4), V(0, -3.4, 6.4), V(0, 3.4, -6.4), V(0, -3.4, -6.4)] : [V(0, 0, 0)];
+    for (const p of pts) { const h = new THREE.Mesh(new THREE.CylinderGeometry(r * .2, r * .2, .16, 16), metal.clone()); h.position.copy(p); if (k !== 'mbscrew') h.rotation.z = Math.PI / 2; else h.rotation.x = Math.PI / 2; g.add(h); }
+    g.visible = false; W.marks[k] = g; }
+  { const t = new THREE.Group(); for (const y of [13, 17, 21]) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.1, .12, 6, 20), toonC('#1f2329')); r.position.set(9.5, y, -11.2); r.rotation.y = Math.PI / 2; t.add(r); }
+    t.visible = false; CASE.add(t); W.marks.tidy = t; }
+
+  // ---------- features: every place explains itself on hover (owner, 2026-12-25: "everything needs to be explained") ----------
+  feat('socket', BOARD, bl(134, 87, 6), [4.6, 4.6, 1.2]); feat('lever', BOARD, bl(164, 90, 6), [1.2, 6.6, 1.2]);
+  feat('dimm', BOARD, bl(200.5, 87, 7.5), [3.6, 13.8, 1.4]); feat('pcie1', BOARD, bl(95.5, 178.5, 8), [8.8, 1.2, 1.4]); feat('pcie2', BOARD, bl(95.5, 237.5, 8), [8.8, 1.2, 1.4]);
+  feat('m2', BOARD, bl(117, 159.5, 6.5), [8.4, 2.4, .9]); feat('atx24', BOARD, bl(237.5, 102, 8), [1.3, 5.3, 1.6]); feat('eps', BOARD, bl(65.5, 10, 8), [2, 1.1, 1.4]);
+  feat('fanhdr', BOARD, bl(177, 19.5, 6), [1.4, .9, 1]); feat('sysfan', BOARD, bl(160, 293, 6), [1.4, 1.2, 1]); feat('fpanel', BOARD, bl(205, 292, 6), [2.6, 1.2, 1]);
+  feat('usb3', BOARD, bl(238, 182, 6), [1.2, 2.6, 1]); feat('usbc', BOARD, bl(238, 150, 6), [1.2, 1.6, 1]); feat('hdaudio', BOARD, bl(45, 293, 6), [2, 1.2, 1]);
+  feat('usb2', BOARD, bl(128, 293, 6), [2, 1.2, 1]); feat('sata', BOARD, bl(238, 228, 6), [1.4, 4.6, 1.4]);
+  feat('vrm', BOARD, bl(30, 70, 14), [4.2, 9, 2.6]); feat('vrm', BOARD, bl(80, 18, 14), [6, 3, 2.6]); feat('chipset', BOARD, bl(196, 214, 8), [6.4, 6, 1.2]); feat('cmos', BOARD, bl(160, 201, 6.5), [2.1, 2.1, .8]);
+  feat('io_wifi', BOARD, bl(4, 22, 16), [1.6, 2.6, 2.6]); feat('io_video', BOARD, bl(4, 52, 16), [1.6, 3.2, 2.6]); feat('io_usb', BOARD, bl(4, 95, 16), [1.6, 5, 2.6]); feat('io_audio', BOARD, bl(4, 138, 16), [1.6, 2.6, 2.6]);
+  feat('f_pwr', CASE, PWR.position.clone(), [2.2, .8, 2.2]); feat('f_reset', CASE, V(18.5, 45, 6), [1.2, .7, 1.2]); feat('f_usbc', CASE, V(18.5, 45, 1.1), [1, .7, 1.3]);
+  feat('f_usba', CASE, V(18.5, 45, -1.8), [1.1, .7, 3.4]); feat('f_audio', CASE, V(18.5, 45, -5.3), [1.2, .7, 2.6]);
+  feat('f_fans', CASE, V(21.6, 23, 0), [1, 36, 21]); feat('f_slots', CASE, V(-21.2, 15.8, -3.6), [.8, 15.6, 11.4]);
+  feat('gpu_out', P.gpu, V(-1.3, 0, 6.4), [1.2, 3, 11]); feat('psu_in', P.psu, W.zones.inlet.box.position.clone().add(V(0, 0, -1.8)), [3.2, 3.2, 7.4]);
 }
-function pivotOf(m, ax) { m.geometry.computeBoundingBox(); const c = m.geometry.boundingBox.getCenter(V()); m.geometry.translate(-c.x, -c.y, -c.z);
+// a fan's blades turn about their thinnest bounding-box axis, through their centre
+function pivotOf(m, ax) { m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox, c = bb.getCenter(V()), sz = bb.getSize(V()); m.geometry.translate(-c.x, -c.y, -c.z);
+  if (!ax) ax = sz.x <= sz.y && sz.x <= sz.z ? 'x' : sz.y <= sz.z ? 'y' : 'z';
   const p = new THREE.Group(); p.position.copy(c); m.parent.add(p); p.add(m); p.userData.ax = ax; return p; }
 
 // ---------- the build state ----------
 let ST;
-function fresh() { return { at: {}, order: [], ram: [], lever: false, leverAtCpu: null, covers: [false, false], coversAtGpu: null, psusw: false, power: false, booted: false, standAtMb: null, pasteAtCool: null }; }
+function fresh() { return { at: { glass: 'side' }, order: [], ram: [], lever: false, leverAtCpu: null, covers: [false, false], coversAtGpu: null, psusw: false, power: false, booted: false,
+  standAtMb: null, pasteAtCool: null, mountAtCool: null, m2out: false, m2fixed: false, psuscrew: false, mbscrew: false, gpuscrew: false, tidy: false }; }
 const has = p => p === 'ram' ? ST.ram.length > 0 : !!ST.at[p];
 const inCase = () => ST.at.mb === 'case';
 const left = p => p === 'ram' ? 2 - ST.ram.length : (ST.at[p] ? 0 : 1);
@@ -240,25 +313,34 @@ function place(p, z, quick) {
     const k = ST.ram.length; ST.ram.push(z); const o = P.ram[k]; BOARD.add(o); drop(o, Z.at, V(0, 0, 9), quick);
   } else ST.at[p] = z;
   if (p === 'cpu') { ST.leverAtCpu = ST.lever; BOARD.add(P.cpu); drop(P.cpu, Z.at, V(0, 0, 6), quick); }
+  if (p === 'mount') { ST.mountAtCool = !has('cool'); BOARD.add(P.mount); P.mount.position.copy(bl(134, 87, 5.4)); drop(P.mount, bl(134, 87, 5.4), V(0, 0, 5), quick); }
   if (p === 'paste') { ST.pasteAtCool = !has('cool'); BOARD.add(P.paste); P.paste.position.copy(bl(134, 87, 6.6)); grow(P.paste, quick, .45); }
-  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); }
+  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); }
   if (p === 'ssd') { BOARD.add(P.ssd); const g = P.ssd; g.position.copy(Z.at); g.rotation.set(0, quick ? 0 : -.52, 0);
     if (!quick) { g.position.add(V(0, 0, 1.2)); tween(700, t => { g.rotation.y = -.52 * (1 - ease(t)); g.position.z = Z.at.z + 1.2 * (1 - ease(t)); }); } }
   if (p === 'gpu') { ST.coversAtGpu = ST.covers.slice(); BOARD.add(P.gpu); drop(P.gpu, Z.at, V(0, 0, 16), quick); }
   if (p === 'stand') { ST.standAtMb = false; const s = P.stand; s.visible = true; grow(s, quick, 1); }
-  if (p === 'mb') { if (ST.standAtMb == null) ST.standAtMb = false; ST.standAtMb = has('stand'); moveBoard(INCASE, quick); }
-  if (p === 'psu') { CASE.add(P.psu); P.psu.position.copy(Z.at); if (!quick) { const y = Z.at.y; P.psu.position.x += 0; P.psu.position.z += 26; tween(900, t => { P.psu.position.z = Z.at.z + 26 * (1 - ease(t)); P.psu.position.y = y + 4 * Math.sin(Math.PI * t); }); } }
-  if (p === 'glass') { CASEGLASS.forEach(m => m.visible = true); if (!quick) { const g = W.parts.case; tween(800, t => CASEGLASS.forEach(m => { m.position.z = .3 * (1 - ease(t)); })); } }
-  if (['c24', 'c8', 'cg', 'cfp', 'cfan', 'ac'].includes(p)) cable(p, quick);
+  if (p === 'mb') { ST.standAtMb = has('stand'); moveBoard(INCASE, quick); }
+  if (p === 'psu') { CASE.add(P.psu); P.psu.position.copy(Z.at); if (!quick) { const y = Z.at.y; P.psu.position.z += 26; tween(900, t => { P.psu.position.z = Z.at.z + 26 * (1 - ease(t)); P.psu.position.y = y + 4 * Math.sin(Math.PI * t); }); } }
+  if (p === 'glass') setGlass(true, quick);
+  if (['c24', 'c8', 'cg', 'cfp', 'cfan', 'ac', 'cusb', 'cusbc', 'caud', 'csys'].includes(p)) cable(p, quick);
   logPlace(p, z);
   need();
+}
+function setGlass(on, quick) {
+  if (on) ST.at.glass = 'side'; else delete ST.at.glass;
+  const z0 = on ? 14 : 0, z1 = on ? 0 : 14;
+  if (on) CASEGLASS.forEach(m => m.visible = true);
+  if (quick) { CASEGLASS.forEach(m => { m.position.z = z1 / 100; m.visible = on; }); }
+  else tween(800, t => CASEGLASS.forEach(m => { m.position.z = (z0 + (z1 - z0) * ease(t)) / 100; }), () => CASEGLASS.forEach(m => m.visible = on));
+  if (!on) log('[..] ' + U('panel') + ': ' + tx({ uz: 'olindi', ru: 'снята', en: 'off' }), 'mu');
 }
 function drop(o, at, from, quick) { o.position.copy(at); if (quick) return; o.position.add(from); const f = from.clone(); tween(650, t => { o.position.copy(at).addScaledVector(f, 1 - ease(t)); }); }
 function grow(o, quick, sy) { if (quick) { o.scale.set(1, sy, 1); return; } tween(500, t => { const k = ease(t); o.scale.set(k, k * sy, k); }); }
 function moveBoard(to, quick) {
   if (quick) { BOARD.position.copy(to.pos); BOARD.quaternion.copy(to.q); BOARD.scale.setScalar(to.s); return; }
   const p0 = BOARD.position.clone(), q0 = BOARD.quaternion.clone(), s0 = BOARD.scale.x;
-  tween(1600, t => { const k = ease(t); BOARD.scale.setScalar(s0 + (to.s - s0) * k); BOARD.position.lerpVectors(p0, to.pos, k); BOARD.position.y += 18 * Math.sin(Math.PI * k); BOARD.quaternion.slerpQuaternions(q0, to.q, k); });
+  tween(1800, t => { const k = ease(t); BOARD.scale.setScalar(s0 + (to.s - s0) * k); BOARD.position.lerpVectors(p0, to.pos, k); BOARD.position.y += 22 * Math.sin(Math.PI * k); BOARD.quaternion.slerpQuaternions(q0, to.q, k); });
 }
 function setLever(open, quick) {
   ST.lever = open; const g = LEVER.g, a0 = g.rotation.x, a1 = open ? 1.9 : 0;
@@ -271,49 +353,76 @@ function coverOff(k, quick) {
   tween(700, t => { c.position.set(p0.x - 14 * t, p0.y + 6 * Math.sin(Math.PI * t), p0.z + 10 * t); c.rotation.y = 2 * t; }, () => c.visible = false);
   log('[..] ' + U('cover') + ' ' + (k + 1), 'mu');
 }
-function setSwitch(on, quick) { ST.psusw = on; if (ROCKER) ROCKER.rotation.x = on ? .25 : 0; log((on ? '[OK] ' : '[..] ') + U('psusw') + ': ' + (on ? 'I' : 'O'), on ? 'ok' : 'mu'); need(); }
+function setSwitch(on) { ST.psusw = on; if (ROCKER) ROCKER.rotation.x = on ? .25 : 0; log((on ? '[OK] ' : '[..] ') + U('psusw') + ': ' + (on ? 'I' : 'O'), on ? 'ok' : 'mu'); need(); }
+function m2Screw(quick) {
+  const s = W.marks.m2, out = !ST.m2out; ST.m2out = out; if (!out) ST.m2fixed = has('ssd');
+  const z0 = s.position.z, z1 = out ? bl(0, 0, 14).z : bl(0, 0, has('ssd') ? 7.6 : 5.6).z, x0 = s.position.x, x1 = bl(out ? 168 : 161, 0, 0).x;
+  if (quick) { s.position.z = z1; s.position.x = x1; } else tween(700, t => { const k = ease(t); s.position.z = z0 + (z1 - z0) * k; s.position.x = x0 + (x1 - x0) * k; s.rotation.z = (out ? 1 : -1) * 8 * k; });
+  log((out ? '[..] ' : '[OK] ') + ZN('m2screw') + (out ? ': ' + tx({ uz: 'chiqarildi', ru: 'выкручен', en: 'out' }) : ': ' + tx({ uz: 'burab qo\'yildi', ru: 'закручен', en: 'in' })), out ? 'mu' : 'ok');
+}
+function screws(k, quick) {
+  ST[k] = true; const g = W.marks[k]; g.visible = true;
+  g.children.forEach((h, i) => { h.material.color.set('#8fd19e'); if (!quick) { const p = h.position.clone(); h.scale.setScalar(.01); tween(300 + 90 * i, t => h.scale.setScalar(Math.max(.01, ease(t)))); } });
+  log('[OK] ' + ZN(k), 'ok');
+}
+function tidyUp(quick) {
+  ST.tidy = true; W.marks.tidy.visible = true;
+  for (const k of Object.keys(CAB)) if (CAB[k].tidy) { const g = CAB[k][0].geometry; CAB[k][0].geometry = CAB[k].tidy; g.dispose(); }
+  log('[OK] ' + tx({ uz: 'Kabellar devor orqasida bog\'landi', ru: 'Кабели стянуты за стенкой', en: 'Cables tied behind the wall' }), 'ok'); need();
+}
 
-// cables: tubes along a path, drawn growing from the power supply (or the case front, the cooler fan, the wall) to the socket
+// cables: tubes along a path from the power supply (or the case front, the cooler fan, the wall) to the socket; most run behind the
+// board wall (z = -11.4) and come forward through a grommet next to their socket, as in a real build
 const CAB = {};
 function cable(p, quick) {
   const P = W.parts; SC.updateMatrixWorld(true); const cw = v => CASE.localToWorld(v.clone());
   const psuS = (dz) => P.psu.localToWorld(V(14.4, 5, dz));
-  let pts, r = .42, parent = SC, col = '#24272c';
-  const end = id => zw(id);
-  if (p === 'c24') { const e = end('atx24'); pts = [psuS(-2), cw(V(4, 9, -6)), cw(V(9, 14, -10.4)), cw(V(9, 28, -10.4)), V(e.x + 3, e.y, e.z), e]; r = .62; }
-  if (p === 'c8') { const e = end('eps'); pts = [psuS(-5), cw(V(2, 9, -11.6)), cw(V(-6, 38, -11.6)), cw(V(-13.6, 43.4, -11)), V(e.x, e.y + 2.6, e.z), e]; }
-  if (p === 'cg') { const e = end('gpupwr'); pts = [psuS(3), cw(V(6, 9, -2)), cw(V(8, 15, 2)), V(e.x + 2, e.y + 1.4, e.z + .4), e]; r = .5; }
-  if (p === 'cfp') { const e = end('fpanel'); pts = [cw(V(21, 40, -6)), cw(V(15, 16, -10.4)), cw(V(6, 10.4, -10)), V(e.x, e.y - 1.6, e.z), e]; r = .22; col = '#3b4048'; }
-  if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; }
+  let pts, r = .42, parent = SC, col = '#2d3140', loose = null;
+  const end = id => zw(id), back = -11.4;
+  if (p === 'c24') { const e = end('atx24'); pts = [psuS(-2), cw(V(4, 9, -6)), cw(V(8.4, 12, back)), cw(V(8.4, 26, back)), cw(V(7.2, 30, -9.4)), V(e.x + 2.2, e.y, e.z), e]; r = .62; loose = [psuS(-2), cw(V(6, 12, 2)), cw(V(9, 26, 1)), V(e.x + 3, e.y, e.z + 2), e]; }
+  if (p === 'c8') { const e = end('eps'); pts = [psuS(-5), cw(V(2, 9, back)), cw(V(-2, 38, back)), cw(V(-13.6, 44, back)), cw(V(-14.2, 44.2, -9.6)), V(e.x, e.y + 1.6, e.z), e]; loose = [psuS(-5), cw(V(4, 14, 3)), cw(V(-4, 38, 2)), V(e.x, e.y + 2.6, e.z + 1.6), e]; }
+  if (p === 'cg') { const e = end('gpupwr'); pts = [psuS(3), cw(V(6, 9, back)), cw(V(7.6, 16, back)), cw(V(7.6, 17, -7)), V(e.x + 1.6, e.y + 1.6, e.z), e]; r = .5; loose = [psuS(3), cw(V(6, 12, 4)), V(e.x + 2, e.y + 2, e.z + 1.4), e]; }
+  const front = (e, y, z0) => [cw(V(17.5, 43.4, z0)), cw(V(16, 40, back)), cw(V(e.x - CX > 0 ? 8 : e.x - CX, y, back)), cw(V(e.x - CX > 0 ? 8 : e.x - CX, y, -8.4)), V(e.x, e.y - 1.2, e.z), e];
+  if (p === 'cfp') { const e = end('fpanel'); pts = [cw(V(17.5, 43.4, 3)), cw(V(16, 40, back)), cw(V(16, 9.6, back)), cw(V(e.x - CX, 9.6, back)), cw(V(e.x - CX, 9.6, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .22; col = '#6d4cc2'; }
+  if (p === 'caud') { const e = end('hdaudio'); pts = [cw(V(17.5, 43.4, -5.3)), cw(V(16, 40, back)), cw(V(15, 9.4, back)), cw(V(e.x - CX, 9.4, back)), cw(V(e.x - CX, 9.4, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .24; col = '#2f3a2f'; }
+  if (p === 'csys') { const e = end('sysfan'); pts = [cw(V(20.4, 30, -6)), cw(V(19, 24, back)), cw(V(15, 9.2, back)), cw(V(e.x - CX, 9.2, back)), cw(V(e.x - CX, 9.2, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .2; col = '#1d1f24'; }
+  if (p === 'cusb') { const e = end('usb3'); pts = [cw(V(17.5, 43.4, -1.8)), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
+  if (p === 'cusbc') { const e = end('usbc'); pts = [cw(V(17.5, 43.4, 1.1)), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
+  if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; col = '#24272c'; }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
-  const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'), geo = new THREE.TubeGeometry(curve, 90, r, 10, false);
-  const m = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color: col === '#24272c' ? '#2d3140' : col, gradientMap: GRAD })); m.castShadow = true; parent.add(m);
-  const head = new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), new THREE.MeshToonMaterial({ color: '#1f222b', gradientMap: GRAD })); head.position.copy(pts[pts.length - 1]); parent.add(head);
-  CAB[p] = [m, head]; const n = geo.index.count;
+  if (!inCase() && parent === SC && p !== 'ac') return;
+  const tube = pts => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 120, r, 10, false);
+  // until the cables are tied, the power cables hang loose in front of the board; tidying swaps them for the routed path
+  const geo = tube(loose && !ST.tidy ? loose : pts);
+  const m = new THREE.Mesh(geo, toonC(col)); m.castShadow = true; parent.add(m); m.userData.pid = p;
+  const head = new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b')); head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
+  CAB[p] = [m, head]; if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
   if (!quick) { geo.setDrawRange(0, 0); head.visible = false; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
 }
 
 // ---------- the log (serial monitor) ----------
-function log(s, cls) { S.log.push([s, cls || '']); if (S.log.length > 160) S.log.shift(); if (S.tab === 'log') renderTab(); }
-function logPlace(p, z) {
-  const pt = PART[p]; log('[OK] ' + tx(pt.name) + ' → ' + ZN(z) + (p === 'ram' ? ' (' + ST.ram.length + '/2)' : ''), 'ok');
-}
+function log(s, cls) { S.log.push([s, cls || '']); if (S.log.length > 200) S.log.shift(); if (S.tab === 'log') renderTab(); }
+function logPlace(p, z) { log('[OK] ' + tx(PART[p].name) + ' → ' + ZN(z) + (p === 'ram' ? ' (' + ST.ram.length + '/2)' : ''), 'ok'); }
 
 // ---------- the UI state ----------
-const S = { mode: 'learn', step: 0, act: 0, hold: null, tab: 'ov', sel: 'mb', done: new Set(), log: [], hover: null, labs: [] };
-try { const d = JSON.parse(localStorage.getItem('matqalqon-pc') || '{}'); if (Array.isArray(d.done)) S.done = new Set(d.done); } catch (e) {}
-const save = () => { try { localStorage.setItem('matqalqon-pc', JSON.stringify({ done: [...S.done] })); } catch (e) {} };
+// prog: actions done in each step; hist: every lesson action in the order done (replayed on load and when coming back from the test)
+const S = { mode: 'learn', step: 0, tab: 'ov', sel: 'mb', done: new Set(), prog: {}, hist: [], log: [], hover: null, card: null, labs: [], hints: true, tip: true, xray: false, drag: null };
+try { const d = JSON.parse(localStorage.getItem('matqalqon-pc2') || '{}');
+  if (Array.isArray(d.done)) S.done = new Set(d.done); if (d.prog) S.prog = d.prog; if (Array.isArray(d.hist)) S.hist = d.hist; if (d.hints === false) S.hints = false; if (d.tip === false) S.tip = false; if (d.step) S.step = d.step; } catch (e) {}
+const save = () => { try { localStorage.setItem('matqalqon-pc2', JSON.stringify({ done: [...S.done], prog: S.prog, hist: S.hist, hints: S.hints, tip: S.tip, step: S.step })); } catch (e) {} };
 
 function resetWorld() {
   const P = W.parts;
-  for (const k of ['cpu', 'paste', 'cool', 'ssd', 'gpu', 'psu']) if (P[k].parent) P[k].parent.remove(P[k]);
+  for (const k of ['cpu', 'paste', 'cool', 'ssd', 'gpu', 'psu', 'mount']) if (P[k].parent) P[k].parent.remove(P[k]);
   P.ram.forEach(o => o.parent && o.parent.remove(o)); P.stand.visible = false;
-  for (const k of Object.keys(CAB)) { CAB[k].forEach(m => { m.parent.remove(m); m.geometry.dispose(); }); delete CAB[k]; }
+  for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.geometry.dispose(); }); delete CAB[k]; }
   COVERS.forEach(c => { c.visible = true; c.rotation.set(0, 0, 0); }); COVERS[0].position.set(-21.05, 22.93, -3.6); COVERS[1].position.set(-21.05, 20.88, -3.6);
-  CASEGLASS.forEach(m => { m.visible = false; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.x = 0;
+  CASEGLASS.forEach(m => { m.visible = true; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.x = 0;
+  for (const k of ['psuscrew', 'mbscrew', 'gpuscrew', 'tidy']) W.marks[k].visible = false;
+  W.marks.m2.position.copy(bl(161, 159.5, 5.6)); W.marks.m2.rotation.set(0, 0, 0);
   W.anim.length = 0; ST = fresh(); moveBoard(BENCH, true); boot(false);
 }
-// play actions instantly (to open a lesson in the middle, or to show the finished PC)
+// play an action (quick: at once, to rebuild the state)
 function act(a, quick) {
   const [k, rest] = a.split(':');
   if (k === 'place') { const [p, z] = rest.split('@'); place(p, z, quick); }
@@ -322,10 +431,15 @@ function act(a, quick) {
 function clickZone(z, quick) {
   if (z === 'lever') setLever(!ST.lever, quick);
   if (z === 'cover0') coverOff(0, quick); if (z === 'cover1') coverOff(1, quick);
-  if (z === 'psusw') setSwitch(!ST.psusw, quick);
-  if (z === 'power') { ST.power = true; if (S.mode !== 'test') post(true); else log('[..] ' + U('power'), 'mu'); }
+  if (z === 'psusw') setSwitch(!ST.psusw);
+  if (z === 'm2screw') m2Screw(quick);
+  if (z === 'panel') setGlass(false, quick);
+  if (['psuscrew', 'mbscrew', 'gpuscrew'].includes(z)) screws(z, quick);
+  if (z === 'tidy') tidyUp(quick);
+  if (z === 'power') { ST.power = true; if (S.mode !== 'test' && !quick) post(true); else if (!quick) log('[..] ' + U('power'), 'mu'); }
+  need();
 }
-function allActs(upto) { const out = []; PC.steps.slice(0, upto).forEach(s => s.acts.forEach(a => a !== 'look' && out.push(a))); return out; }
+function allActs() { const out = []; PC.steps.forEach(s => s.acts.forEach(a => a !== 'look' && out.push(a))); return out; }
 
 // ---------- checks and POST ----------
 function results() {
@@ -334,7 +448,9 @@ function results() {
     ram: ST.ram.length === 2 && ST.ram.includes('A2') && ST.ram.includes('B2'), ssd: has('ssd'),
     stand: inCase() && ST.standAtMb === true, mb: inCase(), paste: has('paste') && ST.pasteAtCool === true, cool: has('cool'), cfan: has('cfan'),
     psu: has('psu'), gpu: ST.at.gpu === 'pcie1', covers: has('gpu') && !!ST.coversAtGpu && ST.coversAtGpu[0] && ST.coversAtGpu[1],
-    c24: has('c24'), c8: has('c8'), cg: has('cg'), cfp: has('cfp'), glass: has('glass'), ac: has('ac') && ST.psusw };
+    c24: has('c24'), c8: has('c8'), cg: has('cg'), cfp: has('cfp'), glass: has('glass') && inCase(), ac: has('ac') && ST.psusw,
+    mount: has('mount') && ST.mountAtCool === true, m2screw: has('ssd') && ST.m2fixed && !ST.m2out, psuscrew: ST.psuscrew, mbscrew: ST.mbscrew, gpuscrew: ST.gpuscrew,
+    cusb: has('cusb'), cusbc: has('cusbc'), caud: has('caud'), csys: has('csys'), tidy: ST.tidy };
   return PC.checks.map(c => ({ id: c.id, ok: !!ok[c.id], t: ok[c.id] ? tx(c.ok) : tx(c.bad) }));
 }
 function post(show) {
@@ -348,12 +464,14 @@ function post(show) {
     L.push([r.stand ? '[OK] ' + tx({ uz: 'Plata stoykalarda', ru: 'Плата на стойках', en: 'Board on standoffs' }) : '[ERROR] ' + tx({ uz: 'Qisqa tutashuv! Plata korpusga tegmoqda', ru: 'Короткое замыкание! Плата касается корпуса', en: 'Short circuit! The board touches the case' }), r.stand ? 'ok' : 'er']);
     L.push([r.c8 && r.cpu ? '[OK] CPU: Intel Core Ultra 9 285K' : '[ERROR] CPU: ' + tx({ uz: 'topilmadi yoki quvvatsiz', ru: 'не найден или без питания', en: 'not found or unpowered' }), r.c8 && r.cpu ? 'ok' : 'er']);
     L.push([r.cfan ? '[OK] CPU_FAN: 1450 RPM' : '[ERROR] CPU_FAN not detected', r.cfan ? 'ok' : 'er']);
-    L.push([r.cool && r.paste ? '[OK] CPU ' + tx({ uz: 'harorati', ru: 'температура', en: 'temperature' }) + ': 38 °C' : '[WARN] CPU ' + tx({ uz: 'harorati', ru: 'температура', en: 'temperature' }) + ': 98 °C — THERMAL SHUTDOWN', r.cool && r.paste ? 'ok' : 'er']);
-    L.push([ST.ram.length ? (r.ram ? '[OK] RAM: 32 GB DDR5-6000, dual channel' : '[WARN] RAM: ' + ST.ram.length * 16 + ' GB, single channel (' + ST.ram.join(', ') + ')') : '[ERROR] RAM: no memory detected', ST.ram.length ? (r.ram ? 'ok' : 'wa') : 'er']);
+    L.push([r.cool && r.paste && r.mount ? '[OK] CPU ' + tx({ uz: 'harorati', ru: 'температура', en: 'temperature' }) + ': 38 °C' : '[WARN] CPU ' + tx({ uz: 'harorati', ru: 'температура', en: 'temperature' }) + ': 98 °C — THERMAL SHUTDOWN', r.cool && r.paste && r.mount ? 'ok' : 'er']);
+    L.push([ST.ram.length ? (r.ram ? '[OK] RAM: 32 GB DDR5, dual channel' : '[WARN] RAM: ' + ST.ram.length * 16 + ' GB, single channel (' + ST.ram.join(', ') + ')') : '[ERROR] RAM: no memory detected', ST.ram.length ? (r.ram ? 'ok' : 'wa') : 'er']);
     L.push([has('gpu') && r.cg ? (r.gpu ? '[OK] GPU: NVIDIA RTX 5090, PCIe 5.0 x16' : '[WARN] GPU: RTX 5090, PCIe x4') : '[ERROR] GPU: ' + tx({ uz: "topilmadi yoki quvvatsiz", ru: 'не найдена или без питания', en: 'not found or unpowered' }), has('gpu') && r.cg ? (r.gpu ? 'ok' : 'wa') : 'er']);
     L.push([r.ssd ? '[OK] NVMe: Crucial P510 2 TB' : '[WARN] ' + tx({ uz: 'Disk topilmadi: Windows yuklanmaydi', ru: 'Диск не найден: Windows не загрузится', en: 'No disk found: Windows cannot boot' }), r.ssd ? 'ok' : 'wa']);
+    L.push([r.csys ? '[OK] SYS_FAN: 900 RPM' : '[WARN] SYS_FAN: 0 RPM', r.csys ? 'ok' : 'wa']);
+    if (!r.cusb || !r.cusbc || !r.caud) L.push(['[WARN] ' + tx({ uz: "Old panel: USB yoki audio ulanmagan", ru: 'Передняя панель: USB или звук не подключены', en: 'Front panel: USB or audio not connected' }), 'wa']);
   }
-  const good = !fatal && r.stand && r.cpu && r.c8 && r.cfan && r.cool && r.paste && ST.ram.length > 0 && has('gpu') && r.cg;
+  const good = !fatal && r.stand && r.cpu && r.c8 && r.cfan && r.cool && r.paste && r.mount && ST.ram.length > 0 && has('gpu') && r.cg;
   L.push([good ? '[BIOS] ' + U('boot') : '[POST] ' + U('noboot'), good ? 'ok' : 'er']);
   if (show) L.forEach(([s, c], i) => setTimeout(() => log(s, c), 260 * i));
   else L.forEach(([s, c]) => log(s, c));
@@ -361,157 +479,298 @@ function post(show) {
   if (show && S.tab !== 'log') { S.tab = 'log'; renderTabs(); renderTab(); }
   return good;
 }
+// the BIOS report of the last lesson step (the kit's default JEDEC profile is DDR5-4800 until XMP is turned on)
+function bios() {
+  [['[BIOS] UEFI · Z890', 'mu'], ['CPU: Intel Core Ultra 9 285K · 24 cores', 'ok'], ['Memory: 32768 MB DDR5 · 4800 MT/s (JEDEC)', 'wa'],
+   ['XMP: ' + tx({ uz: "o'chiq → yoqing: 6000 MT/s", ru: 'выключен → включите: 6000 MT/s', en: 'disabled → enable it: 6000 MT/s' }), 'wa'],
+   ['Storage: Crucial P510 2 TB (M.2, PCIe 5.0 x4)', 'ok'], ['GPU: NVIDIA GeForce RTX 5090 · PCIe 5.0 x16', 'ok'], ['CPU temp: 36 °C · CPU_FAN 1450 RPM · SYS_FAN 900 RPM', 'ok'],
+   ['Boot: ' + tx({ uz: 'USB fleshka → Windows o\'rnatish', ru: 'USB-флешка → установка Windows', en: 'USB stick → install Windows' }), 'mu']].forEach(([s, c]) => log(s, c));
+  S.tab = 'log'; renderTabs(); renderTab();
+}
 function boot(on) {
   ST.booted = on; if (PWR) { PWR.userData.ring.material.emissive.set(on ? '#3fa9ff' : '#000000'); PWR.userData.ring.material.emissiveIntensity = on ? 2 : 0; }
   W.rgb.forEach(m => { m.emissive = m.emissive || new THREE.Color(); m.emissive.set(on ? '#7a5cff' : '#000000'); m.emissiveIntensity = on ? 1.4 : 0; }); need();
 }
 
+// ---------- the case: shown when a step needs it, see-through on demand ----------
+const CASE_FROM = PC.steps.findIndex(s => s.id === 'open');
+function caseVisible() { return S.mode !== 'learn' || inCase() || has('psu') || !has('glass') || ST.at.stand || S.step >= CASE_FROM || S.sel === 'case' || (S.drag && ['stand', 'psu', 'mb', 'glass'].includes(S.drag.p)); }
+function syncCase() { if (!ST) return; const v = caseVisible(); if (CASE.visible !== v) { CASE.visible = v; need(); } }
+function setXray(on) {
+  S.xray = on;
+  CASEMESH.forEach(m => { const mt = m.material; mt.transparent = on; mt.opacity = on ? .22 : 1; mt.depthWrite = !on; mt.userData.outlineParameters = on ? NOLINE : undefined; mt.needsUpdate = true; m.castShadow = !on; });
+  CASEGLASS.forEach(m => m.material.opacity = on ? .04 : .12);
+  renderVc(); need();
+}
+
+// ---------- glow: the part or place under the pointer lights up in its own colour ----------
+const GLOW = { pid: null, feat: null };
+function glowPart(pid, on) {
+  const o = W.parts[pid]; if (!o) { if (CAB[pid]) CAB[pid].slice(0, 2).forEach(m => { m.material.emissive.set(on ? HL[pid] : '#000'); m.material.emissiveIntensity = on ? .7 : 0; }); return; }
+  for (const x of [].concat(o)) x.traverse(m => { if (!m.isMesh || !m.material || W.rgb.includes(m.material) || m.userData.keepMat) return;
+    if (!m.material.emissive) return; if (!m.userData.own) { m.material = m.material.clone(); m.userData.own = 1; if (CASEMESH.includes(m) && S.xray) {} }
+    m.material.emissive.set(on ? HL[pid] : '#000000'); m.material.emissiveIntensity = on ? (pid === 'case' ? .25 : .55) : 0; });
+  if (pid === 'case') { const i = CASEMESH.length; }
+}
+function glowFeat(id, on) { for (const b of W.feat) if (b.userData.feat === id) { b.material.opacity = on ? .38 : 0; b.userData.edges.material.opacity = on ? 1 : 0; } }
+function setGlow(kind, id) {
+  if (GLOW.pid && !(kind === 'part' && id === GLOW.pid)) { glowPart(GLOW.pid, false); GLOW.pid = null; }
+  if (GLOW.feat && !(kind === 'feat' && id === GLOW.feat)) { glowFeat(GLOW.feat, false); GLOW.feat = null; }
+  if (kind === 'part' && id && GLOW.pid !== id) { glowPart(id, true); GLOW.pid = id; }
+  if (kind === 'feat' && id && GLOW.feat !== id) { glowFeat(id, true); GLOW.feat = id; }
+  need();
+}
+
 // ---------- picking ----------
 const RC = new THREE.Raycaster(), PT = new THREE.Vector2();
-function pickAt(cx, cy, list) { const b = R.domElement.getBoundingClientRect(); PT.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1); RC.setFromCamera(PT, CAM); return RC.intersectObjects(list, true); }
+function shown(o) { for (let p = o; p; p = p.parent) { if (p.visible === false) return false; if (p === SC) return true; } return false; }
+function pickAt(cx, cy, list) { const b = R.domElement.getBoundingClientRect(); PT.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1); RC.setFromCamera(PT, CAM); return RC.intersectObjects(list, true).filter(h => h.object.isMesh); }
 function zoneHits(cx, cy, part) {
-  const list = W.hit.filter(b => { const z = W.zones[b.userData.zone]; if (!b.parent || !isLive(b)) return false; if (!z.need()) return false; return part ? (z.accepts.includes(part)) : z.click; });
-  // of the boxes under the pointer, the one whose centre is nearest on screen comes first (side-by-side RAM slots overlap on screen)
+  const list = W.hit.filter(b => { const z = W.zones[b.userData.zone]; if (!shown(b.parent)) return false; if (!z.need()) return false; return part ? (z.accepts.includes(part)) : z.click; });
   const r = R.domElement.getBoundingClientRect(), sd = z => { const p = zw(z).project(CAM); return Math.hypot(r.left + (p.x + 1) / 2 * r.width - cx, r.top + (1 - p.y) / 2 * r.height - cy); };
   return [...new Set(pickAt(cx, cy, list).map(h => h.object.userData.zone).filter(Boolean))].sort((a, b) => sd(a) - sd(b));
 }
-function isLive(o) { for (let p = o.parent; p; p = p.parent) if (p === SC) return true; return false; }
-function partAt(cx, cy) {
-  const objs = []; for (const [k, o] of Object.entries(W.parts)) for (const x of [].concat(o)) if (isLive(x) && (x.visible !== false)) objs.push(x);
-  const h = pickAt(cx, cy, objs)[0]; if (!h) return null; for (let o = h.object; o; o = o.parent) if (o.userData.pid) return o.userData.pid; return null;
-}
-// try to put the held part at a zone under the pointer; in a lesson only the current action is accepted
-function tryPlace(part, cx, cy) {
-  const zs = zoneHits(cx, cy, part);
-  if (S.mode === 'learn') {
-    const want = curAct(); if (!want) return false; const [k, rest] = want.split(':');
-    if (k === 'place') { const [p, z] = rest.split('@'); if (p === part && zs.includes(z)) { doAct(want); return true; } }
-    toast(U('wrongspot') + ' — ' + hintText(), true); return false;
-  }
-  const z = left(part) > 0 && zs.find(z => z === 'cpu' ? !has(part) : !occupied(z));
-  if (!z) return false;
-  place(part, z); if (left(part) <= 0) setHold(null); renderParts(); return true;
-}
-function tryClick(cx, cy) {
-  const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
-  if (S.mode === 'learn') { const want = curAct(); if (want === 'click:' + z) { doAct(want); return true; } toast(U('wrongspot') + ' — ' + hintText(), true); return true; }
-  clickZone(z); return true;
+// what is under the pointer: a feature (a port, slot or button) or a part; the case is see-through to the pointer in x-ray
+function thingAt(cx, cy) {
+  const objs = []; for (const [k, o] of Object.entries(W.parts)) for (const x of [].concat(o)) if (shown(x) && !(k === 'case' && S.xray)) objs.push(x);
+  for (const k of Object.keys(CAB)) CAB[k].slice(0, 2).forEach(m => shown(m) && objs.push(m));
+  const fb = W.feat.filter(b => shown(b.parent) && !(b.parent === CASE && !CASE.visible));
+  const hits = pickAt(cx, cy, objs.concat(fb)).filter(h => h.object.isMesh && !h.object.userData.noPick && shown(h.object) && !(h.object.userData.zone));
+  if (!hits.length) return null;
+  const pidOf = o => { for (let p = o; p; p = p.parent) if (p.userData.pid) return p.userData.pid; return null; };
+  const h0 = hits[0];
+  if (h0.object.userData.feat) return { kind: 'feat', id: h0.object.userData.feat, at: h0.point };
+  const pid = pidOf(h0.object);
+  // on the board or the case, a feature just behind the surface wins (the boxes sit on the board)
+  if (pid === 'mb' || pid === 'case' || pid === 'gpu' || pid === 'psu') { const f = hits.find(h => h.object.userData.feat && h.distance < h0.distance + 4); if (f) return { kind: 'feat', id: f.object.userData.feat, at: f.point }; }
+  return pid ? { kind: 'part', id: pid, at: h0.point } : null;
 }
 
 // ---------- the lesson ----------
 const curStep = () => PC.steps[S.step];
-const curAct = () => { const s = curStep(); return s && s.acts[S.act]; };
-function hintText() { const s = curStep(); return s ? tx(s.how[Math.min(S.act, s.how.length - 1)]) : ''; }
-function doAct(a) {
-  act(a); S.act++; const s = curStep();
-  if (S.act >= s.acts.length) { S.done.add(s.id); save(); toast('✓ ' + tx(s.t) + ' — ' + U('done')); }
-  const nx = curAct(); if (nx && nx.startsWith('place:')) setHold(nx.split(':')[1].split('@')[0]); else setHold(null);
-  renderAll(); focusAct();
+const progOf = s => S.prog[s.id] || 0;
+const curAct = () => { const s = curStep(); return s && s.acts[progOf(s)]; };
+const stepDone = s => S.done.has(s.id);
+const unlocked = s => (s.req || []).every(r => S.done.has(r));
+function hintText() { const s = curStep(); return s ? tx(s.how[Math.min(progOf(s), s.how.length - 1)]) : ''; }
+function doStepAct(s, a) {
+  act(a); S.prog[s.id] = progOf(s) + 1; S.hist.push(a);
+  if (progOf(s) >= s.acts.length) { S.done.add(s.id); toast('✓ ' + tx(s.t) + ' — ' + U('done')); }
+  save(); renderAll(); focusAct();
 }
-function openStep(k) {
-  S.step = clamp(k, 0, PC.steps.length - 1); S.act = 0; resetWorld(); allActs(S.step).forEach(a => act(a, true)); S.log.length = 0;
-  log('[..] ' + tx(curStep().t), 'mu');
-  const nx = curAct(); setHold(nx && nx.startsWith('place:') ? nx.split(':')[1].split('@')[0] : null);
-  renderAll(); focusAct(true);
+// an action the student made: the current step's next action, or the next action of another open step (free order)
+function lessonTry(a) {
+  const s = curStep();
+  if (s && curAct() === a) { doStepAct(s, a); return true; }
+  const k = PC.steps.findIndex(t => !stepDone(t) && unlocked(t) && t.acts[progOf(t)] === a);
+  if (k >= 0) { S.step = k; doStepAct(PC.steps[k], a); return true; }
+  return false;
 }
-function focusAct(first) {
-  const s = curStep(); if (!s) return; const a = curAct();
-  if (s.id === 'meet') return fly(W.parts.mb, 54 * BIG, first);
-  if (!a) return;
+function openStep(k, quiet) {
+  k = clamp(k, 0, PC.steps.length - 1); const s = PC.steps[k];
+  if (!unlocked(s)) { const miss = s.req.filter(r => !S.done.has(r)).map(r => PC.steps.find(t => t.id === r));
+    popup(U('locked'), `<p>${esc(U('needfirst'))}</p><ul>${miss.map(t => `<li>${t.ic} ${esc(tx(t.t))}</li>`).join('')}</ul>`); return; }
+  S.step = k; S.card = null; save();
+  if (s.id === 'bios' && ST.booted) bios();
+  renderAll(); focusAct(!quiet ? false : true);
+}
+function popup(title, html) { $('popB').innerHTML = `<h3>🔒 ${esc(title)}</h3>${html}<button id="popOk">${esc(U('ok'))}</button>`; $('pop').style.display = 'grid'; $('popOk').onclick = () => $('pop').style.display = 'none'; }
+function focusAct(quick) {
+  const s = curStep(); if (!s || S.mode !== 'learn') return; const a = curAct();
+  if (s.id === 'meet' || (!a && !inCase())) return fly(W.parts.mb, 54 * BIG, quick);
+  if (!a || a === 'look') return fly(W.parts.case, 96, quick);
   const z = a.split(':')[1].split('@').pop(), Z = W.zones[z];
-  const d = { socket: 40, cpu: 44, lever: 40, A2: 48, B2: 48, m2: 44, tray: 88, case: 110, bay: 80, cover0: 62, cover1: 62, pcie1: 78, atx24: 66, eps: 66, gpupwr: 72, fpanel: 66, fanhdr: 52, side: 118, inlet: 72, psusw: 72, power: 88 }[z] || 64;
-  fly(Z.box, d, first);
+  const d = { socket: 40, cpu: 44, lever: 40, A2: 48, B2: 48, m2: 44, m2screw: 40, tray: 88, case: 110, bay: 80, cover0: 62, cover1: 62, pcie1: 78, atx24: 66, eps: 66, gpupwr: 72, fpanel: 60, fanhdr: 52,
+    side: 118, inlet: 72, psusw: 72, power: 88, panel: 118, psuscrew: 72, mbscrew: 100, gpuscrew: 60, usb3: 60, usbc: 60, hdaudio: 60, sysfan: 60, tidy: 90 }[z] || 64;
+  fly(Z.box, d, quick);
+}
+// the whole table: the case and the board on its mat, framed for the canvas's shape
+function homeView(quick) {
+  SC.updateMatrixWorld(true); const bx = new THREE.Box3().setFromObject(BOARD); if (CASE.visible) bx.union(new THREE.Box3().setFromObject(W.parts.case));
+  const c = bx.getCenter(V()), r = bx.getBoundingSphere(new THREE.Sphere()).radius, dir = HOME.pos.clone().sub(HOME.tgt).normalize();
+  const fov = CAM.fov * Math.PI / 360, d = r / Math.sin(Math.min(fov, Math.atan(Math.tan(fov) * CAM.aspect))) * .72;
+  const p1 = c.clone().addScaledVector(dir, d), p0 = CAM.position.clone(), t0 = CT.target.clone();
+  if (quick) { CAM.position.copy(p1); CT.target.copy(c); return need(); }
+  tween(800, t => { const k = ease(t); CAM.position.lerpVectors(p0, p1, k); CT.target.lerpVectors(t0, c, k); });
 }
 function fly(obj, dist, quick) {
   SC.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(obj).getCenter(V());
-  const dir = HOME.pos.clone().sub(HOME.tgt).normalize(); if (obj === W.zones.cover0?.box || obj === W.zones.cover1?.box || obj === W.zones.inlet?.box || obj === W.zones.psusw?.box) dir.set(-.75, .45, .5).normalize();
-  else if (Math.abs(c.x) < 26 && Math.abs(c.z) < 13 && c.y > 2 && c.y < 50) dir.set(.34, .36, 1).normalize();   // inside the case: through the open glass side, not through the top
-  // a narrow (phone) screen: back off so the width fits
+  const dir = HOME.pos.clone().sub(HOME.tgt).normalize(); const rear = ['cover0', 'cover1', 'inlet', 'psusw', 'psuscrew', 'gpuscrew'].some(k => obj === W.zones[k]?.box);
+  if (rear) dir.set(-.75, .45, .5).normalize();
+  else if (Math.abs(c.x - CX) < 26 && Math.abs(c.z) < 13 && c.y > 2 && c.y < 50 && obj !== W.parts.case) dir.set(.34, .36, 1).normalize();   // inside the case: through the open glass side
   const p1 = c.clone().addScaledVector(dir, dist * 2.05 * Math.max(1, 1.3 / CAM.aspect)), p0 = CAM.position.clone(), t0 = CT.target.clone();
   if (quick) { CAM.position.copy(p1); CT.target.copy(c); return need(); }
   tween(900, t => { const k = ease(t); CAM.position.lerpVectors(p0, p1, k); CT.target.lerpVectors(t0, c, k); });
 }
 
-// ---------- labels (callouts) ----------
+// ---------- labels: the hover tag, a clicked card (closable), the lesson hint (closable; Hints brings it back) ----------
 const LABS = $('labs');
+function info(kind, id) {
+  if (kind === 'feat') return { name: tx(FEAT[id].n), text: tx(FEAT[id].d), col: FCOL[id] };
+  const p = PART[id]; return { name: tx(p.name), sub: tx(p.model) + ' · ' + (p.price ? money(p.price) : U('free')), text: tx(p.what), col: HL[id] || '#64748b' };
+}
+function firstSentence(t) { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; }
 function labels() {
   const out = [];
-  if (S.mode === 'learn') {
-    const s = curStep();
-    if (s && s.id === 'meet') for (const z of ['socket', 'B1', 'm2', 'pcie1', 'pcie2', 'atx24', 'eps', 'fanhdr', 'fpanel']) out.push({ at: () => zw(z), html: `<b>${esc(z === 'B1' ? 'DDR5: A1 · A2 · B1 · B2' : ZN(z))}</b>`, cls: 'tag' });
-    const a = curAct();
-    if (a && s.id !== 'meet') { const z = a.split(':')[1].split('@').pop(); out.push({ at: () => zw(z), html: `<b><span class="nm">${S.act + 1}</span>${esc(hintText())}</b><small>${esc(ZN(z))}</small>`, cls: 'hint' }); }
+  if (S.mode === 'learn' && S.hints) {
+    const s = curStep(), a = curAct();
+    if (a && a !== 'look' && s) { const z = a.split(':')[1].split('@').pop();
+      out.push({ at: () => zw(z), html: `<button class="x" data-x="hint" title="${esc(U('close'))}">✕</button><b><span class="nm">${progOf(s) + 1}</span>${esc(hintText())}</b><small>${esc(ZN(z))}</small>`, cls: 'hint' }); }
   }
-  if (S.mode === 'explore' && S.sel && W.parts[S.sel]) { const p = PART[S.sel], o = [].concat(W.parts[S.sel])[0];
-    out.push({ at: () => new THREE.Box3().setFromObject(o).getCenter(V()), html: `<b>${esc(tx(p.name))}</b><small>${esc(tx(p.model))} · ${p.price ? money(p.price) : U('free')}</small><button data-zoom="1">${esc(U('zoom'))}</button>` }); }
-  if (S.hover && S.hover !== S.sel && S.mode === 'explore') { const o = [].concat(W.parts[S.hover])[0]; out.push({ at: () => new THREE.Box3().setFromObject(o).getCenter(V()), html: `<b>${esc(tx(PART[S.hover].name))}</b>`, cls: 'tag' }); }
-  S.labs = out; LABS.innerHTML = out.map((l, i) => `<div class="lb ${l.cls || ''}" data-i="${i}">${l.html}</div>`).join(''); placeLabels();
+  if (S.card) { const c = S.card, I = info(c.kind, c.id), at = c.at.clone();
+    out.push({ at: () => at, html: `<button class="x" data-x="card" title="${esc(U('close'))}">✕</button><b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${I.sub ? `<small style="font-family:var(--mono)">${esc(I.sub)}</small>` : ''}<small>${esc(I.text)}</small>`
+      + (c.kind === 'part' ? `<button class="bt" data-zoom="1">${esc(U('zoom'))}</button>` : ''), cls: 'card', col: I.col }); }
+  if (S.hover && !(S.card && S.card.kind === S.hover.kind && S.card.id === S.hover.id)) { const h = S.hover, I = info(h.kind, h.id), at = h.at.clone();
+    out.push({ at: () => at, html: `<b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${S.mode === 'test' ? '' : `<small>${esc(firstSentence(I.text))}</small>`}`, cls: 'tag', col: I.col }); }
+  S.labs = out; LABS.innerHTML = out.map((l, i) => `<div class="lb ${l.cls || ''}" data-i="${i}"${l.col ? ` style="border-left-color:${l.col}"` : ''}>${l.html}</div>`).join(''); placeLabels();
 }
 function placeLabels() {
   const b = R.domElement.getBoundingClientRect(), els = LABS.children;
   S.labs.forEach((l, i) => { const p = l.at().project(CAM), e = els[i]; if (!e) return;
-    if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1; e.style.left = ((p.x + 1) / 2 * b.width) + 'px'; e.style.top = ((1 - p.y) / 2 * b.height - (l.cls === 'hint' ? 96 : 8)) + 'px'; });   // a hint stands above its place, on a leader line, so it never covers it
+    if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1;
+    let x = (p.x + 1) / 2 * b.width, y = (1 - p.y) / 2 * b.height - (l.cls === 'hint' ? 96 : l.cls === 'tag' ? 14 : 10);
+    const w = e.offsetWidth, h = e.offsetHeight; x = clamp(x, w / 2 + 6, b.width - w / 2 - 6); y = clamp(y, h + 6, b.height - 6);
+    e.style.left = x + 'px'; e.style.top = y + 'px'; });
 }
-LABS.addEventListener('click', e => { if (e.target.closest('[data-zoom]') && S.sel) fly([].concat(W.parts[S.sel])[0], { case: 90, mb: 46, psu: 46, gpu: 50, cool: 34, stand: 60 }[S.sel] || 26); });
+LABS.addEventListener('click', e => {
+  const x = e.target.closest('[data-x]');
+  if (x && x.dataset.x === 'hint') { S.hints = false; save(); renderVc(); labels(); return; }
+  if (x && x.dataset.x === 'card') { S.card = null; labels(); return; }
+  if (e.target.closest('[data-zoom]') && S.card) { const id = S.card.id; fly([].concat(W.parts[id])[0], { case: 90, mb: 46, psu: 46, gpu: 50, cool: 34, stand: 60 }[id] || 26); }
+});
 
-// ---------- pointer: orbit, click, drag a part from the list ----------
-let down = null, drag = null;
-R.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+// ---------- pointer: orbit, hover, click; drag a part from the list at the bottom ----------
+let down = null;
+R.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 R.domElement.addEventListener('pointerup', e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6; down = null; if (moved) return;
-  if (S.hold && tryPlace(S.hold, e.clientX, e.clientY)) return;
   if (tryClick(e.clientX, e.clientY)) return;
-  if (S.hold && S.mode === 'learn') { toast(U('wrongspot') + ' — ' + hintText(), true); return; }
-  const p = partAt(e.clientX, e.clientY); if (p) { S.sel = p; S.tab = S.tab === 'log' ? 'ov' : S.tab; renderTabs(); renderTab(); labels(); }
+  const t = thingAt(e.clientX, e.clientY);
+  if (t) { S.card = t; if (t.kind === 'part' && PART[t.id]) { S.sel = t.id; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); } labels(); }
+  else if (S.card) { S.card = null; labels(); }
 });
-R.domElement.addEventListener('pointermove', e => { if (S.mode !== 'explore' || e.buttons) return; const p = partAt(e.clientX, e.clientY); if (p !== S.hover) { S.hover = p; labels(); } });
+R.domElement.addEventListener('pointermove', e => {
+  if (e.buttons) return; const t = thingAt(e.clientX, e.clientY);
+  const same = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && a.id === b.id);
+  if (!same(t, S.hover)) { S.hover = t; setGlow(t && t.kind, t && t.id); labels(); R.domElement.style.cursor = t ? 'pointer' : ''; }
+  else if (t && S.hover) { S.hover.at = t.at; placeLabels(); }
+});
+R.domElement.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; setGlow(null); labels(); } });
+function tryClick(cx, cy) {
+  const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
+  if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
+  if (S.mode === 'test') { clickZone(z); renderParts(); return true; }
+  return false;
+}
+// drop a dragged part: in the lesson only an action that is due is accepted; in the test anywhere it fits
+function tryPlace(part, cx, cy) {
+  const zs = zoneHits(cx, cy, part);
+  if (S.mode === 'learn') {
+    for (const z of zs) if (lessonTry('place:' + part + '@' + z)) return true;
+    toast(U('wrongspot') + (S.hints ? ' — ' + hintText() : ''), true); return false;
+  }
+  if (S.mode !== 'test') return false;
+  const z = left(part) > 0 && zs.find(z => z === 'cpu' ? !has(part) : !occupied(z));
+  if (!z) { toast(U('wrongspot'), true); return false; }
+  place(part, z); renderParts(); return true;
+}
+// the drag: a ghost card follows the pointer; over the scene the place it would go lights up (when hints are on)
+let DZ = null;
 $('plist').addEventListener('pointerdown', e => {
-  const c = e.target.closest('.pt'); if (!c || c.classList.contains('fixed')) return; const p = c.dataset.p;
-  drag = { p, x: e.clientX, y: e.clientY, el: null }; c.setPointerCapture(e.pointerId);
+  const c = e.target.closest('.pt'); if (!c) return; const p = c.dataset.p;
+  S.drag = { p, x: e.clientX, y: e.clientY, el: null }; try { c.setPointerCapture(e.pointerId); } catch (er) {}
 });
 $('plist').addEventListener('pointermove', e => {
-  if (!drag) return; if (!drag.el && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 8) { if (left(drag.p) <= 0) return; drag.el = document.createElement('div'); drag.el.className = 'lb tag'; drag.el.style.position = 'fixed'; drag.el.style.zIndex = 60; drag.el.style.pointerEvents = 'none'; drag.el.textContent = PART[drag.p].ic + ' ' + tx(PART[drag.p].name); document.body.appendChild(drag.el); }
-  if (drag.el) { drag.el.style.left = e.clientX + 'px'; drag.el.style.top = e.clientY + 'px'; }
+  const d = S.drag; if (!d) return;
+  if (!d.el && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) {
+    if (S.mode === 'explore' || FIXED[d.p] || left(d.p) <= 0) return;
+    d.el = document.createElement('div'); d.el.className = 'lb tag'; Object.assign(d.el.style, { position: 'fixed', zIndex: 60, pointerEvents: 'none', borderLeftColor: HL[d.p] || '#888' });
+    d.el.innerHTML = `<b><span class="dot" style="background:${HL[d.p] || '#888'}"></span>${esc(PART[d.p].ic + ' ' + tx(PART[d.p].name))}</b>`; document.body.appendChild(d.el); syncCase(); }
+  if (!d.el) return; d.el.style.left = e.clientX + 'px'; d.el.style.top = e.clientY + 'px';
+  const zs = zoneHits(e.clientX, e.clientY, d.p), z = (S.mode === 'learn' && S.hints) ? zs[0] || null : null;
+  if (z !== DZ) { DZ = z; need(); }
 });
 $('plist').addEventListener('pointerup', e => {
-  if (!drag) return; const d = drag; drag = null;
-  if (d.el) { d.el.remove(); const b = R.domElement.getBoundingClientRect(); if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) { setHold(d.p); tryPlace(d.p, e.clientX, e.clientY); } return; }
-  S.sel = d.p; if (left(d.p) > 0) setHold(S.hold === d.p ? null : d.p); renderTabs(); renderTab();
+  const d = S.drag; if (!d) return; S.drag = null; DZ = null;
+  if (d.el) { d.el.remove(); const b = R.domElement.getBoundingClientRect();
+    if (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom) tryPlace(d.p, e.clientX, e.clientY);
+    syncCase(); renderParts(); return; }
+  // a click on a card: show the part (it lights up in the scene) and its card in the inspector
+  S.sel = d.p; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); syncCase();
+  const o = W.parts[d.p], live = o && [].concat(o).some(x => shown(x));
+  if (live) { setGlow('part', d.p); setTimeout(() => { if (!S.hover) setGlow(null); }, 1600); }
+  else if (CAB[d.p]) { setGlow('part', d.p); setTimeout(() => { if (!S.hover) setGlow(null); }, 1600); }
+  if (S.mode === 'learn' && left(d.p) > 0) toast(U('nodrag'));
 });
-function setHold(p) { S.hold = p; const h = $('hold'); if (!p) { h.style.display = 'none'; renderParts(); return; }
-  h.style.display = 'flex'; h.innerHTML = `<span>${esc(U('holding'))}: <b>${esc(PART[p].ic + ' ' + tx(PART[p].name))}</b></span><button aria-label="✕">✕</button>`; h.querySelector('button').onclick = () => setHold(null); renderParts(); }
-addEventListener('keydown', e => { if (e.key === 'Escape') setHold(null); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { S.card = null; $('pop').style.display = 'none'; labels(); } });
 
 // ---------- rendering the panels ----------
 function renderTop() {
   $('sub').textContent = U('sub'); document.title = 'MatQalqon — ' + U('title');
   $('modes').innerHTML = [['explore', 'm_explore'], ['learn', 'm_learn'], ['test', 'm_test']].map(([m, k]) => `<button data-m="${m}" class="${S.mode === m ? 'on' : ''}">${esc(U(k))}</button>`).join('');
   const n = PC.steps.length, d = PC.steps.filter(s => S.done.has(s.id)).length;
-  $('progT').textContent = (S.mode === 'learn' ? U('steps') + ' ' + (S.step + 1) + '/' + n : S.mode === 'test' ? U('m_test') : U('m_explore')) ;
+  $('progT').textContent = S.mode === 'learn' ? U('steps2') + ' ' + d + '/' + n : S.mode === 'test' ? U('m_test') : U('m_explore');
   $('progB').style.width = Math.round(d / n * 100) + '%';
-  $('partsH').textContent = U('parts'); $('tip').textContent = S.mode === 'test' ? U('tintro') : S.mode === 'explore' ? U('eintro') : U('pick');
+  $('partsH').textContent = U('parts');
+  const tip = $('tip'); tip.style.display = S.tip ? '' : 'none';
+  tip.innerHTML = `<button class="x" title="${esc(U('close'))}">✕</button>${esc(S.mode === 'test' ? U('tintro') : S.mode === 'explore' ? U('ehint') : U('drag') + ' ' + U('hover'))}`;
+  tip.querySelector('.x').onclick = () => { S.tip = false; save(); renderTop(); };
+  $('tgL').title = U('lpanel'); $('tgR').title = U('rpanel');
 }
+function renderVc() {
+  const h = $('vHint'); h.textContent = '💡 ' + U('hints'); h.className = 'w' + (S.hints && S.mode === 'learn' ? ' on' : ''); h.style.display = S.mode === 'learn' ? '' : 'none';
+  const x = $('vXray'); x.textContent = '👁 ' + U('xray'); x.className = 'w' + (S.xray ? ' on' : ''); x.style.display = CASE.visible ? '' : 'none';
+}
+const ORDER = ['mb', 'cpu', 'ram', 'ssd', 'mount', 'paste', 'cool', 'cfan', 'case', 'stand', 'psu', 'c24', 'c8', 'cfp', 'cusb', 'cusbc', 'caud', 'csys', 'gpu', 'cg', 'glass', 'ac'];
 function renderParts() {
-  const want = S.mode === 'learn' && curAct() && curAct().startsWith('place:') ? curAct().split(':')[1].split('@')[0] : null;
-  const list = PC.parts.filter(p => S.mode !== 'test' || FIXED[p.id] || left(p.id) > 0);
-  $('plist').innerHTML = list.map(p => { const n = FIXED[p.id] ? 0 : left(p.id), used = !FIXED[p.id] && n <= 0;
-    return `<button class="pt${FIXED[p.id] ? ' fixed' : ''}${S.hold === p.id ? ' on' : ''}${want === p.id ? ' want' : ''}${used ? ' used' : ''}" data-p="${p.id}"><span class="ic">${p.ic}</span>`
-      + `<span><b>${esc(tx(p.name))}</b><small>${esc(tx(p.model))}</small></span>`
-      + `<span class="pr${p.price ? '' : ' z'}">${p.price ? (p.p0 ? '' : '≈') + money(p.price) : esc(U('free'))}</span>${COUNT[p.id] && n > 0 ? `<span class="n">×${n}</span>` : ''}</button>`; }).join('')
+  const want = S.mode === 'learn' && S.hints && curAct() && curAct().startsWith('place:') ? curAct().split(':')[1].split('@')[0] : null;
+  const all = ORDER.map(k => PART[k]).filter(Boolean).concat(PC.parts.filter(p => !ORDER.includes(p.id)));
+  const list = all.filter(p => S.mode !== 'test' || FIXED[p.id] || left(p.id) > 0);
+  $('plist').innerHTML = list.map(p => { const n = FIXED[p.id] ? 0 : left(p.id), used = S.mode !== 'explore' && !FIXED[p.id] && n <= 0;
+    return `<button class="pt${S.sel === p.id ? ' on' : ''}${want === p.id ? ' want' : ''}${used ? ' used' : ''}" data-p="${p.id}"><span class="cl" style="background:${HL[p.id] || '#999'}"></span><span class="ic">${p.ic}</span>`
+      + `<b>${esc(tx(p.name))}</b><span class="pr${p.price ? '' : ' z'}">${p.price ? (p.p0 ? '' : '≈') + money(p.price) : esc(U('free'))}</span>${COUNT[p.id] && n > 0 && S.mode !== 'explore' ? `<span class="n">×${n}</span>` : ''}</button>`; }).join('')
     || `<p style="color:var(--mut);font-size:13px;padding:6px">${esc(U('used'))}</p>`;
   const tot = PC.parts.reduce((a, p) => a + p.price, 0);
   $('partsN').textContent = S.mode === 'test' ? list.filter(p => !FIXED[p.id]).length + '' : PC.parts.length + '';
   $('total').innerHTML = `<b>${esc(U('total'))} <span>≈${money(tot)}</span></b>${esc(U('pnote'))}`;
 }
-function renderStep() {
-  const el = $('step'); if (S.mode !== 'learn') { el.style.display = 'none'; return; } el.style.display = 'block';
-  const s = curStep(), n = PC.steps.length;
-  el.innerHTML = `<div class="k">${esc(U('steps'))} ${S.step + 1}/${n}</div><h2>${s.ic} ${esc(tx(s.t))}</h2><p>${esc(tx(s.d))}</p>`
-    + `<div class="k" style="margin:8px 0 6px">${esc(U('how'))}</div><ol>${s.how.map((h, i) => `<li class="${i < S.act || (s.id !== 'meet' && S.act >= s.acts.length) ? 'ok' : i === S.act && s.id !== 'meet' ? 'cur' : ''}">${esc(tx(h))}</li>`).join('')}</ol>`
-    + `<div class="row"><button class="sec" id="sPrev" ${S.step ? '' : 'disabled'}>‹</button><button id="sNext" ${S.step < n - 1 && (S.act >= s.acts.length || s.id === 'meet') ? '' : 'disabled'}>${esc(U('next'))} ›</button></div>`;
-  $('sPrev').onclick = () => openStep(S.step - 1);
-  $('sNext').onclick = () => { if (s.id === 'meet') { S.done.add('meet'); save(); } openStep(S.step + 1); };
+// the left sidebar: the lesson steps (the open one expanded), the test's Complete button, or the explore list
+function renderSteps() {
+  const el = $('slist'), ft = $('sfoot'); $('stepsH').textContent = S.mode === 'learn' ? U('steps2') : S.mode === 'test' ? U('m_test') : U('m_explore');
+  $('sReset').style.display = S.mode === 'learn' ? '' : 'none'; $('sReset').textContent = '↺ ' + U('restart');
+  if (S.mode === 'learn') {
+    const n = PC.steps.length; $('stepsN').textContent = PC.steps.filter(stepDone).length + '/' + n;
+    el.innerHTML = PC.steps.map((s, i) => { const on = i === S.step, ok = stepDone(s), lock = !unlocked(s), pg = progOf(s);
+      let body = '';
+      if (on) { const look = s.acts[0] === 'look';
+        body = `<div class="bd"><p>${esc(tx(s.d))}</p><div class="k">${esc(U('how'))}</div><ol>${s.how.map((h, j) => `<li class="${look ? 'tip' : j < pg || ok ? 'ok' : j === pg ? 'cur' : ''}">${esc(tx(h))}</li>`).join('')}</ol>`
+          + `<div class="row"><button class="sec" data-prev="1" ${i ? '' : 'disabled'}>‹</button>${look && !ok ? `<button data-look="1">✓ ${esc(U('done'))}</button>` : ''}<button data-next="1" ${i < n - 1 ? '' : 'disabled'}>${esc(U('next'))} ›</button></div></div>`; }
+      return `<div class="si${on ? ' on' : ''}${ok ? ' ok' : ''}${lock ? ' lock' : ''}" data-s="${i}"><button class="hd"><em>${String(i + 1).padStart(2, '0')}</em><span class="i">${s.ic}</span><b>${esc(tx(s.t))}</b><span class="st">${ok ? '✓' : lock ? '🔒' : pg ? pg + '/' + s.acts.length : ''}</span></button>${body}</div>`; }).join('');
+    ft.innerHTML = ''; ft.style.display = 'none'; return;
+  }
+  $('stepsN').textContent = ''; ft.style.display = '';
+  if (S.mode === 'test') { el.innerHTML = `<p style="font-size:13.5px;line-height:1.5;color:#3a3f4b;margin:4px 6px">${esc(U('tintro'))}</p>`; ft.innerHTML = `<button class="cbtn" id="done">${esc(U('complete'))}</button>`; $('done').onclick = () => complete(); return; }
+  // explore: the parts and the places, each a button that flies to it and opens its card
+  const fids = Object.keys(FEAT);
+  el.innerHTML = `<div class="k" style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:4px 4px 6px">${esc(U('parts'))}</div><div class="xl">`
+    + ['mb', 'cpu', 'ram', 'ssd', 'cool', 'gpu', 'psu', 'case'].map(k => `<button data-xp="${k}" class="${S.card && S.card.id === k ? 'on' : ''}"><span class="ic">${PART[k].ic}</span><span><i style="background:${HL[k]}"></i>${esc(tx(PART[k].name))}</span></button>`).join('')
+    + `</div><div class="k" style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:12px 4px 6px">${esc(tx({ uz: "Joylar va portlar", ru: 'Места и порты', en: 'Places and ports' }))}</div><div class="xl">`
+    + fids.map(k => `<button data-xf="${k}" class="${S.card && S.card.id === k ? 'on' : ''}" style="grid-template-columns:minmax(0,1fr)"><span><i style="background:${FCOL[k]}"></i>${esc(tx(FEAT[k].n))}</span></button>`).join('') + '</div>';
+  ft.innerHTML = esc(U('ehint'));
 }
+$('slist').addEventListener('click', e => {
+  const b = e.target;
+  if (b.closest('[data-prev]')) return openStep(S.step - 1);
+  if (b.closest('[data-next]')) return openStep(S.step + 1);
+  if (b.closest('[data-look]')) { const s = curStep(); S.prog[s.id] = 1; S.done.add(s.id); save(); toast('✓ ' + tx(s.t)); return openStep(Math.min(S.step + 1, PC.steps.length - 1)); }
+  const xp = b.closest('[data-xp]'), xf = b.closest('[data-xf]');
+  if (xp) { const k = xp.dataset.xp, o = [].concat(W.parts[k])[0]; SC.updateMatrixWorld(true); S.sel = k; S.card = { kind: 'part', id: k, at: new THREE.Box3().setFromObject(o).getCenter(V()) };
+    if (k !== 'case' && !S.xray) setXray(true); fly(o, { case: 90, mb: 46, psu: 46, gpu: 50, cool: 34 }[k] || 26); renderTabs(); renderTab(); renderSteps(); labels(); return; }
+  if (xf) { const k = xf.dataset.xf, bx = W.feat.find(f => f.userData.feat === k); SC.updateMatrixWorld(true); S.card = { kind: 'feat', id: k, at: bx.getWorldPosition(V()) };
+    if (bx.parent !== CASE && !S.xray) setXray(true); fly(bx, 30); setGlow('feat', k); renderSteps(); labels(); return; }
+  const si = b.closest('.si .hd'); if (si) { const i = +si.parentElement.dataset.s; if (i !== S.step) openStep(i); }
+});
+$('sReset').onclick = () => { S.prog = {}; S.hist = []; S.done = new Set(); S.step = 0; save(); resetWorld(); S.log.length = 0; openStep(0); };
 function renderTabs() { $('tabs').innerHTML = [['ov', 'what'], ['sp', 'specs'], ['log', 'log']].map(([k, l]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}">${esc(U(l))}</button>`).join(''); }
 function renderTab() {
   const el = $('tab');
@@ -521,30 +780,27 @@ function renderTab() {
     + `<div class="price"><b>${p.price ? money(p.price) : '—'}</b><span>${esc(p.price ? (p.p0 ? U('launch') : U('approx')) : U('free'))}</span></div><p>${esc(tx(p.what))}</p><div class="note">${esc(U('pnote'))}</div>`;
   else el.innerHTML = `<h3>${p.ic} ${esc(tx(p.name))}</h3><div class="md">${esc(tx(p.model))}</div><ul>${p.specs.map(s => `<li>${esc(tx(s))}</li>`).join('')}</ul><div class="note">${esc(U('sources'))}</div>`;
 }
-function renderStrip() {
-  const st = $('strip'), tb = $('tbar');
-  [...st.querySelectorAll('.ls')].forEach(x => x.remove());
-  if (S.mode === 'test') { tb.style.display = 'flex'; $('tbarP').textContent = U('tintro'); $('done').textContent = U('complete'); return; }
-  tb.style.display = 'none'; if (S.mode !== 'learn') { st.style.display = 'none'; resize(); return; } st.style.display = 'flex';
-  st.insertAdjacentHTML('beforeend', PC.steps.map((s, i) => `<button class="ls${i === S.step ? ' on' : ''}${S.done.has(s.id) ? ' ok' : ''}" data-s="${i}"><em>${String(i + 1).padStart(2, '0')}</em><span class="i">${s.ic}</span><b>${esc(tx(s.t))}</b></button>`).join(''));
-}
-function renderAll() { renderTop(); renderParts(); renderStep(); renderTabs(); renderTab(); renderStrip(); labels(); resize(); }
+function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); renderTabs(); renderTab(); renderVc(); labels(); resize(); }
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.t; renderTabs(); renderTab(); } };
-$('strip').onclick = e => { const b = e.target.closest('.ls'); if (b) openStep(+b.dataset.s); };
-$('done').onclick = () => complete();
 $('vIn').onclick = () => zoomBy(.8); $('vOut').onclick = () => zoomBy(1.25);
-$('vHome').onclick = () => { const p0 = CAM.position.clone(), t0 = CT.target.clone(); tween(800, t => { const k = ease(t); CAM.position.lerpVectors(p0, HOME.pos, k); CT.target.lerpVectors(t0, HOME.tgt, k); }); };
+$('vHome').onclick = () => homeView();
+$('vHint').onclick = () => { S.hints = !S.hints; save(); renderVc(); renderParts(); labels(); };
+$('vXray').onclick = () => setXray(!S.xray);
+$('tgL').onclick = () => { document.body.classList.toggle('noL'); setTimeout(resize, 280); };
+$('tgR').onclick = () => { document.body.classList.toggle('noR'); setTimeout(resize, 280); };
 function zoomBy(f) { const d = CAM.position.clone().sub(CT.target), n = clamp(d.length() * f, CT.minDistance, CT.maxDistance); CAM.position.copy(CT.target).addScaledVector(d.normalize(), n); need(); }
 
+// the lesson world is rebuilt from the saved actions; the test starts from a closed, empty case; explore shows the built PC
+function lessonWorld() { resetWorld(); S.hist.forEach(a => act(a, true)); S.log.length = 0; if (S.done.has('boot')) boot(true); }
 function setMode(m) {
-  S.mode = m; setHold(null); S.log.length = 0; $('res').style.display = 'none'; S.hover = null;
+  S.mode = m; S.log.length = 0; $('res').style.display = 'none'; S.hover = null; S.card = null; setGlow(null); if (S.xray) setXray(false);
   try { history.replaceState(null, '', '#' + m); } catch (e) {}
-  if (m === 'learn') return openStep(S.step);
+  if (m === 'learn') { lessonWorld(); log('[..] ' + tx(curStep().t), 'mu'); renderAll(); return focusAct(true); }
   resetWorld();
-  if (m === 'explore') { allActs(PC.steps.length).forEach(a => act(a, true)); S.log.length = 0; boot(true); S.sel = 'mb'; S.tab = 'ov'; fly(W.parts.case, 96, true); }
-  if (m === 'test') { S.tab = 'log'; S.log.length = 0; log('> ' + U('tintro'), 'mu'); const p0 = CAM.position.clone(); CAM.position.copy(HOME.pos); CT.target.copy(HOME.tgt); }
-  renderAll();
+  if (m === 'explore') { setGlass(false, true); allActs().forEach(a => act(a, true)); S.log.length = 0; boot(true); S.sel = 'mb'; S.tab = 'ov'; renderAll(); fly(W.parts.case, 96, true); return; }
+  if (m === 'test') { S.tab = 'log'; log('> ' + U('tintro'), 'mu'); }
+  renderAll(); if (m === 'test') homeView(true);
 }
 function complete() {
   const r = results(), n = r.filter(x => x.ok).length, good = post(false);
@@ -565,12 +821,12 @@ function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (W.anim.length) { for (const a of W.anim.slice()) { const t = clamp((now - a.t0) / a.dur, 0, 1); a.fn(t); if (t >= 1) { W.anim.splice(W.anim.indexOf(a), 1); a.done && a.done(); } } dirty = true; }
   CT.update();
-  const pulse = S.mode === 'learn';
-  if (pulse) { const a = curAct(), z = a && a !== 'look' ? a.split(':')[1].split('@').pop() : null, k = .5 + .5 * Math.sin(now / 260);
+  // the lesson target pulses (when hints are on); while dragging, the place under the pointer
+  const a = S.mode === 'learn' && S.hints ? curAct() : null, z = DZ || (a && a !== 'look' ? a.split(':')[1].split('@').pop() : null), k = .5 + .5 * Math.sin(now / 260);
+  if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
-    ARROW.visible = !!z; if (z) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
-  else { if (ARROW.visible) { ARROW.visible = false; for (const Z of Object.values(W.zones)) { Z.box.material.opacity = 0; Z.edges.material.opacity = 0; } dirty = true; } }
-  if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 18); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); dirty = true; }
+    ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
+  if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
 }
 const ARROW = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 24), new THREE.MeshToonMaterial({ color: '#f0a020', gradientMap: GRAD })); ARROW.rotation.x = Math.PI; ARROW.visible = false; SC.add(ARROW);
@@ -582,6 +838,6 @@ try {
   await build(); ST = fresh(); resetWorld();
   $('load').style.display = 'none';
   const h = (location.hash || '').slice(1); setMode(['explore', 'learn', 'test'].includes(h) ? h : 'learn');
-  window.MQPCX = { S, get ST() { return ST; }, W, PC, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, need };
+  window.MQPCX = { S, get ST() { return ST; }, W, PC, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt };
 } catch (e) { console.error(e); $('load').textContent = '3D: ' + (e && e.message || e); }
 requestAnimationFrame(loop);

@@ -381,24 +381,28 @@ Globallashuv:
 Physics (photos 13–19):
 - ✅ Crisp text on every page (both semesters); the uniform field runs smoothly and shows the charge's path; the spectrometer shows the light path; the photoelectric effect has a colour legend and correct electron motion; the mass-defect board no longer hides the animation.
 
-### PC builder round 2 (2026-12-25, the teacher's 15 photos): now
-- [ ] No default text on the board; hovering any major part or feature shows its name and what it does, each highlighted in its own colour; the board starts empty.
-- [ ] Choosing a part in the list highlights it (and where it goes) in the scene.
-- [ ] Hint callouts and info cards can be closed and brought back with a Hints button, everywhere.
-- [ ] Layout: lesson steps in the left sidebar, the parts list at the bottom; open/close toggles on the side panels (this page and every newer subject page).
-- [ ] Everything explained: the rear ports, slots and headers have hover info too.
-- [ ] The case stands further from the board and shows only when it is needed.
-- [ ] Fans spin about their own centres (now they wobble in and out); the CPU cooler fans spin correctly.
-- [ ] A see-through button to look inside the case.
-- [ ] A realistic graphics card; more cables inside (front panel, USB 3, HD audio, case fans).
-- [ ] Info cards (name, Zoom) close; Zoom no longer leaves a stuck card.
-- [ ] Explore mode: interactive, hover anything for info, open the case to see inside.
-- [ ] The case gets its front I/O: USB, USB-C, audio, reset, power.
-- [ ] The PSU and the board's rear ports line up with the case back.
-- [ ] Lesson: the student drags each part to its place; nothing is placed for them.
-- [ ] Progress is kept when switching steps; any step can be chosen, except key steps that need earlier ones (a short popup says which).
-- [ ] More steps, as a real build takes (I/O, M.2 heatsink, cooler bracket, case fans, each front panel wire, cable management, BIOS).
-- [ ] The motherboard hint: boards come in sizes (ATX, micro-ATX, mini-ITX, E-ATX) that not every case fits; check every part's compatibility before buying.
+### PC builder round 2 (2026-12-25, the teacher's 15 photos): done
+- [x] No default text on the board; hovering any major part or feature shows its name and what it does, each highlighted in its own colour; the board starts empty.
+- [x] Choosing a part in the list highlights it (and where it goes) in the scene.
+- [x] Hint callouts and info cards can be closed and brought back with a Hints button, everywhere.
+- [x] Layout: lesson steps in the left sidebar, the parts list at the bottom; open/close toggles on the side panels (this page and every newer subject page).
+- [x] Everything explained: the rear ports, slots and headers have hover info too.
+- [x] The case stands further from the board and shows only when it is needed.
+- [x] Fans spin about their own centres (now they wobble in and out); the CPU cooler fans spin correctly.
+- [x] A see-through button to look inside the case.
+- [x] The graphics card in plain dark grey, without the washed-out silver or any maker's lettering (no CC BY card model without real branding was found); more cables inside (front panel, USB 3, HD audio, case fans).
+- [x] Info cards (name, Zoom) close; Zoom no longer leaves a stuck card.
+- [x] Explore mode: interactive, hover anything for info, open the case to see inside.
+- [x] The case gets its front I/O: USB, USB-C, audio, reset, power.
+- [x] The PSU and the board's rear ports line up with the case back.
+- [x] Lesson: the student drags each part to its place; nothing is placed for them.
+- [x] Progress is kept when switching steps; any step can be chosen, except key steps that need earlier ones (a short popup says which).
+- [x] More steps, as a real build takes (I/O, M.2 heatsink, cooler bracket, case fans, each front panel wire, cable management, BIOS).
+- [x] The motherboard hint: boards come in sizes (ATX, micro-ATX, mini-ITX, E-ATX) that not every case fits; check every part's compatibility before buying.
+- [x] Done as: 18 lesson steps, each with the steps it needs; progress and every action saved in the browser; 32 hover features (board, case front, rear I/O, card outputs, PSU inlet); see-through case in every mode.
+
+### Next after the PC builder (2026-12-25)
+- [ ] Globallashuv 1, step 10 "Open diplomacy in numbers" (bar chart): the bars run past the 100 % scale into their percentage labels (130 %, 100 %); scale the bars so none reaches its label, keep the labels apart, and animate the bars growing one by one with the numbers counting up.
 
 ### Batch 12 (2026-12-25, the teacher's 19 photos): queued LAST, after all earlier requests
 YOT:

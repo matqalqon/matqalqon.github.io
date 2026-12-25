@@ -334,7 +334,7 @@ def _cj(v):   # (uz, ru, en) tuples -> {uz, ru, en} (the English text is written
     if isinstance(v, (tuple, list)): return [_cj(x) for x in v]
     if isinstance(v, dict): return {k: _cj(x) for k, x in v.items() if x is not None}
     return v
-pcd = dict(parts=_cj(_PC.PARTS), steps=_cj(_PC.STEPS), checks=_cj(_PC.CHECKS), ui=_cj(_PC.UI), zones=_cj(_PC.ZONES))
+pcd = dict(parts=_cj(_PC.PARTS), steps=_cj(_PC.STEPS), checks=_cj(_PC.CHECKS), ui=_cj(_PC.UI), zones=_cj(_PC.ZONES), feat=_cj(_PC.FEAT))
 w = open(os.path.join(APP, 'computer', 'pc.html')).read()
 w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/'))
       .replace('/*PCJS*/', open(os.path.join(APP, 'computer', 'pc.js')).read().replace('</', '<\\/'))
