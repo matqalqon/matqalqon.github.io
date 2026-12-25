@@ -478,6 +478,8 @@ YOT:
 - [x] The test: opens on the motherboard; when the processor, memory, disk and cooler are on, the camera moves to the case.
   "How do I put parts here?": a click on a card takes the part into the hand (a tag follows the pointer), a click on its place puts it
   there (dragging still works; Esc or a second click cancels); the intro says so.
+- [x] The shared loading card (sign-in, admin, homework): its five study icons sat in one clump in the middle (their spin replaced
+  their placement); each is now placed around the ring and keeps orbiting it (`app/web/common.js`).
 
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
