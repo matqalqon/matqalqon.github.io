@@ -456,6 +456,10 @@ YOT:
 - [x] Home page subject icons: 3D renders of the project's own models (a z = sin x cos y surface, the DNA model, the Kalon minaret,
   the compass, the assembled PC) instead of emoji (`tools/icon/subjects.py` -> `app/subject_icons.js`, `app/icons/`).
 - [x] PR #89 was red (a dental check expected the old drawn thumbnails): the check now accepts the 3D stills, which hold still too.
+- [x] One of two CI runs on main failed "biology: no label runs past the drawing" (passed in the other run, same commit): the check
+  now waits up to 5 s for the camera to settle, then measures as before.
+- [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
+  (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).

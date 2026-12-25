@@ -825,6 +825,9 @@ async def biology(b):
     await pg.wait_for_function("window.MQDRAW && MQDRAW.plant && MQDRAW.plant.cur === 'real:cell' && document.querySelectorAll('#stg .pl').length >= 6", timeout=90000)
     rl = await pg.evaluate("[...document.querySelectorAll('#stg .pl')].map(e => e.textContent)")
     check('biology: the drawing opens on the real 3D plant cell, its labels pinned to its parts (owner: "real plants, not generated")', 'Xloroplast' in rl and 'Yadrocha' in rl and 'Oliver' in await pg.inner_text('#stg .crd'), str(rl))
+    # the labels follow the camera while it settles on the model: wait (up to 5 s) until every label is inside, then measure
+    try: await pg.wait_for_function("(() => { const s = document.querySelector('#stg').getBoundingClientRect(); return [...document.querySelectorAll('#stg .pl')].every(e => { const r = e.getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1 && r.top >= s.top - 1 && r.bottom <= s.bottom + 1; }); })()", timeout=5000)
+    except Exception: pass
     w = await pg.evaluate("(() => { const s = document.querySelector('#stg').getBoundingClientRect(); return [...document.querySelectorAll('#stg .pl')].every(e => { const r = e.getBoundingClientRect(); return r.left >= s.left - 1 && r.right <= s.right + 1 && r.top >= s.top - 1 && r.bottom <= s.bottom + 1; }); })()")
     check('biology: no label runs past the drawing (owner photo, 2026-12-22)', w)
     await pg.click('#stg [data-pv="sx"]'); await pg.wait_for_function("MQDRAW.plant.cur === 'cell'", timeout=60000); await pg.wait_for_timeout(400)
