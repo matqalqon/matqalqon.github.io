@@ -550,8 +550,8 @@ function setGlow(kind, id) {
 const RC = new THREE.Raycaster(), PT = new THREE.Vector2();
 function shown(o) { for (let p = o; p; p = p.parent) { if (p.visible === false) return false; if (p === SC) return true; } return false; }
 function pickAt(cx, cy, list) { const b = R.domElement.getBoundingClientRect(); PT.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1); RC.setFromCamera(PT, CAM); return RC.intersectObjects(list, true).filter(h => h.object.isMesh); }
-function zoneHits(cx, cy, part) {
-  const list = W.hit.filter(b => { const z = W.zones[b.userData.zone]; if (!shown(b.parent)) return false; if (!z.need()) return false; return part ? (z.accepts.includes(part)) : z.click; });
+function zoneHits(cx, cy, part, any) {
+  const list = W.hit.filter(b => { const z = W.zones[b.userData.zone]; if (!shown(b.parent)) return false; if (!any && !z.need()) return false; return part ? (z.accepts.includes(part)) : z.click; });
   const r = R.domElement.getBoundingClientRect(), sd = z => { const p = zw(z).project(CAM); return Math.hypot(r.left + (p.x + 1) / 2 * r.width - cx, r.top + (1 - p.y) / 2 * r.height - cy); };
   return [...new Set(pickAt(cx, cy, list).map(h => h.object.userData.zone).filter(Boolean))].sort((a, b) => sd(a) - sd(b));
 }
@@ -699,15 +699,24 @@ function tryClick(cx, cy) {
   return false;
 }
 // drop a dragged part: in the lesson only an action that is due is accepted; in the test anywhere it fits
+// the right place, not ready yet (owner, 2026-12-25: the processor over its socket said only "Not here"): say what is missing
+function notReady(part, cx, cy) {
+  const z = zoneHits(cx, cy, part, true)[0]; if (!z) return null;
+  if (z === 'socket') return U('nr_socket'); if (z === 'cpu') return U('nr_cpu'); if (z === 'm2') return U('nr_m2');
+  if (['tray', 'case', 'bay', 'side'].includes(z) && has('glass')) return U('nr_glass');
+  if (z === 'fanhdr') return U('nr_cool'); if (['atx24', 'eps', 'gpupwr'].includes(z) && !has('psu')) return U('nr_psu');
+  if (/^(pcie|atx24|eps|fpanel|usb|hdaudio|sysfan|gpupwr)/.test(z) && !inCase()) return U('nr_case');
+  return U('nr_any');
+}
 function tryPlace(part, cx, cy) {
   const zs = zoneHits(cx, cy, part);
   if (S.mode === 'learn') {
     for (const z of zs) if (lessonTry('place:' + part + '@' + z)) return true;
-    toast(U('wrongspot') + (S.hints ? ' — ' + hintText() : ''), true); return false;
+    const nr = !zs.length && notReady(part, cx, cy); toast(nr || (U('wrongspot') + (S.hints ? ' — ' + hintText() : '')), true); return false;
   }
   if (S.mode !== 'test') return false;
   const z = left(part) > 0 && zs.find(z => z === 'cpu' ? !has(part) : !occupied(z));
-  if (!z) { toast(U('wrongspot'), true); return false; }
+  if (!z) { toast((!zs.length && notReady(part, cx, cy)) || U('wrongspot'), true); return false; }
   place(part, z); renderParts();
   if (!S.tCase && ['cpu', 'ssd', 'cool', 'cfan'].every(has) && ST.ram.length === 2) { S.tCase = true; toast(U('tocase')); setTimeout(() => fly(W.parts.case, 90), 700); }
   return true;
@@ -747,15 +756,43 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { S.card = null; hold
 // the part in the hand: a tag follows the pointer; over the scene its place lights up (in the lesson, when hints are on)
 let HOLD = null;
 function holdPart(p, e) {
-  S.hold = p || null; if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null;
+  S.hold = p || null; if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
   if (p) { HOLD = document.createElement('div'); HOLD.className = 'lb tag hold'; Object.assign(HOLD.style, { position: 'fixed', zIndex: 60, pointerEvents: 'none', borderLeftColor: HL[p] || '#888' });
-    HOLD.innerHTML = `<b><span class="dot" style="background:${HL[p] || '#888'}"></span>${esc(PART[p].ic + ' ' + tx(PART[p].name))}</b>`; document.body.appendChild(HOLD);
+    HOLD.innerHTML = `<small>✋ ${esc(U('inhand'))}</small><b><span class="dot" style="background:${HL[p] || '#888'}"></span>${esc(tx(PART[p].name))}</b>`; document.body.appendChild(HOLD);
+    handMake(p);
+    document.body.classList.add('holding');
     if (e) { HOLD.style.left = e.clientX + 'px'; HOLD.style.top = e.clientY + 'px'; }
     toast(PART[p].ic + ' ' + tx(PART[p].name) + ' ' + U('hold')); }
   syncCase(); renderParts(); need();
 }
+// the part in the hand is its real 3D model (owner, 2026-12-25: "not a picture, I want a real 3D model"): a copy of the part, turned
+// as it will sit, hovers just above whatever the pointer is over and follows it; it never takes the clicks
+let HAND = null; const HQ = new THREE.Quaternion();
+function handMake(p) {
+  handDrop(); const src = pvSource(p); if (!src) return; SC.updateMatrixWorld(true);
+  const zid = Object.keys(W.zones).find(k => W.zones[k].accepts.includes(p)), par = zid && W.zones[zid].parent || src.parent || SC;
+  const c = src.clone(true); c.position.set(0, 0, 0);
+  c.traverse(m => { m.visible = !(m.userData.zone || m.userData.feat); m.userData.noPick = true; m.raycast = () => {};
+    if (m.isMesh && m.material) { m.material = [].concat(m.material).map(x => { const y = x.clone(); if (y.emissive) y.emissive.set('#000000'); return y; }); if (m.material.length === 1) m.material = m.material[0]; } });
+  par.updateMatrixWorld(true); const pq = new THREE.Quaternion(); par.matrixWorld.decompose(V(), pq, V()); HQ.copy(pq).multiply(src.quaternion);
+  const ps = V(); par.matrixWorld.decompose(V(), new THREE.Quaternion(), ps);
+  HAND = new THREE.Group(); HAND.add(c); HAND.quaternion.copy(HQ); HAND.scale.copy(ps).multiply(src.scale); c.scale.set(1, 1, 1);
+  const bb = new THREE.Box3().setFromObject(c); c.position.sub(bb.getCenter(V())); HAND.userData.r = bb.getBoundingSphere(new THREE.Sphere()).radius * Math.max(ps.x, ps.y, ps.z) * Math.max(src.scale.x, src.scale.y, src.scale.z);
+  HAND.visible = false; HAND.userData.noPick = true; SC.add(HAND); need();
+}
+function handDrop() { if (HAND) { SC.remove(HAND); HAND = null; need(); } }
+function handMove(cx, cy) {
+  if (!HAND) return; const objs = SC.children.filter(o => o !== HAND && o.isObject3D);
+  const h = pickAt(cx, cy, objs).find(h => h.object.isMesh && shown(h.object) && !h.object.userData.zone && !h.object.userData.feat && !h.object.userData.noPick);
+  const toCam = CAM.position.clone().sub(h ? h.point : CT.target).normalize();
+  let at; if (h) at = h.point.clone().addScaledVector(toCam, HAND.userData.r * .8 + 1.2);
+  else { const b = R.domElement.getBoundingClientRect(); PT.set((cx - b.left) / b.width * 2 - 1, -(cy - b.top) / b.height * 2 + 1); RC.setFromCamera(PT, CAM);
+    at = RC.ray.at(CAM.position.distanceTo(CT.target) * .8, V()); }
+  HAND.position.copy(at); HAND.visible = true; need();
+}
 addEventListener('pointermove', e => { if (!HOLD) return; HOLD.style.left = e.clientX + 'px'; HOLD.style.top = (e.clientY - 6) + 'px';
-  const b = R.domElement.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) return;
+  const b = R.domElement.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) { if (HAND) { HAND.visible = false; need(); } return; }
+  handMove(e.clientX, e.clientY);
   const zs = zoneHits(e.clientX, e.clientY, S.hold), z = (S.mode === 'learn' && S.hints) ? zs[0] || null : null; if (z !== DZ) { DZ = z; need(); } });
 
 // ---------- rendering the panels ----------
@@ -828,7 +865,7 @@ $('sReset').onclick = () => { S.prog = {}; S.hist = []; S.done = new Set(); S.st
 function renderTabs() { $('tabs').innerHTML = [['ov', 'what'], ['sp', 'specs'], ['log', 'log']].map(([k, l]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}">${esc(U(l))}</button>`).join(''); }
 function renderTab() {
   const el = $('tab');
-  if (S.tab === 'log') { el.innerHTML = `<div id="log">${S.log.map(([s, c]) => `<div class="${c}">${esc(s)}</div>`).join('') || '<span class="mu">&gt; _</span>'}</div>`; el.scrollTop = el.scrollHeight; return; }
+  if (S.tab === 'log') { el.innerHTML = `<div id="log">${S.log.map(([s, c]) => `<div class="${c}">${esc(typeof s === 'function' ? s() : s)}</div>`).join('') || '<span class="mu">&gt; _</span>'}</div>`; el.scrollTop = el.scrollHeight; return; }
   const p = PART[S.sel] || PART.mb;
   if (S.tab === 'ov') { el.innerHTML = `<h3>${p.ic} ${esc(tx(p.name))}</h3><div class="md">${esc(tx(p.model))}</div>`
     + `<div class="price"><b>${p.price ? money(p.price) : '—'}</b><span>${esc(p.price ? (p.p0 ? U('launch') : U('approx')) : U('free'))}</span></div><p>${esc(tx(p.what))}</p>`
@@ -853,18 +890,20 @@ function pvInit() {
     ct.update(); PV.fx.render(sc, cam); };
   tick();
 }
+// a flat part (the processor, a disk, a memory stick) is seen face-on and a little from the side, never edge-on
+function pvDir(bb) { const s = bb.getSize(V()), a = ['x', 'y', 'z'].sort((p, q) => s[p] - s[q])[0], d = V(.5, .42, .5); d[a] = s[a] < .5 * Math.max(s.x, s.y, s.z) ? 1.25 : .9; return d.normalize(); }
 function pvSource(id) { const o = W.parts[id]; if (o) return [].concat(o)[0]; if (CAB[id]) return CAB[id][0]; return null; }
 function pvShow(id) {
   const box = $('pv'); if (!id || !box) { if (PV.obj) { PV.sc.remove(PV.obj); PV.obj = null; PV.id = null; } return; }
   if (!PV.r) pvInit(); box.appendChild(PV.r.domElement);
   if (PV.id === id && PV.obj) return; if (PV.obj) PV.sc.remove(PV.obj);
-  const src = pvSource(id); PV.id = id; PV.obj = null; if (!src) { box.parentElement.style.display = 'none'; return; } box.parentElement.style.display = '';
+  const src = pvSource(id); PV.id = id; PV.obj = null; const wrap = box.closest('.pvw'); if (!src) { if (wrap) wrap.style.display = 'none'; return; } if (wrap) wrap.style.display = '';
   SC.updateMatrixWorld(true); const c = src.clone(true), q = new THREE.Quaternion(); src.matrixWorld.decompose(V(), q, V());
   c.position.set(0, 0, 0); c.quaternion.copy(q); c.scale.setScalar(src.matrixWorld.getMaxScaleOnAxis() / (c.parent ? 1 : 1) || 1); c.visible = true;
   c.traverse(m => { m.visible = !(m.userData.zone || m.userData.feat); if (m.isMesh && m.material) { m.material = m.material.clone(); if (m.material.emissive && !W.rgb.includes(m.material)) { m.material.emissive.set('#000000'); } if (m.material.transparent && m.material.opacity < .5 && !m.userData.keepMat) { m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; } } });
   const g = new THREE.Group(); g.add(c); g.updateMatrixWorld(true); const bb = new THREE.Box3(); c.traverse(m => { if (m.isMesh && m.visible) bb.expandByObject(m); });
   const ctr = bb.getCenter(V()), rad = bb.getBoundingSphere(new THREE.Sphere()).radius || 1; c.position.sub(ctr); g.scale.setScalar(1 / rad);
-  PV.sc.add(g); PV.obj = g; PV.cam.position.set(1.7, 1.25, 2.6).normalize().multiplyScalar(3.4); PV.ct.target.set(0, 0, 0); PV.ct.minDistance = 1.4; PV.ct.maxDistance = 7; PV.ct.update();
+  PV.sc.add(g); PV.obj = g; PV.cam.position.copy(pvDir(bb)).multiplyScalar(4.1); PV.ct.target.set(0, 0, 0); PV.ct.minDistance = 1.4; PV.ct.maxDistance = 7; PV.ct.update();
 }
 function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); renderTabs(); renderTab(); renderVc(); labels(); resize(); }
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
@@ -885,7 +924,7 @@ function setMode(m) {
   if (m === 'learn') { lessonWorld(); log('[..] ' + tx(curStep().t), 'mu'); renderAll(); return focusAct(true); }
   resetWorld();
   if (m === 'explore') { setGlass(false, true); allActs().forEach(a => act(a, true)); S.log.length = 0; boot(true); S.sel = 'mb'; S.tab = 'ov'; renderAll(); fly(W.parts.case, 96, true); return; }
-  if (m === 'test') { S.tab = 'log'; log('> ' + U('tintro'), 'mu'); }
+  if (m === 'test') { S.tab = 'log'; log(() => '> ' + U('tintro'), 'mu'); }
   S.tCase = false; holdPart(null); renderAll(); if (m === 'test') fly(W.parts.mb, 74, true);
 }
 function complete() {

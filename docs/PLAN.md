@@ -478,6 +478,11 @@ YOT:
 - [x] The test: opens on the motherboard; when the processor, memory, disk and cooler are on, the camera moves to the case.
   "How do I put parts here?": a click on a card takes the part into the hand (a tag follows the pointer), a click on its place puts it
   there (dragging still works; Esc or a second click cancels); the intro says so.
+- [x] Test, "I need to see that I picked the processor; on its place it says Не сюда": the part in the hand is now its real 3D model
+  (owner: "not a picture, a real 3D model"), turned as it will sit, hovering just above whatever the pointer is over, with a small
+  "✋ In your hand" tag; the test's intro in the system log follows the language; a click on the right place that is not ready yet says what is
+  missing (the socket: "first lift the processor lock lever"; the disk slot, the case, the cables likewise) instead of "Not here".
+- [x] The 3D view showed flat parts edge-on (the processor as a thin line): it now looks across the part's thin side.
 - [x] The shared loading card (sign-in, admin, homework): its five study icons sat in one clump in the middle (their spin replaced
   their placement); each is now placed around the ring and keeps orbiting it (`app/web/common.js`).
 
