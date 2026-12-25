@@ -69,7 +69,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 #steps p{margin:0;flex:1;font-size:14px;line-height:1.4}
 #steps button{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:10px;padding:5px 9px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;z-index:1}
-#load i{width:34px;height:34px;border-radius:50%;border:3px solid var(--acc2);border-top-color:var(--acc);animation:sp 1s linear infinite;display:block;margin:0 auto 8px}
+#load>div>i{width:34px;height:34px;border-radius:50%;border:3px solid var(--acc2);border-top-color:var(--acc);animation:sp 1s linear infinite;display:block;margin:0 auto 8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 #credit{position:absolute;right:14px;bottom:8px;font-size:11px;color:var(--mut);z-index:2}#credit a{color:var(--mut)}
 #nogl{position:absolute;inset:0;display:none;place-items:center;padding:30px;text-align:center;color:var(--mut)}
@@ -134,6 +134,7 @@ header .tg{border:1px solid var(--line);background:#fff;border-radius:10px;width
   <aside id="lib" class="panel"><h4><span id="libT"></span><button id="favF" title="♥">♥</button></h4><input id="q" type="search" autocomplete="off"><div id="list"></div></aside>
   <main id="stage">
     <div id="load"><div><i></i><span id="loadT">3D…</span></div></div>
+    <script>if (window.MQLOAD) { MQLOAD.mount(document.getElementById('load'), 'organs'); document.querySelector('#load .mql b').id = 'loadT'; }</script>
     <div id="dots"></div><div id="pop"></div>
     <div id="tools"></div><div id="cut"><input id="cutR" type="range" min="-100" max="100" value="0"></div>
     <div id="note"><button id="noteX">✕</button><b id="noteT"></b><span id="noteB"></span></div>

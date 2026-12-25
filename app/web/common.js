@@ -26,6 +26,7 @@ function toast(msg, bad) {
 // each icon is placed with left/top, because its own upright-keeping spin animation replaces any transform (2026-12-25: they sat in one clump)
 const LOADW = { uz: 'Yuklanmoqda…', ru: 'Загрузка…', en: 'Loading…' };
 function spinner() {
+  if (window.MQLOAD) return MQLOAD.html('acct');   // the pages' own loading drawing (app/web/loader.js)
   if (!document.getElementById('mqSpinCss')) { const st = document.createElement('style'); st.id = 'mqSpinCss';
     st.textContent = '.mqspin{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 10px;color:#6b7686;font-size:14px}.mqspin .rg{position:relative;width:96px;height:96px;animation:mqrot 2.4s linear infinite}'
       + '.mqspin .rg::before{content:"";position:absolute;inset:14px;border-radius:50%;border:4px solid #e6ebf0;border-top-color:#19c29f;animation:mqrot 1s linear infinite reverse}'

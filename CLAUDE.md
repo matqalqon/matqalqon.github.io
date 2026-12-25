@@ -62,7 +62,7 @@ app/             runs in the browser
   account.js     website accounts (Supabase): account chip, sign-in gate, teacher mode by role, live locks, progress sync
   shell.html     layout and CSS of the 3-column explorer (replaces the quiz page's home screen)
   quiz/template.html  the first version (quiz game): lesson player, AI sheet, I18N; the base page of the build
-  web/           login.html (Google sign-in / profile), admin.html (students, topics, homework, settings), homework.html + hw.js + sw.js (homework), common.js, check.html (screen check for touch boards), guard.js (old-browser bar on every page)
+  web/           login.html (Google sign-in / profile), admin.html (students, topics, homework, settings), homework.html + hw.js + sw.js (homework), common.js, loader.js (each subject's loading screen), check.html (screen check for touch boards), guard.js (old-browser bar on every page)
   bio/           body.html + body.js: the 3D human body (BodyParts3D anatomy, realistic Sketchfab close-ups in models/detail/ with the chosen part lit, organ and specialist cards, 🎬 tour); organs.html + organs.js: the 3D organ library; dental.html: the dentistry section; biology.html + plant_stage.js: the course explorer
   physics/       physics.html + phys_stage.js (the textbook-on-a-desk stage) + apps_mech/heat/elec/waves/quant.js (the apparatus, one per lecture)
   computer/      pc.html + pc.js: the 3D PC builder (Computer literacy); models/ (CC BY parts)

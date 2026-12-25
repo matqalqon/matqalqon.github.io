@@ -446,7 +446,7 @@ function renderInfo() {
 function render() {
   document.title = 'MatQalqon — ' + (ST.f ? tx(BY[ST.f].t) + ' · ' : '') + u('sub');
   $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND; $('libT').textContent = `${u('lib')} · ${LIB.length}`; $('q').placeholder = u('q');
-  $('bodyA').textContent = '🧍 ' + u('body'); $('tgL').title = u('tgL'); $('tgR').title = u('tgR'); $('loadT').textContent = u('load');
+  $('bodyA').textContent = '🧍 ' + u('body'); $('tgL').title = u('tgL'); $('tgR').title = u('tgR'); if ($('loadT')) $('loadT').textContent = u('load');
   if ($('note')) { $('noteT').textContent = '📌 ' + u('noteT'); $('noteB').textContent = u('noteB'); }
   renderList(); renderTools(); renderInfo(); renderDots();
   if (ST.part) pickPart(ST.part, false);
