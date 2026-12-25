@@ -286,7 +286,11 @@ async function build() {
   feat('usb3', BOARD, bl(238, 182, 6), [1.2, 2.6, 1]); feat('usbc', BOARD, bl(238, 150, 6), [1.2, 1.6, 1]); feat('hdaudio', BOARD, bl(45, 293, 6), [2, 1.2, 1]);
   feat('usb2', BOARD, bl(128, 293, 6), [2, 1.2, 1]); feat('sata', BOARD, bl(238, 228, 6), [1.4, 4.6, 1.4]);
   feat('vrm', BOARD, bl(30, 70, 14), [4.2, 9, 2.6]); feat('vrm', BOARD, bl(80, 18, 14), [6, 3, 2.6]); feat('chipset', BOARD, bl(196, 214, 8), [6.4, 6, 1.2]); feat('cmos', BOARD, bl(160, 201, 6.5), [2.1, 2.1, .8]);
-  feat('io_wifi', BOARD, bl(4, 22, 16), [1.6, 2.6, 2.6]); feat('io_video', BOARD, bl(4, 52, 16), [1.6, 3.2, 2.6]); feat('io_usb', BOARD, bl(4, 95, 16), [1.6, 5, 2.6]); feat('io_audio', BOARD, bl(4, 138, 16), [1.6, 2.6, 2.6]);
+  // the rear ports, one box each, measured on the board model (owner, 2026-12-25: every port explained on its own)
+  feat('io_wifi', BOARD, bl(4, 24.5, 19), [1.6, .8, 2.9]); feat('io_usbc', BOARD, bl(4, 36.6, 5.4), [1.6, 1.1, .55]); feat('io_usbred', BOARD, bl(4, 36, 13.8), [1.6, 1.1, .65]);
+  feat('io_hdmi', BOARD, bl(4, 59.6, 7.4), [1.6, 1.95, .75]); feat('io_dp', BOARD, bl(4, 81, 7.4), [1.6, 1.95, .75]); feat('io_dvi', BOARD, bl(4, 69, 22), [1.6, 3.7, 1.15]);
+  feat('io_usb2', BOARD, bl(4, 96, 10.2), [1.6, 1.1, 1.3]); feat('io_usb3', BOARD, bl(4, 114.4, 10.2), [1.6, 1.1, 1.3]); feat('io_lan', BOARD, bl(4, 115, 24), [1.6, 1.05, .95]);
+  [['io_opt', 131, 8], ['io_black', 131, 18], ['io_orange', 131, 28], ['io_pink', 142, 8], ['io_green', 142, 18], ['io_blue', 142, 28]].forEach(([k, v, h]) => feat(k, BOARD, bl(4, v, h), [1.6, .95, .95]));
   feat('f_pwr', CASE, PWR.position.clone(), [2.2, .8, 2.2]); feat('f_reset', CASE, V(18.5, 45, 6), [1.2, .7, 1.2]); feat('f_usbc', CASE, V(18.5, 45, 1.1), [1, .7, 1.3]);
   feat('f_usba', CASE, V(18.5, 45, -1.8), [1.1, .7, 3.4]); feat('f_audio', CASE, V(18.5, 45, -5.3), [1.2, .7, 2.6]);
   feat('f_fans', CASE, V(21.6, 23, 0), [1, 36, 21]); feat('f_slots', CASE, V(-21.2, 15.8, -3.6), [.8, 15.6, 11.4]);
@@ -391,7 +395,10 @@ function cable(p, quick) {
   if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; col = '#24272c'; }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
-  const tube = pts => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 120, r, 10, false);
+  // the curve may swing out between its points; a cable in the case never goes through the solid side panel (z = -12.5)
+  const tube = pts => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    if (parent === SC && p !== 'ac') { const g = c.getPoint.bind(c); c.getPoint = (t, o) => { const v = g(t, o); v.z = Math.max(v.z, -12.15 + r); return v; }; }
+    return new THREE.TubeGeometry(c, 120, r, 10, false); };
   // until the cables are tied, the power cables hang loose in front of the board; tidying swaps them for the routed path
   const geo = tube(loose && !ST.tidy ? loose : pts);
   const m = new THREE.Mesh(geo, toonC(col)); m.castShadow = true; parent.add(m); m.userData.pid = p;
@@ -457,11 +464,11 @@ function post(show) {
   const r = Object.fromEntries(results().map(x => [x.id, x.ok]));
   const L = [['[POST] ' + tx({ uz: 'Quvvat tugmasi bosildi', ru: 'Нажата кнопка питания', en: 'Power button pressed' }), 'mu']];
   const fatal = !(r.ac && r.psu && r.c24 && r.cfp && r.mb);
-  if (!r.ac || !r.psu) L.push(['[ERROR] ' + tx({ uz: "Quvvat yo'q: BP, tarmoq kabeli yoki BP tugmasi", ru: 'Нет питания: БП, сетевой кабель или тумблер', en: 'No power: PSU, mains cable or PSU switch' }), 'er']);
-  else if (!r.cfp) L.push(['[ERROR] ' + tx({ uz: "Yoqish tugmasi plataga ulanmagan (F_PANEL)", ru: 'Кнопка не подключена к плате (F_PANEL)', en: 'Power button not wired to the board (F_PANEL)' }), 'er']);
-  else if (!r.c24 || !r.mb) L.push(['[ERROR] ' + tx({ uz: "Platada quvvat yo'q (24-pin)", ru: 'Нет питания платы (24-pin)', en: 'No power to the board (24-pin)' }), 'er']);
+  if (!r.ac || !r.psu) L.push(['[ERROR] ' + tx({ uz: "Tok yo'q: blok pitaniya, rozetka simi yoki uning tugmasi", ru: 'Нет тока: блок питания, сетевой провод или тумблер', en: 'No power: the power supply, the wall cable or its switch' }), 'er']);
+  else if (!r.cfp) L.push(['[ERROR] ' + tx({ uz: "Yoqish tugmasi plataga ulanmagan (korpus tugmalari simlari)", ru: 'Кнопка не подключена к плате (провода кнопок корпуса)', en: 'The power button is not wired to the board (case button wires)' }), 'er']);
+  else if (!r.c24 || !r.mb) L.push(['[ERROR] ' + tx({ uz: "Plataga tok kelmayapti (plataning tok simi)", ru: 'Плата без тока (провод питания платы)', en: "No power to the board (the board's power wire)" }), 'er']);
   else {
-    L.push([r.stand ? '[OK] ' + tx({ uz: 'Plata stoykalarda', ru: 'Плата на стойках', en: 'Board on standoffs' }) : '[ERROR] ' + tx({ uz: 'Qisqa tutashuv! Plata korpusga tegmoqda', ru: 'Короткое замыкание! Плата касается корпуса', en: 'Short circuit! The board touches the case' }), r.stand ? 'ok' : 'er']);
+    L.push([r.stand ? '[OK] ' + tx({ uz: 'Plata oyoqchalarda', ru: 'Плата на ножках', en: 'Board on its feet' }) : '[ERROR] ' + tx({ uz: 'Qisqa tutashuv! Plata korpusga tegmoqda', ru: 'Короткое замыкание! Плата касается корпуса', en: 'Short circuit! The board touches the case' }), r.stand ? 'ok' : 'er']);
     L.push([r.c8 && r.cpu ? '[OK] CPU: Intel Core Ultra 9 285K' : '[ERROR] CPU: ' + tx({ uz: 'topilmadi yoki quvvatsiz', ru: 'не найден или без питания', en: 'not found or unpowered' }), r.c8 && r.cpu ? 'ok' : 'er']);
     L.push([r.cfan ? '[OK] CPU_FAN: 1450 RPM' : '[ERROR] CPU_FAN not detected', r.cfan ? 'ok' : 'er']);
     L.push([r.cool && r.paste && r.mount ? '[OK] CPU ' + tx({ uz: 'harorati', ru: 'температура', en: 'temperature' }) + ': 38 °C' : '[WARN] CPU ' + tx({ uz: 'harorati', ru: 'температура', en: 'temperature' }) + ': 98 °C — THERMAL SHUTDOWN', r.cool && r.paste && r.mount ? 'ok' : 'er']);
@@ -536,7 +543,8 @@ function thingAt(cx, cy) {
   for (const k of Object.keys(CAB)) CAB[k].slice(0, 2).forEach(m => shown(m) && objs.push(m));
   const fb = W.feat.filter(b => shown(b.parent) && !(b.parent === CASE && !CASE.visible));
   const hits = pickAt(cx, cy, objs.concat(fb)).filter(h => h.object.isMesh && !h.object.userData.noPick && shown(h.object) && !(h.object.userData.zone));
-  if (!hits.length) return null;
+  // in x-ray the case lets the pointer through to the parts; where nothing else is under the pointer, the case itself answers
+  if (!hits.length) { if (S.xray && shown(W.parts.case) && pickAt(cx, cy, [W.parts.case]).some(h => !h.object.userData.noPick)) { const h = pickAt(cx, cy, [W.parts.case]).find(h => !h.object.userData.noPick); return { kind: 'part', id: 'case', at: h.point }; } return null; }
   const pidOf = o => { for (let p = o; p; p = p.parent) if (p.userData.pid) return p.userData.pid; return null; };
   const h0 = hits[0];
   if (h0.object.userData.feat) return { kind: 'feat', id: h0.object.userData.feat, at: h0.point };

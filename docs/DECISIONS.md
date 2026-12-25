@@ -522,3 +522,13 @@ The constraints behind most choices:
 - **Expected result:** students learn where each part goes and why, then build one alone; any order is allowed in the test, and
   mistakes are only shown at the end.
 
+
+## Home page subject icons rendered from the project's 3D models (2026-12-25)
+- **What:** `tools/icon/subjects.py` renders the five subject icons with three.js in headless Chromium (the same models the pages use:
+  a formula surface for maths, the DNA model, the Kalon minaret, the compass, the PC builder's assembled computer) and writes
+  `app/subject_icons.js` (WebP data URLs, about 55 KB in all) and `app/icons/*.png`.
+- **Why:** the owner found the emoji icons "very simple and amateur" and asked for 3D models. Rendering our own CC BY models keeps the
+  credits already in place and the home page one file (the icons are inlined by `build/build_site.py`).
+- **Alternatives:** icon fonts or stock icon packs (not 3D, and licences to check); live three.js scenes in each card (five WebGL
+  contexts on the home page, slow on phones).
+- **Expected result:** sharp 3D icons on 2x and 3x screens with no extra request; re-run the tool when a model changes.

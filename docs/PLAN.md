@@ -443,6 +443,20 @@ YOT:
 - ✅ Checked in the browser: all 10 lessons played through, the test built in full scores 18/18. `tests/check_pc.py` in CI.
 - [ ] Next: the owner's review; phone layout check; smaller textures if loading is slow (about 9 MB of models).
 
+### Work queue (2026-12-25, the teacher's batch 14: 8 photos of the PC builder, and the subject icons)
+- [x] Lesson step 1 "too much info": every step's text and hints cut to the essentials, in everyday words (`content/computer/pc.py`).
+- [x] Hover texts not understood ("PCIe x16 (pastki, x4)", "Sokket LGA 1851", "24-pin ATX kabel", "Ona plataning asosiy quvvati"):
+  every name and text rewritten for beginners, without trade names; each says what the thing does ("Bu sim butun ona platani tok bilan
+  ta'minlaydi"), in uz/ru/en; the checks and the system log too.
+- [x] The things "hanging" on the case side: cables swung through the solid side panel between their points; the curve is now kept inside.
+- [x] The rear ports: the Wi-Fi box was too big and three ports shared one box; now one box per port, measured on the model (2 gold
+  Wi-Fi antenna sockets, USB-C, red USB, HDMI, DisplayPort, DVI, black USB x2, blue USB x2, the internet socket, optical out and the
+  five audio jacks), each with its own text.
+- [x] The case answers the pointer in the see-through view too (where nothing inside is under the pointer).
+- [x] Home page subject icons: 3D renders of the project's own models (a z = sin x cos y surface, the DNA model, the Kalon minaret,
+  the compass, the assembled PC) instead of emoji (`tools/icon/subjects.py` -> `app/subject_icons.js`, `app/icons/`).
+- [x] PR #89 was red (a dental check expected the old drawn thumbnails): the check now accepts the 3D stills, which hold still too.
+
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
 - [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each
