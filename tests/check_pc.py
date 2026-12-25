@@ -11,16 +11,26 @@ def tri(v, where):
         return
     if isinstance(v, (list, tuple)): [tri(x, f'{where}[{i}]') for i, x in enumerate(v)]
     elif isinstance(v, dict): [tri(x, f'{where}.{k}') for k, x in v.items()]
-for n in ('PARTS', 'STEPS', 'CHECKS', 'UI', 'ZONES'): tri(getattr(PC, n), n)
+for n in ('PARTS', 'STEPS', 'CHECKS', 'UI', 'ZONES', 'FEAT'): tri(getattr(PC, n), n)
 ids = {p['id'] for p in PC.PARTS}
 for p in PC.PARTS:
     if not isinstance(p.get('price'), (int, float)) or p['price'] < 0: fails.append('price ' + p['id'])
+CLICKS = {'lever', 'm2screw', 'panel', 'psuscrew', 'mbscrew', 'cover0', 'cover1', 'gpuscrew', 'tidy', 'psusw', 'power'}
+seen = set()
 for s in PC.STEPS:
+    for r in s.get('req', []):
+        if r not in seen: fails.append(f"{s['id']}: needs {r}, which is not an earlier step")
+    seen.add(s['id'])
+    if not s['acts']: fails.append(f"{s['id']}: no actions")
+    for a in s['acts']:
+        if a.startswith('click:') and a[6:] not in CLICKS: fails.append(f"{s['id']}: unknown click {a}")
+        if not (a == 'look' or a.startswith('click:') or a.startswith('place:')): fails.append(f"{s['id']}: bad action {a}")
+    if s['acts'] != ['look'] and len(s['how']) < 1: fails.append(f"{s['id']}: no hints")
     for a in s['acts']:
         if a.startswith('place:'):
             part, zone = a[6:].split('@')
             if part not in ids: fails.append(f"{s['id']}: unknown part {part}")
             if zone not in PC.ZONES and zone not in ('cpu',): fails.append(f"{s['id']}: unknown zone {zone}")
-print(len(PC.PARTS), 'parts,', len(PC.STEPS), 'lessons,', len(PC.CHECKS), 'checks')
+print(len(PC.PARTS), 'parts,', len(PC.STEPS), 'lessons,', len(PC.CHECKS), 'checks,', len(PC.FEAT), 'features')
 for f in fails: print('FAIL', f)
 print(len(fails), 'failed'); sys.exit(1 if fails else 0)

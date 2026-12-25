@@ -2291,6 +2291,9 @@
   // small flag in the board's corner, inside the view.
   STY.bars.board = sc => {
     const s = stage('#eef4f9', 0, 0); s.fog = null; s.background = skyTex('#f4f8fc', '#d6e4f0', '#e8f0f7'); dim(s, 1, 1.5);
+    // a percentage (unit '%') runs on 0 … 100 %; a count (owner 2026-12-25: 130 states drawn as 130 %) on 0 … a round top above the largest
+    const pct = /%/.test(tx(sc.unit) || '%'), mxv = Math.max(...sc.data.map(d => d[1])), raw = mxv * 1.08 / 4, p10 = Math.pow(10, Math.floor(Math.log10(raw))),
+      TOP = pct ? 100 : 4 * p10 * [1, 2, 2.5, 4, 5, 8, 10].find(m => m * p10 >= raw);   // four even steps: 130 → 0, 40, 80, 120, 160
     const n = sc.data.length, BW = 34, RH = 4.4, BH = 7 + n * RH, C = ['#0099b5', '#1eb53a', '#d4a017', '#ce1126'], X0 = -6, BL = 15;
     const fl = new THREE.Mesh(new THREE.CircleGeometry(60, 96), mat('#dfe7ee', { roughness: .4 })); fl.rotation.x = -PI / 2; fl.receiveShadow = true; s.add(fl);
     const boardT = canvasTex(2040, Math.round(2040 * BH / BW), (g, w, h) => { const u = w / BW, Y = y => (BH - y) * u;
@@ -2298,7 +2301,8 @@
       g.fillStyle = '#ffffff'; g.textAlign = 'left'; fit(g, sc.date ? tx(sc.date) : '', w * .55, 1.9 * u, 900); g.fillText(sc.date ? tx(sc.date) : '', 7.4 * u, 2.45 * u);
       // the scale: 0 … 100 %
       g.textAlign = 'center'; g.font = `600 ${Math.round(.75 * u)}px ${FONT}`;
-      for (let k = 0; k <= 4; k++) { const x = (BW / 2 + X0 + BL * k / 4) * u; g.fillStyle = 'rgba(11,79,138,.12)'; g.fillRect(x - 2, 4.6 * u, 4, h - 6.2 * u); g.fillStyle = '#6b7a88'; g.fillText(sc.rank ? String(k === 4 ? 1 : Math.round(sc.rank - sc.rank * k / 4) || 1) : k * 25 + '%', x, h - .5 * u); }
+      for (let k = 0; k <= 4; k++) { const x = (BW / 2 + X0 + BL * k / 4) * u; g.fillStyle = 'rgba(11,79,138,.12)'; g.fillRect(x - 2, 4.6 * u, 4, h - 6.2 * u); g.fillStyle = '#6b7a88'; g.fillText(sc.rank ? String(k === 4 ? 1 : Math.round(sc.rank - sc.rank * k / 4) || 1) : pct ? k * 25 + '%' : numL(String(TOP * k / 4)), x, h - .5 * u); }
+      if (!pct && !sc.rank) { g.textAlign = 'right'; g.fillStyle = '#6b7a88'; g.fillText(tx(sc.unit), (BW / 2 + X0 + BL) * u, 4.4 * u + .8 * u); }
       sc.data.forEach((d, k) => { const yc = BH - 5.6 - k * RH - RH / 2 + .6; g.textAlign = 'left'; g.fillStyle = '#14212e'; fit(g, tx(d[0]), 9.6 * u, 1.15 * u, 800); g.fillText(tx(d[0]), 1.0 * u, Y(yc) - .1 * u);
         if (sc.sub && sc.sub[k]) { g.fillStyle = '#5b6875'; fit(g, tx(sc.sub[k]), 9.6 * u, .8 * u, 600); g.fillText(tx(sc.sub[k]), 1.0 * u, Y(yc) + 1.0 * u); }
         g.fillStyle = '#eef2f6'; g.fillRect((BW / 2 + X0) * u, Y(yc) - 1.1 * u, BL * u, 2.2 * u); }); });
@@ -2310,17 +2314,21 @@
       const bar = new THREE.Mesh(new RoundedBoxGeometry(BL, 2.2, .5, 3, .22).translate(BL / 2, 0, 0), new THREE.MeshPhysicalMaterial({ color: c, roughness: .25, clearcoat: 1, emissive: c, emissiveIntensity: .08 }));
       bar.position.set(X0, yc, .58); bar.scale.x = .001; bar.castShadow = true; s.add(bar);
       const L = lab('', new THREE.Vector3(X0 + BL + 4.4, yc - 1.15, .9), 'val huge');   // owner 2026-12-23: the numbers in one column right of the 100 % line, never on the bar L.a = 0; L.e.style.color = C[k % C.length]; L.e.style.textShadow = 'none';
-      return { bar, L, v: 0, want: d[1], on: false }; });
+      // a light streak runs along a filled bar now and then
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.0), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); sh.position.set(X0, yc, .86); s.add(sh);
+      return { bar, L, v: 0, want: d[1], on: false, sh }; });
     // sc.rank (owner 2026-12-24, Doing Business): a place among sc.rank countries, not a percentage; the bar is how far up the list
     const RK = W3L("-o'rin", "-е место", " place");
     function show(r, v) { r.v = v; if (sc.rank) { const pl = Math.round(v), f = v ? (sc.rank - v + 1) / sc.rank : 0; r.bar.scale.x = Math.max(.001, f); r.L.e.innerHTML = v ? esc(pl + (o.lang() === 'en' ? ['th', 'st', 'nd', 'rd'][(pl % 100 > 10 && pl % 100 < 14) || pl % 10 > 3 ? 0 : pl % 10] : tx(RK))) : ''; return; }
-      r.bar.scale.x = Math.max(.001, v / 100); r.L.e.innerHTML = `${esc(numL(v.toFixed(1)))}%`; }
+      r.bar.scale.x = Math.max(.001, v / TOP); r.L.e.innerHTML = pct ? `${esc(numL(v.toFixed(1)))}%` : esc(String(Math.round(v))); }
     function go(i, dur = 1300) { const on = onB(sc, i);
       ROWS.forEach((r, k) => { const want = on.has(k); if (want === r.on) return; r.on = want; const a = r.v, b = want ? r.want : 0; r.L.a = want ? 1 : 0;
-        tween(dur ? 2000 : 1, q => show(r, sc.rank && !a ? (want ? sc.rank + (b - sc.rank) * (1 - Math.pow(1 - q, 3)) : 0) : a + (b - a) * (1 - Math.pow(1 - q, 3))), dur && want ? 200 : 0); });
-      if (i === 0 || dur === 0) camAt(new THREE.Vector3(0, BH / 2 + 2.6, BH * 1.5 + 7), new THREE.Vector3(0, BH / 2 + 1.6, 0), dur);
+        tween(dur ? 2000 : 1, q => show(r, sc.rank && !a ? (want ? sc.rank + (b - sc.rank) * (1 - Math.pow(1 - q, 3)) : 0) : a + (b - a) * (1 - Math.pow(1 - q, 3))), dur && want ? 200 + 550 * k : 0); });   // one bar after another
+      if (i === 0 || dur === 0 || !placed) { placed = true; camAt(new THREE.Vector3(0, BH / 2 + 2.6, BH * 1.5 + 7), new THREE.Vector3(0, BH / 2 + 1.6, 0), dur); }
     }
-    function tick(t) { ROWS.forEach((r, k) => { r.bar.material.emissiveIntensity = .08 + (r.on ? .06 * (1 + Math.sin(t * 2 + k)) : 0); }); }
+    let placed = false;
+    function tick(t) { ROWS.forEach((r, k) => { r.bar.material.emissiveIntensity = .08 + (r.on ? .06 * (1 + Math.sin(t * 2 + k)) : 0);
+      const L = BL * r.bar.scale.x, ph = ((t * .45 + k * .23) % 1.6) / 1.6; r.sh.visible = r.on && L > 1.5; if (r.sh.visible) { r.sh.position.x = X0 + .55 + (L - 1.1) * Math.min(1, ph * 1.6); r.sh.material.opacity = ph < .62 ? .32 * Math.sin(Math.PI * ph / .62) : 0; } }); }
     return barsOut(s, go, tick, sc, { min: 10, far: 300 });
   };
 
