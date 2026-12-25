@@ -1,0 +1,18 @@
+# graphify (code map): leave out data that is not code
+# 3D models: base64 GLB inside JS wrappers (megabytes each)
+app/**/models/
+# maps and borders (GeoJSON), fonts, pictures, the Android project's binaries
+content/history/*.json
+*.png
+*.jpg
+*.webp
+*.glb
+*.bin
+android/gradle/
+# generated or local only
+dist/
+.build/
+.shots/
+node_modules/
+android/app/src/main/assets/www/
+graphify-out/cache/

@@ -532,3 +532,16 @@ The constraints behind most choices:
 - **Alternatives:** icon fonts or stock icon packs (not 3D, and licences to check); live three.js scenes in each card (five WebGL
   contexts on the home page, slow on phones).
 - **Expected result:** sharp 3D icons on 2x and 3x screens with no extra request; re-run the tool when a model changes.
+
+## graphify: a code map for Claude, to read fewer files (2026-12-25)
+- **What:** graphify (Graphify-Labs/graphify, PyPI `graphifyy`) parses the code with tree-sitter into a graph
+  (`graphify-out/graph.json`): functions, files, imports, calls, Markdown headings. Claude asks it (`graphify query`, `def`,
+  `callers`, `section`) before opening files. Installed for this project only: `.claude/skills/graphify/`, `.claude/settings.json`
+  (hooks that point Claude to the graph before a search or a file read), a section at the end of `CLAUDE.md`, and `.graphifyignore`
+  (leaves out the 3D models, maps and pictures).
+- **Why:** the owner asked for it to spend fewer tokens; the project is large (356 files, models of several MB each).
+- **How it runs:** code only, locally, no AI calls and no key. `graphify-out/` is not committed (3 MB, rewritten whole on each
+  build); the cloud environment's setup script installs graphify and builds the map at each session start (about 7 seconds).
+  CI and the website do not use it.
+- **Alternatives:** grep and reading files (what we did; costs more tokens); committing the graph (large diffs on every change).
+- **Expected result:** answers to "where is X / what calls Y" from a few hundred tokens of graph output instead of whole files.
