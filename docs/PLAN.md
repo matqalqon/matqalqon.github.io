@@ -461,6 +461,21 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-25, phones: "smooth mobile resolutions too for everything")
+Every page was checked at 390×844 (portrait) and 844×390 (landscape) with phone emulation (touch, mobile viewport).
+- [x] Cells: the header (search box) and the menu row made the page 1274 px wide on a phone; now it fits, the search box
+  shrinks and the title ellipsizes.
+- [x] Physics, history, biology held sideways got the three desktop columns (a 200 px wide centre); phones in landscape now
+  get the one-screen layout with the side list in the ☰ drawer, and the 3D stage nearly the screen height.
+- [x] PC builder held sideways: the 3D view takes the screen height and the parts run down a column on its right (pick a
+  part and place it without scrolling); portrait as before (parts under the stage).
+- [x] Organs held sideways: the 3D view was taller than the screen (min 360 px); now it is 84% of the height with a slimmer
+  organ strip.
+- [x] Home: on narrow phones the language buttons covered "MatQalqon"; the header now shrinks to fit.
+- [x] Maths drawings on a portrait phone were cut at the sides (1.1's plane, 2.1's sequence): a scene loaded while its pane
+  was hidden was framed for a square and never framed again; the stage now frames it when it first gets its real size, and
+  on a portrait view steps back until every corner of the drawing is on screen (`app/kit.js`, desktops unchanged).
+
 ### Work queue (2026-12-25, the teacher's batch 16: loaders, labels, cooler, RGB, test hover)
 - [x] "All pages should get their unique loading depending on a subject, don't use simple animations": `app/web/loader.js`, inline on
   every page after the guard. Each subject draws its own animation: maths (a sine curve drawn, a point riding it with its tangent,
