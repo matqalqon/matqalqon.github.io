@@ -73,9 +73,9 @@ The soldier and the horse of the battles are baked into animation frames in the 
 Shown in the museum hall of yot10's timeline (resized to at most 900 px and saved as WebP; text printed over a picture, a book
 title, a name and black bars, was cropped off; nothing else changed). Each frame has a plaque that says what the picture shows.
 
-Seven of them are the pictures the teacher chose and sent (2026-12-24: "replace with this photo"). They came without an author or a
+Six of them are the pictures the teacher chose and sent (2026-12-24: "replace with this photo"). They came without an author or a
 licence, so **their rights are not checked**: the teacher should confirm that each may be shown on the public website, or send a
-free one in its place. One is still from Wikimedia Commons.
+free one in its place. Two are from Wikimedia Commons.
 
 | file | what | author | licence | source |
 |---|---|---|---|---|
@@ -84,9 +84,10 @@ free one in its place. One is still from Wikimedia Commons.
 | `p_spitamen.js` | Spitamenes on horseback with banners and horsemen: a modern illustration | not known | not checked | sent by the teacher |
 | `p_jalal.js` | Jalal al-Din crossing the Indus, escaping Chinggis Khan; a page of the Chingiznama (1596–1600), British Museum 1980,0512,0.9 | Banwari Khurd, Dharm Das | public domain | https://commons.wikimedia.org/wiki/File:Jalal_al-Din_Khwarazm-Shah_crossing_the_rapid_Indus_river,_escaping_Chinggis_Khan_and_his_army.jpg |
 | `p_temur.js` | Amir Temur seated, with a crown and a sword: a modern painting | not known | not checked | sent by the teacher |
-| `p_navoi.js` | A man in a feathered turban with a globe and a scroll, given by the teacher as Alisher Navoi: a modern painting (it carries a website's mark, kept) | not known | not checked | sent by the teacher |
+| `p_navoi.js` | Portrait of Amir Ali-Shir Navoi, attributed to Mahmud-e Mozahheb; Astan-e Qods-e Razavi Museum, Mashhad | (attributed) Mahmud-e Mozahheb | public domain | https://commons.wikimedia.org/wiki/File:File-0111Navoii.jpeg |
 | `p_jadid.js` | A collage of portraits of the Jadids | not known | not checked | sent by the teacher |
 | `p_family.js` | The monument to the Shomahmudov family, Tashkent | not known | not checked | sent by the teacher |
 
-For the teacher to check: the globe and scroll in the Navoi picture are often painted with Mirzo Ulugbek; please confirm the picture
-is meant to be Navoi.
+The teacher also sent a portrait of a man in a feathered turban with a globe and a scroll for Navoi; the owner confirmed it is not
+Navoi (2026-12-25), so the frame shows the museum portrait of Navoi again. The date of that portrait is given on Commons as "15th
+century"; the attribution to Mahmud Mozahheb (a 16th-century painter) is the museum's.
