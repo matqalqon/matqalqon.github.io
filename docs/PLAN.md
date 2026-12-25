@@ -483,6 +483,9 @@ YOT:
   "✋ In your hand" tag; the test's intro in the system log follows the language; a click on the right place that is not ready yet says what is
   missing (the socket: "first lift the processor lock lever"; the disk slot, the case, the cables likewise) instead of "Not here".
 - [x] The 3D view showed flat parts edge-on (the processor as a thin line): it now looks across the part's thin side.
+- [x] Physics s1.3, step 3 ("shouldn't the wheel turn the other way?"): the turning was right (ω points at the viewer, so seen from
+  its tip the wheel turns counter-clockwise, the right-hand rule), but ω points into the camera and is hard to read; a curved red arrow
+  round the hub now shows the turning, and the step text says so (`app/physics/apps_mech.js`, `content/physics/mech.py`).
 - [x] The shared loading card (sign-in, admin, homework): its five study icons sat in one clump in the middle (their spin replaced
   their placement); each is now placed around the ring and keeps orbiting it (`app/web/common.js`).
 
