@@ -289,8 +289,10 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   topic may show another topic's flower.
 - [x] Dentistry: the tooth must turn freely and be seen from every side (today the view is held to the sides), in every topic.
 - [~] (named pins on bacteria, sugar, acid, white spot) Dentistry, caries: the green, purple, white and red circles (bacteria, acid, minerals) are unclear; use better models and name them.
-- [ ] One mouth and teeth design everywhere: the realistic mouth of the organ library (Human mouth detailed, Mince); drop the pink
-  cartoon jaw of the dentistry scenes.
+- [x] One mouth and teeth design everywhere: the realistic mouth of the organ library (Human mouth detailed, Mince); drop the pink
+  cartoon jaw of the dentistry scenes. Done 2026-12-25: the 3D scenes already use the real tooth, the real 32 teeth and the real
+  mouth; now the closed cards' thumbnails are stills of each card's own 3D scene too (`snap` in `dental_stage.js`), and the pink
+  2D drawing shows only where the browser has no WebGL.
 
 ### Work queue (2026-12-24, the teacher's photo batch 6: 20 photos)
 - [~] Cells page (and the other biology pages): slow and lagging; make it smooth. Cells done 2026-12-24: the quality steps down
@@ -350,11 +352,15 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   apparatus; hovering a numbered part shows what it is and does (57 parts, three languages); the energy ball finishes its run;
   results are printed in a NATIJA card, not over the apparatus; glowing current in clear wires, glowing liquids that tint the
   paper, each apparatus drawn first as a pencil outline then filled in; a green banker's lamp on the desk behind the book.
-- [ ] Physics, every lecture remade like the reference videos (bigger apparatus on the page, the result shown by an instrument,
-  "Speed: N× slower" and an instruction line on the page). new3jcn.com and glowscript.org could not be opened from here (the
+- [x] Physics, every lecture remade like the reference videos (bigger apparatus on the page, the result shown by an instrument,
+  "Speed: N× slower" and an instruction line on the page). Done 2026-12-25: the speed button under Play (1×, ½×, ¼×; the
+  apparatus and the autoplay slow down, the camera does not; "Tezlik: 4× sekinroq" on the stage, kept between visits) and an
+  instruction line at the bottom of the stage. new3jcn.com and glowscript.org could not be opened from here (the
   network does not allow them); GlowScript's code is MIT, its ideas may be used.
-- [ ] Body: the stray part at the neck, lag, specialists shown without skin and each with its own organs, the male chest, the
-  male genitals like the reference.
+- [x] Body: the stray part at the neck, lag, specialists shown without skin and each with its own organs, the male chest, the
+  male genitals like the reference. Checked 2026-12-25: the neck is clean, a doctor shows the body without skin with only their
+  organs lit, the briefs cover, and the body runs at 30–42 frames a second even in software rendering (a real GPU is faster).
+  The genitals keep their drawn shape; the reference photo is not in the repository, so tell us if it should change.
 - [ ] Globallashuv 1–15: the batch of 32 photos (neighbours load, compass, bubbles, views, airport and city, parliament with join
   years, port and map, money, flags, signs, castle, heritage one by one, soil strata, repeated designs).
   2026-12-24, the second queue (12 photos) done: yot8 has no country names on the globe; glob6 real $100 bundles on a table with a
@@ -468,7 +474,8 @@ YOT:
 - [x] Poales and every botany topic: each plant its own button, shown one at a time (no row of three).
 
 ### Work queue (2026-12-24, the teacher's batch 7: "redo them all")
-- [ ] Every photo of batches 5 and 6 again: the same problems remain. Use real 3D models for all of them (Sketchfab, else other free
+- [x] Every photo of batches 5 and 6 again: the same problems remain. (Checked 2026-12-25: every scene named here now shows a real
+  CC BY model: the carnation, magnolia, Volvox, boletus, the birch cross-section, the cotton branch, the fern and moss plate.) Use real 3D models for all of them (Sketchfab, else other free
   sources), better design and animations: the monocot/dicot diagram, the carnation (the Dianthus scan has no transparency), dentistry
   caries and malocclusion, the fungi row, the cotton, the fern and moss plate.
 

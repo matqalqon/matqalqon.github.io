@@ -60,7 +60,8 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .pb.dr{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .stg{position:relative;flex:1;min-height:240px;overflow:hidden;background:#dfe6ea;touch-action:pan-y}
 .stg canvas.h3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
-.hint{position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--mut);background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:2}
+.ctl button.spd{width:auto;min-width:46px;border-radius:999px;padding:0 10px;font-size:13px}.spdb{position:absolute;left:12px;bottom:10px;z-index:3;background:#3b352c;color:#fffdf6;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;pointer-events:none}.spdb:empty{display:none}
+.hint{position:absolute;right:10px;bottom:8px;max-width:calc(100% - 200px);text-align:right;font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:2}
 .cap{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 14px 12px;border-top:1px solid var(--line);background:#fffdf8}
 .ctl{grid-row:1/3;display:flex;align-items:center;gap:6px}
 .ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;color:var(--acc2)}.ctl button.pp{background:var(--acc);color:#fff;border-color:var(--acc);width:46px;height:46px;font-size:17px}
@@ -153,6 +154,8 @@ const UI = {
   add: W("Yoniga qo'shish", 'Добавить рядом', 'Add beside'), close: W('Yopish', 'Закрыть', 'Close'),
   prev: W('Oldingi', 'Назад', 'Previous'), next: W('Keyingi mavzu', 'Следующая тема', 'Next topic'), page: W('sahifa', 'стр.', 'page'), topics: W('mavzu', 'тем', 'topics'),
   step: W('Qadam', 'Шаг', 'Step'), play: W('Ijro', 'Пуск', 'Play'), pause: W('Pauza', 'Пауза', 'Pause'), drag: W('aylantiring, yaqinlashtiring', 'вращайте, приближайте', 'drag to turn, pinch to zoom'),
+  ins: W("▶ — tajriba boshlanadi · raqamli qismga olib boring — u nima ekani chiqadi", '▶ — опыт начинается · наведите на номер детали — появится, что это', '▶ starts the experiment · point at a numbered part to see what it is'),
+  spd: W('Tezlik', 'Скорость', 'Speed'), spdN: W('Odatiy tezlik', 'Обычная скорость', 'Normal speed'), slower: W('{n}× sekinroq', 'в {n}× медленнее', '{n}× slower'),
   steps: W('Qadamlar', 'Шаги', 'Steps'), openDr: W("Tajribani oching: qadamlar shu yerda ko'rinadi.", 'Откройте опыт: шаги появятся здесь.', 'Open the experiment: its steps appear here.'),
   score: W("To'g'ri javoblar", 'Правильных ответов', 'Correct answers'), again: W('Qaytadan', 'Заново', 'Try again'), no3d: W("Bu qurilmada 3D ishlamadi.", 'На этом устройстве 3D не работает.', '3D does not work on this device.'),
   goDr: W("Tajribani ko'rish", 'Смотреть опыт', 'Watch the experiment'), goEx: W('Misollar', 'Примеры', 'Worked examples'), goQz: W('Testni yechish', 'Пройти тест', 'Take the quiz'),
@@ -199,8 +202,8 @@ function body(m, tp) {
   if (m === 'ex') return `<div class="pb"><div class="exs">${tp.ex.map((e, i) => { const op = ST.ex[CUR().id + ST.k + ':' + i];
     return `<div class="exq${op ? ' open' : ''}"><h4>${i + 1}. ${esc(u('ex').replace(/ы$|lar$|s$/, ''))}</h4><p>${esc(tx(e.q))}</p><button class="shw" data-ex="${i}">${esc(u(op ? 'hide' : 'show'))}</button>`
       + `<div class="sol">${e.sol.map(l => `<div>${esc(tx(l))}</div>`).join('')}<div class="ans">${esc(u('ans'))}: ${esc(tx(e.ans))}</div></div></div>`; }).join('')}</div></div>`;
-  return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">↻ ${esc(u('drag'))}</span></div>`
-    + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
+  return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">${esc(u('ins'))}</span><span class="spdb" id="spdb"></span></div>`
+    + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button><button class="spd" aria-label="${esc(u('spd'))}"></button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 const steps = () => TP().sc.st;
 function caption(i) {
@@ -217,15 +220,23 @@ function mountDraw() {
   const box = document.querySelector('#panes #stg'); if (!box) return; IDX = 0;
   if (window.MQPHYS && STAGE === null) STAGE = window.MQPHYS() || false;
   if (!STAGE) { if (window.MQPHYS || window.MQPHYS_FAIL) box.innerHTML += `<p class="none">${esc(u('no3d'))}</p>`; else window.MQPHYS_PENDING = true; caption(0); return; }
-  STAGE.mount(box, TP().sc); setPlay(ST.play);
+  STAGE.mount(box, TP().sc); setSpd(SPD); setPlay(ST.play);
 }
 function onStep(i, n) { IDX = i; caption(i); }
 function goG(i) { const n = steps().length; i = Math.max(0, Math.min(n - 1, i)); if (STAGE) STAGE.go(i); else { IDX = i; caption(i); } }
 function stopPlay() { clearTimeout(PT); }
+// the speed (reference videos: "Speed: 2× slower"): 1, ½, ¼ of normal; the apparatus and the autoplay slow down, the camera does not
+let SPD = 1; try { SPD = +localStorage.getItem('matqalqon-phys-spd') || 1; } catch (e) {} if (![1, .5, .25].includes(SPD)) SPD = 1;
+function setSpd(x) {
+  SPD = x; try { localStorage.setItem('matqalqon-phys-spd', String(x)); } catch (e) {} if (STAGE && STAGE.speed) STAGE.speed(x);
+  const b = document.querySelector('#cap .spd'), n = Math.round(1 / x); if (b) { b.textContent = x === 1 ? '1×' : x === .5 ? '½×' : '¼×'; b.title = `${u('spd')}: ${x === 1 ? u('spdN') : u('slower').replace('{n}', n)}`; }
+  const g = $('spdb'); if (g) g.textContent = x === 1 ? '' : `${u('spd')}: ${u('slower').replace('{n}', n)}`;
+  if (ST.play) setPlay(true);
+}
 function setPlay(on) {
   ST.play = on; stopPlay(); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
   if (!on || !STAGE) return;   // a step every ~7 s: each apparatus needs time to run its experiment; after the last, back to the first
-  PT = setTimeout(() => { if (!ST.play) return; const n = steps().length; if (IDX >= n - 1) { setPlay(false); goG(0); return; } goG(IDX + 1); setPlay(true); }, 7000);
+  PT = setTimeout(() => { if (!ST.play) return; const n = steps().length; if (IDX >= n - 1) { setPlay(false); goG(0); return; } goG(IDX + 1); setPlay(true); }, 7000 / SPD);
 }
 // ---------- the right panel: the steps ----------
 function side() {
@@ -290,7 +301,7 @@ function openM(m, plus) {
   renderHead(); renderPanes();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-st],[data-dot],[data-qi],[data-again],[data-ex],[data-flap],.sp,.sx,.bk,.fw,.pp,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;
+  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-st],[data-dot],[data-qi],[data-again],[data-ex],[data-flap],.sp,.sx,.bk,.fw,.pp,.spd,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;
   if (d.qi !== undefined) { answer(+d.qi, +d.qa); return; }
   if (d.again) { delete QA[CUR().id + ST.k]; renderPanes(); return; }
   if (d.ex !== undefined) { const k = CUR().id + ST.k + ':' + d.ex; ST.ex[k] = !ST.ex[k]; const q = t.closest('.exq'); q.classList.toggle('open', !!ST.ex[k]); t.textContent = u(ST.ex[k] ? 'hide' : 'show'); return; }
@@ -299,6 +310,7 @@ document.addEventListener('click', e => {
   if (d.dot !== undefined) { setPlay(false); goG(+d.dot); return; }
   if (t.classList.contains('bk')) { setPlay(false); goG(IDX - 1); return; }
   if (t.classList.contains('fw')) { setPlay(false); goG(IDX + 1); return; }
+  if (t.classList.contains('spd')) { setSpd(SPD === 1 ? .5 : SPD === .5 ? .25 : 1); return; }
   // owner 2026-12-24: Play acts at once: the current step's experiment starts again from its beginning, then the steps follow
   if (t.classList.contains('pp')) { const on = !ST.play; if (on) { if (IDX >= steps().length - 1) goG(0); else if (STAGE) STAGE.go(IDX, 900); } setPlay(on); return; }
   if (t.id === 'tog') { document.body.classList.toggle('side'); return; }

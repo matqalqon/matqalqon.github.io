@@ -91,7 +91,10 @@ function physStage(o) {
   const un = s => { const li = o.lang() === 'uz' ? 0 : o.lang() === 'ru' ? 1 : 2; if (li === 2) return s; return s.replace(/[^/·()²³⁻¹\s]+/g, t => UNIT[t] ? UNIT[t][li] : t); };
   const num = (x, d = 2) => { const s = (+x).toFixed(d); return o.lang() === 'en' ? s : s.replace('.', ','); };
   // ---------------------------------------------------------------------------------------------------- the frame loop
-  let FIT = false, CLF = 0, box = null, ov = null, cam = null, ctl = null, scene = null, raf = 0, last = 0, tw = [], cost = 16, skip = 0, T0 = performance.now(), A = null, BK = null;
+  let SPD = 1, VT = 0, FIT = false, CLF = 0, box = null, ov = null, cam = null, ctl = null, scene = null, raf = 0, last = 0, tw = [], cost = 16, skip = 0, T0 = performance.now(), A = null, BK = null;
+  // the speed button (reference videos: "Speed: 2× slower"): the apparatus runs on its own clock, VT, slowed by SPD;
+  // the camera, the flap and the page turn keep real time
+  const tweenA = (dur, fn, delay = 0, done) => tween(dur / SPD, fn, delay / SPD, done);
   const tween = (dur, fn, delay = 0, done) => { const t = { s: performance.now() + delay, d: Math.max(1, dur), fn, done }; tw.push(t); return t; };
   const INKS = [];
   function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); fitCam(); if (HOME && HOME.refit && !HOME.moved && Math.abs((HOME.sz || 0) - w * 10000 - h) > .5) { HOME.sz = w * 10000 + h; HOME.refit(); } } INKS.forEach(m => m.resolution.set(w, h)); }
@@ -112,7 +115,8 @@ function physStage(o) {
     if (ctl) ctl.update();
     const T = (now - T0) / 1000;
     if (BK && BK.tick) BK.tick(T, dt);
-    if (A && A.tick) A.tick(T, dt);
+    VT += dt * SPD;
+    if (A && A.tick) A.tick(VT, dt * SPD);
     if ((CLF = (CLF + 1) % 45) === 0) clipG();
     R.render(scene, cam); labels();
     cost = cost * .9 + (performance.now() - t0) * .1;
@@ -546,7 +550,7 @@ function physStage(o) {
     // apparatus code works in G's frame: labels given there are moved to the world here
     const labG = (h, p, c) => lab(h, typeof p === 'function' ? () => { const q = p(); return q ? G.localToWorld(q.clone()) : q; } : p && G.localToWorld(p.clone()), c);
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
-    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, halo, pool, model, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, key, hex, tween, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
+    const ctx = { G, THREE, V3, num, un, lw, col, sk, at, halo, pool, model, box3, cyl, ball, tube, screw, screws4, post, foot, cable, knob, vents, spring, arrow, dashed, line, flow, gauge, card, axes, curveOn, meter, lab: labG, key, hex, tween: tweenA, ease, clamp, lerp, tx, W3, esc, canvasTex, redraw, wrap, inkOf, inkMat, hullMat, camTo, sc, PAPER, get INK() { return INK; } };
     const mk = APP[sc.a]; A = mk ? mk(ctx) : { go() {} };
     EKEY = key(() => MARKS.filter(f => BLUE.includes(f.userData.sw.c) && !keyed(f)), W3('elektronlar (tok)', 'электроны (ток)', 'electrons (the current)'),
       W3("Simdagi erkin elektronlar: tok o'tganda ular sim bo'ylab siljiydi. Haqiqatda ularning siljish tezligi juda kichik (millimetrning ulushlari sekundiga); rasmda harakat ko'rinsin deb tezlashtirilgan.",
@@ -647,6 +651,7 @@ function physStage(o) {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
     go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
       if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } if (!FIT) { paint(i); clipG(); } },
+    speed(x) { if (x) SPD = clamp(+x, .1, 1); return SPD; },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
     stop, apps: () => Object.keys(APP), nSteps: a => APP[a] && APP[a].n, get cam() { return cam; }, get ctl() { return ctl; }
