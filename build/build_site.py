@@ -358,9 +358,11 @@ print('subjects catalogue:', {k: sum(len(c['topics']) for c in v) for k, v in su
 # the old-browser guard (app/web/guard.js), inline at the top of every page: a browser that cannot run the pages' modules
 # shows a bar that says so, instead of a page whose buttons look dead (classroom touch boards, 2026-12-22)
 guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('</', '<\\/') + '</script>'
+# then the loading screens (app/web/loader.js): each subject its own animated drawing while the page loads
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):
     if name.endswith('.html') and name != 'check.html':
         f = os.path.join(DIST, name); w = open(f).read()
         assert '<meta charset="utf-8">' in w, name
         open(f, 'w').write(w.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + guard, 1))
-print('old-browser guard on every page')
+print('old-browser guard and loading screens on every page')

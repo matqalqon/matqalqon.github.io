@@ -87,7 +87,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
 #card .btns button,#card .btns a{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none}
 #nogl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:30px;color:#c9d1e0}
 #load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#c9d1e0;font-size:14px;font-weight:600;pointer-events:none;display:flex;align-items:center;gap:10px}
-#load i{width:18px;height:18px;border:3px solid #5ec8b0;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#load>i{width:18px;height:18px;border:3px solid #5ec8b0;border-right-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #card .mc{font-size:11px;color:var(--mut,#6b7280);margin:10px 0 0}#card .mc a{color:inherit}
 #credit{position:absolute;right:10px;bottom:4px;font-size:10px;color:#7f8aa0;pointer-events:auto}#credit a{color:#9fb0c8}
 @media (max-width:760px){
@@ -132,6 +132,7 @@ header .nav:hover{border-color:var(--acc);color:var(--acc)}
     <div id="dock"></div>
     <div id="nogl"></div>
     <div id="load"><i></i><span>3D…</span></div>
+    <script>if (window.MQLOAD) MQLOAD.mount(document.getElementById('load'), 'body', { dark: true });</script>
     <div id="credit">3D: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">BodyParts3D</a> © DBCLS, CC BY-SA</div>
   </main>
 </div>

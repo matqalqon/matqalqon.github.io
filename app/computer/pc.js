@@ -175,21 +175,42 @@ async function build() {
     const t = new THREE.Mesh(new THREE.BoxGeometry(.22, .22, 1.1), ioIn); t.position.set(-.08, .03, z); io.add(t); }
   for (const [z, c] of [[-4.6, '#22a45d'], [-6.0, '#e0559a']]) { const j = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .2, 20), ioM); j.position.set(0, .02, z); io.add(j);
     const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 6, 24), toonC(c)); r.rotation.x = Math.PI / 2; r.position.set(0, .1, z); io.add(r); }
-  // three 12 cm RGB intake fans behind the front mesh (owner, 2026-12-25: "there should be fans, make them RGB"); they spin and
-  // cycle their colours once the PC is switched on
-  { const frameM = toonC('#2a2d33'), bladeM = new THREE.MeshToonMaterial({ color: '#e8ecf2', gradientMap: GRAD, transparent: true, opacity: .82 });
+  // three 12 cm ARGB intake fans behind the front mesh (owner, 2026-12-25: "make them RGB", then "RGB lights suck, they need to look
+  // more real"). Built like a real ARGB fan: a rounded square frame with a round throat, nine curved frosted blades on a hub, and
+  // two rings of addressable LEDs (front and back) whose colours chase around the ring; a soft halo and a coloured light spill
+  // onto the case and the blades, as the light of a real fan does. Off: the rings are milky white and nothing glows.
+  { const frameM = toonC('#25282e'), hubM = toonC('#30343b');
+    const halo = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 18, 64, 64, 64);
+      r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(.62, 'rgba(255,255,255,.0)'); r.addColorStop(.8, 'rgba(255,255,255,.85)'); r.addColorStop(.88, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const sq = new THREE.Shape(); { const a = 6, rr = 1.1; sq.moveTo(-a + rr, -a); sq.lineTo(a - rr, -a); sq.quadraticCurveTo(a, -a, a, -a + rr); sq.lineTo(a, a - rr); sq.quadraticCurveTo(a, a, a - rr, a);
+      sq.lineTo(-a + rr, a); sq.quadraticCurveTo(-a, a, -a, a - rr); sq.lineTo(-a, -a + rr); sq.quadraticCurveTo(-a, -a, -a + rr, -a);
+      const h = new THREE.Path(); h.absarc(0, 0, 5.75, 0, Math.PI * 2, true); sq.holes.push(h);
+      for (const [x, y] of [[4.95, 4.95], [-4.95, 4.95], [4.95, -4.95], [-4.95, -4.95]]) { const sh = new THREE.Path(); sh.absarc(x, y, .3, 0, Math.PI * 2, true); sq.holes.push(sh); } }
+    const frameG = new THREE.ExtrudeGeometry(sq, { depth: 2.5, bevelEnabled: false, curveSegments: 40 }); frameG.translate(0, 0, -1.25); frameG.rotateY(Math.PI / 2);
+    const bladeS = new THREE.Shape(); bladeS.moveTo(-.55, 1.85); bladeS.quadraticCurveTo(1.6, 2.9, 1.9, 5.45); bladeS.quadraticCurveTo(.4, 5.75, -.9, 5.35); bladeS.quadraticCurveTo(-.05, 3.4, -1.45, 1.95); bladeS.closePath();
+    const bladeG = new THREE.ExtrudeGeometry(bladeS, { depth: .1, bevelEnabled: false, curveSegments: 10 }); bladeG.rotateY(Math.PI / 2);
+    const ringG = new THREE.TorusGeometry(5.5, .2, 8, 120);
+    { const pos = ringG.attributes.position, col = new Float32Array(pos.count * 3); ringG.setAttribute('color', new THREE.BufferAttribute(col, 3)); col.fill(.86);
+      ringG.userData.ang = Float32Array.from({ length: pos.count }, (_, k) => (Math.atan2(pos.getY(k), pos.getX(k)) / (Math.PI * 2) + 1) % 1); }
     for (const [i, y] of [10.5, 23, 35.5].entries()) {
       const f = new THREE.Group(); f.position.set(19.7, y, -1); CASE.add(f);
-      for (const [dy, dz, w, h] of [[5.6, 0, .8, 12], [-5.6, 0, .8, 12], [0, 5.6, 12, .8], [0, -5.6, 12, .8]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, h === 12 ? 12 : .8, h === 12 ? .8 : 12), frameM); b.position.set(0, dy, dz); f.add(b); }
-      for (const [dy, dz] of [[5.6, 5.6], [5.6, -5.6], [-5.6, 5.6], [-5.6, -5.6]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 2.4, 12), frameM); c.rotation.z = Math.PI / 2; c.position.set(0, dy, dz); f.add(c); }
-      const ringM = new THREE.MeshStandardMaterial({ color: '#d8dde5', emissive: '#000000', roughness: .4 }); ringM.userData.outlineParameters = NOLINE;
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(5.35, .28, 8, 48), ringM); ring.rotation.y = Math.PI / 2; ring.position.x = .9; f.add(ring);
-      const ring2 = ring.clone(); ring2.position.x = -.9; f.add(ring2);
+      f.add(new THREE.Mesh(frameG, frameM));
+      const g = ringG.clone(); g.userData.ang = ringG.userData.ang;
+      const ringM = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }); ringM.userData.outlineParameters = NOLINE;
+      for (const x of [1.1, -1.1]) { const r = new THREE.Mesh(g, ringM); r.rotation.y = Math.PI / 2; r.position.x = x; f.add(r); }
+      const glowM = new THREE.MeshBasicMaterial({ map: halo, color: '#000000', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+      glowM.userData.outlineParameters = NOLINE;
+      for (const x of [1.35, -1.35]) { const gl = new THREE.Mesh(new THREE.PlaneGeometry(14.5, 14.5), glowM); gl.rotation.y = Math.PI / 2; gl.position.x = x; gl.renderOrder = 3; f.add(gl); }
       const rot = new THREE.Group(); rot.userData.ax = 'x'; f.add(rot);
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 1.4, 24), frameM); hub.rotation.z = Math.PI / 2; rot.add(hub);
-      for (let k = 0; k < 7; k++) { const bl = new THREE.Group(); bl.rotation.x = k / 7 * Math.PI * 2; rot.add(bl);
-        const b = new THREE.Mesh(new THREE.BoxGeometry(.12, 3.4, 2.2), bladeM); b.position.y = 3.6; b.rotation.y = .5; bl.add(b); }
-      W.fans.push(rot); W.rgbF.push({ m: ringM, k: i / 3 }); } }
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.95, 1.5, 32), hubM); hub.rotation.z = Math.PI / 2; rot.add(hub);
+      const cap = new THREE.Mesh(new THREE.CircleGeometry(1.55, 32), toonC('#3b3f47')); cap.rotation.y = Math.PI / 2; cap.position.x = .76; rot.add(cap); const cap2 = cap.clone(); cap2.rotation.y = -Math.PI / 2; cap2.position.x = -.76; rot.add(cap2);
+      const bladeM = new THREE.MeshStandardMaterial({ color: '#f2f4f8', roughness: .35, transparent: true, opacity: .62, emissive: '#000000', side: THREE.DoubleSide, depthWrite: false });
+      bladeM.userData.outlineParameters = NOLINE;
+      for (let k = 0; k < 9; k++) { const bl = new THREE.Group(); bl.rotation.x = k / 9 * Math.PI * 2; rot.add(bl);
+        const b = new THREE.Mesh(bladeG, bladeM); b.rotation.y = .42; b.renderOrder = 2; bl.add(b); }
+      const light = new THREE.PointLight('#ffffff', 0, 26, 2); light.position.set(-3, 0, 0); f.add(light);
+      W.fans.push(rot); W.rgbF.push({ g, glowM, bladeM, light, k: i / 3 }); } }
   // the expansion slot covers in front of the top PCIe slot
   for (const [k, y] of [[0, 22.93 + DY], [1, 20.88 + DY]]) {
     const c = new THREE.Mesh(new THREE.BoxGeometry(.25, 1.75, 10.6), new THREE.MeshStandardMaterial({ color: '#e9ebed', metalness: .5, roughness: .4 }));
@@ -342,7 +363,7 @@ function place(p, z, quick) {
   if (p === 'cpu') { ST.leverAtCpu = ST.lever; BOARD.add(P.cpu); drop(P.cpu, Z.at, V(0, 0, 6), quick); }
   if (p === 'mount') { ST.mountAtCool = !has('cool'); BOARD.add(P.mount); P.mount.position.copy(bl(134, 87, 5.4)); drop(P.mount, bl(134, 87, 5.4), V(0, 0, 5), quick); }
   if (p === 'paste') { ST.pasteAtCool = !has('cool'); BOARD.add(P.paste); P.paste.position.copy(bl(134, 87, 6.6)); grow(P.paste, quick, .45); }
-  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); }
+  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); coolerClear(); }
   if (p === 'ssd') { BOARD.add(P.ssd); const g = P.ssd; g.position.copy(Z.at); g.rotation.set(0, quick ? 0 : -.52, 0);
     if (!quick) { g.position.add(V(0, 0, 1.2)); tween(700, t => { g.rotation.y = -.52 * (1 - ease(t)); g.position.z = Z.at.z + 1.2 * (1 - ease(t)); }); } }
   if (p === 'gpu') { ST.coversAtGpu = ST.covers.slice(); BOARD.add(P.gpu); drop(P.gpu, Z.at, V(0, 0, 16), quick); }
@@ -361,6 +382,23 @@ function setGlass(on, quick) {
   if (quick) { CASEGLASS.forEach(m => { m.position.z = z1 / 100; m.visible = on; }); }
   else tween(800, t => CASEGLASS.forEach(m => { m.position.z = (z0 + (z1 - z0) * ease(t)) / 100; }), () => CASEGLASS.forEach(m => m.visible = on));
   if (!on) log('[..] ' + U('panel') + ': ' + tx({ uz: 'olindi', ru: 'снята', en: 'off' }), 'mu');
+}
+// the cooler's front fan ran through the memory sticks (owner, 2026-12-25): as builders do with tall memory, that fan (blades and
+// its half of the frame) is slid up its clips by 4.9 cm, so its lower edge clears the sticks (4.5 cm tall) with room to spare
+let COOLFIX = false;
+function coolerClear() {
+  if (COOLFIX) return; COOLFIX = true; BOARD.updateMatrixWorld(true);
+  const toB = o => new THREE.Matrix4().copy(BOARD.matrixWorld).invert().multiply(o.matrixWorld), UP = 4.9, DIMM = 20.05;
+  const off = o => { const m = toB(o).invert(); return V(0, 0, UP).applyMatrix4(m).sub(V(0, 0, 0).applyMatrix4(m)); };
+  const piv = []; W.parts.cool.traverse(o => { if (o.userData.ax && o.children.some(c => c.isMesh && /fan/.test(c.name))) piv.push(o); });
+  if (piv.length < 2) return;
+  const bx = o => V().setFromMatrixPosition(toB(o)).x; piv.sort((a, b) => Math.abs(bx(a) - DIMM) - Math.abs(bx(b) - DIMM));
+  const front = piv[0], mid = (bx(piv[0]) + bx(piv[1])) / 2, side = Math.sign(bx(front) - mid);
+  front.position.add(off(front.parent));
+  W.parts.cool.traverse(m => { if (!m.isMesh || !/fan/.test(m.name) || !/base/.test(m.name)) return;
+    const g = m.geometry, pos = g.attributes.position, M = toB(m), d = off(m), v = V();
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); if (Math.sign(v.x - mid) === side) pos.setXYZ(i, pos.getX(i) + d.x, pos.getY(i) + d.y, pos.getZ(i) + d.z); }
+    pos.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); });
 }
 function drop(o, at, from, quick) { o.position.copy(at); if (quick) return; o.position.add(from); const f = from.clone(); tween(650, t => { o.position.copy(at).addScaledVector(f, 1 - ease(t)); }); }
 function grow(o, quick, sy) { if (quick) { o.scale.set(1, sy, 1); return; } tween(500, t => { const k = ease(t); o.scale.set(k, k * sy, k); }); }
@@ -517,9 +555,19 @@ function bios() {
    ['Boot: ' + tx({ uz: 'USB fleshka → Windows o\'rnatish', ru: 'USB-флешка → установка Windows', en: 'USB stick → install Windows' }), 'mu']].forEach(([s, c]) => log(s, c));
   S.tab = 'log'; renderTabs(); renderTab();
 }
+// the ARGB fans: t = seconds (a rainbow chases around each ring, the three fans a third of the wheel apart), or null = off
+const FC = new THREE.Color(), FC2 = new THREE.Color();
+function rgbFans(t) {
+  W.rgbF.forEach(r => { const col = r.g.attributes.color, a = r.g.userData.ang;
+    if (t === null) { col.array.fill(.86); col.needsUpdate = true; r.glowM.color.set('#000000'); r.bladeM.emissive.set('#000000'); r.light.intensity = 0; return; }
+    const base = (t * .18 + r.k) % 1;
+    for (let k = 0; k < a.length; k++) { FC.setHSL((base + a[k] + t * .35) % 1, 1, .55); col.setXYZ(k, FC.r, FC.g, FC.b); }
+    col.needsUpdate = true; FC2.setHSL((base + .25 + t * .35) % 1, 1, .5);
+    r.glowM.color.copy(FC2).multiplyScalar(.9); r.bladeM.emissive.copy(FC2).multiplyScalar(.45); r.light.color.copy(FC2); r.light.intensity = 55; });
+}
 function boot(on) {
   ST.booted = on; if (PWR) { PWR.userData.ring.material.emissive.set(on ? '#3fa9ff' : '#000000'); PWR.userData.ring.material.emissiveIntensity = on ? 2 : 0; }
-  W.rgb.forEach(m => { m.emissive = m.emissive || new THREE.Color(); m.emissive.set(on ? '#7a5cff' : '#000000'); m.emissiveIntensity = on ? 1.4 : 0; });  W.rgbF.forEach(r => { r.m.emissive.set(on ? '#7a5cff' : '#000000'); r.m.emissiveIntensity = on ? 1.6 : 0; }); need();
+  W.rgb.forEach(m => { m.emissive = m.emissive || new THREE.Color(); m.emissive.set(on ? '#7a5cff' : '#000000'); m.emissiveIntensity = on ? 1.4 : 0; });  rgbFans(on ? 0 : null); need();
 }
 
 // ---------- the case: shown when a step needs it, see-through on demand ----------
@@ -657,21 +705,29 @@ function labels() {
     out.push({ at: () => at, html: `<b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${S.mode === 'test' ? '' : `<small>${esc(firstSentence(I.text))}</small>`}`, cls: 'tag', col: I.col }); }
   S.labs = out; LABS.innerHTML = out.map((l, i) => `<div class="lb ${l.cls || ''}" data-i="${i}"${l.col ? ` style="border-left-color:${l.col}"` : ''}>${l.html}</div>`).join(''); placeLabels();
 }
+// labels: each one sits next to the thing it names and never covers another label or a control over the scene (owner, 2026-12-25:
+// "why do you place 2 different texts in 1 place? Don't do it anywhere"): around its point, nearest first, it takes the first spot
+// that is inside the view and free; the toolbar, the hint box and the panel buttons count as taken
 function placeLabels() {
-  const b = R.domElement.getBoundingClientRect(), els = LABS.children;
-  S.labs.forEach((l, i) => { const p = l.at().project(CAM), e = els[i]; if (!e) return;
+  const b = LABS.getBoundingClientRect(), els = LABS.children, W0 = b.width, H0 = b.height;
+  const taken = [...document.querySelectorAll('#hud .tg, #hud #tip, #vc')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map(e => { const r = e.getBoundingClientRect(); return { l: r.left - b.left - 4, t: r.top - b.top - 4, r: r.right - b.left + 4, b: r.bottom - b.top + 4 }; }).filter(r => r.r > r.l && r.b > r.t);
+  const hit = (q, rs) => rs.reduce((a, r) => a + Math.max(0, Math.min(q.r, r.r) - Math.max(q.l, r.l)) * Math.max(0, Math.min(q.b, r.b) - Math.max(q.t, r.t)), 0);
+  S.labs.forEach((l, i) => { const e = els[i]; if (!e) return; const p = l.at().clone().project(CAM);
     if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1;
-    let x = (p.x + 1) / 2 * b.width, y = (1 - p.y) / 2 * b.height - (l.cls === 'hint' ? 96 : l.cls === 'tag' ? 14 : 10);
-    const w = e.offsetWidth, h = e.offsetHeight; x = clamp(x, w / 2 + 6, b.width - w / 2 - 6); y = clamp(y, h + 6, b.height - 6);
-    e.style.left = x + 'px'; e.style.top = y + 'px'; });
-  // a later label that would cover an earlier one moves below it (or above, when there is no room below)
-  const rs = [];
-  S.labs.forEach((l, i) => { const e = els[i]; if (!e || e.style.opacity === '0') return; const w = e.offsetWidth, h = e.offsetHeight;
-    let x = parseFloat(e.style.left), y = parseFloat(e.style.top);
-    for (let k = 0; k < 4; k++) { const o = rs.find(r => Math.abs(r.x - x) < (r.w + w) / 2 + 4 && y > r.y - r.h - h - 4 && y - h < r.y + 4); if (!o) break;
-      const below = o.y + h + 8; y = below <= b.height - 6 ? below : o.y - o.h - 8; y = clamp(y, h + 6, b.height - 6); }
-    e.style.top = y + 'px'; rs.push({ x, y, w, h }); });
+    const ax = (p.x + 1) / 2 * W0, ay = (1 - p.y) / 2 * H0, w = e.offsetWidth, h = e.offsetHeight, g0 = l.cls === 'hint' ? 40 : 12;
+    let best = null;
+    for (const g of [g0, g0 + 26, g0 + 60, g0 + 110]) {
+      for (const [dx, dy] of [[0, -1], [0, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
+        // the spot as the label's centre-bottom (how .lb is anchored), kept inside the view
+        let x = ax + dx * (g + w / 2), y = dy < 0 ? ay - g : dy > 0 ? ay + g + h : ay + h / 2;
+        x = clamp(x, w / 2 + 6, W0 - w / 2 - 6); y = clamp(y, h + 6, H0 - 6);
+        const q = { l: x - w / 2, t: y - h, r: x + w / 2, b: y }, bad = hit(q, taken) * 4 + hit(q, PLACED), d = Math.hypot(x - ax, y - h / 2 - ay);
+        const score = bad * 1000 + d; if (!best || score < best.score) best = { x, y, q, score }; if (!bad) break; }
+      if (best && best.score < 1000) break; }
+    e.style.left = best.x + 'px'; e.style.top = best.y + 'px'; PLACED.push(best.q); });
+  PLACED.length = 0;
 }
+const PLACED = [];
 LABS.addEventListener('click', e => {
   const x = e.target.closest('[data-x]');
   if (x && x.dataset.x === 'hint') { S.hints = false; save(); renderVc(); labels(); return; }
@@ -686,12 +742,13 @@ R.domElement.addEventListener('pointerup', e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6; down = null; if (moved) return;
   if (S.hold) { const p = S.hold; if (tryPlace(p, e.clientX, e.clientY)) holdPart(left(p) > 0 ? p : null); return; }
   if (tryClick(e.clientX, e.clientY)) return;
-  const t = thingAt(e.clientX, e.clientY);
+  const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   if (t) { S.card = t; if (t.kind === 'part' && PART[t.id]) { S.sel = t.id; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); } labels(); }
   else if (S.card) { S.card = null; labels(); }
 });
 R.domElement.addEventListener('pointermove', e => {
-  if (e.buttons) return; const t = thingAt(e.clientX, e.clientY);
+  // the test gives no hints: nothing lights up or names itself under the pointer (owner, 2026-12-25)
+  if (e.buttons) return; const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   const same = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && a.id === b.id);
   if (!same(t, S.hover)) { S.hover = t; setGlow(t && t.kind, t && t.id); labels(); R.domElement.style.cursor = t ? 'pointer' : ''; }
   else if (t && S.hover) { S.hover.at = t.at; placeLabels(); }
@@ -924,7 +981,7 @@ function zoomBy(f) { const d = CAM.position.clone().sub(CT.target), n = clamp(d.
 // the lesson world is rebuilt from the saved actions; the test starts from a closed, empty case; explore shows the built PC
 function lessonWorld() { resetWorld(); S.hist.forEach(a => act(a, true)); S.log.length = 0; if (S.done.has('boot')) boot(true); }
 function setMode(m) {
-  S.mode = m; S.log.length = 0; if (S.hold) holdPart(null); $('res').style.display = 'none'; S.hover = null; S.card = null; setGlow(null); if (S.xray) setXray(false);
+  S.mode = m; S.log.length = 0; if (S.hold) holdPart(null); S.hover = null; setGlow(null); $('res').style.display = 'none'; S.hover = null; S.card = null; setGlow(null); if (S.xray) setXray(false);
   try { history.replaceState(null, '', '#' + m); } catch (e) {}
   if (m === 'learn') { lessonWorld(); log('[..] ' + tx(curStep().t), 'mu'); renderAll(); return focusAct(true); }
   resetWorld();
@@ -956,27 +1013,20 @@ function loop(now) {
   if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
-  if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); W.rgbF.forEach(r => r.m.emissive.setHSL((h + r.k) % 1, .9, .5)); dirty = true; }
+  if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
 }
 const ARROW = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 24), new THREE.MeshToonMaterial({ color: '#f0a020', gradientMap: GRAD })); ARROW.rotation.x = Math.PI; ARROW.visible = false; SC.add(ARROW);
 
 // ---------- start ----------
-// the loading screen (owner, 2026-12-25: "the loading animation sucks"): a little board assembles itself while the models arrive:
-// the processor drops into its socket, the memory sticks slide in, the graphics card follows and its fans start; a bar counts the parts
-$('load').innerHTML = `<div class="ld"><svg viewBox="0 0 220 170" width="240" aria-hidden="true">
-  <rect x="20" y="16" width="180" height="138" rx="10" class="pcb"/><g class="trace"><path d="M40 40h40l10 10h30M40 120h60l12-12h40M150 40v30h20M60 60v40"/></g>
-  <rect x="78" y="44" width="44" height="44" rx="5" class="sock"/><rect x="84" y="50" width="32" height="32" rx="3" class="cpu"/>
-  <g class="ram"><rect x="140" y="34" width="8" height="66" rx="2"/><rect x="154" y="34" width="8" height="66" rx="2" class="r2"/></g>
-  <g class="gpu"><rect x="30" y="104" width="150" height="34" rx="6"/><g class="fan f1"><circle cx="70" cy="121" r="12"/><path d="M70 109v24M58 121h24"/></g><g class="fan f2"><circle cx="138" cy="121" r="12"/><path d="M138 109v24M126 121h24"/></g></g>
-  <rect x="24" y="24" width="10" height="40" rx="2" class="io"/></svg>
-  <div class="lt">${esc(U('loading'))}</div><div class="lbar"><i id="lbarI"></i></div><div class="ln" id="lnum">0 / 8</div></div>`;
-let LOADED = 0; const loadTick = () => { LOADED++; const i = $('lbarI'), n = $('lnum'); if (i) i.style.width = (LOADED / 8 * 100) + '%'; if (n) n.textContent = LOADED + ' / 8'; };
+// the loading screen: the PC builder's own animation from app/web/loader.js (a motherboard builds itself); its bar counts the 8 models
+if (window.MQLOAD) MQLOAD.mount($('load'), 'pc'); else $('load').textContent = U('loading');
+let LOADED = 0; const loadTick = () => { LOADED++; if (window.MQLOAD) MQLOAD.set(LOADED / 8, $('load')); };
 langBar(() => { renderAll(); });
 try {
   await build(); ST = fresh(); resetWorld();
   $('load').style.display = 'none';
   const h = (location.hash || '').slice(1); setMode(['explore', 'learn', 'test'].includes(h) ? h : 'learn');
-  window.MQPCX = { S, get ST() { return ST; }, W, PC, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt, THREE };
+  window.MQPCX = { S, get ST() { return ST; }, W, PC, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt, boot, THREE };
 } catch (e) { console.error(e); $('load').textContent = '3D: ' + (e && e.message || e); }
 requestAnimationFrame(loop);

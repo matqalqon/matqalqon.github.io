@@ -461,7 +461,22 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
-### Work queue (2026-12-25, the teacher's batch 15: 12 photos of the PC builder)
+### Work queue (2026-12-25, the teacher's batch 16: loaders, labels, cooler, RGB, test hover)
+- [x] "All pages should get their unique loading depending on a subject, don't use simple animations": `app/web/loader.js`, inline on
+  every page after the guard. Each subject draws its own animation: maths (a sine curve drawn, a point riding it with its tangent,
+  the area filling), physics (pendulum, wave, atom over an open book), history (an hourglass that runs out and turns over, a
+  timeline), biology (a seed roots and grows), body (a beating heart, ECG, circulating blood), organs (breathing lungs), dental (a
+  toothbrush on a molar), cells (mitosis, a turning DNA helix), PC (a motherboard building itself, RGB), account pages (a pencil
+  writing in a notebook). Full-page screen until the page has loaded; pc, body and organs draw it in their 3D stage.
+- [x] Two texts in one place, again (the rear jack's tag over the toolbar): the hover point was overwritten with its screen
+  position on each redraw (`project()` changes the vector), so tags drifted. Fixed, and labels now pick the nearest free spot
+  around their point that covers no other label, the toolbar, the hint box or the panel buttons.
+- [x] The memory sticks ran through the cooler's front fan: that fan slides up its clips (4.9 cm) and clears the sticks, as with
+  tall memory in a real build.
+- [x] "RGB lights suck": the three front fans are rebuilt as ARGB fans: rounded frame, nine curved frosted blades, two rings of
+  addressable LEDs with a chasing rainbow, a halo and coloured light on the case and blades; milky white when off.
+- [x] Test mode: nothing lights up or names itself under the pointer.
+
 - [x] The loader ("Загрузка..." with a spinner): a little board assembles itself (processor, memory, graphics card with spinning fans)
   and a bar counts the 8 models as they arrive, in uz/ru/en.
 - [x] The motherboard card and the "graphics card slot" tag sat on top of each other: a label that overlaps an earlier one moves below it
