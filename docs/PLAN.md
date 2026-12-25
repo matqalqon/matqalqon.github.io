@@ -486,6 +486,9 @@ YOT:
 - [x] Physics s1.3, step 3 ("shouldn't the wheel turn the other way?"): the turning was right (ω points at the viewer, so seen from
   its tip the wheel turns counter-clockwise, the right-hand rule), but ω points into the camera and is hard to read; a curved red arrow
   round the hub now shows the turning, and the step text says so (`app/physics/apps_mech.js`, `content/physics/mech.py`).
+- [x] The rear audio jacks all lit up green ("this hole is black but the highlight is green"), and each box sat 1.7 mm above its
+  jack: every colour-coded port now lights up in its own colour (the five jacks, the optical out, the red, black and blue USB, the
+  gold antenna sockets; dark ones with a white outline), and the jack boxes sit on the jacks (checked from the rear).
 - [x] The shared loading card (sign-in, admin, homework): its five study icons sat in one clump in the middle (their spin replaced
   their placement); each is now placed around the ring and keeps orbiting it (`app/web/common.js`).
 

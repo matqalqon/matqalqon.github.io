@@ -29,6 +29,11 @@ const HL = { mb: '#2f6fe4', cpu: '#f0a020', ram: '#a855f7', ssd: '#10b981', cool
   paste: '#94a3b8', mount: '#0ea5e9', glass: '#38bdf8', c24: '#e11d48', c8: '#db2777', cg: '#dc2626', cfan: '#0891b2', cfp: '#7c3aed', cusb: '#2563eb', cusbc: '#4f46e5', caud: '#16a34a', csys: '#0d9488', ac: '#57534e' };
 const PAL = ['#e11d48', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#84cc16', '#06b6d4', '#ef4444'];
 const FCOL = Object.fromEntries(Object.keys(FEAT).map((k, i) => [k, PAL[i % PAL.length]]));
+// a port whose colour is its name lights up in that colour (owner, 2026-12-25: "this hole is black but the highlight is green"):
+// the audio jacks, the coloured USB ports, the gold antenna sockets; a dark one gets a white outline so it still shows
+Object.assign(FCOL, { io_black: '#26282d', io_orange: '#f28c28', io_pink: '#c9333d', io_green: '#2fb35a', io_blue: '#5a8bc4', io_opt: '#33363c',
+  io_usbred: '#e03a3a', io_usb2: '#26282d', io_usb3: '#2f6fe4', io_wifi: '#d4a634' });
+const FEDGE = id => new THREE.Color(FCOL[id]).getHSL({}).l < .25 ? '#ffffff' : FCOL[id];
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const money = n => '$' + (n < 10000 ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === 'en' ? ',' : '\u202f'));
@@ -144,7 +149,7 @@ function zone(id, o) { const z = W.zones[id] = Object.assign({ id, accepts: [], 
 // a feature: a place that explains itself on hover (socket, slots, headers, ports, buttons); several boxes may share one id
 function feat(id, parent, pos, size) {
   const box = invisBox(size); box.position.copy(pos); box.userData.feat = id; parent.add(box); box.material.color.set(FCOL[id]);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: FCOL[id], transparent: true, opacity: 0 })); box.add(edges); box.userData.edges = edges;
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: FEDGE(id), transparent: true, opacity: 0 })); box.add(edges); box.userData.edges = edges;
   W.feat.push(box); return box; }
 const zw = id => W.zones[id].box.getWorldPosition(V());
 const toonC = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: GRAD }, o));
@@ -308,7 +313,7 @@ async function build() {
   feat('io_wifi', BOARD, bl(4, 24.5, 19), [1.6, .8, 2.9]); feat('io_usbc', BOARD, bl(4, 36.6, 5.4), [1.6, 1.1, .55]); feat('io_usbred', BOARD, bl(4, 36, 13.8), [1.6, 1.1, .65]);
   feat('io_hdmi', BOARD, bl(4, 59.6, 7.4), [1.6, 1.95, .75]); feat('io_dp', BOARD, bl(4, 81, 7.4), [1.6, 1.95, .75]); feat('io_dvi', BOARD, bl(4, 69, 22), [1.6, 3.7, 1.15]);
   feat('io_usb2', BOARD, bl(4, 96, 10.2), [1.6, 1.1, 1.3]); feat('io_usb3', BOARD, bl(4, 114.4, 10.2), [1.6, 1.1, 1.3]); feat('io_lan', BOARD, bl(4, 115, 24), [1.6, 1.05, .95]);
-  [['io_opt', 131, 8], ['io_black', 131, 18], ['io_orange', 131, 28], ['io_pink', 142, 8], ['io_green', 142, 18], ['io_blue', 142, 28]].forEach(([k, v, h]) => feat(k, BOARD, bl(4, v, h), [1.6, .95, .95]));
+  [['io_opt', 132.7, 8], ['io_black', 132.7, 18], ['io_orange', 132.7, 28], ['io_pink', 143.7, 8], ['io_green', 143.7, 18], ['io_blue', 143.7, 28]].forEach(([k, v, h]) => feat(k, BOARD, bl(4, v, h), [1.6, .95, .95]));
   feat('f_pwr', CASE, PWR.position.clone(), [2.2, .8, 2.2]); feat('f_reset', CASE, V(18.5, 45, 6), [1.2, .7, 1.2]); feat('f_usbc', CASE, V(18.5, 45, 1.1), [1, .7, 1.3]);
   feat('f_usba', CASE, V(18.5, 45, -1.8), [1.1, .7, 3.4]); feat('f_audio', CASE, V(18.5, 45, -5.3), [1.2, .7, 2.6]);
   feat('f_fans', CASE, V(21.6, 23, 0), [1, 36, 21]); feat('f_slots', CASE, V(-21.2, 15.8, -3.6), [.8, 15.6, 11.4]);
