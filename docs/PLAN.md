@@ -402,7 +402,7 @@ Physics (photos 13–19):
 - [x] Done as: 18 lesson steps, each with the steps it needs; progress and every action saved in the browser; 32 hover features (board, case front, rear I/O, card outputs, PSU inlet); see-through case in every mode.
 
 ### Next after the PC builder (2026-12-25)
-- [ ] Globallashuv 1, step 10 "Open diplomacy in numbers" (bar chart): the bars run past the 100 % scale into their percentage labels (130 %, 100 %); scale the bars so none reaches its label, keep the labels apart, and animate the bars growing one by one with the numbers counting up.
+- [x] Globallashuv 1, step 10 "Open diplomacy in numbers" (bar chart): the bars run past the 100 % scale into their percentage labels (130 %, 100 %); scale the bars so none reaches its label, keep the labels apart, and animate the bars growing one by one with the numbers counting up. Done: the board chart drew counts as percentages; counts now run on their own scale in four even steps, bars grow one after another, a light streak runs along them.
 
 ### Batch 12 (2026-12-25, the teacher's 19 photos): queued LAST, after all earlier requests
 YOT:
