@@ -461,6 +461,24 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-25, the teacher's batch 15: 12 photos of the PC builder)
+- [x] The loader ("Загрузка..." with a spinner): a little board assembles itself (processor, memory, graphics card with spinning fans)
+  and a bar counts the 8 models as they arrive, in uz/ru/en.
+- [x] The motherboard card and the "graphics card slot" tag sat on top of each other: a label that overlaps an earlier one moves below it
+  (or above, when there is no room).
+- [x] The rear I/O lit as one purple block: at the back panel only one port answers the pointer; between ports nothing lights.
+- [x] The audio jacks hung below the case's I/O opening, and the power supply sat left of its opening: the board is 0.45 cm higher
+  (standoffs, slot covers, screws moved with it) and the power supply is centred in its opening (measured from the rear).
+- [x] The CPU cooler's fan turned inside the graphics card: the cooler model is scaled to its real 14 cm fans and sits 2 cm higher;
+  measured, it now ends 0.8 cm above the card.
+- [x] Three 12 cm RGB intake fans behind the front mesh; they spin and cycle colours when the PC is on.
+- [x] The camera could not look up from below: the limit is lower (0.56 pi), zoom goes towards the pointer, the floor is two-sided.
+- [x] The right panel is wider (380 px) and shows the chosen part in 3D (turn, zoom; slow auto-turn); ✕ hides it, remembered.
+- [x] "$1 999": no space in four-digit prices (1999), a thin space from 10 000.
+- [x] The test: opens on the motherboard; when the processor, memory, disk and cooler are on, the camera moves to the case.
+  "How do I put parts here?": a click on a card takes the part into the hand (a tag follows the pointer), a click on its place puts it
+  there (dragging still works; Esc or a second click cancels); the intro says so.
+
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
 - [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each
