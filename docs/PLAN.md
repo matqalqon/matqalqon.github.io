@@ -65,7 +65,7 @@ Already built and tested against a fake Supabase (`docs/ACCOUNTS.md`, `tests/che
 - [x] Website address without a personal name: organization `matqalqon`, repo `matqalqon.github.io`, site https://matqalqon.github.io/.
 - [x] **Owner:** Google Cloud project `MatQalqon`, Branding (home page, privacy link, authorized domains `matqalqon.github.io` and the Supabase domain), **published** (In production), web client with the Supabase callback URL (`docs/ACCOUNTS.md` 3a–3d).
 - [x] **Owner:** Supabase → Google provider ON with the Client ID and secret; URL Configuration (3e, 3g). The secret went only into Supabase.
-- [x] **Owner:** Supabase → **Email provider OFF** (3f).
+- [x] **Owner:** Supabase → **Email provider OFF** (3f). Later switched ON again for the classroom boards' email + board code sign-in (2026-12-25).
 - [x] **Owner:** replaced the Supabase secret key (a screenshot had shown it). Nothing in MatQalqon uses it.
 - [x] Put the Project URL and the **publishable** key into `settings/config.js`, through a PR.
 - [x] The owner signs in on the live site with Google; then in the SQL Editor: `update public.profiles set role = 'admin' where email = '<owner email>';` (done 2026-12-20)
@@ -243,7 +243,7 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
 - [ ] **Owner, once (docs/ACCOUNTS.md → Homework):** run `supabase/schema.sql` again; deploy `hw-read` with the Anthropic key as a Supabase secret; for phone notifications, make the VAPID keys, deploy `hw-push`, put the public key in `settings/config.js`. Until then homework works with typed tasks and notifications while the site is open.
 - [x] **Student or teacher? (2026-12-23).** The first sign-in asks once; "teacher" makes the account a teacher at once (the owner chose no approval; the admin can turn one back into a student). Owner step: run `supabase/schema.sql` again (`docs/ACCOUNTS.md` → *Student or teacher?*).
 - [x] **Classroom boards (2026-12-23).** Touch over HDMI needs a second USB cable, so teachers use each board's own browser. They sign in there with email + a **board code** made once on their profile (after a Google sign-in); the session lasts 85 minutes, with popups at 10, 5 and 1 minutes left, then signs out by itself; *Sign out* in the corner ends it at once (`app/web/board.js`, `docs/ACCOUNTS.md` → *Classroom boards*).
-- [ ] **Owner, once:** Supabase → *Authentication → Sign In / Providers → Email* → *Enable Email provider* → *Save*.
+- [x] **Owner, once:** Supabase → *Authentication → Sign In / Providers → Email* → *Enable Email provider* → *Save*. Done 2026-12-25 (the live auth settings report `email: true` beside Google), so board sign-in is on.
 - [ ] Sketchfab models are CC BY: their credits must stay visible on the pages that use them (they are).
 - [x] **The teacher's second photo batch (2026-12-23).** History: the four battles with real soldiers and horses (Sketchfab, CC BY, baked into walk and gallop frames), flags, terrain and trees; the workshop gears and the mountain rebuilt; the solar system (textured planets, a sun, an asteroid belt), the rivers (valleys, flowing water), the scroll (paper, rollers, a cord), the growing tree and the spiral (real leafy trees, grassy hills, clouds) and the museum gallery (gilt frames, picture lights, wall cards); these looks are shared by Globallashuv. The Jadids' map shows the borders of 1914 (CShapes 2.0). Maths: lessons 2.1, 2.5, 2.6, 2.8, 2.9, 3.1, 3.2, 3.3, 3.4, 3.5 and 3.6 one subsection at a time (a lesson without scene steps gives each subsection its own formula, `f`, or its own scene values, `p`; the 2.9 scene got a node count, so 2.9.2 shows a line through 2 nodes and 2.9.3 a parabola through 3; a check fails when a lesson formula does not fit the pane). Lessons still to write: 2.3 (one subsection in the plan), 2.2, 2.4 and 2.7 (none in the plan) and chapters 4–7. Body: the see-through view uses the atlas's own skin (no more "four legs"); the overview draws light copies of the models (a third of the triangles) so it turns smoothly.
 - [ ] **Gallery portraits:** upload.wikimedia.org and commons.wikimedia.org are now allowed, but Wikimedia answers this environment with 429 (too many requests from its shared address); try again in a later session. Until then the paintings show each person's emblem (no invented faces).
@@ -289,8 +289,10 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   topic may show another topic's flower.
 - [x] Dentistry: the tooth must turn freely and be seen from every side (today the view is held to the sides), in every topic.
 - [~] (named pins on bacteria, sugar, acid, white spot) Dentistry, caries: the green, purple, white and red circles (bacteria, acid, minerals) are unclear; use better models and name them.
-- [ ] One mouth and teeth design everywhere: the realistic mouth of the organ library (Human mouth detailed, Mince); drop the pink
-  cartoon jaw of the dentistry scenes.
+- [x] One mouth and teeth design everywhere: the realistic mouth of the organ library (Human mouth detailed, Mince); drop the pink
+  cartoon jaw of the dentistry scenes. Done 2026-12-25: the 3D scenes already use the real tooth, the real 32 teeth and the real
+  mouth; now the closed cards' thumbnails are stills of each card's own 3D scene too (`snap` in `dental_stage.js`), and the pink
+  2D drawing shows only where the browser has no WebGL.
 
 ### Work queue (2026-12-24, the teacher's photo batch 6: 20 photos)
 - [~] Cells page (and the other biology pages): slow and lagging; make it smooth. Cells done 2026-12-24: the quality steps down
@@ -350,11 +352,15 @@ The owner's father gave four files: the lectures and programs of *Globallashuv* 
   apparatus; hovering a numbered part shows what it is and does (57 parts, three languages); the energy ball finishes its run;
   results are printed in a NATIJA card, not over the apparatus; glowing current in clear wires, glowing liquids that tint the
   paper, each apparatus drawn first as a pencil outline then filled in; a green banker's lamp on the desk behind the book.
-- [ ] Physics, every lecture remade like the reference videos (bigger apparatus on the page, the result shown by an instrument,
-  "Speed: N× slower" and an instruction line on the page). new3jcn.com and glowscript.org could not be opened from here (the
+- [x] Physics, every lecture remade like the reference videos (bigger apparatus on the page, the result shown by an instrument,
+  "Speed: N× slower" and an instruction line on the page). Done 2026-12-25: the speed button under Play (1×, ½×, ¼×; the
+  apparatus and the autoplay slow down, the camera does not; "Tezlik: 4× sekinroq" on the stage, kept between visits) and an
+  instruction line at the bottom of the stage. new3jcn.com and glowscript.org could not be opened from here (the
   network does not allow them); GlowScript's code is MIT, its ideas may be used.
-- [ ] Body: the stray part at the neck, lag, specialists shown without skin and each with its own organs, the male chest, the
-  male genitals like the reference.
+- [x] Body: the stray part at the neck, lag, specialists shown without skin and each with its own organs, the male chest, the
+  male genitals like the reference. Checked 2026-12-25: the neck is clean, a doctor shows the body without skin with only their
+  organs lit, the briefs cover, and the body runs at 30–42 frames a second even in software rendering (a real GPU is faster).
+  The genitals keep their drawn shape; the reference photo is not in the repository, so tell us if it should change.
 - [ ] Globallashuv 1–15: the batch of 32 photos (neighbours load, compass, bubbles, views, airport and city, parliament with join
   years, port and map, money, flags, signs, castle, heritage one by one, soil strata, repeated designs).
   2026-12-24, the second queue (12 photos) done: yot8 has no country names on the globe; glob6 real $100 bundles on a table with a
@@ -437,6 +443,20 @@ YOT:
 - ✅ Checked in the browser: all 10 lessons played through, the test built in full scores 18/18. `tests/check_pc.py` in CI.
 - [ ] Next: the owner's review; phone layout check; smaller textures if loading is slow (about 9 MB of models).
 
+### Work queue (2026-12-25, the teacher's batch 14: 8 photos of the PC builder, and the subject icons)
+- [x] Lesson step 1 "too much info": every step's text and hints cut to the essentials, in everyday words (`content/computer/pc.py`).
+- [x] Hover texts not understood ("PCIe x16 (pastki, x4)", "Sokket LGA 1851", "24-pin ATX kabel", "Ona plataning asosiy quvvati"):
+  every name and text rewritten for beginners, without trade names; each says what the thing does ("Bu sim butun ona platani tok bilan
+  ta'minlaydi"), in uz/ru/en; the checks and the system log too.
+- [x] The things "hanging" on the case side: cables swung through the solid side panel between their points; the curve is now kept inside.
+- [x] The rear ports: the Wi-Fi box was too big and three ports shared one box; now one box per port, measured on the model (2 gold
+  Wi-Fi antenna sockets, USB-C, red USB, HDMI, DisplayPort, DVI, black USB x2, blue USB x2, the internet socket, optical out and the
+  five audio jacks), each with its own text.
+- [x] The case answers the pointer in the see-through view too (where nothing inside is under the pointer).
+- [x] Home page subject icons: 3D renders of the project's own models (a z = sin x cos y surface, the DNA model, the Kalon minaret,
+  the compass, the assembled PC) instead of emoji (`tools/icon/subjects.py` -> `app/subject_icons.js`, `app/icons/`).
+- [x] PR #89 was red (a dental check expected the old drawn thumbnails): the check now accepts the 3D stills, which hold still too.
+
 ### Work queue (2026-12-24, the teacher's batch 10)
 - [x] glob.1: "the globe model is bad": a Victorian floor globe with a brass meridian and turned legs (`vglobe.js`).
 - [x] yot.1: the prism bench "won't work, very bad design and models": now a jigsaw on a real table in a real living room; each
@@ -468,7 +488,8 @@ YOT:
 - [x] Poales and every botany topic: each plant its own button, shown one at a time (no row of three).
 
 ### Work queue (2026-12-24, the teacher's batch 7: "redo them all")
-- [ ] Every photo of batches 5 and 6 again: the same problems remain. Use real 3D models for all of them (Sketchfab, else other free
+- [x] Every photo of batches 5 and 6 again: the same problems remain. (Checked 2026-12-25: every scene named here now shows a real
+  CC BY model: the carnation, magnolia, Volvox, boletus, the birch cross-section, the cotton branch, the fern and moss plate.) Use real 3D models for all of them (Sketchfab, else other free
   sources), better design and animations: the monocot/dicot diagram, the carnation (the Dianthus scan has no transparency), dentistry
   caries and malocclusion, the fungi row, the cotton, the fern and moss plate.
 

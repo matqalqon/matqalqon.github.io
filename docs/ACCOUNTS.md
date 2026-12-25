@@ -55,7 +55,7 @@ Guests can still use every open topic unless you turn on "only signed-in users".
      - *Authorized redirect URIs*: `https://zjykkrzcqdcxmgnocsfv.supabase.co/auth/v1/callback` (Supabase shows this exact address on its Google page, step e)
      - **Create**. Google shows a **Client ID** and a **Client secret**. Keep the window open.
    - **e. Supabase.** *Authentication* → *Sign In / Providers* → **Google** → switch it on, paste the Client ID and the Client secret → **Save**. The secret goes only here: never into chat or the repository.
-   - **f. Turn email sign-up off.** Same page → **Email** → switch it off → **Save**. Otherwise anyone could still make a password account through the Supabase API, with any address.
+   - **f. Email provider.** At first it was switched off, so no one could make a password account through the Supabase API. The classroom boards' email + board code sign-in (below) needs it **on** again, with *Confirm email* kept on, so a password account only works for an address its owner confirms, and it starts as an ordinary student (row-level security decides the rest). Switched on 2026-12-25.
    - **g. Where students come back to.** *Authentication* → *URL Configuration*:
      - **Site URL:** `https://matqalqon.github.io/`
      - **Redirect URLs:** add `https://matqalqon.github.io/login.html`. After Google, students land on this page.

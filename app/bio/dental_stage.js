@@ -745,7 +745,24 @@ function dentalStage(COL, opt = {}) {
       .catch(e => { console.warn('dental stage: model', k, e); VIEWS.forEach(v => { if (v.id && need(v.id) === k) v.wait.textContent = '⚠'; }); }); }
   function mountIn(box, id) { const v = view(box); cur = id; if (v.id !== id || !v.root) build(v, id); return v; }
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let last = performance.now();
+  // a still of a scene for the closed cards' thumbnails (owner: one mouth and teeth design everywhere, no pink cartoon jaw):
+  // the scene is built once off screen, stopped at 60% of its story, drawn and copied into a picture; one per frame
+  const SNAPQ = [], SNAPC = {};
+  function snap(id, w = 128, h = 96) { if (!SC[id]) return Promise.resolve(null); if (SNAPC[id]) return SNAPC[id];
+    return (SNAPC[id] = new Promise(res => { SNAPQ.push({ id, w, h, res }); load(need(id)); })); }
+  function snapOne() { const j = SNAPQ.findIndex(q => have(need(q.id))); if (j < 0) return; const { id, w, h, res } = SNAPQ.splice(j, 1)[0];
+    try { const root = new THREE.Group(), upd = SC[id](root), T = root.userData.T, cam = new THREE.PerspectiveCamera(32, w / h, 0.05, 50), tgt = V3();
+      if (need(id) === 't') { cam.position.set(0.8, 0.25, 4.5); tgt.set(0, -0.32, 0); } else { cam.position.set(1.2, 0.6, 4.7); tgt.set(0, -0.1, 0); }
+      if (root.userData.cam) cam.position.fromArray(root.userData.cam); if (root.userData.tgt) tgt.fromArray(root.userData.tgt); cam.position.sub(tgt).multiplyScalar(0.62).add(tgt); cam.lookAt(tgt);   // closer than the card's view: the thumbnail is small
+      if (upd && T) { const P = T.reduce((a, b) => a + b, 0), u = 0.6 * P; let i = 0, s0 = 0; while (i < T.length - 1 && u >= s0 + T[i]) { s0 += T[i]; i++; } upd(u, i, Math.min(1, (u - s0) / T[i])); } else if (upd) upd(1.5, 0, 0.5);
+      root.updateMatrixWorld(true); const pw = Math.round(w * PR), ph = Math.round(h * PR);
+      if (w > RW || h > RH) { RW = Math.max(RW, w); RH = Math.max(RH, h); r.setSize(RW, RH, false); }
+      r.setViewport(0, 0, w, h); scene.add(root); r.render(scene, cam); scene.remove(root);
+      const c = document.createElement('canvas'); c.width = pw; c.height = ph; const H = r.domElement.height, g2 = c.getContext('2d'); g2.fillStyle = '#fbf1ea'; g2.fillRect(0, 0, pw, ph); g2.drawImage(r.domElement, 0, H - ph, pw, ph, 0, 0, pw, ph);
+      root.traverse(o => { if (o.geometry && o.geometry.userData.own) o.geometry.dispose(); }); res(c.toDataURL('image/jpeg', 0.86));
+    } catch (e) { console.warn('dental snap:', id, e); res(null); } }
   function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (SNAPQ.length) snapOne();
     for (let k = VIEWS.length - 1; k >= 0; k--) if (!VIEWS[k].box.isConnected) { if (io) io.unobserve(VIEWS[k].box); VIEWS.splice(k, 1); }   // cards drawn again (a new language)
     const on = VIEWS.filter(v => v.vis && v.root && v.box.isConnected && v.box.getClientRects().length); if (!on.length) return;
     on.forEach(v => { const w = v.cv.clientWidth, h = v.cv.clientHeight; if (!w || !h) return;
@@ -767,6 +784,6 @@ function dentalStage(COL, opt = {}) {
       const H = r.domElement.height; v.ctx.clearRect(0, 0, cw, ch); v.ctx.drawImage(r.domElement, 0, H - ch, cw, ch, 0, 0, cw, ch); }); }
   requestAnimationFrame(frame);
   load('t');   // the cut tooth is in most scenes: load it at once
-  return { mountIn, resize: () => {}, set: id => { const v = VIEWS[VIEWS.length - 1]; if (v) build(v, id); }, ids: Object.keys(SC), get cur() { return cur; }, views: VIEWS, canvas: r.domElement,
+  return { mountIn, snap, resize: () => {}, set: id => { const v = VIEWS[VIEWS.length - 1]; if (v) build(v, id); }, ids: Object.keys(SC), get cur() { return cur; }, views: VIEWS, canvas: r.domElement,
     relabel: () => VIEWS.forEach(v => { (v.root && v.root.userData.pins || []).forEach(([o, k], j) => { if (v.pins[j] && opt.name) { const nm = opt.name(k); v.pins[j].d.textContent = nm && nm.t || nm || k; } }); v.shown = -2; v.badge = null; if (v.T && opt.steps) v.steps = opt.steps(v.id); }) };
 }

@@ -756,8 +756,9 @@ async def dental(b):
     check('dental: the caries slider reaches pulpitis', 'Pulpit' in await pg.inner_text('#carT'))
     check('dental: the caries box draws the chosen stage in 3D (owner photo 10)', await pg.evaluate("(() => { const b = document.querySelector('#carBox .car3d'); return !!(b && b.dataset.id === 'car4' && b.querySelector('canvas') && MQSTAGE.stage.ids.includes('car4')); })()"))
     await pg.click('#d-perio summary'); await pg.wait_for_timeout(100)
-    an = await pg.evaluate("""[...document.querySelectorAll('details.dz')].map(d => { const f = d.querySelector('figure.anim'), t = d.querySelector('summary .th svg');
-      return !!(f && f.querySelector('svg animate, svg animateTransform, svg animateMotion') && f.querySelector('figcaption').textContent.trim().length > 20 && t && t.animationsPaused()); })""")
+    an = await pg.evaluate("""[...document.querySelectorAll('details.dz')].map(d => { const f = d.querySelector('figure.anim'), t = d.querySelector('summary .th svg'), im = d.querySelector('summary .th img.snp');
+      // the closed card's thumbnail holds still: a paused drawing, or (once drawn) a still of the 3D scene (2026-12-25)
+      return !!(f && f.querySelector('svg animate, svg animateTransform, svg animateMotion') && f.querySelector('figcaption').textContent.trim().length > 20 && ((t && t.animationsPaused()) || (im && im.src.startsWith('data:image/')))); })""")
     check('dental: every disease and treatment has its own animated picture with a caption; the closed cards hold still (owner, 2026-12-21)', len(an) == 23 and all(an), str(an))
     check('dental: a disease card opens with its treatment', await pg.evaluate("document.getElementById('d-perio').open") and 'skeyling' in (await pg.inner_text('#d-perio')).lower())
     st = await pg.evaluate("""(() => { const S = window.MQSTAGE && MQSTAGE.stage, ids = [...document.querySelectorAll('details.dz')].map(d => d.id.slice(2));

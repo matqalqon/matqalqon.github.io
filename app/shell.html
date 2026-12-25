@@ -376,7 +376,13 @@ body.present .prm label,body.present .rd{font-size:14px}
 @media (max-width:899px){#homeP .subj{grid-template-columns:1fr}#homeP .sj .tile{flex:1 1 100%}}
 #homeP .subj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:16px}
 #homeP .sjb{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px 18px;cursor:pointer;min-height:92px;transition:border-color .15s,box-shadow .15s,transform .15s}
-#homeP .sjb:hover{transform:translateY(-1px)}#homeP .sjb .ic{width:46px;height:46px;border-radius:14px;background:#eef1f5;display:grid;place-items:center;font-size:22px;flex:none}
+#homeP .sjb:hover{transform:translateY(-1px)}#homeP .sjb .ic.im{width:60px;height:60px;border-radius:18px;padding:0;overflow:visible;box-shadow:inset 0 0 0 1px rgba(15,23,42,.06)}
+#homeP .sjb .ic.im img{width:54px;height:54px;object-fit:contain;display:block;filter:drop-shadow(0 4px 5px rgba(15,23,42,.22));transition:transform .2s}
+#homeP .sjb:hover .ic.im img{transform:scale(1.07) rotate(-2deg)}
+#homeP .sjb .ic.im.im.math{background:radial-gradient(circle at 30% 25%,#f5f3ff,#e4e0fb)}#homeP .sjb .ic.im.im.bio{background:radial-gradient(circle at 30% 25%,#fff7ed,#fde6d6)}
+#homeP .sjb .ic.im.im.hist{background:radial-gradient(circle at 30% 25%,#fefae8,#f5e6c6)}#homeP .sjb .ic.im.im.phys{background:radial-gradient(circle at 30% 25%,#f0f9ff,#d9ecfa)}
+#homeP .sjb .ic.im.im.comp{background:radial-gradient(circle at 30% 25%,#f1f5f9,#dde5ee)}
+#homeP .sjb.on .ic.im{box-shadow:inset 0 0 0 2px #19c29f,0 4px 12px rgba(25,194,159,.25)}#homeP .sjb .ic{width:46px;height:46px;border-radius:14px;background:#eef1f5;display:grid;place-items:center;font-size:22px;flex:none}
 #homeP .sjb .tx{flex:1;min-width:0}#homeP .sjb b{display:block;font-size:17px}#homeP .sjb small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
 #homeP .sjb i{display:block;height:5px;border-radius:4px;background:#e6ebf0;overflow:hidden;margin-top:8px}#homeP .sjb i em{display:block;height:100%;background:#19c29f}
 #homeP .sjb .ar{color:var(--mut);font-size:16px;flex:none}#homeP .sjb.on .ar{color:var(--ink)}#homeP .sjb.math.on{border-color:#19c29f;box-shadow:0 6px 18px rgba(25,194,159,.18)}#homeP .sjb.math.on .ic{background:#19c29f;color:#fff}

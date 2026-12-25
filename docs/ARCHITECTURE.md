@@ -13,7 +13,7 @@ Why each tool is used, and what else was considered, is in `docs/DECISIONS.md`. 
 | `tests/` | The CI gates (`check_*.py`), their shared `helpers.py`, and diagnostic scripts in `tests/tools/` | Your computer / CI |
 | `supabase/` | `schema.sql`: tables, roles, row-level security for accounts | Run once in Supabase |
 | `android/` | The Android Studio project: a WebView that shows the offline copy | Gradle / CI |
-| `tools/icon/` | The app icon source (SVG) and its PNG sizes | By hand |
+| `tools/icon/` | The app icon source (SVG) and its PNG sizes; `subjects.py` renders the subject icons into `app/subject_icons.js` | By hand; `python3 tools/icon/subjects.py` |
 | `docs/` | These documents. Start with `PLAN.md` | — |
 
 Generated, never committed: `dist/`, `android/app/src/main/assets/www/`, `.build/` (temporary files), `.shots/` (test screenshots), `node_modules/`.

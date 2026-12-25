@@ -85,7 +85,7 @@ details.cd[open]{box-shadow:0 10px 26px rgba(120,80,50,.08);padding-bottom:14px}
 details.cd summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 0;font-weight:600;font-size:16.5px}
 details.cd summary::-webkit-details-marker{display:none}
 details.cd summary .ic{font-size:22px;width:30px;text-align:center}
-details.dz summary .th{width:64px;height:48px;flex:none;border-radius:10px;overflow:hidden;display:block}details.dz summary .th svg{width:100%;height:100%;display:block}
+details.dz summary .th{width:64px;height:48px;flex:none;border-radius:10px;overflow:hidden;display:block}details.dz summary .th svg{width:100%;height:100%;display:block}details.dz summary .th img.snp{width:100%;height:100%;display:block;object-fit:cover;background:#fbf1ea}
 .dzb{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);column-gap:20px;align-items:start}.dzb>.f{grid-column:2;grid-row:1}.dzb>.aiB{grid-column:2;grid-row:2;justify-self:start}
 figure.anim{margin:0 0 10px;grid-column:1;grid-row:1 / span 2;position:sticky;top:10px}figure.anim svg{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 6px 18px rgba(120,80,50,.12)}
 figure.anim .vt{display:flex;gap:4px;margin-bottom:6px}figure.anim .vt button{border:1px solid var(--line,#e6d8c8);background:#fff;border-radius:999px;padding:3px 12px;font:600 12px inherit;cursor:pointer;color:var(--mut)}figure.anim .vt button.on{background:var(--acc,#2fb3a0);border-color:transparent;color:#fff}
@@ -262,10 +262,10 @@ function render() {
     <div class="box car"><div id="carBox">${carBox()}</div><div><h3 style="margin-top:0">${esc(u('cariesT'))}</h3><p class="note" style="margin-top:0">${esc(u('cariesHint'))}</p>
       <input id="carR" type="range" min="0" max="${D.caries.length - 1}" step="1" value="${ST.car}" aria-label="${esc(u('stage'))}"><div class="stg">${D.caries.map((c, i) => `<span>${i}</span>`).join('')}</div>
       <div id="carT">${carT()}</div></div></div>
-    <div class="cards">${D.diseases.map(d => `<details class="cd dz" id="d-${d.id}"><summary><span class="th" aria-hidden="true">${DANIM[d.id] ? DANIM[d.id]() : d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
+    <div class="cards">${D.diseases.map(d => `<details class="cd dz" id="d-${d.id}"><summary><span class="th" data-snap="${d.id}" aria-hidden="true">${DANIM[d.id] ? DANIM[d.id]() : d.ic}</span><span>${esc(tx(d.t))}<small>${esc(first(tx(d.what)))}</small></span></summary>
       <div class="dzb">${fig(d)}<div class="f">${field('what', d.what)}${field('cause', d.cause)}${field('signs', d.signs)}${field('treat', d.treat, 'tr')}${field('prev', d.prev, 'pv')}</div>
       <button class="aiB" data-ai="${esc(tx(d.t))}">${esc(u('ai'))}</button></div></details>`).join('')}</div></section>
-  <section id="treat">${H('treat')}<div class="cards">${D.treats.map(t => `<details class="cd dz" id="t-${t.id}"><summary><span class="th" aria-hidden="true">${DANIM[t.id] ? DANIM[t.id]() : t.ic}</span><span>${esc(tx(t.t))}<small>${esc(tx(t.when))}</small></span></summary>
+  <section id="treat">${H('treat')}<div class="cards">${D.treats.map(t => `<details class="cd dz" id="t-${t.id}"><summary><span class="th" data-snap="${t.id}" aria-hidden="true">${DANIM[t.id] ? DANIM[t.id]() : t.ic}</span><span>${esc(tx(t.t))}<small>${esc(tx(t.when))}</small></span></summary>
       <div class="dzb">${fig(t)}<div class="f"><div class="tr" style="grid-column:1/-1"><b>${esc(u('how'))}</b><ol class="st">${t.how.map(h => `<li>${esc(tx(h))}</li>`).join('')}</ol></div>${field('when', t.when)}${field('after', t.after, 'pv')}</div>
       <button class="aiB" data-ai="${esc(tx(t.t))}">${esc(u('ai'))}</button></div></details>`).join('')}</div></section>
   <section id="diag">${H('diag')}<div class="diag">${D.diag.map(g => `<div class="box"><h4>${g.ic} ${esc(tx(g.t))}</h4><p>${esc(tx(g.d))}</p></div>`).join('')}</div><p class="note">☢️ ${esc(tx(D.xray))}</p></section>
@@ -277,7 +277,7 @@ function render() {
   <section id="quiz">${H('quiz')}<div class="box" id="quizB">${quiz()}</div></section>
   <section id="src">${H('src')}<p class="note">${esc(u('srcNote'))}</p><ol class="src">${D.sources.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
   $('main').insertAdjacentHTML('beforeend', `<div class="secnav"><span class="pgc"><button data-sn="-1" aria-label="‹">‹</button><span id="snT"></span><button data-sn="1" aria-label="›">›</button></span></div>`);
-  showSec(ST.sec); mount3(); stillThumbs();
+  showSec(ST.sec); mount3(); stillThumbs(); snapThumbs();
 }
 // a disease's or treatment's picture: the 3D stage (moved into the box when the card opens) or the 2D drawing, with tabs
 function fig(x) {
@@ -293,6 +293,13 @@ function stillThumbs() {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.dz summary svg' + (calm ? ', figure.anim svg' : '')).forEach(v => { try { v.pauseAnimations(); v.setCurrentTime(2.6); } catch (e) {} });
 }
+// the closed cards show a still of their own 3D scene (the real tooth, teeth or mouth), not the 2D drawing (owner: one mouth
+// and teeth design everywhere, no pink cartoon jaw); each is drawn once, when its card scrolls into view; without WebGL the drawing stays
+let SNIO = null;
+function snapThumbs() { const st = window.MQSTAGE && window.MQSTAGE.stage; if (!st || !st.snap) return;   // the stage is made in the module script below
+  const put = el => { el.dataset.snapping = '1'; st.snap(el.dataset.snap, 192, 144).then(u => { if (!u || !el.isConnected) return; const im = new Image(); im.alt = ''; im.src = u; im.className = 'snp'; el.textContent = ''; el.appendChild(im); }); };
+  if (!SNIO && 'IntersectionObserver' in window) SNIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { SNIO.unobserve(e.target); put(e.target); } }), { rootMargin: '300px' });
+  document.querySelectorAll('.th[data-snap]:not([data-snapping])').forEach(el => { if (SNIO) SNIO.observe(el); else put(el); }); }
 const first = s => String(s).split(/(?<=[.!?])\s/)[0];
 // 3D or 2D, for the tooth and for the chart
 const seg3 = k => `<div class="seg" style="margin-left:8px">${[[true, '🧊 3D'], [false, '✏️ 2D']].map(([v, l]) => `<button data-d3="${k}:${v ? 1 : 0}" class="${ST.d3[k] === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
@@ -544,7 +551,7 @@ else {
   // the caries box: its slider picks the stage drawn in 3D (a view of its own: the open cards keep theirs)
   const car = () => { const cb = document.getElementById('carBox'); if (cb && !cb.querySelector('.car3d')) cb.innerHTML = `<div class="st3 car3d" data-id="car${ST.car}" aria-label="3D"></div>`;
     const b = cb && cb.querySelector('.car3d'); if (!b) return; STAGE.mountIn(b, b.dataset.id); };
-  window.MQSTAGE = { open: openCard, stage: STAGE, car }; DENT.car3d = car; car();
+  window.MQSTAGE = { open: openCard, stage: STAGE, car }; DENT.car3d = car; car(); snapThumbs();
   document.addEventListener('toggle', e => { const c = e.target; if (c.matches && c.matches('details.dz') && c.open) openCard(c); }, true);
   document.querySelectorAll('details.dz[open]').forEach(openCard);
 }
