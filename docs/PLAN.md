@@ -426,11 +426,12 @@ YOT:
   horse-herd whom the Persian horse rides down; at Ankara the Tatars stand where the Serbs stood, wheel round and strike the Janissaries from behind.
 - [x] yot.10 gallery (2026-12-25, the owner: "you havent changed pictures in the portraits to what i told you to change"): the
   frames now show the teacher's pictures: Tomiris (the *To'maris* book cover painting), Shiroq (the herdsman with a staff),
-  Spitamen (on horseback with banners), Amir Temur (seated, crown and sword), Alisher Navoi (the portrait sent), the Jadids (the
+  Spitamen (on horseback with banners), Amir Temur (seated, crown and sword), the Jadids (the
   collage), the Shomahmudov family (their monument in Tashkent); Jaloliddin keeps the Chingiznama miniature. Overlaid text and
   black bars were cropped; the plaques say what each shows. **For the teacher:** these pictures came without an author or
-  licence (`app/history/models/LICENSE.md`): confirm they may be shown on the public website, and that the turban-and-globe
-  portrait is Navoi (that look is often Ulugbek's).
+  licence (`app/history/models/LICENSE.md`): confirm they may be shown on the public website.
+- [x] Navoi (2026-12-25, the owner: "No fix it" on whether the turban-and-globe portrait is Navoi): it is not, so his frame shows
+  the museum portrait of Navoi again (attributed to Mahmud Muzahhib, Mashhad; public domain).
 
 ### Computer literacy (2026-12-24): the 3D PC builder
 - ✅ `pc.html`: a new subject on the home page (*Fanlar → Kompyuter savodxonligi*) from the owner's PDF spec and reference video.
