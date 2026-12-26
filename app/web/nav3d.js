@@ -11,7 +11,7 @@
 (function () {
   if (window.MQNAV) return;
   var REG = [], held = {}, raf = 0, last = 0, t0 = 0, active = null;
-  var css = '.mqnav{position:absolute;left:10px;bottom:10px;z-index:6;display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,26px);gap:2px;' +
+  var css = '.mqnav{position:absolute;right:10px;bottom:10px;z-index:6;display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,26px);gap:2px;' +
     'user-select:none;-webkit-user-select:none;touch-action:none;opacity:.88}.mqnav button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;' +
     'background:rgba(255,255,255,.92);border:1px solid rgba(40,40,30,.18);border-radius:8px;color:#4a463c;font:11px/1 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.08);touch-action:none}' +
     '.mqnav button:hover{background:#f2efe6}.mqnav button.on{background:#2b2a26;color:#fff}.mqnav .u{grid-area:1/2}.mqnav .l{grid-area:2/1}.mqnav .r{grid-area:2/3}.mqnav .d{grid-area:3/2}' +
@@ -102,20 +102,27 @@
     });
     host.appendChild(p); e.padEl = p; place(p);
   }
-  // the pad takes a free corner of its view (or the middle of a side): one where it covers nothing of the page, no text, button
+  // the pad takes the lower right corner of its view, as phone apps do (owner, 2026-12-26), lifted above anything already there, or else another free corner (or the middle of a side): one where it covers nothing of the page, no text, button
   // or label (owner: nothing may cover another thing), looked at again when the page changes size and every second and a half (panels open, buttons appear)
-  var CORNERS = [['10px', '', '', '10px'], ['', '10px', '', '10px'], ['', '10px', '10px', ''], ['10px', '', '10px', ''], ['10px', '', 'calc(50% - 40px)', ''], ['', '10px', 'calc(50% - 40px)', ''], ['calc(50% - 47px)', '', '', '10px']];   // left right top bottom: the corners, then the middles of the sides
-  // what the pad would hide: anything drawn under it that is not its own view (text, buttons, labels), sampled on a 4 x 4 grid
+  var CORNERS = [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 264, 288].map(function (b) { return ['', '10px', '', (10 + b) + 'px']; }).concat([['10px', '', '', '10px'], ['', '10px', '10px', ''], ['10px', '', '10px', ''], ['10px', '', 'calc(50% - 40px)', ''], ['', '10px', 'calc(50% - 40px)', ''], ['calc(50% - 47px)', '', '', '10px']]);   // left right top bottom: the corners, then the middles of the sides
+  // what the pad would hide: anything drawn under it that is not its own view (text, buttons, labels), sampled on a 6 x 6 grid (a small credit line too)
   function cover(p) {
     var r = p.getBoundingClientRect(), n = 0; if (!r.width) return 0;
     var host = p.parentElement, cv = host && host.querySelector('canvas'); p.style.visibility = 'hidden';
-    for (var i = 0; i < 4; i++) for (var j = 0; j < 4; j++) {
-      var x = r.left + (i + .5) * r.width / 4, y = r.top + (j + .5) * r.height / 4;
+    for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++) {
+      var x = r.left + (i + .5) * r.width / 6, y = r.top + (j + .5) * r.height / 6;
       if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) { n += 3; continue; }
       var st = document.elementsFromPoint(x, y);
       for (var k = 0; k < st.length; k++) { var el = st[k]; if (el === cv || el.tagName === 'CANVAS' || el.contains(p)) break; n++; break; }
     }
-    p.style.visibility = ''; return n;
+    p.style.visibility = '';
+    // the scene's own labels let the pointer through, so the sampling above misses them: look at their boxes
+    var ls = host ? host.querySelectorAll('*') : [];
+    for (var m = 0; m < ls.length && m < 600; m++) { var l = ls[m]; if (l === cv || p.contains(l) || l.contains(p) || l.children.length || !l.textContent.trim()) continue;
+      var b = l.getBoundingClientRect(); if (b.width && b.right > r.left - 4 && b.left < r.right + 4 && b.bottom > r.top - 4 && b.top < r.bottom + 4) n += 4; }
+    var e = REG.find(function (x) { return x.padEl === p; });   // nor a drag handle of the scene (maths: the points you pull)
+    if (e && e.avoid) try { e.avoid().forEach(function (q) { if (q[0] > r.left - 16 && q[0] < r.right + 16 && q[1] > r.top - 16 && q[1] < r.bottom + 16) n += 6; }); } catch (er) {}
+    return n;
   }
   function setC(p, c) { p.style.left = c[0] || 'auto'; p.style.right = c[1] || 'auto'; p.style.top = c[2] || 'auto'; p.style.bottom = c[3] || 'auto'; }
   function place(p) {
@@ -124,13 +131,14 @@
     setC(p, CORNERS[best]); p.dataset.c = best;
   }
   addEventListener('resize', function () { REG.forEach(function (e) { if (e.padEl) { delete e.padEl.dataset.c; place(e.padEl); } }); });
-  setInterval(function () { REG.forEach(function (e) { if (e.wantPad) makePad(e); if (e.padEl) place(e.padEl); }); }, 1500);
+  setInterval(function () { REG.forEach(function (e) { if (e.wantPad) makePad(e); if (e.padEl) place(e.padEl); }); }, 400);
   window.MQNAV = {
     add: function (ctl, o) {
       o = o || {}; var e = find(ctl.domElement);
       if (e) { e.ctl = ctl; } else { e = { ctl: ctl, hover: false, focus: false }; REG.push(e);
         ctl.domElement.addEventListener('pointerenter', function () { e.hover = true; }); ctl.domElement.addEventListener('pointerleave', function () { e.hover = false; }); }
       e.floor = o.floor; e.keys = o.keys || 'hover'; e.onmove = o.onmove; e.THREE = o.THREE; e.scene = o.scene;
+      ctl.addEventListener('change', function () { if (e.padEl && e.avoid) { clearTimeout(e.pt); e.pt = setTimeout(function () { place(e.padEl); }, 250); } });
       if (e.floor != null) ctl.addEventListener('change', function () { if (e.ctl === ctl) clampFloor(e); });   // a drag-pan stops at the floor too
       e.wantPad = o.pad !== false; if (e.wantPad) makePad(e);   // a canvas not yet in the page gets its pad once it is (the check below)
       return { hold: function (dx, dy, key) { start(e, key || 'h', [dx, dy]); }, release: function (key) { stop(key || 'h'); }, entry: e };

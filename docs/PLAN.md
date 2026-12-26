@@ -463,10 +463,13 @@ YOT:
 ### Work queue (2026-12-26, moving the view; PC builder: wires, holes, the glass)
 - [x] "When I press up, left, down, right it moves by some pixels; it should move smoothly until the user stops pressing. Where there
   is no place to go down it goes under the surface. Apply this navigation and the buttons to all subjects and topics":
-  `app/web/nav3d.js`, inlined on every page. Held arrow keys (over the view) and a four-arrow pad in a free corner of every 3D view
+  `app/web/nav3d.js`, inlined on every page. Held arrow keys (over the view) and a four-arrow pad in the lower right of every 3D view
   (maths, history, physics, the body, organs, dentistry, cells, the biology course; the PC builder keeps its own buttons) move the
   view smoothly while held. It stops at the floor (the desk, the ground, the map board) and never goes so far that what it showed
   leaves the picture. Slide arrows still turn slides when the pointer is not over a 3D view.
+- [x] "Can you move them lower like many mobile apps have them, in the lower right": the pad now sits in the lower right of every 3D
+  view, lifted only as far as needed to clear what is already there (a credit line, a button bar), and it keeps off the scene's
+  labels and drag handles (maths: the points you pull).
 - [x] "What are these wires? They are not connected nor coming or going anywhere": the front-panel wires now leave from plugs under
   a front I/O board (a small green board on a steel bracket under the top ports), as in a real case.
 - [x] "Why are holes not shown, for which and what wires are for?": seen from behind, each opening names what plugs into it (the
