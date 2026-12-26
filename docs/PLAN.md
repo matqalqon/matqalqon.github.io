@@ -460,6 +460,23 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-26, moving the view; PC builder: wires, holes, the glass)
+- [x] "When I press up, left, down, right it moves by some pixels; it should move smoothly until the user stops pressing. Where there
+  is no place to go down it goes under the surface. Apply this navigation and the buttons to all subjects and topics":
+  `app/web/nav3d.js`, inlined on every page. Held arrow keys (over the view) and a four-arrow pad in a free corner of every 3D view
+  (maths, history, physics, the body, organs, dentistry, cells, the biology course; the PC builder keeps its own buttons) move the
+  view smoothly while held. It stops at the floor (the desk, the ground, the map board) and never goes so far that what it showed
+  leaves the picture. Slide arrows still turn slides when the pointer is not over a 3D view.
+- [x] "What are these wires? They are not connected nor coming or going anywhere": the front-panel wires now leave from plugs under
+  a front I/O board (a small green board on a steel bracket under the top ports), as in a real case.
+- [x] "Why are holes not shown, for which and what wires are for?": seen from behind, each opening names what plugs into it (the
+  graphics card's ports: the monitor cable; the board's ports: keyboard, mouse, network, Wi-Fi; the power supply socket; an empty
+  card opening). A name that would cover something else stays hidden. Not in the test.
+- [x] "I still can't move the window from the case" (step 16): the empty side, filled light blue as the target, looked like glass
+  already on the case, and the glass card was off-screen in the parts list. Now the side is lit by its outline only, the glass lies
+  on the desk beside the case (the view takes in both) and can be picked up there or from its card (the list scrolls to it), and it
+  is held upright.
+
 ### Work queue (2026-12-26, PC builder: the part in the hand)
 - [x] "When I have something in my hand I need to be able to cancel that by pressing the right mouse button; I chose the thermal
   paste and can't get rid of it, I press on anything and can't choose the next item": a right click (without dragging; a right
@@ -478,8 +495,8 @@ YOT:
 - [x] "At step 15 I can't move it anyhow": a drag that started on a label over the scene (the yellow hint sits in the middle) did
   nothing; labels now let drags through, only their buttons take clicks. The new hint text and the test's intro tip no longer
   overlap (the tip hides while a message shows).
-- [ ] "The case was closed with the window somehow" (step 15): not reproduced here (the side is open at that step in every view
-  tried); needs a screenshot of how it happened.
+- [x] "The case was closed with the window somehow" (step 15): found with the next batch (below): the open side, lit as the place
+  for the glass, was filled light blue and looked like the glass itself.
 
 ### Work queue (2026-12-25, phones: "smooth mobile resolutions too for everything")
 Every page was checked at 390×844 (portrait) and 844×390 (landscape) with phone emulation (touch, mobile viewport).
