@@ -137,7 +137,7 @@ const PZ = -2.55;                                          // the power supply's
 const DY = .45;                                             // the board sits this much higher in the case so its rear ports fit the case's I/O opening (owner, 2026-12-25)
 const INCASE = { s: 1, pos: V(CX - 20.2, 40.78 + DY + 1.56, -9.2), q: new THREE.Quaternion() };
 const glassM = new THREE.MeshBasicMaterial({ color: '#cfe0f0', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide }); glassM.userData.outlineParameters = NOLINE;
-let LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [], SLOTC = null;
+let FIOPLUG = {}, LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [], SLOTC = null;
 
 function tween(dur, fn, done) { W.anim.push({ t0: performance.now(), dur, fn, done }); need(); }
 function invisBox(size) { const b = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color: '#2f6fe4', transparent: true, opacity: 0, depthWrite: false }));
@@ -162,6 +162,15 @@ async function build() {
     m.material = m.material.clone(); m.material.color.set(/dust/.test(n) ? '#8f969e' : /plastic/.test(n) ? '#e6e8ea' : '#f1f2f3'); m.material.metalness = .25; m.material.roughness = .5;
     if (m.material.map && !/dust|d343/.test(n)) m.material.map = null; });
   mergeStatic(cs, m => CASEGLASS.includes(m)); cs.scale.setScalar(100); CASE.add(cs); cs.userData.pid = 'case'; W.parts.case = cs;
+  // the glass panel once it is off: it lies flat on the desk beside the case, where it can be seen and picked up again (owner,
+  // 2026-12-26: "I still can't move the window"; the empty side, lit as the place to put it, looked like the glass itself)
+  { const gp = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: '#bcd6e6', transparent: true, opacity: .42, roughness: .08, metalness: .1, depthWrite: false });
+    const clear = new THREE.Mesh(new THREE.BoxGeometry(41.5, 42.5, .4), gm); clear.userData.keepMat = 1; gp.add(clear);
+    const bm = toonC('#1d2026');                                                   // the black border printed on tempered glass
+    for (const [w, h, x, y] of [[41.5, 1.6, 0, 20.45], [41.5, 1.6, 0, -20.45], [1.6, 42.5, 19.95, 0], [1.6, 42.5, -19.95, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .44), bm); b.position.set(x, y, 0); gp.add(b); }
+    for (const [x, y] of [[18.6, 19.1], [-18.6, 19.1], [18.6, -19.1], [-18.6, -19.1]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .6, 16), toonC('#c9ced6')); t.rotation.x = Math.PI / 2; t.position.set(x, y, .1); gp.add(t); }   // thumb screws
+    gp.rotation.x = -Math.PI / 2; gp.position.set(10, .25, 14); gp.visible = false;   // on the desk beside the case, as it was laid down
+    gp.userData.pid = 'glass'; SC.add(gp); W.parts.glass = gp; }
   // the front I/O on the top front (owner, 2026-12-25: "there are usually USB, microphone and many other holes"): power, reset,
   // USB-C, two USB-A and the headphone and microphone jacks
   PWR = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .35, 32), new THREE.MeshStandardMaterial({ color: '#30343a', metalness: .6, roughness: .35, emissive: '#000000' }));
@@ -175,6 +184,17 @@ async function build() {
     const t = new THREE.Mesh(new THREE.BoxGeometry(.22, .22, 1.1), ioIn); t.position.set(-.08, .03, z); io.add(t); }
   for (const [z, c] of [[-4.6, '#22a45d'], [-6.0, '#e0559a']]) { const j = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .2, 20), ioM); j.position.set(0, .02, z); io.add(j);
     const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 6, 24), toonC(c)); r.rotation.x = Math.PI / 2; r.position.set(0, .1, z); io.add(r); }
+  // the front I/O board under the top panel (owner, 2026-12-26: the wires were "not connected nor coming or going anywhere"): a small
+  // green board held by a steel bracket, the ports soldered on its top, and on its underside the plugs the cables leave from: the
+  // power/reset pins, USB-C (Key-A), USB 3 (19-pin) and HD audio, as on a real case
+  { const fio = new THREE.Group(); fio.position.set(18.2, 44.28, 0); CASE.add(fio); W.fio = fio;
+    const pcb = new THREE.Mesh(new THREE.BoxGeometry(2.3, .14, 13.6), toonC('#1f6a45')); fio.add(pcb);
+    const br = new THREE.Mesh(new THREE.BoxGeometry(2.7, .07, 14.4), toonC('#aeb4bc')); br.position.y = .16; fio.add(br);
+    for (const z of [-6.9, 6.9]) { const t = new THREE.Mesh(new THREE.BoxGeometry(2.7, .5, .07), toonC('#aeb4bc')); t.position.set(0, -.1, z); fio.add(t); }
+    FIOPLUG = {};
+    for (const [k, z, w] of [['cfp', 4.7, 1.2], ['cusbc', 1.1, .8], ['cusb', -1.8, 1.5], ['caud', -5.3, 1.1]]) {
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .42, w), toonC('#1b1d22')); pl.position.set(-.2, -.28, z); fio.add(pl); FIOPLUG[k] = z; }
+    fio.traverse(m => { if (m.isMesh) m.userData.pid = 'case'; }); }
   // three 12 cm ARGB intake fans behind the front mesh (owner, 2026-12-25: "make them RGB", then "RGB lights suck, they need to look
   // more real"). Built like a real ARGB fan: a rounded square frame with a round throat, nine curved frosted blades on a hub, and
   // two rings of addressable LEDs (front and back) whose colours chase around the ring; a soft halo and a coloured light spill
@@ -300,7 +320,7 @@ async function build() {
   zone('tray', { parent: CASE, pos: V(-7.5, 25.8, -9.6), size: [24, 29.5, .6], accepts: ['stand'], need: () => !inCase() && !has('glass') });
   zone('case', { parent: CASE, pos: V(-7.5, 25.8, -7.8), size: [24.5, 30, 1.4], accepts: ['mb'], need: () => !has('glass') });
   zone('bay', { parent: CASE, pos: V(-13.4, 6.3, PZ), size: [14.4, 8.8, 15.2], accepts: ['psu'], need: () => !has('glass'), at: V(-20.5, 2.0, PZ) });
-  zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'], need: () => !has('glass') });
+  zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'], need: () => !has('glass'), flat: true });   // flat: lit by its outline only, a fill would look like glass
   zone('gpupwr', { parent: P.gpu, pos: V(15, 0, 14.6), size: [2.4, 1.6, 1.2], accepts: ['cg'], need: () => has('gpu') && has('psu') && inCase() });
   zone('inlet', { parent: P.psu, pos: V(0, 0, 0), size: [2.6, 2.4, 1.4], accepts: ['ac'], need: () => has('psu') });
   zone('lever', { parent: BOARD, pos: bl(164, 90, 6), size: [1.4, 7, 1.4], click: true, need: () => !has('mount') });
@@ -384,6 +404,7 @@ function place(p, z, quick) {
 }
 function setGlass(on, quick) {
   if (on) ST.at.glass = 'side'; else delete ST.at.glass;
+  if (W.parts.glass) W.parts.glass.visible = !on;   // off the case, it lies on the desk
   const z0 = on ? 14 : 0, z1 = on ? 0 : 14;
   if (on) CASEGLASS.forEach(m => m.visible = true);
   if (quick) { CASEGLASS.forEach(m => { m.position.z = z1 / 100; m.visible = on; }); }
@@ -467,15 +488,15 @@ function cable(p, quick) {
   const psuS = (dz) => P.psu.localToWorld(V(14.4, 5, dz));
   let pts, r = .42, parent = SC, col = '#2d3140', loose = null;
   const end = id => zw(id), back = -11.4;
+  const fioS = k => [cw(V(18.0, 43.8, FIOPLUG[k])), cw(V(17.7, 42.7, FIOPLUG[k]))];   // out of its plug under the front I/O board, then down
   if (p === 'c24') { const e = end('atx24'); pts = [psuS(-2), cw(V(4, 9, -6)), cw(V(8.4, 12, back)), cw(V(8.4, 26, back)), cw(V(7.2, 30, -9.4)), V(e.x + 2.2, e.y, e.z), e]; r = .62; loose = [psuS(-2), cw(V(6, 12, 2)), cw(V(9, 26, 1)), V(e.x + 3, e.y, e.z + 2), e]; }
   if (p === 'c8') { const e = end('eps'); pts = [psuS(-5), cw(V(2, 9, back)), cw(V(-2, 38, back)), cw(V(-13.6, 44, back)), cw(V(-14.2, 44.2, -9.6)), V(e.x, e.y + 1.6, e.z), e]; loose = [psuS(-5), cw(V(4, 14, 3)), cw(V(-4, 38, 2)), V(e.x, e.y + 2.6, e.z + 1.6), e]; }
   if (p === 'cg') { const e = end('gpupwr'); pts = [psuS(3), cw(V(6, 9, back)), cw(V(7.6, 16, back)), cw(V(7.6, 17, -7)), V(e.x + 1.6, e.y + 1.6, e.z), e]; r = .5; loose = [psuS(3), cw(V(6, 12, 4)), V(e.x + 2, e.y + 2, e.z + 1.4), e]; }
-  const front = (e, y, z0) => [cw(V(17.5, 43.4, z0)), cw(V(16, 40, back)), cw(V(e.x - CX > 0 ? 8 : e.x - CX, y, back)), cw(V(e.x - CX > 0 ? 8 : e.x - CX, y, -8.4)), V(e.x, e.y - 1.2, e.z), e];
-  if (p === 'cfp') { const e = end('fpanel'); pts = [cw(V(17.5, 43.4, 3)), cw(V(16, 40, back)), cw(V(16, 9.6, back)), cw(V(e.x - CX, 9.6, back)), cw(V(e.x - CX, 9.6, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .22; col = '#6d4cc2'; }
-  if (p === 'caud') { const e = end('hdaudio'); pts = [cw(V(17.5, 43.4, -5.3)), cw(V(16, 40, back)), cw(V(15, 9.4, back)), cw(V(e.x - CX, 9.4, back)), cw(V(e.x - CX, 9.4, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .24; col = '#2f3a2f'; }
+  if (p === 'cfp') { const e = end('fpanel'); pts = [...fioS('cfp'), cw(V(16, 40, back)), cw(V(16, 9.6, back)), cw(V(e.x - CX, 9.6, back)), cw(V(e.x - CX, 9.6, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .22; col = '#6d4cc2'; }
+  if (p === 'caud') { const e = end('hdaudio'); pts = [...fioS('caud'), cw(V(16, 40, back)), cw(V(15, 9.4, back)), cw(V(e.x - CX, 9.4, back)), cw(V(e.x - CX, 9.4, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .24; col = '#2f3a2f'; }
   if (p === 'csys') { const e = end('sysfan'); pts = [cw(V(20.4, 30, -6)), cw(V(19, 24, back)), cw(V(15, 9.2, back)), cw(V(e.x - CX, 9.2, back)), cw(V(e.x - CX, 9.2, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .2; col = '#1d1f24'; }
-  if (p === 'cusb') { const e = end('usb3'); pts = [cw(V(17.5, 43.4, -1.8)), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
-  if (p === 'cusbc') { const e = end('usbc'); pts = [cw(V(17.5, 43.4, 1.1)), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
+  if (p === 'cusb') { const e = end('usb3'); pts = [...fioS('cusb'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
+  if (p === 'cusbc') { const e = end('usbc'); pts = [...fioS('cusbc'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
   if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; col = '#24272c'; }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
@@ -695,6 +716,8 @@ function focusAct(quick) {
   const z = a.split(':')[1].split('@').pop(), Z = W.zones[z];
   const d = { socket: 40, cpu: 44, lever: 40, A2: 48, B2: 48, m2: 44, m2screw: 40, tray: 88, case: 110, bay: 80, cover0: 62, cover1: 62, pcie1: 78, atx24: 66, eps: 66, gpupwr: 72, fpanel: 60, fanhdr: 52,
     side: 118, inlet: 72, psusw: 72, power: 88, panel: 118, psuscrew: 72, mbscrew: 100, gpuscrew: 60, usb3: 60, usbc: 60, hdaudio: 60, sysfan: 60, tidy: 90 }[z] || 64;
+  // putting the glass on: the view takes in both the case and the glass lying beside it on the desk
+  if (z === 'side' && W.parts.glass && W.parts.glass.visible) { const bx = new THREE.Box3().setFromObject(W.parts.case).union(new THREE.Box3().setFromObject(W.parts.glass)); return fly(bx, 140, quick); }
   fly(Z.box, d, quick);
 }
 // the whole table: the case and the board on its mat, framed for the canvas's shape
@@ -707,7 +730,7 @@ function homeView(quick) {
   tween(800, t => { const k = ease(t); CAM.position.lerpVectors(p0, p1, k); CT.target.lerpVectors(t0, c, k); });
 }
 function fly(obj, dist, quick) {
-  SC.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(obj).getCenter(V());
+  SC.updateMatrixWorld(true); const c = (obj.isBox3 ? obj : new THREE.Box3().setFromObject(obj)).getCenter(V());   // a part, or a box around several
   const dir = HOME.pos.clone().sub(HOME.tgt).normalize(); const rear = ['cover0', 'cover1', 'inlet', 'psusw', 'psuscrew', 'gpuscrew'].some(k => obj === W.zones[k]?.box);
   if (rear) dir.set(-.75, .45, .5).normalize();
   else if (Math.abs(c.x - CX) < 26 && Math.abs(c.z) < 13 && c.y > 2 && c.y < 50 && obj !== W.parts.case) dir.set(.34, .36, 1).normalize();   // inside the case: through the open glass side
@@ -733,19 +756,34 @@ function labels() {
   if (S.card) { const c = S.card, I = info(c.kind, c.id), at = c.at.clone();
     out.push({ at: () => at, html: `<button class="x" data-x="card" title="${esc(U('close'))}">✕</button><b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${I.sub ? `<small style="font-family:var(--mono)">${esc(I.sub)}</small>` : ''}<small>${esc(I.text)}</small>`
       + (c.kind === 'part' ? `<button class="bt" data-zoom="1">${esc(U('zoom'))}</button>` : ''), cls: 'card', col: I.col }); }
-  if (S.hover && !(S.card && S.card.kind === S.hover.kind && S.card.id === S.hover.id)) { const h = S.hover, I = info(h.kind, h.id), at = h.at.clone();
+  if (S.hover && !S.hold && !(S.card && S.card.kind === S.hover.kind && S.card.id === S.hover.id)) { const h = S.hover, I = info(h.kind, h.id), at = h.at.clone();
     out.push({ at: () => at, html: `<b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${S.mode === 'test' ? '' : `<small>${esc(firstSentence(I.text))}</small>`}`, cls: 'tag', col: I.col }); }
+  // seen from behind, every opening names what plugs into it (owner, 2026-12-26: "why holes are not being shown for which and what
+  // wires are for?"); not in the test, which gives no hints
+  if (S.mode !== 'test' && (S.rear = rearView())) for (const r of rearTags()) out.push({ at: () => r.at, html: `<b><span class="dot" style="background:${r.col}"></span>${esc(U(r.k + '_n'))}</b><small>${esc(U(r.k + '_t'))}</small>`, cls: 'tag rear', col: r.col });
   S.labs = out; LABS.innerHTML = out.map((l, i) => `<div class="lb ${l.cls || ''}" data-i="${i}"${l.col ? ` style="border-left-color:${l.col}"` : ''}>${l.html}</div>`).join(''); placeLabels();
 }
 // labels: each one sits next to the thing it names and never covers another label or a control over the scene (owner, 2026-12-25:
 // "why do you place 2 different texts in 1 place? Don't do it anywhere"): around its point, nearest first, it takes the first spot
 // that is inside the view and free; the toolbar, the hint box and the panel buttons count as taken
+function rearView() {
+  if (!shown(CASE) || !CASE.visible) return false; const c = CASE.localToWorld(V(0, 23, 0)), d = CAM.position.clone().sub(c);
+  return d.x < -.55 * d.length() && d.length() < 160;
+}
+function rearTags() {
+  const P = W.parts, out = [];
+  if (has('gpu') && shown(P.gpu)) out.push({ k: 'rg', col: '#dc2626', at: P.gpu.localToWorld(V(-1.3, 0, 6.4)) });
+  if (inCase()) out.push({ k: 'ri', col: '#2563eb', at: BOARD.localToWorld(bl(4, 70, 12)) });
+  if (P.psu && shown(P.psu) && W.zones.inlet) out.push({ k: 'rp', col: '#57534e', at: zw('inlet') });
+  const cv = COVERS.find((c, k) => c.visible && !ST.covers[k] && shown(c)); if (cv) out.push({ k: 'rs', col: '#0d9488', at: cv.getWorldPosition(V()) });
+  return out;
+}
 function placeLabels() {
   const b = LABS.getBoundingClientRect(), els = LABS.children, W0 = b.width, H0 = b.height;
   const taken = [...document.querySelectorAll('#hud .tg, #hud #tip, #vc')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map(e => { const r = e.getBoundingClientRect(); return { l: r.left - b.left - 4, t: r.top - b.top - 4, r: r.right - b.left + 4, b: r.bottom - b.top + 4 }; }).filter(r => r.r > r.l && r.b > r.t);
   const hit = (q, rs) => rs.reduce((a, r) => a + Math.max(0, Math.min(q.r, r.r) - Math.max(q.l, r.l)) * Math.max(0, Math.min(q.b, r.b) - Math.max(q.t, r.t)), 0);
   S.labs.forEach((l, i) => { const e = els[i]; if (!e) return; const p = l.at().clone().project(CAM);
-    if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1;
+    if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1; e.style.visibility = '';
     const ax = (p.x + 1) / 2 * W0, ay = (1 - p.y) / 2 * H0, w = e.offsetWidth, h = e.offsetHeight, g0 = l.cls === 'hint' ? 40 : 12;
     let best = null;
     for (const g of [g0, g0 + 26, g0 + 60, g0 + 110]) {
@@ -756,6 +794,8 @@ function placeLabels() {
         const q = { l: x - w / 2, t: y - h, r: x + w / 2, b: y }, bad = hit(q, taken) * 4 + hit(q, PLACED), d = Math.hypot(x - ax, y - h / 2 - ay);
         const score = bad * 1000 + d; if (!best || score < best.score) best = { x, y, q, score }; if (!bad) break; }
       if (best && best.score < 1000) break; }
+    // a rear name is only extra help: where it would cover something, or its opening is out of sight, it is left out
+    if (/rear/.test(l.cls) && (best.score >= 1000 || ax < 0 || ay < 0 || ax > W0 || ay > H0)) { e.style.visibility = 'hidden'; return; }   // (its fade-in animation would undo an opacity)
     e.style.left = best.x + 'px'; e.style.top = best.y + 'px'; PLACED.push(best.q); });
   PLACED.length = 0;
 }
@@ -815,17 +855,9 @@ function focusPart(p) {
   if (z) return fly(z.box, 9);
   if (CASE.visible) fly(W.parts.case, 90); else fly(W.parts.mb, 54 * BIG);
 }
-// move the view without the mouse (owner, 2026-12-26: "moving around is very hard: let me use the arrow keys, and on the phone too")
-function panBy(dx, dy) {
-  CAM.updateMatrixWorld(); const d = CAM.position.distanceTo(CT.target) * .06;
-  const off = V().setFromMatrixColumn(CAM.matrixWorld, 0).multiplyScalar(dx * d).add(V().setFromMatrixColumn(CAM.matrixWorld, 1).multiplyScalar(dy * d));
-  CAM.position.add(off); CT.target.add(off); CT.update(); need();
-}
-addEventListener('keydown', e => {
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!k) return;
-  e.preventDefault(); panBy(k[0], k[1]);
-});
+// move the view without the mouse (owner, 2026-12-26: "moving around is very hard: let me use the arrow keys, and on the phone
+// too", then "it should move smoothly until the user stops pressing, and not under the surface"): app/web/nav3d.js, the desk is the floor
+const NAV = window.MQNAV ? MQNAV.add(CT, { floor: 0, keys: 'always', pad: false, onmove: () => need() }) : null;
 function tryClick(cx, cy) {
   const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
   if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
@@ -903,7 +935,8 @@ addEventListener('contextmenu', e => { if (S.hold) e.preventDefault(); });
 // the part in the hand: a tag follows the pointer; over the scene its place lights up (in the lesson, when hints are on)
 let HOLD = null;
 function holdPart(p, e) {
-  S.hold = p || null; if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
+  S.hold = p || null; if (W.parts.glass && !has('glass')) W.parts.glass.visible = S.hold !== 'glass';   // taken from the desk
+  if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
   if (p) { HOLD = document.createElement('div'); HOLD.className = 'lb tag hold'; Object.assign(HOLD.style, { position: 'fixed', zIndex: 60, pointerEvents: 'none', borderLeftColor: HL[p] || '#888' });
     HOLD.innerHTML = `<small>✋ ${esc(U('inhand'))}</small><b><span class="dot" style="background:${HL[p] || '#888'}"></span>${esc(tx(PART[p].name))}</b>`; document.body.appendChild(HOLD);
     handMake(p);
@@ -918,10 +951,10 @@ let HAND = null; const HQ = new THREE.Quaternion();
 function handMake(p) {
   handDrop(); const src = pvSource(p); if (!src) return; SC.updateMatrixWorld(true);
   const zid = Object.keys(W.zones).find(k => W.zones[k].accepts.includes(p)), par = zid && W.zones[zid].parent || src.parent || SC;
-  const c = src.clone(true); c.position.set(0, 0, 0);
+  const c = src.clone(true); c.position.set(0, 0, 0); if (p === 'glass') c.quaternion.identity();
   c.traverse(m => { m.visible = !(m.userData.zone || m.userData.feat); m.userData.noPick = true; m.raycast = () => {};
     if (m.isMesh && m.material) { m.material = [].concat(m.material).map(x => { const y = x.clone(); if (y.emissive) y.emissive.set('#000000'); return y; }); if (m.material.length === 1) m.material = m.material[0]; } });
-  par.updateMatrixWorld(true); const pq = new THREE.Quaternion(); par.matrixWorld.decompose(V(), pq, V()); HQ.copy(pq).multiply(src.quaternion);
+  par.updateMatrixWorld(true); const pq = new THREE.Quaternion(); par.matrixWorld.decompose(V(), pq, V()); HQ.copy(pq); if (p !== 'glass') HQ.multiply(src.quaternion);   // the glass is held upright, as it will go on, not flat as it lies
   const ps = V(); par.matrixWorld.decompose(V(), new THREE.Quaternion(), ps);
   HAND = new THREE.Group(); HAND.add(c); HAND.quaternion.copy(HQ); HAND.scale.copy(ps).multiply(src.scale); c.scale.set(1, 1, 1);
   const bb = new THREE.Box3().setFromObject(c); c.position.sub(bb.getCenter(V())); HAND.userData.r = bb.getBoundingSphere(new THREE.Sphere()).radius * Math.max(ps.x, ps.y, ps.z) * Math.max(src.scale.x, src.scale.y, src.scale.z);
@@ -968,6 +1001,10 @@ function renderParts() {
     return `<button class="pt${S.sel === p.id ? ' on' : ''}${want === p.id ? ' want' : ''}${used ? ' used' : ''}${S.hold === p.id ? ' held' : ''}" data-p="${p.id}"><span class="cl" style="background:${HL[p.id] || '#999'}"></span><span class="ic">${p.ic}</span>`
       + `<b>${esc(tx(p.name))}</b><span class="pr${p.price ? '' : ' z'}">${p.price ? (p.p0 ? '' : '≈') + money(p.price) : esc(U('free'))}</span>${COUNT[p.id] && n > 0 && S.mode !== 'explore' ? `<span class="n">×${n}</span>` : ''}</button>`; }).join('')
     || `<p style="color:var(--mut);font-size:13px;padding:6px">${esc(U('used'))}</p>`;
+  // the part the step needs scrolls into sight in the list (owner, 2026-12-26: the glass card was far off to the side)
+  if (want && want !== S.lastWant) { const L = $('plist'), c = L.querySelector(`[data-p="${want}"]`);
+    if (c) { const r = c.getBoundingClientRect(), b = L.getBoundingClientRect(); if (r.left < b.left || r.right > b.right) L.scrollBy({ left: r.left - b.left - (b.width - r.width) / 2, behavior: 'smooth' }); } }
+  S.lastWant = want;
   const tot = PC.parts.reduce((a, p) => a + p.price, 0);
   $('partsN').textContent = S.mode === 'test' ? list.filter(p => !FIXED[p.id]).length + '' : PC.parts.length + '';
   $('total').innerHTML = `<b>${esc(U('total'))} <span>≈${money(tot)}</span></b>${esc(U('pnote'))}`;
@@ -1056,10 +1093,10 @@ function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); re
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.t; renderTabs(); renderTab(); } };
 $('vIn').onclick = () => zoomBy(.8); $('vOut').onclick = () => zoomBy(1.25);
-// the arrows in the view bar: a press moves a step, holding it keeps moving (a phone has no arrow keys)
+// the arrows in the view bar: held, the view keeps moving smoothly (a phone has no arrow keys)
 [['vL', -1, 0], ['vU', 0, 1], ['vD', 0, -1], ['vR', 1, 0]].forEach(([id, dx, dy]) => {
-  const b = $(id); let iv = 0; const stop = () => { clearInterval(iv); iv = 0; };
-  b.title = U('pan'); b.addEventListener('pointerdown', e => { e.preventDefault(); panBy(dx, dy); stop(); iv = setInterval(() => panBy(dx * .5, dy * .5), 60); });
+  const b = $(id), stop = () => { b.classList.remove('on'); NAV && NAV.release(id); };
+  b.title = U('pan'); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); NAV && NAV.hold(dx, dy, id); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
 });
 $('vHome').onclick = () => homeView();
@@ -1091,7 +1128,7 @@ function complete() {
 
 // ---------- loop ----------
 let dirty = true; function need() { dirty = true; }
-CT.addEventListener('change', need);
+CT.addEventListener('change', () => { need(); if (S.mode !== 'test' && !!S.rear !== rearView()) labels(); });   // the rear names show when the view turns to the back
 function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h, false); CAM.aspect = w / h; CAM.updateProjectionMatrix(); need(); }
 new ResizeObserver(resize).observe(host);
 let last = performance.now();
@@ -1102,7 +1139,7 @@ function loop(now) {
   // the lesson target pulses (when hints are on); while dragging, the place under the pointer
   const a = S.mode === 'learn' && S.hints ? curAct() : null, z = DZ || (a && a !== 'look' ? a.split(':')[1].split('@').pop() : null), k = .5 + .5 * Math.sin(now / 260);
   if (z || ARROW.visible) {
-    for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
+    for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }

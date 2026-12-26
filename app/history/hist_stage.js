@@ -1288,6 +1288,7 @@ function histStage(o) {
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
     // a scene may bound the view's angles (owner 2026-12-24: turning the puzzle room showed the sky behind its walls)
     if (SC.pol) { ctl.minPolarAngle = SC.pol[0]; ctl.maxPolarAngle = SC.pol[1]; } if (SC.azi) { ctl.minAzimuthAngle = SC.azi[0]; ctl.maxAzimuthAngle = SC.azi[1]; }
+    if (window.MQNAV) MQNAV.add(ctl, { floor: (sc.view === 'globe' || sc.style === 'globe') ? null : 'auto', THREE, scene });   // arrows move the view, never under the ground (app/web/nav3d.js)
     // labels on a dark scene are light (night map, hologram, space, the blueprint, the dusk city...)
     let lum = 1; const bg = scene.background; if (bg && bg.isColor) lum = .3 * bg.r + .59 * bg.g + .11 * bg.b;
     else if (bg && bg.userData && bg.userData.c) { const d = bg.userData.c.getContext('2d').getImageData(2, bg.userData.c.height * .6 | 0, 1, 1).data; lum = (.3 * d[0] + .59 * d[1] + .11 * d[2]) / 255; }

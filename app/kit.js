@@ -28,6 +28,7 @@ export function createStage(host) {
   let moved = false; controls.addEventListener('start', () => { moved = true; });   // the user turned, panned or zoomed: the reset button lights up
   controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .8;
   controls.minDistance = 2; controls.maxDistance = 60; controls.autoRotateSpeed = 1.2;
+  const NAVE = window.MQNAV ? MQNAV.add(controls).entry : null;   // arrow keys and the arrow pad move the view (app/web/nav3d.js)
   renderer.domElement.style.touchAction = '';   // OrbitControls sets 'none' inline; app/shell.html decides (pan-y on a portrait phone)
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c2d3, 1.6));
@@ -372,6 +373,7 @@ export function createStage(host) {
     controls.update(); renderer.render(scene, camera); lab.render(scene, camera);
   }
   requestAnimationFrame(frame);
+  if (NAVE) NAVE.avoid = () => handles.filter(shown).map(h => { const r = cv.getBoundingClientRect(), v = h.getWorldPosition(new THREE.Vector3()).project(camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; });   // the pad keeps off the drag handles
   return {
     load, set, resetView, K, flatMode, get flat() { return flat; },
     lock2D(on) { lockR = !!on; deco.visible = !flat && !lockR; rotMode(); }, scrollMode(f) { scrollable = f; padT = -1; }, overContent, get moved() { return moved; },

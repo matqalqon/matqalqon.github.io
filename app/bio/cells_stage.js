@@ -59,6 +59,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
       for (let i = 0; i < 18; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), bm); s.userData.p = [Math.sin(i * 2.4) * 7, Math.cos(i * 1.7) * 3.6, -4 - (i % 5) * 1.6, i]; bubbles.add(s); } }
     const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 120), ctl = new X.OrbitControls(cam, r.domElement);
     ctl.enableDamping = true; ctl.enablePan = false; ctl.minPolarAngle = 0.12; ctl.maxPolarAngle = Math.PI * 0.66; ctl.rotateSpeed = 0.7;
+    if (window.MQNAV) MQNAV.add(ctl);   // arrows move the view (app/web/nav3d.js)
     el.appendChild(r.domElement); r.domElement.className = 'c3';
     // ambient occlusion: the deep soft shadows between organelles that make the video's cells look solid
     let comp = null, ao = null;
