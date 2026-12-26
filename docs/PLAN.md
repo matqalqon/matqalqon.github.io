@@ -460,6 +460,12 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-26, PC builder: the part in the hand)
+- [x] "When I have something in my hand I need to be able to cancel that by pressing the right mouse button; I chose the thermal
+  paste and can't get rid of it, I press on anything and can't choose the next item": a right click (without dragging; a right
+  drag still pans) puts the part back in the list, and the hint says so. A click on the scene's own controls (the socket lever,
+  a lid) now works with a part in the hand, in the lesson when that click is due and in the test; the part stays in the hand.
+
 ### Work queue (2026-12-25, phones: "smooth mobile resolutions too for everything")
 Every page was checked at 390×844 (portrait) and 844×390 (landscape) with phone emulation (touch, mobile viewport).
 - [x] Cells: the header (search box) and the menu row made the page 1274 px wide on a phone; now it fits, the search box

@@ -740,7 +740,12 @@ let down = null;
 R.domElement.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
 R.domElement.addEventListener('pointerup', e => {
   if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6; down = null; if (moved) return;
-  if (S.hold) { const p = S.hold; if (tryPlace(p, e.clientX, e.clientY)) holdPart(left(p) > 0 ? p : null); return; }
+  if (S.hold) { const p = S.hold;
+    // a part in the hand does not block the scene's own clicks (owner, 2026-12-26: with the paste in hand the lever could not be
+    // clicked): a click that is due (the lesson) or that works a lid or lever (the test) still happens, and the part stays in the hand
+    if (S.mode === 'learn' && zoneHits(e.clientX, e.clientY, null).some(z => lessonTry('click:' + z))) { need(); return; }
+    if (S.mode === 'test' && !zoneHits(e.clientX, e.clientY, p).length) { const cz = zoneHits(e.clientX, e.clientY, null); if (cz.length) { clickZone(cz[0]); renderParts(); return; } }
+    if (tryPlace(p, e.clientX, e.clientY)) holdPart(left(p) > 0 ? p : null); return; }
   if (tryClick(e.clientX, e.clientY)) return;
   const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   if (t) { S.card = t; if (t.kind === 'part' && PART[t.id]) { S.sel = t.id; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); } labels(); }
@@ -815,6 +820,15 @@ $('plist').addEventListener('pointerup', e => {
   if (S.mode === 'learn' && left(d.p) > 0) toast(U('nodrag'));
 });
 addEventListener('keydown', e => { if (e.key === 'Escape') { S.card = null; holdPart(null); $('pop').style.display = 'none'; labels(); } });
+// a right click puts the part in the hand back (owner, 2026-12-26: "I need to be able to cancel that by pressing the right mouse
+// button"); a right drag still pans the view, so only a click that did not move counts
+let rdown = null;
+addEventListener('pointerdown', e => { if (e.button === 2) rdown = { x: e.clientX, y: e.clientY }; }, true);
+addEventListener('pointerup', e => {   // on the release, not on contextmenu: Linux and macOS send that on the press, before a drag
+  if (e.button !== 2 || !rdown) return; const still = Math.hypot(e.clientX - rdown.x, e.clientY - rdown.y) < 6; rdown = null;
+  if (!S.hold || !still) return; const p = S.hold; holdPart(null); toast(PART[p].ic + ' ' + tx(PART[p].name) + ' ' + U('unhold'));
+}, true);
+addEventListener('contextmenu', e => { if (S.hold) e.preventDefault(); });
 // the part in the hand: a tag follows the pointer; over the scene its place lights up (in the lesson, when hints are on)
 let HOLD = null;
 function holdPart(p, e) {
