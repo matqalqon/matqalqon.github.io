@@ -137,7 +137,7 @@ const PZ = -2.55;                                          // the power supply's
 const DY = .45;                                             // the board sits this much higher in the case so its rear ports fit the case's I/O opening (owner, 2026-12-25)
 const INCASE = { s: 1, pos: V(CX - 20.2, 40.78 + DY + 1.56, -9.2), q: new THREE.Quaternion() };
 const glassM = new THREE.MeshBasicMaterial({ color: '#cfe0f0', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide }); glassM.userData.outlineParameters = NOLINE;
-let LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [], SLOTC = null;
+let FIOPLUG = {}, LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [], SLOTC = null;
 
 function tween(dur, fn, done) { W.anim.push({ t0: performance.now(), dur, fn, done }); need(); }
 function invisBox(size) { const b = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color: '#2f6fe4', transparent: true, opacity: 0, depthWrite: false }));
@@ -175,6 +175,17 @@ async function build() {
     const t = new THREE.Mesh(new THREE.BoxGeometry(.22, .22, 1.1), ioIn); t.position.set(-.08, .03, z); io.add(t); }
   for (const [z, c] of [[-4.6, '#22a45d'], [-6.0, '#e0559a']]) { const j = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .2, 20), ioM); j.position.set(0, .02, z); io.add(j);
     const r = new THREE.Mesh(new THREE.TorusGeometry(.42, .07, 6, 24), toonC(c)); r.rotation.x = Math.PI / 2; r.position.set(0, .1, z); io.add(r); }
+  // the front I/O board under the top panel (owner, 2026-12-26: the wires were "not connected nor coming or going anywhere"): a small
+  // green board held by a steel bracket, the ports soldered on its top, and on its underside the plugs the cables leave from: the
+  // power/reset pins, USB-C (Key-A), USB 3 (19-pin) and HD audio, as on a real case
+  { const fio = new THREE.Group(); fio.position.set(18.2, 44.28, 0); CASE.add(fio); W.fio = fio;
+    const pcb = new THREE.Mesh(new THREE.BoxGeometry(2.3, .14, 13.6), toonC('#1f6a45')); fio.add(pcb);
+    const br = new THREE.Mesh(new THREE.BoxGeometry(2.7, .07, 14.4), toonC('#aeb4bc')); br.position.y = .16; fio.add(br);
+    for (const z of [-6.9, 6.9]) { const t = new THREE.Mesh(new THREE.BoxGeometry(2.7, .5, .07), toonC('#aeb4bc')); t.position.set(0, -.1, z); fio.add(t); }
+    FIOPLUG = {};
+    for (const [k, z, w] of [['cfp', 4.7, 1.2], ['cusbc', 1.1, .8], ['cusb', -1.8, 1.5], ['caud', -5.3, 1.1]]) {
+      const pl = new THREE.Mesh(new THREE.BoxGeometry(.9, .42, w), toonC('#1b1d22')); pl.position.set(-.2, -.28, z); fio.add(pl); FIOPLUG[k] = z; }
+    fio.traverse(m => { if (m.isMesh) m.userData.pid = 'case'; }); }
   // three 12 cm ARGB intake fans behind the front mesh (owner, 2026-12-25: "make them RGB", then "RGB lights suck, they need to look
   // more real"). Built like a real ARGB fan: a rounded square frame with a round throat, nine curved frosted blades on a hub, and
   // two rings of addressable LEDs (front and back) whose colours chase around the ring; a soft halo and a coloured light spill
@@ -467,15 +478,15 @@ function cable(p, quick) {
   const psuS = (dz) => P.psu.localToWorld(V(14.4, 5, dz));
   let pts, r = .42, parent = SC, col = '#2d3140', loose = null;
   const end = id => zw(id), back = -11.4;
+  const fioS = k => [cw(V(18.0, 43.8, FIOPLUG[k])), cw(V(17.7, 42.7, FIOPLUG[k]))];   // out of its plug under the front I/O board, then down
   if (p === 'c24') { const e = end('atx24'); pts = [psuS(-2), cw(V(4, 9, -6)), cw(V(8.4, 12, back)), cw(V(8.4, 26, back)), cw(V(7.2, 30, -9.4)), V(e.x + 2.2, e.y, e.z), e]; r = .62; loose = [psuS(-2), cw(V(6, 12, 2)), cw(V(9, 26, 1)), V(e.x + 3, e.y, e.z + 2), e]; }
   if (p === 'c8') { const e = end('eps'); pts = [psuS(-5), cw(V(2, 9, back)), cw(V(-2, 38, back)), cw(V(-13.6, 44, back)), cw(V(-14.2, 44.2, -9.6)), V(e.x, e.y + 1.6, e.z), e]; loose = [psuS(-5), cw(V(4, 14, 3)), cw(V(-4, 38, 2)), V(e.x, e.y + 2.6, e.z + 1.6), e]; }
   if (p === 'cg') { const e = end('gpupwr'); pts = [psuS(3), cw(V(6, 9, back)), cw(V(7.6, 16, back)), cw(V(7.6, 17, -7)), V(e.x + 1.6, e.y + 1.6, e.z), e]; r = .5; loose = [psuS(3), cw(V(6, 12, 4)), V(e.x + 2, e.y + 2, e.z + 1.4), e]; }
-  const front = (e, y, z0) => [cw(V(17.5, 43.4, z0)), cw(V(16, 40, back)), cw(V(e.x - CX > 0 ? 8 : e.x - CX, y, back)), cw(V(e.x - CX > 0 ? 8 : e.x - CX, y, -8.4)), V(e.x, e.y - 1.2, e.z), e];
-  if (p === 'cfp') { const e = end('fpanel'); pts = [cw(V(17.5, 43.4, 3)), cw(V(16, 40, back)), cw(V(16, 9.6, back)), cw(V(e.x - CX, 9.6, back)), cw(V(e.x - CX, 9.6, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .22; col = '#6d4cc2'; }
-  if (p === 'caud') { const e = end('hdaudio'); pts = [cw(V(17.5, 43.4, -5.3)), cw(V(16, 40, back)), cw(V(15, 9.4, back)), cw(V(e.x - CX, 9.4, back)), cw(V(e.x - CX, 9.4, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .24; col = '#2f3a2f'; }
+  if (p === 'cfp') { const e = end('fpanel'); pts = [...fioS('cfp'), cw(V(16, 40, back)), cw(V(16, 9.6, back)), cw(V(e.x - CX, 9.6, back)), cw(V(e.x - CX, 9.6, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .22; col = '#6d4cc2'; }
+  if (p === 'caud') { const e = end('hdaudio'); pts = [...fioS('caud'), cw(V(16, 40, back)), cw(V(15, 9.4, back)), cw(V(e.x - CX, 9.4, back)), cw(V(e.x - CX, 9.4, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .24; col = '#2f3a2f'; }
   if (p === 'csys') { const e = end('sysfan'); pts = [cw(V(20.4, 30, -6)), cw(V(19, 24, back)), cw(V(15, 9.2, back)), cw(V(e.x - CX, 9.2, back)), cw(V(e.x - CX, 9.2, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .2; col = '#1d1f24'; }
-  if (p === 'cusb') { const e = end('usb3'); pts = [cw(V(17.5, 43.4, -1.8)), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
-  if (p === 'cusbc') { const e = end('usbc'); pts = [cw(V(17.5, 43.4, 1.1)), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
+  if (p === 'cusb') { const e = end('usb3'); pts = [...fioS('cusb'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
+  if (p === 'cusbc') { const e = end('usbc'); pts = [...fioS('cusbc'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
   if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; col = '#24272c'; }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
