@@ -460,6 +460,27 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-26, PC builder: the part in the hand)
+- [x] "When I have something in my hand I need to be able to cancel that by pressing the right mouse button; I chose the thermal
+  paste and can't get rid of it, I press on anything and can't choose the next item": a right click (without dragging; a right
+  drag still pans) puts the part back in the list, and the hint says so. A click on the scene's own controls (the socket lever,
+  a lid) now works with a part in the hand, in the lesson when that click is due and in the test; the part stays in the hand.
+- [x] "Moving around the 3D field is very hard: let me use the arrow keys, and on the phone too; I can't press on the motherboard
+  and bring it to the case": the arrow keys move the view, and ◀ ▲ ▼ ▶ buttons in the view bar do the same on a phone (hold to keep
+  moving). A part that lies in the scene and still has to be placed can be picked up by clicking it (in the lesson only the one the
+  step asks for).
+- [x] "When I press on items two times, take me to that thing": a double click on a card flies the view to the part, or to the place
+  it goes when it is not in the scene yet, and keeps it in the hand.
+- [x] "It is going through the fan": the loose power cables (before they are tied) now go in front of the cooler, the memory and the
+  video card instead of through them; they are drawn again when the card goes in after them. Checked by sampling every cable.
+- [x] "Why is the video card not out at the back?": the case model has its own plate over the two card slots, which stayed after the
+  covers came off. It now goes with them, and the card has its metal bracket with its outputs (RTX 5090 FE: 3 DisplayPort, 1 HDMI).
+- [x] "At step 15 I can't move it anyhow": a drag that started on a label over the scene (the yellow hint sits in the middle) did
+  nothing; labels now let drags through, only their buttons take clicks. The new hint text and the test's intro tip no longer
+  overlap (the tip hides while a message shows).
+- [ ] "The case was closed with the window somehow" (step 15): not reproduced here (the side is open at that step in every view
+  tried); needs a screenshot of how it happened.
+
 ### Work queue (2026-12-25, phones: "smooth mobile resolutions too for everything")
 Every page was checked at 390×844 (portrait) and 844×390 (landscape) with phone emulation (touch, mobile viewport).
 - [x] Cells: the header (search box) and the menu row made the page 1274 px wide on a phone; now it fits, the search box
