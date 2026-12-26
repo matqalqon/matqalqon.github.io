@@ -746,17 +746,32 @@ function labels() {
       + (c.kind === 'part' ? `<button class="bt" data-zoom="1">${esc(U('zoom'))}</button>` : ''), cls: 'card', col: I.col }); }
   if (S.hover && !(S.card && S.card.kind === S.hover.kind && S.card.id === S.hover.id)) { const h = S.hover, I = info(h.kind, h.id), at = h.at.clone();
     out.push({ at: () => at, html: `<b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${S.mode === 'test' ? '' : `<small>${esc(firstSentence(I.text))}</small>`}`, cls: 'tag', col: I.col }); }
+  // seen from behind, every opening names what plugs into it (owner, 2026-12-26: "why holes are not being shown for which and what
+  // wires are for?"); not in the test, which gives no hints
+  if (S.mode !== 'test' && (S.rear = rearView())) for (const r of rearTags()) out.push({ at: () => r.at, html: `<b><span class="dot" style="background:${r.col}"></span>${esc(U(r.k + '_n'))}</b><small>${esc(U(r.k + '_t'))}</small>`, cls: 'tag rear', col: r.col });
   S.labs = out; LABS.innerHTML = out.map((l, i) => `<div class="lb ${l.cls || ''}" data-i="${i}"${l.col ? ` style="border-left-color:${l.col}"` : ''}>${l.html}</div>`).join(''); placeLabels();
 }
 // labels: each one sits next to the thing it names and never covers another label or a control over the scene (owner, 2026-12-25:
 // "why do you place 2 different texts in 1 place? Don't do it anywhere"): around its point, nearest first, it takes the first spot
 // that is inside the view and free; the toolbar, the hint box and the panel buttons count as taken
+function rearView() {
+  if (!shown(CASE) || !CASE.visible) return false; const c = CASE.localToWorld(V(0, 23, 0)), d = CAM.position.clone().sub(c);
+  return d.x < -.55 * d.length() && d.length() < 160;
+}
+function rearTags() {
+  const P = W.parts, out = [];
+  if (has('gpu') && shown(P.gpu)) out.push({ k: 'rg', col: '#dc2626', at: P.gpu.localToWorld(V(-1.3, 0, 6.4)) });
+  if (inCase()) out.push({ k: 'ri', col: '#2563eb', at: BOARD.localToWorld(bl(4, 70, 12)) });
+  if (P.psu && shown(P.psu) && W.zones.inlet) out.push({ k: 'rp', col: '#57534e', at: zw('inlet') });
+  const cv = COVERS.find((c, k) => c.visible && !ST.covers[k] && shown(c)); if (cv) out.push({ k: 'rs', col: '#0d9488', at: cv.getWorldPosition(V()) });
+  return out;
+}
 function placeLabels() {
   const b = LABS.getBoundingClientRect(), els = LABS.children, W0 = b.width, H0 = b.height;
   const taken = [...document.querySelectorAll('#hud .tg, #hud #tip, #vc')].filter(e => e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map(e => { const r = e.getBoundingClientRect(); return { l: r.left - b.left - 4, t: r.top - b.top - 4, r: r.right - b.left + 4, b: r.bottom - b.top + 4 }; }).filter(r => r.r > r.l && r.b > r.t);
   const hit = (q, rs) => rs.reduce((a, r) => a + Math.max(0, Math.min(q.r, r.r) - Math.max(q.l, r.l)) * Math.max(0, Math.min(q.b, r.b) - Math.max(q.t, r.t)), 0);
   S.labs.forEach((l, i) => { const e = els[i]; if (!e) return; const p = l.at().clone().project(CAM);
-    if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1;
+    if (p.z > 1) { e.style.opacity = 0; return; } e.style.opacity = 1; e.style.visibility = '';
     const ax = (p.x + 1) / 2 * W0, ay = (1 - p.y) / 2 * H0, w = e.offsetWidth, h = e.offsetHeight, g0 = l.cls === 'hint' ? 40 : 12;
     let best = null;
     for (const g of [g0, g0 + 26, g0 + 60, g0 + 110]) {
@@ -767,6 +782,8 @@ function placeLabels() {
         const q = { l: x - w / 2, t: y - h, r: x + w / 2, b: y }, bad = hit(q, taken) * 4 + hit(q, PLACED), d = Math.hypot(x - ax, y - h / 2 - ay);
         const score = bad * 1000 + d; if (!best || score < best.score) best = { x, y, q, score }; if (!bad) break; }
       if (best && best.score < 1000) break; }
+    // a rear name is only extra help: where it would cover something, or its opening is out of sight, it is left out
+    if (/rear/.test(l.cls) && (best.score >= 1000 || ax < 0 || ay < 0 || ax > W0 || ay > H0)) { e.style.visibility = 'hidden'; return; }   // (its fade-in animation would undo an opacity)
     e.style.left = best.x + 'px'; e.style.top = best.y + 'px'; PLACED.push(best.q); });
   PLACED.length = 0;
 }
@@ -1094,7 +1111,7 @@ function complete() {
 
 // ---------- loop ----------
 let dirty = true; function need() { dirty = true; }
-CT.addEventListener('change', need);
+CT.addEventListener('change', () => { need(); if (S.mode !== 'test' && !!S.rear !== rearView()) labels(); });   // the rear names show when the view turns to the back
 function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h, false); CAM.aspect = w / h; CAM.updateProjectionMatrix(); need(); }
 new ResizeObserver(resize).observe(host);
 let last = performance.now();
