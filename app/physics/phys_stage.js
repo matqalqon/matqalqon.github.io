@@ -541,6 +541,7 @@ function physStage(o) {
     cam = new THREE.PerspectiveCamera(34, w / h, .1, 400); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.addEventListener('start', () => { if (HOME) HOME.moved = true; });
     ctl.maxPolarAngle = Math.PI * .43; ctl.minPolarAngle = .12; ctl.minAzimuthAngle = -.9; ctl.maxAzimuthAngle = .9; ctl.screenSpacePanning = true;
     scene = new THREE.Scene(); scene.background = col(o.sem() === 2 ? '#e8e5de' : '#5a3a20'); scene.fog = new THREE.Fog(scene.background, 60, 120);
+    if (window.MQNAV) MQNAV.add(ctl, { floor: 'auto', THREE, scene });   // arrows move the view, never under the desk (app/web/nav3d.js)
     scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a70, .95));   /* softer fill: shadows dark enough to be hatched */
     const sun = new THREE.DirectionalLight(0xfff4e2, 2.6); sun.position.set(-9, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera; c.left = -16; c.right = 16; c.top = 14; c.bottom = -14; c.far = 80; sun.shadow.bias = -.0005; sun.shadow.radius = 4; scene.add(sun);

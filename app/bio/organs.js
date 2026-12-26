@@ -97,6 +97,7 @@ if (renderer) {
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.minDistance = 2.2; controls.maxDistance = 12; controls.maxPolarAngle = Math.PI * 0.78; controls.autoRotateSpeed = 0.9; controls.target.set(0, 0, 0);
+  if (window.MQNAV) MQNAV.add(controls);   // arrows move the view (app/web/nav3d.js)
   controls.addEventListener('start', () => { fly = null; });
 }
 scene.add(new THREE.HemisphereLight(0xfff4ea, 0xc8a890, 0.7));

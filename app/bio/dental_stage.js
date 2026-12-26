@@ -697,6 +697,7 @@ function dentalStage(COL, opt = {}) {
     const cv = document.createElement('canvas'); cv.className = 'dcv'; box.insertBefore(cv, box.firstChild);
     const cam = new THREE.PerspectiveCamera(32, 4 / 3, 0.05, 50), ctl = (safeCap(cv), new OrbitControls(cam, cv)); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 1.4; ctl.maxDistance = 9;
     ctl.minPolarAngle = 0.05; ctl.maxPolarAngle = Math.PI - 0.05;   // owner, 2026-12-24: the tooth turns freely, seen from every side
+    if (window.MQNAV) MQNAV.add(ctl);   // arrows move the view (app/web/nav3d.js)
     const tip = document.createElement('div'); tip.className = 'dtip'; tip.hidden = true; box.appendChild(tip);
     const wait = document.createElement('div'); wait.className = 'dwait'; wait.hidden = true; box.appendChild(wait);
     const pinBox = document.createElement('div'); pinBox.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden'; box.appendChild(pinBox);

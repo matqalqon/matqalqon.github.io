@@ -70,6 +70,7 @@ if (renderer) {
   stage.prepend(renderer.domElement);
   controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(HOME.t); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 60; controls.update();
+  if (window.MQNAV) MQNAV.add(controls, { floor: 'auto', THREE, scene });   // arrows move the view (app/web/nav3d.js)
 }
 scene.add(new THREE.HemisphereLight(0xfff4ea, 0x26303f, 0.9));
 const sun = new THREE.DirectionalLight(0xfff1e0, 2.2); sun.position.set(8, 22, 18); scene.add(sun);

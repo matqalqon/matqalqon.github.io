@@ -545,3 +545,16 @@ The constraints behind most choices:
   CI and the website do not use it.
 - **Alternatives:** grep and reading files (what we did; costs more tokens); committing the graph (large diffs on every change).
 - **Expected result:** answers to "where is X / what calls Y" from a few hundred tokens of graph output instead of whole files.
+
+## One way to move every 3D view: arrow keys and an arrow pad (`app/web/nav3d.js`, 2026-12-26)
+- **What:** a small classic script, inlined by `build/build_site.py` into every page after the loader. Each page hands it its three.js
+  OrbitControls (`MQNAV.add(controls, {floor, keys, pad, THREE, scene})`). Held arrow keys (while the pointer is over the view or it was
+  clicked last) and a pad of four buttons in a free corner of the view move the camera and its target together, smoothly, for as long as
+  they are held (it starts gently and speeds up). The view stops at its floor (a fixed height, or `'auto'`: the wide surface under it
+  found by a ray, else the bottom of the scene) and never moves so far that what it showed leaves the picture.
+- **Why:** the owner found moving around hard ("it is moving by some pixels, it should move smoothly until user stops pressing";
+  "no need to go under the surface"; "apply these navigation and buttons to all subjects and topics"). One script keeps every page the same.
+- **Alternatives:** OrbitControls' own `listenToKeyEvents` (moves a fixed step per key repeat, the jerky movement the owner disliked, no
+  floor, no pad); a copy in each page (eight copies to keep in step).
+- **Expected result:** the same smooth movement on maths, history, physics, the biology pages and the PC builder, by keyboard, mouse or
+  finger; slide arrows still turn slides when the pointer is not over a 3D view.

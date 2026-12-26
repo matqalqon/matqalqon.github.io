@@ -815,17 +815,9 @@ function focusPart(p) {
   if (z) return fly(z.box, 9);
   if (CASE.visible) fly(W.parts.case, 90); else fly(W.parts.mb, 54 * BIG);
 }
-// move the view without the mouse (owner, 2026-12-26: "moving around is very hard: let me use the arrow keys, and on the phone too")
-function panBy(dx, dy) {
-  CAM.updateMatrixWorld(); const d = CAM.position.distanceTo(CT.target) * .06;
-  const off = V().setFromMatrixColumn(CAM.matrixWorld, 0).multiplyScalar(dx * d).add(V().setFromMatrixColumn(CAM.matrixWorld, 1).multiplyScalar(dy * d));
-  CAM.position.add(off); CT.target.add(off); CT.update(); need();
-}
-addEventListener('keydown', e => {
-  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-  const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!k) return;
-  e.preventDefault(); panBy(k[0], k[1]);
-});
+// move the view without the mouse (owner, 2026-12-26: "moving around is very hard: let me use the arrow keys, and on the phone
+// too", then "it should move smoothly until the user stops pressing, and not under the surface"): app/web/nav3d.js, the desk is the floor
+const NAV = window.MQNAV ? MQNAV.add(CT, { floor: 0, keys: 'always', pad: false, onmove: () => need() }) : null;
 function tryClick(cx, cy) {
   const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
   if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
@@ -1056,10 +1048,10 @@ function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); re
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.t; renderTabs(); renderTab(); } };
 $('vIn').onclick = () => zoomBy(.8); $('vOut').onclick = () => zoomBy(1.25);
-// the arrows in the view bar: a press moves a step, holding it keeps moving (a phone has no arrow keys)
+// the arrows in the view bar: held, the view keeps moving smoothly (a phone has no arrow keys)
 [['vL', -1, 0], ['vU', 0, 1], ['vD', 0, -1], ['vR', 1, 0]].forEach(([id, dx, dy]) => {
-  const b = $(id); let iv = 0; const stop = () => { clearInterval(iv); iv = 0; };
-  b.title = U('pan'); b.addEventListener('pointerdown', e => { e.preventDefault(); panBy(dx, dy); stop(); iv = setInterval(() => panBy(dx * .5, dy * .5), 60); });
+  const b = $(id), stop = () => { b.classList.remove('on'); NAV && NAV.release(id); };
+  b.title = U('pan'); b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('on'); NAV && NAV.hold(dx, dy, id); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
 });
 $('vHome').onclick = () => homeView();

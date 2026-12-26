@@ -384,6 +384,7 @@ function make(kind) {
   const rim = new THREE.DirectionalLight(0xffe2d0, 0.7); rim.position.set(4, 2, -3); scene.add(rim);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100), ctl = new OrbitControls(cam, r.domElement);
   ctl.enableDamping = true; ctl.dampingFactor = 0.08; ctl.autoRotate = true; ctl.autoRotateSpeed = 1.1; ctl.minDistance = 1.2; ctl.maxDistance = 14;
+  if (window.MQNAV) MQNAV.add(ctl);   // arrows move the view (app/web/nav3d.js)
   const v = { kind, r, scene, cam, ctl, root: new THREE.Group(), meshes: [], ready: false, vis: false, el: null, home: null, sel: undefined, slow: 0 };
   v.resize = () => { if (!v.el) return; const w = v.el.clientWidth, h = v.el.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
   scene.add(v.root); ctl.addEventListener('start', () => { ctl.autoRotate = false; turnBtn(v); });

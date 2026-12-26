@@ -28,6 +28,7 @@ export function createStage(host) {
   let moved = false; controls.addEventListener('start', () => { moved = true; });   // the user turned, panned or zoomed: the reset button lights up
   controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .8;
   controls.minDistance = 2; controls.maxDistance = 60; controls.autoRotateSpeed = 1.2;
+  if (window.MQNAV) MQNAV.add(controls);   // arrow keys and the arrow pad move the view (app/web/nav3d.js)
   renderer.domElement.style.touchAction = '';   // OrbitControls sets 'none' inline; app/shell.html decides (pan-y on a portrait phone)
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xb9c2d3, 1.6));

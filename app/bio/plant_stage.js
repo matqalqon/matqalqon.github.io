@@ -963,6 +963,7 @@ function plantStage(lab, opt = {}) {
   // the soft shadow under the scene (a "contact shadow"), placed under whatever is shown
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.16 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 60), ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 0.8; ctl.maxDistance = 10;
+  if (window.MQNAV) MQNAV.add(ctl, { floor: 'auto', THREE, scene });   // arrows move the view (app/web/nav3d.js)
   const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 60);
   let root = null, upd = null, cur = '', el = null, vis = false, held = 0, t0 = performance.now(), anchors = [], lbox = null, flat = false, cutK = null, focusK = '', lastStep = -1;
   ctl.addEventListener('start', () => { held = 1; }); ctl.addEventListener('end', () => { held = performance.now(); });

@@ -360,6 +360,8 @@ print('subjects catalogue:', {k: sum(len(c['topics']) for c in v) for k, v in su
 guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('</', '<\\/') + '</script>'
 # then the loading screens (app/web/loader.js): each subject its own animated drawing while the page loads
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().replace('</', '<\\/') + '</script>'
+# and the arrow navigation of every 3D view (app/web/nav3d.js): arrow keys and an arrow pad, smooth while held, never under the floor
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'nav3d.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):
     if name.endswith('.html') and name != 'check.html':
         f = os.path.join(DIST, name); w = open(f).read()
