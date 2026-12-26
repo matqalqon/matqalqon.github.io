@@ -327,6 +327,7 @@ UI = dict(
              'Тест: соберите компьютер сами. Нажмите деталь внизу (она окажется в руке), затем нажмите её место в сцене; можно и перетащить. Сначала соберите плату на столе, потом переходите к корпусу. Подсказок нет. В конце нажмите «Завершить».',
              'Test: build the computer yourself. Click a part below (it goes into your hand), then click its place in the scene; you can also drag it. First build up the board on the table, then move on to the case. There are no hints. When you finish, press Complete.'),
     hold=L("qo'lingizda: sahnada uning joyini bosing. Bekor qilish: sichqonchaning o'ng tugmasi, Esc yoki qismni yana bosing.", 'в руке: нажмите её место в сцене. Отмена: правая кнопка мыши, Esc или нажмите деталь ещё раз.', 'in your hand: click its place in the scene. To cancel: right-click, Esc, or click the part again.'),
+    pan=L("Ko'rinishni surish (klaviaturadagi strelkalar ham ishlaydi)", 'Сдвинуть вид (работают и стрелки на клавиатуре)', 'Move the view (the arrow keys work too)'),
     unhold=L("ro'yxatga qaytdi.", '— снова в списке.', 'is back in the list.'),
     tocase=L("Plata tayyor. Endi korpus: plata oyoqchalari, ona plata, blok pitaniya, simlar.", 'Плата готова. Теперь корпус: стойки, материнская плата, блок питания, провода.', 'The board is ready. Now the case: the standoffs, the motherboard, the power supply, the cables.'),
     inhand=L("Qo'lingizda", 'В руке', 'In your hand'),

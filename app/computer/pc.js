@@ -137,7 +137,7 @@ const PZ = -2.55;                                          // the power supply's
 const DY = .45;                                             // the board sits this much higher in the case so its rear ports fit the case's I/O opening (owner, 2026-12-25)
 const INCASE = { s: 1, pos: V(CX - 20.2, 40.78 + DY + 1.56, -9.2), q: new THREE.Quaternion() };
 const glassM = new THREE.MeshBasicMaterial({ color: '#cfe0f0', transparent: true, opacity: .12, depthWrite: false, side: THREE.DoubleSide }); glassM.userData.outlineParameters = NOLINE;
-let LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [];
+let LEVER = null, CASEGLASS = [], CASEMESH = [], ROCKER = null, PWR = null, COVERS = [], SLOTC = null;
 
 function tween(dur, fn, done) { W.anim.push({ t0: performance.now(), dur, fn, done }); need(); }
 function invisBox(size) { const b = new THREE.Mesh(new THREE.BoxGeometry(...size), new THREE.MeshBasicMaterial({ color: '#2f6fe4', transparent: true, opacity: 0, depthWrite: false }));
@@ -215,6 +215,11 @@ async function build() {
   for (const [k, y] of [[0, 22.93 + DY], [1, 20.88 + DY]]) {
     const c = new THREE.Mesh(new THREE.BoxGeometry(.25, 1.75, 10.6), new THREE.MeshStandardMaterial({ color: '#e9ebed', metalness: .5, roughness: .4 }));
     c.position.set(-21.05, y, -3.6); c.castShadow = true; CASE.add(c); COVERS.push(c); }
+  // the case model has its own vented plate over these two slots (one mesh, in the rear wall): it goes with the covers, so the
+  // video card's ports show at the back (owner, 2026-12-26: "why is the video card not out here?")
+  SC.updateMatrixWorld(true); { const ys = COVERS.map(c => c.getWorldPosition(V()).y), cb = new THREE.Box3().setFromObject(W.parts.case);
+    W.parts.case.traverse(m => { if (!m.isMesh || SLOTC) return; const b = new THREE.Box3().setFromObject(m);
+      if (b.max.x - b.min.x < 1.6 && b.min.x < cb.min.x + 3 && b.max.y - b.min.y < 5.5 && ys.every(y => y > b.min.y && y < b.max.y)) SLOTC = m; }); }
   // the standoffs (shown once placed): nine brass posts on the tray
   const brass = new THREE.MeshStandardMaterial({ color: '#c9a04a', metalness: .9, roughness: .3 }), so = new THREE.Group();
   for (const [u, v] of [[20, 14], [140, 14], [232, 14], [20, 160], [140, 160], [232, 160], [20, 288], [140, 288], [232, 288]]) {
@@ -366,12 +371,14 @@ function place(p, z, quick) {
   if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); coolerClear(); }
   if (p === 'ssd') { BOARD.add(P.ssd); const g = P.ssd; g.position.copy(Z.at); g.rotation.set(0, quick ? 0 : -.52, 0);
     if (!quick) { g.position.add(V(0, 0, 1.2)); tween(700, t => { g.rotation.y = -.52 * (1 - ease(t)); g.position.z = Z.at.z + 1.2 * (1 - ease(t)); }); } }
-  if (p === 'gpu') { ST.coversAtGpu = ST.covers.slice(); BOARD.add(P.gpu); drop(P.gpu, Z.at, V(0, 0, 16), quick); }
+  if (p === 'gpu') { ST.coversAtGpu = ST.covers.slice(); BOARD.add(P.gpu); gpuBracket(Z.at); drop(P.gpu, Z.at, V(0, 0, 16), quick); }
   if (p === 'stand') { ST.standAtMb = false; const s = P.stand; s.visible = true; grow(s, quick, 1); }
   if (p === 'mb') { ST.standAtMb = has('stand'); moveBoard(INCASE, quick); }
   if (p === 'psu') { CASE.add(P.psu); P.psu.position.copy(Z.at); if (!quick) { const y = Z.at.y; P.psu.position.z += 26; tween(900, t => { P.psu.position.z = Z.at.z + 26 * (1 - ease(t)); P.psu.position.y = y + 4 * Math.sin(Math.PI * t); }); } }
   if (p === 'glass') setGlass(true, quick);
   if (['c24', 'c8', 'cg', 'cfp', 'cfan', 'ac', 'cusb', 'cusbc', 'caud', 'csys'].includes(p)) cable(p, quick);
+  // a part that comes after the cables (the video card) makes them go round it: they are drawn again once it sits in place
+  if (['gpu', 'cool', 'ram'].includes(p) && Object.keys(CAB).some(k => k !== 'cfan' && k !== 'ac')) { if (quick) recable(); else setTimeout(recable, 1000); }
   logPlace(p, z);
   need();
 }
@@ -400,6 +407,21 @@ function coolerClear() {
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(M); if (Math.sign(v.x - mid) === side) pos.setXYZ(i, pos.getX(i) + d.x, pos.getY(i) + d.y, pos.getZ(i) + d.z); }
     pos.needsUpdate = true; g.computeBoundingBox(); g.computeBoundingSphere(); });
 }
+// the video card's metal bracket: the model has none, so its end showed as an empty hole in the back (owner, 2026-12-26). It fills
+// the two slots whose covers came off and carries the card's outputs: on the RTX 5090 Founders Edition 3 DisplayPort and 1 HDMI
+function gpuBracket(at) {
+  if (W.gbr) return; const P = W.parts, keep = P.gpu.position.clone(), bk = [BOARD.position.clone(), BOARD.quaternion.clone(), BOARD.scale.clone()];
+  P.gpu.position.copy(at); BOARD.position.copy(INCASE.pos); BOARD.quaternion.copy(INCASE.q); BOARD.scale.setScalar(INCASE.s); SC.updateMatrixWorld(true);   // as it sits in the case
+  const ys = COVERS.map(c => c.getWorldPosition(V()).y), z0 = COVERS[0].getWorldPosition(V()).z, x0 = (SLOTC ? new THREE.Box3().setFromObject(SLOTC).min.x : COVERS[0].getWorldPosition(V()).x) - .06;
+  const g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: '#b9bec4', metalness: .7, roughness: .35 }), hole = new THREE.MeshStandardMaterial({ color: '#15171b', roughness: .8 });
+  const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
+  const top = Math.max(...ys) + .9, bot = Math.min(...ys) - .9, yr = ys[0];
+  box(.1, top - bot, 10.6, steel, x0, (top + bot) / 2, z0);
+  [[-3.4, 1.62, .52], [-1.4, 1.62, .52], [.6, 1.62, .52], [2.7, 1.42, .46]].forEach(([dz, w, h]) => box(.06, h, w, hole, x0 - .07, yr, z0 + dz));   // DP, DP, DP, HDMI
+  for (let i = 0; i < 9; i++) box(.06, .16, 8.6, hole, x0 - .07, Math.min(...ys) - .6 + i * .23, z0);                                       // the vent slots in the lower slot
+  P.gpu.updateMatrixWorld(true); g.applyMatrix4(P.gpu.matrixWorld.clone().invert()); P.gpu.add(g); g.userData.pid = 'gpu'; g.traverse(m => { m.castShadow = true; });
+  P.gpu.position.copy(keep); BOARD.position.copy(bk[0]); BOARD.quaternion.copy(bk[1]); BOARD.scale.copy(bk[2]); SC.updateMatrixWorld(true); W.gbr = g;
+}
 function drop(o, at, from, quick) { o.position.copy(at); if (quick) return; o.position.add(from); const f = from.clone(); tween(650, t => { o.position.copy(at).addScaledVector(f, 1 - ease(t)); }); }
 function grow(o, quick, sy) { if (quick) { o.scale.set(1, sy, 1); return; } tween(500, t => { const k = ease(t); o.scale.set(k, k * sy, k); }); }
 function moveBoard(to, quick) {
@@ -413,7 +435,7 @@ function setLever(open, quick) {
   log((open ? '[..] ' : '[OK] ') + ZN('socket') + ': ' + (open ? tx({ uz: "richag ko'tarildi", ru: 'рычаг поднят', en: 'lever up' }) : tx({ uz: 'richag yopildi', ru: 'рычаг закрыт', en: 'lever down' })), open ? 'mu' : 'ok');
 }
 function coverOff(k, quick) {
-  ST.covers[k] = true; const c = COVERS[k];
+  ST.covers[k] = true; const c = COVERS[k]; if (SLOTC) SLOTC.visible = false;
   if (quick) { c.visible = false; return; } const p0 = c.position.clone();
   tween(700, t => { c.position.set(p0.x - 14 * t, p0.y + 6 * Math.sin(Math.PI * t), p0.z + 10 * t); c.rotation.y = 2 * t; }, () => c.visible = false);
   log('[..] ' + U('cover') + ' ' + (k + 1), 'mu');
@@ -439,6 +461,7 @@ function tidyUp(quick) {
 // cables: tubes along a path from the power supply (or the case front, the cooler fan, the wall) to the socket; most run behind the
 // board wall (z = -11.4) and come forward through a grommet next to their socket, as in a real build
 const CAB = {};
+function recable() { for (const k of Object.keys(CAB)) { if (k === 'cfan' || k === 'ac') continue; CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.geometry.dispose(); }); if (CAB[k].tidy) CAB[k].tidy.dispose(); delete CAB[k]; cable(k, true); } need(); }
 function cable(p, quick) {
   const P = W.parts; SC.updateMatrixWorld(true); const cw = v => CASE.localToWorld(v.clone());
   const psuS = (dz) => P.psu.localToWorld(V(14.4, 5, dz));
@@ -458,7 +481,15 @@ function cable(p, quick) {
   if (!inCase() && parent === SC && p !== 'ac') return;
   // the curve may swing out between its points; a cable in the case never goes through the solid side panel (z = -12.5)
   const tube = pts => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-    if (parent === SC && p !== 'ac') { const g = c.getPoint.bind(c); c.getPoint = (t, o) => { const v = g(t, o); v.z = Math.max(v.z, -12.15 + r); return v; }; }
+    // nor through the cooler, the memory or the video card (owner, 2026-12-26: "it is going through the fan"): where the path
+    // crosses one of them it is lifted in front of it, softly at the edges, and only away from its two ends (the plugs stay put)
+    const obst = parent === SC && p !== 'ac' ? ['cool', 'gpu', 'ram'].flatMap(k => [].concat(P[k] || [])).filter(o => shown(o)).map(o => { const b = new THREE.Box3().setFromObject(o); b.z0 = b.min.z; return b.expandByScalar(r + .35); }) : [];
+    if (parent === SC && p !== 'ac') { const g = c.getPoint.bind(c); c.getPoint = (t, o) => { const v = g(t, o); v.z = Math.max(v.z, -12.15 + r);
+      const w = Math.min(1, t / .05, (1 - t) / .035);
+      for (const b of obst) { if (v.z > b.max.z || v.z < b.z0) continue;   // in front of it, or behind the board wall: clear
+        const dx = Math.max(b.min.x - v.x, v.x - b.max.x, 0), dy = Math.max(b.min.y - v.y, v.y - b.max.y, 0), out = Math.hypot(dx, dy), soft = 2.2;
+        if (out < soft) { const k = (1 - out / soft) ** 2 * (3 - 2 * (1 - out / soft)) * w; v.z += (b.max.z - v.z) * k; } }
+      return v; }; }
     return new THREE.TubeGeometry(c, 120, r, 10, false); };
   // until the cables are tied, the power cables hang loose in front of the board; tidying swaps them for the routed path
   const geo = tube(loose && !ST.tidy ? loose : pts);
@@ -484,6 +515,7 @@ function resetWorld() {
   for (const k of ['cpu', 'paste', 'cool', 'ssd', 'gpu', 'psu', 'mount']) if (P[k].parent) P[k].parent.remove(P[k]);
   P.ram.forEach(o => o.parent && o.parent.remove(o)); P.stand.visible = false;
   for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.geometry.dispose(); }); delete CAB[k]; }
+  if (SLOTC) SLOTC.visible = true;
   COVERS.forEach(c => { c.visible = true; c.rotation.set(0, 0, 0); }); COVERS[0].position.set(-21.05, 22.93, -3.6); COVERS[1].position.set(-21.05, 20.88, -3.6);
   CASEGLASS.forEach(m => { m.visible = true; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.x = 0;
   for (const k of ['psuscrew', 'mbscrew', 'gpuscrew', 'tidy']) W.marks[k].visible = false;
@@ -747,6 +779,7 @@ R.domElement.addEventListener('pointerup', e => {
     if (S.mode === 'test' && !zoneHits(e.clientX, e.clientY, p).length) { const cz = zoneHits(e.clientX, e.clientY, null); if (cz.length) { clickZone(cz[0]); renderParts(); return; } }
     if (tryPlace(p, e.clientX, e.clientY)) holdPart(left(p) > 0 ? p : null); return; }
   if (tryClick(e.clientX, e.clientY)) return;
+  const lift = liftAt(e.clientX, e.clientY); if (lift) { holdPart(lift, e); S.sel = lift; renderTab(); return; }
   const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   if (t) { S.card = t; if (t.kind === 'part' && PART[t.id]) { S.sel = t.id; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); } labels(); }
   else if (S.card) { S.card = null; labels(); }
@@ -759,6 +792,40 @@ R.domElement.addEventListener('pointermove', e => {
   else if (t && S.hover) { S.hover.at = t.at; placeLabels(); }
 });
 R.domElement.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; setGlow(null); labels(); } });
+// a part that lies in the scene can be taken into the hand right there (owner, 2026-12-26: "I can't press on the motherboard and
+// bring it to the case"): in the test any part that still has to be placed, in the lesson only the one the step asks to place
+function liftAt(cx, cy) {
+  if (S.mode === 'explore') return null;
+  const objs = []; for (const [k, o] of Object.entries(W.parts)) if (!FIXED[k] && PART[k] && left(k) > 0) for (const x of [].concat(o)) if (shown(x)) objs.push(x);
+  if (!objs.length) return null;
+  const h = pickAt(cx, cy, objs).find(h => h.object.isMesh && !h.object.userData.noPick && shown(h.object)); if (!h) return null;
+  let pid = null; for (let q = h.object; q; q = q.parent) if (q.userData.pid) { pid = q.userData.pid; break; }
+  if (!pid || !PART[pid]) return null;
+  if (S.mode === 'learn') { const a = curAct(); if (!a || !a.startsWith('place:' + pid + '@')) return null; }
+  return pid;
+}
+// fly to a part: to it when it is in the scene, else to the place it goes (owner, 2026-12-26: "when I press on items two times,
+// take me to that thing")
+function focusPart(p) {
+  const o = [].concat(W.parts[p] || []).find(x => shown(x));
+  if (o) { const r = new THREE.Box3().setFromObject(o).getBoundingSphere(new THREE.Sphere()).radius || 5; return fly(o, clamp(r * .95, 3, 90)); }
+  // where it goes: a place that takes it now first, else any free place for it (the socket while its lever is still closed)
+  const zs = Object.values(W.zones).filter(z => z.accepts.includes(p) && !occupied(z.id) && shown(z.box.parent));
+  const z = zs.find(z => z.need()) || zs[0];
+  if (z) return fly(z.box, 9);
+  if (CASE.visible) fly(W.parts.case, 90); else fly(W.parts.mb, 54 * BIG);
+}
+// move the view without the mouse (owner, 2026-12-26: "moving around is very hard: let me use the arrow keys, and on the phone too")
+function panBy(dx, dy) {
+  CAM.updateMatrixWorld(); const d = CAM.position.distanceTo(CT.target) * .06;
+  const off = V().setFromMatrixColumn(CAM.matrixWorld, 0).multiplyScalar(dx * d).add(V().setFromMatrixColumn(CAM.matrixWorld, 1).multiplyScalar(dy * d));
+  CAM.position.add(off); CT.target.add(off); CT.update(); need();
+}
+addEventListener('keydown', e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!k) return;
+  e.preventDefault(); panBy(k[0], k[1]);
+});
 function tryClick(cx, cy) {
   const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
   if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
@@ -789,7 +856,7 @@ function tryPlace(part, cx, cy) {
   return true;
 }
 // the drag: a ghost card follows the pointer; over the scene the place it would go lights up (when hints are on)
-let DZ = null;
+let DZ = null, LASTC = { p: null, t: 0 };
 $('plist').addEventListener('pointerdown', e => {
   const c = e.target.closest('.pt'); if (!c) return; const p = c.dataset.p;
   S.drag = { p, x: e.clientX, y: e.clientY, el: null }; try { c.setPointerCapture(e.pointerId); } catch (er) {}
@@ -812,6 +879,10 @@ $('plist').addEventListener('pointerup', e => {
   // a click on a card: show the part (it lights up in the scene) and its card in the inspector
   // in the lesson and the test a click takes the part into the hand: the next click on its place puts it there (owner, 2026-12-25:
   // "how do I put parts here?"); a second click on the card, or Esc, puts it back
+  const now = performance.now(), dbl = LASTC.p === d.p && now - LASTC.t < 380; LASTC = dbl ? { p: null, t: 0 } : { p: d.p, t: now };
+  if (dbl) {   // a double click: the part stays in the hand (the second click does not put it back) and the view flies to it
+    if (S.mode !== 'explore' && !FIXED[d.p] && left(d.p) > 0 && S.hold !== d.p) holdPart(d.p, e);
+    S.sel = d.p; renderTab(); focusPart(d.p); return; }
   if (S.mode !== 'explore' && !FIXED[d.p] && left(d.p) > 0) { holdPart(S.hold === d.p ? null : d.p, e); if (S.hold) { S.sel = d.p; renderTab(); } return; }
   S.sel = d.p; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); syncCase();
   const o = W.parts[d.p], live = o && [].concat(o).some(x => shown(x));
@@ -985,6 +1056,12 @@ function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); re
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.t; renderTabs(); renderTab(); } };
 $('vIn').onclick = () => zoomBy(.8); $('vOut').onclick = () => zoomBy(1.25);
+// the arrows in the view bar: a press moves a step, holding it keeps moving (a phone has no arrow keys)
+[['vL', -1, 0], ['vU', 0, 1], ['vD', 0, -1], ['vR', 1, 0]].forEach(([id, dx, dy]) => {
+  const b = $(id); let iv = 0; const stop = () => { clearInterval(iv); iv = 0; };
+  b.title = U('pan'); b.addEventListener('pointerdown', e => { e.preventDefault(); panBy(dx, dy); stop(); iv = setInterval(() => panBy(dx * .5, dy * .5), 60); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, stop));
+});
 $('vHome').onclick = () => homeView();
 $('vHint').onclick = () => { S.hints = !S.hints; save(); renderVc(); renderParts(); labels(); };
 $('vXray').onclick = () => setXray(!S.xray);
