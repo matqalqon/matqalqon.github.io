@@ -162,6 +162,15 @@ async function build() {
     m.material = m.material.clone(); m.material.color.set(/dust/.test(n) ? '#8f969e' : /plastic/.test(n) ? '#e6e8ea' : '#f1f2f3'); m.material.metalness = .25; m.material.roughness = .5;
     if (m.material.map && !/dust|d343/.test(n)) m.material.map = null; });
   mergeStatic(cs, m => CASEGLASS.includes(m)); cs.scale.setScalar(100); CASE.add(cs); cs.userData.pid = 'case'; W.parts.case = cs;
+  // the glass panel once it is off: it lies flat on the desk beside the case, where it can be seen and picked up again (owner,
+  // 2026-12-26: "I still can't move the window"; the empty side, lit as the place to put it, looked like the glass itself)
+  { const gp = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: '#bcd6e6', transparent: true, opacity: .42, roughness: .08, metalness: .1, depthWrite: false });
+    const clear = new THREE.Mesh(new THREE.BoxGeometry(41.5, 42.5, .4), gm); clear.userData.keepMat = 1; gp.add(clear);
+    const bm = toonC('#1d2026');                                                   // the black border printed on tempered glass
+    for (const [w, h, x, y] of [[41.5, 1.6, 0, 20.45], [41.5, 1.6, 0, -20.45], [1.6, 42.5, 19.95, 0], [1.6, 42.5, -19.95, 0]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, .44), bm); b.position.set(x, y, 0); gp.add(b); }
+    for (const [x, y] of [[18.6, 19.1], [-18.6, 19.1], [18.6, -19.1], [-18.6, -19.1]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, .6, 16), toonC('#c9ced6')); t.rotation.x = Math.PI / 2; t.position.set(x, y, .1); gp.add(t); }   // thumb screws
+    gp.rotation.x = -Math.PI / 2; gp.position.set(10, .25, 14); gp.visible = false;   // on the desk beside the case, as it was laid down
+    gp.userData.pid = 'glass'; SC.add(gp); W.parts.glass = gp; }
   // the front I/O on the top front (owner, 2026-12-25: "there are usually USB, microphone and many other holes"): power, reset,
   // USB-C, two USB-A and the headphone and microphone jacks
   PWR = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .35, 32), new THREE.MeshStandardMaterial({ color: '#30343a', metalness: .6, roughness: .35, emissive: '#000000' }));
@@ -311,7 +320,7 @@ async function build() {
   zone('tray', { parent: CASE, pos: V(-7.5, 25.8, -9.6), size: [24, 29.5, .6], accepts: ['stand'], need: () => !inCase() && !has('glass') });
   zone('case', { parent: CASE, pos: V(-7.5, 25.8, -7.8), size: [24.5, 30, 1.4], accepts: ['mb'], need: () => !has('glass') });
   zone('bay', { parent: CASE, pos: V(-13.4, 6.3, PZ), size: [14.4, 8.8, 15.2], accepts: ['psu'], need: () => !has('glass'), at: V(-20.5, 2.0, PZ) });
-  zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'], need: () => !has('glass') });
+  zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'], need: () => !has('glass'), flat: true });   // flat: lit by its outline only, a fill would look like glass
   zone('gpupwr', { parent: P.gpu, pos: V(15, 0, 14.6), size: [2.4, 1.6, 1.2], accepts: ['cg'], need: () => has('gpu') && has('psu') && inCase() });
   zone('inlet', { parent: P.psu, pos: V(0, 0, 0), size: [2.6, 2.4, 1.4], accepts: ['ac'], need: () => has('psu') });
   zone('lever', { parent: BOARD, pos: bl(164, 90, 6), size: [1.4, 7, 1.4], click: true, need: () => !has('mount') });
@@ -395,6 +404,7 @@ function place(p, z, quick) {
 }
 function setGlass(on, quick) {
   if (on) ST.at.glass = 'side'; else delete ST.at.glass;
+  if (W.parts.glass) W.parts.glass.visible = !on;   // off the case, it lies on the desk
   const z0 = on ? 14 : 0, z1 = on ? 0 : 14;
   if (on) CASEGLASS.forEach(m => m.visible = true);
   if (quick) { CASEGLASS.forEach(m => { m.position.z = z1 / 100; m.visible = on; }); }
@@ -706,6 +716,8 @@ function focusAct(quick) {
   const z = a.split(':')[1].split('@').pop(), Z = W.zones[z];
   const d = { socket: 40, cpu: 44, lever: 40, A2: 48, B2: 48, m2: 44, m2screw: 40, tray: 88, case: 110, bay: 80, cover0: 62, cover1: 62, pcie1: 78, atx24: 66, eps: 66, gpupwr: 72, fpanel: 60, fanhdr: 52,
     side: 118, inlet: 72, psusw: 72, power: 88, panel: 118, psuscrew: 72, mbscrew: 100, gpuscrew: 60, usb3: 60, usbc: 60, hdaudio: 60, sysfan: 60, tidy: 90 }[z] || 64;
+  // putting the glass on: the view takes in both the case and the glass lying beside it on the desk
+  if (z === 'side' && W.parts.glass && W.parts.glass.visible) { const bx = new THREE.Box3().setFromObject(W.parts.case).union(new THREE.Box3().setFromObject(W.parts.glass)); return fly(bx, 140, quick); }
   fly(Z.box, d, quick);
 }
 // the whole table: the case and the board on its mat, framed for the canvas's shape
@@ -718,7 +730,7 @@ function homeView(quick) {
   tween(800, t => { const k = ease(t); CAM.position.lerpVectors(p0, p1, k); CT.target.lerpVectors(t0, c, k); });
 }
 function fly(obj, dist, quick) {
-  SC.updateMatrixWorld(true); const c = new THREE.Box3().setFromObject(obj).getCenter(V());
+  SC.updateMatrixWorld(true); const c = (obj.isBox3 ? obj : new THREE.Box3().setFromObject(obj)).getCenter(V());   // a part, or a box around several
   const dir = HOME.pos.clone().sub(HOME.tgt).normalize(); const rear = ['cover0', 'cover1', 'inlet', 'psusw', 'psuscrew', 'gpuscrew'].some(k => obj === W.zones[k]?.box);
   if (rear) dir.set(-.75, .45, .5).normalize();
   else if (Math.abs(c.x - CX) < 26 && Math.abs(c.z) < 13 && c.y > 2 && c.y < 50 && obj !== W.parts.case) dir.set(.34, .36, 1).normalize();   // inside the case: through the open glass side
@@ -744,7 +756,7 @@ function labels() {
   if (S.card) { const c = S.card, I = info(c.kind, c.id), at = c.at.clone();
     out.push({ at: () => at, html: `<button class="x" data-x="card" title="${esc(U('close'))}">✕</button><b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${I.sub ? `<small style="font-family:var(--mono)">${esc(I.sub)}</small>` : ''}<small>${esc(I.text)}</small>`
       + (c.kind === 'part' ? `<button class="bt" data-zoom="1">${esc(U('zoom'))}</button>` : ''), cls: 'card', col: I.col }); }
-  if (S.hover && !(S.card && S.card.kind === S.hover.kind && S.card.id === S.hover.id)) { const h = S.hover, I = info(h.kind, h.id), at = h.at.clone();
+  if (S.hover && !S.hold && !(S.card && S.card.kind === S.hover.kind && S.card.id === S.hover.id)) { const h = S.hover, I = info(h.kind, h.id), at = h.at.clone();
     out.push({ at: () => at, html: `<b><span class="dot" style="background:${I.col}"></span>${esc(I.name)}</b>${S.mode === 'test' ? '' : `<small>${esc(firstSentence(I.text))}</small>`}`, cls: 'tag', col: I.col }); }
   // seen from behind, every opening names what plugs into it (owner, 2026-12-26: "why holes are not being shown for which and what
   // wires are for?"); not in the test, which gives no hints
@@ -923,7 +935,8 @@ addEventListener('contextmenu', e => { if (S.hold) e.preventDefault(); });
 // the part in the hand: a tag follows the pointer; over the scene its place lights up (in the lesson, when hints are on)
 let HOLD = null;
 function holdPart(p, e) {
-  S.hold = p || null; if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
+  S.hold = p || null; if (W.parts.glass && !has('glass')) W.parts.glass.visible = S.hold !== 'glass';   // taken from the desk
+  if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
   if (p) { HOLD = document.createElement('div'); HOLD.className = 'lb tag hold'; Object.assign(HOLD.style, { position: 'fixed', zIndex: 60, pointerEvents: 'none', borderLeftColor: HL[p] || '#888' });
     HOLD.innerHTML = `<small>✋ ${esc(U('inhand'))}</small><b><span class="dot" style="background:${HL[p] || '#888'}"></span>${esc(tx(PART[p].name))}</b>`; document.body.appendChild(HOLD);
     handMake(p);
@@ -938,10 +951,10 @@ let HAND = null; const HQ = new THREE.Quaternion();
 function handMake(p) {
   handDrop(); const src = pvSource(p); if (!src) return; SC.updateMatrixWorld(true);
   const zid = Object.keys(W.zones).find(k => W.zones[k].accepts.includes(p)), par = zid && W.zones[zid].parent || src.parent || SC;
-  const c = src.clone(true); c.position.set(0, 0, 0);
+  const c = src.clone(true); c.position.set(0, 0, 0); if (p === 'glass') c.quaternion.identity();
   c.traverse(m => { m.visible = !(m.userData.zone || m.userData.feat); m.userData.noPick = true; m.raycast = () => {};
     if (m.isMesh && m.material) { m.material = [].concat(m.material).map(x => { const y = x.clone(); if (y.emissive) y.emissive.set('#000000'); return y; }); if (m.material.length === 1) m.material = m.material[0]; } });
-  par.updateMatrixWorld(true); const pq = new THREE.Quaternion(); par.matrixWorld.decompose(V(), pq, V()); HQ.copy(pq).multiply(src.quaternion);
+  par.updateMatrixWorld(true); const pq = new THREE.Quaternion(); par.matrixWorld.decompose(V(), pq, V()); HQ.copy(pq); if (p !== 'glass') HQ.multiply(src.quaternion);   // the glass is held upright, as it will go on, not flat as it lies
   const ps = V(); par.matrixWorld.decompose(V(), new THREE.Quaternion(), ps);
   HAND = new THREE.Group(); HAND.add(c); HAND.quaternion.copy(HQ); HAND.scale.copy(ps).multiply(src.scale); c.scale.set(1, 1, 1);
   const bb = new THREE.Box3().setFromObject(c); c.position.sub(bb.getCenter(V())); HAND.userData.r = bb.getBoundingSphere(new THREE.Sphere()).radius * Math.max(ps.x, ps.y, ps.z) * Math.max(src.scale.x, src.scale.y, src.scale.z);
@@ -988,6 +1001,10 @@ function renderParts() {
     return `<button class="pt${S.sel === p.id ? ' on' : ''}${want === p.id ? ' want' : ''}${used ? ' used' : ''}${S.hold === p.id ? ' held' : ''}" data-p="${p.id}"><span class="cl" style="background:${HL[p.id] || '#999'}"></span><span class="ic">${p.ic}</span>`
       + `<b>${esc(tx(p.name))}</b><span class="pr${p.price ? '' : ' z'}">${p.price ? (p.p0 ? '' : '≈') + money(p.price) : esc(U('free'))}</span>${COUNT[p.id] && n > 0 && S.mode !== 'explore' ? `<span class="n">×${n}</span>` : ''}</button>`; }).join('')
     || `<p style="color:var(--mut);font-size:13px;padding:6px">${esc(U('used'))}</p>`;
+  // the part the step needs scrolls into sight in the list (owner, 2026-12-26: the glass card was far off to the side)
+  if (want && want !== S.lastWant) { const L = $('plist'), c = L.querySelector(`[data-p="${want}"]`);
+    if (c) { const r = c.getBoundingClientRect(), b = L.getBoundingClientRect(); if (r.left < b.left || r.right > b.right) L.scrollBy({ left: r.left - b.left - (b.width - r.width) / 2, behavior: 'smooth' }); } }
+  S.lastWant = want;
   const tot = PC.parts.reduce((a, p) => a + p.price, 0);
   $('partsN').textContent = S.mode === 'test' ? list.filter(p => !FIXED[p.id]).length + '' : PC.parts.length + '';
   $('total').innerHTML = `<b>${esc(U('total'))} <span>≈${money(tot)}</span></b>${esc(U('pnote'))}`;
@@ -1122,7 +1139,7 @@ function loop(now) {
   // the lesson target pulses (when hints are on); while dragging, the place under the pointer
   const a = S.mode === 'learn' && S.hints ? curAct() : null, z = DZ || (a && a !== 'look' ? a.split(':')[1].split('@').pop() : null), k = .5 + .5 * Math.sin(now / 260);
   if (z || ARROW.visible) {
-    for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
+    for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
