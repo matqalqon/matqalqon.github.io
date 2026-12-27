@@ -460,6 +460,10 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Jira (2026-12-27): the owner's backlog is now in Jira (matqalqon.atlassian.net, project MAT); work is taken from the tickets
+- [x] MAT-1 Finish student accounts: every acceptance criterion checked. `tests/check_accounts.py` now also signs a student up,
+  in, out and in again on a phone screen (section 9: through the welcome screen, Google, and the phone's own settings button).
+
 ### Work queue (2026-12-27, history views stay in their world; arrows on phones only)
 - [x] "Don't show the edge and those white areas from the animation in all topics. It is too far away and those borders should not
   be crossed" (the yot10 battles): the land now goes on past the field to the haze (hills, then higher ground, coloured like the

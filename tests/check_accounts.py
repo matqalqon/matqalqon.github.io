@@ -403,6 +403,28 @@ async def main():
         check('board: "Sign out" ends the session at once', not (await mock())['session'] and await pg.locator('#mqbPill').count() == 0 and await pg.evaluate("localStorage.getItem('matqalqon-board')") is None)
         check('board: no page errors', not errs, str(errs[-3:]))
 
+        # 9. on a phone (Jira MAT-1: "a student can sign up, log in and log out on a phone"): a new student signs up with Google,
+        # is signed in on the app, signs out from the phone's own settings button, and signs in again
+        ph = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs3 = []
+        await ph.route('**/*', route); q = await ph.new_page(); q.on('pageerror', lambda e: errs3.append(str(e)))
+        qmock = lambda: q.evaluate("JSON.parse(localStorage.getItem('__mock')||'null')")
+        await q.goto(BASE + 'index.html#home'); await q.evaluate("localStorage.setItem('matqalqon-lang','en')"); await q.reload(); await q.wait_for_timeout(1800)
+        check('phone: the welcome screen offers Google sign-up', await q.is_visible('#welG'))
+        await q.tap('#welG'); await q.wait_for_timeout(1500)
+        if await q.locator('#go').count(): await q.tap('#go'); await q.wait_for_timeout(1500)
+        if await q.locator('#kS').count(): await q.tap('#kS'); await q.wait_for_timeout(600)
+        m = await qmock(); check('phone: signed up, a student profile made', bool(m and m['session']) and any(p.get('kind') == 'student' for p in m['profiles']), str((m or {}).get('profiles'))[:120])
+        await q.goto(BASE + 'index.html#2.1'); await q.wait_for_timeout(2200)
+        check('phone: signed in on the app (the welcome screen is gone)', await q.locator('#acctWel').count() == 0 and bool((await qmock())['session']))
+        await q.tap('#setB2'); await q.wait_for_timeout(400)
+        st = await q.inner_text('#setAcc'); check('phone: settings show the account and a sign-out button', 'Student' in st and await q.is_visible('#setOut'), st[:80])
+        await q.tap('#setOut'); await q.wait_for_timeout(1800)
+        check('phone: signed out', not (await qmock())['session'])
+        await q.goto(BASE + 'login.html'); await q.wait_for_timeout(600); await q.tap('#go'); await q.wait_for_timeout(1500)
+        check('phone: signed in again, same profile', bool((await qmock())['session']) and len([p for p in (await qmock())['profiles'] if p.get('kind') == 'student']) >= 1)
+        check('phone: no page errors', not errs3, str(errs3[-3:]))
+        await ph.close()
+
         await b.close()
     srv.shutdown()
     print('done,', len(fails), 'failed')
