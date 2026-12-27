@@ -471,6 +471,9 @@ YOT:
   arrow pad (`nav3d.js`) and the PC builder's own arrow buttons show only on phone screens (width up to 900 px, or height up to
   500 px); computers move the view with the arrow keys.
 - [x] Old test screenshots that had been committed in the repository root are removed; `/*.png` is in `.gitignore`.
+- [x] "Make it possible to remove [the glass] in O'rganish and in the test too": in O'rganish a click on the glass takes it off onto
+  the desk and a click on it there puts it back (`glassBack`, `app/computer/pc.js`); the test already did it (click the glass, then
+  pick it up from the desk or its card and click the open side). The O'rganish hint says so in three languages.
 
 ### Work queue (2026-12-26, moving the view; PC builder: wires, holes, the glass)
 - [x] "When I press up, left, down, right it moves by some pixels; it should move smoothly until the user stops pressing. Where there

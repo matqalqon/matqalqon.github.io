@@ -818,7 +818,7 @@ R.domElement.addEventListener('pointerup', e => {
     if (S.mode === 'learn' && zoneHits(e.clientX, e.clientY, null).some(z => lessonTry('click:' + z))) { need(); return; }
     if (S.mode === 'test' && !zoneHits(e.clientX, e.clientY, p).length) { const cz = zoneHits(e.clientX, e.clientY, null); if (cz.length) { clickZone(cz[0]); renderParts(); return; } }
     if (tryPlace(p, e.clientX, e.clientY)) holdPart(left(p) > 0 ? p : null); return; }
-  if (tryClick(e.clientX, e.clientY)) return;
+  if (glassBack(e.clientX, e.clientY) || tryClick(e.clientX, e.clientY)) return;
   const lift = liftAt(e.clientX, e.clientY); if (lift) { holdPart(lift, e); S.sel = lift; renderTab(); return; }
   const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   if (t) { S.card = t; if (t.kind === 'part' && PART[t.id]) { S.sel = t.id; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); } labels(); }
@@ -862,7 +862,14 @@ function tryClick(cx, cy) {
   const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
   if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
   if (S.mode === 'test') { clickZone(z); renderParts(); return true; }
+  // explore (owner, 2026-12-27: "make it possible to remove it in O'rganish too"): a click on the glass takes it off, onto the desk
+  if (S.mode === 'explore' && z === 'panel') { setGlass(false); toast(U('glass_off')); labels(); need(); return true; }
   return false;
+}
+// explore: a click on the glass lying on the desk puts it back on the case
+function glassBack(cx, cy) {
+  if (S.mode !== 'explore' || has('glass') || !W.parts.glass || !W.parts.glass.visible || !pickAt(cx, cy, [W.parts.glass]).length) return false;
+  setGlass(true); toast(U('glass_on')); labels(); need(); return true;
 }
 // drop a dragged part: in the lesson only an action that is due is accepted; in the test anywhere it fits
 // the right place, not ready yet (owner, 2026-12-25: the processor over its socket said only "Not here"): say what is missing
