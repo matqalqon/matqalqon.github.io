@@ -250,7 +250,7 @@
       tween(dur, k => { spot.position.lerpVectors(a, b, k); spot.target.position.lerpVectors(at, new THREE.Vector3(f.sd * (W / 2), 5.1, f.z), k); fill.position.set(0, 7, spot.position.z + 3); });
       F.forEach((x, k) => { const e0 = x.pic.material.emissiveIntensity, e1 = k === i ? .22 : .04, o0 = x.glowS.material.opacity, o1 = k === i ? .95 : .15; tween(1200, q => { x.pic.material.emissiveIntensity = e0 + (e1 - e0) * q; x.glowS.material.opacity = o0 + (o1 - o0) * q; }, k === i ? dur * .6 : 0); });
     }
-    return tlOut(s, go, t => { dust.rotation.y = Math.sin(t * .05) * .02; dust.position.y = Math.sin(t * .3) * .2; }, sc, { min: 2, far: 200 });
+    return tlOut(s, go, t => { dust.rotation.y = Math.sin(t * .05) * .02; dust.position.y = Math.sin(t * .3) * .2; }, sc, { min: 2, far: 200, room: [-W / 2 + .9, W / 2 - .9, .8, Hh - .9, z0 - len + 1, z0 - .4] });   // the view stays inside the hall (owner 2026-12-27: it went through the ceiling)
   };
 
 

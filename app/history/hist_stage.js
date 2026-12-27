@@ -929,35 +929,49 @@ function histStage(o) {
   function batScene(sc) {
     const B = BATS[sc.b]; if (!B) return schScene({ nodes: [], links: [], st: sc.st });
     const C = sd => bcol(B, sd);
-    const desert = B.terr === 'desert', fogc = desert ? '#f1dfb8' : B.terr === 'plain' ? '#dfe3d2' : '#d7e3e6', s = stage(fogc, 110, 330);
+    const desert = B.terr === 'desert', fogc = desert ? '#f1dfb8' : B.terr === 'plain' ? '#dfe3d2' : '#d7e3e6', s = stage(fogc, 170, 760);
     s.background = desert ? skyTex('#6fa3d6', '#f6e2b5', '#bcd3e6') : skyTex('#5d97d1', fogc, '#b9d3ea');
     const sun = s.userData.sun; sun.intensity = 2.5; sun.color.set(desert ? '#fff0d0' : '#fff4e0'); sun.position.set(-40, 55, 30); 
     const sc2 = sun.shadow.camera; sc2.left = -95; sc2.right = 95; sc2.top = 70; sc2.bottom = -70; sc2.far = 240; sc2.updateProjectionMatrix();
-    ridges(s, desert ? 'desert' : B.terr === 'plain' ? 'plain' : 'valley', fogc);
+    // (no painted ridges: the land outside the field now goes on to the haze)
     // the terrain: a height field coloured for the kind of land, lowered along rivers, with a detail map on top
+    const RIM = 8, smooth = t => t * t * (3 - 2 * t); let OUTH = null;
     const tg = new THREE.PlaneGeometry(240, 180, 240, 180); tg.rotateX(-Math.PI / 2);
     const pa = tg.attributes.position, cl = [], river = B.river || B.stream;
     const H = (x, z) => { let h;
       if (desert) h = Math.sin(x * .09 + Math.sin(z * .07) * 2) * 1.6 + Math.sin(x * .23 - z * .11) * .5;
       else if (B.terr === 'bank') h = noise(x, z) * .5 + 3.2 * (1 - clamp((x - B.cliff + 1) / 2.5, 0, 1)) - .4;   // the high bank Jaloliddin leapt from
       else h = noise(x, z) * (B.terr === 'plain' ? .5 : 1);
-      const e = Math.max(Math.abs(x) - 85, Math.abs(z) - 58, 0); h += e * e * .012;   // the land rises gently towards the edges
+      const e = Math.max(Math.abs(x) - 85, Math.abs(z) - 58, 0), et = smooth(clamp(e / 32, 0, 1)); h = h * (1 - et) + RIM * et;   // the land rises gently towards the edges, to RIM at the edge, where the land outside goes on
       if (B.hill) { const [hx, hz, rx, rz, hh] = B.hill, q = 1 - ((x - hx) / rx) ** 2 - ((z - hz) / rz) ** 2; if (q > 0) h += hh * Math.min(1, q * 2) ** 1.5; }   // Temur's long hill
       if (B.city) { const d = Math.hypot(x - B.city[0], z - B.city[1]); if (d < 17) h += 3.2 * (1 - clamp((d - 10) / 7, 0, 1)) ** 1.4; }   // the rock the citadel stands on
       if (B.lake) { const [lx, lz, lrx, lrz] = B.lake, q = Math.sqrt(((x - lx) / lrx) ** 2 + ((z - lz) / lrz) ** 2); if (q < 1.35) h = Math.min(h, -1.6 + clamp((q - .8) / .55, 0, 1) * (h + 1.6)); }
       if (river) { const d = distLine([x, z], river), w = B.stream ? 1.4 : 5; if (d < w + 4) h = Math.min(h, -1.2 + (d / (w + 4)) * (h + 1.2)); }
+      if (e > 0) h = h * (1 - et) + RIM * et;   // a river or a lake does not cut the rim
       return h; };
     const wet = (x, z) => (river && distLine([x, z], river) < (B.stream ? 2.6 : 6.5)) || (B.lake && ((x - B.lake[0]) / B.lake[2]) ** 2 + ((z - B.lake[1]) / B.lake[3]) ** 2 < 1.05);
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), h = H(x, z); pa.setY(i, h);
+    const colAt = (x, z, h) => {
       let c; const n2 = clamp(.5 + noise(x * 1.9, z * 1.6) * .35, 0, 1), n3 = clamp(.5 + noise(x * 4.3 + 7, z * 3.7) * .3, 0, 1);
       if (desert) c = col('#ecd09a').lerp(col('#cf9f60'), clamp(.5 - h * .25, 0, 1)).lerp(col('#f3dfb2'), n3 * .3);
       else if (B.terr === 'bank') c = Math.abs(x - B.cliff) < 1.8 ? col('#8f7c62') : x > B.cliff + 2 ? col('#b3a97f') : col('#7fa04e').lerp(col('#a9b46c'), n2);
       else c = col(B.terr === 'plain' ? '#c3bf72' : '#86a84f').lerp(col(B.terr === 'plain' ? '#a2a85b' : '#5d8a3a'), n2).lerp(col(B.terr === 'plain' ? '#d6c98a' : '#9cb663'), n3 * .35);
       if (river && h < -.3) c.lerp(col('#7d6a4a'), .6);
       if (river && !wet(x, z) && distLine([x, z], river) < 9) c.lerp(col(desert ? '#b9a27a' : '#4f7a35'), .35);   // greener banks
-      c.multiplyScalar(1.13); cl.push(c.r, c.g, c.b); }
+      return c.multiplyScalar(1.13); };
+    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i), h = H(x, z); pa.setY(i, h); const c = colAt(x, z, h); cl.push(c.r, c.g, c.b); }
     tg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); tg.computeVertexNormals();
     const ter = new THREE.Mesh(tg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: groundDetail(desert ? 'desert' : 'grass') })); ter.receiveShadow = true; s.add(ter);
+    // owner 2026-12-27: "don't show the edge and those white areas": the land goes on past the field, hills and then mountains,
+    // fading into the haze; inside the field it sinks out of sight under the terrain
+    { const og = new THREE.PlaneGeometry(1800, 1800, 180, 180); og.rotateX(-Math.PI / 2); const op = og.attributes.position, oc = [];
+      OUTH = (x, z) => { const e = Math.max(Math.abs(x) - 120, Math.abs(z) - 90); return RIM + noise(x * .05, z * .05) * 3 * clamp(e / 20, 0, 1) + Math.max(0, e - 60) * .09 + noise(x * .013, z * .013) * Math.max(0, e - 120) * .12; };
+      const far = desert ? col('#d9b98a') : col('#6f8a5a');
+      for (let i = 0; i < op.count; i++) { const x = op.getX(i), z = op.getZ(i), e = Math.max(Math.abs(x) - 120, Math.abs(z) - 90);
+        const h = e < 0 ? -30 : OUTH(x, z);
+        op.setY(i, h); const ex = clamp(x, -119, 119), ez = clamp(z, -89, 89), c = colAt(ex, ez, RIM).lerp(far, clamp((e - 30) / 500, 0, .6)); oc.push(c.r, c.g, c.b); }   // the colour of the field's own edge, going over to the far land's
+      og.setAttribute('color', new THREE.Float32BufferAttribute(oc, 3)); og.computeVertexNormals(); const ou = og.attributes.uv; for (let i = 0; i < ou.count; i++) ou.setXY(i, ou.getX(i) * 7.5, ou.getY(i) * 7.5);   // the same grain as the field
+      const out = new THREE.Mesh(og, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: groundDetail(desert ? 'desert' : 'grass') })); out.receiveShadow = true; s.add(out);
+      out.userData.noFloor = true; }
     // water: a moving ripple texture on the river
     const waters = [];
     if (river) { const cur = new THREE.CatmullRomCurve3(river.map(p => new THREE.Vector3(p[0], -.75, p[1]))), g = ribbon(cur, B.stream ? 2.6 : 10, 240), uv = [];
@@ -1232,7 +1246,8 @@ function histStage(o) {
       vm.count = c; vm.instanceMatrix.needsUpdate = true;
       hud(now);
     }
-    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 900, max: 240, box: [-65, 65, -48, 48] };
+    // owner 2026-12-27: the view stays over the field (not so far out that its end shows), looks down on it, and never goes under the hills
+    return { s, go, tick, n: sc.st.length, flat: i => batSVG(sc, i), min: 10, far: 1000, max: 175, box: [-65, 65, -48, 48], pol: [.12, 1.22], ground: (x, z) => (Math.abs(x) < 120 && Math.abs(z) < 90 ? H(x, z) : OUTH(x, z)) };
   }
   // the 2D battle: a staff map seen from above, units as blocks with the usual symbols, arrows for the moves
   function batSVG(sc, i) {
@@ -1285,6 +1300,10 @@ function histStage(o) {
     ctl.addEventListener('change', () => { if (!ANCH || CAMMOVE || SC.lim) return; const t = ctl.target, dv = t.clone().sub(ANCH); if (dv.length() <= ANR) return; dv.setLength(ANR); const nt = ANCH.clone().add(dv), sh = nt.clone().sub(t); t.copy(nt); cam.position.add(sh); });
     // a scene may keep the view on its field: the target stays in box [x0, x1, z0, z1] (owner 2026-12-23: no zooming out of the battle)
     if (SC.box) { const [x0, x1, z0, z1] = SC.box; ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, x0, x1), cz = clamp(t.z, z0, z1); if (cx !== t.x || cz !== t.z) { const dx = cx - t.x, dz = cz - t.z; t.x = cx; t.z = cz; cam.position.x += dx; cam.position.z += dz; } }); }
+    // a scene with land under it: the camera stays above the ground (owner 2026-12-27: no seeing under the hills)
+    if (SC.ground) ctl.addEventListener('change', () => { const c = cam.position, g = SC.ground(c.x, c.z) + 3; if (c.y < g) c.y = g; });
+    // a scene inside a room: the camera stays in it (owner 2026-12-27: the gallery's view went through its ceiling)
+    if (SC.room) { const [x0, x1, y0, y1, z0, z1] = SC.room; ctl.addEventListener('change', () => { for (const c of [cam.position, ctl.target]) { c.x = clamp(c.x, x0, x1); c.y = clamp(c.y, y0, y1); c.z = clamp(c.z, z0, z1); } }); }
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
     // a scene may bound the view's angles (owner 2026-12-24: turning the puzzle room showed the sky behind its walls)
     if (SC.pol) { ctl.minPolarAngle = SC.pol[0]; ctl.maxPolarAngle = SC.pol[1]; } if (SC.azi) { ctl.minAzimuthAngle = SC.azi[0]; ctl.maxAzimuthAngle = SC.azi[1]; }

@@ -3,7 +3,7 @@
    buttons to all subjects and topics").
    MQNAV.add(controls, { floor, pad, keys }) registers a three.js OrbitControls:
    - the arrow keys move the view smoothly for as long as they are held (it speeds up over a quarter of a second);
-   - a small pad of four arrows sits in the view's corner, for phones and boards (hold to keep moving);
+   - on a phone screen, a small pad of four arrows sits in the view's corner (hold to keep moving); computers use the arrow keys;
    - with floor (a world height, or 'auto' with THREE and scene: the lowest surface under the view), the view never goes under it: the point looked at stays on or above it and the camera above it.
    keys: 'hover' (default) takes the arrows only while the pointer is over the view or it was clicked last, so pages whose arrows
    turn slides keep them elsewhere; 'always' takes them on the whole page. pad: false leaves the buttons out (a page with its own).
@@ -131,7 +131,9 @@
     setC(p, CORNERS[best]); p.dataset.c = best;
   }
   addEventListener('resize', function () { REG.forEach(function (e) { if (e.padEl) { delete e.padEl.dataset.c; place(e.padEl); } }); });
-  setInterval(function () { REG.forEach(function (e) { if (e.wantPad) makePad(e); if (e.padEl) place(e.padEl); }); }, 400);
+  // the on-screen arrows are for phone screens only (owner, 2026-12-27: "add it only for mobile resolutions"); a computer has the arrow keys
+  var MOB = window.matchMedia ? matchMedia('(max-width: 900px), (max-height: 500px)') : { matches: false };
+  setInterval(function () { REG.forEach(function (e) { if (e.wantPad && MOB.matches) makePad(e); if (e.padEl) { e.padEl.style.display = MOB.matches ? '' : 'none'; if (MOB.matches) place(e.padEl); } }); }, 400);
   window.MQNAV = {
     add: function (ctl, o) {
       o = o || {}; var e = find(ctl.domElement);
@@ -140,7 +142,7 @@
       e.floor = o.floor; e.keys = o.keys || 'hover'; e.onmove = o.onmove; e.THREE = o.THREE; e.scene = o.scene;
       ctl.addEventListener('change', function () { if (e.padEl && e.avoid) { clearTimeout(e.pt); e.pt = setTimeout(function () { place(e.padEl); }, 250); } });
       if (e.floor != null) ctl.addEventListener('change', function () { if (e.ctl === ctl) clampFloor(e); });   // a drag-pan stops at the floor too
-      e.wantPad = o.pad !== false; if (e.wantPad) makePad(e);   // a canvas not yet in the page gets its pad once it is (the check below)
+      e.wantPad = o.pad !== false; if (e.wantPad && MOB.matches) makePad(e);   // a canvas not yet in the page gets its pad once it is (the check below)
       return { hold: function (dx, dy, key) { start(e, key || 'h', [dx, dy]); }, release: function (key) { stop(key || 'h'); }, entry: e };
     },
     floor: function (ctl, y) { var e = find(ctl.domElement); if (e) e.floor = y; },
