@@ -73,20 +73,14 @@ The soldier and the horse of the battles are baked into animation frames in the 
 Shown in the museum hall of yot10's timeline (resized to at most 900 px and saved as WebP; text printed over a picture, a book
 title, a name and black bars, was cropped off; nothing else changed). Each frame has a plaque that says what the picture shows.
 
-Six of them are the pictures the teacher chose and sent (2026-12-24: "replace with this photo"). They came without an author or a
-licence, so **their rights are not checked**: the teacher should confirm that each may be shown on the public website, or send a
-free one in its place. Two are from Wikimedia Commons.
+Only pictures with a known author and a free licence are shown. Six pictures the teacher sent (2026-12-24) came without an author
+or a licence; they were taken off the public site on 2026-12-27 (tomyris, shirak, spitamen, temur, jadid, family), and those frames
+show the painted emblem of their event until a free picture is chosen. The jadid and family frames wait for the teacher's answer.
 
 | file | what | author | licence | source |
 |---|---|---|---|---|
-| `p_tomyris.js` | Tomyris, a queen archer on a rearing horse: the cover painting of Mirkarim Osim's book *To'maris* | not known (the book's cover artist) | not checked | sent by the teacher |
-| `p_shirak.js` | Shirak, a herdsman in a sheepskin with a staff: a modern illustration | not known | not checked | sent by the teacher |
-| `p_spitamen.js` | Spitamenes on horseback with banners and horsemen: a modern illustration | not known | not checked | sent by the teacher |
 | `p_jalal.js` | Jalal al-Din crossing the Indus, escaping Chinggis Khan; a page of the Chingiznama (1596–1600), British Museum 1980,0512,0.9 | Banwari Khurd, Dharm Das | public domain | https://commons.wikimedia.org/wiki/File:Jalal_al-Din_Khwarazm-Shah_crossing_the_rapid_Indus_river,_escaping_Chinggis_Khan_and_his_army.jpg |
-| `p_temur.js` | Amir Temur seated, with a crown and a sword: a modern painting | not known | not checked | sent by the teacher |
 | `p_navoi.js` | Portrait of Amir Ali-Shir Navoi, attributed to Mahmud-e Mozahheb; Astan-e Qods-e Razavi Museum, Mashhad | (attributed) Mahmud-e Mozahheb | public domain | https://commons.wikimedia.org/wiki/File:File-0111Navoii.jpeg |
-| `p_jadid.js` | A collage of portraits of the Jadids | not known | not checked | sent by the teacher |
-| `p_family.js` | The monument to the Shomahmudov family, Tashkent | not known | not checked | sent by the teacher |
 
 The teacher also sent a portrait of a man in a feathered turban with a globe and a scroll for Navoi; the owner confirmed it is not
 Navoi (2026-12-25), so the frame shows the museum portrait of Navoi again. The date of that portrait is given on Commons as "15th

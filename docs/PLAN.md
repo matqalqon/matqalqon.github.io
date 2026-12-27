@@ -460,6 +460,13 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-27, History gallery: pictures without a licence)
+- [x] "Six pictures have no author or licence (tomyris, shirak, spitamen, temur, jadid, family). Hide these six frames on the live
+  site now": the six pictures are removed from the site and the repository (they stay in its git history); their frames show the
+  painted emblem of the event; the credit line and `app/history/models/LICENSE.md` list only the free pictures.
+- [ ] Free pictures for tomyris, shirak, spitamen and temur: a separate pull request, merged only when the owner says so.
+- [ ] jadid and family: stay hidden until the teacher answers.
+
 ### Work queue (2026-12-26, moving the view; PC builder: wires, holes, the glass)
 - [x] "When I press up, left, down, right it moves by some pixels; it should move smoothly until the user stops pressing. Where there
   is no place to go down it goes under the surface. Apply this navigation and the buttons to all subjects and topics":
