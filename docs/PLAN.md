@@ -460,6 +460,18 @@ YOT:
 - [x] graphify (owner: "it will help me to burn less tokens"): a local code map Claude queries before reading files
   (`.claude/`, `.graphifyignore`, `docs/DECISIONS.md`); built at session start by the environment's setup script.
 
+### Work queue (2026-12-27, history views stay in their world; arrows on phones only)
+- [x] "Don't show the edge and those white areas from the animation in all topics. It is too far away and those borders should not
+  be crossed" (the yot10 battles): the land now goes on past the field to the haze (hills, then higher ground, coloured like the
+  field's own edge), the field's rim meets it at one height, the view may zoom out to 175 at most and tilt to 70° at most, and the
+  camera never goes under the hills (`SC.ground`, `app/history/hist_stage.js`). The painted ridge ring is gone.
+- [x] "The animation shouldn't go to the top too, there should be a border there" (the yot10 gallery): a room scene names its box
+  (`SC.room`); camera and target stay inside the hall, under the ceiling and between the walls.
+- [x] "Remove those up, left, right, down buttons from the PC version. I told you to add it only for mobile resolutions": the
+  arrow pad (`nav3d.js`) and the PC builder's own arrow buttons show only on phone screens (width up to 900 px, or height up to
+  500 px); computers move the view with the arrow keys.
+- [x] Old test screenshots that had been committed in the repository root are removed; `/*.png` is in `.gitignore`.
+
 ### Work queue (2026-12-26, moving the view; PC builder: wires, holes, the glass)
 - [x] "When I press up, left, down, right it moves by some pixels; it should move smoothly until the user stops pressing. Where there
   is no place to go down it goes under the surface. Apply this navigation and the buttons to all subjects and topics":

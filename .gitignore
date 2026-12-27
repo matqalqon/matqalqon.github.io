@@ -15,3 +15,4 @@ android/app/src/main/assets/www/
 
 # graphify code map (rebuilt by `graphify update .`; the environment setup script builds it at session start)
 graphify-out/
+/*.png
