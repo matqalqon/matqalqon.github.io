@@ -818,7 +818,7 @@ R.domElement.addEventListener('pointerup', e => {
     if (S.mode === 'learn' && zoneHits(e.clientX, e.clientY, null).some(z => lessonTry('click:' + z))) { need(); return; }
     if (S.mode === 'test' && !zoneHits(e.clientX, e.clientY, p).length) { const cz = zoneHits(e.clientX, e.clientY, null); if (cz.length) { clickZone(cz[0]); renderParts(); return; } }
     if (tryPlace(p, e.clientX, e.clientY)) holdPart(left(p) > 0 ? p : null); return; }
-  if (glassBack(e.clientX, e.clientY) || tryClick(e.clientX, e.clientY)) return;
+  if (glassClick(e.clientX, e.clientY) || glassBack(e.clientX, e.clientY) || tryClick(e.clientX, e.clientY)) return;
   const lift = liftAt(e.clientX, e.clientY); if (lift) { holdPart(lift, e); S.sel = lift; renderTab(); return; }
   const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   if (t) { S.card = t; if (t.kind === 'part' && PART[t.id]) { S.sel = t.id; if (S.tab === 'log') S.tab = 'ov'; renderTabs(); renderTab(); renderParts(); } labels(); }
@@ -826,12 +826,16 @@ R.domElement.addEventListener('pointerup', e => {
 });
 R.domElement.addEventListener('pointermove', e => {
   // the test gives no hints: nothing lights up or names itself under the pointer (owner, 2026-12-25)
-  if (e.buttons) return; const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
+  if (e.buttons) return;
+  // the glass names itself and lights up in every mode, the test too (owner, 2026-12-27)
+  if (!S.hold && glassAt(e.clientX, e.clientY)) { if (S.hover) { S.hover = null; setGlow(null); labels(); } glassHover(true, e.clientX, e.clientY); R.domElement.style.cursor = 'pointer'; return; }
+  if (GLIT) { glassHover(false); R.domElement.style.cursor = ''; }
+  const t = S.mode === 'test' ? null : thingAt(e.clientX, e.clientY);
   const same = (a, b) => (!a && !b) || (a && b && a.kind === b.kind && a.id === b.id);
   if (!same(t, S.hover)) { S.hover = t; setGlow(t && t.kind, t && t.id); labels(); R.domElement.style.cursor = t ? 'pointer' : ''; }
   else if (t && S.hover) { S.hover.at = t.at; placeLabels(); }
 });
-R.domElement.addEventListener('pointerleave', () => { if (S.hover) { S.hover = null; setGlow(null); labels(); } });
+R.domElement.addEventListener('pointerleave', () => { glassHover(false); if (S.hover) { S.hover = null; setGlow(null); labels(); } });
 // a part that lies in the scene can be taken into the hand right there (owner, 2026-12-26: "I can't press on the motherboard and
 // bring it to the case"): in the test any part that still has to be placed, in the lesson only the one the step asks to place
 function liftAt(cx, cy) {
@@ -865,6 +869,27 @@ function tryClick(cx, cy) {
   // explore (owner, 2026-12-27: "make it possible to remove it in O'rganish too"): a click on the glass takes it off, onto the desk
   if (S.mode === 'explore' && z === 'panel') { setGlass(false); toast(U('glass_off')); labels(); need(); return true; }
   return false;
+}
+// the glass on the case, under the pointer and nearest of the case (owner, 2026-12-27: "why is it so difficult to remove the glass?
+// Hover the glass too on all 3 pages, and when pressed on the glass remove it")
+function glassAt(cx, cy) {
+  if (!has('glass') || S.xray || !W.parts.case || !shown(W.parts.case)) return false;
+  const h = pickAt(cx, cy, [W.parts.case]).find(h => h.object.visible && shown(h.object));
+  return !!h && CASEGLASS.includes(h.object);
+}
+let GTAG = null, GLIT = false;
+function glassHover(on, cx, cy) {
+  if (on !== GLIT) { GLIT = on; glassM.color.set(on ? '#7cc8f5' : '#cfe0f0'); glassM.opacity = on ? .3 : .12; need(); }
+  if (on && !GTAG) { GTAG = document.createElement('div'); GTAG.className = 'lb tag'; Object.assign(GTAG.style, { position: 'fixed', zIndex: 60, pointerEvents: 'none', borderLeftColor: HL.glass || '#38bdf8', transform: 'translate(14px, -50%)' }); document.body.appendChild(GTAG); }
+  if (GTAG) { GTAG.style.display = on ? '' : 'none'; if (on) { GTAG.innerHTML = `<b><span class="dot" style="background:${HL.glass || '#38bdf8'}"></span>${esc((PART.glass ? PART.glass.ic + ' ' + tx(PART.glass.name) : '') )}</b><br><span>${esc(U('glass_click'))}</span>`; GTAG.style.left = cx + 'px'; GTAG.style.top = cy + 'px'; } }
+}
+// a click on the glass takes it off, in every mode; in the lesson it counts as the "open the case" step when that is still to do
+function glassClick(cx, cy) {
+  if (S.hold || !glassAt(cx, cy)) return false;
+  glassHover(false);
+  if (S.mode === 'learn' && lessonTry('click:panel')) return true;
+  if (S.mode === 'test') { clickZone('panel'); renderParts(); return true; }
+  setGlass(false); if (S.mode === 'explore') toast(U('glass_off')); labels(); renderParts(); need(); return true;
 }
 // explore: a click on the glass lying on the desk puts it back on the case
 function glassBack(cx, cy) {

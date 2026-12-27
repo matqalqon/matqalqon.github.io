@@ -474,6 +474,9 @@ YOT:
 - [x] "Make it possible to remove [the glass] in O'rganish and in the test too": in O'rganish a click on the glass takes it off onto
   the desk and a click on it there puts it back (`glassBack`, `app/computer/pc.js`); the test already did it (click the glass, then
   pick it up from the desk or its card and click the open side). The O'rganish hint says so in three languages.
+- [x] "Why is it so difficult to remove the glass? Hover the glass too on all 3 pages, and when pressed on the glass remove it": in
+  O'rganish, Dars and Test the glass on the case lights up and names itself under the pointer ("Click: the glass comes off") and one
+  click takes it off (`glassAt`, `glassHover`, `glassClick`); in the lesson that click also counts for "Open the case" while it is due.
 
 ### Work queue (2026-12-26, moving the view; PC builder: wires, holes, the glass)
 - [x] "When I press up, left, down, right it moves by some pixels; it should move smoothly until the user stops pressing. Where there
