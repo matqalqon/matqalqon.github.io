@@ -338,11 +338,16 @@ _PTHI = os.path.join(APP, 'physics', 'theory_img')
 def _pth(b):   # a physics theory block: [title, text] or [title, text, {k, cap, a, w, wd}] (wd: the picture spans the page)
     for t in (b[0], b[1]) + ((b[2]['cap'],) if len(b) > 2 else ()):
         assert isinstance(t, tuple) and len(t) == 3 and all(isinstance(x, str) and x.strip() for x in t), ('physics theory text needs uz, ru, en', b[0])
-    if len(b) < 3: return [_pj(b[0]), _pj(b[1])]
+    if len(b) < 3: return [[_pj(b[0]), _pj(b[1])]]
     k = b[2]['k']; w, h = _webp_size(os.path.join(_PTHI, k + '.webp'))
-    return [_pj(b[0]), _pj(b[1]), dict(k=k, cap=_pj(b[2]['cap']), a=round(w / h, 3), w=w, **({'wd': 1} if b[2].get('wide') or w / h >= 1.6 else {}))]
+    wd = b[2].get('wide') or w / h >= 1.6
+    pic = dict(k=k, cap=_pj(b[2]['cap']), a=round(w / h, 3), w=w, **({'wd': 1} if wd else {}))
+    # a wide picture (a whole slide) with a long text gets its own page and the text the next one, so neither is shrunk
+    # until a projected board cannot read it
+    if wd and len(b[1][0]) > 320: return [[_pj(b[0]), _pj(('', '', '')), pic], [_pj(b[0]), _pj(b[1])]]
+    return [[_pj(b[0]), _pj(b[1]), pic]]
 def _ptopic(x):
-    d = _pj({k: v for k, v in x.items() if k != 'th'}); d['th'] = [_pth(b) for b in x['th']]; return d
+    d = _pj({k: v for k, v in x.items() if k != 'th'}); d['th'] = [p for b in x['th'] for p in _pth(b)]; return d
 _pcourses = [dict(id='s1', ic='⚙️', t=ml(("1-semestr: mexanika, issiqlik, elektr", '1-й семестр: механика, теплота, электричество', 'Semester 1: mechanics, heat, electricity')), topics=[_ptopic(x) for x in _PS1.TOPICS])]
 if _PS2: _pcourses.append(dict(id='s2', ic='🔭', t=ml(("2-semestr: to'lqinlar, optika, kvant, yadro", '2-й семестр: волны, оптика, кванты, ядро', 'Semester 2: waves, optics, quanta, nuclei')), topics=[_ptopic(x) for x in _PS2.TOPICS]))
 phys = dict(courses=_pcourses)
