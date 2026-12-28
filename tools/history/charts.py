@@ -385,6 +385,41 @@ Y6A = dict(
          'Source: lecture 6 (no figures for 2000-2003)'))
 
 
+# YOT lecture 12: the legal base of youth policy (years from the lecture's reading list; the day and month added where they are well known).
+S12 = ('Manba: 12-ma\'ruza va uning adabiyotlari', 'Источник: лекция 12 и её литература', 'Source: lecture 12 and its reading list')
+Y12 = dict(
+    rows=[(('14.09.2016', '14.09.2016', '14.09.2016'), ('"Yoshlarga oid davlat siyosati to\'g\'risida"gi Qonun', 'Закон «О государственной молодёжной политике»',
+           'Law on State Youth Policy'), ('yosh tadbirkorlik, iqtidor, ijtimoiy yordam', 'молодёжное предпринимательство, таланты, соцпомощь',
+           'youth business, talent, social help'), 0),
+          (('2018', '2018', '2018'), ('Harbiy-vatanparvarlik tarbiyasi konsepsiyasi', 'Концепция военно-патриотического воспитания', 'Concept of military-patriotic education'),
+           ('davlat, ta\'lim, mahalla hamkorligi', 'государство, школа, махалля вместе', 'state, schools and mahalla together'), 1),
+          (('2018', '2018', '2018'), ('"El-yurt umidi" jamg\'armasi', 'Фонд «Эл-юрт умиди»', 'El-yurt umidi foundation'),
+           ('xorijda o\'qish', 'учёба за рубежом', 'study abroad'), 2),
+          (('19.03.2019', '19.03.2019', '19.03.2019'), ('"Besh tashabbus"', '«Пять инициатив»', 'The Five Initiatives'),
+           ('san\'at, sport, IT, kitob, ish', 'искусство, спорт, IT, книга, работа', 'art, sport, IT, reading, jobs'), 2),
+          (('30.06.2020', '30.06.2020', '30.06.2020'), ('Yoshlar ishlari agentligi', 'Агентство по делам молодёжи', 'Youth Affairs Agency'),
+           ('yagona vakolatli organ', 'единый уполномоченный орган', 'one responsible body'), 0),
+          (('2021', '2021', '2021'), ('"Yashil makon" loyihasi', 'Проект «Яшил макон»', 'The Yashil Makon project'),
+           ('ko\'ngillilar daraxt ekadi', 'волонтёры сажают деревья', 'volunteers plant trees'), 2),
+          (('30.04.2023', '30.04.2023', '30.04.2023'), ('Yangi tahrirdagi Konstitutsiya', 'Конституция в новой редакции', 'The new Constitution'),
+           ('yoshlar huquqlari kafolati', 'гарантии прав молодёжи', 'guarantees for young people\'s rights'), 0)],
+    keys=[('qonun va organ', 'закон и орган', 'law and body'), ('tarbiya', 'воспитание', 'upbringing'), ('imkoniyat', 'возможности', 'opportunity')],
+    title=('Yoshlar siyosatining huquqiy asoslari', 'Правовые основы молодёжной политики', 'The legal base of youth policy'), src=S12)
+
+Y12H = dict(
+    centre=('Vatanparvar yosh', 'Патриот', 'A young patriot'),
+    left=(('Milliy g\'urur omillari', 'Источники национальной гордости', 'Sources of national pride'),
+          [(('Tarixiy xotira', 'Историческая память', 'Historical memory'), ('qahramonlar, olimlar, jadidlar', 'герои, учёные, джадиды', 'heroes, scholars, the Jadids')),
+           (('Ona tili va madaniyat', 'Родной язык и культура', 'Native language and culture'), ('adabiyot, maqom', 'литература, макомы', 'literature, maqom')),
+           (('Davlat ramzlari', 'Государственные символы', 'State symbols'), ('bayroq, gerb, madhiya', 'флаг, герб, гимн', 'flag, emblem, anthem'))]),
+    right=(('Amaliy mexanizmlar', 'Практические механизмы', 'Practical means'),
+           [(('Ta\'lim tizimi', 'Система образования', 'Schools and universities'), ('tarix, ma\'naviyat, tarbiya', 'история, духовность, воспитание', 'history, values, upbringing')),
+            (('Harbiy-vatanparvarlik', 'Военно-патриотическое', 'Military-patriotic'), ('musobaqalar, harbiy sinflar', 'соревнования, военные классы', 'contests, cadet classes')),
+            (('Raqamli makon', 'Цифровое пространство', 'The digital space'), ('kontent, media-savodxonlik', 'контент, медиаграмотность', 'content, media literacy')),
+            (('Ko\'ngillilik', 'Волонтёрство', 'Volunteering'), ('"Yashil makon", yordam', '«Яшил макон», помощь', 'Yashil Makon, helping others'))]),
+    title=('Vatanparvarlik qanday tarbiyalanadi', 'Как воспитывается патриотизм', 'How patriotism is built'), src=S12)
+
+
 # YOT lecture 11: the Jadid movement step by step (dates from the lecture's sources: Qosimov 2002, the 2019 history of Uzbekistan 1917-1991).
 S11 = ('Manba: 11-ma\'ruza; B. Qosimov, 2002', 'Источник: лекция 11; Б. Касымов, 2002', 'Source: lecture 11; B. Qosimov, 2002')
 Y11 = dict(
@@ -896,6 +931,8 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y10_saboq_{g}.webp'); hub(Y10H, g, p, H=540); print(p)
         p = os.path.join(OUT, f'y11_maktab_{g}.webp'); ladder(Y11, g, p); print(p)
         p = os.path.join(OUT, f'y11_ozodlik_{g}.webp'); ladder(Y11B, g, p); print(p)
+        p = os.path.join(OUT, f'y12_huquq_{g}.webp'); ladder(Y12, g, p); print(p)
+        p = os.path.join(OUT, f'y12_tarbiya_{g}.webp'); hub(Y12H, g, p, H=520); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
