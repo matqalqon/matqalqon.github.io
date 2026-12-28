@@ -1,0 +1,471 @@
+# Globallashuv, 9-mavzu: lecture "9-mavzu. Globallashuv va Markaziy Osiyo davlatlari integratsiyasi". The stages picture is
+# drawn from the lecture's own dates by tools/history/charts.py.
+from content.history.base import L, IMG
+
+TH = [
+  (L("Dars rejasi (80 daqiqa)", "План занятия (80 минут)", "Class plan (80 minutes)"),
+   L("Mavzu: Globallashuv va Markaziy Osiyo davlatlari integratsiyasi.\n"
+     "• 1-savol (25 daqiqa): mintaqaviy hamkorlikning zarurati va rivojlanish bosqichlari.\n"
+     "• 2-savol (20 daqiqa): mintaqaviy hamkorlik va mintaqaviy integratsiya; suverenitet bahsi.\n"
+     "• 3-savol (20 daqiqa): mintaqaviy hamkorlik obyektiv jarayon sifatida: shart-sharoitlar, tamoyillar, turlari.\n"
+     "• Animatsiya va test (15 daqiqa).",
+     "Тема: глобализация и интеграция государств Центральной Азии.\n"
+     "• Вопрос 1 (25 минут): необходимость регионального сотрудничества и этапы его развития.\n"
+     "• Вопрос 2 (20 минут): региональное сотрудничество и региональная интеграция; спор о суверенитете.\n"
+     "• Вопрос 3 (20 минут): региональное сотрудничество как объективный процесс: условия, принципы, виды.\n"
+     "• Анимация и тест (15 минут).",
+     "Topic: globalisation and the integration of the Central Asian states.\n"
+     "• Question 1 (25 minutes): why regional cooperation is needed, and its stages.\n"
+     "• Question 2 (20 minutes): regional cooperation and regional integration; the sovereignty debate.\n"
+     "• Question 3 (20 minutes): regional cooperation as an objective process: conditions, principles, kinds.\n"
+     "• Animation and test (15 minutes).")),
+
+  (L("\"Markaziy Osiyo\" qayerda?", "Где «Центральная Азия»?", "Where is \"Central Asia\"?"),
+   L("Ma'ruza:\n"
+     "• Markaziy Osiyo insoniyat sivilizatsiyasi beshiklaridan biri, 3000 yillik davlatchilik tarixiga ega; hudud turli davrlarda turlicha "
+     "nomlangan.\n"
+     "• \"Markaziy Osiyo\" atamasi XX asrning 80-yillaridan qo'llanila boshlangan.\n"
+     "• G'arb olimlari unga Mo'g'uliston, Sibir janubi, besh respublika, Afg'oniston shimoli, Eronning Hirot atroflari (Hirot bugun "
+     "Afg'onistonda), Tibet, Shinjon va Gansuni ham kiritadi.\n"
+     "• 1993 yil 4 yanvarda Toshkentda O'zbekiston, Tojikiston, Turkmaniston, Qozog'iston va Qirg'iziston rahbarlari mintaqani \"Markaziy "
+     "Osiyo\" deb atashga va unga shu besh davlat kirishiga kelishdi; o'sha uchrashuvda umumiy bozor tuzish shartnomasi ham imzolandi.\n"
+     "• Ma'ruzaga ko'ra mintaqa 4 mln km² ni egallaydi, unda 70 mln ga yaqin aholi yashaydi (raqam eskirgan bo'lishi mumkin: bugun 80 mln "
+     "atrofida, o'qituvchi tekshirsin).\n"
+     "Xaritada ko'rsating: G'arb ta'rifidagi \"keng\" Markaziy Osiyo bilan 1993 yilgi \"besh davlat\" chegarasi qayerda farq qiladi?",
+     "Лекция:\n"
+     "• Центральная Азия — одна из колыбелей человеческой цивилизации, с 3000-летней историей государственности; в разные эпохи край "
+     "назывался по-разному.\n"
+     "• Термин «Центральная Азия» начали употреблять с 80-х годов XX века.\n"
+     "• Западные учёные включают в неё также Монголию, юг Сибири, пять республик, север Афганистана, окрестности Герата (сегодня Герат — в "
+     "Афганистане), Тибет, Синьцзян и Ганьсу.\n"
+     "• 4 января 1993 года в Ташкенте лидеры Узбекистана, Таджикистана, Туркменистана, Казахстана и Кыргызстана договорились называть регион "
+     "«Центральная Азия» и включать в него эти пять стран; на той же встрече подписан договор о создании общего рынка.\n"
+     "• По лекции регион занимает 4 млн км², в нём живёт около 70 млн человек (цифра могла устареть: сегодня около 80 млн, проверить "
+     "преподавателю).\n"
+     "Покажите на карте: где «широкая» Центральная Азия западных учёных расходится с «пятью странами» 1993 года?",
+     "The lecture:\n"
+     "• Central Asia is one of the cradles of human civilisation, with 3,000 years of statehood; the land has had different names in "
+     "different ages.\n"
+     "• The term \"Central Asia\" came into use in the 1980s.\n"
+     "• Western scholars also count Mongolia, southern Siberia, the five republics, northern Afghanistan, the Herat area (Herat is in "
+     "Afghanistan today), Tibet, Xinjiang and Gansu.\n"
+     "• On 4 January 1993 in Tashkent the leaders of Uzbekistan, Tajikistan, Turkmenistan, Kazakhstan and Kyrgyzstan agreed to call the "
+     "region \"Central Asia\", made up of these five states; a treaty to create a common market was signed at the same meeting.\n"
+     "• By the lecture the region covers 4 million km² and has close to 70 million people (the figure may be dated: today about 80 "
+     "million, teacher to check).\n"
+     "Show it on a map: where does the Western scholars' \"wide\" Central Asia differ from the \"five states\" of 1993?")),
+
+  (L("Mintaqaviy hamkorlik nima?", "Что такое региональное сотрудничество?", "What is regional cooperation?"),
+   L("Yagona ta'rif yo'q. Ma'ruzada uch talqin:\n"
+     "• hamkorlik natijasida davlatlar o'rtasidagi chegaralar yo'qoladi;\n"
+     "• davlatlar yagona iqtisodiy-siyosiy birlikka jipslashadi;\n"
+     "• bu ishtirokchilarning iqtisodiy va siyosiy aloqalarini mustahkamlashga qaratilgan jarayon.\n"
+     "Ma'ruza ta'rifi: mintaqaviy hamkorlik - obyektiv zaruriyat natijasida ma'lum mintaqa davlatlarining tenglik, ixtiyoriylik va "
+     "umummilliy manfaatlar uyg'unligi asosidagi birgalikdagi faoliyati. Uning o'zagi - obyektiv zaruriyat; zaruriyatni voqelikka "
+     "aylantirishdan mintaqaviy integratsiyagacha bo'lgan yaxlit jarayon hamkorlikni tashkil etadi.\n"
+     "O'ziga xosligi: tenglik, yaxlitlik va manfaatlar uyg'unligiga tayanadi; tarixda aynan bir xil model takrorlanmaydi - maqsad, "
+     "davlatlarning imkoniyatlari, milliy manfaatlar va davr talabi har safar boshqacha.",
+     "Единого определения нет. В лекции три толкования:\n"
+     "• в результате сотрудничества границы между государствами исчезают;\n"
+     "• государства сплачиваются в единое экономико-политическое целое;\n"
+     "• это процесс укрепления экономических и политических связей участников.\n"
+     "Определение лекции: региональное сотрудничество — совместная деятельность государств определённого региона, вызванная объективной "
+     "необходимостью и основанная на равенстве, добровольности и согласовании общенациональных интересов. Его ядро — объективная "
+     "необходимость; весь путь от её осознания до региональной интеграции и есть сотрудничество.\n"
+     "Особенности: опирается на равенство, целостность и согласие интересов; одинаковая модель в истории не повторяется — цели, возможности "
+     "стран, национальные интересы и требования времени каждый раз иные.",
+     "There is no single definition. The lecture gives three readings:\n"
+     "• through cooperation the borders between states disappear;\n"
+     "• the states close ranks into one economic and political whole;\n"
+     "• it is a process of strengthening the members' economic and political ties.\n"
+     "The lecture's definition: regional cooperation is the joint work of the states of a region, born of objective need and based on "
+     "equality, free will and the harmony of common national interests. Its core is objective need; the whole road from that need to "
+     "regional integration is cooperation.\n"
+     "What marks it out: it rests on equality, wholeness and matching interests; no model repeats exactly in history, since the aims, the "
+     "states' means, national interests and the demands of the age differ each time.")),
+
+  (L("Tarixiy ildiz: \"bo'lib tashla va hukmronlik qil\"", "Исторические корни: «разделяй и властвуй»", "Historical roots: \"divide and rule\""),
+   L("Ma'ruza:\n"
+     "• Mintaqa Sharq darvozasi, G'arb va Sharqni birlashtiruvchi chorraha bo'lgani uchun dunyoga hukmronlik qilmoqchi bo'lganlarning "
+     "birinchi \"o'lja\"siga aylanib kelgan.\n"
+     "• Ma'ruza hisobi (so'nggi 2000 yil): 100 yildan ortiq Iskandar Makedonskiy va vorislari, 200 yilga yaqin arablar, 150 yildan ortiq "
+     "mo'g'ullar hukmronligi, 130 yildan ortiq Rossiya imperiyasi mustamlakasi.\n"
+     "• Shuning uchun xalqlar doimo birlashishga intilgan, bosqinchilarga qarshi birga kurashgan. Ma'ruza fikricha mintaqa integratsiyasining "
+     "ildizi Yevropa integratsiyasidan uzoqroq o'tmishga borib taqaladi, unda xalq yetakchi rol o'ynagan.\n"
+     "• Mustamlakachilar \"bo'lib tashla va hukmronlik qil\" tamoyiliga tayangan: Rossiya istilosidan keyin hudud 5 viloyatga, sovet "
+     "hukumati davrida 5 respublikaga bo'lindi.\n"
+     "• Mustaqillikdan keyin hamkorlik yangi tamoyillar asosida shakllandi, endi tashabbuskor davlat va hokimiyat bo'ldi.\n"
+     "Savol: nima uchun \"bo'lish\" hukmronlik qiluvchiga foydali?",
+     "Лекция:\n"
+     "• Регион, ворота Востока и перекрёсток между Западом и Востоком, всегда становился первой «добычей» тех, кто стремился к мировому "
+     "господству.\n"
+     "• Подсчёт лекции (последние 2000 лет): более 100 лет под властью Александра Македонского и его преемников, около 200 лет — арабов, "
+     "более 150 лет — монголов, более 130 лет — колония Российской империи.\n"
+     "• Поэтому народы всегда стремились объединиться и вместе боролись с завоевателями. По мысли лекции, корни интеграции региона уходят "
+     "глубже, чем у европейской, и ведущую роль в ней играл народ.\n"
+     "• Колонизаторы опирались на принцип «разделяй и властвуй»: после русского завоевания край разделили на 5 областей, при советской "
+     "власти — на 5 республик.\n"
+     "• После независимости сотрудничество сложилось на новых принципах, и инициатором стали государство и власть.\n"
+     "Вопрос: почему «разделение» выгодно тому, кто властвует?",
+     "The lecture:\n"
+     "• As the gate of the East and the crossroads between West and East, the region was always the first \"prize\" of those who wanted to "
+     "rule the world.\n"
+     "• The lecture's count (the last 2,000 years): over 100 years under Alexander the Great and his heirs, nearly 200 under the Arabs, "
+     "over 150 under the Mongols, over 130 as a colony of the Russian Empire.\n"
+     "• So the peoples always sought to unite and fought the invaders together. In the lecture's view the region's integration has older "
+     "roots than Europe's, and the people played the leading part.\n"
+     "• The colonisers relied on \"divide and rule\": after the Russian conquest the land was split into 5 provinces, under Soviet rule "
+     "into 5 republics.\n"
+     "• After independence cooperation took shape on new principles, with the state and government now taking the lead.\n"
+     "Question: why does \"dividing\" help the one who rules?")),
+
+  (L("Bosqichlar: olimlar qanday hisoblaydi", "Этапы: как считают учёные", "Stages: how scholars count them"),
+   L("• F. Tolipov: hamkorlik 1990 yildan boshlangan. 1-bosqich - 1990 yil iyuldan (SSSR tarqalmasdan besh rahbar Olmatada uchrashgan) 1993 yil maygacha; 2-bosqich - 1993 yil iyul - 1995 yil dekabr (iqtisodiy va siyosiy tizim mustahkamlandi); 3-bosqich - 1995 yil 15 dekabr - 2001 yil 11 sentabr; 4-bosqich - 2001 - 2005 yillar.\n• Ma'ruza muallifi uch davrni ajratadi: 1991 - yangi asr boshi; yangi asr - 2017; 2017 dan hozirgacha. Asos: hamkorlik bir tekis emas, goh kuchayib, goh pasaygan, global geosiyosat ham ta'sir qilgan.\nMa'ruzada Olmata uchrashuvi bir joyda \"1990 yil iyul\", boshqa joyda \"1990 yil iyun\" deb yozilgan (o'qituvchi tekshirsin).",
+     '• Ф. Толипов: сотрудничество началось в 1990 году. Этап 1 — с июля 1990 года (ещё до распада СССР пять лидеров встретились в Алматы) до мая 1993 года; этап 2 — июль 1993 — декабрь 1995 (укрепились экономическая и политическая системы); этап 3 — 15 декабря 1995 — 11 сентября 2001 года; этап 4 — 2001–2005 годы.\n• Автор лекции выделяет три периода: 1991 — начало нового века; новый век — 2017; с 2017 года по сей день. Основание: сотрудничество шло неровно, то усиливаясь, то ослабевая, и на него влияла мировая геополитика.\nВ лекции встреча в Алматы в одном месте датирована «июлем 1990», в другом — «июнем 1990» (проверить преподавателю).',
+     "• F. Tolipov: cooperation began in 1990. Stage 1, from July 1990 (the five leaders met in Almaty before the USSR broke up) to May 1993; stage 2, July 1993 to December 1995 (the economic and political systems grew firmer); stage 3, 15 December 1995 to 11 September 2001; stage 4, 2001 to 2005.\n• The lecture's author counts three periods: 1991 to the start of the new century; the new century to 2017; 2017 to today. The reason: cooperation was uneven, now stronger, now weaker, and world geopolitics also left its mark.\nThe lecture dates the Almaty meeting \"July 1990\" in one place and \"June 1990\" in another (teacher to check).")),
+
+  (L("A. Iskandarov va L. Vardomskiy", "А. Искандаров и Л. Вардомский", "A. Iskandarov and L. Vardomsky"),
+   L("• A. Iskandarov (Tojikiston) ham boshlanishni 1990 yilgi Olmata uchrashuvi bilan bog'laydi: unda milliy iqtisodni integratsiyaga yo'naltirish va bozor islohotlarini mintaqa manfaatini himoya qilib o'tkazishga kelishilgan.\n• L. Vardomskiy (butun sobiq SSSR hududi, 1992 - 2002): 1) 1992 - 1993 yil birinchi yarmi - umumiy rubl g'oyasi rad etildi; 2) 1993 yil ikkinchi yarmi - 1995 yil yanvar - erkin savdo shartnomalari, \"turli tezlikdagi\" hamkorlik; 3) 1995 - 1996 - Rossiya va Belarus bojxona ittifoqi, unga 1995 yilda Qozog'iston, 1996 yilda Qirg'iziston, 1998 yilda Tojikiston qo'shildi; 4) 1997 - 1999 - GUUAM va Markaziy Osiyo iqtisodiy hamkorligi tashkil topdi; 5) 1999 yil oxiridan - tashkilotlarning takomillashuvi.",
+     '• А. Искандаров (Таджикистан) тоже связывает начало со встречей в Алматы 1990 года: там договорились направить национальные экономики к интеграции и проводить рыночные реформы, защищая интересы региона.\n• Л. Вардомский (всё постсоветское пространство, 1992–2002): 1) 1992 — первая половина 1993 — отказ от общего рубля; 2) вторая половина 1993 — январь 1995 — договоры о свободной торговле, сотрудничество «разных скоростей»; 3) 1995–1996 — таможенный союз России и Беларуси, к нему присоединились Казахстан (1995), Кыргызстан (1996), Таджикистан (1998); 4) 1997–1999 — созданы ГУУАМ и Центральноазиатское экономическое сотрудничество; 5) с конца 1999 — совершенствование организаций.',
+     "• A. Iskandarov (Tajikistan) also dates the start to the Almaty meeting of 1990, where it was agreed to steer the national economies towards integration and carry out market reforms while guarding the region's interests.\n• L. Vardomsky (the whole former USSR, 1992–2002): 1) 1992 to the first half of 1993, the common rouble was dropped; 2) the second half of 1993 to January 1995, free-trade treaties and \"multi-speed\" cooperation; 3) 1995–1996, the Russia–Belarus customs union, joined by Kazakhstan (1995), Kyrgyzstan (1996) and Tajikistan (1998); 4) 1997–1999, GUUAM and Central Asian Economic Cooperation founded; 5) from late 1999, the organisations refined.")),
+
+  (L("Uch hisob bir chizmada", "Три подсчёта на одной схеме", "Three counts in one picture"),
+   L("Savol: nega olimlarning bosqichlari bir-biriga to'g'ri kelmaydi? Ishora: kim qaysi hududni (faqat Markaziy Osiyo yoki butun sobiq "
+     "SSSR) va qaysi yillarni o'rgangan? Ma'ruzaning 2017 yildan boshlangan uchinchi davri nimaga asoslanadi? (Chizmani kattalashtirish "
+     "uchun ustiga bosing.)",
+     "Вопрос: почему этапы у учёных не совпадают? Подсказка: кто какую территорию (только Центральную Азию или всё постсоветское "
+     "пространство) и какие годы изучал? На чём основан третий период лекции, начинающийся в 2017 году? (Нажмите на схему, чтобы увеличить.)",
+     "Question: why do the scholars' stages not line up? Hint: which area (Central Asia alone or the whole former USSR) and which years "
+     "did each one study? What is the lecture's third period, from 2017, based on? (Click the picture to enlarge it.)"),
+   IMG("g9_bosqich", L("Ma'ruzadagi sanalar bo'yicha chizilgan: uch xil hisobdagi bosqichlar",
+     'Построено по датам лекции: этапы в трёх подсчётах',
+     "Drawn from the lecture's dates: the stages in three counts"), per_lang=True)),
+
+  (L("Birinchi davr: 1990 - 1993", "Первый период: 1990–1993", "The first period: 1990–1993"),
+   L("Ma'ruza:\n"
+     "• 1990 yil iyun: besh respublika rahbari Olmatada uchrashib, siyosiy, iqtisodiy va ijtimoiy hamkorlikka kelishdi; umumiy xalq "
+     "xo'jaligi muammolarini hal qiladigan respublikalararo maslahat kengashi tuzishga kelishildi.\n"
+     "• 1991 yil 14 avgust: Toshkentda shu kengashni tuzish to'g'risidagi kelishuv imzolandi. SSSRning parchalanishi tufayli u amalga "
+     "oshmadi - respublikalar oldida yanada muhim masalalar paydo bo'ldi.\n"
+     "• 1992 yil 23 aprel: O'rta Osiyo va Qozog'iston hukumat rahbarlari davlatlararo investitsiya fondi va investitsiya banki tuzishga "
+     "kelishdi.\n"
+     "• 1993 yil 4 yanvar: Toshkent uchrashuvi - \"Markaziy Osiyo\" nomi va umumiy bozor shartnomasi.\n"
+     "Xulosa (ma'ruza): integratsiyani faqat bir sohada amalga oshirib bo'lmaydi.\n"
+     "Topshiriq: shu to'rt sanani daftaringizga vaqt chizig'i qilib chizing.",
+     "Лекция:\n"
+     "• Июнь 1990: пять лидеров республик встретились в Алматы и договорились о сотрудничестве в политике, экономике и социальной сфере; "
+     "решено создать межреспубликанский консультативный совет для общих хозяйственных проблем.\n"
+     "• 14 августа 1991: в Ташкенте подписано соглашение о создании этого совета. Из-за распада СССР оно не было осуществлено — перед "
+     "республиками встали более важные задачи.\n"
+     "• 23 апреля 1992: главы правительств Средней Азии и Казахстана договорились создать межгосударственный инвестиционный фонд и "
+     "инвестиционный банк.\n"
+     "• 4 января 1993: Ташкентская встреча — название «Центральная Азия» и договор об общем рынке.\n"
+     "Вывод лекции: интеграцию нельзя провести только в одной сфере.\n"
+     "Задание: нарисуйте в тетради эти четыре даты на линии времени.",
+     "The lecture:\n"
+     "• June 1990: the five republics' leaders met in Almaty and agreed on political, economic and social cooperation, and on an "
+     "inter-republic consultative council for shared economic problems.\n"
+     "• 14 August 1991: the agreement on that council was signed in Tashkent. The break-up of the USSR kept it from working, as the "
+     "republics faced still more urgent tasks.\n"
+     "• 23 April 1992: the heads of government of Middle Asia and Kazakhstan agreed to set up an interstate investment fund and "
+     "investment bank.\n"
+     "• 4 January 1993: the Tashkent meeting, the name \"Central Asia\" and the common-market treaty.\n"
+     "The lecture's lesson: integration cannot be done in one field only.\n"
+     "Task: draw these four dates on a timeline in your notebook.")),
+
+  (L("2017: yangi sur'at", "2017: новый темп", "2017: a new pace"),
+   L("Ma'ruza:\n"
+     "• 2017 yil sentabr, BMT Bosh Assambleyasining 72-sessiyasi: O'zbekiston mintaqada xavfsizlik va barqarorlik uchun Markaziy Osiyo "
+     "davlatlarining sa'y-harakatlarini birlashtirishni taklif qildi.\n"
+     "• 1-taklif: Markaziy Osiyo davlat rahbarlarining muntazam maslahat uchrashuvlari. Barcha davlatlar qo'llab-quvvatladi; ilk uchrashuv "
+     "2018 yil martda Astanada bo'ldi. Doimiy siyosiy maslahat maydoni noyob institut bo'lib, muntazam davom etmoqda.\n"
+     "• 2-taklif: BMTning Yoshlar huquqlari to'g'risidagi xalqaro konvensiyasini ishlab chiqish va \"Ma'rifat va diniy bag'rikenglik\" "
+     "rezolyutsiyasini qabul qilish - aholisining ko'pchiligi yoshlar bo'lgan mintaqa uchun muhim.\n"
+     "• 2017 yil 10-11 noyabr, Samarqand: BMT shafeligidagi Markaziy Osiyo bo'yicha xalqaro konferensiya.\n"
+     "• Mintaqaviy iqtisodiy forum va hududlar rahbarlari biznes assotsiatsiyasi taklif etildi; natijada Chegaraoldi hududlar kengashi "
+     "tashkil etildi.",
+     "Лекция:\n"
+     "• Сентябрь 2017, 72-я сессия Генассамблеи ООН: Узбекистан предложил объединить усилия стран Центральной Азии ради безопасности и "
+     "стабильности в регионе.\n"
+     "• Предложение 1: регулярные консультативные встречи глав государств Центральной Азии. Все страны поддержали; первая встреча прошла в "
+     "марте 2018 года в Астане. Постоянная площадка политических консультаций — уникальный институт, работающий регулярно.\n"
+     "• Предложение 2: разработать Международную конвенцию ООН о правах молодёжи и принять резолюцию «Просвещение и религиозная "
+     "толерантность» — важно для региона, где большинство населения — молодёжь.\n"
+     "• 10–11 ноября 2017, Самарканд: международная конференция по Центральной Азии под эгидой ООН.\n"
+     "• Предложены Региональный экономический форум и ассоциация бизнеса глав регионов; в итоге создан Совет приграничных регионов.",
+     "The lecture:\n"
+     "• September 2017, the 72nd session of the UN General Assembly: Uzbekistan proposed joining the Central Asian states' efforts for "
+     "security and stability in the region.\n"
+     "• Proposal 1: regular consultative meetings of the Central Asian heads of state. All states agreed; the first was held in Astana in "
+     "March 2018. This standing forum for political consultation is a unique institution and meets regularly.\n"
+     "• Proposal 2: draft a UN International Convention on the Rights of Youth and adopt a resolution \"Enlightenment and Religious "
+     "Tolerance\", important for a region where most people are young.\n"
+     "• 10–11 November 2017, Samarkand: an international conference on Central Asia under UN auspices.\n"
+     "• A Regional Economic Forum and a business association of regional leaders were proposed; as a result a Council of Border Regions "
+     "was set up.")),
+
+  (L("Samarqand: olti ustuvor yo'nalish", "Самарканд: шесть приоритетов", "Samarkand: six priorities"),
+   L("Sh. Mirziyoyev Samarqand konferensiyasida Markaziy Osiyo davlatlari aloqalarini faollashtirishning olti ustuvor yo'nalishini aytdi "
+     "(ma'ruza):\n"
+     "• savdo-iqtisodiy hamkorlik;\n"
+     "• transport va tranzit-logistika;\n"
+     "• xavfsizlik va barqarorlikni ta'minlash;\n"
+     "• davlat chegaralariga doir masalalarni yakuniga yetkazish;\n"
+     "• suv resurslaridan adolatli foydalanish;\n"
+     "• madaniy-gumanitar aloqalar, do'stlik va yaxshi qo'shnichilik.\n"
+     "Ma'ruza: ular ichida tinchlik va xavfsizlik alohida ahamiyatga ega, chunki Markaziy Osiyoda tinch, iqtisodiy taraqqiy topgan makon "
+     "barpo etish - O'zbekiston intiladigan eng ulug' maqsad.\n"
+     "Topshiriq: har bir yo'nalishga bitta hayotiy misol toping (masalan, suv - Amudaryo va Sirdaryo).",
+     "На Самаркандской конференции Ш. Мирзиёев назвал шесть приоритетов активизации связей стран Центральной Азии (лекция):\n"
+     "• торгово-экономическое сотрудничество;\n"
+     "• транспорт и транзитная логистика;\n"
+     "• обеспечение безопасности и стабильности;\n"
+     "• завершение вопросов государственных границ;\n"
+     "• справедливое использование водных ресурсов;\n"
+     "• культурно-гуманитарные связи, дружба и добрососедство.\n"
+     "Лекция: среди них особо важны мир и безопасность, ведь создание в Центральной Азии мирного, экономически развитого пространства — "
+     "высшая цель Узбекистана.\n"
+     "Задание: найдите по одному жизненному примеру к каждому направлению (например, вода — Амударья и Сырдарья).",
+     "At the Samarkand conference Sh. Mirziyoyev named six priorities for reviving ties among the Central Asian states (the lecture):\n"
+     "• trade and economic cooperation;\n"
+     "• transport and transit logistics;\n"
+     "• security and stability;\n"
+     "• settling the questions of state borders;\n"
+     "• fair use of water resources;\n"
+     "• cultural and humanitarian ties, friendship and good-neighbourliness.\n"
+     "The lecture: peace and security matter most among them, since building a peaceful, economically developed space in Central Asia is "
+     "Uzbekistan's highest aim.\n"
+     "Task: find one real example for each priority (for instance, water: the Amu Darya and the Syr Darya).")),
+
+  (L("Nega integratsiya sekin bordi?", "Почему интеграция шла медленно?", "Why was integration slow?"),
+   L("Ma'ruza to'rt asosiy omilni aytadi:\n"
+     "• Birinchidan: 130 yildan ortiq qaramlikdan keyin ozodlikka tashnalik, o'z \"men\"ini namoyish etishga intilish umumiy manfaatdan "
+     "ustun keldi.\n"
+     "• Ikkinchidan: ayrim siyosiy liderlar xalqlar asrlar davomida birga yashaganini hisobga olmay, yetakchilikka yoki o'z millatining "
+     "\"eng qadimiy\"ligiga da'vo qildi.\n"
+     "• Uchinchidan: mintaqa yirik davlatlar diqqat markazida; ular bir zamonlar kuch bilan egalik qilgan bo'lsa, endi xalqlarni bir-biriga "
+     "qarshi qo'yib boyliklarni qo'lga kiritishga intiladi.\n"
+     "• To'rtinchidan: ayrim mamlakatlarda iqtisodiy, ijtimoiy va hatto siyosiy beqarorlik davom etmoqda.\n"
+     "Natija: davlatlar umumiy muammolarni birgalikda hal etish imkoniyatidan yetarli foydalana olmadi. Xulosa: xalqlar hamkorligi obyektiv "
+     "jarayon, unga amal qilmaslik milliy manfaatlarga zid.",
+     "Лекция называет четыре главных фактора:\n"
+     "• Во-первых: после более чем 130 лет зависимости жажда свободы и стремление показать своё «я» взяли верх над общими интересами.\n"
+     "• Во-вторых: отдельные лидеры, забывая, что народы веками жили вместе, претендовали на лидерство или на «древнейшесть» своего народа.\n"
+     "• В-третьих: регион в центре внимания великих держав; если когда-то они владели им силой, то теперь стремятся получить его богатства, "
+     "сталкивая народы друг с другом.\n"
+     "• В-четвёртых: в некоторых странах сохраняется экономическая, социальная и даже политическая нестабильность.\n"
+     "Итог: страны не смогли в полной мере использовать возможность вместе решать общие проблемы. Вывод: сотрудничество народов — "
+     "объективный процесс, и пренебрежение им противоречит национальным интересам.",
+     "The lecture names four main factors:\n"
+     "• First: after more than 130 years of dependence, the thirst for freedom and the urge to show one's own \"self\" outweighed the "
+     "common interest.\n"
+     "• Second: some leaders, forgetting that the peoples had lived together for centuries, claimed leadership or the \"greatest age\" of "
+     "their own nation.\n"
+     "• Third: the region is watched by great powers; once they held it by force, now they seek its riches by setting the peoples "
+     "against each other.\n"
+     "• Fourth: economic, social and even political instability goes on in some countries.\n"
+     "The result: the states did not make full use of the chance to solve shared problems together. The conclusion: the peoples' "
+     "cooperation is an objective process, and ignoring it goes against national interests.")),
+
+  (L("Hamkorlik va integratsiya: farqi nimada?", "Сотрудничество и интеграция: в чём разница?", "Cooperation and integration: the difference"),
+   L("Ma'ruza:\n"
+     "• Davlatlar paydo bo'lganidan beri u yoki bu ko'rinishda hamkorlik qilgan. Hamkorlikda asosiy e'tibor milliy manfaatlarga qaratiladi: "
+     "davlat manfaatdor bo'lsa, qatnashadi.\n"
+     "• Integratsiyada esa kelajakdagi samara ustuvor. Integratsiya - hamkorlikning institutsiyalashuvi (umumiy tashkilotlar, qoidalar); "
+     "hamkorlik uchun institutsiya shart emas.\n"
+     "• Har qanday integratsiya hamkorlikdan boshlanadi: hamkorlik natijasida integratsiya shakllanadi va rivojlanadi.\n"
+     "• Ikkala jarayon uchun davlatlarning taraqqiyot darajasi va siyosiy tuzumining yaqinligi muhim. Misol: Yaponiya va Shimoliy Koreya bir "
+     "mintaqada, ammo tuzum va iqtisodiy darajadagi farq jarayonga to'sqinlik qiladi.\n"
+     "Savol: Markaziy Osiyo hozir hamkorlik bosqichidami yoki integratsiya bosqichidami? Fikringizni dalillang.",
+     "Лекция:\n"
+     "• Государства с момента возникновения так или иначе сотрудничали. В сотрудничестве главное — национальные интересы: если государство "
+     "заинтересовано, оно участвует.\n"
+     "• В интеграции же на первом месте будущая отдача. Интеграция — это институционализация сотрудничества (общие организации, правила); "
+     "для сотрудничества институты не обязательны.\n"
+     "• Любая интеграция начинается с сотрудничества: из него интеграция складывается и развивается.\n"
+     "• Для обоих процессов важны уровень развития стран и близость их политического строя. Пример: Япония и Северная Корея в одном регионе, "
+     "но разница строя и экономического уровня мешает процессу.\n"
+     "Вопрос: Центральная Азия сейчас на этапе сотрудничества или интеграции? Обоснуйте.",
+     "The lecture:\n"
+     "• States have cooperated in one form or another since they first arose. Cooperation centres on national interests: a state takes "
+     "part if it gains.\n"
+     "• In integration, the future gain comes first. Integration is cooperation made into institutions (shared bodies and rules); "
+     "cooperation needs no institutions.\n"
+     "• Every integration starts as cooperation: integration grows out of it.\n"
+     "• Both need states at similar levels of development and with similar political systems. Example: Japan and North Korea are in one "
+     "region, but the gap in system and economy blocks the process.\n"
+     "Question: is Central Asia now at the cooperation stage or the integration stage? Give your reasons.")),
+
+  (L("Suverenitet bahsi", "Спор о суверенитете", "The sovereignty debate"),
+   L("Ma'ruza:\n"
+     "• Ko'p tadqiqotchilar integratsiyaning eng katta kamchiligi - milliy suverenitetga daxl qilishi deydi: davlatlar umumiy manfaat uchun "
+     "suverenitetining bir qismini yangi tashkilotga beradi.\n"
+     "• Rossiyalik olim T. V. Bordachyov aksini aytadi: Yevropa Ittifoqi davlatlari mudofaa, tashqi energetika aloqalari, adliya va ichki "
+     "ishlar, migratsiya va ta'limni o'z qo'lida saqlab qolgan.\n"
+     "• U Yevrokomissiyaning 2011 yil kuzidagi so'roviga tayanadi: 42% o'zini faqat o'z davlati fuqarosi deb biladi, 37% onda-sonda o'zini "
+     "yevropalik his qiladi, 7% avvalo YeI fuqarosi deb biladi, 53% o'z davlatining YeI a'zoligini qo'llab-quvvatlaydi.\n"
+     "• Ma'ruza xulosasi: siyosiy integratsiyada suverenitet cheklanadi - davlat umumiy manfaatni hisobga olishga majbur, vakolatlarning bir "
+     "qismini mintaqaviy tashkilotga beradi. Misol: Ukraina masalasida Rossiyaga sanksiyalar YeI organida qabul qilindi, a'zolar zarar "
+     "ko'rsa ham bajarmoqda.\n"
+     "• Jan Monne: \"Agar davlatlar milliy suverenitetni ustuvor qilib rivojlansa, Yevropada hech qachon tinchlik bo'lmaydi... Yevropa "
+     "davlatlari yakka holda o'z xalqlariga yetarli turmush sharoitini yarata olmaydi.\"\n"
+     "Munozara: integratsiya foydasi suverenitetning bir qismidan voz kechishga arziydimi?",
+     "Лекция:\n"
+     "• Многие исследователи считают главным недостатком интеграции то, что она затрагивает национальный суверенитет: ради общих интересов "
+     "государства передают часть суверенитета новой организации.\n"
+     "• Российский учёный Т. В. Бордачёв утверждает обратное: страны Евросоюза сохранили в своих руках оборону, внешние энергетические "
+     "связи, юстицию и внутренние дела, миграцию и образование.\n"
+     "• Он опирается на опрос Еврокомиссии осенью 2011 года: 42% считают себя только гражданами своей страны, 37% иногда чувствуют себя "
+     "европейцами, 7% — прежде всего гражданами ЕС, 53% поддерживают членство своей страны в ЕС.\n"
+     "• Вывод лекции: при политической интеграции суверенитет ограничивается — государство обязано учитывать общие интересы и передаёт "
+     "часть полномочий региональной организации. Пример: санкции против России по украинскому вопросу приняты органом ЕС, и члены "
+     "выполняют их, несмотря на убытки.\n"
+     "• Жан Монне: «Если государства будут развиваться, ставя национальный суверенитет на первое место, в Европе никогда не будет мира... "
+     "Европейские государства поодиночке не могут создать своим народам достаточные условия жизни».\n"
+     "Дискуссия: стоит ли польза интеграции отказа от части суверенитета?",
+     "The lecture:\n"
+     "• Many researchers call integration's biggest drawback its reach into national sovereignty: for the common interest, states hand "
+     "part of their sovereignty to a new body.\n"
+     "• The Russian scholar T. V. Bordachev argues the opposite: EU states have kept defence, foreign energy ties, justice and home "
+     "affairs, migration and education in their own hands.\n"
+     "• He relies on a European Commission survey of autumn 2011: 42% see themselves only as citizens of their own country, 37% sometimes "
+     "feel European, 7% see themselves first as EU citizens, and 53% back their country's EU membership.\n"
+     "• The lecture's conclusion: political integration does limit sovereignty, as a state must weigh the common interest and hands some "
+     "powers to the regional body. Example: sanctions on Russia over Ukraine were adopted by an EU body, and members carry them out despite "
+     "the losses.\n"
+     "• Jean Monnet: \"If the states develop with national sovereignty first, there will never be peace in Europe... The European states "
+     "cannot, each alone, give their peoples a decent standard of living.\"\n"
+     "Debate: is integration's gain worth giving up part of sovereignty?")),
+
+  (L("Hamkorlik uchun o'nta shart", "Десять условий сотрудничества", "Ten conditions for cooperation"),
+   L("Ma'ruzaga ko'ra mintaqaviy hamkorlik rivoji uchun muhim shart-sharoitlar:\n"
+     "• 1) geografik yaqinlik;\n"
+     "• 2) barqaror taraqqiyot (iqtisodiy va siyosiy barqarorlik);\n"
+     "• 3) siyosiy tizimlarning mutanosibligi;\n"
+     "• 4) siyosiy elita va jamiyatning qo'llab-quvvatlashi;\n"
+     "• 5) milliy madaniyatlarning yaqinligi va umumiy tarixiy ildiz;\n"
+     "• 6) boshqaruv shakli va iqtisodiy tizimning o'xshashligi;\n"
+     "• 7) harbiy salohiyatning yaqinligi va umumiy tashqi tahdidlar;\n"
+     "• 8) hamkorlik tajribasi;\n"
+     "• 9) umumiy muammolar mavjudligi;\n"
+     "• 10) tashabbuskorlik va liderlarning moyilligi.\n"
+     "Ma'ruza yana bir ogohlantirishni aytadi: yetakchi davlatlar ba'zan integratsiya niqobida o'z mavqeini mustahkamlaydi, masalan "
+     "MERKOSURda AQSh, YevrOsIqda Rossiya manfaati ustuvor; nazariyadagi tenglik amalda doim ham saqlanmaydi.\n"
+     "Topshiriq: Markaziy Osiyoda qaysi shartlar bor, qaysilari hali yetishmaydi? Jadval tuzing.",
+     "По лекции, для развития регионального сотрудничества важны условия:\n"
+     "• 1) географическая близость;\n"
+     "• 2) устойчивое развитие (экономическая и политическая стабильность);\n"
+     "• 3) соразмерность политических систем;\n"
+     "• 4) поддержка политической элиты и общества;\n"
+     "• 5) близость национальных культур и общие исторические корни;\n"
+     "• 6) сходство формы правления и экономической системы;\n"
+     "• 7) близкий военный потенциал и общие внешние угрозы;\n"
+     "• 8) опыт сотрудничества;\n"
+     "• 9) наличие общих проблем;\n"
+     "• 10) инициативность и расположенность лидеров.\n"
+     "Лекция предупреждает и о другом: ведущие державы порой под видом интеграции укрепляют своё положение — например, в МЕРКОСУР "
+     "преобладают интересы США, в ЕврАзЭС — России; равенство из теории на практике соблюдается не всегда.\n"
+     "Задание: какие условия в Центральной Азии есть, а каких пока не хватает? Составьте таблицу.",
+     "By the lecture, regional cooperation needs these conditions:\n"
+     "• 1) being close on the map;\n"
+     "• 2) steady development (economic and political stability);\n"
+     "• 3) political systems that fit each other;\n"
+     "• 4) support from the political elite and society;\n"
+     "• 5) close national cultures and shared historical roots;\n"
+     "• 6) similar forms of government and economic systems;\n"
+     "• 7) similar military strength and shared outside threats;\n"
+     "• 8) experience of working together;\n"
+     "• 9) shared problems;\n"
+     "• 10) initiative and willing leaders.\n"
+     "The lecture also warns: leading powers sometimes build their own standing under the mask of integration, for instance US interests "
+     "prevail in MERCOSUR and Russia's in EurAsEC; the equality of theory is not always kept in practice.\n"
+     "Task: which conditions does Central Asia have, and which are still missing? Make a table.")),
+
+  (L("Tamoyillar", "Принципы", "Principles"),
+   L("• Ye. Kuznetsova (Rossiya) tamoyillari: manfaatlar balansi; kelishuvlar buzilsa ittifoqchilarning aralashish huquqi; ko'ptomonlama "
+     "harakat.\n"
+     "• Ma'ruza tamoyillari: a) tenglik; b) ixtiyoriylik; v) milliy manfaatlar uyg'unligi asosidagi umummanfaat ustuvorligi; g) o'zaro "
+     "ishonch va hurmat; d) milliy va umuminsoniy qadriyatlarga sodiqlik; ye) ichki ishlarga aralashmaslik. Aynan shular orqali davlatlararo "
+     "birlashmalar kuchga asoslangan imperiyalardan farq qiladi.\n"
+     "• Tenglik: bugungi va kelajakdagi teng manfaatdorlik.\n"
+     "• Ixtiyoriylik: hamkorlik qilish-qilmaslik erkin; ixtiyoriy ish majburiydan samaraliroq, ammo mas'uliyat bilan chegaralanadi.\n"
+     "• Ishonch va hurmat liderlarning ambitsiyasini oldini oladi; umuminsoniy qadriyat - birlashib dushman izlash emas, tinchlik va do'stlik.\n"
+     "• Yu. Borko va O. Butorina xulosasi: hamkorlik maqsad emas, vosita; u davomiylikni talab qiladi; u adekvat mexanizmlarga muhtoj.",
+     "• Принципы Е. Кузнецовой (Россия): баланс интересов; право союзников на вмешательство при нарушении договорённостей; многосторонние "
+     "действия.\n"
+     "• Принципы лекции: а) равенство; б) добровольность; в) приоритет общих интересов, основанных на согласии национальных; г) взаимное "
+     "доверие и уважение; д) верность национальным и общечеловеческим ценностям; е) невмешательство во внутренние дела. Именно этим "
+     "межгосударственные объединения отличаются от империй, основанных на силе.\n"
+     "• Равенство: равная заинтересованность сегодня и в будущем.\n"
+     "• Добровольность: сотрудничать или нет — решают свободно; добровольное дело эффективнее принудительного, но ограничено "
+     "ответственностью.\n"
+     "• Доверие и уважение сдерживают амбиции лидеров; общечеловеческие ценности — не поиск общего врага, а мир и дружба.\n"
+     "• Вывод Ю. Борко и О. Буториной: сотрудничество — не цель, а средство; оно требует постоянства; ему нужны адекватные механизмы.",
+     "• E. Kuznetsova's (Russia) principles: a balance of interests; allies' right to step in if agreements are broken; acting together "
+     "as many.\n"
+     "• The lecture's principles: a) equality; b) free will; c) the common interest first, built on matching national interests; d) mutual "
+     "trust and respect; e) loyalty to national and universal values; f) no meddling in internal affairs. These are what set unions of "
+     "states apart from empires built on force.\n"
+     "• Equality: equal gain today and in the future.\n"
+     "• Free will: joining or not is a free choice; willing work beats forced work, but it is bounded by responsibility.\n"
+     "• Trust and respect hold back leaders' ambitions; universal values mean not uniting against an enemy but peace and friendship.\n"
+     "• Yu. Borko and O. Butorina conclude: cooperation is a means, not an aim; it needs to last; it needs fitting mechanisms.")),
+
+  (L("Hamkorlikning besh turi", "Пять видов сотрудничества", "Five kinds of cooperation"),
+   L("Ma'ruza: mintaqaviy hamkorlik tizimini huquqiy, iqtisodiy, siyosiy, madaniy va ijtimoiy hamkorlikka ajratish mumkin.\n"
+     "• Huquqiy: milliy huquq tizimlari asosida mintaqaviy huquq shakllanadi. Sharqda axloq ustuvor: \"jazodan qo'rqishdan ko'ra uyalish "
+     "ko'proq naf beradi\"; huquqning asosi - axloq.\n"
+     "• Iqtisodiy: maqsad - iqtisodiy rivojlanish. Mikro daraja (bir davlat ichidagi xo'jaliklar) va makro daraja (milliy xo'jaliklar). "
+     "Nazariyalar: bojxona ittifoqi (tovar bozori, savdo) va muqobil valyuta zonasi (yagona valyuta foydali bo'lishi kerak).\n"
+     "• Siyosiy: atama XX asrning 40-yillari oxirida paydo bo'lgan. J. Ibrashev: suverenitetni saqlab, siyosatni bir sohada "
+     "muvofiqlashtirish; V. Baranovskiy: siyosiy tizim darajasida yakdillik. Noto'g'ri siyosat konfliktga olib kelishi mumkin.\n"
+     "• Madaniy: madaniyat, urf-odat va e'tiqodning yaqinligi; uchrashuvlar va festivallar orqali umummintaqaviy siyosiy madaniyat.\n"
+     "• Ijtimoiy: inson omili yetakchi; jamiyatlar o'rtasida hamkorlik va manfaatdorlik.\n"
+     "Topshiriq: har bir turga Markaziy Osiyodan bir misol keltiring.",
+     "Лекция: систему регионального сотрудничества можно разделить на правовое, экономическое, политическое, культурное и социальное.\n"
+     "• Правовое: на основе национальных правовых систем складывается региональное право. На Востоке приоритет — мораль: «стыд полезнее "
+     "страха наказания»; основа права — нравственность.\n"
+     "• Экономическое: цель — экономическое развитие. Микроуровень (хозяйства внутри страны) и макроуровень (национальные хозяйства). "
+     "Теории: таможенного союза (товарный рынок, торговля) и оптимальной валютной зоны (единая валюта должна быть выгодна).\n"
+     "• Политическое: термин появился в конце 40-х годов XX века. Ж. Ибрашев: согласование политики в одной сфере при сохранении "
+     "суверенитета; В. Барановский: единство на уровне политических систем. Ошибочная политика может привести к конфликту.\n"
+     "• Культурное: близость культур, обычаев и веры; через встречи и фестивали — общая политическая культура региона.\n"
+     "• Социальное: ведущий — человеческий фактор; сотрудничество и заинтересованность между обществами.\n"
+     "Задание: приведите к каждому виду пример из Центральной Азии.",
+     "The lecture: regional cooperation can be split into legal, economic, political, cultural and social cooperation.\n"
+     "• Legal: regional law grows out of the national legal systems. In the East morals come first: \"shame does more good than fear of "
+     "punishment\"; the basis of law is ethics.\n"
+     "• Economic: the aim is economic growth. A micro level (businesses inside one country) and a macro level (national economies). "
+     "Theories: the customs union (goods markets, trade) and the optimum currency area (a single currency must pay off).\n"
+     "• Political: the term arose in the late 1940s. J. Ibrashev: coordinating policy in one field while keeping sovereignty; "
+     "V. Baranovsky: unity at the level of political systems. A wrong policy can lead to conflict.\n"
+     "• Cultural: close cultures, customs and beliefs; through meetings and festivals, a shared political culture of the region.\n"
+     "• Social: the human factor leads; cooperation and shared interest between societies.\n"
+     "Task: give one Central Asian example for each kind.")),
+
+  (L("Mustahkamlash uchun savol va topshiriqlar", "Вопросы и задания для закрепления", "Review questions and tasks"),
+   L("• 1993 yil 4 yanvarda Toshkentda nimaga kelishildi?\n"
+     "• Mintaqaviy hamkorlikning ma'ruzadagi ta'rifini o'z so'zlaringiz bilan ayting.\n"
+     "• Tolipov, Vardomskiy va ma'ruza muallifi bosqichlarni qanday ajratadi? Nega hisoblar har xil?\n"
+     "• 2017 yildagi ikki taklif va olti ustuvor yo'nalishni sanang.\n"
+     "• Integratsiya sekin borishining to'rt sababini ayting.\n"
+     "• Hamkorlik bilan integratsiyaning farqi nimada?\n"
+     "• Suverenitet bahsida qaysi tomonni yoqlaysiz va nega?\n"
+     "• Hamkorlikning besh turiga misol keltiring.",
+     "• О чём договорились в Ташкенте 4 января 1993 года?\n"
+     "• Своими словами передайте определение регионального сотрудничества из лекции.\n"
+     "• Как делят этапы Толипов, Вардомский и автор лекции? Почему подсчёты различаются?\n"
+     "• Перечислите два предложения 2017 года и шесть приоритетов.\n"
+     "• Назовите четыре причины медленной интеграции.\n"
+     "• Чем сотрудничество отличается от интеграции?\n"
+     "• Какую сторону в споре о суверенитете вы поддерживаете и почему?\n"
+     "• Приведите примеры пяти видов сотрудничества.",
+     "• What was agreed in Tashkent on 4 January 1993?\n"
+     "• Give the lecture's definition of regional cooperation in your own words.\n"
+     "• How do Tolipov, Vardomsky and the lecture's author divide the stages? Why do the counts differ?\n"
+     "• List the two proposals of 2017 and the six priorities.\n"
+     "• Name four reasons integration was slow.\n"
+     "• How does cooperation differ from integration?\n"
+     "• Which side of the sovereignty debate do you take, and why?\n"
+     "• Give examples of the five kinds of cooperation.")),
+]

@@ -29,7 +29,7 @@ What the teacher sees: every topic as normal, a "Locked for students / Open to s
 
 **Taught subsections** travel with the locks: in teacher mode the app writes `{open, taught}` (claude.ai db `config/locks`, or `site_config.taught` on the website), and students' practice then uses only those subsections. A subsection counts as taught after 45 s open, or when the teacher works with it after the first 6 s; ✓ in Theory marks or unmarks it.
 
-This is built: see `docs/ACCOUNTS.md` for the setup. Once `settings/config.js` is filled in, the website reads `site_config.open` instead of `locks.json`. The teacher opens topics in `admin.html` or with 🔑 in the app (role teacher or admin), and students receive changes live. The notes below are the original design.
+This is built: see `docs/ACCOUNTS.md` for the setup. Besides the live channel, the page reads the open topics again every 6 s while it is shown, and when a phone wakes or comes back online (`pollLocks` in `app/account.js`), so a change shows within 10 s even if the live message was lost (Jira MAT-3). Once `settings/config.js` is filled in, the website reads `site_config.open` instead of `locks.json`. The teacher opens topics in `admin.html` or with 🔑 in the app (role teacher or admin), and students receive changes live. The notes below are the original design.
 
 - Create a free Supabase project with the table `locks(id int primary key default 1, open text[] not null, updated_at timestamptz default now())` and one row.
 - **Row-level security:**

@@ -64,11 +64,15 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with: { path: dist }
 
-  browser:
-    name: Browser tests
+  browser_part:
+    name: Browser tests part ${{ matrix.part }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1', '2']   # check_site.py in two halves side by side: 1 = maths and the app, 2 = the other subjects' pages
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4
@@ -81,14 +85,27 @@ jobs:
       - name: The site from the Build job
         uses: actions/download-artifact@v4
         with: { name: site, path: dist/ }
-      - name: Scenes, drag handles, typed values, sheets in 3 languages, locks
-        run: python tests/check_site.py
+      - name: Scenes, drag handles, typed values, sheets in 3 languages, locks; the subject pages
+        run: python tests/check_site.py --part ${{ matrix.part }}
       - name: Accounts, admin panel, live locks (fake Supabase)
+        if: matrix.part == '2'
         run: python tests/check_accounts.py
+      - name: Offline after one visit (service worker)
+        if: matrix.part == '2'
+        run: python tests/check_offline.py
       - name: Screenshots of failures
         if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: shots, path: .shots/, if-no-files-found: ignore }
+        with: { name: 'shots-${{ matrix.part }}', path: .shots/, if-no-files-found: ignore }
+
+  browser:
+    # the check the main ruleset requires: green only when both parts are (a skipped job would count as passed, so it checks)
+    name: Browser tests
+    needs: browser_part
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.browser_part.result }}" = success
 
   deploy:
     name: Deploy website

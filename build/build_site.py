@@ -9,6 +9,7 @@ ROOT = os.path.dirname(HERE); APP = os.path.join(ROOT, 'app'); DIST = os.path.jo
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
 import quiz_data as OLD        # quiz lessons for uz/ru/en (DATA_ALL)
 from content.topics import TOPICS, CH, MORE
+from content.topics.gen import GEN   # generated practice problems (Jira MAT-5), checked by tests/check_maths.py
 from content.topics.plan import PLAN   # each topic's subsections (the textbook's table of contents)
 from content.topics.sections import SEC   # the full lesson, one subsection at a time (1.1 so far)
 L3 = ('uz', 'ru', 'en')
@@ -37,7 +38,8 @@ for t in TOPICS:
         plan=[dict(n=n, pg=pg, t=ml(tt)) for n, pg, tt in PLAN[t['id']]], sec=sec(t['id']),
         t=ml(t['t']), sub=ml(t['sub']), why=ml(t['why']), th=[ml(r) for r in t['th']],
         hist=ml(MORE[t['id']]['hist']), uses=[ml(u) for u in MORE[t['id']]['uses']],
-        ex=[dict(q=ml(e['q']), s=[ml(x) for x in e['s']], a=ml(e['a']), sec=e.get('sec', '')) for e in t['ex'] + MORE[t['id']]['ex']]))
+        ex=[dict(q=ml(e['q']), s=[ml(x) for x in e['s']], a=ml(e['a']), sec=e.get('sec', '')) for e in t['ex'] + MORE[t['id']]['ex']],
+        gen=[dict(tp=g['tp'], k=g['k'], sec=g['sec'], q=ml(g['q']), **({'o': g['opts'], 'r': g['ans']} if g['k'] == 'mc' else {'v': g['v'], 'a': g['a']})) for g in GEN.get(t['id'], [])]))
 chs = {k: dict(zip(L3, v)) for k, v in CH.items()}
 
 def body(path):
@@ -120,7 +122,7 @@ for name in ('login.html', 'admin.html', 'privacy.html', 'check.html', 'homework
     open(os.path.join(DIST, name), 'w').write(w)
 for f in ('config.js', 'locks.json'):
     shutil.copy(os.path.join(ROOT, 'settings', f), os.path.join(DIST, f))
-shutil.copy(os.path.join(APP, 'web', 'sw.js'), os.path.join(DIST, 'sw.js'))   # homework notifications (Web Push)
+shutil.copy(os.path.join(APP, 'web', 'sw.js'), os.path.join(DIST, 'sw.js'))   # homework notifications (Web Push) and the pages offline (MAT-8)
 print('built login.html, admin.html, privacy.html, check.html, homework.html, sw.js')
 
 # the 3D human body (content/bio -> body.html; docs/BIOLOGY_PLAN.md)
@@ -256,8 +258,27 @@ def _hsc(sc):
     for st in sc.get('st', []): nm.update(st.pop('names', None) or {})
     if nm: sc['names'] = nm
     return sc
+_THI = os.path.join(APP, 'history', 'theory_img')
+def _webp_size(path):   # width, height of a WebP file from its header (VP8, VP8L or VP8X), so the build needs no image library
+    d = open(path, 'rb').read(30)
+    assert d[:4] == b'RIFF' and d[8:12] == b'WEBP', path
+    c = d[12:16]
+    if c == b'VP8 ': return int.from_bytes(d[26:28], 'little') & 0x3fff, int.from_bytes(d[28:30], 'little') & 0x3fff
+    if c == b'VP8L':
+        v = int.from_bytes(d[21:25], 'little'); return (v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1
+    if c == b'VP8X': return int.from_bytes(d[24:27], 'little') + 1, int.from_bytes(d[27:30], 'little') + 1
+    raise ValueError(path)
+def _hth(b):   # a theory block: [title, text] or [title, text, {k, cap, a}] with the picture's aspect (width / height)
+    for t in (b[0], b[1]) + ((b[2]['cap'],) if len(b) > 2 else ()):   # three languages, none empty (CLAUDE.md rule 2)
+        assert len(t) == 3 and all(isinstance(x, str) and x.strip() for x in t), ('history theory text needs uz, ru, en', b[0])
+    if len(b) < 3: return [ml(b[0]), ml(b[1])]
+    k, pl = b[2]['k'], b[2].get('l')
+    sz = {_webp_size(os.path.join(_THI, f'{k}_{g}.webp' if pl else k + '.webp')) for g in L3}
+    assert len(sz) == 1, ('a picture has the same size in every language', k)
+    w, h = sz.pop()
+    return [ml(b[0]), ml(b[1]), dict(k=k, cap=ml(b[2]['cap']), a=round(w / h, 3), w=w, **({'l': 1} if pl else {}))]
 def _htopic(x):
-    return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[[ml(h), ml(p)] for h, p in x['th']],
+    return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[_hth(b) for b in x['th']],
                 sc=[_hsc(s) for s in (x['sc'] if isinstance(x['sc'], list) else [x['sc']])], quiz=[_hj(q) for q in x['quiz']])
 _CN = {'QAT': ('Qatar', 'Катар', 'Qatar'), 'KWT': ('Quvayt', 'Кувейт', 'Kuwait'), 'OMN': ('Ummon', 'Оман', 'Oman'), 'BHR': ('Bahrayn', 'Бахрейн', 'Bahrain'), 'JOR': ('Iordaniya', 'Иордания', 'Jordan'), 'CHE': ('Shveytsariya', 'Швейцария', 'Switzerland'), 'CZE': ('Chexiya', 'Чехия', 'Czechia'), 'SWE': ('Shvetsiya', 'Швеция', 'Sweden'), 'NOR': ('Norvegiya', 'Норвегия', 'Norway'), 'FIN': ('Finlandiya', 'Финляндия', 'Finland'), 'DNK': ('Daniya', 'Дания', 'Denmark'), 'PRT': ('Portugaliya', 'Португалия', 'Portugal'), 'UKR': ('Ukraina', 'Украина', 'Ukraine'), 'BLR': ('Belarus', 'Беларусь', 'Belarus'), 'ROU': ('Ruminiya', 'Румыния', 'Romania'), 'BGR': ('Bolgariya', 'Болгария', 'Bulgaria'), 'LVA': ('Latviya', 'Латвия', 'Latvia'), 'LTU': ('Litva', 'Литва', 'Lithuania'), 'EST': ('Estoniya', 'Эстония', 'Estonia'), 'THA': ('Tailand', 'Таиланд', 'Thailand'), 'ISR': ('Isroil', 'Израиль', 'Israel'), 'ARG': ('Argentina', 'Аргентина', 'Argentina'), 'MEX': ('Meksika', 'Мексика', 'Mexico'), 'EGY': ('Misr', 'Египет', 'Egypt'), 'NZL': ('Yangi Zelandiya', 'Новая Зеландия', 'New Zealand'), 'CAN': ('Kanada', 'Канада', 'Canada'), 'BRA': ('Braziliya', 'Бразилия', 'Brazil'), 'ZAF': ('Janubiy Afrika Respublikasi', 'ЮАР', 'South Africa'), 'NGA': ('Nigeriya', 'Нигерия', 'Nigeria'), 'LBY': ('Liviya', 'Ливия', 'Libya'), 'DZA': ('Jazoir', 'Алжир', 'Algeria'), 'TUN': ('Tunis', 'Тунис', 'Tunisia'), 'MAR': ('Marokash', 'Марокко', 'Morocco'), 'AFG': ("Afg'oniston", 'Афганистан', 'Afghanistan'), 'AUS': ('Avstraliya', 'Австралия', 'Australia'), 'AUT': ('Avstriya', 'Австрия', 'Austria'),
        'AZE': ('Ozarbayjon', 'Азербайджан', 'Azerbaijan'), 'BEL': ('Belgiya', 'Бельгия', 'Belgium'), 'CHN': ('Xitoy', 'Китай', 'China'), 'DEU': ('Germaniya', 'Германия', 'Germany'),
@@ -274,6 +295,7 @@ hist = dict(geo=dict(json.load(open(os.path.join(ROOT, 'content', 'history', 'ge
                      dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
 # real 3D models for the History scenes (Sketchfab, CC BY 4.0; app/history/models/LICENSE.md), loaded per scene as hist/m/<name>.js
 shutil.copytree(os.path.join(APP, 'history', 'models'), os.path.join(DIST, 'hist', 'm'), dirs_exist_ok=True)
+shutil.copytree(_THI, os.path.join(DIST, 'hist', 'th'), dirs_exist_ok=True)   # the theory's pictures (the teacher's presentations)
 w = open(os.path.join(APP, 'history', 'history.html')).read()
 w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read() + open(os.path.join(APP, 'history', 'hist_styles2.js')).read()).replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
@@ -362,6 +384,8 @@ guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().replace('</', '<\\/') + '</script>'
 # and the arrow navigation of every 3D view (app/web/nav3d.js): arrow keys and an arrow pad, smooth while held, never under the floor
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'nav3d.js')).read().replace('</', '<\\/') + '</script>'
+# and offline after one visit (app/web/offline.js + sw.js, Jira MAT-8)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'offline.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):
     if name.endswith('.html') and name != 'check.html':
         f = os.path.join(DIST, name); w = open(f).read()

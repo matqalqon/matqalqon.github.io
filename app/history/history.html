@@ -48,8 +48,18 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .gos{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.go{border:0;background:var(--acc);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700}.go.g2{background:#fff;color:var(--acc2);border:1px solid var(--acc)}
 .pb.th{display:flex;flex-direction:column;overflow:hidden;padding:0}
 .th .in{flex:1;min-height:0;overflow:auto;padding:18px 24px 8px}
-.blk{margin:0 0 16px}.blk h4{margin:0 0 6px;font-size:1.08em;color:var(--acc2)}.blk p{margin:0;white-space:pre-line}
+.blk{margin:0 0 16px}.blk h4{margin:0 0 6px;font-size:1.08em;color:var(--acc2)}.blk p{margin:0 0 .45em;white-space:pre-line}.blk p:last-child{margin-bottom:0}.blk ul{margin:.2em 0 .5em;padding-left:1.25em}.blk li{margin:0 0 .25em}
 .blk.pgh{display:none}
+.blk.pic .bw{display:flex;gap:20px;align-items:flex-start}.blk.pic .tx{flex:1 1 52%;min-width:0}
+.blk.pic figure{flex:0 1 46%;margin:2px 0 0;min-width:0;text-align:center}
+.blk.pic img{display:block;max-width:100%;max-height:21em;width:auto;margin:0 auto;border-radius:10px;box-shadow:0 3px 14px rgba(60,40,10,.18);cursor:zoom-in;background:#fff}
+.blk.pic figcaption{margin-top:6px;font-size:.78em;color:var(--mut,#7a6a53);line-height:1.35}
+/* a chart (one picture per language) spans the page, its reading task under it */
+.blk.pic.wide .bw{flex-direction:column;gap:10px}.blk.pic.wide figure{order:-1;flex:none;width:100%}.blk.pic.wide img{max-height:25em;width:100%;height:auto}
+@media (max-width:760px){.blk.pic .bw{flex-direction:column}.blk.pic figure{flex:none;width:100%}.blk.pic img{max-height:none;width:100%}}
+#zoomV{position:fixed;inset:0;z-index:9999;background:rgba(20,14,6,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+#zoomV img{max-width:96vw;max-height:86vh;object-fit:contain;border-radius:8px;background:#fff}#zoomV p{color:#f3e6cf;margin:10px 0 0;font-size:14px;text-align:center}
+
 .snav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:8px 14px 12px;border-top:1px solid var(--line)}
 .pgc{grid-column:2;display:flex;align-items:center;gap:10px}
 .pgc button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--acc2)}
@@ -242,10 +252,22 @@ const BN = { polytimetus: W('Politimet', 'Политимет', 'Polytimetus'), i
 function chip(scs, i) { const s = scs[i], kk = s.view === 'globe' ? 'globe' : s.k; if (s.k === 'bat') return tx(BN[s.b] || UI.k.bat);
   const same = scs.filter(x => (x.view === 'globe' ? 'globe' : x.k) === kk); return tx(UI.k[kk]) + (same.length > 1 ? ' ' + (same.indexOf(s) + 1) : ''); }
 const scTitle = sc => sc.k === 'tl' ? tx(sc.ev[0].t) + ' … ' + tx(sc.ev[sc.ev.length - 1].t) : tx((sc.st[0] || {}).t);
+// a theory block's text: paragraphs split by line breaks; lines that start with "• " make a list (80-minute classes, owner 2026-12-28)
+// a click on a theory picture shows it full screen (infographics and tables are read there); a click anywhere closes it
+document.addEventListener('click', e => { const im = e.target.closest && e.target.closest('img[data-zoom]'); const v = document.getElementById('zoomV');
+  if (v) { v.remove(); return; } if (!im) return;
+  const d = document.createElement('div'); d.id = 'zoomV'; const i2 = document.createElement('img'); i2.src = im.src; i2.alt = im.alt;
+  const c = document.createElement('p'); c.textContent = im.alt; d.append(i2, c); document.body.append(d); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('zoomV')?.remove(); });
+function rich(t) { let h = '', ul = false;
+  for (const l of String(t).split('\n')) { const b = l.startsWith('• ');
+    if (b !== ul) { h += b ? '<ul>' : '</ul>'; ul = b; }
+    if (l.trim()) h += b ? `<li>${esc(l.slice(2))}</li>` : `<p>${esc(l)}</p>`; }
+  return h + (ul ? '</ul>' : ''); }
 function body(m, tp) {
   if (m === 'why') return `<div class="pb why"><p>${esc(tx(tp.why))}</p><h3>${esc(u('theory'))}</h3><div class="toc">${tp.th.map((b, i) => `<button data-toc="${i}"><b>${i + 1}</b><span>${esc(tx(b[0]))}</span></button>`).join('')}</div>`
     + `<div class="gos"><button class="go" data-m="th">📖 ${esc(u('theory'))} ›</button><button class="go g2" data-m="dr">🎬 ${esc(u('goDr'))}</button><button class="go g2" data-m="qz">❓ ${esc(u('goQz'))}</button></div></div>`;
-  if (m === 'th') return `<div class="pb th"><div class="in">${tp.th.map((b, i) => `<div class="blk" data-b="${i}"><h4>${esc(tx(b[0]))}</h4><p>${esc(tx(b[1]))}</p></div>`).join('')}</div>`
+  if (m === 'th') return `<div class="pb th"><div class="in">${tp.th.map((b, i) => (b[2] ? `<div class="blk pic${b[2].l ? ' wide' : ''}" data-b="${i}"><h4>${esc(tx(b[0]))}</h4><div class="bw"><div class="tx">${rich(tx(b[1]))}</div>`+ `<figure style="max-width:${Math.max(160, +b[2].w || 0)}px"><img src="hist/th/${esc(b[2].k)}${b[2].l ? '_' + LANG : ''}.webp" alt="${esc(tx(b[2].cap))}" style="aspect-ratio:${+b[2].a}" loading="lazy" data-zoom><figcaption>${esc(tx(b[2].cap))}</figcaption></figure></div></div>` : `<div class="blk" data-b="${i}"><h4>${esc(tx(b[0]))}</h4>${rich(tx(b[1]))}</div>`)).join('')}</div>`
     + `<div class="snav"><span class="pgc"><button class="sp" aria-label="${esc(u('prev'))}">‹</button><span class="sn"></span><button class="sx">›</button></span></div></div>`;
   if (m === 'qz') return `<div class="pb"><div class="qz">${quizBody(tp)}</div></div>`;
   const scs = tp.sc, sc = scs[Math.min(ST.sc, scs.length - 1)];
@@ -345,6 +367,13 @@ function show() {
   const pb = document.querySelector('#panes .pb.th'); if (!pb) return; const items = [...pb.querySelectorAll('.blk')];
   const a = PG.start[PG.i], b = PG.i + 1 < PG.n ? PG.start[PG.i + 1] : items.length;
   items.forEach((e, k) => e.classList.toggle('pgh', k < a || k >= b)); pb.querySelector('.in').scrollTop = 0;
+  { const inn = pb.querySelector('.in'); inn.style.fontSize = ''; let f = 1;   // a long block shrinks its text a little (to 78%) rather than scroll
+    if (PG.n > 1) { while (inn.scrollHeight > inn.clientHeight + 2 && f > .8) { f -= .04; inn.style.fontSize = f.toFixed(2) + 'em'; }
+        // still too long: the picture gives way (down to 11em tall), never the text
+        for (const fg of inn.querySelectorAll('.blk:not(.pgh) figure')) { fg.style.flexBasis = ''; let w = 46;
+          while (inn.scrollHeight > inn.clientHeight + 2 && w > 30) { w -= 2; fg.style.flexBasis = w + '%'; } }
+        for (const im of inn.querySelectorAll('.blk:not(.pgh) img')) { im.style.maxHeight = ''; let h = im.closest('.wide') ? 25 : 21;
+          while (inn.scrollHeight > inn.clientHeight + 2 && h > 11) { h -= 1; im.style.maxHeight = h + 'em'; } } } }
   const C1 = CUR(), more = PG.i < PG.n - 1, lastT = ST.k >= C1.topics.length - 1;
   const sp = pb.querySelector('.sp'), sx = pb.querySelector('.sx'), sn = pb.querySelector('.sn');
   sp.disabled = !PG.i && !ST.k; sx.disabled = !more && lastT; sx.classList.toggle('nx2', !more);

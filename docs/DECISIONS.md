@@ -558,3 +558,33 @@ The constraints behind most choices:
   floor, no pad); a copy in each page (eight copies to keep in step).
 - **Expected result:** the same smooth movement on maths, history, physics, the biology pages and the PC builder, by keyboard, mouse or
   finger; slide arrows still turn slides when the pointer is not over a 3D view.
+
+## History theory pictures: WebP files read by the build itself (2026-12-28)
+- **What:** the theory slides of History show pictures from the teacher's presentations (`app/history/theory_img/*.webp`). The build reads each one's width and height from its WebP header (`_webp_size` in `build/build_site.py`, about ten lines), puts the aspect ratio on the `<img>`, and copies the folder to `dist/hist/th/`.
+- **Why:** with the size known in advance the page can tell, before the picture loads, whether a slide fits the projector screen, and shrink the text or the picture until it does. Reading the header needs no library, so CI installs nothing new.
+- **Alternatives:** Pillow in the build (it is not in `requirements.txt`, and adding it only for a size would be a heavier dependency); sizes typed by hand into `IMG(...)` (they would drift when a picture is replaced); no sizes (the slides would jump and overflow while pictures load).
+- **Expected result:** every theory page of Globallashuv 1–5 fits a 1280×720 projector in uz, ru and en, with its picture beside the text (under it on a phone), and the build fails if a picture is missing or a block lacks a language.
+
+## History theory charts: drawn once with Pillow, one picture per language (2026-12-28)
+- **What:** `tools/history/charts.py` draws the charts of Globallashuv 8–15 and YOT 1–12 (trade lines, timelines, bars, tables of marks, hubs, a regions map, rank tracks) from the figures in the lectures, with Pillow and the Inter font, and saves one WebP per language (`g8_savdo_uz.webp`, `_ru`, `_en`). `IMG(k, cap, per_lang=True)` makes the page load the one for its language and lay it across the slide, the text under it. The method follows the dataviz rules: one hue per series in fixed order, thin marks, direct labels, a recessive grid, the source on the chart; the palette passed the validator.
+- **Why:** the owner wants pictures, not dry text, and topics 7–15 have no presentations; a chart of the lecture's own numbers is a picture that is true. Words on a chart must be in the reader's language, so each language gets its own file. Pillow runs only in the tool, on the developer's machine; the build only copies the files, so CI installs nothing.
+- **Alternatives:** charts drawn live in the page (SVG or the 3D stage: the theory slides measure their pictures before they load, and the animations already have their own charts); one picture with three languages on it (cramped and hard to read on a projector); photographs from the web (licences to check, and they would not show the figures).
+- **Expected result:** every chart reads at 1280×720 in uz, ru and en without labels touching, and each theory page with a chart still fits the screen.
+
+## Live locks: the live channel plus a 6-second check (2026-12-28, Jira MAT-3)
+- **What:** `app/account.js` keeps the Supabase Realtime subscription to the class (or `site_config`) and also reads the row again every 6 s while the page is visible, and at once on `visibilitychange`, `focus` and `online`.
+- **Why:** the ticket asks that a lock reaches a student's phone within 10 s without a reload. A phone that sleeps or changes networks can drop the websocket without an error, and then no live message arrives; the check needs no new service.
+- **Alternatives:** Realtime alone (fails silently on phones); re-subscribing on channel errors only (does not catch a socket that looks open); a push notification (needs permission and is slower).
+- **Expected result:** one small query per student every 6 s during a class (a few hundred a minute for a full group, far under the free plan's limits), and every phone shows the teacher's lock within 10 s.
+
+## Generated practice problems: templates in Python, a checked bank in the page (2026-12-28, Jira MAT-5)
+- **What:** `content/topics/gen.py` holds templates for 1.1, 2.1 and 2.2 that make problems from small random numbers. The build draws a bank (6 per template, fixed seeds) into the page; the page shows 12 at a time and draws a new set on request. Each problem keeps the problem itself as a SymPy expression (`val`), and `tests/check_maths.py` checks the stored answer, or that exactly one choice is right, against it.
+- **Why:** the ticket asks for 10-20 problems per topic, mixed choices and typed answers, each answer checked by SymPy with 0 failed. Generating in the page could not be checked by SymPy; a checked bank keeps that guarantee and still gives a new set each time.
+- **Alternatives:** a JavaScript generator (no SymPy check); problems written by hand (not new each time); AI-made problems (the existing button stays, but they are not checked).
+- **Expected result:** 162 checked problems now; more topics add their own templates to `TEMPLATES`.
+
+## Offline after one visit: a service worker and a page that saves itself (2026-12-28, Jira MAT-8)
+- **What:** `app/web/sw.js` answers from a cache when there is no network (pages: network first; the pinned CDN files and the site's own files: cache first, the site's refreshed in the background; Supabase never cached). `app/web/offline.js`, inline on every page, registers it and, after the page has loaded, saves the page and every file it loaded (from the browser's resource list) into that cache.
+- **Why:** the ticket asks that the site opens in flight mode after one visit. A service worker does not see the requests of the first visit (it starts during it), so the page saves its own files; the pages are single files, so a short list covers them, and no precache list has to be kept by hand.
+- **Alternatives:** a build-time precache list (Workbox: a new tool and a list of every model, megabytes the student may never open); caching only in the service worker (the first visit would not be saved); the Android app (already offline, but not every student installs it).
+- **Expected result:** a page and its drawings open offline after one visit; a deploy still shows at once online, because pages come from the network first. Only what was seen is saved.
