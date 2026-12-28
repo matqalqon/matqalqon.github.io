@@ -333,6 +333,58 @@ def regions_map(c, lang, path, W=1000, H=640, S=2):
     im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
 
 
+def unit(uz, ru, en):
+    """A bar value with its unit, decimal comma in uz/ru."""
+    return lambda v, lang: (f'{v:g}' if lang == 'en' else f'{v:g}'.replace('.', ',')) + {'uz': uz, 'ru': ru, 'en': en}[lang]
+
+
+# YOT lecture 6: what the 54,000 enterprises and objects privatised by the end of 1994 became (the lecture's figures).
+Y6P = dict(
+    bars=[(('Aksiyadorlik jamiyatlari', 'Акционерные общества', 'Joint-stock companies'), 26100),
+          (('Xususiy mulk', 'Частная собственность', 'Private property'), 18400),
+          (('Jamoa korxonalari', 'Коллективные предприятия', 'Collective enterprises'), 8700),
+          (('Ijara korxonalari', 'Арендные предприятия', 'Leased enterprises'), 661)],
+    total=(('1994 yil oxirigacha davlat tasarrufidan chiqarilgan 54 mingga yaqin obyekt', 'Около 54 тыс. объектов, разгосударствлённых до конца 1994',
+            'About 54,000 objects privatised by the end of 1994'), None),
+    title=('Xususiylashtirish: korxonalar nimaga aylandi', 'Приватизация: чем стали предприятия', 'Privatisation: what the enterprises became'),
+    src=('Manba: YOT 6-ma\'ruzasi', 'Источник: лекция 6', 'Source: lecture 6'))
+
+Y6B = dict(
+    bars=[(('1991', '1991', '1991'), 1.5), (('1999', '1999', '1999'), 12.6), (('2004', '2004', '2004'), 35.6)],
+    fmt=unit(' %', ' %', ' %'),
+    total=(('Kichik va xususiy tadbirkorlikning YaIMdagi ulushi', 'Доля малого и частного бизнеса в ВВП', 'Share of small and private business in GDP'), None),
+    title=('Kichik biznesning o\'sishi', 'Рост малого бизнеса', 'The growth of small business'),
+    src=('Manba: YOT 6-ma\'ruzasi', 'Источник: лекция 6', 'Source: lecture 6'))
+
+Y6Q = dict(
+    bars=[(('Dehqon xo\'jaliklari', 'Дехканские хозяйства', 'Dehqon (household) farms'), 62.9),
+          (('Shirkat xo\'jaliklari', 'Ширкаты', 'Shirkat (cooperative) farms'), 22.2),
+          (('Fermer xo\'jaliklari', 'Фермерские хозяйства', 'Private farms'), 14.9)],
+    fmt=unit(' %', ' %', ' %'),
+    total=(('2003 yilda qishloq xo\'jaligi mahsulotining ulushi', 'Доля в продукции сельского хозяйства, 2003', 'Share of farm output, 2003'), None),
+    title=('Qishloq xo\'jaligi mahsulotini kim yetishtirdi', 'Кто производил сельхозпродукцию', 'Who grew the farm output'),
+    src=('Manba: YOT 6-ma\'ruzasi', 'Источник: лекция 6', 'Source: lecture 6'))
+
+Y6D = dict(
+    bars=[(('Don, 1991', 'Зерно, 1991', 'Grain, 1991'), 1.9), (('  shundan bug\'doy', '  из него пшеница', '  of it wheat'), 0.61),
+          (('Don, 2003', 'Зерно, 2003', 'Grain, 2003'), 6.1), (('  shundan bug\'doy', '  из него пшеница', '  of it wheat'), 5.4)],
+    fmt=unit(' mln t', ' млн т', ' Mt'),
+    total=(('Yetishtirilgan don; donli ekinlar ulushi 18,8 % dan (1991) 42 % gacha (2000)', 'Зерно; доля зерновых в посевах с 18,8 % (1991) до 42 % (2000)',
+            'Grain grown; grain\'s share of sown land 18.8 % (1991) to 42 % (2000)'), None),
+    title=('Don mustaqilligi', 'Зерновая независимость', 'Grain independence'),
+    src=('Manba: YOT 6-ma\'ruzasi', 'Источник: лекция 6', 'Source: lecture 6'))
+
+Y6A = dict(
+    bars=[(('1996', '1996', '1996'), 25.3), (('1997', '1997', '1997'), 64.9), (('1998', '1998', '1998'), 54.4),
+          (('1999', '1999', '1999'), 58.4), (('2004', '2004', '2004'), 70)],
+    fmt=unit(' ming', ' тыс.', 'k'),
+    total=(('Asakadagi "O\'zDEU avto" zavodida chiqarilgan yengil avtomobillar', 'Легковые автомобили завода «УзДЭУавто» в Асаке',
+            'Cars made at the UzDaewoo plant in Asaka'), None),
+    title=('Avtomobilsozlik', 'Автомобилестроение', 'Car making'),
+    src=('Manba: YOT 6-ma\'ruzasi (2000-2003 yillar ma\'ruzada berilmagan)', 'Источник: лекция 6 (2000-2003 в лекции нет)',
+         'Source: lecture 6 (no figures for 2000-2003)'))
+
+
 # YOT lecture 5: the international documents on elections that the lecture names.
 Y5H = dict(
     centre=('Xalqaro saylov\nstandartlari', 'Международные\nизбирательные\nстандарты', 'International\nelection\nstandards'),
@@ -573,6 +625,11 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y5_qonuna_{g}.webp'); ladder(dict(Y5, rows=Y5['rows'][:5]), g, p); print(p)
         p = os.path.join(OUT, f'y5_qonunb_{g}.webp'); ladder(dict(Y5, rows=Y5['rows'][5:]), g, p); print(p)
         p = os.path.join(OUT, f'y5_palata_{g}.webp'); bars(Y5B, g, p, H=470); print(p)
+        p = os.path.join(OUT, f'y6_xususiy_{g}.webp'); bars(Y6P, g, p, H=470); print(p)
+        p = os.path.join(OUT, f'y6_biznes_{g}.webp'); bars(Y6B, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y6_qishloq_{g}.webp'); bars(Y6Q, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y6_don_{g}.webp'); bars(Y6D, g, p, H=470); print(p)
+        p = os.path.join(OUT, f'y6_avto_{g}.webp'); bars(Y6A, g, p, H=540); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
