@@ -1017,7 +1017,7 @@ async def touch_board(b):
     # the PC builder: in the test a tap on a part card takes it into the hand; with no right button, a button puts it down
     await pg.goto(PC_URL); await pg.wait_for_timeout(9000)
     await pg.tap('#modes button[data-m="test"]'); await pg.wait_for_timeout(1500)
-    await pg.locator('#side .pt:not(.used)').first.tap(); await pg.wait_for_timeout(600)
+    await pg.locator('#plist .pt[data-p="ram"]').tap(); await pg.wait_for_timeout(600)
     if check('pc board: a tap on a part card takes it into the hand, with a "put it down" button', await pg.evaluate("document.body.classList.contains('holding')") and await pg.locator('#putdown').count() == 1):
         await pg.tap('#putdown'); await pg.wait_for_timeout(500)
         check('pc board: the button puts the part down', not await pg.evaluate("document.body.classList.contains('holding')") and await pg.locator('#putdown').count() == 0)
