@@ -385,6 +385,55 @@ Y6A = dict(
          'Source: lecture 6 (no figures for 2000-2003)'))
 
 
+# YOT lecture 9: places in world rankings as the lecture gives them (Doing Business from the 2018 decree it quotes; the others 2019-2020).
+S9 = ('Manba: YOT 9-ma\'ruzasi', 'Источник: лекция 9', 'Source: lecture 9')
+Y9R = dict(
+    rows=[(('Biznes yuritish', 'Ведение бизнеса', 'Doing Business'), ('Jahon banki', 'Всемирный банк', 'World Bank'), 76, 190, 146),
+          (('Korrupsiyani idrok etish', 'Восприятие коррупции', 'Corruption Perceptions'), ('Transparency International, 2019', 'Transparency International, 2019',
+                                                                                              'Transparency International, 2019'), 153, 180, None),
+          (('Huquq ustuvorligi', 'Верховенство права', 'Rule of Law'), ('World Justice Project, 2019', 'World Justice Project, 2019', 'World Justice Project, 2019'), 92, 126, None),
+          (('Matbuot erkinligi', 'Свобода прессы', 'Press Freedom'), ('Chegarasiz reportyorlar', 'Репортёры без границ', 'Reporters Without Borders'), 156, 180, 160),
+          (('Demokratiya indeksi', 'Индекс демократии', 'Democracy Index'), ('The Economist Intelligence Unit', 'The Economist Intelligence Unit',
+                                                                             'The Economist Intelligence Unit'), 157, 165, None)],
+    title=('O\'zbekiston xalqaro reytinglarda', 'Узбекистан в международных рейтингах', 'Uzbekistan in world rankings'),
+    sub=('Chapda - eng yaxshi o\'rin; nuqta - O\'zbekiston (ma\'ruza vaqtidagi holat)', 'Слева — лучшее место; точка — Узбекистан (на время лекции)',
+         'Left is the best place; the dot is Uzbekistan (when the lecture was written)'),
+    src=S9)
+
+Y9Q = dict(
+    rows=[(('5.02.2018', '5.02.2018', '5.02.2018'), ('"Biznes yuritish" reytingi bo\'yicha qaror', 'Постановление о рейтинге Doing Business', 'Resolution on the Doing Business ranking'),
+           ('maqsad: 2022 yilgacha birinchi 20 talik', 'цель: к 2022 году войти в первую двадцатку', 'aim: the top 20 by 2022'), 0),
+          (('13.07.2018', '13.07.2018', '13.07.2018'), ('Yana bir "Biznes yuritish" qarori', 'Ещё одно постановление о Doing Business', 'A second Doing Business resolution'),
+           ('Loyiha boshqaruvi agentligi reytinglarni o\'rganadi', 'Агентство управления проектами изучает рейтинги', 'the Project Management Agency studies the rankings'), 0),
+          (('25.02.2019', '25.02.2019', '25.02.2019'), ('Xalqaro reyting va indekslar haqida qaror', 'Постановление о международных рейтингах и индексах', 'Resolution on world rankings and indices'),
+           ('monitoring tizimi, "sirli mijoz", yagona portal', 'система мониторинга, «тайный клиент», единый портал', 'a monitoring system, "mystery shopper", one portal'), 1),
+          (('8.10.2019', '8.10.2019', '8.10.2019'), ('Oliy ta\'limning 2030 yilgacha konsepsiyasi', 'Концепция высшего образования до 2030 года', 'Higher education concept to 2030'),
+           ('10 OTM - dunyoning 1000 taligida', '10 вузов — в мировой тысяче', '10 universities in the world top 1,000'), 2),
+          (('2.11.2019', '2.11.2019', '2.11.2019'), ('PQ-4502: huquqiy monitoring', 'ПП-4502: правовой мониторинг', 'PQ-4502: legal monitoring'), None, 1),
+          (('19.05.2020', '19.05.2020', '19.05.2020'), ('Adliya organlari haqida farmon', 'Указ об органах юстиции', 'Decree on the justice bodies'),
+           ('reytingga to\'siq huquqiy omillarni o\'rganish', 'изучать правовые помехи рейтингам', 'study the legal obstacles to the rankings'), 1)],
+    keys=[('biznes', 'бизнес', 'business'), ('boshqaruv va huquq', 'управление и право', 'government and law'), ('ta\'lim', 'образование', 'education')],
+    title=('Reytinglar bo\'yicha hujjatlar', 'Документы о рейтингах', 'The rankings documents'), src=S9)
+
+Y9H = dict(
+    centre=('Reytinglar', 'Рейтинги', 'Rankings'),
+    left=(('Iqtisodiyot', 'Экономика', 'Economy'),
+          [(('Global raqobatbardoshlik', 'Глобальная конкурентоспособность', 'Global Competitiveness'), ('Jahon iqtisodiy forumi', 'Всемирный экономический форум', 'World Economic Forum')),
+           (('Biznes yuritish', 'Ведение бизнеса', 'Doing Business'), ('Jahon banki (2021 yilda to\'xtatilgan)', 'Всемирный банк (прекращён в 2021)', 'World Bank (stopped in 2021)')),
+           (('Iqtisodiy erkinlik', 'Экономическая свобода', 'Economic Freedom'), ('Heritage Foundation', 'Heritage Foundation', 'Heritage Foundation')),
+           (('Global innovatsiyalar', 'Глобальный индекс инноваций', 'Global Innovation'), ('Butunjahon intellektual mulk tashkiloti', 'ВОИС', 'WIPO')),
+           (('Suveren kredit reytingi', 'Суверенный кредитный рейтинг', 'Sovereign credit rating'), ('S&P, Moody\'s, Fitch', 'S&P, Moody\'s, Fitch', 'S&P, Moody\'s, Fitch'))]),
+    right=(('Jamiyat va boshqaruv', 'Общество и управление', 'Society and government'),
+           [(('Inson taraqqiyoti', 'Человеческое развитие', 'Human Development'), ('BMT Taraqqiyot dasturi', 'ПРООН', 'UNDP')),
+            (('Korrupsiyani idrok etish', 'Восприятие коррупции', 'Corruption Perceptions'), ('Transparency International', 'Transparency International', 'Transparency International')),
+            (('Huquq ustuvorligi', 'Верховенство права', 'Rule of Law'), ('World Justice Project', 'World Justice Project', 'World Justice Project')),
+            (('Matbuot erkinligi', 'Свобода прессы', 'Press Freedom'), ('Chegarasiz reportyorlar', 'Репортёры без границ', 'Reporters Without Borders')),
+            (('Demokratiya indeksi', 'Индекс демократии', 'Democracy Index'), ('Economist Intelligence Unit', 'Economist Intelligence Unit', 'Economist Intelligence Unit'))]),
+    title=('Qaysi reytinglar muhim', 'Какие рейтинги важны', 'Which rankings matter'),
+    src=('Manba: YOT 9-ma\'ruzasi; tuzuvchilar - indekslarning o\'z saytlari', 'Источник: лекция 9; составители — сайты самих индексов',
+         'Source: lecture 9; publishers from the indices\' own sites'))
+
+
 # YOT lecture 8: Uzbekistan's road into the world community (the lecture's dates).
 S8 = ('Manba: YOT 8-ma\'ruzasi', 'Источник: лекция 8', 'Source: lecture 8')
 Y8 = dict(
@@ -671,6 +720,41 @@ G13 = dict(
          'Source: lecture 13 (Centre for Economic Research and Reforms)'))
 
 
+def ranks(c, lang, path, W=1000, S=2):
+    """Places in world rankings: for each index a track from first place (left) to last, a dot at the country's place, and a hollow
+    dot with an arrow from an earlier place when the source gives one. Lower is better, so the track, not a bar, carries the value."""
+    i = ('uz', 'ru', 'en').index(lang)
+    rows = c['rows']; T, rh = 112, 92; H = T + len(rows) * rh + 50
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fn, fp, fv, fs = f('SemiBold', 30), f('SemiBold', 20), f('Regular', 17), f('SemiBold', 19), f('Regular', 17)
+    d.text((40 * S, 24 * S), c['title'][i], font=ft, fill=INK)
+    d.text((40 * S, 66 * S), c['sub'][i], font=fp, fill=INK2)
+    place = {'uz': lambda r, t: f"{r}-o'rin / {t}", 'ru': lambda r, t: f'{r}-е место из {t}', 'en': lambda r, t: f'{r} of {t}'}[lang]
+    was = {'uz': "oldin {}", 'ru': 'было {}', 'en': 'was {}'}[lang]
+    x0, x1 = 40, W - 40
+    for k, (nm, pub, r, tot, prev) in enumerate(rows):
+        y = T + k * rh
+        d.text((x0 * S, y * S), nm[i], font=fn, fill=INK)
+        d.text(((x0 + d.textlength(nm[i], font=fn) / S + 10) * S, (y + 2) * S), pub[i], font=fp, fill=INK2)
+        v = place(r, tot) + (f'  ({was.format(prev)})' if prev else '')
+        d.text(((x1 - d.textlength(v, font=fv) / S) * S, y * S), v, font=fv, fill=INK)
+        ty = y + 50; X = lambda q: x0 + (x1 - x0) * (q - 1) / (tot - 1)
+        d.rounded_rectangle((x0 * S, (ty - 3) * S, x1 * S, (ty + 3) * S), 3 * S, fill=GRID)
+        d.text((x0 * S, (ty + 9) * S), '1', font=fs, fill=INK2)
+        d.text(((x1 - d.textlength(str(tot), font=fs) / S) * S, (ty + 9) * S), str(tot), font=fs, fill=INK2)
+        if prev:
+            px = X(prev); d.ellipse(((px - 8) * S, (ty - 8) * S, (px + 8) * S, (ty + 8) * S), outline=INK2, width=2 * S, fill=BG)
+            a, b = (px + (10 if r > prev else -10)), X(r) + (-13 if r > prev else 13)
+            if abs(b - a) > 6:
+                d.line((a * S, ty * S, b * S, ty * S), fill=INK2, width=2 * S)
+                sgn = 1 if b > a else -1
+                d.polygon([(b * S, ty * S), ((b - sgn * 8) * S, (ty - 5) * S), ((b - sgn * 8) * S, (ty + 5) * S)], fill=INK2)
+        cx = X(r); d.ellipse(((cx - 10) * S, (ty - 10) * S, (cx + 10) * S, (ty + 10) * S), fill=SERIES[0], outline=BG, width=2 * S)
+    d.text((40 * S, (H - 32) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
 def bars(c, lang, path, W=1000, H=480, S=2):
     i = ('uz', 'ru', 'en').index(lang)
     im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
@@ -731,6 +815,9 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y8_diplomat_{g}.webp'); bars(Y8D, g, p, H=470); print(p)
         p = os.path.join(OUT, f'y8_qoshma_{g}.webp'); bars(Y8Q, g, p, H=470); print(p)
         p = os.path.join(OUT, f'y8_eron_{g}.webp'); bars(Y8E, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y9_reyting_{g}.webp'); ranks(Y9R, g, p); print(p)
+        p = os.path.join(OUT, f'y9_qaror_{g}.webp'); ladder(Y9Q, g, p); print(p)
+        p = os.path.join(OUT, f'y9_indeks_{g}.webp'); hub(Y9H, g, p, H=600); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
