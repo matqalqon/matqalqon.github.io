@@ -558,3 +558,9 @@ The constraints behind most choices:
   floor, no pad); a copy in each page (eight copies to keep in step).
 - **Expected result:** the same smooth movement on maths, history, physics, the biology pages and the PC builder, by keyboard, mouse or
   finger; slide arrows still turn slides when the pointer is not over a 3D view.
+
+## History theory pictures: WebP files read by the build itself (2026-12-28)
+- **What:** the theory slides of History show pictures from the teacher's presentations (`app/history/theory_img/*.webp`). The build reads each one's width and height from its WebP header (`_webp_size` in `build/build_site.py`, about ten lines), puts the aspect ratio on the `<img>`, and copies the folder to `dist/hist/th/`.
+- **Why:** with the size known in advance the page can tell, before the picture loads, whether a slide fits the projector screen, and shrink the text or the picture until it does. Reading the header needs no library, so CI installs nothing new.
+- **Alternatives:** Pillow in the build (it is not in `requirements.txt`, and adding it only for a size would be a heavier dependency); sizes typed by hand into `IMG(...)` (they would drift when a picture is replaced); no sizes (the slides would jump and overflow while pictures load).
+- **Expected result:** every theory page of Globallashuv 1–5 fits a 1280×720 projector in uz, ru and en, with its picture beside the text (under it on a phone), and the build fails if a picture is missing or a block lacks a language.

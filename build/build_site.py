@@ -256,8 +256,24 @@ def _hsc(sc):
     for st in sc.get('st', []): nm.update(st.pop('names', None) or {})
     if nm: sc['names'] = nm
     return sc
+_THI = os.path.join(APP, 'history', 'theory_img')
+def _webp_size(path):   # width, height of a WebP file from its header (VP8, VP8L or VP8X), so the build needs no image library
+    d = open(path, 'rb').read(30)
+    assert d[:4] == b'RIFF' and d[8:12] == b'WEBP', path
+    c = d[12:16]
+    if c == b'VP8 ': return int.from_bytes(d[26:28], 'little') & 0x3fff, int.from_bytes(d[28:30], 'little') & 0x3fff
+    if c == b'VP8L':
+        v = int.from_bytes(d[21:25], 'little'); return (v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1
+    if c == b'VP8X': return int.from_bytes(d[24:27], 'little') + 1, int.from_bytes(d[27:30], 'little') + 1
+    raise ValueError(path)
+def _hth(b):   # a theory block: [title, text] or [title, text, {k, cap, a}] with the picture's aspect (width / height)
+    for t in (b[0], b[1]) + ((b[2]['cap'],) if len(b) > 2 else ()):   # three languages, none empty (CLAUDE.md rule 2)
+        assert len(t) == 3 and all(isinstance(x, str) and x.strip() for x in t), ('history theory text needs uz, ru, en', b[0])
+    if len(b) < 3: return [ml(b[0]), ml(b[1])]
+    w, h = _webp_size(os.path.join(_THI, b[2]['k'] + '.webp'))
+    return [ml(b[0]), ml(b[1]), dict(k=b[2]['k'], cap=ml(b[2]['cap']), a=round(w / h, 3), w=w)]
 def _htopic(x):
-    return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[[ml(h), ml(p)] for h, p in x['th']],
+    return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[_hth(b) for b in x['th']],
                 sc=[_hsc(s) for s in (x['sc'] if isinstance(x['sc'], list) else [x['sc']])], quiz=[_hj(q) for q in x['quiz']])
 _CN = {'QAT': ('Qatar', 'Катар', 'Qatar'), 'KWT': ('Quvayt', 'Кувейт', 'Kuwait'), 'OMN': ('Ummon', 'Оман', 'Oman'), 'BHR': ('Bahrayn', 'Бахрейн', 'Bahrain'), 'JOR': ('Iordaniya', 'Иордания', 'Jordan'), 'CHE': ('Shveytsariya', 'Швейцария', 'Switzerland'), 'CZE': ('Chexiya', 'Чехия', 'Czechia'), 'SWE': ('Shvetsiya', 'Швеция', 'Sweden'), 'NOR': ('Norvegiya', 'Норвегия', 'Norway'), 'FIN': ('Finlandiya', 'Финляндия', 'Finland'), 'DNK': ('Daniya', 'Дания', 'Denmark'), 'PRT': ('Portugaliya', 'Португалия', 'Portugal'), 'UKR': ('Ukraina', 'Украина', 'Ukraine'), 'BLR': ('Belarus', 'Беларусь', 'Belarus'), 'ROU': ('Ruminiya', 'Румыния', 'Romania'), 'BGR': ('Bolgariya', 'Болгария', 'Bulgaria'), 'LVA': ('Latviya', 'Латвия', 'Latvia'), 'LTU': ('Litva', 'Литва', 'Lithuania'), 'EST': ('Estoniya', 'Эстония', 'Estonia'), 'THA': ('Tailand', 'Таиланд', 'Thailand'), 'ISR': ('Isroil', 'Израиль', 'Israel'), 'ARG': ('Argentina', 'Аргентина', 'Argentina'), 'MEX': ('Meksika', 'Мексика', 'Mexico'), 'EGY': ('Misr', 'Египет', 'Egypt'), 'NZL': ('Yangi Zelandiya', 'Новая Зеландия', 'New Zealand'), 'CAN': ('Kanada', 'Канада', 'Canada'), 'BRA': ('Braziliya', 'Бразилия', 'Brazil'), 'ZAF': ('Janubiy Afrika Respublikasi', 'ЮАР', 'South Africa'), 'NGA': ('Nigeriya', 'Нигерия', 'Nigeria'), 'LBY': ('Liviya', 'Ливия', 'Libya'), 'DZA': ('Jazoir', 'Алжир', 'Algeria'), 'TUN': ('Tunis', 'Тунис', 'Tunisia'), 'MAR': ('Marokash', 'Марокко', 'Morocco'), 'AFG': ("Afg'oniston", 'Афганистан', 'Afghanistan'), 'AUS': ('Avstraliya', 'Австралия', 'Australia'), 'AUT': ('Avstriya', 'Австрия', 'Austria'),
        'AZE': ('Ozarbayjon', 'Азербайджан', 'Azerbaijan'), 'BEL': ('Belgiya', 'Бельгия', 'Belgium'), 'CHN': ('Xitoy', 'Китай', 'China'), 'DEU': ('Germaniya', 'Германия', 'Germany'),
@@ -274,6 +290,7 @@ hist = dict(geo=dict(json.load(open(os.path.join(ROOT, 'content', 'history', 'ge
                      dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
 # real 3D models for the History scenes (Sketchfab, CC BY 4.0; app/history/models/LICENSE.md), loaded per scene as hist/m/<name>.js
 shutil.copytree(os.path.join(APP, 'history', 'models'), os.path.join(DIST, 'hist', 'm'), dirs_exist_ok=True)
+shutil.copytree(_THI, os.path.join(DIST, 'hist', 'th'), dirs_exist_ok=True)   # the theory's pictures (the teacher's presentations)
 w = open(os.path.join(APP, 'history', 'history.html')).read()
 w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read() + open(os.path.join(APP, 'history', 'hist_styles2.js')).read()).replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))

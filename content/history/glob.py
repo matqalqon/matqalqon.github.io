@@ -2106,3 +2106,8 @@ STYLES = styles(TOPICS, {
     'glob10': ['summit', 'aral'],             'glob11': ['tiles', 'donut'],       'glob12': ['book', 'post', 'bridge'],
     'glob13': ['yurt', 'city', 'stones'],   'glob14': ['freight', 'tree'],        'glob15': ['amudarya', 'bars', 'pillars'],
 })
+
+# The long theory for an 80-minute class (owner, 2026-12-28): content/history/th/<id>.py replaces the short one where it exists.
+from content.history.th import load as _load_th
+for _t in TOPICS:
+    _t['th'] = _load_th(_t['id']) or _t['th']

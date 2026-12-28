@@ -25,6 +25,8 @@ M('2.5', hist=(uz, ru, en), uses=[(uz, ru, en) × 4], ex=[2 examples with chk])
 
 Topics are `T(id, ic, t, why, th, sc, quiz)`; scenes are `MAP`, `TL`, `SCH`, `BARS`, `PARL`, `BAT` (`base.py`). Each course ends with `STYLES = styles(TOPICS, {...})`, which gives each scene its look; a look (`kind:style`) may be used at most twice in a course. Quiz questions ask about events, causes and people, not dates (the teacher: students forget dates).
 
+A topic's full theory for an 80-minute class is `content/history/th/<id>.py`: `TH`, a list of blocks, `(L(title), L(text))` or `(L(title), L(text), IMG(k, L(caption)))`. It opens with the class plan (minutes for each question), follows the lecture and the teacher's presentation in order, and ends with review questions. In the text, a line break starts a paragraph and `• ` a list item. Where the presentation and the lecture disagree, or a fact comes from neither, the block says so (*o'qituvchi tekshirsin*, "teacher to check"; *Ma'ruzadan tashqari*, "beyond the lecture"). A picture is `app/history/theory_img/<k>.webp`; its caption begins *O'qituvchi taqdimotidan*. The build fails if a block lacks a language or a picture.
+
 Battle colours (`BATS` in `app/history/hist_stage.js`), what each army wore as the sources show it. Where a source is a secondary summary, it says so; the teacher may check them.
 
 | Army | In the animation | Source |

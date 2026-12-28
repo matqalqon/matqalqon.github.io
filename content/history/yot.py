@@ -2509,3 +2509,8 @@ STYLES = styles(TOPICS, {
     'yot7': ['stamps', 'medals'],        'yot8': ['globe', 'flags'],      'yot9': ['build', 'board'],
     'yot10': [None, None, None, None, 'gallery'], 'yot11': ['parch', 'chalk', 'scroll'], 'yot12': ['tree', 'helix'],
 })
+
+# The long theory for an 80-minute class (owner, 2026-12-28): content/history/th/<id>.py replaces the short one where it exists.
+from content.history.th import load as _load_th
+for _t in TOPICS:
+    _t['th'] = _load_th(_t['id']) or _t['th']
