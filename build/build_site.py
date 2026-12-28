@@ -39,7 +39,7 @@ for t in TOPICS:
         t=ml(t['t']), sub=ml(t['sub']), why=ml(t['why']), th=[ml(r) for r in t['th']],
         hist=ml(MORE[t['id']]['hist']), uses=[ml(u) for u in MORE[t['id']]['uses']],
         ex=[dict(q=ml(e['q']), s=[ml(x) for x in e['s']], a=ml(e['a']), sec=e.get('sec', '')) for e in t['ex'] + MORE[t['id']]['ex']],
-        gen=[dict(tp=g['tp'], k=g['k'], sec=g['sec'], q=ml(g['q']), **({'o': g['opts'], 'r': g['ans']} if g['k'] == 'mc' else {'v': g['v'], 'a': g['a']})) for g in GEN.get(t['id'], [])]))
+        gen=[dict(tp=g['tp'], k=g['k'], sec=g['sec'], q=ml(g['q']), h=ml(g['h']), s=g['s'], **({'o': g['opts'], 'r': g['ans']} if g['k'] == 'mc' else {'v': g['v'], 'a': g['a']})) for g in GEN.get(t['id'], [])]))
 chs = {k: dict(zip(L3, v)) for k, v in CH.items()}
 
 def body(path):
@@ -300,6 +300,9 @@ w = open(os.path.join(APP, 'history', 'history.html')).read()
 w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*HSTAGE*/', open(os.path.join(APP, 'history', 'hist_stage.js')).read().replace('/*HSTYLES*/', open(os.path.join(APP, 'history', 'hist_styles.js')).read() + open(os.path.join(APP, 'history', 'hist_styles2.js')).read()).replace('</', '<\\/'))
       .replace('/*HIST*/null', json.dumps(hist, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 w = w.replace('</title>', '</title>\n' + icon, 1)
+# movement on the theory pictures (app/web/picmotion.js): the History photographs pan and zoom slowly; ⏸ stops them
+_PM = open(os.path.join(APP, 'web', 'picmotion.js')).read()
+w = w.replace('</body>', '<script>' + _PM.replace('</', '<\\/') + '</script>\n</body>', 1)
 open(os.path.join(DIST, 'history.html'), 'w').write(w)
 print('built history.html', len(w), 'topics', sum(len(c['topics']) for c in hist['courses']))
 
@@ -353,9 +356,11 @@ if _PS2: _pcourses.append(dict(id='s2', ic='🔭', t=ml(("2-semestr: to'lqinlar,
 phys = dict(courses=_pcourses)
 _papps = ''.join(open(f).read() for f in sorted(glob.glob(os.path.join(APP, 'physics', 'apps_*.js'))))
 w = open(os.path.join(APP, 'physics', 'physics.html')).read()
-w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*PSTAGE*/', open(os.path.join(APP, 'physics', 'phys_stage.js')).read().replace('/*PAPPS*/', _papps).replace('</', '<\\/'))
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*PUNITS*/', open(os.path.join(APP, 'physics', 'units.js')).read().replace('</', '<\\/')).replace('/*PSTAGE*/', open(os.path.join(APP, 'physics', 'phys_stage.js')).read().replace('/*PAPPS*/', _papps).replace('</', '<\\/'))
       .replace('/*PHYS*/null', json.dumps(phys, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 w = w.replace('</title>', '</title>\n' + icon, 1)
+# movement on the theory pictures: what moves on each one is in app/physics/pic_spec.js
+w = w.replace('</body>', '<script>' + (_PM + open(os.path.join(APP, 'physics', 'pic_spec.js')).read()).replace('</', '<\\/') + '</script>\n</body>', 1)
 open(os.path.join(DIST, 'physics.html'), 'w').write(w)
 # real 3D models for the Physics desk (Sketchfab, CC BY 4.0; app/physics/models/LICENSE.md), loaded as phys/m/<name>.js
 shutil.copytree(os.path.join(APP, 'physics', 'models'), os.path.join(DIST, 'phys', 'm'), dirs_exist_ok=True)
@@ -401,6 +406,10 @@ guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().repla
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'nav3d.js')).read().replace('</', '<\\/') + '</script>'
 # taps beside small controls and long presses on touch boards (app/web/touch.js)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'touch.js')).read().replace('</', '<\\/') + '</script>'
+# every 3D view turns all the way round, over the top too (app/web/turn360.js)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'turn360.js')).read().replace('</', '<\\/') + '</script>'
+# the full-screen picture viewer: wheel, Ctrl and pinch zoom, drag to move (app/web/zoomview.js)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'zoomview.js')).read().replace('</', '<\\/') + '</script>'
 # and offline after one visit (app/web/offline.js + sw.js, Jira MAT-8)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'offline.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):
