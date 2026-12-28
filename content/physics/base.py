@@ -11,6 +11,12 @@ def L(uz, ru, en):
     return (uz, ru, en)
 
 
+def IMG(k, cap, wide=False):
+    """A picture beside a theory block: app/physics/theory_img/<k>.webp (from the teacher's presentations) and its caption
+    (uz, ru, en); wide: it spans the page with the text under it (a whole infographic slide)."""
+    return dict(k=k, cap=cap, wide=wide)
+
+
 def Q(q, a, ok, why):
     """A test question: q, answers a, ok = index of the right one, why = explanation."""
     return dict(q=q, a=a, ok=ok, why=why)

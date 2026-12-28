@@ -38,7 +38,7 @@ def walk(v, out):
     if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): out.extend(v)
     elif isinstance(v, str): out.append(v)
     elif isinstance(v, (list, tuple)): [walk(x, out) for x in v]
-    elif isinstance(v, dict): [walk(x, out) for k, x in v.items() if not callable(x)]
+    elif isinstance(v, dict): [walk(x, out) for k, x in v.items() if not callable(x) and not (k == 'k' and 'cap' in v)]   # a picture's file key is not text
 
 n_ex = n_tp = 0
 for sem, mod in (('s1', S1), ('s2', S2)):
@@ -48,7 +48,9 @@ for sem, mod in (('s1', S1), ('s2', S2)):
     for t in mod.TOPICS:
         n_tp += 1; tid = sem + ' ' + t['id']
         check(f'{tid}: title and why in three languages', tri(t['t']) and tri(t['why']))
-        check(f'{tid}: every theory slide has a title and text in three languages', all(tri(a) and tri(b) for a, b in t['th']))
+        check(f'{tid}: every theory slide has a title and text in three languages', all(tri(x[0]) and tri(x[1]) for x in t['th']))
+        pics = [x[2] for x in t['th'] if len(x) > 2]   # pictures from the teacher's presentations (80-minute theory)
+        check(f'{tid}: every theory picture exists and has a caption in three languages', all(tri(g['cap']) and os.path.exists(os.path.join(ROOT, 'app', 'physics', 'theory_img', g['k'] + '.webp')) for g in pics))
         for i, e in enumerate(t['ex']):
             n_ex += 1
             try: ok = e['chk']() is True
