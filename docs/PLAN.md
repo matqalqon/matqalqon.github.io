@@ -466,6 +466,7 @@ YOT:
 ### Jira (2026-12-27): the owner's backlog is now in Jira (matqalqon.atlassian.net, project MAT); work is taken from the tickets
 - [x] MAT-1 Finish student accounts: every acceptance criterion checked. `tests/check_accounts.py` now also signs a student up,
   in, out and in again on a phone screen (section 9: through the welcome screen, Google, and the phone's own settings button).
+- [x] MAT-3 Live teacher locks: besides the live channel (Supabase Realtime), every page reads its class's open topics again every 6 s while it is shown, and at once when the phone wakes, the tab comes back or the network returns, so a lock reaches a phone within 10 s even when the live message was lost. `tests/check_accounts.py` checks it with a change that sends no live message.
 
 ### Work queue (2026-12-27, history views stay in their world; arrows on phones only)
 - [x] "Don't show the edge and those white areas from the animation in all topics. It is too far away and those borders should not

@@ -10,6 +10,8 @@ const notify = (table, row) => setTimeout(() => chans.forEach(([t, c]) => t === 
 window.__mockPush = row => { store(s => Object.assign(s.cfg, row)); notify('site_config', load().cfg); };
 // pages can't share in-memory channels: a test calls __mockPushClass(id, patch) to stand in for another browser's change
 window.__mockPushClass = (id, row) => { let c; store(s => { c = s.classes.find(x => x.id === id); Object.assign(c, row); }); notify('classes', c); };
+// a change whose live message never arrives (a phone that lost the channel): only the 6-second check can bring it
+window.__mockSetClass = (id, row) => store(s => Object.assign(s.classes.find(x => x.id === id), row));
 const me = s => s.session && s.profiles.find(p => p.id === s.session.user.id);
 const staff = s => { const p = me(s); return p && (p.role === 'teacher' || p.role === 'admin'); };
 const rows = (s, table) => table === 'site_config' ? [s.cfg] : s[table];

@@ -177,6 +177,26 @@ function watchClass() {
     if (Array.isArray(d.open) && !LOCK.saving && !LOCK.pending) { lockSet(d.open); taughtSet(d.taught); }
   }).subscribe();
 }
+// MAT-3: a phone can lose the live channel without a sign (asleep, a new network), so every 6 s while the page is
+// shown, and at once when it comes back, the open topics are read again; a change shows within 10 s without a reload
+const LIVE = { last: '', t: 0 };
+async function pollLocks() {
+  if (!ACC.sb || document.hidden || LOCK.saving || LOCK.pending) return;
+  const r = ACC.cls ? await ACC.sb.from('classes').select('id,open,taught').eq('id', ACC.cls.id).maybeSingle()
+                    : await ACC.sb.from('site_config').select('*').eq('id', 1).maybeSingle();
+  const d = r && !r.error && r.data; if (!d || !Array.isArray(d.open) || LOCK.saving || LOCK.pending) return;
+  const k = JSON.stringify([d.open, d.taught || null]); if (k === LIVE.last) return; LIVE.last = k;
+  if (ACC.cls) { if (!ACC.cls || d.id !== ACC.cls.id) return; Object.assign(ACC.cls, d); } else { ACC.cfg = Object.assign({}, ACC.cfg, d); gate(); }
+  if (JSON.stringify([...LOCK.open].sort()) !== JSON.stringify([...d.open].sort())) lockSet(d.open);
+  if (Array.isArray(d.taught) && JSON.stringify([...(LOCK.taught || [])].sort()) !== JSON.stringify([...d.taught].sort())) taughtSet(d.taught);
+}
+function watchLocks() {
+  if (LIVE.t) return;
+  const go = () => pollLocks().catch(() => {});
+  LIVE.t = setInterval(go, 6000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) go(); });
+  window.addEventListener('online', go); window.addEventListener('focus', go);
+}
 // a join link (…#join): opens the join box; a signed-out visitor signs in first and comes back to it
 async function pendingJoin() {
   let want = /^#join\b/.test(location.hash);
@@ -237,7 +257,7 @@ async function accountLocks() {
       ACC.sb.rpc('touch_last_seen').then(() => {}, () => {});
       if (ACC.prof && ACC.prof.role !== 'blocked') await loadClasses().catch(() => {});
     } else if (location.protocol !== 'file:' && autoSignIn()) { location.replace('login.html?go=google&next=' + (location.hash.startsWith('#join') ? 'join' : 'home')); return false; }   // the session ran out: this browser's Google account signs back in
-    applyLocks(); watchClass();
+    applyLocks(); watchClass(); watchLocks();
     // a teacher of the active class is in teacher mode from the start (unless they turned it off by hand)
     if (canTeach() && localStorage.getItem('matqalqon-teacher') !== '0') { LOCK.teacher = true; renderList(); lockView(); }
     pendingJoin().catch(() => {});

@@ -237,6 +237,9 @@ async def main():
         await q.click('#setX')
         await q.evaluate("__mockPushClass('c1', {open:['1.1','2.1','2.2','4.1','4.2']})"); await q.wait_for_timeout(300)
         check('class: the teacher\'s change reaches the student live', await q.locator('.ti.locked').count() == 27)
+        await q.evaluate("__mockSetClass('c1', {open:['1.1','2.1','2.2','4.1','4.2','5.1']})"); await q.wait_for_timeout(9000)
+        check('class: a change whose live message was lost shows within 10 s (MAT-3)', await q.locator('.ti.locked').count() == 26, str(await q.locator('.ti.locked').count()))
+        await q.evaluate("__mockPushClass('c1', {open:['1.1','2.1','2.2','4.1','4.2']})"); await q.wait_for_timeout(300)
         await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(700)
         check('class page refuses a student', 'teachers of this class' in await q.inner_text('#main'))
         # the class page: the teacher sees only the class, opens topics for it, removes a student

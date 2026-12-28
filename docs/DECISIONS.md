@@ -570,3 +570,9 @@ The constraints behind most choices:
 - **Why:** the owner wants pictures, not dry text, and topics 7–15 have no presentations; a chart of the lecture's own numbers is a picture that is true. Words on a chart must be in the reader's language, so each language gets its own file. Pillow runs only in the tool, on the developer's machine; the build only copies the files, so CI installs nothing.
 - **Alternatives:** charts drawn live in the page (SVG or the 3D stage: the theory slides measure their pictures before they load, and the animations already have their own charts); one picture with three languages on it (cramped and hard to read on a projector); photographs from the web (licences to check, and they would not show the figures).
 - **Expected result:** every chart reads at 1280×720 in uz, ru and en without labels touching, and each theory page with a chart still fits the screen.
+
+## Live locks: the live channel plus a 6-second check (2026-12-28, Jira MAT-3)
+- **What:** `app/account.js` keeps the Supabase Realtime subscription to the class (or `site_config`) and also reads the row again every 6 s while the page is visible, and at once on `visibilitychange`, `focus` and `online`.
+- **Why:** the ticket asks that a lock reaches a student's phone within 10 s without a reload. A phone that sleeps or changes networks can drop the websocket without an error, and then no live message arrives; the check needs no new service.
+- **Alternatives:** Realtime alone (fails silently on phones); re-subscribing on channel errors only (does not catch a socket that looks open); a push notification (needs permission and is slower).
+- **Expected result:** one small query per student every 6 s during a class (a few hundred a minute for a full group, far under the free plan's limits), and every phone shows the teacher's lock within 10 s.
