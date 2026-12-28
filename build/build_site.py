@@ -270,8 +270,11 @@ def _hth(b):   # a theory block: [title, text] or [title, text, {k, cap, a}] wit
     for t in (b[0], b[1]) + ((b[2]['cap'],) if len(b) > 2 else ()):   # three languages, none empty (CLAUDE.md rule 2)
         assert len(t) == 3 and all(isinstance(x, str) and x.strip() for x in t), ('history theory text needs uz, ru, en', b[0])
     if len(b) < 3: return [ml(b[0]), ml(b[1])]
-    w, h = _webp_size(os.path.join(_THI, b[2]['k'] + '.webp'))
-    return [ml(b[0]), ml(b[1]), dict(k=b[2]['k'], cap=ml(b[2]['cap']), a=round(w / h, 3), w=w)]
+    k, pl = b[2]['k'], b[2].get('l')
+    sz = {_webp_size(os.path.join(_THI, f'{k}_{g}.webp' if pl else k + '.webp')) for g in L3}
+    assert len(sz) == 1, ('a picture has the same size in every language', k)
+    w, h = sz.pop()
+    return [ml(b[0]), ml(b[1]), dict(k=k, cap=ml(b[2]['cap']), a=round(w / h, 3), w=w, **({'l': 1} if pl else {}))]
 def _htopic(x):
     return dict(id=x['id'], ic=x['ic'], t=ml(x['t']), why=ml(x['why']), th=[_hth(b) for b in x['th']],
                 sc=[_hsc(s) for s in (x['sc'] if isinstance(x['sc'], list) else [x['sc']])], quiz=[_hj(q) for q in x['quiz']])

@@ -1,6 +1,7 @@
 # tools/ — assets made by hand
 
 `history/geo.py` makes `content/history/geo.json` (the History maps) from Natural Earth files; run once, the output is committed.
+`history/charts.py` draws the charts of the History theory slides (`app/history/theory_img/g8_savdo_uz.webp` and the rest, one per language) from the lectures' figures with Pillow and the Inter font; run it after changing a figure, the output is committed.
 `history/era.py` makes `content/history/geo_era.json` (the borders of past years) from CShapes 2.0 (`cshapes_2_gw.topojson` from the R package `cshapes`); run once, the output is committed.
 
 `history/tashkent.py` makes `app/history/models/tashkent.js` (the real Tashkent of topic yot.5): a Sentinel-2 image read from the public

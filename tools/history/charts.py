@@ -1,0 +1,267 @@
+"""Charts for the History theory slides, drawn from the lectures' own tables (one WebP per language).
+
+    python3 tools/history/charts.py      # -> app/history/theory_img/<name>_<uz|ru|en>.webp
+
+Static pictures, so no hover layer: each line is named at its end (with its last value) and in a legend row,
+the axes carry the numbers. Colours: the first four categorical slots of the dataviz default palette
+(validated on a light surface). Needs Pillow and the Inter font (both used by the other tools here).
+"""
+import os
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, 'app', 'history', 'theory_img')
+FONT = '/usr/share/fonts/opentype/inter/Inter-%s.otf'
+SERIES = ['#257de0', '#f47230', '#00b894', '#f2a600']
+INK, INK2, GRID, BG = '#1f1f1f', '#6b6b6b', '#e4e4e4', '#ffffff'
+
+# Lecture 8 (Globallashuv), table 1: Uzbekistan's trade with each neighbour, million US dollars.
+# Source named in the lecture: State Statistics Committee of Uzbekistan, siat.stat.uz.
+G8 = dict(
+    years=list(range(2015, 2025)),
+    series=[(('Qozog\'iston', 'Казахстан', 'Kazakhstan'), [2697, 1899, 2056, 2920, 3335, 3006, 3921, 4651, 4399, 4278]),
+            (('Turkmaniston', 'Туркменистан', 'Turkmenistan'), [320, 209, 178, 303, 554, 538, 902, 929, 1096, 1148]),
+            (('Qirg\'iziston', 'Кыргызстан', 'Kyrgyzstan'), [136, 167, 254, 403, 820, 907, 955, 1263, 968, 846]),
+            (('Tojikiston', 'Таджикистан', 'Tajikistan'), [167, 197, 238, 391, 481, 493, 606, 677, 761, 702])],
+    title=('O\'zbekistonning qo\'shnilar bilan savdosi, mln dollar', 'Торговля Узбекистана с соседями, млн долларов',
+           'Uzbekistan\'s trade with its neighbours, million dollars'),
+    src=('Manba: ma\'ruza, O\'zbekiston Davlat statistika qo\'mitasi', 'Источник: лекция, Госкомстат Узбекистана',
+         'Source: the lecture, State Statistics Committee of Uzbekistan'),
+    ymax=5000, step=1000)
+
+
+def line_chart(c, lang, path, W=1000, H=600, S=2):
+    i = ('uz', 'ru', 'en').index(lang)
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fl, fa, fs = f('SemiBold', 30), f('Medium', 23), f('Regular', 21), f('Regular', 18)
+    L, R, T, B = 86, 256, 128, 76                      # plot margins (right side holds the end labels)
+    x0, x1, y0, y1 = L * S, (W - R) * S, (H - B) * S, T * S
+    xs = lambda k: x0 + (x1 - x0) * k / (len(c['years']) - 1)
+    ys = lambda v: y0 - (y0 - y1) * v / c['ymax']
+    d.text((L * S, 26 * S), c['title'][i], font=ft, fill=INK)
+    lx = L * S                                          # legend row
+    for (nm, _), col in zip(c['series'], SERIES):
+        d.rounded_rectangle((lx, 82 * S, lx + 22 * S, 90 * S), 4 * S, fill=col)
+        d.text((lx + 30 * S, 72 * S), nm[i], font=fa, fill=INK)
+        lx += 30 * S + d.textlength(nm[i], font=fa) + 26 * S
+    for v in range(0, c['ymax'] + 1, c['step']):         # recessive grid and axis
+        y = ys(v); d.line((x0, y, x1, y), fill=GRID if v else INK2, width=S)
+        t = f'{v:,}'.replace(',', ' ' if lang != 'en' else ',')
+        d.text((x0 - 12 * S - d.textlength(t, font=fa), y - 11 * S), t, font=fa, fill=INK2)
+    for k, yr in enumerate(c['years']):
+        t = str(yr); d.text((xs(k) - d.textlength(t, font=fa) / 2, y0 + 10 * S), t, font=fa, fill=INK2)
+    ends = []
+    for (nm, vals), col in zip(c['series'], SERIES):     # 2 px lines, 8 px markers with a surface ring
+        pts = [(xs(k), ys(v)) for k, v in enumerate(vals)]
+        d.line(pts, fill=col, width=3 * S, joint='curve')
+        for x, y in pts:
+            d.ellipse((x - 6 * S, y - 6 * S, x + 6 * S, y + 6 * S), fill=BG)
+            d.ellipse((x - 4 * S, y - 4 * S, x + 4 * S, y + 4 * S), fill=col)
+        ends.append([pts[-1][1], nm[i], vals[-1], col])
+    ends.sort(key=lambda e: e[0])                       # end labels, pushed apart so none overlap
+    gap = 28 * S
+    for a, b in zip(ends, ends[1:]):
+        if b[0] - a[0] < gap: b[0] = a[0] + gap
+    for y, nm, v, col in ends:
+        t = f'{nm} {v:,}'.replace(',', ' ' if lang != 'en' else ',')
+        d.text((x1 + 14 * S, y - 14 * S), t, font=fl, fill=INK)
+    d.text((L * S, (H - 30) * S), c['src'][i], font=fs, fill=INK2)
+    im = im.resize((W, H), Image.LANCZOS)
+    im.save(path, 'WEBP', quality=90, method=6)
+
+
+# Lecture 9 (Globallashuv): the stages of cooperation as three researchers count them (years as decimals: 1990.5 = July 1990).
+# Tolipov's stage 1 starts in July 1990 in the lecture, which elsewhere dates the Almaty meeting June 1990 (teacher to check).
+# Vardomskiy studied 1992-2002 and the whole former USSR; his fifth stage is drawn to 2002, the end of his study.
+G9 = dict(
+    x0=1990, x1=2026, tick=5,
+    rows=[(('F. Tolipov', 'Ф. Толипов', 'F. Tolipov'), [(1990.5, 1993.4), (1993.5, 1996), (1996, 2001.7), (2001.7, 2005)]),
+          (('L. Vardomskiy', 'Л. Вардомский', 'L. Vardomsky'), [(1992, 1993.5), (1993.5, 1995), (1995, 1997), (1997, 1999.8), (1999.8, 2002)]),
+          (('Ma\'ruza', 'Лекция', 'The lecture'), [(1991, 2001), (2001, 2017), (2017, 2026)])],
+    title=('Mintaqaviy hamkorlik bosqichlari: uch xil hisob', 'Этапы регионального сотрудничества: три подсчёта',
+           'Stages of regional cooperation: three ways of counting'),
+    src=('Manba: 9-ma\'ruza. Raqam - bosqich tartibi', 'Источник: лекция 9. Цифра - номер этапа',
+         'Source: lecture 9. The number is the stage'))
+
+
+def timeline(c, lang, path, W=1000, H=440, S=2):
+    i = ('uz', 'ru', 'en').index(lang)
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fl, fa, fn, fs = f('SemiBold', 30), f('Medium', 23), f('Regular', 21), f('SemiBold', 22), f('Regular', 18)
+    L, R, T = 206, 40, 100
+    x0, x1 = L * S, (W - R) * S
+    xs = lambda y: x0 + (x1 - x0) * (y - c['x0']) / (c['x1'] - c['x0'])
+    d.text((40 * S, 26 * S), c['title'][i], font=ft, fill=INK)
+    rh, gap = 56, 26
+    yb = T + len(c['rows']) * (rh + gap)
+    for y in range(c['x0'], c['x1'] + 1, c['tick']):        # recessive year grid
+        x = xs(y); d.line((x, T * S, x, yb * S), fill=GRID, width=S)
+        d.text((x - d.textlength(str(y), font=fa) / 2, (yb + 6) * S), str(y), font=fa, fill=INK2)
+    for r, ((nm, segs), col) in enumerate(zip(c['rows'], SERIES)):
+        top = (T + r * (rh + gap)) * S; bot = top + rh * S
+        d.text((40 * S, top + (rh * S - 24 * S) / 2), nm[i], font=fl, fill=INK)
+        tint = tuple(int(int(col[k:k + 2], 16) * .35 + 255 * .65) for k in (1, 3, 5))
+        for n, (a, b) in enumerate(segs, 1):                  # 2 px surface gap between segments
+            xa, xb = xs(a) + S, xs(b) - S
+            d.rounded_rectangle((xa, top, xb, bot), 4 * S, fill=tint)
+            d.rectangle((xa, top, xa + 4 * S, bot), fill=col)
+            t = str(n); d.text(((xa + xb) / 2 - d.textlength(t, font=fn) / 2 + 2 * S, top + (rh * S - 24 * S) / 2), t, font=fn, fill=INK)
+    d.text((40 * S, (H - 30) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+# Lecture 10 (Globallashuv): which Central Asian state belongs to which organisation, as of 2025 (beyond the lecture, which names
+# only the gaps: Uzbekistan outside the EAEU and the CSTO, Tajikistan outside the Organization of Turkic States).
+# M member, A associate member (Turkmenistan in the CIS since 2005), O observer (Uzbekistan in the EAEU since 2020,
+# Turkmenistan in the OTS since 2021), '' not a member (Uzbekistan left the CSTO in 2012).
+G10 = dict(
+    cols=[('Qozog\'iston', 'Казахстан', 'Kazakhstan'), ('Qirg\'iziston', 'Кыргызстан', 'Kyrgyzstan'), ('Tojikiston', 'Таджикистан', 'Tajikistan'),
+          ('Turkmaniston', 'Туркменистан', 'Turkmenistan'), ('O\'zbekiston', 'Узбекистан', 'Uzbekistan')],
+    rows=[(('MDH', 'СНГ', 'CIS'), 'MMMAM'), (('ShHT', 'ШОС', 'SCO'), 'MMM M'), (('KXShT', 'ОДКБ', 'CSTO'), 'MMM  '),
+          (('YeOII', 'ЕАЭС', 'EAEU'), 'MM  O'), (('TDT', 'ОТГ', 'OTS'), 'MM OM'), (('IHT', 'ОИС', 'OIC'), 'MMMMM')],
+    keys={'M': ('a\'zo', 'член', 'member'), 'A': ('assotsiatsiyalangan a\'zo', 'ассоциированный член', 'associate member'),
+          'O': ('kuzatuvchi', 'наблюдатель', 'observer'), ' ': ('a\'zo emas', 'не член', 'not a member')},
+    title=('Kim qaysi tashkilotda (2025 yil)', 'Кто в какой организации (2025 год)', 'Who belongs where (2025)'),
+    src=('Tashkilotlarning rasmiy a\'zolar ro\'yxatlari asosida', 'По официальным спискам членов организаций',
+         'From the organisations\' official member lists'))
+
+
+def matrix(c, lang, path, W=1000, H=560, S=2):
+    i = ('uz', 'ru', 'en').index(lang)
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fl, fa, fs = f('SemiBold', 30), f('Medium', 23), f('Regular', 20), f('Regular', 18)
+    col = SERIES[0]
+    def mark(k, x, y, r=13):
+        r *= S
+        if k == 'M': d.ellipse((x - r, y - r, x + r, y + r), fill=col)
+        elif k in 'AO':
+            d.ellipse((x - r, y - r, x + r, y + r), outline=col, width=4 * S)
+            if k == 'A': d.ellipse((x - r * .35, y - r * .35, x + r * .35, y + r * .35), fill=col)
+        else: d.line((x - r * .6, y, x + r * .6, y), fill='#b5b5b5', width=3 * S)
+    d.text((40 * S, 24 * S), c['title'][i], font=ft, fill=INK)
+    lx = 40 * S                                         # legend: shape carries the status, not colour alone
+    for k in c['keys']:
+        mark(k, lx + 13 * S, 92 * S, 11); t = c['keys'][k][i]
+        d.text((lx + 32 * S, 80 * S), t, font=fa, fill=INK); lx += 32 * S + d.textlength(t, font=fa) + 30 * S
+    L, T, rh = c.get('L', 140), 150, 54
+    cw = (W - L - 30) / len(c['cols'])
+    for j, nm in enumerate(c['cols']):
+        t = nm[i]; x = (L + cw * j + cw / 2) * S; fh = f('Medium', c.get('hf', 20))
+        d.text((x - d.textlength(t, font=fh) / 2, (T + 2) * S), t, font=fh, fill=INK)
+    for r, (nm, v) in enumerate(c['rows']):
+        y = (T + 46 + r * rh) * S
+        if r % 2 == 0: d.rectangle((30 * S, y, (W - 30) * S, y + rh * S), fill='#f6f4ef')
+        d.text((40 * S, y + (rh * S - 26 * S) / 2), nm[i], font=fl, fill=INK)
+        for j, k in enumerate(v): mark(k, (L + cw * j + cw / 2) * S, y + rh * S / 2)
+    d.text((40 * S, (H - 32) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+# Lecture 14 (Globallashuv): what each OTS economy brings, as the lecture puts it (industrial cooperation and free trade).
+G14 = dict(
+    cols=[('Turkiya', 'Турция', 'Turkey'), ('Ozarbayjon', 'Азербайджан', 'Azerbaijan'), ('Qozog\'iston', 'Казахстан', 'Kazakhstan'),
+          ('Qirg\'iziston', 'Кыргызстан', 'Kyrgyzstan'), ('O\'zbekiston', 'Узбекистан', 'Uzbekistan')],
+    rows=[(('Yuqori texnologiya', 'Высокие технологии', 'High technology'), 'M    '),
+          (('Mashinasozlik', 'Машиностроение', 'Machine building'), 'M    '),
+          (('Xizmatlar', 'Услуги', 'Services'), 'M    '),
+          (('Energiya, neft-kimyo', 'Энергия, нефтехимия', 'Energy, petrochemicals'), ' MM  '),
+          (('Qishloq xo\'jaligi', 'Сельское хозяйство', 'Agriculture'), '   MM'),
+          (('Yengil sanoat', 'Лёгкая промышленность', 'Light industry'), '   MM'),
+          (('To\'qimachilik', 'Текстиль', 'Textiles'), '   MM'),
+          (('Mehnat resurslari', 'Трудовые ресурсы', 'Labour'), '   MM'),
+          (('Ishlab chiqarish, logistika', 'Производство, логистика', 'Production, logistics hub'), '    M')],
+    keys={'M': ('ma\'ruza shu sohani ko\'rsatadi', 'лекция называет эту отрасль', 'the lecture names this field'),
+          ' ': ('ko\'rsatilmagan', 'не названо', 'not named')},
+    L=310, hf=18,
+    title=('TDT iqtisodiyotlari bir-birini to\'ldiradi', 'Экономики ОТГ дополняют друг друга', 'The OTS economies complement each other'),
+    src=('Manba: 14-ma\'ruza (sanoat kooperatsiyasi va erkin savdo)', 'Источник: лекция 14 (промышленная кооперация и свободная торговля)',
+         'Source: lecture 14 (industrial cooperation and free trade)'))
+
+
+# Lecture 15 (Globallashuv): the length of the three Uzbek–Afghan projects, km: the Hairatan – Mazar-i-Sharif railway (2010) 75, the
+# 500 kV Surkhan – Pul-i-Khumri power line 201 (45 in Uzbekistan, 156 in Afghanistan), the Trans-Afghan railway about 573.
+G15 = dict(
+    bars=[(('Hayraton - Mozori Sharif temir yo\'li', 'Ж/д Хайратон — Мазари-Шариф', 'Hairatan – Mazar-i-Sharif railway'), 75),
+          (('Surxon - Pul-i Xumri elektr liniyasi', 'ЛЭП Сурхан — Пули-Хумри', 'Surkhan – Pul-i-Khumri power line'), 201),
+          (('Transafg\'on temir yo\'li (loyiha)', 'Трансафганская ж/д (проект)', 'Trans-Afghan railway (project)'), 573)],
+    total=(('Uzunligi, km', 'Протяжённость, км', 'Length, km'), None),
+    title=('O\'zbekiston - Afg\'oniston: uch loyiha', 'Узбекистан — Афганистан: три проекта', 'Uzbekistan–Afghanistan: three projects'),
+    src=('Manba: 15-ma\'ruza', 'Источник: лекция 15', 'Source: lecture 15'))
+
+
+# Lecture 11 (Globallashuv): the national register of immovable cultural heritage, Cabinet of Ministers resolution No. 846 of
+# 4 October 2019: 8,208 objects (the four kinds add up to it).
+G11 = dict(
+    bars=[(('Arxeologiya yodgorliklari', 'Памятники археологии', 'Archaeological monuments'), 4748),
+          (('Arxitektura yodgorliklari', 'Памятники архитектуры', 'Architectural monuments'), 2250),
+          (('Monumental san\'at', 'Монументальное искусство', 'Monumental art'), 678),
+          (('Diqqatga sazovor joylar', 'Достопримечательные места', 'Places of interest'), 532)],
+    total=(('Jami', 'Всего', 'Total'), 8208),
+    title=('Madaniy meros: milliy ro\'yxat (2019)', 'Культурное наследие: национальный список (2019)',
+           'Cultural heritage: the national register (2019)'),
+    src=('Manba: ma\'ruza; Vazirlar Mahkamasining 2019 yil 4 oktabrdagi 846-son qarori',
+         'Источник: лекция; постановление Кабинета министров № 846 от 4 октября 2019 года',
+         'Source: the lecture; Cabinet of Ministers resolution No. 846 of 4 October 2019'))
+
+
+# Lecture 8 (YOT) and lecture 6 (Globallashuv): Uzbekistan–Russia trade turnover, billion US dollars: 2000 about 1.0, 2004 1.642,
+# 2025 13.0 (lecture 6's list of the five largest partners). Three years far apart, so bars with year labels, not a time line.
+G12 = dict(
+    bars=[(('2000 yil', '2000 год', '2000'), 1.0), (('2004 yil', '2004 год', '2004'), 1.642), (('2025 yil', '2025 год', '2025'), 13.0)],
+    total=(('Savdo aylanmasi, mlrd AQSh dollari', 'Товарооборот, млрд долларов США', 'Trade turnover, billion US dollars'), None),
+    fmt=lambda v, lang: (f'{v:.1f}' if v != 1.642 else f'{v:.2f}').replace('.', ',' if lang != 'en' else '.'),
+    title=('O\'zbekiston - Rossiya savdosi', 'Торговля Узбекистана и России', 'Uzbekistan–Russia trade'),
+    src=('Manba: ma\'ruzalar (YOT 8-mavzu; Globallashuv 6-mavzu)', 'Источник: лекции (ИНУ, тема 8; Глобализация, тема 6)',
+         'Source: the lectures (New Uzbekistan 8; Globalisation 6)'))
+
+
+# Lecture 13 (Globallashuv), after the Centre for Economic Research and Reforms: Uzbekistan's trade with the Organization of Turkic
+# States' members, billion US dollars: 2016 3.34, 2023 9.4.
+G13 = dict(
+    bars=[(('2016 yil', '2016 год', '2016'), 3.34), (('2023 yil', '2023 год', '2023'), 9.4)],
+    total=(('O\'zbekistonning TDT davlatlari bilan savdosi, mlrd AQSh dollari', 'Торговля Узбекистана со странами ОТГ, млрд долларов США',
+            'Uzbekistan\'s trade with the OTS states, billion US dollars'), None),
+    fmt=lambda v, lang: f'{v:g}'.replace('.', ',' if lang != 'en' else '.'),
+    title=('Turkiy davlatlar bilan savdo', 'Торговля с тюркскими государствами', 'Trade with the Turkic states'),
+    src=('Manba: 13-ma\'ruza (Iqtisodiy tadqiqotlar va islohotlar markazi)', 'Источник: лекция 13 (Центр экономических исследований и реформ)',
+         'Source: lecture 13 (Centre for Economic Research and Reforms)'))
+
+
+def bars(c, lang, path, W=1000, H=480, S=2):
+    i = ('uz', 'ru', 'en').index(lang)
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fl, fv, fs = f('SemiBold', 30), f('Medium', 22), f('SemiBold', 22), f('Regular', 18)
+    num = lambda v: f'{v:,}'.replace(',', ' ' if lang != 'en' else ',')
+    d.text((40 * S, 24 * S), c['title'][i], font=ft, fill=INK)
+    if c.get('fmt'): num = lambda v: c['fmt'](v, lang)
+    t = c['total'][0][i] + (f": {num(c['total'][1])}" if c['total'][1] else ''); d.text((40 * S, 70 * S), t, font=fl, fill=INK2)
+    T, bh, gap = 128, 52, 18
+    L = 40 + max(d.textlength(nm[i], font=fl) for nm, _ in c['bars']) / S + 24   # label column fits the longest label
+    vmax = max(v for _, v in c['bars']); x0, x1 = L * S, (W - 120) * S
+    for r, (nm, v) in enumerate(c['bars']):              # one series: one hue, thin bars, value at the end
+        y = (T + r * (bh + gap)) * S
+        d.text((40 * S, y + (bh * S - 26 * S) / 2), nm[i], font=fl, fill=INK)
+        xe = x0 + (x1 - x0) * v / vmax
+        d.rounded_rectangle((x0, y, xe, y + bh * S), 4 * S, fill=SERIES[0]); d.rectangle((x0, y, x0 + 6 * S, y + bh * S), fill=SERIES[0])
+        d.text((xe + 12 * S, y + (bh * S - 26 * S) / 2), num(v), font=fv, fill=INK)
+    d.line((x0, T * S - 8 * S, x0, (T + len(c['bars']) * (bh + gap)) * S), fill=INK2, width=S)
+    d.text((40 * S, (H - 32) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+if __name__ == '__main__':
+    for g in ('uz', 'ru', 'en'):
+        p = os.path.join(OUT, f'g11_meros_{g}.webp'); bars(G11, g, p); print(p)
+        p = os.path.join(OUT, f'g12_savdo_{g}.webp'); bars(G12, g, p, H=410); print(p)
+        p = os.path.join(OUT, f'g13_savdo_{g}.webp'); bars(G13, g, p, H=340); print(p)
+        p = os.path.join(OUT, f'g14_soha_{g}.webp'); matrix(G14, g, p, H=720); print(p)
+        p = os.path.join(OUT, f'g15_loyiha_{g}.webp'); bars(G15, g, p, H=410); print(p)
+    for g in ('uz', 'ru', 'en'):
+        p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
+    for g in ('uz', 'ru', 'en'):
+        p = os.path.join(OUT, f'g8_savdo_{g}.webp'); line_chart(G8, g, p); print(p)
+        p = os.path.join(OUT, f'g9_bosqich_{g}.webp'); timeline(G9, g, p); print(p)

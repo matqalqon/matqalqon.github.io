@@ -1,0 +1,328 @@
+# Globallashuv, 11-mavzu: lecture "11-mavzu. O'zbekistonning xalqaro aloqalarida moddiy-ma'naviy va tarixiy-ilmiy meros masalasi".
+# The register chart is drawn from the lecture's figures (Cabinet of Ministers resolution No. 846, 2019) by tools/history/charts.py.
+# Where the lecture's own figures or years disagree with each other or with UNESCO's list, the text says so for the teacher.
+from content.history.base import L, IMG
+
+TH = [
+  (L("Dars rejasi (80 daqiqa)", "План занятия (80 минут)", "Class plan (80 minutes)"),
+   L("Mavzu: O'zbekistonning xalqaro aloqalarida moddiy-ma'naviy va tarixiy-ilmiy meros masalasi.\n"
+     "• 1-savol (25 daqiqa): O'zbekistondagi madaniy rivojlanish va ma'naviy meros.\n"
+     "• 2-savol (25 daqiqa): moddiy-madaniy meros obyektlarining YuNESKO ro'yxatiga kiritilish tarixi; milliy ro'yxat va qonunlar.\n"
+     "• 3-savol (15 daqiqa): O'zbekistonning ICCROM (madaniy yodgorliklarni saqlash va restavratsiya qilish xalqaro markazi) ga a'zoligi.\n"
+     "• Animatsiya va test (15 daqiqa).",
+     "Тема: вопрос материально-духовного и историко-научного наследия в международных связях Узбекистана.\n"
+     "• Вопрос 1 (25 минут): культурное развитие и духовное наследие в Узбекистане.\n"
+     "• Вопрос 2 (25 минут): история включения объектов материального наследия в списки ЮНЕСКО; национальный список и законы.\n"
+     "• Вопрос 3 (15 минут): членство Узбекистана в ИККРОМ (Международный центр изучения сохранения и реставрации культурных ценностей).\n"
+     "• Анимация и тест (15 минут).",
+     "Topic: material, spiritual and scholarly heritage in Uzbekistan's international relations.\n"
+     "• Question 1 (25 minutes): cultural development and spiritual heritage in Uzbekistan.\n"
+     "• Question 2 (25 minutes): how Uzbekistan's heritage sites entered UNESCO's lists; the national register and the laws.\n"
+     "• Question 3 (15 minutes): Uzbekistan's membership of ICCROM (the International Centre for the Study of the Preservation and "
+     "Restoration of Cultural Property).\n"
+     "• Animation and test (15 minutes).")),
+
+  (L("Madaniy meros nima?", "Что такое культурное наследие?", "What is cultural heritage?"),
+   L("Ma'ruza:\n"
+     "• I. Karimov: \"Biz kelgusi asrga o'zimiz bilan nimani olib o'tishimiz mumkin? Va nimalardan voz kechishimiz darkor?\" - ma'ruza bu "
+     "savolni meros muammolarini hal qilishdagi asosiy dastur deb ataydi.\n"
+     "• Madaniy meros - o'tmishdan qolgan qadriyatlar, g'oyalar, tajriba, bilimlar va ularni o'zlashtirish yo'llari, ya'ni kishilarning ijodiy "
+     "faoliyati usullari va natijalari.\n"
+     "• Meros o'tmish, bugun va kelajakni bir butun qiladi: \"bor narsani izlash\", ajdodlar qilgan ishni takrorlash shart emas, jamiyat "
+     "erishilganidan kelib chiqib qisqa yo'lni tanlaydi.\n"
+     "• O'tmish bilan batamom uzilish mumkin emas. 1920-yillarda Sovet Rossiyasida \"proletar madaniyati\"ni yaratish urinishi va \"madaniy "
+     "inqilob\"larda yangi madaniyat yaralmadi: qo'lyozmalar, kitoblar, suratlar yoqildi, yodgorliklar buzildi, madaniyat arboblari "
+     "mahv etildi.\n"
+     "Savol: siz kelgusi avlodga qaysi uchta narsani meros qilib qoldirgan bo'lardingiz?",
+     "Лекция:\n"
+     "• И. Каримов: «Что мы можем взять с собой в будущий век? И от чего нам следует отказаться?» — лекция называет этот вопрос главной "
+     "программой решения проблем наследия.\n"
+     "• Культурное наследие — оставшиеся от прошлого ценности, идеи, опыт, знания и способы их освоения, то есть приёмы и результаты "
+     "творческой деятельности людей.\n"
+     "• Наследие соединяет прошлое, настоящее и будущее: не нужно «искать уже найденное» и повторять сделанное предками — общество выбирает "
+     "короткий путь, исходя из достигнутого.\n"
+     "• Полностью порвать с прошлым невозможно. Попытки 1920-х годов создать в Советской России «пролетарскую культуру» и «культурные "
+     "революции» новой культуры не дали: сжигали рукописи, книги, картины, разрушали памятники, уничтожали деятелей культуры.\n"
+     "Вопрос: какие три вещи вы оставили бы в наследство будущему поколению?",
+     "The lecture:\n"
+     "• I. Karimov: \"What can we take with us into the coming century? And what must we give up?\" The lecture calls this question the "
+     "main programme for solving the problems of heritage.\n"
+     "• Cultural heritage is the values, ideas, experience and knowledge left from the past and the ways of mastering them, that is, the "
+     "methods and results of people's creative work.\n"
+     "• Heritage joins past, present and future: there is no need to \"search for what is already found\" or repeat what the ancestors "
+     "did; society takes the short road from what has been achieved.\n"
+     "• A clean break with the past is impossible. The 1920s attempts in Soviet Russia to create a \"proletarian culture\" and the "
+     "\"cultural revolutions\" made no new culture: manuscripts, books and pictures were burned, monuments pulled down and cultural "
+     "figures destroyed.\n"
+     "Question: which three things would you leave to the next generation?")),
+
+  (L("Meros qanday yashaydi?", "Как живёт наследие?", "How does heritage live on?"),
+   L("Ma'ruzadagi xususiyatlar:\n"
+     "• Uzviylik: yangi avlod ajdodlar yaratgan boylikka merosxo'r bo'ladi; bugun unutilgan narsa butunlay yo'qolmaydi. Misol: V. Shekspir "
+     "yuz yilcha unutilib, keyin jahon dramaturgiyasining klassigi sifatida qayta tanildi.\n"
+     "• O'zgarish: meros o'tganda yangi talqin oladi. Suqrot va Demokrit asarlarining asl nusxalari saqlanmagan, lekin har avlod ularning "
+     "g'oyasini qayta kashf etadi, ular haqida minglab kitob yoziladi.\n"
+     "• Tanlash: o'tmishdan hammasi emas, yangi davr ruhiga javob beradigani olinadi; bugun eskirgan narsa ertaga yangi ma'no topishi mumkin.\n"
+     "• Keng miqyosli meros: qadimgi Misr donishmandligi \"Injil\" va \"Ming bir kecha\"ga ta'sir qilgan; Bobil astronomiyasi, hind "
+     "matematikasi, antik falsafa, Rim huquqi - barcha xalqlar bilimining zamini.\n"
+     "• Uzatish usullari: qadimdan - namoyish, og'zaki uzatish, folklor, san'at; keyinroq - kino, ovoz yozuvi, kompyuter xotirasi.\n"
+     "• Sovet davrida kommunistik g'oya hukmronligida xalqlar, jumladan O'zbekiston, haqiqiy tarixiy va ma'naviy merosidan mahrum etilgan edi.",
+     "Свойства по лекции:\n"
+     "• Преемственность: новое поколение наследует богатство предков; забытое сегодня не исчезает навсегда. Пример: У. Шекспир был забыт "
+     "почти на сто лет, а затем снова признан классиком мировой драматургии.\n"
+     "• Изменение: переходя, наследие получает новое толкование. Подлинники трудов Сократа и Демокрита не сохранились, но каждое поколение "
+     "заново открывает их идеи, о них написаны тысячи книг.\n"
+     "• Отбор: из прошлого берут не всё, а то, что отвечает духу нового времени; устаревшее сегодня завтра может обрести новый смысл.\n"
+     "• Наследие мирового масштаба: мудрость Древнего Египта повлияла на «Библию» и «Тысячу и одну ночь»; вавилонская астрономия, индийская "
+     "математика, античная философия, римское право — основа знаний всех народов.\n"
+     "• Способы передачи: издревле — показ, устная передача, фольклор, искусство; позже — кино, звукозапись, память компьютера.\n"
+     "• В советское время при господстве коммунистической идеи народы, в том числе Узбекистан, были лишены подлинного исторического и "
+     "духовного наследия.",
+     "Its features, by the lecture:\n"
+     "• Continuity: each new generation inherits the ancestors' wealth; what is forgotten today is not lost for ever. Example: "
+     "W. Shakespeare was forgotten for about a hundred years, then hailed again as a classic of world drama.\n"
+     "• Change: as it passes on, heritage gets new readings. The originals of Socrates' and Democritus' works are lost, yet every "
+     "generation rediscovers their ideas, and thousands of books are written about them.\n"
+     "• Selection: not everything from the past is taken, only what fits the spirit of the new age; what seems outdated today may gain "
+     "new meaning tomorrow.\n"
+     "• Heritage on a world scale: the wisdom of ancient Egypt shaped the \"Bible\" and the \"Thousand and One Nights\"; Babylonian "
+     "astronomy, Indian mathematics, ancient philosophy and Roman law underlie the knowledge of all peoples.\n"
+     "• Ways of passing it on: of old, showing, word of mouth, folklore and art; later, film, sound recording and computer memory.\n"
+     "• In Soviet times, under the rule of communist ideas, peoples including Uzbekistan were cut off from their true historical and "
+     "spiritual heritage.")),
+
+  (L("O'zbek xalqining merosi", "Наследие узбекского народа", "The heritage of the Uzbek people"),
+   L("Ma'ruza:\n"
+     "• Meros ming yillar davomida yaratilgan; unda zardushtiylik, buddizm, islom va boshqa dinlarning ma'naviy-axloqiy qadriyatlari "
+     "mujassam.\n"
+     "• Mutafakkirlar: Imom al-Buxoriy, at-Termiziy, Naqshband, Yassaviy, Forobiy, Beruniy, Ibn Sino, Ulug'bek, Alisher Navoiy.\n"
+     "• Amir Temur va Boburning davlatchilik tajribasi; me'morchilik, tasviriy san'at, musiqa, amaliy san'at, urf-odatlar, milliy sport.\n"
+     "• Ma'ruza fikricha milliy g'oya islohotlar davrida har kishi uchun tayanch: uning asosida xalqning haqiqiy tarixini qaytarish, "
+     "an'analarni tiklash, merosni o'rganish yotadi.\n"
+     "• Mintaqa xalqlari madaniyati qadimdan G'arb va Sharq bilan aloqada rivojlangan: keng madaniy hamkorlik, etnik va diniy cheklanmaganlik "
+     "- madaniyatimizning asosiy xususiyati.\n"
+     "Topshiriq: ro'yxatdagi mutafakkirlardan birini tanlab, uning jahon faniga qo'shgan bitta hissasini ayting.",
+     "Лекция:\n"
+     "• Наследие создавалось тысячелетиями; в нём воплощены нравственные ценности зороастризма, буддизма, ислама и других религий.\n"
+     "• Мыслители: имам аль-Бухари, ат-Термизи, Накшбанд, Яссави, Фараби, Беруни, Ибн Сина, Улугбек, Алишер Навои.\n"
+     "• Опыт государственности Амира Темура и Бабура; архитектура, изобразительное искусство, музыка, прикладное искусство, обычаи, "
+     "национальный спорт.\n"
+     "• По мысли лекции, национальная идея — опора для каждого в эпоху реформ: в её основе возвращение подлинной истории народа, "
+     "восстановление традиций, изучение наследия.\n"
+     "• Культура народов региона издревле развивалась в связях с Западом и Востоком: широкое культурное сотрудничество, этническая и "
+     "религиозная открытость — главная черта нашей культуры.\n"
+     "Задание: выберите одного из мыслителей списка и назовите один его вклад в мировую науку.",
+     "The lecture:\n"
+     "• The heritage was made over thousands of years; it holds the moral values of Zoroastrianism, Buddhism, Islam and other faiths.\n"
+     "• Thinkers: Imam al-Bukhari, al-Tirmidhi, Naqshband, Yasawi, al-Farabi, al-Biruni, Ibn Sina, Ulugh Beg, Alisher Navoi.\n"
+     "• The statecraft of Amir Temur and Babur; architecture, fine art, music, applied art, customs and national sports.\n"
+     "• In the lecture's view the national idea is a support for everyone in an age of reform: at its base lie restoring the people's true "
+     "history and traditions and studying the heritage.\n"
+     "• The region's cultures grew from of old in contact with West and East: wide cultural cooperation and ethnic and religious "
+     "openness are the main mark of our culture.\n"
+     "Task: pick one thinker from the list and name one thing they gave to world science.")),
+
+  (L("Mustaqillik yillari: xotira qaytdi", "Годы независимости: память вернулась", "The years of independence: memory restored"),
+   L("Ma'ruza:\n"
+     "• Birinchi muhim qadam - \"Davlat tili haqida\"gi qonun (1989 yil 21 oktabr, yangi tahriri 1995): o'zbek tilining maqomi tiklandi.\n"
+     "• Buxoro va Xiva yodgorliklari ta'mirlandi; Buxoro va Xivaning 2500 yilligi, Toshkentning yubileyi nishonlandi (ma'ruzada \"2000 "
+     "yilligi\"; Toshkentning 2200 yilligi 2009 yilda nishonlangan, o'qituvchi tekshirsin). Termizning 2500, Shahrisabz va Qarshining "
+     "2700 yilligi.\n"
+     "• Yangi muzeylar: Temuriylar tarixi davlat muzeyi, Olimpiya shon-shuhrati muzeyi; O'zbekiston tarixi muzeyi yangilandi.\n"
+     "• Yubileylar: Navoiy, Bobur, Qodiriy, Behzod, Ahmad al-Farg'oniy; xalqaro miqyosda Ulug'bekning 600, Amir Temurning 660, Imom "
+     "Buxoriyning 1225 yilligi, Jaloliddin Manguberdining 800 yilligi, \"Alpomish\" dostonining 1000 yilligi.\n"
+     "• Qatag'on qurbonlari xotirasi tiklandi: Munavvarqori Abdurashidxonov, Fitrat, Cho'lpon va boshqa jadidlar.\n"
+     "• Navro'z va hayitlar rasman qaytdi; \"Sharq taronalari\" festivali; milliy kurash xalqaro maqom oldi.\n"
+     "Topshiriq: shu yubileylardan biri qaysi yili o'tganini toping.",
+     "Лекция:\n"
+     "• Первый важный шаг — закон «О государственном языке» (21 октября 1989 года, новая редакция 1995): восстановлен статус узбекского языка.\n"
+     "• Отреставрированы памятники Бухары и Хивы; отмечены 2500-летие Бухары и Хивы и юбилей Ташкента (в лекции «2000-летие»; 2200-летие "
+     "Ташкента отмечалось в 2009 году, проверить преподавателю). 2500-летие Термеза, 2700-летие Шахрисабза и Карши.\n"
+     "• Новые музеи: Государственный музей истории Темуридов, Музей олимпийской славы; обновлён Музей истории Узбекистана.\n"
+     "• Юбилеи: Навои, Бабура, Кадыри, Бехзада, Ахмада аль-Фаргани; на международном уровне — 600-летие Улугбека, 660-летие Амира Темура, "
+     "1225-летие имама Бухари, 800-летие Джалалиддина Мангуберди, 1000-летие эпоса «Алпамыш».\n"
+     "• Восстановлена память жертв репрессий: Мунаввар-кары Абдурашидханов, Фитрат, Чулпан и другие джадиды.\n"
+     "• Официально вернулись Навруз и праздники Хайит; фестиваль «Шарк тароналари»; национальная борьба получила международный статус.\n"
+     "Задание: найдите, в каком году прошёл один из этих юбилеев.",
+     "The lecture:\n"
+     "• The first big step was the law \"On the State Language\" (21 October 1989, new edition 1995), which restored the standing of Uzbek.\n"
+     "• The monuments of Bukhara and Khiva were restored; the 2,500th anniversary of Bukhara and Khiva and a jubilee of Tashkent were held "
+     "(the lecture says \"2,000th\"; Tashkent's 2,200th was marked in 2009, teacher to check). Also Termez's 2,500th, and Shahrisabz's and "
+     "Karshi's 2,700th.\n"
+     "• New museums: the State Museum of the History of the Timurids and the Museum of Olympic Glory; the Museum of the History of "
+     "Uzbekistan was renewed.\n"
+     "• Jubilees: Navoi, Babur, Qodiriy, Behzad, Ahmad al-Farghani; internationally, Ulugh Beg's 600th, Amir Temur's 660th, Imam "
+     "al-Bukhari's 1,225th, Jalal ad-Din Mingburnu's 800th, and the 1,000th of the epic \"Alpomish\".\n"
+     "• The memory of the victims of repression was restored: Munavvar Qori Abdurashidkhonov, Fitrat, Cholpon and other Jadids.\n"
+     "• Navruz and the Eid holidays officially returned; the \"Sharq Taronalari\" festival; national wrestling won international standing.\n"
+     "Task: find the year of one of these jubilees.")),
+
+  (L("YuNESKO ro'yxati", "Список ЮНЕСКО", "The UNESCO list"),
+   L("Ma'ruza:\n"
+     "• O'zbekiston 1993 yilda YuNESKOga a'zo bo'ldi va sohadagi asosiy xalqaro hujjatlarga qo'shildi. 1993 yilda Jahon turizm tashkilotiga "
+     "(120 dan ortiq davlat) a'zo bo'ldi; 1994 yilda BMT va YuNESKO ko'magida \"Ipak yo'li\" seminari o'tdi.\n"
+     "• Umumjahon madaniy merosi ro'yxatidagi to'rt tarixiy markaz: Xivadagi Ichan qal'a, Buxoroning tarixiy markazi, Shahrisabzning tarixiy "
+     "markazi, Samarqand. Ma'ruza yillarni 1990, 1993, 2001, 2002 deb beradi; YuNESKO ro'yxatida Ichan qal'a 1990, Buxoro 1993, Shahrisabz "
+     "2000, Samarqand (\"Madaniyatlar chorrahasi\") 2001 (o'qituvchi tekshirsin). Keyinchalik qo'shma nominatsiyalar ham kiritilgan.\n"
+     "• Arizalar: Oq ostona bobo, Hakim Termiziy majmuasi, Qirqqiz, Arab ota, Ishratxona, Mirsaid Bahrom, Bahouddin, Chor Bakr, Shayx "
+     "Muxtor Vali, Raboti Malik, Jarqo'rg'on va Vobkent minoralari.\n"
+     "• Ma'ruza: O'zbekistonda 7 - 8 mingdan ortiq tarixiy obida; islom madaniyati obidalariga boyligi bo'yicha 9-o'rin.\n"
+     "Savol: nega bir obidaning YuNESKO ro'yxatida bo'lishi turizm va xalqaro hamkorlik uchun muhim?",
+     "Лекция:\n"
+     "• Узбекистан вступил в ЮНЕСКО в 1993 году и присоединился к основным международным документам в этой сфере. В 1993 году — во "
+     "Всемирную туристскую организацию (более 120 стран); в 1994 году при поддержке ООН и ЮНЕСКО прошёл семинар «Шёлковый путь».\n"
+     "• Четыре исторических центра в Списке всемирного наследия: Ичан-Кала в Хиве, исторический центр Бухары, исторический центр "
+     "Шахрисабза, Самарканд. Лекция даёт годы 1990, 1993, 2001, 2002; в списке ЮНЕСКО Ичан-Кала — 1990, Бухара — 1993, Шахрисабз — 2000, "
+     "Самарканд («Перекрёсток культур») — 2001 (проверить преподавателю). Позже внесены и совместные номинации.\n"
+     "• Заявки: Ак-Астана-баба, комплекс Хаким ат-Термизи, Кырк-Кыз, Араб-ата, Ишратхана, Мирсаид Бахром, Бахауддин, Чор-Бакр, Шейх "
+     "Мухтар-вали, Рабати-Малик, минареты Джаркурган и Вабкент.\n"
+     "• Лекция: в Узбекистане более 7–8 тысяч исторических памятников; по богатству памятниками исламской культуры — 9-е место.\n"
+     "Вопрос: почему для туризма и международного сотрудничества важно, что памятник в списке ЮНЕСКО?",
+     "The lecture:\n"
+     "• Uzbekistan joined UNESCO in 1993 and acceded to the main international documents in the field. In 1993 it joined the World Tourism "
+     "Organization (over 120 states); in 1994 a \"Silk Road\" seminar was held with UN and UNESCO support.\n"
+     "• Four historic centres on the World Heritage List: Itchan Kala in Khiva, the historic centre of Bukhara, the historic centre of "
+     "Shakhrisyabz, and Samarkand. The lecture gives the years 1990, 1993, 2001, 2002; UNESCO's list has Itchan Kala 1990, Bukhara 1993, "
+     "Shakhrisyabz 2000 and Samarkand (\"Crossroad of Cultures\") 2001 (teacher to check). Joint nominations were added later.\n"
+     "• Nominations sent: Aq Astana Bobo, the Hakim al-Tirmidhi complex, Kyrk Kyz, Arab Ata, Ishratkhana, Mirsaid Bahrom, Bahouddin, Chor "
+     "Bakr, Sheikh Mukhtar Vali, Rabati Malik, and the Jarkurgan and Vobkent minarets.\n"
+     "• The lecture: Uzbekistan has over 7–8 thousand historical monuments, and ranks 9th for the wealth of monuments of Islamic culture.\n"
+     "Question: why does being on UNESCO's list matter for tourism and international cooperation?")),
+
+  (L("Milliy ro'yxat raqamlarda", "Национальный список в цифрах", "The national register in numbers"),
+   L("Vazirlar Mahkamasining 2019 yil 4 oktabrdagi 846-son qarori bilan moddiy madaniy merosning ko'chmas mulk obyektlari milliy ro'yxati "
+     "tasdiqlandi: jami 8208 obyekt. Chizmani o'qing: arxeologiya yodgorliklari arxitektura yodgorliklaridan necha barobar ko'p? Ular "
+     "jamining qancha qismini tashkil etadi? (Javob: taxminan 2 barobar; 58%.) Qaror: milliy ro'yxatdagi obyektlarni (xususiy mulkdan "
+     "tashqari) garovga va ipotekaga qo'yib bo'lmaydi.",
+     "Постановлением Кабинета министров № 846 от 4 октября 2019 года утверждён национальный список недвижимых объектов материального "
+     "культурного наследия: всего 8208 объектов. Прочитайте схему: во сколько раз памятников археологии больше, чем архитектуры? Какую долю "
+     "всего они составляют? (Ответ: примерно в 2 раза; 58%.) Постановление: объекты национального списка (кроме частной собственности) "
+     "нельзя отдавать в залог и ипотеку.",
+     "Cabinet of Ministers resolution No. 846 of 4 October 2019 approved the national register of immovable material cultural heritage: "
+     "8,208 objects in all. Read the chart: how many times more archaeological monuments are there than architectural ones? What share "
+     "of the total are they? (Answer: about twice; 58%.) The resolution: objects on the national register (except private property) "
+     "cannot be pledged or mortgaged."),
+   IMG("g11_meros", L("Ma'ruzadagi raqamlar asosida chizilgan: milliy ro'yxatdagi 8208 obyekt turlari bo'yicha",
+                      "Построено по цифрам лекции: 8208 объектов национального списка по видам",
+                      "Drawn from the lecture's figures: the 8,208 objects on the national register, by kind"), per_lang=True)),
+
+  (L("Viloyatlar misolida", "На примере областей", "Two regions as examples"),
+   L("Ma'ruzadagi raqamlar:\n"
+     "• Qashqadaryo viloyati: jami 1321 moddiy-madaniy meros obyekti - 1043 arxeologiya, 210 arxitektura, 43 monumental, 35 diqqatga sazovor "
+     "joy (qismlar yig'indisi 1331, jami bilan mos kelmaydi; o'qituvchi tekshirsin).\n"
+     "• Surxondaryo: 561 yodgorlik, paleolitdan XX asrgacha; ulardan 44 arxeologik, 36 arxitektura va qadamjo, 39 monumental, 42 turistik "
+     "joy (bu to'rttasi 161 ga teng, qolgani turi ko'rsatilmagan).\n"
+     "• Surxondaryodan YuNESKO uchun nomzodlar: Hakim Termiziy, Zurmala, Sulton Saodat, Qirqqiz, Kokildor ota xonaqosi, Fayoztepa va "
+     "Qoratepa buddaviy inshootlari, Zarautsoy qoyatosh rasmlari, Jarqo'rg'on minorasi, Oq ostona bobo.\n"
+     "• PQ-4095 (2019 yil 5 yanvar) bo'yicha viloyatdagi 8 turistik obyektga olib boruvchi 59 km yo'l ta'mirlandi.\n"
+     "• Qashqadaryoga 2020 yilning 8 oyida 7100 xorijiy va 48 000 dan ortiq mahalliy sayyoh keldi (pandemiya tufayli 2019 dan kam); "
+     "ingliz tilidagi \"Inside Kashkadarya\" jurnali chiqdi.\n"
+     "Topshiriq: o'z viloyatingizdagi bitta yodgorlikni tanlab, u haqida 3 gap yozing.",
+     "Цифры лекции:\n"
+     "• Кашкадарьинская область: всего 1321 объект материального наследия — 1043 археологических, 210 архитектурных, 43 монументальных, 35 "
+     "достопримечательных мест (сумма частей 1331, с итогом не сходится; проверить преподавателю).\n"
+     "• Сурхандарья: 561 памятник, от палеолита до XX века; из них 44 археологических, 36 архитектурных и святынь, 39 монументальных, 42 "
+     "туристических места (эти четыре дают 161, остальные по видам не указаны).\n"
+     "• Кандидаты от Сурхандарьи в список ЮНЕСКО: Хаким ат-Термизи, Зурмала, Султан Саадат, Кырк-Кыз, ханака Кокилдор-ата, буддийские "
+     "постройки Фаязтепа и Каратепа, наскальные рисунки Зараутсая, минарет Джаркурган, Ак-Астана-баба.\n"
+     "• По ПП-4095 (5 января 2019 года) отремонтировано 59 км дорог к 8 туристическим объектам области.\n"
+     "• В Кашкадарью за 8 месяцев 2020 года приехали 7100 иностранных и более 48 000 местных туристов (из-за пандемии меньше, чем в 2019); "
+     "вышел англоязычный журнал «Inside Kashkadarya».\n"
+     "Задание: выберите один памятник своей области и напишите о нём 3 предложения.",
+     "The lecture's figures:\n"
+     "• Kashkadarya region: 1,321 heritage objects in all, 1,043 archaeological, 210 architectural, 43 monumental and 35 places of "
+     "interest (the parts add up to 1,331, not the total; teacher to check).\n"
+     "• Surkhandarya: 561 monuments, from the Palaeolithic to the 20th century; of these 44 archaeological, 36 architectural and shrines, "
+     "39 monumental and 42 tourist sites (these four come to 161; the kind of the rest is not given).\n"
+     "• Surkhandarya's candidates for UNESCO: Hakim al-Tirmidhi, Zurmala, Sultan Saodat, Kyrk Kyz, the Kokildor Ota khanqah, the "
+     "Buddhist sites of Fayaz Tepe and Kara Tepe, the Zarautsoy rock paintings, the Jarkurgan minaret, Aq Astana Bobo.\n"
+     "• Under resolution PQ-4095 (5 January 2019), 59 km of roads to 8 tourist sites in the region were repaired.\n"
+     "• In 8 months of 2020 Kashkadarya had 7,100 foreign and over 48,000 local tourists (fewer than in 2019 because of the pandemic); an "
+     "English-language magazine, \"Inside Kashkadarya\", came out.\n"
+     "Task: pick one monument in your own region and write 3 sentences about it.")),
+
+  (L("Qonun va qarorlar", "Законы и постановления", "Laws and resolutions"),
+   L("Ma'ruza:\n"
+     "• Prezidentning 2018 yil 19 dekabrdagi PQ-4068 qarori yangi bosqichni boshladi: YuNESKO ro'yxatidagi hududlar alohida muhofaza "
+     "qilinadigan tarixiy-madaniy hududlar bo'ldi; ulardagi qurilish loyihalari Madaniy meros departamenti va YuNESKOning Umumjahon merosi "
+     "markazi bilan majburiy kelishiladi. Masalan, 2020 yilda markazga 11 loyiha yuborildi; sentabrda Buxorodagi loyiha ijobiy xulosa oldi.\n"
+     "• \"Madaniy meros obyektlarini muhofaza qilish va ulardan foydalanish to'g'risida\"gi Qonunning VI bobi shu hududlarga bag'ishlangan.\n"
+     "• Vazirlar Mahkamasining 2019 yil 31 martdagi 265-son qarori: Madaniy meros departamenti; YuNESKO hududlarida shaharsozlik qoidalari "
+     "vakolatli organ bilan kelishiladi.\n"
+     "• 2021 yil 3 martdagi 119-son qaror: obyektlar va YuNESKO hududlari muhofazasini kuchaytirish.\n"
+     "• 2019 yil 1 fevraldan 76 davlat fuqarolari O'zbekistonga 30 kungacha vizasiz kira oladi - meros turizmi uchun muhim.\n"
+     "Savol: nega tarixiy markazda yangi bino qurishni xalqaro tashkilot bilan kelishish kerak?",
+     "Лекция:\n"
+     "• Постановление Президента ПП-4068 от 19 декабря 2018 года открыло новый этап: территории из списка ЮНЕСКО стали особо охраняемыми "
+     "историко-культурными; проекты строительства на них обязательно согласуются с Департаментом культурного наследия и Центром всемирного "
+     "наследия ЮНЕСКО. Например, в 2020 году в центр отправлено 11 проектов; в сентябре проект в Бухаре получил положительное заключение.\n"
+     "• Глава VI Закона «Об охране и использовании объектов культурного наследия» посвящена этим территориям.\n"
+     "• Постановление Кабинета министров № 265 от 31 марта 2019 года: Департамент культурного наследия; градостроительные нормы на "
+     "территориях ЮНЕСКО согласуются с уполномоченным органом.\n"
+     "• Постановление № 119 от 3 марта 2021 года: усиление охраны объектов и территорий ЮНЕСКО.\n"
+     "• С 1 февраля 2019 года граждане 76 стран могут въезжать в Узбекистан без визы на срок до 30 дней — важно для туризма наследия.\n"
+     "Вопрос: зачем согласовывать новое здание в историческом центре с международной организацией?",
+     "The lecture:\n"
+     "• Presidential resolution PQ-4068 of 19 December 2018 opened a new stage: areas on UNESCO's list became specially protected "
+     "historical and cultural areas, and building projects there must be agreed with the Cultural Heritage Department and UNESCO's World "
+     "Heritage Centre. In 2020, for example, 11 projects were sent to the Centre; in September a project in Bukhara won a positive opinion.\n"
+     "• Chapter VI of the Law \"On the Protection and Use of Cultural Heritage Objects\" deals with these areas.\n"
+     "• Cabinet resolution No. 265 of 31 March 2019: the Cultural Heritage Department; town-planning rules in UNESCO areas are agreed with "
+     "the authorised body.\n"
+     "• Resolution No. 119 of 3 March 2021: stronger protection of heritage objects and UNESCO areas.\n"
+     "• From 1 February 2019 citizens of 76 countries may enter Uzbekistan without a visa for up to 30 days, which matters for heritage "
+     "tourism.\n"
+     "Question: why must a new building in a historic centre be agreed with an international organisation?")),
+
+  (L("ICCROM: restavratsiya bo'yicha xalqaro markaz", "ИККРОМ: международный центр реставрации", "ICCROM: the international restoration centre"),
+   L("Ma'ruza:\n"
+     "• ICCROM 1959 yilda tashkil etilgan, qarorgohi Rim (Italiya). Faoliyati: meros obyektlarini restavratsiya qilish, mutaxassislarni "
+     "tayyorlovchi xalqaro ta'lim dasturlari, xalqaro hamkorlik.\n"
+     "• Prezidentning 2024 yil 15 martdagi PQ-128 qaroriga ko'ra O'zbekiston 2024 yil iyunda a'zolikka rasmiy ariza berdi va ICCROMga a'zo "
+     "bo'ldi.\n"
+     "• 2024 yil 22 iyulda Nyu-Dehlida YuNESKO Umumjahon merosi qo'mitasining 46-sessiyasida Madaniyat va san'atni rivojlantirish jamg'armasi "
+     "va ICCROM rahbarlari uchrashib, restavratsiya va konservatsiya bo'yicha o'quv mashg'ulotlarini birga tashkil etishga va qo'shma reja "
+     "tuzishga kelishdi.\n"
+     "• Foydasi: eng zamonaviy usul va texnologiyalarga yo'l, jahon loyihalarida ishtirok, o'z tajribamizni ulashish.\n"
+     "Savol: restavratsiya bilan yangidan qurishning farqi nima? Nega restavrator \"eski\"ni saqlab qoladi?",
+     "Лекция:\n"
+     "• ИККРОМ основан в 1959 году, штаб-квартира — в Риме (Италия). Направления: реставрация объектов наследия, международные учебные "
+     "программы для специалистов, международное сотрудничество.\n"
+     "• По постановлению Президента ПП-128 от 15 марта 2024 года Узбекистан в июне 2024 года подал официальную заявку и стал членом ИККРОМ.\n"
+     "• 22 июля 2024 года в Нью-Дели на 46-й сессии Комитета всемирного наследия ЮНЕСКО руководители Фонда развития культуры и искусства и "
+     "ИККРОМ встретились и договорились вместе организовывать обучение реставрации и консервации и составить совместный план.\n"
+     "• Польза: доступ к новейшим методам и технологиям, участие в мировых проектах, обмен собственным опытом.\n"
+     "Вопрос: чем реставрация отличается от строительства заново? Почему реставратор сохраняет «старое»?",
+     "The lecture:\n"
+     "• ICCROM was founded in 1959, with its headquarters in Rome (Italy). Its work: restoring heritage objects, international training "
+     "programmes for specialists, and international cooperation.\n"
+     "• Under presidential resolution PQ-128 of 15 March 2024, Uzbekistan applied formally in June 2024 and became a member of ICCROM.\n"
+     "• On 22 July 2024 in New Delhi, at the 46th session of UNESCO's World Heritage Committee, the heads of the Art and Culture "
+     "Development Foundation and of ICCROM met and agreed to organise restoration and conservation training together and draw up a joint "
+     "plan.\n"
+     "• The gain: access to the newest methods and technology, a part in world projects, and sharing our own experience.\n"
+     "Question: how does restoration differ from building anew? Why does a restorer keep the \"old\"?")),
+
+  (L("Mustahkamlash uchun savol va topshiriqlar", "Вопросы и задания для закрепления", "Review questions and tasks"),
+   L("• Madaniy merosning ma'ruzadagi ta'rifini ayting.\n"
+     "• \"Proletar madaniyati\" urinishi nimaga olib keldi?\n"
+     "• Merosning uchta xususiyatini misol bilan tushuntiring.\n"
+     "• O'zbekistonning YuNESKO ro'yxatidagi to'rt tarixiy markazi qaysilar?\n"
+     "• Milliy ro'yxatda nechta obyekt bor va ular qaysi turlarga bo'linadi?\n"
+     "• PQ-4068 qarori YuNESKO hududlarida nimani o'zgartirdi?\n"
+     "• ICCROM qachon tuzilgan, qayerda joylashgan va O'zbekistonga nima beradi?",
+     "• Дайте определение культурного наследия из лекции.\n"
+     "• К чему привела попытка «пролетарской культуры»?\n"
+     "• Объясните на примерах три свойства наследия.\n"
+     "• Какие четыре исторических центра Узбекистана в списке ЮНЕСКО?\n"
+     "• Сколько объектов в национальном списке и на какие виды они делятся?\n"
+     "• Что изменило постановление ПП-4068 на территориях ЮНЕСКО?\n"
+     "• Когда основан ИККРОМ, где он находится и что даёт Узбекистану?",
+     "• Give the lecture's definition of cultural heritage.\n"
+     "• What came of the \"proletarian culture\" attempt?\n"
+     "• Explain three features of heritage with examples.\n"
+     "• Which four historic centres of Uzbekistan are on UNESCO's list?\n"
+     "• How many objects are on the national register, and into which kinds are they divided?\n"
+     "• What did resolution PQ-4068 change in UNESCO areas?\n"
+     "• When was ICCROM founded, where is it, and what does it give Uzbekistan?")),
+]

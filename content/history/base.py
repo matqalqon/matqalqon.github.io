@@ -27,9 +27,9 @@ def PIC(k, a, cap):
     return dict(k=k, a=round(a, 3), cap=cap)
 
 
-def IMG(k, cap):
+def IMG(k, cap, per_lang=False):
     """A picture beside a theory block: app/history/theory_img/<k>.webp (from the teacher's presentations, owner 2026-12-28) and its caption (uz, ru, en)."""
-    return dict(k=k, cap=cap)
+    return dict(k=k, cap=cap, l=per_lang)   # per_lang: one file per language, <k>_uz.webp, <k>_ru.webp, <k>_en.webp (a chart with words on it)
 
 
 def TL(ev, cam='road'):
