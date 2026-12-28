@@ -986,6 +986,42 @@ async def touch_board(b):
     check('board: a tap on the body chooses a part', await pg.evaluate("!!BODY.ST.sel"))
     az = await pg.evaluate("BODY.controls.getAzimuthalAngle()"); await drag(cdp, cx - 200, cy, cx + 150, cy); await pg.wait_for_timeout(500)
     check('board: a finger drag turns the body', abs(az - await pg.evaluate("BODY.controls.getAzimuthalAngle()")) > .05)
+    # owner, 2026-12-28: every subject must work by touch on the digital boards
+    # the maths "?" beside a readout: a tap opens its explanation (the browser's mouseover/mouseout after a tap must not shut it),
+    # and so does a tap just beside it (app/web/touch.js: small controls take taps that land within 14 px)
+    await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(2500)
+    q = await pg.evaluate("(() => { const e = [...document.querySelectorAll('button.qm')].find(e => e.getBoundingClientRect().width); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.right]; })()")
+    gp = "(() => { const g = document.getElementById('gpop'); return !!g && g.style.display === 'block'; })()"
+    await pg.touchscreen.tap(q[0], q[1]); await pg.wait_for_timeout(500)
+    check('board: a tap on "?" opens the explanation of the symbol', await pg.evaluate(gp))
+    await pg.touchscreen.tap(12, 1068); await pg.wait_for_timeout(400)
+    check('board: a tap elsewhere closes it', not await pg.evaluate(gp))
+    await pg.touchscreen.tap(q[2] + 9, q[1]); await pg.wait_for_timeout(500)
+    check('board: a tap 9 px beside the small "?" still opens it', await pg.evaluate(gp))
+    # Physics: the theory slides by touch, a tap on a picture of the teacher's presentation opens it full screen, a tap closes it
+    await pg.goto(PHYSICS_URL + '#s1.1'); await pg.wait_for_timeout(2500)
+    await pg.tap('#missions [data-m="th"]'); await pg.wait_for_timeout(800)
+    for _ in range(8):
+        if await pg.locator('#panes .pb.th .blk:not(.pgh) img[data-zoom]').count(): break
+        await pg.tap('#panes .pb.th .sx'); await pg.wait_for_timeout(300)
+    if check('physics board: the theory pages turn by touch to a picture', await pg.locator('#panes .pb.th .blk:not(.pgh) img[data-zoom]').count() > 0):
+        await pg.locator('#panes .pb.th .blk:not(.pgh) img[data-zoom]').first.tap(); await pg.wait_for_timeout(500)
+        check('physics board: a tap on the picture opens it full screen', await pg.locator('#zoomV').count() == 1)
+        await pg.touchscreen.tap(960, 1060); await pg.wait_for_timeout(400)
+        check('physics board: a tap closes the full-screen picture', await pg.locator('#zoomV').count() == 0)
+    # History: the steps of the animation move with a tap
+    await pg.goto(HISTORY_URL + '#glob.1'); await pg.wait_for_timeout(2000)
+    await pg.tap('#missions [data-m="dr"]'); await pg.wait_for_function("HISTX.stage && HISTX.stage.n > 0", timeout=90000); await pg.wait_for_timeout(1200)
+    i0 = await pg.evaluate("HISTX.stage.i"); await pg.tap('#cap .fw'); await pg.wait_for_timeout(800)
+    check('history board: a tap on ▶▶ moves to the next step', await pg.evaluate("HISTX.stage.i") == i0 + 1)
+    # the PC builder: in the test a tap on a part card takes it into the hand; with no right button, a button puts it down
+    await pg.goto(PC_URL); await pg.wait_for_timeout(9000)
+    await pg.tap('#modes button[data-m="test"]'); await pg.wait_for_timeout(1500)
+    await pg.locator('#side .pt:not(.used)').first.tap(); await pg.wait_for_timeout(600)
+    if check('pc board: a tap on a part card takes it into the hand, with a "put it down" button', await pg.evaluate("document.body.classList.contains('holding')") and await pg.locator('#putdown').count() == 1):
+        await pg.tap('#putdown'); await pg.wait_for_timeout(500)
+        check('pc board: the button puts the part down', not await pg.evaluate("document.body.classList.contains('holding')") and await pg.locator('#putdown').count() == 0)
+    check('board: no page errors on the subject pages', not errs, errs)
     await ctx.close()
     # an old browser (no import maps): the page says so instead of looking dead
     pg = await b.new_page(viewport={'width': 1280, 'height': 800}); await pg.route('**/*', route)
@@ -1000,6 +1036,7 @@ async def touch_board(b):
 
 
 PHYSICS_URL = 'file://' + ROOT + '/dist/physics.html'
+PC_URL = 'file://' + ROOT + '/dist/pc.html'
 async def physics(b):
     # the Physics subject (dist/physics.html): each lecture is an open textbook on a desk; the left page holds the formula of the
     # step and a question under a flap, a pencil-sketch apparatus animates on the right page, step by step
