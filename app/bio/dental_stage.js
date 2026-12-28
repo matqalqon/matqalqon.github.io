@@ -696,7 +696,7 @@ function dentalStage(COL, opt = {}) {
     const old = box.querySelector(':scope > canvas'); if (old) old.remove(); if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     const cv = document.createElement('canvas'); cv.className = 'dcv'; box.insertBefore(cv, box.firstChild);
     const cam = new THREE.PerspectiveCamera(32, 4 / 3, 0.05, 50), ctl = (safeCap(cv), new OrbitControls(cam, cv)); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 1.4; ctl.maxDistance = 9;
-    ctl.minPolarAngle = 0.05; ctl.maxPolarAngle = Math.PI - 0.05;   // owner, 2026-12-24: the tooth turns freely, seen from every side
+    if (window.MQ360) MQ360(ctl);   // owner, 2026-12-24: the tooth turns freely, seen from every side; 2026-12-28: over the top too
     if (window.MQNAV) MQNAV.add(ctl);   // arrows move the view (app/web/nav3d.js)
     const tip = document.createElement('div'); tip.className = 'dtip'; tip.hidden = true; box.appendChild(tip);
     const wait = document.createElement('div'); wait.className = 'dwait'; wait.hidden = true; box.appendChild(wait);
@@ -729,7 +729,7 @@ function dentalStage(COL, opt = {}) {
     v.id = id; v.root = new THREE.Group(); v.upd = null; v.T = null; v.t = 0; v.shown = -2; v.badge = null; v.tip.hidden = true;
     const k = need(id); if (!have(k)) { v.wait.hidden = false; v.wait.textContent = opt.wait ? opt.wait() : '…'; v.cap.hidden = true; v.root = null; load(k); return; } v.wait.hidden = true;
     try { v.upd = SC[id] ? SC[id](v.root) : null; } catch (e) { console.warn('dental stage:', id, e); }
-    v.T = v.root.userData.T || null; if (k === 't') { v.cam.position.set(0.8, 0.25, 4.5); v.ctl.target.set(0, -0.32, 0); } else { v.cam.position.set(1.2, 0.6, 4.7); v.ctl.target.set(0, -0.1, 0); } if (v.root.userData.cam) v.cam.position.fromArray(v.root.userData.cam); if (v.root.userData.tgt) v.ctl.target.fromArray(v.root.userData.tgt); v.ctl.update();
+    v.T = v.root.userData.T || null; if (window.MQ360) MQ360.level(v.ctl); if (k === 't') { v.cam.position.set(0.8, 0.25, 4.5); v.ctl.target.set(0, -0.32, 0); } else { v.cam.position.set(1.2, 0.6, 4.7); v.ctl.target.set(0, -0.1, 0); } if (v.root.userData.cam) v.cam.position.fromArray(v.root.userData.cam); if (v.root.userData.tgt) v.ctl.target.fromArray(v.root.userData.tgt); v.ctl.update();
     v.pins = (v.root.userData.pins || []).map(([o, k]) => { const d = document.createElement('div'); d.className = 'dpin'; d.hidden = true; const nm = opt.name ? opt.name(k) : null; d.textContent = nm && nm.t || nm || k; v.pinBox.appendChild(d); return { o, d, s0: Math.abs(o.scale.x) || 1 }; });
     v.steps = v.T && opt.steps ? opt.steps(id) : null; v.cap.hidden = !v.T; v.box.style.background = v.root.userData.bg || '';
     const bar = v.cap.querySelector('.dbar'); bar.textContent = ''; (v.T || []).forEach(() => { const i = document.createElement('i'); i.appendChild(document.createElement('b')); bar.appendChild(i); }); }

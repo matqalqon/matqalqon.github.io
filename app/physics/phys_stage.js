@@ -539,7 +539,7 @@ function physStage(o) {
     INK = inkMat(); INKF = inkMat(0x2b2b2b, 1.1, .6);
     const w = box.clientWidth || 800, h = box.clientHeight || 600;
     cam = new THREE.PerspectiveCamera(34, w / h, .1, 400); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.addEventListener('start', () => { if (HOME) HOME.moved = true; });
-    ctl.maxPolarAngle = Math.PI * .43; ctl.minPolarAngle = .12; ctl.minAzimuthAngle = -.9; ctl.maxAzimuthAngle = .9; ctl.screenSpacePanning = true;
+    ctl.maxPolarAngle = Math.PI * .43; ctl.minPolarAngle = .12; if (window.MQ360) MQ360(ctl, { sides: true }); else { ctl.minAzimuthAngle = -.9; ctl.maxAzimuthAngle = .9; }   // all the way round the desk (owner, 2026-12-28) ctl.screenSpacePanning = true;
     scene = new THREE.Scene(); scene.background = col(o.sem() === 2 ? '#e8e5de' : '#5a3a20'); scene.fog = new THREE.Fog(scene.background, 60, 120);
     if (window.MQNAV) MQNAV.add(ctl, { floor: 'auto', THREE, scene });   // arrows move the view, never under the desk (app/web/nav3d.js)
     scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a70, .95));   /* softer fill: shadows dark enough to be hatched */

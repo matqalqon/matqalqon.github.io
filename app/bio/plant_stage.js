@@ -962,7 +962,7 @@ function plantStage(lab, opt = {}) {
   scene.environment = ENV; scene.environmentIntensity = 0.45;
   // the soft shadow under the scene (a "contact shadow"), placed under whatever is shown
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.16 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 60), ctl = new OrbitControls(cam, r.domElement); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 0.8; ctl.maxDistance = 10;
+  const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 60), ctl = new OrbitControls(cam, r.domElement); if (window.MQ360) MQ360(ctl); ctl.enableDamping = true; ctl.enablePan = false; ctl.minDistance = 0.8; ctl.maxDistance = 10;
   if (window.MQNAV) MQNAV.add(ctl, { floor: 'auto', THREE, scene });   // arrows move the view (app/web/nav3d.js)
   const ocam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.05, 60);
   let root = null, upd = null, cur = '', el = null, vis = false, held = 0, t0 = performance.now(), anchors = [], lbox = null, flat = false, cutK = null, focusK = '', lastStep = -1;
@@ -974,7 +974,7 @@ function plantStage(lab, opt = {}) {
   const home = () => { const c = (root && root.userData.cam) || { pos: [0.6, 0.5, 4.3], target: [0, 0, 0] }, tg = V3(...c.target), dir = V3(...c.pos).sub(tg), d0 = dir.length();
     let d = d0; if (root) { const sp = boundsOf(root).getBoundingSphere(new THREE.Sphere()), vf = cam.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * cam.aspect);
       d = Math.max(c.real ? 1.2 : d0 * 0.8, (sp.radius + sp.center.distanceTo(tg) * 0.5) * (c.real ? 0.9 : 1.08) * (c.fit || 1) / Math.sin(Math.min(vf, hf))); }   // c.fit: a scene whose faint parts reach far frames closer
-    ctl.maxDistance = Math.max(10, d * 1.4); cam.position.copy(tg).addScaledVector(dir.normalize(), d); ctl.target.copy(tg); ctl.update(); fitFlat(); placeGround(); };
+    ctl.maxDistance = Math.max(10, d * 1.4); if (window.MQ360) MQ360.level(ctl); cam.position.copy(tg).addScaledVector(dir.normalize(), d); ctl.target.copy(tg); ctl.update(); fitFlat(); placeGround(); };
   const placeGround = () => { if (!root) return; root.updateMatrixWorld(true); const b = boundsOf(root); ground.position.y = isFinite(b.min.y) ? b.min.y - 0.02 : -1.5; ground.visible = !flat; };
   function shadowsOn(o) { o.traverse(m => { if (m.isMesh) { m.castShadow = !(m.material && m.material.transparent && m.material.opacity < 0.5); m.receiveShadow = false; } }); }
   function clear() {
