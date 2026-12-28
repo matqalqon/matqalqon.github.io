@@ -285,6 +285,50 @@ Y2 = dict(
     src=('Manba: YOT 2-ma\'ruzasi', 'Источник: лекция 2', 'Source: lecture 2'))
 
 
+# YOT lecture 3: the road to independence, 1989-1991, by the lecture's dates. Colour: 0 politics and law, 1 economy.
+Y3 = dict(
+    rows=[(('23.06.1989', '23.06.1989', '23 Jun 1989'), ('I. Karimov - Kompartiya MQ birinchi kotibi', 'И. Каримов — первый секретарь ЦК', 'I. Karimov leads the Party'),
+           ('barqarorlik va millatlararo totuvlik - birinchi vazifa', 'стабильность и межнациональное согласие — первая задача',
+            'stability and inter-ethnic peace come first'), 0),
+          (('17.08.1989', '17.08.1989', '17 Aug 1989'), ('Tomorqa haqida qaror', 'Постановление о приусадебных участках', 'Decision on household plots'),
+           ('qishloqdagi har bir oilaga o\'rtacha 25 sotix', 'в среднем 25 соток каждой сельской семье', 'about 25 sotkas for each rural family'), 1),
+          (('21.10.1989', '21.10.1989', '21 Oct 1989'), ('Davlat tili haqida qonun', 'Закон о государственном языке', 'State Language Law'),
+           ('o\'zbek tili - davlat tili', 'узбекский язык — государственный', 'Uzbek becomes the state language'), 0),
+          (('25.11.1989', '25.11.1989', '25 Nov 1989'), ('Kompartiya MQ XVIII plenumi', 'XVIII пленум ЦК', 'The 18th Party plenum'),
+           ('"siyosiy tizimni isloh qilish zarur"', '«нужно реформировать политическую систему»', '"the political system must be reformed"'), 0),
+          (('24.03.1990', '24.03.1990', '24 Mar 1990'), ('Prezident lavozimi ta\'sis etildi', 'Учреждён пост Президента', 'The post of President is created'),
+           ('SSSR respublikalari ichida birinchi', 'первым среди республик СССР', 'the first among the Soviet republics'), 0),
+          (('20.06.1990', '20.06.1990', '20 Jun 1990'), ('Mustaqillik deklaratsiyasi', 'Декларация о независимости', 'Declaration of Independence'),
+           ('12 bo\'lim; chegaralar daxlsiz', '12 разделов; границы неприкосновенны', '12 sections; the borders are inviolable'), 0),
+          (('17.10.1990', '17.10.1990', '17 Oct 1990'), ('Bozor iqtisodiyotiga o\'tish tamoyillari', 'Принципы перехода к рынку', 'Principles of the move to a market'),
+           ('umumxalq muhokamasiga e\'lon qilindi', 'вынесены на всенародное обсуждение', 'published for nationwide discussion'), 1),
+          (('22.07.1991', '22.07.1991', '22 Jul 1991'), ('Ittifoq korxonalari respublikaga o\'tdi', 'Союзные предприятия — под юрисдикцию республики',
+                                                         'Union enterprises pass to the republic'), None, 1),
+          (('18.08.1991', '18.08.1991', '18 Aug 1991'), ('GKChP to\'ntarishga urindi', 'Попытка переворота ГКЧП', 'The GKChP coup attempt'),
+           ('urinish barbod bo\'ldi', 'попытка провалилась', 'the attempt failed'), 0),
+          (('21.08.1991', '21.08.1991', '21 Aug 1991'), ('GKChP qarorlari noqonuniy', 'Решения ГКЧП незаконны', 'GKChP decisions ruled illegal'),
+           ('O\'zbekiston Prezidenti Farmoni', 'Указ Президента Узбекистана', 'by the President\'s decree'), 0),
+          (('25.08.1991', '25.08.1991', '25 Aug 1991'), ('IIV va DXQ O\'zbekiston tasarrufida', 'МВД и КГБ — под юрисдикцию Узбекистана',
+                                                         'Interior and KGB under Uzbekistan'), None, 0),
+          (('28.08.1991', '28.08.1991', '28 Aug 1991'), ('Kompartiya KPSS bilan aloqani uzdi', 'Компартия порвала с КПСС', 'The Party breaks with the CPSU'), None, 0),
+          (('31.08.1991', '31.08.1991', '31 Aug 1991'), ('Davlat mustaqilligi asoslari to\'g\'risida qonun', 'Закон об основах государственной независимости',
+                                                         'Law on the Foundations of State Independence'),
+           ('1 sentyabr - Mustaqillik kuni', '1 сентября — День независимости', '1 September becomes Independence Day'), 0)],
+    keys=[('siyosat va qonun', 'политика и закон', 'politics and law'), ('iqtisodiyot', 'экономика', 'economy')],
+    title=('Mustaqillik sari', 'Путь к независимости', 'The road to independence'),
+    src=('Manba: YOT 3-ma\'ruzasi', 'Источник: лекция 3', 'Source: lecture 3'))
+
+# YOT lecture 3: the extra money a family received under the 1990-1991 social protection measures (the lecture's figures).
+Y3B = dict(
+    bars=[(('3 kishilik oila', 'Семья из 3 человек', 'Family of 3'), 250), (('6 kishilik oila', 'Семья из 6 человек', 'Family of 6'), 400),
+          (('9 kishilik oila', 'Семья из 9 человек', 'Family of 9'), 600)],
+    total=(('Qo\'shimcha mablag\', so\'m (o\'rtacha, kamida)', 'Дополнительно, рублей (в среднем, не меньше)',
+            'Extra money, roubles (average, at least)'), None),
+    title=('Ijtimoiy himoya: oila qancha oldi', 'Соцзащита: сколько получала семья', 'Social protection: what a family got'),
+    src=('Manba: YOT 3-ma\'ruzasi. Jami 16 mlrd so\'mdan ortiq ajratildi', 'Источник: лекция 3. Всего выделено свыше 16 млрд рублей',
+         'Source: lecture 3. Over 16 billion roubles were set aside in all'))
+
+
 # YOT lecture 1: the sciences the course draws on (the lecture's own list and what each gives it).
 Y1 = dict(
     centre=('O\'zbekistonning\neng yangi tarixi', 'Новейшая история\nУзбекистана', 'The recent history\nof Uzbekistan'),
@@ -377,6 +421,10 @@ if __name__ == '__main__':
                                 ('b', Y2['rows'][6:], ('islom davri', 'исламская эпоха', 'the Islamic era'))):
             c = dict(Y2, rows=rows, title=tuple(t + ': ' + u for t, u in zip(Y2['title'], ttl)))
             p = os.path.join(OUT, f'y2_davr{part}_{g}.webp'); ladder(c, g, p); print(p)
+        for part, rows in (('a', Y3['rows'][:7]), ('b', Y3['rows'][7:])):
+            c = dict(Y3, rows=rows, title=tuple(t + (' (1989-1990)' if part == 'a' else ' (1991)') for t in Y3['title']))
+            p = os.path.join(OUT, f'y3_yol{part}_{g}.webp'); ladder(c, g, p); print(p)
+        p = os.path.join(OUT, f'y3_himoya_{g}.webp'); bars(Y3B, g, p, H=400); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):

@@ -399,17 +399,17 @@ T(id='yot3', ic='⏳',
         "of Independence and finally 31 August 1991."),
   th=[
     (L("Islom Karimov qanday Prezident bo'ldi", "Как Ислам Каримов стал Президентом", "How Islam Karimov became President"),
-     L("Islom Karimov 1941 yil 30 yanvarda Samarqandda tug'ilgan, O'rta Osiyo politexnika institutini va Toshkent xalq xo'jaligi "
+     L("Islom Karimov 1938 yil 30 yanvarda Samarqandda tug'ilgan, O'rta Osiyo politexnika institutini va Toshkent xalq xo'jaligi "
        "institutini tamomlagan. 1983 yildan respublika moliya vaziri, 1986 yildan Qashqadaryo viloyat partiya qo'mitasining birinchi "
        "kotibi bo'ldi. 1989 yil 23 iyunda O'zbekiston Kompartiyasi Markaziy Qo'mitasining birinchi kotibi etib saylandi va barqarorlik, "
        "millatlararo totuvlikni birinchi vazifa qildi. 1990 yil 24 martda O'zbekiston SSR Oliy Kengashi uni respublika Prezidenti etib "
        "sayladi - SSSRda birinchi bo'lib. 1991 yil 29 dekabrda esa xalq umumiy saylovda uni Prezident etib sayladi.",
-       "Ислам Каримов родился 30 января 1941 года в Самарканде, окончил Среднеазиатский политехнический институт и Ташкентский "
+       "Ислам Каримов родился 30 января 1938 года в Самарканде, окончил Среднеазиатский политехнический институт и Ташкентский "
        "институт народного хозяйства. С 1983 года он министр финансов республики, с 1986 года первый секретарь Кашкадарьинского обкома "
        "партии. 23 июня 1989 года избран первым секретарём ЦК Компартии Узбекистана и поставил первой задачей стабильность и "
        "межнациональное согласие. 24 марта 1990 года Верховный Совет Узбекской ССР избрал его Президентом республики — первым в СССР. "
        "29 декабря 1991 года народ избрал его Президентом на всеобщих выборах.",
-       "Islam Karimov was born on 30 January 1941 in Samarkand and graduated from the Central Asian Polytechnic Institute and the "
+       "Islam Karimov was born on 30 January 1938 in Samarkand and graduated from the Central Asian Polytechnic Institute and the "
        "Tashkent Institute of National Economy. From 1983 he was the republic's Minister of Finance, from 1986 First Secretary of the "
        "Kashkadarya regional party committee. On 23 June 1989 he was elected First Secretary of the Central Committee of the Communist "
        "Party of Uzbekistan and made stability and ethnic peace his first task. On 24 March 1990 the Supreme Soviet of the Uzbek SSR "
