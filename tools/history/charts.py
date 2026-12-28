@@ -211,8 +211,10 @@ def hub(c, lang, path, W=1000, H=620, S=2):
             d.rounded_rectangle((x0 * S, y0 * S, (x0 + cw) * S, (y0 + ch) * S), 8 * S, fill=tint)
             d.rectangle((x0 * S if side == 0 else (x0 + cw - 5) * S, (y0 + 6) * S, (x0 + 5) * S if side == 0 else (x0 + cw) * S,
                          (y0 + ch - 6) * S), fill=col)
-            d.text(((x0 + 16) * S, (y0 + 9) * S), nm[i], font=fn, fill=INK)
-            d.text(((x0 + 16) * S, (y0 + 36) * S), note[i], font=fx, fill=INK2)
+            fit = lambda t, w, px: next(ImageFont.truetype(FONT % w, q * S) for q in range(px, 11, -1)    # shrink a long name to fit its card
+                                        if d.textlength(t, font=ImageFont.truetype(FONT % w, q * S)) <= (cw - 28) * S or q == 12)
+            d.text(((x0 + 16) * S, (y0 + 9) * S), nm[i], font=fit(nm[i], 'SemiBold', 20), fill=INK)
+            d.text(((x0 + 16) * S, (y0 + 36) * S), note[i], font=fit(note[i], 'Regular', 17), fill=INK2)
             ym = (y0 + ch / 2) * S; xe = (x0 + cw) * S if side == 0 else x0 * S
             d.line((xe, ym, (cx0 if side == 0 else cx1) * S, (H / 2 + 10) * S), fill=GRID, width=2 * S)
     yc = H / 2 + 10
@@ -329,6 +331,72 @@ def regions_map(c, lang, path, W=1000, H=640, S=2):
         d.rounded_rectangle((lx * S, (H - 30) * S, (lx + 16) * S, (H - 14) * S), 3 * S, fill=tint(SERIES[q], .30 if q < 2 else 1)); lx -= 28
     d.text((40 * S, (H - 32) * S), c['src'][i], font=fs, fill=INK2)
     im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+# YOT lecture 5: the international documents on elections that the lecture names.
+Y5H = dict(
+    centre=('Xalqaro saylov\nstandartlari', 'Международные\nизбирательные\nстандарты', 'International\nelection\nstandards'),
+    left=(('BMT hujjatlari', 'Документы ООН', 'UN documents'),
+          [(('Inson huquqlari deklaratsiyasi', 'Всеобщая декларация прав', 'Universal Declaration'), ('1948, 21-modda', '1948, статья 21', '1948, Article 21')),
+           (('Fuqarolik va siyosiy huquqlar pakti', 'Пакт о гражданских и политических правах', 'Covenant on Civil and Political Rights'),
+            ('1966, 25-modda', '1966, статья 25', '1966, Article 25')),
+           (('Irqiy kamsitishga qarshi konvensiya', 'Конвенция против расовой дискриминации', 'Convention on Racial Discrimination'),
+            ('5-modda', 'статья 5', 'Article 5')),
+           (('Xotin-qizlarning siyosiy huquqlari', 'О политических правах женщин', 'Political Rights of Women'),
+            ('1952; O\'zbekiston 30.08.1997', '1952; Узбекистан — 30.08.1997', '1952; Uzbekistan joined 30 Aug 1997')),
+           (('Ayollarni kamsitishga qarshi konvensiya', 'Конвенция против дискриминации женщин', 'Convention on Discrimination against Women'),
+            ('1979, 7-modda; O\'zbekiston 06.05.1995', '1979, ст. 7; Узбекистан — 06.05.1995', '1979, Art. 7; Uzbekistan joined 6 May 1995'))]),
+    right=(('Boshqa xalqaro hujjatlar', 'Другие документы', 'Other documents'),
+           [(('Parlamentlararo ittifoq', 'Межпарламентский союз', 'Inter-Parliamentary Union'),
+             ('erkin va adolatli saylov deklaratsiyasi, 1994', 'декларация о свободных выборах, 1994', 'declaration on free and fair elections, 1994')),
+            (('YXHT Kopengagen hujjati', 'Копенгагенский документ ОБСЕ', 'OSCE Copenhagen Document'),
+             ('1990: yetti tamoyil', '1990: семь принципов', '1990: seven principles')),
+            (('Yangi Yevropa uchun Parij xartiyasi', 'Парижская хартия для новой Европы', 'Charter of Paris for a New Europe'),
+             ('19-21 noyabr 1990', '19-21 ноября 1990', '19-21 November 1990')),
+            (('Mintaqaviy konvensiyalar', 'Региональные конвенции', 'Regional conventions'),
+             ('Yevropa 1950, Amerika 1969, Afrika', 'Европа 1950, Америка 1969, Африка', 'Europe 1950, Americas 1969, Africa')),
+            (('MDH Kishinyov konvensiyasi', 'Кишинёвская конвенция СНГ', 'CIS Chisinau Convention'),
+             ('7 oktyabr 2002', '7 октября 2002', '7 October 2002'))]),
+    title=('Saylov huquqi qaysi hujjatlarga tayanadi', 'На какие документы опирается избирательное право', 'The documents behind the right to vote'),
+    src=('Manba: YOT 5-ma\'ruzasi', 'Источник: лекция 5', 'Source: lecture 5'))
+
+# YOT lecture 5: the election laws of independent Uzbekistan, by date (the lecture's dates).
+Y5 = dict(
+    rows=[(('18.11.1991', '18.11.1991', '18 Nov 1991'), ('Prezident saylovi to\'g\'risida qonun', 'Закон о выборах Президента', 'Law on the presidential election'),
+           None, 0),
+          (('08.12.1992', '08.12.1992', '8 Dec 1992'), ('Konstitutsiya', 'Конституция', 'The Constitution'),
+           ('7, 32-modda: xalq - hokimiyat manbai; XXIII bob - saylov tizimi', 'ст. 7, 32: народ — источник власти; глава XXIII — выборы',
+            'Art. 7, 32: the people are the source of power; Ch. XXIII, elections'), 1),
+          (('28.12.1993', '28.12.1993', '28 Dec 1993'), ('Oliy Majlisga saylov to\'g\'risida qonun', 'Закон о выборах в Олий Мажлис', 'Law on elections to the Oliy Majlis'),
+           None, 0),
+          (('05.05.1994', '05.05.1994', '5 May 1994'), ('Mahalliy Kengashlarga saylov; saylov huquqi kafolatlari', 'Выборы в местные Кенгаши; гарантии прав',
+                                                       'Local council elections; guarantees of voting rights'), ('ikki qonun', 'два закона', 'two laws'), 0),
+          (('30.04.1998', '30.04.1998', '30 Apr 1998'), ('Markaziy saylov komissiyasi to\'g\'risida qonun', 'Закон о Центризбиркоме', 'Law on the Central Election Commission'),
+           None, 0),
+          (('29.08.2003', '29.08.2003', '29 Aug 2003'), ('Saylov qonunlari yangi tahrirda', 'Законы о выборах в новой редакции', 'Election laws rewritten'),
+           ('ikki palatali parlament uchun; xotin-qizlar kvotasi', 'для двухпалатного парламента; квота для женщин', 'for a two-chamber parliament; a quota for women'), 1),
+          (('30.04.2004', '30.04.2004', '30 Apr 2004'), ('Siyosiy partiyalarni moliyalashtirish', 'Финансирование политических партий', 'Financing of political parties'),
+           ('saylovoldi tashviqoti uchun mablag\'', 'средства на предвыборную агитацию', 'money for election campaigns'), 0),
+          (('19.11.2008', '19.11.2008', '19 Nov 2008'), ('Qonunchilik palatasi: 120 dan 150 o\'ringa', 'Законодательная палата: со 120 до 150 мест',
+                                                        'Legislative Chamber: 120 to 150 seats'), ('tashabbuskor guruhlar nomzodi bekor', 'выдвижение от инициативных групп отменено',
+                                                                                                  'no more candidates from voters\' groups'), 1),
+          (('12.11.2010', '12.11.2010', '12 Nov 2010'), ('Demokratik islohotlar konsepsiyasi', 'Концепция демократических реформ', 'Concept of democratic reforms'),
+           None, 0),
+          (('19.12.2012', '19.12.2012', '19 Dec 2012'), ('Saylov qonunlariga o\'zgartishlar imzolandi', 'Подписаны поправки к законам о выборах',
+                                                        'Amendments to the election laws signed'), ('saylov erkinligi kafolatlari', 'гарантии свободы выборов', 'guarantees of free elections'), 0)],
+    keys=[('qonun', 'закон', 'law'), ('tizimni o\'zgartirgan qadam', 'шаг, изменивший систему', 'a step that changed the system')],
+    title=('Saylov qonunchiligi qanday rivojlandi', 'Как развивалось избирательное право', 'How the election laws grew'),
+    src=('Manba: YOT 5-ma\'ruzasi', 'Источник: лекция 5', 'Source: lecture 5'))
+
+# YOT lecture 5: the Legislative Chamber's 150 seats after the 2008 law.
+Y5B = dict(
+    bars=[(('2003 qonuni bo\'yicha o\'rinlar', 'Мест по закону 2003 года', 'Seats under the 2003 law'), 120),
+          (('2008 qonunidan keyin o\'rinlar', 'Мест после закона 2008 года', 'Seats after the 2008 law'), 150),
+          (('  shundan: partiyalar, okruglarda', '  из них: партии, по округам', '  of them: parties, in districts'), 135),
+          (('  shundan: Ekologik harakat', '  из них: Экологическое движение', '  of them: Ecological Movement'), 15)],
+    total=(('Qonunchilik palatasi deputatlari', 'Депутаты Законодательной палаты', 'Members of the Legislative Chamber'), None),
+    title=('Qonunchilik palatasining tarkibi', 'Состав Законодательной палаты', 'The Legislative Chamber'),
+    src=('Manba: YOT 5-ma\'ruzasi (2008 yil 19 noyabr qonuni)', 'Источник: лекция 5 (закон от 19 ноября 2008)', 'Source: lecture 5 (law of 19 November 2008)'))
 
 
 # YOT lecture 4: the administrative units (12 regions, the Republic of Karakalpakstan, Tashkent city). Borders: Natural Earth.
@@ -501,6 +569,10 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y3_himoya_{g}.webp'); bars(Y3B, g, p, H=400); print(p)
         p = os.path.join(OUT, f'y4_xarita_{g}.webp'); regions_map(Y4M, g, p); print(p)
         p = os.path.join(OUT, f'y4_referendum_{g}.webp'); bars(Y4R, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y5_hujjat_{g}.webp'); hub(Y5H, g, p, H=560); print(p)
+        p = os.path.join(OUT, f'y5_qonuna_{g}.webp'); ladder(dict(Y5, rows=Y5['rows'][:5]), g, p); print(p)
+        p = os.path.join(OUT, f'y5_qonunb_{g}.webp'); ladder(dict(Y5, rows=Y5['rows'][5:]), g, p); print(p)
+        p = os.path.join(OUT, f'y5_palata_{g}.webp'); bars(Y5B, g, p, H=470); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
