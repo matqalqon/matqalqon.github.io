@@ -546,7 +546,7 @@ function acPlug(s, n) {
 // The parts follow the real cooler (noctua.at, NH-D15: 165 x 150 x 161 mm, 6 heatpipes, NF-A15 fans), scaled to fit the case.
 // The colours are Noctua's own: silver fins, nickel-plated copper, beige frames and brown blades, so that each part reads apart.
 function makeCooler() {
-  const g = new THREE.Group(); g.userData.drawn = true; g.userData.heat = []; g.userData.air = []; g.userData.screws = [];
+  const g = new THREE.Group(); g.userData.drawn = true; g.userData.screws = [];
   const keep = (m, thin) => { m.userData.keepMat = true; m.castShadow = true; if (thin) m.material.userData.outlineParameters = { thickness: thin }; g.add(m); return m; };
   const nickel = toonC('#c9ccd1'), copper = toonC('#c87a48'), fin = toonC('#dfe2e6'), cover = toonC('#3a3e46'), beige = toonC('#dcc6a6'), brown = toonC('#7b4a35'), dark = toonC('#2b2e35');
   const Y0 = 1.3, FW = 12.4;                                  // the towers' centre on y, the fin width
@@ -567,7 +567,6 @@ function makeCooler() {
       V(T[1].x - dx * .6, ly * .55 + by * .45, 2.4), V(T[1].x - dx, ly, 4.6), V(T[1].x - dx, ly, top)], false, 'centripetal');
     pipes.push(c); keep(new THREE.Mesh(new THREE.TubeGeometry(c, 90, .3, 10, false), nickel), .002);
   }
-  g.userData.pipes = pipes;
   // the fin stacks: thin aluminium plates, 32 per tower (the real one has about 45), each under a dark cover with the pipe ends
   const fg = new THREE.BoxGeometry(1, FW, .05);
   for (const t of T) {
@@ -599,25 +598,7 @@ function makeCooler() {
     W.fans.push(rot); return fr;
   };
   g.userData.fans = [fan(-.05, 10.3, 2.4), fan(6.15, 11.2, 2.4)];
-  // how it works (shown while the PC runs, and while the cooler is chosen): heat rises up the pipes, the fans push air through the fins
-  // drawn on top of the fins (like an x-ray), without ink outlines
-  const fx = { transparent: true, depthWrite: false, depthTest: false }, heatM = new THREE.MeshBasicMaterial(Object.assign({ color: '#ff7a2e', opacity: .9 }, fx)), airM = new THREE.MeshBasicMaterial(Object.assign({ color: '#2f8fff', opacity: .6 }, fx));
-  heatM.userData.outlineParameters = airM.userData.outlineParameters = { visible: false };
-  for (let i = 0; i < 24; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(.34, 10, 8), heatM.clone()); h.material.userData.outlineParameters = { visible: false }; h.renderOrder = 20; h.visible = false; h.userData = { pipe: i % 6, t: Math.random(), side: i % 12 < 6 ? 0 : 1 }; g.add(h); g.userData.heat.push(h); }
-  for (let i = 0; i < 36; i++) { const a = new THREE.Mesh(new THREE.CapsuleGeometry(.09, 1.6, 2, 6).rotateZ(Math.PI / 2), airM.clone()); a.material.userData.outlineParameters = { visible: false }; a.renderOrder = 20; a.visible = false; a.userData = { y: Y0 + (Math.random() - .5) * (FW - 1.5), z: 5 + Math.random() * 11.5, t: Math.random() }; g.add(a); g.userData.air.push(a); }
   return g;
-}
-// the cooler's animation: the dots of heat run from the base up both legs of each pipe and fade at the top, where the fins take it;
-// streaks of air come in at the front fan, pass both towers and leave at the rear, towards the case's back fan
-function coolAnim(dt, on, xray) {
-  const c = W.parts.cool; if (!c || !c.userData.drawn) return false; const u = c.userData;
-  if (on && u.xray !== xray) { u.xray = xray; u.heat.concat(u.air).forEach(m => { m.material.depthTest = !xray; }); }   // through the fins only while the cooler is chosen
-  if (!on) { if (u.anim) { u.heat.concat(u.air).forEach(m => { m.visible = false; }); u.anim = false; return true; } return false; }
-  u.anim = true;
-  for (const h of u.heat) { const d = h.userData; d.t = (d.t + dt * .32) % 1; const p = u.pipes[d.pipe], t = d.side ? .5 + d.t * .5 : .5 - d.t * .5;
-    h.position.copy(p.getPoint(t)); h.visible = true; const k = d.t; h.material.opacity = .95 * (1 - k * k); h.material.color.setHSL(.04 + .1 * k, 1, .55 + .1 * k); h.scale.setScalar(1 - .45 * k); }
-  for (const a of u.air) { const d = a.userData; d.t = (d.t + dt * .45) % 1; a.position.set(8.4 - d.t * 15.6, d.y, d.z); a.visible = true; a.material.opacity = .6 * Math.sin(Math.PI * d.t); }
-  return true;
 }
 // the cooler goes on: it comes down onto the CPU, the two spring screws turn down into the mount, the fans give a turn
 function coolerOn(quick) {
@@ -1286,8 +1267,8 @@ function loop(now) {
   if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
-  { const cs = S.sel === 'cool' && shown(W.parts.cool); if (coolAnim(dt, (ST && ST.booted) || cs, cs)) dirty = true;   // how the cooler works
-    if (cs && !(ST && ST.booted)) W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); }
+  { const cs = S.sel === 'cool' && shown(W.parts.cool);   // the chosen cooler's fans turn slowly (only fans, no heat or air marks: owner, 2026-12-28)
+    if (cs && !(ST && ST.booted)) { W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); dirty = true; } }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
 }
