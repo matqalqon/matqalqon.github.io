@@ -38,6 +38,7 @@ python3 tests/check_maths.py                 # all 167 worked examples + lesson 
 python3 build/build_site.py                  # -> dist/ (the website; index.html is one self-contained file)
 python3 build/build_android.py               # -> android/app/src/main/assets/www/ (offline copy; needs dist/)
 python3 tests/check_android.py               # the offline copy opens 1.1, 2.1, 2.2 from file:// with no network (runs in Build APK)
+python3 tests/check_offline.py               # CI gate: a page seen once opens again with the network off (service worker app/web/sw.js)
 python3 tests/check_physics.py               # Physics: every worked example, units, apparatus steps, three languages (must print "0 failed")
 python3 tests/check_pc.py                    # Computer literacy: parts, prices, lessons, three languages (must print "0 failed")
 python3 tests/check_bio.py                   # the 3D body's data: organs, specialists, three languages (must print "0 failed")

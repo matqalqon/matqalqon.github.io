@@ -582,3 +582,9 @@ The constraints behind most choices:
 - **Why:** the ticket asks for 10-20 problems per topic, mixed choices and typed answers, each answer checked by SymPy with 0 failed. Generating in the page could not be checked by SymPy; a checked bank keeps that guarantee and still gives a new set each time.
 - **Alternatives:** a JavaScript generator (no SymPy check); problems written by hand (not new each time); AI-made problems (the existing button stays, but they are not checked).
 - **Expected result:** 162 checked problems now; more topics add their own templates to `TEMPLATES`.
+
+## Offline after one visit: a service worker and a page that saves itself (2026-12-28, Jira MAT-8)
+- **What:** `app/web/sw.js` answers from a cache when there is no network (pages: network first; the pinned CDN files and the site's own files: cache first, the site's refreshed in the background; Supabase never cached). `app/web/offline.js`, inline on every page, registers it and, after the page has loaded, saves the page and every file it loaded (from the browser's resource list) into that cache.
+- **Why:** the ticket asks that the site opens in flight mode after one visit. A service worker does not see the requests of the first visit (it starts during it), so the page saves its own files; the pages are single files, so a short list covers them, and no precache list has to be kept by hand.
+- **Alternatives:** a build-time precache list (Workbox: a new tool and a list of every model, megabytes the student may never open); caching only in the service worker (the first visit would not be saved); the Android app (already offline, but not every student installs it).
+- **Expected result:** a page and its drawings open offline after one visit; a deploy still shows at once online, because pages come from the network first. Only what was seen is saved.

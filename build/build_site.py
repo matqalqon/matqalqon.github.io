@@ -122,7 +122,7 @@ for name in ('login.html', 'admin.html', 'privacy.html', 'check.html', 'homework
     open(os.path.join(DIST, name), 'w').write(w)
 for f in ('config.js', 'locks.json'):
     shutil.copy(os.path.join(ROOT, 'settings', f), os.path.join(DIST, f))
-shutil.copy(os.path.join(APP, 'web', 'sw.js'), os.path.join(DIST, 'sw.js'))   # homework notifications (Web Push)
+shutil.copy(os.path.join(APP, 'web', 'sw.js'), os.path.join(DIST, 'sw.js'))   # homework notifications (Web Push) and the pages offline (MAT-8)
 print('built login.html, admin.html, privacy.html, check.html, homework.html, sw.js')
 
 # the 3D human body (content/bio -> body.html; docs/BIOLOGY_PLAN.md)
@@ -384,6 +384,8 @@ guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().replace('</', '<\\/') + '</script>'
 # and the arrow navigation of every 3D view (app/web/nav3d.js): arrow keys and an arrow pad, smooth while held, never under the floor
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'nav3d.js')).read().replace('</', '<\\/') + '</script>'
+# and offline after one visit (app/web/offline.js + sw.js, Jira MAT-8)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'offline.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):
     if name.endswith('.html') and name != 'check.html':
         f = os.path.join(DIST, name); w = open(f).read()
