@@ -192,6 +192,118 @@ G15 = dict(
     src=('Manba: 15-ma\'ruza', 'Источник: лекция 15', 'Source: lecture 15'))
 
 
+def hub(c, lang, path, W=1000, H=620, S=2):
+    """A subject in the middle, two columns of related things around it, each with a short note, joined to it by lines."""
+    i = ('uz', 'ru', 'en').index(lang)
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fh, fn, fx, fs = f('SemiBold', 30), f('SemiBold', 19), f('SemiBold', 20), f('Regular', 17), f('Regular', 18)
+    d.text((40 * S, 24 * S), c['title'][i], font=ft, fill=INK)
+    cw, T = 320, 112
+    cx0, cx1 = (W - 230) / 2, (W + 230) / 2
+    for side, (head, items), col in ((0, c['left'], SERIES[0]), (1, c['right'], SERIES[1])):
+        x0 = 30 if side == 0 else W - 30 - cw
+        d.text((x0 * S, (T - 34) * S), head[i], font=fh, fill=INK2)
+        n = len(items); ch = min(70, (H - T - 60 - (n - 1) * 10) / n)
+        tint = tuple(int(int(col[k:k + 2], 16) * .14 + 255 * .86) for k in (1, 3, 5))
+        for r, (nm, note) in enumerate(items):
+            y0 = T + r * (ch + 10)
+            d.rounded_rectangle((x0 * S, y0 * S, (x0 + cw) * S, (y0 + ch) * S), 8 * S, fill=tint)
+            d.rectangle((x0 * S if side == 0 else (x0 + cw - 5) * S, (y0 + 6) * S, (x0 + 5) * S if side == 0 else (x0 + cw) * S,
+                         (y0 + ch - 6) * S), fill=col)
+            d.text(((x0 + 16) * S, (y0 + 9) * S), nm[i], font=fn, fill=INK)
+            d.text(((x0 + 16) * S, (y0 + 36) * S), note[i], font=fx, fill=INK2)
+            ym = (y0 + ch / 2) * S; xe = (x0 + cw) * S if side == 0 else x0 * S
+            d.line((xe, ym, (cx0 if side == 0 else cx1) * S, (H / 2 + 10) * S), fill=GRID, width=2 * S)
+    yc = H / 2 + 10
+    d.rounded_rectangle((cx0 * S, (yc - 60) * S, cx1 * S, (yc + 60) * S), 14 * S, fill=INK)
+    for k, line in enumerate(c['centre'][i].split('\n')):
+        tw = d.textlength(line, font=fn); n = len(c['centre'][i].split('\n'))
+        d.text(((W / 2) * S - tw / 2, (yc - 14 * n + k * 28) * S), line, font=fn, fill='#ffffff')
+    d.text((40 * S, (H - 30) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+def ladder(c, lang, path, W=1000, S=2):
+    """A vertical timeline: each row a period on the left, a dot on the line, the states in bold and the leading idea under them."""
+    i = ('uz', 'ru', 'en').index(lang)
+    rows = c['rows']; rh, T = 60, 92; H = T + len(rows) * rh + 44
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fd, fn, fx, fs = f('SemiBold', 30), f('SemiBold', 18), f('SemiBold', 20), f('Regular', 17), f('Regular', 18)
+    d.text((40 * S, 24 * S), c['title'][i], font=ft, fill=INK)
+    xl = 40 + max(d.textlength(r[0][i], font=fd) for r in rows) / S + 24
+    d.line((xl * S, (T + 10) * S, xl * S, (T + len(rows) * rh - 22) * S), fill=GRID, width=3 * S)
+    for r, (per, st, idea, k) in enumerate(rows):
+        y = T + r * rh; col = SERIES[k]
+        tw = d.textlength(per[i], font=fd)
+        d.text(((xl - 24) * S - tw, (y + 2) * S), per[i], font=fd, fill=INK2)
+        d.ellipse(((xl - 8) * S, (y + 4) * S, (xl + 8) * S, (y + 20) * S), fill=col, outline=BG, width=2 * S)
+        d.text(((xl + 24) * S, y * S), st[i], font=fn, fill=INK)
+        if idea: d.text(((xl + 24) * S, (y + 27) * S), idea[i], font=fx, fill=INK2)
+    lx = W - 40
+    for k, nm in reversed(list(enumerate(c['keys']))):
+        tw = d.textlength(nm[i], font=fx) / S; lx -= tw
+        d.text((lx * S, (H - 30) * S), nm[i], font=fx, fill=INK2); lx -= 22
+        d.ellipse((lx * S, (H - 27) * S, (lx + 14) * S, (H - 13) * S), fill=SERIES[k]); lx -= 26
+    d.text((40 * S, (H - 30) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+# YOT lecture 2: the stages of statehood on Uzbekistan's land and the faith or idea the lecture names for each.
+# Colour: 0 local states, 1 part of a foreign empire. The Mongol period (1220-1370) is not in the lecture and is left out.
+Y2 = dict(
+    rows=[(('Eng qadim', 'Древнейшие', 'Earliest'), ('Urug\' va qabilalar', 'Роды и племена', 'Clans and tribes'),
+           ('qam dini, shomonlik, Ko\'k Tangriga e\'tiqod', 'кам, шаманизм, вера в Кёк Тенгри', 'Qam faith, shamanism, Kok Tengri'), 0),
+          (('mil. avv. VII asr', 'VII в. до н. э.', '7th c. BC'), ('Katta Xorazm, Baqtriya', 'Большой Хорезм, Бактрия', 'Great Khorezm, Bactria'),
+           ('zardushtiylik', 'зороастризм', 'Zoroastrianism'), 0),
+          (('mil. avv. VI-IV asr', 'VI-IV вв. до н. э.', '6th-4th c. BC'), ('Ahamoniylar', 'Ахемениды', 'Achaemenids'), None, 1),
+          (('mil. avv. IV-II asr', 'IV-II вв. до н. э.', '4th-2nd c. BC'),
+           ('Iskandar, Salavkiylar, Yunon-Baqtriya', 'Александр, Селевкиды, Греко-Бактрия', 'Alexander, Seleucids, Greco-Bactria'),
+           ('yunon madaniyati ta\'siri', 'влияние греческой культуры', 'Greek cultural influence'), 1),
+          (('mil. avv. II asrdan', 'со II в. до н. э.', 'from 2nd c. BC'), ('Kushon, Qang\'', 'Кушаны, Канг', 'Kushans, Kangju'),
+           ('buddaviylik (Kanishka)', 'буддизм (Канишка)', 'Buddhism (Kanishka)'), 0),
+          (('IV-VII asr', 'IV-VII вв.', '4th-7th c.'),
+           ('Xioniylar, Kidariylar, Eftaliylar, Turk hoqonligi', 'Хиониты, кидариты, эфталиты, Тюркский каганат',
+            'Chionites, Kidarites, Hephthalites, Turkic Khaganate'), None, 0),
+          (('VII-IX asr', 'VII-IX вв.', '7th-9th c.'), ('Arab xalifaligi', 'Арабский халифат', 'Arab Caliphate'), ('islom', 'ислам', 'Islam'), 1),
+          (('IX-XIII asr', 'IX-XIII вв.', '9th-13th c.'),
+           ('Somoniylar, Qoraxoniylar, G\'aznaviylar, Saljuqiylar, Xorazmshohlar', 'Саманиды, Караханиды, Газневиды, Сельджуки, Хорезмшахи',
+            'Samanids, Karakhanids, Ghaznavids, Seljuks, Khwarazmshahs'),
+           ('islomiy ilmlar, Ilmi hikmat (Sharq Uyg\'onishi)', 'исламские науки, Ильм аль-хикма (Восточный Ренессанс)',
+            'Islamic sciences, Ilm al-hikma (the Eastern Renaissance)'), 0),
+          (('XIV-XV asr', 'XIV-XV вв.', '14th-15th c.'), ('Amir Temur va Temuriylar', 'Амир Темур и Тимуриды', 'Amir Temur and the Timurids'),
+           ('kalom, rivoyat, tavhid, aqida ilmlari', 'калам, хадисоведение, таухид, акида', 'kalam, hadith, tawhid, aqida'), 0),
+          (('XVI-XIX asr', 'XVI-XIX вв.', '16th-19th c.'), ('Shayboniylar, Ashtarxoniylar, xonliklar', 'Шейбаниды, Аштарханиды, ханства',
+                                                         'Shaybanids, Ashtarkhanids, the khanates'), None, 0),
+          (('XIX-XX asr', 'XIX-XX вв.', '19th-20th c.'), ('Ma\'rifatparvarlar, jadidlar', 'Просветители, джадиды', 'Enlighteners, the Jadids'),
+           ('mustaqillik g\'oyasi, dunyoviy ilm, e\'tiqod erkinligi', 'идея независимости, светская наука, свобода веры',
+            'independence, secular learning, freedom of belief'), 0)],
+    keys=[('mahalliy davlatlar', 'местные государства', 'local states'), ('chet saltanat tarkibida', 'в составе чужой державы',
+                                                                            'within a foreign empire')],
+    title=('Davlatchilik bosqichlari va g\'oyalar', 'Этапы государственности и идеи', 'Stages of statehood and their ideas'),
+    src=('Manba: YOT 2-ma\'ruzasi', 'Источник: лекция 2', 'Source: lecture 2'))
+
+
+# YOT lecture 1: the sciences the course draws on (the lecture's own list and what each gives it).
+Y1 = dict(
+    centre=('O\'zbekistonning\neng yangi tarixi', 'Новейшая история\nУзбекистана', 'The recent history\nof Uzbekistan'),
+    left=(('Ijtimoiy-gumanitar fanlar', 'Социально-гуманитарные науки', 'Social sciences and humanities'),
+          [(('Falsafa', 'Философия', 'Philosophy'), ('hayotning ma\'nosi, qonuniyatlar', 'смысл жизни, закономерности', 'meaning, general laws')),
+           (('Politologiya', 'Политология', 'Political science'), ('davlat qurilishi, boshqaruv', 'государство, управление', 'the state, government')),
+           (('Iqtisodiyot nazariyasi', 'Экономическая теория', 'Economics'), ('iqtisodiy hayot', 'экономическая жизнь', 'economic life')),
+           (('Etnografiya', 'Этнография', 'Ethnography'), ('turmush tarzi, mentalitet', 'быт, менталитет', 'way of life, mindset')),
+           (('O\'zbek tili va adabiyoti', 'Узбекский язык, литература', 'Uzbek language, literature'), ('til, adabiy meros', 'язык, литература', 'language, literature')),
+           (('Dinshunoslik', 'Религиоведение', 'Religious studies'), ('e\'tiqodlar, ta\'limotlar', 'верования, учения', 'faiths, teachings'))]),
+    right=(('Maxsus fanlar', 'Специальные науки', 'Special sciences'),
+           [(('Tarixshunoslik', 'Историография', 'Historiography'), ('tarix qanday yozilgan', 'как писали историю', 'how history was written')),
+            (('Manbashunoslik', 'Источниковедение', 'Source studies'), ('manbalarni tekshirish', 'проверка источников', 'testing the sources')),
+            (('Arxeologiya', 'Археология', 'Archaeology'), ('moddiy manbalar', 'вещественные источники', 'material sources')),
+            (('Arxivshunoslik', 'Архивоведение', 'Archival studies'), ('hujjatlar, arxivlar', 'документы, архивы', 'documents, archives'))]),
+    title=('Fan qaysi fanlarga tayanadi', 'На какие науки опирается курс', 'Which sciences the course draws on'),
+    src=('Manba: YOT 1-ma\'ruzasi', 'Источник: лекция 1 курса ИНУ', 'Source: New Uzbekistan lecture 1'))
+
+
 # Lecture 11 (Globallashuv): the national register of immovable cultural heritage, Cabinet of Ministers resolution No. 846 of
 # 4 October 2019: 8,208 objects (the four kinds add up to it).
 G11 = dict(
@@ -260,6 +372,11 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'g13_savdo_{g}.webp'); bars(G13, g, p, H=340); print(p)
         p = os.path.join(OUT, f'g14_soha_{g}.webp'); matrix(G14, g, p, H=720); print(p)
         p = os.path.join(OUT, f'g15_loyiha_{g}.webp'); bars(G15, g, p, H=410); print(p)
+        p = os.path.join(OUT, f'y1_fanlar_{g}.webp'); hub(Y1, g, p); print(p)
+        for part, rows, ttl in (('a', Y2['rows'][:6], ('qadimgi davr', 'древность', 'antiquity')),
+                                ('b', Y2['rows'][6:], ('islom davri', 'исламская эпоха', 'the Islamic era'))):
+            c = dict(Y2, rows=rows, title=tuple(t + ': ' + u for t, u in zip(Y2['title'], ttl)))
+            p = os.path.join(OUT, f'y2_davr{part}_{g}.webp'); ladder(c, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
