@@ -337,7 +337,13 @@ async function build() {
   // the inlet and the rocker sit at the PSU's rear (in the PSU's fitted frame: model z max is the rear)
   P.psu.updateMatrixWorld(true); const pr = new THREE.Box3().setFromObject(ROCKER || psu);
   W.zones.psusw.box.position.copy(P.psu.worldToLocal(pr.getCenter(V())));
-  W.zones.inlet.box.position.copy(W.zones.psusw.box.position).add(V(0, 0, 3.6));
+  // the mains inlet (IEC C14) is the nylon frame beside the rocker: its centre is read from the model's own vertices on the rear
+  // face (owner, 2026-12-28: "how is the PC working if the power cable is not connected here?" - the plug used to end beside it)
+  // (the PSU's meshes are merged into P.psu, whose frame has the rear face at x = 0.35 and the outside towards -x)
+  { const ib = new THREE.Box3(), v = V(); P.psu.traverse(m => { if (!m.isMesh || !/connector_nylon/.test(m.material.name)) return; const a = m.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); const l = P.psu.worldToLocal(v.clone()); if (l.x < 1.3) ib.expandByPoint(l); } });
+    const c = ib.isEmpty() ? W.zones.psusw.box.position.clone().add(V(0, 0, -2.6)) : ib.getCenter(V());
+    W.zones.inlet.box.position.set(.3, c.y, c.z); }   // on the socket's face
   // screw marks (a ring that turns green once the screws are in) and the cable tie
   for (const [k, par, pos, r] of [['psuscrew', CASE, V(-21.5, 6.3, PZ), 1.4], ['mbscrew', BOARD, bl(140, 160, 6.2), .7], ['gpuscrew', CASE, V(-21.3, 23.7 + DY, -3.6), .55]]) {
     const g = new THREE.Group(); g.position.copy(pos); par.add(g);
@@ -497,7 +503,10 @@ function cable(p, quick) {
   if (p === 'csys') { const e = end('sysfan'); pts = [cw(V(20.4, 30, -6)), cw(V(19, 24, back)), cw(V(15, 9.2, back)), cw(V(e.x - CX, 9.2, back)), cw(V(e.x - CX, 9.2, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .2; col = '#1d1f24'; }
   if (p === 'cusb') { const e = end('usb3'); pts = [...fioS('cusb'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
   if (p === 'cusbc') { const e = end('usbc'); pts = [...fioS('cusbc'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
-  if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; col = '#24272c'; }
+  let plug = null;
+  if (p === 'ac') {   // the C13 plug sits in the inlet; the cord leaves its back straight out, then bends down to the floor and away
+    const s = zw('inlet'), n = rearOf(P.psu, s), q = k => s.clone().addScaledVector(n, k);
+    plug = [s, n]; const f = q(9); pts = [q(2.5), q(4.2), V(f.x, Math.max(.4, s.y * .45), f.z), V(f.x - 6, .4, f.z + 4), V(f.x - 34, .4, f.z + 12)]; r = .45; col = '#24272c'; }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
   // the curve may swing out between its points; a cable in the case never goes through the solid side panel (z = -12.5)
@@ -515,9 +524,23 @@ function cable(p, quick) {
   // until the cables are tied, the power cables hang loose in front of the board; tidying swaps them for the routed path
   const geo = tube(loose && !ST.tidy ? loose : pts);
   const m = new THREE.Mesh(geo, toonC(col)); m.castShadow = true; parent.add(m); m.userData.pid = p;
-  const head = new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b')); head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
+  const head = plug ? acPlug(plug[0], plug[1]) : new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b'));
+  if (!plug) head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
   CAB[p] = [m, head]; if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
-  if (!quick) { geo.setDrawRange(0, 0); head.visible = false; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
+  if (!quick) { geo.setDrawRange(0, 0); head.visible = !!plug; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
+}
+
+// the outward normal of the PSU face that holds point s: the main axis from the PSU's centre towards s
+function rearOf(o, s) { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V()), h = b.getSize(V()).multiplyScalar(.5), d = s.clone().sub(c);
+  const k = ['x', 'y', 'z'].reduce((m, a) => Math.abs(d[a]) / h[a] > Math.abs(d[m]) / h[m] ? a : m, 'x'), n = V(0, 0, 0); n[k] = Math.sign(d[k]) || 1; return n; }
+// the mains plug (IEC C13) pushed into the PSU's inlet: a body that fits the socket, a grip and a strain relief, along n
+function acPlug(s, n) {
+  const g = new THREE.Group(), mat = toonC('#1f222b');
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.8, 1.5, 2.3, 2, .25), mat); body.position.set(.9, 0, 0); g.add(body);
+  const grip = new THREE.Mesh(new RoundedBoxGeometry(.9, 1.8, 2.6, 2, .3), mat); grip.position.set(2.0, 0, 0); g.add(grip);
+  const relief = new THREE.Mesh(new THREE.CylinderGeometry(.5, .62, .9, 14), mat); relief.rotation.z = Math.PI / 2; relief.position.set(2.75, 0, 0); g.add(relief);
+  g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  g.position.copy(s); g.quaternion.setFromUnitVectors(V(1, 0, 0), n); return g;
 }
 
 // ---------- the log (serial monitor) ----------
@@ -535,7 +558,7 @@ function resetWorld() {
   const P = W.parts;
   for (const k of ['cpu', 'paste', 'cool', 'ssd', 'gpu', 'psu', 'mount']) if (P[k].parent) P[k].parent.remove(P[k]);
   P.ram.forEach(o => o.parent && o.parent.remove(o)); P.stand.visible = false;
-  for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.geometry.dispose(); }); delete CAB[k]; }
+  for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.traverse(o => o.geometry && o.geometry.dispose()); }); delete CAB[k]; }
   if (SLOTC) SLOTC.visible = true;
   COVERS.forEach(c => { c.visible = true; c.rotation.set(0, 0, 0); }); COVERS[0].position.set(-21.05, 22.93, -3.6); COVERS[1].position.set(-21.05, 20.88, -3.6);
   CASEGLASS.forEach(m => { m.visible = true; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.x = 0;
