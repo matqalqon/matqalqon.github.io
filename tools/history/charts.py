@@ -385,6 +385,45 @@ Y6A = dict(
          'Source: lecture 6 (no figures for 2000-2003)'))
 
 
+# YOT lecture 10: the national heroes in time order (dates from Herodotus, Arrian, Polyaenus and the encyclopedias the lecture lists).
+S10 = ('Manba: 10-ma\'ruza; Gerodot, Arrian', 'Источник: лекция 10; Геродот, Арриан', 'Source: lecture 10; Herodotus, Arrian')
+Y10 = dict(
+    rows=[(('mil. av. 530', 'ок. 530 до н. э.', 'c. 530 BC'), ('To\'maris', 'Томирис', 'Tomyris'),
+           ('Kir II qo\'shinini yengdi', 'разбила войско Кира II', 'defeated the army of Cyrus II'), 0),
+          (('mil. av. VI asr', 'VI в. до н. э.', '6th c. BC'), ('Shiroq', 'Ширак', 'Shirak'),
+           ('Doro I qo\'shinini cho\'lga boshladi', 'завёл войско Дария I в пустыню', 'led the army of Darius I into the desert'), 0),
+          (('mil. av. 329-328', '329-328 до н. э.', '329-328 BC'), ('Spitamen', 'Спитамен', 'Spitamenes'),
+           ('Iskandarga qarshi qo\'zg\'olon', 'восстание против Александра', 'the rising against Alexander'), 0),
+          (('1220-1231', '1220-1231', '1220-1231'), ('Jaloliddin Manguberdi', 'Джалаладдин Мангуберди', 'Jalal al-Din Manguberdi'),
+           ('mo\'g\'ullarga qarshi 11 yil', '11 лет против монголов', '11 years against the Mongols'), 0),
+          (('1370-1405', '1370-1405', '1370-1405'), ('Amir Temur', 'Амир Темур', 'Amir Temur'),
+           ('markazlashgan davlat', 'централизованное государство', 'a centralised state'), 0),
+          (('1441-1501', '1441-1501', '1441-1501'), ('Alisher Navoiy', 'Алишер Навои', 'Alisher Navoi'),
+           ('turkiy til va ma\'rifat', 'тюркский язык и просвещение', 'the Turkic language and learning'), 1),
+          (('1900-1938', '1900-1938', '1900-1938'), ('Jadidlar', 'Джадиды', 'The Jadids'),
+           ('yangi usul maktablari, matbuot, teatr', 'новометодные школы, печать, театр', 'new-method schools, the press, theatre'), 1),
+          (('1941-1945', '1941-1945', '1941-1945'), ('Shomahmudovlar oilasi', 'Семья Шамахмудовых', 'The Shomahmudov family'),
+           ('14 yetim bolani asrab oldi', 'усыновили 14 сирот', 'took in 14 orphans'), 2)],
+    keys=[('harbiy jasorat', 'воинская доблесть', 'courage in war'), ('ma\'rifat', 'просвещение', 'learning'),
+          ('insoniylik', 'человечность', 'humanity')],
+    title=('Milliy qahramonlar: davrlar bo\'yicha', 'Национальные герои по эпохам', 'National heroes through the ages'), src=S10)
+
+Y10H = dict(
+    centre=('Qahramonlik', 'Героизм', 'Heroism'),
+    left=(('Yoshlarda nimani tarbiyalaydi', 'Что воспитывает в молодёжи', 'What it builds in the young'),
+          [(('Vatanparvarlik', 'Патриотизм', 'Patriotism'), ('har sohada halol xizmat', 'честная служба в любом деле', 'honest service in any field')),
+           (('Matonat', 'Стойкость', 'Steadfastness'), ('qiyinchilikda chekinmaslik', 'не отступать перед трудностями', 'not giving up in hardship')),
+           (('Milliy g\'urur', 'Национальная гордость', 'National pride'), ('o\'zlikni anglash', 'осознание себя', 'knowing who you are')),
+           (('Ilmga intilish', 'Стремление к знанию', 'Love of learning'), ('kuch - ilm va tafakkurda', 'сила — в знании и мысли', 'strength lies in knowledge'))]),
+    right=(('Qanday yetkazish kerak', 'Как донести', 'How to pass it on'),
+           [(('Kino va san\'at', 'Кино и искусство', 'Film and art'), ('badiiy va hujjatli filmlar', 'фильмы и сериалы', 'feature and documentary films')),
+            (('Kitob va raqamli media', 'Книги и цифровые медиа', 'Books and digital media'), ('komiks, ilova, audio', 'комиксы, приложения, аудио', 'comics, apps, audio')),
+            (('Interaktiv dars', 'Интерактивный урок', 'Interactive lessons'), ('bahs, keys-stadi', 'дискуссия, кейс-стади', 'debate, case studies')),
+            (('Muzey va ziyorat', 'Музеи и поездки', 'Museums and visits'), ('tarixiy shaharlar', 'исторические города', 'historic cities')),
+            (('Tinchlik qahramonlari', 'Герои мирного времени', 'Peacetime heroes'), ('shifokor, harbiy, olim, sportchi', 'врач, военный, учёный, спортсмен', 'doctors, soldiers, scientists, athletes'))]),
+    title=('Qahramonlik saboqlari', 'Уроки героизма', 'The lessons of heroism'), src=('Manba: YOT 10-ma\'ruzasi', 'Источник: лекция 10', 'Source: lecture 10'))
+
+
 # YOT lecture 9: places in world rankings as the lecture gives them (Doing Business from the 2018 decree it quotes; the others 2019-2020).
 S9 = ('Manba: YOT 9-ma\'ruzasi', 'Источник: лекция 9', 'Source: lecture 9')
 Y9R = dict(
@@ -818,6 +857,8 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y9_reyting_{g}.webp'); ranks(Y9R, g, p); print(p)
         p = os.path.join(OUT, f'y9_qaror_{g}.webp'); ladder(Y9Q, g, p); print(p)
         p = os.path.join(OUT, f'y9_indeks_{g}.webp'); hub(Y9H, g, p, H=600); print(p)
+        p = os.path.join(OUT, f'y10_davr_{g}.webp'); ladder(Y10, g, p); print(p)
+        p = os.path.join(OUT, f'y10_saboq_{g}.webp'); hub(Y10H, g, p, H=540); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
