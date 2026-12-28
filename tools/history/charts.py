@@ -285,6 +285,80 @@ Y2 = dict(
     src=('Manba: YOT 2-ma\'ruzasi', 'Источник: лекция 2', 'Source: lecture 2'))
 
 
+def regions_map(c, lang, path, W=1000, H=640, S=2):
+    """Uzbekistan's 14 first-level units from geo.json: the regions in one tint, the republic and the capital in their own; names
+    inside, or beside with a short leader where the unit is small."""
+    import json, math
+    i = ('uz', 'ru', 'en').index(lang)
+    geo = json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.json'), encoding='utf-8'))['uzr']
+    im = Image.new('RGB', (W * S, H * S), BG); d = ImageDraw.Draw(im)
+    f = lambda w, px: ImageFont.truetype(FONT % w, px * S)
+    ft, fn, fsm, fs = f('SemiBold', 30), f('SemiBold', 17), f('Medium', 15), f('Regular', 18)
+    d.text((40 * S, 24 * S), c['title'][i], font=ft, fill=INK)
+    pts = [p for r in geo for ring in r['r'] for p in ring]
+    lo0, lo1 = min(p[0] for p in pts), max(p[0] for p in pts); la0, la1 = min(p[1] for p in pts), max(p[1] for p in pts)
+    k = math.cos(math.radians((la0 + la1) / 2)); T, B, Lm, Rm = 84, 60, 40, 40
+    sc = min((W - Lm - Rm) / ((lo1 - lo0) * k), (H - T - B) / (la1 - la0))
+    ox = Lm + ((W - Lm - Rm) - (lo1 - lo0) * k * sc) / 2
+    xy = lambda lo, la: ((ox + (lo - lo0) * k * sc) * S, (T + (la1 - la) * sc) * S)
+    tint = lambda col, a: tuple(int(int(col[q:q + 2], 16) * a + 255 * (1 - a)) for q in (1, 3, 5))
+    kind = lambda rid: 2 if rid == 'UZ-TK' else 1 if rid == 'UZ-QR' else 0
+    for r in sorted(geo, key=lambda r: r['id'] == 'UZ-TK'):              # the capital last, on top of its region
+        for ring in r['r']:
+            d.polygon([xy(*p) for p in ring], fill=tint(SERIES[kind(r['id'])], .30 if kind(r['id']) < 2 else 1), outline=BG)
+            d.line([xy(*p) for p in ring + ring[:1]], fill=BG, width=2 * S)
+    tk = max(next(r for r in geo if r['id'] == 'UZ-TK')['r'], key=len)                 # the capital is too small to see: a dot
+    x, y = xy(sum(p[0] for p in tk) / len(tk), sum(p[1] for p in tk) / len(tk))
+    d.ellipse((x - 7 * S, y - 7 * S, x + 7 * S, y + 7 * S), fill=SERIES[2], outline=BG, width=2 * S)
+    for r in geo:
+        nm = c['names'][r['id']][i]; ring = max(r['r'], key=len)
+        cx = sum(p[0] for p in ring) / len(ring); cy = sum(p[1] for p in ring) / len(ring)
+        dx, dy = c.get('off', {}).get(r['id'], (0, 0))
+        x, y = xy(cx, cy); fnt = fsm if r['id'] in c.get('small', ()) else fn
+        tx, ty = x + dx * S, y + dy * S
+        if dx or dy: d.line((x, y, tx, ty), fill=INK2, width=S); d.ellipse((x - 3 * S, y - 3 * S, x + 3 * S, y + 3 * S), fill=INK)
+        lines = nm.split('\n'); lh = 19 * S
+        for q, ln in enumerate(lines):
+            tw = d.textlength(ln, font=fnt); yy = ty - lh * len(lines) / 2 + q * lh
+            xx = tx - tw / 2 if not (dx or dy) else (tx + 4 * S if dx > 0 else tx - tw - 4 * S)
+            d.text((xx, yy), ln, font=fnt, fill=INK, stroke_width=2 * S, stroke_fill=BG)
+    lx = W - 40
+    for q, nm in reversed(list(enumerate(c['keys']))):
+        tw = d.textlength(nm[i], font=fs) / S; lx -= tw
+        d.text((lx * S, (H - 32) * S), nm[i], font=fs, fill=INK2); lx -= 24
+        d.rounded_rectangle((lx * S, (H - 30) * S, (lx + 16) * S, (H - 14) * S), 3 * S, fill=tint(SERIES[q], .30 if q < 2 else 1)); lx -= 28
+    d.text((40 * S, (H - 32) * S), c['src'][i], font=fs, fill=INK2)
+    im.resize((W, H), Image.LANCZOS).save(path, 'WEBP', quality=90, method=6)
+
+
+# YOT lecture 4: the administrative units (12 regions, the Republic of Karakalpakstan, Tashkent city). Borders: Natural Earth.
+Y4M = dict(
+    names={'UZ-QR': ('Qoraqalpog\'iston\nRespublikasi', 'Республика\nКаракалпакстан', 'Republic of\nKarakalpakstan'),
+           'UZ-XO': ('Xorazm', 'Хорезм', 'Khorezm'), 'UZ-NW': ('Navoiy', 'Навои', 'Navoi'), 'UZ-BU': ('Buxoro', 'Бухара', 'Bukhara'),
+           'UZ-SA': ('Samarqand', 'Самарканд', 'Samarkand'), 'UZ-QA': ('Qashqadaryo', 'Кашкадарья', 'Kashkadarya'),
+           'UZ-SU': ('Surxondaryo', 'Сурхандарья', 'Surkhandarya'), 'UZ-JI': ('Jizzax', 'Джизак', 'Jizzakh'),
+           'UZ-SI': ('Sirdaryo', 'Сырдарья', 'Syrdarya'), 'UZ-TO': ('Toshkent viloyati', 'Ташкентская обл.', 'Tashkent region'),
+           'UZ-TK': ('Toshkent shahri', 'г. Ташкент', 'Tashkent city'), 'UZ-NG': ('Namangan', 'Наманган', 'Namangan'),
+           'UZ-AN': ('Andijon', 'Андижан', 'Andijan'), 'UZ-FA': ('Farg\'ona', 'Фергана', 'Fergana')},
+    off={'UZ-TK': (-40, -46), 'UZ-TO': (40, -62), 'UZ-SI': (44, 50), 'UZ-NG': (16, -30), 'UZ-AN': (30, 22), 'UZ-FA': (6, 40),
+         'UZ-XO': (-30, 40)},
+    small=('UZ-SI', 'UZ-NG', 'UZ-AN', 'UZ-FA', 'UZ-TK', 'UZ-XO', 'UZ-TO'),
+    keys=[('viloyatlar', 'области', 'regions'), ('respublika', 'республика', 'republic'), ('poytaxt', 'столица', 'capital')],
+    title=('O\'zbekistonning ma\'muriy-hududiy tuzilishi', 'Административно-территориальное деление', 'Uzbekistan\'s administrative units'),
+    src=('Chegaralar: Natural Earth', 'Границы: Natural Earth', 'Borders: Natural Earth'))
+
+# YOT lecture 4: the referendum and the presidential election of 29 December 1991 (the lecture's figures).
+Y4R = dict(
+    bars=[(('Ro\'yxatdagilardan qatnashdi', 'Явка (от списка)', 'Turnout (of the register)'), 94.1),
+          (('Qatnashganlardan "Ha" dedi', 'Из голосовавших — «Да»', 'Of voters: "Yes"'), 98.2),
+          (('Qatnashganlardan I. Karimovga', 'Из голосовавших — за И. Каримова', 'Of voters: for I. Karimov'), 86)],
+    total=(('29 dekabr 1991, foiz', '29 декабря 1991, процентов', '29 December 1991, per cent'), None),
+    fmt=lambda v, lang: (f'{v:g}' if lang == 'en' else f'{v:g}'.replace('.', ',')) + ' %',
+    title=('Referendum va Prezident saylovi', 'Референдум и выборы Президента', 'The referendum and the presidential election'),
+    src=('Manba: YOT 4-ma\'ruzasi (9 898 707 kishi qatnashdi)', 'Источник: лекция 4 (участвовали 9 898 707 человек)',
+         'Source: lecture 4 (9,898,707 people took part)'))
+
+
 # YOT lecture 3: the road to independence, 1989-1991, by the lecture's dates. Colour: 0 politics and law, 1 economy.
 Y3 = dict(
     rows=[(('23.06.1989', '23.06.1989', '23 Jun 1989'), ('I. Karimov - Kompartiya MQ birinchi kotibi', 'И. Каримов — первый секретарь ЦК', 'I. Karimov leads the Party'),
@@ -425,6 +499,8 @@ if __name__ == '__main__':
             c = dict(Y3, rows=rows, title=tuple(t + (' (1989-1990)' if part == 'a' else ' (1991)') for t in Y3['title']))
             p = os.path.join(OUT, f'y3_yol{part}_{g}.webp'); ladder(c, g, p); print(p)
         p = os.path.join(OUT, f'y3_himoya_{g}.webp'); bars(Y3B, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y4_xarita_{g}.webp'); regions_map(Y4M, g, p); print(p)
+        p = os.path.join(OUT, f'y4_referendum_{g}.webp'); bars(Y4R, g, p, H=400); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
