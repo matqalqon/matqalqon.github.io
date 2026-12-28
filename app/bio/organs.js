@@ -96,7 +96,7 @@ if (renderer) {
   stage.prepend(renderer.domElement);
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
   controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.minDistance = 2.2; controls.maxDistance = 12; controls.maxPolarAngle = Math.PI * 0.78; controls.autoRotateSpeed = 0.9; controls.target.set(0, 0, 0);
+  controls.minDistance = 2.2; controls.maxDistance = 12; controls.autoRotateSpeed = 0.9; controls.target.set(0, 0, 0); if (window.MQ360) MQ360(controls);   // every side, over the top too
   if (window.MQNAV) MQNAV.add(controls);   // arrows move the view (app/web/nav3d.js)
   controls.addEventListener('start', () => { fly = null; });
 }
@@ -394,7 +394,7 @@ function setCut() {
 }
 // ---------- camera ----------
 let fly = null;
-function flyTo(p, t) { if (!controls) return; fly = { p0: camera.position.clone(), t0: controls.target.clone(), p, t, k: 0 }; }
+function flyTo(p, t) { if (!controls) return; window.MQ360 && MQ360.level(controls); fly = { p0: camera.position.clone(), t0: controls.target.clone(), p, t, k: 0 }; }
 function view(v) {
   if (!controls) return;
   if (v === 'reset') flyTo(HOME.clone(), new THREE.Vector3(0, -0.1, 0));

@@ -26,7 +26,7 @@ export function createStage(host) {
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
   const controls = new OrbitControls(camera, renderer.domElement);
   let moved = false; controls.addEventListener('start', () => { moved = true; });   // the user turned, panned or zoomed: the reset button lights up
-  controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .8;
+  controls.enableDamping = true; controls.dampingFactor = .08; controls.rotateSpeed = .8; if (window.MQ360) MQ360(controls);   // every side, over the top too
   controls.minDistance = 2; controls.maxDistance = 60; controls.autoRotateSpeed = 1.2;
   const NAVE = window.MQNAV ? MQNAV.add(controls).entry : null;   // arrow keys and the arrow pad move the view (app/web/nav3d.js)
   renderer.domElement.style.touchAction = '';   // OrbitControls sets 'none' inline; app/shell.html decides (pan-y on a portrait phone)
@@ -259,7 +259,7 @@ export function createStage(host) {
     deco.visible = !flat; if (flat) controls.autoRotate = false; rotMode();
   }
   function resetView() {
-    moved = false; if (!SC) return; layers.forEach(L => L.g.position.set(0, 0, 0)); const cf = v => typeof v === 'function' ? v(P) : v, c = cf(SC.cam) || [6, 4, 8], t = cf(SC.tgt) || [0, 0, 0];   // cam/tgt may depend on the params (2D/3D view)
+    moved = false; if (!SC) return; if (window.MQ360) MQ360.level(controls); layers.forEach(L => L.g.position.set(0, 0, 0)); const cf = v => typeof v === 'function' ? v(P) : v, c = cf(SC.cam) || [6, 4, 8], t = cf(SC.tgt) || [0, 0, 0];   // cam/tgt may depend on the params (2D/3D view)
     const dir = flat ? new THREE.Vector3(...flatDir).normalize() : new THREE.Vector3(c[0] - t[0], c[1] - t[1], c[2] - t[2]).normalize();
     root.updateMatrixWorld(true); const b = bbox();
     if (b.isEmpty() || SC.fit === false) { camera.position.set(c[0], c[1], c[2]); controls.target.set(t[0], t[1], t[2]); controls.update(); return; }

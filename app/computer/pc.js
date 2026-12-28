@@ -59,7 +59,7 @@ const SC = new THREE.Scene(); SC.background = new THREE.Color('#f3ecdc');
 SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = .75;
 const CAM = new THREE.PerspectiveCamera(17, 1, 4, 4000);   // a long lens: the near-isometric look of the owner's reference
 const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 640;
-CT.maxPolarAngle = Math.PI * .56; CT.enablePan = true; CT.screenSpacePanning = true; CT.zoomToCursor = true;   // look from below the floor line, zoom where the pointer is (owner, 2026-12-25)
+CT.maxPolarAngle = Math.PI * .56; CT.enablePan = true; CT.screenSpacePanning = true; CT.zoomToCursor = true; if (window.MQ360) MQ360(CT, { sides: true });   // look from below the floor line, zoom where the pointer is (owner, 2026-12-25)
 const CX = -46;                                             // the case stands well away from the mat (owner, 2026-12-25: "too close to the motherboard")
 const HOME = { pos: V(150, 230, 380), tgt: V(4, 8, 14) };
 CAM.position.copy(HOME.pos); CT.target.copy(HOME.tgt);
@@ -155,7 +155,7 @@ const zw = id => W.zones[id].box.getWorldPosition(V());
 const toonC = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: GRAD }, o));
 
 async function build() {
-  const [mb, gpu, ram, ssd, psu, cool, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'cool', 'case', 'cpu'].map(k => model(k).then(g => { loadTick(); return g; })));
+  const [mb, gpu, ram, ssd, psu, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'case', 'cpu'].map(k => model(k).then(g => { loadTick(); return g; })));
   // the case (Corsair 4000D Airflow model, recoloured white: the owner likes bright scenes)
   cs.traverse(m => { if (!m.isMesh) return; const n = m.material.name || '';
     if (/glass/.test(n)) { m.material = glassM; m.userData.keepMat = 1; m.userData.noPick = 1; m.castShadow = false; CASEGLASS.push(m); return; }
@@ -275,7 +275,7 @@ async function build() {
   P.ram = [0, 1].map(() => fit(ram.clone(), .5844, [0, -1, 0], [0, 0, 1], [-1, 0, 0], [.353, -.2142, .110]));
   P.ssd = fit(ssd, 100, [1, 0, 0], [0, 0, 1], [0, -1, 0], [.04, -.0011, 0]);
   // 14 cm fans as on a real twin-tower cooler (the model's were 17 cm and went into the graphics card, owner 2026-12-25), offset 2 cm up
-  P.cool = fit(cool, 37.6, [0, 1, 0], [0, 0, 1], [1, 0, 0], [-.0095 - 2 / 37.6, .50, -.156]);
+  P.cool = makeCooler();   // drawn here, part by part (owner, 2026-12-28: the old model was a grey blob)
   P.gpu = fit(gpu, 7.365, [-1, 0, 0], [0, 0, -1], [0, -1, 0], [1.946, 1.0727, -.05]);
   P.psu = fit(psu, 100, [0, 0, -1], [0, -1, 0], [-1, 0, 0], [0, .086, .0722]);
   P.paste = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 12), new THREE.MeshStandardMaterial({ color: '#b9bcc0', roughness: .35, metalness: .2 })); P.paste.scale.y = .45;
@@ -284,17 +284,15 @@ async function build() {
   for (const dv of [-3.9, 3.9]) { const b = new THREE.Mesh(new RoundedBoxGeometry(9.6, .9, .3, 2, .1), toonC('#2b2e35')); b.position.set(0, dv, .9); P.mount.add(b);
     for (const du of [-3.9, 3.9]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .9, 12), metal); sp.rotation.x = Math.PI / 2; sp.position.set(du, dv, .45); P.mount.add(sp); } }
   // fans spin about their own hub axis: the thinnest side of each blade set (owner, 2026-12-25: the old fans wobbled in and out)
-  cool.traverse(m => { if (m.isMesh && /fan/.test(m.name) && !/base/.test(m.name)) W.fans.push(pivotOf(m)); });
   gpu.traverse(m => { if (m.isMesh && /^Fan/.test(m.name)) W.fans.push(pivotOf(m)); });
   P.ram.forEach(r => r.traverse(m => { if (m.isMesh && m.material.name === 'Material.005') { m.material = m.material.clone(); W.rgb.push(m.material); } }));
   for (const k of ['ssd', 'psu']) mergeStatic(P[k], () => false);
   psu.traverse(m => { if (m.isMesh && /rocker_paddle/.test(m.material.name)) ROCKER = m; }); if (ROCKER) ROCKER = pivotOf(ROCKER, 'x');
-  cool.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set('#34373c'); m.material.metalness = .35; m.material.roughness = .55; } });
   for (const [k, o] of Object.entries(P)) for (const x of [].concat(o)) { if (x.userData.pid == null) x.userData.pid = k; x.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); }
 
   // the illustrated look: every model in flat toon tones; the PCB a deep blue as in the reference, metals light
   toon(cs); toon(mb, { '^BaseBoardM$': '#3e5aa8', 'BoardPlate|BoardChipset|BoardM2Cover|I_O_Cover': '#d3d7de', '^CapacitorsM$': '#b8bec8', 'BasePLasticM|Cubes1M|^ChipM$|Capacitor1M|Audio1m|USB2M|VideoPort': '#30343f', '^RGBM$': '#eef0f4', 'lambert1': '#9aa3ad', 'Pins2M': '#d8b35c' });
-  for (const k of ['cpu', 'ssd', 'cool', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
+  for (const k of ['cpu', 'ssd', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
   // the graphics card in plain dark grey (the owner did not recognise the washed-out silver; no maker's lettering)
   toon(P.gpu); P.gpu.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.map = null; m.material.color.set(/^Fan/.test(m.name) ? '#2a2d33' : '#41454d'); } });
   toon(so); [PWR, ...COVERS].forEach(o => toon(o)); toon(P.paste); toon(triM);
@@ -337,7 +335,13 @@ async function build() {
   // the inlet and the rocker sit at the PSU's rear (in the PSU's fitted frame: model z max is the rear)
   P.psu.updateMatrixWorld(true); const pr = new THREE.Box3().setFromObject(ROCKER || psu);
   W.zones.psusw.box.position.copy(P.psu.worldToLocal(pr.getCenter(V())));
-  W.zones.inlet.box.position.copy(W.zones.psusw.box.position).add(V(0, 0, 3.6));
+  // the mains inlet (IEC C14) is the nylon frame beside the rocker: its centre is read from the model's own vertices on the rear
+  // face (owner, 2026-12-28: "how is the PC working if the power cable is not connected here?" - the plug used to end beside it)
+  // (the PSU's meshes are merged into P.psu, whose frame has the rear face at x = 0.35 and the outside towards -x)
+  { const ib = new THREE.Box3(), v = V(); P.psu.traverse(m => { if (!m.isMesh || !/connector_nylon/.test(m.material.name)) return; const a = m.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); const l = P.psu.worldToLocal(v.clone()); if (l.x < 1.3) ib.expandByPoint(l); } });
+    const c = ib.isEmpty() ? W.zones.psusw.box.position.clone().add(V(0, 0, -2.6)) : ib.getCenter(V());
+    W.zones.inlet.box.position.set(.3, c.y, c.z); }   // on the socket's face
   // screw marks (a ring that turns green once the screws are in) and the cable tie
   for (const [k, par, pos, r] of [['psuscrew', CASE, V(-21.5, 6.3, PZ), 1.4], ['mbscrew', BOARD, bl(140, 160, 6.2), .7], ['gpuscrew', CASE, V(-21.3, 23.7 + DY, -3.6), .55]]) {
     const g = new THREE.Group(); g.position.copy(pos); par.add(g);
@@ -388,7 +392,7 @@ function place(p, z, quick) {
   if (p === 'cpu') { ST.leverAtCpu = ST.lever; BOARD.add(P.cpu); drop(P.cpu, Z.at, V(0, 0, 6), quick); }
   if (p === 'mount') { ST.mountAtCool = !has('cool'); BOARD.add(P.mount); P.mount.position.copy(bl(134, 87, 5.4)); drop(P.mount, bl(134, 87, 5.4), V(0, 0, 5), quick); }
   if (p === 'paste') { ST.pasteAtCool = !has('cool'); BOARD.add(P.paste); P.paste.position.copy(bl(134, 87, 6.6)); grow(P.paste, quick, .45); }
-  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); coolerClear(); }
+  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); coolerOn(quick); coolerClear(); }
   if (p === 'ssd') { BOARD.add(P.ssd); const g = P.ssd; g.position.copy(Z.at); g.rotation.set(0, quick ? 0 : -.52, 0);
     if (!quick) { g.position.add(V(0, 0, 1.2)); tween(700, t => { g.rotation.y = -.52 * (1 - ease(t)); g.position.z = Z.at.z + 1.2 * (1 - ease(t)); }); } }
   if (p === 'gpu') { ST.coversAtGpu = ST.covers.slice(); BOARD.add(P.gpu); gpuBracket(Z.at); drop(P.gpu, Z.at, V(0, 0, 16), quick); }
@@ -415,7 +419,7 @@ function setGlass(on, quick) {
 // its half of the frame) is slid up its clips by 4.9 cm, so its lower edge clears the sticks (4.5 cm tall) with room to spare
 let COOLFIX = false;
 function coolerClear() {
-  if (COOLFIX) return; COOLFIX = true; BOARD.updateMatrixWorld(true);
+  if (COOLFIX || W.parts.cool.userData.drawn) return;   // the drawn cooler has its front fan above the memory already COOLFIX = true; BOARD.updateMatrixWorld(true);
   const toB = o => new THREE.Matrix4().copy(BOARD.matrixWorld).invert().multiply(o.matrixWorld), UP = 4.9, DIMM = 20.05;
   const off = o => { const m = toB(o).invert(); return V(0, 0, UP).applyMatrix4(m).sub(V(0, 0, 0).applyMatrix4(m)); };
   const piv = []; W.parts.cool.traverse(o => { if (o.userData.ax && o.children.some(c => c.isMesh && /fan/.test(c.name))) piv.push(o); });
@@ -497,7 +501,11 @@ function cable(p, quick) {
   if (p === 'csys') { const e = end('sysfan'); pts = [cw(V(20.4, 30, -6)), cw(V(19, 24, back)), cw(V(15, 9.2, back)), cw(V(e.x - CX, 9.2, back)), cw(V(e.x - CX, 9.2, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .2; col = '#1d1f24'; }
   if (p === 'cusb') { const e = end('usb3'); pts = [...fioS('cusb'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .38; col = '#2e5fb8'; }
   if (p === 'cusbc') { const e = end('usbc'); pts = [...fioS('cusbc'), cw(V(16, 40, back)), cw(V(7.2, e.y - CASE.position.y, back)), cw(V(6.6, e.y - CASE.position.y, -9.4)), V(e.x + 1.6, e.y, e.z), e]; r = .26; col = '#3b3f8f'; }
-  if (p === 'ac') { const s = zw('inlet'); pts = [s, s.clone().add(V(-5, -.5, 0)), V(s.x - 10, .4, s.z + 2), V(s.x - 40, .4, s.z + 8)]; r = .45; col = '#24272c'; }
+  let plug = null;
+  if (p === 'ac') {   // the C13 plug sits in the inlet; the cord leaves its back straight out, then bends down to the floor and away
+    const s = zw('inlet'), n = rearOf(P.psu, s), q = k => s.clone().addScaledVector(n, k);
+    plug = [s, n]; const f = q(9), S = V(f.x - 40, 0, f.z + 12);   // S: the strip's first socket, on the floor (owner, 2026-12-28: "plug it to a socket too")
+    pts = [q(2.5), q(4.2), V(f.x, Math.max(.4, s.y * .45), f.z), V(f.x - 6, .4, f.z + 4), V(f.x - 26, .4, f.z + 11), V(S.x + 5.5, .9, S.z), V(S.x + 3.4, 2.7, S.z), V(S.x + 2.05, 2.75, S.z)]; r = .45; col = '#24272c'; plug.push(S); }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
   // the curve may swing out between its points; a cable in the case never goes through the solid side panel (z = -12.5)
@@ -515,9 +523,115 @@ function cable(p, quick) {
   // until the cables are tied, the power cables hang loose in front of the board; tidying swaps them for the routed path
   const geo = tube(loose && !ST.tidy ? loose : pts);
   const m = new THREE.Mesh(geo, toonC(col)); m.castShadow = true; parent.add(m); m.userData.pid = p;
-  const head = new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b')); head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
-  CAB[p] = [m, head]; if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
-  if (!quick) { geo.setDrawRange(0, 0); head.visible = false; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
+  const head = plug ? acPlug(plug[0], plug[1]) : new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b'));
+  if (!plug) head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
+  CAB[p] = [m, head]; if (plug) { const st = powerStrip(plug[2]); parent.add(st); CAB[p].push(st); }
+  if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
+  if (!quick) { geo.setDrawRange(0, 0); head.visible = !!plug; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
+}
+
+// the outward normal of the PSU face that holds point s: the main axis from the PSU's centre towards s
+function rearOf(o, s) { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(V()), h = b.getSize(V()).multiplyScalar(.5), d = s.clone().sub(c);
+  const k = ['x', 'y', 'z'].reduce((m, a) => Math.abs(d[a]) / h[a] > Math.abs(d[m]) / h[m] ? a : m, 'x'), n = V(0, 0, 0); n[k] = Math.sign(d[k]) || 1; return n; }
+// the mains plug (IEC C13) pushed into the PSU's inlet: a body that fits the socket, a grip and a strain relief, along n
+function acPlug(s, n) {
+  const g = new THREE.Group(), mat = toonC('#1f222b');
+  const body = new THREE.Mesh(new RoundedBoxGeometry(1.8, 1.5, 2.3, 2, .25), mat); body.position.set(.9, 0, 0); g.add(body);
+  const grip = new THREE.Mesh(new RoundedBoxGeometry(.9, 1.8, 2.6, 2, .3), mat); grip.position.set(2.0, 0, 0); g.add(grip);
+  const relief = new THREE.Mesh(new THREE.CylinderGeometry(.5, .62, .9, 14), mat); relief.rotation.z = Math.PI / 2; relief.position.set(2.75, 0, 0); g.add(relief);
+  g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+  g.position.copy(s); g.quaternion.setFromUnitVectors(V(1, 0, 0), n); return g;
+}
+
+// the other end of the mains cord: a floor power strip with four Type F (Schuko) sockets and a lit switch, as used in Uzbekistan
+// (220 V, 50 Hz; plug types C and F), its own lead running off towards the wall; the cord's round plug sits in the first socket S
+function powerStrip(S) {
+  const g = new THREE.Group(); g.position.copy(S); g.userData.pid = 'ac';
+  const white = toonC('#eceae4'), dark = toonC('#3a3d44'), pin = toonC('#b9bec4');
+  const body = new THREE.Mesh(new RoundedBoxGeometry(5.4, 2.4, 22, 3, .7), white); body.position.set(0, 1.2, 7.8); g.add(body);
+  for (let i = 0; i < 4; i++) { const z = i * 4.6;
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, .14, 28), dark); cup.position.set(0, 2.42, z); g.add(cup);
+    if (i) for (const dx of [-.95, .95]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .16, 10), toonC('#15171b')); h.position.set(dx, 2.5, z); g.add(h); } }
+  const sw = new THREE.Mesh(new RoundedBoxGeometry(2.2, .7, 2.6, 2, .25), toonC('#d23b2f')); sw.position.set(0, 2.55, 17.2); sw.rotation.x = -.12; g.add(sw);
+  sw.material.emissive = new THREE.Color('#7a1a12');
+  // the Schuko plug in socket 1: a round body, a grip, the cord leaves it towards the PC
+  const pb = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.8, 1.3, 28), dark); pb.position.set(0, 3.1, 0); g.add(pb);
+  const pg = new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.6, 1.7, 2, .5), dark); pg.position.set(.5, 4.3, 0); g.add(pg);
+  // the strip's own lead to the wall
+  const lc = new THREE.CatmullRomCurve3([V(0, 1.0, 18.8), V(0, .5, 21.5), V(-3, .4, 30), V(-14, .4, 52)]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(lc, 40, .42, 8, false), white));
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.userData.pid = 'ac'; } });
+  W.feat = W.feat.filter(b => b.userData.feat !== 'wall'); feat('wall', g, V(0, 2.4, 7.8), [6, 5.6, 23]);
+  return g;
+}
+
+// ---------- the CPU cooler, drawn: a Noctua NH-D15 (twin tower, 6 heatpipes, two 140 mm fans) ----------
+// In the board's frame (cm; x along the board towards the memory, y up the board, z out of it), origin on the CPU, base at z = .52.
+// The parts follow the real cooler (noctua.at, NH-D15: 165 x 150 x 161 mm, 6 heatpipes, NF-A15 fans), scaled to fit the case.
+// The colours are Noctua's own: silver fins, nickel-plated copper, beige frames and brown blades, so that each part reads apart.
+function makeCooler() {
+  const g = new THREE.Group(); g.userData.drawn = true; g.userData.screws = [];
+  const keep = (m, thin) => { m.userData.keepMat = true; m.castShadow = true; if (thin) m.material.userData.outlineParameters = { thickness: thin }; g.add(m); return m; };
+  const nickel = toonC('#c9ccd1'), copper = toonC('#c87a48'), fin = toonC('#dfe2e6'), cover = toonC('#3a3e46'), beige = toonC('#dcc6a6'), brown = toonC('#7b4a35'), dark = toonC('#2b2e35');
+  const Y0 = 1.3, FW = 12.4;                                  // the towers' centre on y, the fin width
+  const T = [{ x: -3.2, w: 3.5 }, { x: 3.1, w: 3.5 }];       // rear and front tower
+  // base: copper contact plate, nickel cap over the pipes, and the SecuFirm2 bar that screws into the mount
+  keep(new THREE.Mesh(new RoundedBoxGeometry(4.2, 4.0, .45, 2, .06), copper)).position.set(0, 0, .75);
+  keep(new THREE.Mesh(new RoundedBoxGeometry(4.6, 4.4, .7, 2, .14), nickel)).position.set(0, 0, 1.3);
+  keep(new THREE.Mesh(new RoundedBoxGeometry(1.1, 9.4, .32, 2, .1), dark)).position.set(0, 0, 1.82);
+  for (const sy of [-3.9, 3.9]) { const sc = new THREE.Group(); sc.position.set(0, sy, 2.0); g.add(sc); g.userData.screws.push(sc);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .3, 16), nickel); h.rotation.x = Math.PI / 2; h.position.z = .15; sc.add(h); h.userData.keepMat = true;
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .06), dark); slot.position.z = .31; sc.add(slot); slot.userData.keepMat = true;
+    const spr = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, 1.1, 10), nickel); spr.rotation.x = Math.PI / 2; spr.position.z = -.55; sc.add(spr); spr.userData.keepMat = true; }
+  // six U-shaped heatpipes: across the base side by side, then up both towers, staggered in two rows
+  const pipes = [];
+  for (let i = 0; i < 6; i++) {
+    const by = -1.55 + i * .62, ly = Y0 + (i - 2.5) * 1.75, dx = i % 2 ? .7 : -.7, top = 17.05;
+    const c = new THREE.CatmullRomCurve3([V(T[0].x + dx, ly, top), V(T[0].x + dx, ly, 4.6), V(T[0].x + dx * .6, ly * .55 + by * .45, 2.4), V(-1.3, by, 1.3), V(1.3, by, 1.3),
+      V(T[1].x - dx * .6, ly * .55 + by * .45, 2.4), V(T[1].x - dx, ly, 4.6), V(T[1].x - dx, ly, top)], false, 'centripetal');
+    pipes.push(c); keep(new THREE.Mesh(new THREE.TubeGeometry(c, 90, .3, 10, false), nickel), .002);
+  }
+  // the fin stacks: thin aluminium plates, 32 per tower (the real one has about 45), each under a dark cover with the pipe ends
+  const fg = new THREE.BoxGeometry(1, FW, .05);
+  for (const t of T) {
+    const n = 32, im = new THREE.InstancedMesh(fg, fin, n), m4 = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { m4.makeScale(t.w, 1, 1).setPosition(t.x, Y0, 4.15 + k * .395); im.setMatrixAt(k, m4); }
+    keep(im, .0016);
+    keep(new THREE.Mesh(new RoundedBoxGeometry(t.w + .25, FW + .3, .36, 2, .12), cover)).position.set(t.x, Y0, 17.05);
+    for (let i = 0; i < 6; i++) { const dx = i % 2 ? .7 : -.7, cap = keep(new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .14, 14), nickel)); cap.rotation.x = Math.PI / 2; cap.position.set(t.x + (t.x < 0 ? dx : -dx), Y0 + (i - 2.5) * 1.75, 17.27); }
+  }
+  // two NF-A15 fans: a beige frame with a round duct, brown corner pads, a hub and seven swept brown blades; between the towers
+  // and in front (raised 2 cm, as the real clips allow, so that it clears the memory)
+  const fan = (x, z, d) => {
+    const S = FW, r0 = S / 2 - .55, sh = new THREE.Shape(); const q = S / 2, rr = .9;
+    sh.moveTo(-q + rr, -q); sh.lineTo(q - rr, -q); sh.quadraticCurveTo(q, -q, q, -q + rr); sh.lineTo(q, q - rr); sh.quadraticCurveTo(q, q, q - rr, q); sh.lineTo(-q + rr, q); sh.quadraticCurveTo(-q, q, -q, q - rr); sh.lineTo(-q, -q + rr); sh.quadraticCurveTo(-q, -q, -q + rr, -q);
+    const hole = new THREE.Path(); hole.absarc(0, 0, r0, 0, Math.PI * 2, true); sh.holes.push(hole);
+    const fr = new THREE.Group(); fr.position.set(x, Y0, z); fr.rotation.y = Math.PI / 2; g.add(fr);
+    const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2, curveSegments: 40 }), beige); frame.position.z = -d / 2; fr.add(frame);
+    for (const [px, py] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const pad = new THREE.Mesh(new RoundedBoxGeometry(1.25, 1.25, d + .3, 2, .25), brown); pad.position.set(px * (q - .55), py * (q - .55), 0); fr.add(pad); }
+    for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(r0, .22, .25), beige); st.position.set(Math.cos(k * Math.PI / 2 + Math.PI / 4) * r0 / 2, Math.sin(k * Math.PI / 2 + Math.PI / 4) * r0 / 2, d / 2 - .15); st.rotation.z = k * Math.PI / 2 + Math.PI / 4; fr.add(st); }
+    const rot = new THREE.Group(); rot.userData.ax = 'z'; fr.add(rot);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, d * .85, 32), beige); hub.rotation.x = Math.PI / 2; rot.add(hub);
+    const badge = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), brown); badge.position.z = d * .43 + .01; rot.add(badge);
+    const bs = new THREE.Shape(), r1 = 1.9, r2 = r0 - .2, N = 14;
+    for (let k = 0; k <= N; k++) { const r = r1 + (r2 - r1) * k / N, a = .55 * (k / N) ** 1.3 + .35; bs.lineTo !== undefined && (k ? bs.lineTo(r * Math.cos(a), r * Math.sin(a)) : bs.moveTo(r * Math.cos(a), r * Math.sin(a))); }
+    for (let k = N; k >= 0; k--) { const r = r1 + (r2 - r1) * k / N, a = .55 * (k / N) ** 1.3 - .38 - .12 * k / N; bs.lineTo(r * Math.cos(a), r * Math.sin(a)); }
+    const bg = new THREE.ExtrudeGeometry(bs, { depth: .07, bevelEnabled: false, curveSegments: 4 });
+    for (let k = 0; k < 7; k++) { const arm = new THREE.Group(); arm.rotation.z = k * Math.PI * 2 / 7; rot.add(arm); const bl_ = new THREE.Mesh(bg, brown); bl_.rotation.x = .5; arm.add(bl_); }
+    fr.traverse(m => { if (m.isMesh) { m.userData.keepMat = true; m.castShadow = true; } });
+    W.fans.push(rot); return fr;
+  };
+  g.userData.fans = [fan(-.05, 10.3, 2.4), fan(6.15, 11.2, 2.4)];
+  return g;
+}
+// the cooler goes on: it comes down onto the CPU, the two spring screws turn down into the mount, the fans give a turn
+function coolerOn(quick) {
+  const c = W.parts.cool, at = bl(134, 87, 6.5); c.position.copy(at); if (quick || !c.userData.drawn) return;
+  const sc = c.userData.screws; sc.forEach(s => { s.position.z = 2.6; });
+  c.position.z += 14; c.rotation.z = .35;
+  tween(900, t => { const k = ease(t); c.position.z = at.z + 14 * (1 - k); c.rotation.z = .35 * (1 - k) * (1 - k); }, () => {
+    tween(700, t => { const k = ease(t); sc.forEach(s => { s.position.z = 2.6 - .6 * k; s.rotation.z = k * Math.PI * 6; }); }, () => {
+      tween(1400, t => { W.fans.filter(f => c.getObjectById(f.id)).forEach(f => { f.rotation.z += .5 * Math.sin(Math.PI * t); }); }); }); });
 }
 
 // ---------- the log (serial monitor) ----------
@@ -535,7 +649,7 @@ function resetWorld() {
   const P = W.parts;
   for (const k of ['cpu', 'paste', 'cool', 'ssd', 'gpu', 'psu', 'mount']) if (P[k].parent) P[k].parent.remove(P[k]);
   P.ram.forEach(o => o.parent && o.parent.remove(o)); P.stand.visible = false;
-  for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.geometry.dispose(); }); delete CAB[k]; }
+  for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.traverse(o => o.geometry && o.geometry.dispose()); }); delete CAB[k]; }
   if (SLOTC) SLOTC.visible = true;
   COVERS.forEach(c => { c.visible = true; c.rotation.set(0, 0, 0); }); COVERS[0].position.set(-21.05, 22.93, -3.6); COVERS[1].position.set(-21.05, 20.88, -3.6);
   CASEGLASS.forEach(m => { m.visible = true; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.x = 0;
@@ -1103,7 +1217,7 @@ function pvInit() {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = THREE.NeutralToneMapping;
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#e9dfc8', 1.7)); const k = new THREE.DirectionalLight('#ffffff', 1.6); k.position.set(3, 5, 4); sc.add(k);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 1000), ct = new OrbitControls(cam, r.domElement);
-  ct.enableDamping = true; ct.enablePan = false; ct.autoRotate = true; ct.autoRotateSpeed = 1.6;
+  ct.enableDamping = true; ct.enablePan = false; ct.autoRotate = true; ct.autoRotateSpeed = 1.6; if (window.MQ360) MQ360(ct);   // turns over too (app/web/turn360.js)
   Object.assign(PV, { r, sc, cam, ct, fx: new OutlineEffect(r, { defaultThickness: .004, defaultColor: [.13, .14, .17] }) });
   const tick = () => { requestAnimationFrame(tick); const box = r.domElement.parentElement; if (!PV.obj || !box || !document.body.contains(box) || document.body.classList.contains('noR')) return;
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; if (r.domElement.width !== Math.round(w * r.getPixelRatio()) || r.domElement.height !== Math.round(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -1123,7 +1237,7 @@ function pvShow(id) {
   c.traverse(m => { m.visible = !(m.userData.zone || m.userData.feat); if (m.isMesh && m.material) { m.material = m.material.clone(); if (m.material.emissive && !W.rgb.includes(m.material)) { m.material.emissive.set('#000000'); } if (m.material.transparent && m.material.opacity < .5 && !m.userData.keepMat) { m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; } } });
   const g = new THREE.Group(); g.add(c); g.updateMatrixWorld(true); const bb = new THREE.Box3(); c.traverse(m => { if (m.isMesh && m.visible) bb.expandByObject(m); });
   const ctr = bb.getCenter(V()), rad = bb.getBoundingSphere(new THREE.Sphere()).radius || 1; c.position.sub(ctr); g.scale.setScalar(1 / rad);
-  PV.sc.add(g); PV.obj = g; PV.cam.position.copy(pvDir(bb)).multiplyScalar(4.1); PV.ct.target.set(0, 0, 0); PV.ct.minDistance = 1.4; PV.ct.maxDistance = 7; PV.ct.update();
+  PV.sc.add(g); PV.obj = g; window.MQ360 && MQ360.level(PV.ct); PV.cam.position.copy(pvDir(bb)).multiplyScalar(4.1); PV.ct.target.set(0, 0, 0); PV.ct.minDistance = 1.4; PV.ct.maxDistance = 7; PV.ct.update();
 }
 function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); renderTabs(); renderTab(); renderVc(); labels(); resize(); }
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
@@ -1177,15 +1291,17 @@ function loop(now) {
   if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
+  { const cs = S.sel === 'cool' && shown(W.parts.cool);   // the chosen cooler's fans turn slowly (only fans, no heat or air marks: owner, 2026-12-28)
+    if (cs && !(ST && ST.booted)) { W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); dirty = true; } }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
 }
 const ARROW = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 24), new THREE.MeshToonMaterial({ color: '#f0a020', gradientMap: GRAD })); ARROW.rotation.x = Math.PI; ARROW.visible = false; SC.add(ARROW);
 
 // ---------- start ----------
-// the loading screen: the PC builder's own animation from app/web/loader.js (a motherboard builds itself); its bar counts the 8 models
+// the loading screen: the PC builder's own animation from app/web/loader.js (a motherboard builds itself); its bar counts the 7 models
 if (window.MQLOAD) MQLOAD.mount($('load'), 'pc'); else $('load').textContent = U('loading');
-let LOADED = 0; const loadTick = () => { LOADED++; if (window.MQLOAD) MQLOAD.set(LOADED / 8, $('load')); };
+let LOADED = 0; const loadTick = () => { LOADED++; if (window.MQLOAD) MQLOAD.set(LOADED / 7, $('load')); };
 langBar(() => { renderAll(); });
 try {
   await build(); ST = fresh(); resetWorld();

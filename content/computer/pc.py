@@ -57,7 +57,7 @@ PARTS = [
         'Заполняет мельчайшие зазоры между процессором и кулером, чтобы тепло хорошо проходило. Капля с горошину - в центр процессора.',
         'It fills the tiny gaps between the processor and the cooler so heat flows well. A pea-sized drop goes in the centre of the processor.'),
       [L('4 g shprits', 'Шприц 4 г', '4 g syringe'), L('Tokni o\'tkazmaydi', 'Не проводит ток', 'Not electrically conductive')]),
-    P('cool', '🌀', 'cooler', L('Protsessor kuleri', 'Кулер процессора', 'CPU cooler'), 'Noctua NH-D15 chromax.black', 120, False,
+    P('cool', '🌀', 'cooler', L('Protsessor kuleri', 'Кулер процессора', 'CPU cooler'), 'Noctua NH-D15', 120, False,
       L("Protsessorni sovutadi: issiqlikni mis quvurlar orqali yupqa temir qanotchalarga olib chiqadi, ventilyatorlar esa uni havoga haydaydi. Kulersiz protsessor bir necha soniyada qizib, o'zini o'chiradi.",
         'Охлаждает процессор: медные трубки уносят тепло к тонким металлическим рёбрам, а вентиляторы выдувают его в воздух. Без кулера процессор перегреется за секунды и выключится.',
         'It cools the processor: copper pipes carry the heat into thin metal fins and the fans blow it away. Without a cooler the processor overheats in seconds and switches itself off.'),
@@ -573,4 +573,8 @@ FEAT = dict(
              L("Rozetkadan keladigan sim shu uyaga kiradi; yonidagi tugma blok pitaniyani butunlay o'chiradi. Ichkarida ishlashdan oldin tugmani O ga qo'ying va simni sug'urib oling.",
                'Сюда вставляется провод от розетки; тумблер рядом полностью отключает блок питания. Перед работой внутри переведите тумблер в O и выньте провод.',
                'The cable from the wall goes in here; the switch beside it cuts the power supply off completely. Before working inside, set it to O and unplug the cable.')),
+    wall=F(L('Uzaytirgich (rozetka)', 'Удлинитель (розетка)', 'Power strip (wall socket)'),
+           L("Kompyuterning tok simi shu yerga ulanadi: O'zbekistonda tarmoq 220 V, 50 Hz, vilkalar C va F turida (F — yerga ulangan, ikki yon kontaktli). Qizil tugma uzaytirgichni o'chiradi; uning o'z simi devordagi rozetkaga boradi.",
+             'Сюда включается сетевой провод компьютера: в Узбекистане сеть 220 В, 50 Гц, вилки типов C и F (F — с заземлением, с двумя боковыми контактами). Красная кнопка выключает удлинитель; его собственный провод идёт к розетке в стене.',
+             "The computer's mains cable plugs in here: in Uzbekistan the mains is 220 V, 50 Hz, with type C and F plugs (F is earthed, with two side contacts). The red switch turns the strip off; its own cable goes to the socket in the wall.")),
 )

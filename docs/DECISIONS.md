@@ -601,3 +601,27 @@ The constraints behind most choices:
 - **Alternatives:** larger controls on every page under `(pointer: coarse)` (many separate styles to change, and layouts tuned for the projector would move); a touch library such as Hammer.js (gestures the pages already handle with pointer events).
 - **Expected result:** `touch_board` in `tests/check_site.py` passes with real touch events at 1920×1080: a tap beside the maths "?" opens it, and physics, history and the PC builder work without a mouse.
 
+
+## Turning all the way round: OrbitControls with a moving "up" (2026-12-28)
+- **What:** `app/web/turn360.js` (`MQ360(controls, {sides})`), put inline on every page. It removes the azimuth limits, opens the polar angle to 0…π and, when the view comes within about 25° of a pole, re-bases the controls' "up" to the camera's own screen-up, so the drag carries on over the top instead of stopping. `MQ360.level()` sets "up" back when a view is reset. Pages whose world must stay level (history maps, the physics desk) only lose their side limits.
+- **Why:** the owner: "I can't turn around in 360 degrees … make it possible to see all 3D views in 360 degrees". OrbitControls clamps the polar angle to stop the view flipping at the poles; moving "up" with the camera removes the flip without losing the bounded zoom and pan the owner asked for earlier.
+- **Alternatives:** TrackballControls (turns freely, but rolls the horizon and has no damping or bounds like the pages' OrbitControls set-up); ArcballControls (a new control on every page, with its own gestures for teachers to learn).
+- **Expected result:** every 3D view (maths, body, organs, dental, cells, plants, physics, history globe, PC builder) can be turned all the way round with the same mouse and touch gestures as before.
+
+## Full-screen pictures: one viewer with wheel, Ctrl and pinch zoom (2026-12-28)
+- **What:** `app/web/zoomview.js` (`MQZOOM`), inline on every page: any `img[data-zoom]` opens full screen; the wheel and Ctrl + wheel zoom at the cursor, Ctrl +/−/0 and the − 100% + buttons too, two fingers pinch, one finger or the mouse drags, a double tap gives 2.5×, a tap beside the picture or Esc closes it.
+- **Why:** the owner could not zoom the teacher's presentation pictures with the mouse, Ctrl or a touch screen; the physics and history pages each had a simpler copy of the viewer.
+- **Alternatives:** the browser's own zoom (zooms the whole page, and Ctrl + wheel is taken by the page); a library such as PhotoSwipe or Panzoom (a dependency for 200 lines of code).
+- **Expected result:** `touch_board` checks wheel, Ctrl + wheel and a two-finger pinch on a physics picture.
+
+## Units in the physics examples: a "?" made from a table, not written by hand (2026-12-28)
+- **What:** `app/physics/units.js` finds a number followed by a unit in the examples' questions, solutions and answers (`unitMark`) and adds a "?" that shows the unit's name, the quantity it measures and its value in SI units, in the reader's language; it is built from base units, SI prefixes and a table of compound units.
+- **Why:** the owner asked for a "?" on every unit with its meaning on hover. A table covers every example now and later, and its conversions are exact by construction.
+- **Alternatives:** marking units by hand in `content/physics/` (hundreds of edits, easy to miss one); the glossary's symbol regexes (they explain symbols, not units with prefixes).
+- **Expected result:** about 80 kinds of units are explained in each language; text that only looks like a unit (a lone letter) is left alone.
+
+## Movement on the theory pictures: a canvas over the picture, driven by a small spec (2026-12-28)
+- **What:** `app/web/picmotion.js` (`MQPM`) on the physics and history pages lays a canvas over every theory picture and draws, each frame, the parts its spec lists (`app/physics/pic_spec.js`: gas molecules, a gauge needle, a body on a path, a pendulum, a point going round, a graph drawn from its start, a bar that stretches, arrows marching along a force, formula boxes lit in turn), placed in % of the picture. A picture without a spec (the photographs) pans and zooms slowly inside its frame. A ⏸/▶ button stops and starts each picture; only pictures on screen are drawn.
+- **Why:** the owner wants the presentation pictures to move so students see what happens, playing by default and stoppable by a student or the teacher. The pictures are the teacher's own, so the movement is laid on top of them instead of redrawing them; a spec of numbers keeps 47 pictures in one short file.
+- **Alternatives:** animated GIF or video files made from each slide (heavy, no stop button per picture, and no picture-specific motion without redrawing); CSS animations on HTML overlays (no clipping to the vessel, no particles); Lottie (a dependency and an authoring tool).
+- **Expected result:** every theory picture moves until its ⏸ is pressed; `check_site` checks the canvas, the button and that pressing it stops the drawing.

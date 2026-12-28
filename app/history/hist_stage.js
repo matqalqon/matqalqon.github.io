@@ -1306,7 +1306,9 @@ function histStage(o) {
     if (SC.room) { const [x0, x1, y0, y1, z0, z1] = SC.room; ctl.addEventListener('change', () => { for (const c of [cam.position, ctl.target]) { c.x = clamp(c.x, x0, x1); c.y = clamp(c.y, y0, y1); c.z = clamp(c.z, z0, z1); } }); }
     if (sc.view === 'globe' || sc.style === 'globe') ctl.maxPolarAngle = Math.PI;
     // a scene may bound the view's angles (owner 2026-12-24: turning the puzzle room showed the sky behind its walls)
-    if (SC.pol) { ctl.minPolarAngle = SC.pol[0]; ctl.maxPolarAngle = SC.pol[1]; } if (SC.azi) { ctl.minAzimuthAngle = SC.azi[0]; ctl.maxAzimuthAngle = SC.azi[1]; }
+    if (SC.pol) { ctl.minPolarAngle = SC.pol[0]; ctl.maxPolarAngle = SC.pol[1]; }
+    // all the way round every scene (owner, 2026-12-28); the globe also over its poles (app/web/turn360.js)
+    if (window.MQ360) MQ360(ctl, { sides: !(sc.view === 'globe' || sc.style === 'globe') });
     if (window.MQNAV) MQNAV.add(ctl, { floor: (sc.view === 'globe' || sc.style === 'globe') ? null : 'auto', THREE, scene });   // arrows move the view, never under the ground (app/web/nav3d.js)
     // labels on a dark scene are light (night map, hologram, space, the blueprint, the dusk city...)
     let lum = 1; const bg = scene.background; if (bg && bg.isColor) lum = .3 * bg.r + .59 * bg.g + .11 * bg.b;

@@ -58,7 +58,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
     { const bm = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.15, sheen: 1, sheenColor: new THREE.Color('#ffe9ef'), transparent: true, opacity: 0.85 });
       for (let i = 0; i < 18; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), bm); s.userData.p = [Math.sin(i * 2.4) * 7, Math.cos(i * 1.7) * 3.6, -4 - (i % 5) * 1.6, i]; bubbles.add(s); } }
     const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 120), ctl = new X.OrbitControls(cam, r.domElement);
-    ctl.enableDamping = true; ctl.enablePan = false; ctl.minPolarAngle = 0.12; ctl.maxPolarAngle = Math.PI * 0.66; ctl.rotateSpeed = 0.7;
+    ctl.enableDamping = true; ctl.enablePan = false; ctl.rotateSpeed = 0.7; if (window.MQ360) MQ360(ctl);   // every side, over the top too
     if (window.MQNAV) MQNAV.add(ctl);   // arrows move the view (app/web/nav3d.js)
     el.appendChild(r.domElement); r.domElement.className = 'c3';
     // ambient occlusion: the deep soft shadows between organelles that make the video's cells look solid
@@ -119,7 +119,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
     function place(c, fresh) { if (C) scene.remove(C.root); C = c; scene.add(c.root); spin.style.display = 'none';
       const V = VIEW[c.id]; dirV = V3(...V.dir).normalize(); c.root.rotation.set(0, 0, 0); c.root.updateMatrixWorld(true);
       const s = new THREE.Box3().setFromObject(c.root).getSize(V3());
-      frameCam(c); cam.position.copy(dirV).multiplyScalar(d0); ctl.target.set(0, 0, 0); ctl.update();
+      frameCam(c); if (window.MQ360) MQ360.level(ctl); cam.position.copy(dirV).multiplyScalar(d0); ctl.target.set(0, 0, 0); ctl.update();
       floor.position.y = -s.y / 2 - c.R * 0.04; key.position.set(-c.R * 1.6, c.R * 3, c.R * 2.2); rim.position.set(c.R * 2.5, c.R * 0.6, -c.R * 2.5);
       const sc = key.shadow.camera; sc.left = sc.bottom = -c.R * 1.6; sc.right = sc.top = c.R * 1.6; sc.near = 0.1; sc.far = c.R * 10; sc.updateProjectionMatrix(); key.shadow.normalBias = c.R * 0.012; key.shadow.bias = -0.0008;
       bubbles.children.forEach(m => m.scale.setScalar(c.R * (0.03 + (m.userData.p[3] % 4) * 0.018)));

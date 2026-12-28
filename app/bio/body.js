@@ -69,7 +69,7 @@ if (renderer) {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
   stage.prepend(renderer.domElement);
   controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.copy(HOME.t); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 60; controls.update();
+  controls.target.copy(HOME.t); if (window.MQ360) MQ360(controls); controls.enableDamping = true; controls.minDistance = 0.6; controls.maxDistance = 60; controls.update();
   if (window.MQNAV) MQNAV.add(controls, { floor: 'auto', THREE, scene });   // arrows move the view (app/web/nav3d.js)
 }
 scene.add(new THREE.HemisphereLight(0xfff4ea, 0x26303f, 0.9));
@@ -1113,7 +1113,7 @@ if (renderer) {
 
 // ---------- camera views ----------
 let fly = null;
-function view(dir) {   // dir: front/back/side/reset, or a THREE.Vector3 to look at (an organ)
+function view(dir) { window.MQ360 && MQ360.level(controls);   // dir: front/back/side/reset, or a THREE.Vector3 to look at (an organ)
   if (!controls) return;
   let p, t;
   if (dir instanceof THREE.Vector3) { t = dir.clone(); const d = Math.max(4.5, Math.min(12, camera.position.distanceTo(controls.target)));

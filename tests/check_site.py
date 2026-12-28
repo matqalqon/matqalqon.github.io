@@ -1007,6 +1007,20 @@ async def touch_board(b):
     if check('physics board: the theory pages turn by touch to a picture', await pg.locator('#panes .pb.th .blk:not(.pgh) img[data-zoom]').count() > 0):
         await pg.locator('#panes .pb.th .blk:not(.pgh) img[data-zoom]').first.tap(); await pg.wait_for_timeout(500)
         check('physics board: a tap on the picture opens it full screen', await pg.locator('#zoomV').count() == 1)
+        sc = "(() => { const m = /scale\\(([\\d.]+)\\)/.exec(document.querySelector('#zoomV img').style.transform); return m ? +m[1] : 0; })()"
+        await pg.mouse.move(960, 480); await pg.mouse.wheel(0, -400); await pg.wait_for_timeout(200); s1 = await pg.evaluate(sc)
+        check('full-screen picture: the mouse wheel zooms it in', s1 > 1.2, s1)
+        await pg.keyboard.down('Control'); await pg.mouse.wheel(0, -100); await pg.keyboard.up('Control'); await pg.wait_for_timeout(200); s2 = await pg.evaluate(sc)
+        check('full-screen picture: Ctrl + wheel zooms the picture (not the page)', s2 > s1, (s1, s2))
+        await pg.locator('#zoomV .zf').click(); await pg.wait_for_timeout(150)
+        check('full-screen picture: 100% puts it back', await pg.evaluate(sc) == 1)
+        cdp = await pg.context.new_cdp_session(pg)   # a two-finger pinch on the board
+        tp = lambda pts: [{'x': x, 'y': y, 'id': i} for i, (x, y) in enumerate(pts)]
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': tp([(900, 480), (1020, 480)])})
+        for k in range(1, 9): await cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': tp([(900 - 22 * k, 480), (1020 + 22 * k, 480)])})
+        await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []}); await pg.wait_for_timeout(200)
+        check('full-screen picture: two fingers pinch it bigger', await pg.evaluate(sc) > 1.5, await pg.evaluate(sc))
+        await pg.locator('#zoomV .zf').click(); await pg.wait_for_timeout(450)
         await pg.touchscreen.tap(960, 1060); await pg.wait_for_timeout(400)
         check('physics board: a tap closes the full-screen picture', await pg.locator('#zoomV').count() == 0)
     # History: the steps of the animation move with a tap
@@ -1078,15 +1092,29 @@ async def generated(b):
             check(f'{lang} {tid}: 10-20 generated problems, both kinds', 10 <= n <= 20 and 0 < mcq < n, f'{n} {mcq}')
             txt = await pg.inner_text('#genL')
             check(f'{lang} {tid}: generated problems have no undefined/NaN', not BAD.search(txt), (BAD.search(txt) or [''])[0])
-            # a right choice counts, a wrong typed answer shows the answer
-            r = await pg.evaluate("""() => { const el = document.querySelector('.gq:has([data-o])'), i = +el.dataset.i; return i; }""")
-            right = await pg.evaluate("""(i) => { const el = document.querySelectorAll('.gq')[i]; const bs = [...el.querySelectorAll('[data-o]')];
-                for (const b of bs) { b.click(); break; } return el.classList.contains('ok') || el.classList.contains('no'); }""", r)
-            check(f'{lang} {tid}: a choice is marked right or wrong', right)
-            inp = pg.locator('.gq .gin').first; await inp.fill('123456'); await inp.press('Enter'); await pg.wait_for_timeout(300)
-            el = pg.locator('.gq:has(.gin)').first
-            check(f'{lang} {tid}: a wrong typed answer shows the answer', 'no' in (await el.get_attribute('class')) and len(await el.locator('.gfb .katex').all()) > 0)
-            check(f'{lang} {tid}: the score counts', '2' in await pg.inner_text('.gsc'), await pg.inner_text('.gsc'))
+            # a choice ends right, or wrong twice with the solution (Jira MAT-9: a wrong first choice is greyed out, another try is allowed)
+            r = await pg.evaluate("""() => { const el = document.querySelector('.gq:has([data-o])'); let n = 0;
+                for (const b of el.querySelectorAll('[data-o]')) { if (el.classList.contains('ok') || el.classList.contains('no')) break; b.click(); n++; }
+                return [el.classList.contains('ok') || el.classList.contains('no'), n, el.classList.contains('no') ? el.querySelectorAll('.gsol > div').length : -1]; }""")
+            check(f'{lang} {tid}: a choice ends right, or with the solution after two wrong tries', r[0] and r[1] <= 3 and r[2] != 0, r)
+            # MAT-9 with a typed answer: wrong -> "Hint" and another try; the hint names a rule; wrong again -> the full solution
+            el = pg.locator('.gq:has(.gin)').first; inp = el.locator('.gin')
+            await inp.fill('123456'); await inp.press('Enter'); await pg.wait_for_timeout(250)
+            cls = await el.get_attribute('class')
+            check(f'{lang} {tid}: a first wrong answer gives a hint button and another try', 'try' in cls and 'no' not in cls and await el.locator('.ghb').count() == 1 and await inp.is_enabled(), cls)
+            await el.locator('.ghb').click(); await pg.wait_for_timeout(200)
+            ht = await el.locator('.ght').inner_text()
+            check(f'{lang} {tid}: the hint shows the rule, not the answer', len(ht) > 12 and not BAD.search(ht), ht[:80])
+            await inp.fill('654321'); await inp.press('Enter'); await pg.wait_for_timeout(250)
+            check(f'{lang} {tid}: after two wrong answers the full solution shows, step by step', 'no' in (await el.get_attribute('class')) and await el.locator('.gsol > div').count() >= 1
+                  and await el.locator('.gsol .katex').count() >= 1 and not await inp.is_enabled())
+            # a right typed answer on the first try: no hint button (the test reads the set from #genL._P, a JS property, not markup)
+            i1 = await pg.evaluate("""() => { const P = document.getElementById('genL')._P; for (const el of document.querySelectorAll('.gq:has(.gin)')) { const g = P[+el.dataset.i];
+                if (!el.classList.contains('no') && !el.classList.contains('try') && !el.classList.contains('ok') && !g.v[1] && Number.isInteger(g.v[0])) return [+el.dataset.i, String(g.v[0])]; } return null; }""")
+            if i1:
+                el = pg.locator(f'.gq[data-i="{i1[0]}"]'); await el.locator('.gin').fill(i1[1]); await el.locator('.gin').press('Enter'); await pg.wait_for_timeout(200)
+                check(f'{lang} {tid}: a right answer on the first try shows no hint', 'ok' in (await el.get_attribute('class')) and await el.locator('.ghb').count() == 0)
+            check(f'{lang} {tid}: the score counts', re.search(r'\d+\D+12', await pg.inner_text('.gsc')) is not None, await pg.inner_text('.gsc'))
             before = await pg.inner_text('#genL'); await pg.click('#genN'); await pg.wait_for_timeout(500)
             check(f'{lang} {tid}: "New set" makes new problems', await pg.inner_text('#genL') != before and await pg.locator('.gq').count() == n)
             if lang == 'uz' and tid == '2.2': await pg.screenshot(path=ROOT + '/.shots/generated.png')
@@ -1098,6 +1126,40 @@ async def generated(b):
     ok = await pg.evaluate("""() => { const t = MQ3.TOPICS.find(x => x.id === '2.2'); return t.gen.filter(g => g.k === 'num').length; }""")
     check('2.2 has typed problems in its data', ok > 10, str(ok))
     print('generated problems: 1.1, 2.1, 2.2 x 3 languages')
+
+async def picture_motion(b):
+    # the theory pictures move (app/web/picmotion.js): a canvas over each picture draws, and its button stops and starts it
+    for url, tid in ((PHYSICS_URL, '#s1.1'), (HISTORY_URL, '#glob.1')):
+        name = url.rsplit('/', 1)[1]
+        pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.add_init_script("localStorage.setItem('matqalqon-lang','uz')"); await pg.route('**/*', route)
+        await pg.goto(url + tid, wait_until='domcontentloaded'); await pg.wait_for_timeout(2500)
+        await pg.click('#missions [data-m="th"]'); await pg.wait_for_timeout(700)
+        found = False
+        for _ in range(24):
+            if await pg.evaluate("[...document.querySelectorAll('#panes figure[data-pm]')].some(f => f.offsetParent && f.querySelector('.pmc'))"): found = True; break
+            await pg.click('#panes .sx'); await pg.wait_for_timeout(350)
+        if not check(f'{name}: a theory picture gets the motion canvas and its button', found): await pg.close(); continue
+        await pg.wait_for_timeout(900)
+        await pg.evaluate("[...document.querySelectorAll('#panes figure[data-pm]')].find(f => f.offsetParent).id = 'pmT'"); fig = pg.locator('#pmT')
+        clk = "f => MQPM.items().find(i => i.fg === f).t"
+        t0 = await fig.evaluate(clk); await pg.wait_for_timeout(500); t1 = await fig.evaluate(clk)
+        check(f'{name}: it moves by default (the canvas draws)', await fig.get_attribute('data-pm') == 'on' and t1 > t0, str((t0, t1)))
+        bt = fig.locator('.pmb'); t = await bt.get_attribute('title')
+        check(f'{name}: the button says what it does in Uzbek', bool(t) and 'to\'xtatish' in t, t)
+        bb, ib = await bt.bounding_box(), await fig.locator('img').bounding_box()
+        check(f'{name}: the button sits under the picture, not on it', bb['y'] >= ib['y'] + ib['height'] - 1, str((bb, ib)))
+        await bt.click(); await pg.wait_for_timeout(300)
+        a = await fig.evaluate(clk)
+        await pg.wait_for_timeout(700)
+        b2 = await fig.evaluate(clk)
+        check(f'{name}: the button stops it (state off, nothing moves)', await fig.get_attribute('data-pm') == 'off' and await bt.get_attribute('aria-pressed') == 'true' and a == b2)
+        await bt.click(); await pg.wait_for_timeout(300)
+        check(f'{name}: a second press starts it again', await fig.get_attribute('data-pm') == 'on')
+        check(f'{name}: no script errors', not errs, str(errs[:2]))
+        await pg.close()
+    print('picture motion: physics and history theory pictures')
 
 async def main():
     async with async_playwright() as p:
@@ -1129,6 +1191,7 @@ async def main():
             await biology(b)
             await history(b)
             await physics(b)
+            await picture_motion(b)
             await touch_board(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
