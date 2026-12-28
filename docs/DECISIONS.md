@@ -576,3 +576,9 @@ The constraints behind most choices:
 - **Why:** the ticket asks that a lock reaches a student's phone within 10 s without a reload. A phone that sleeps or changes networks can drop the websocket without an error, and then no live message arrives; the check needs no new service.
 - **Alternatives:** Realtime alone (fails silently on phones); re-subscribing on channel errors only (does not catch a socket that looks open); a push notification (needs permission and is slower).
 - **Expected result:** one small query per student every 6 s during a class (a few hundred a minute for a full group, far under the free plan's limits), and every phone shows the teacher's lock within 10 s.
+
+## Generated practice problems: templates in Python, a checked bank in the page (2026-12-28, Jira MAT-5)
+- **What:** `content/topics/gen.py` holds templates for 1.1, 2.1 and 2.2 that make problems from small random numbers. The build draws a bank (6 per template, fixed seeds) into the page; the page shows 12 at a time and draws a new set on request. Each problem keeps the problem itself as a SymPy expression (`val`), and `tests/check_maths.py` checks the stored answer, or that exactly one choice is right, against it.
+- **Why:** the ticket asks for 10-20 problems per topic, mixed choices and typed answers, each answer checked by SymPy with 0 failed. Generating in the page could not be checked by SymPy; a checked bank keeps that guarantee and still gives a new set each time.
+- **Alternatives:** a JavaScript generator (no SymPy check); problems written by hand (not new each time); AI-made problems (the existing button stays, but they are not checked).
+- **Expected result:** 162 checked problems now; more topics add their own templates to `TEMPLATES`.

@@ -9,6 +9,7 @@ ROOT = os.path.dirname(HERE); APP = os.path.join(ROOT, 'app'); DIST = os.path.jo
 sys.path.insert(0, HERE); sys.path.insert(0, ROOT)
 import quiz_data as OLD        # quiz lessons for uz/ru/en (DATA_ALL)
 from content.topics import TOPICS, CH, MORE
+from content.topics.gen import GEN   # generated practice problems (Jira MAT-5), checked by tests/check_maths.py
 from content.topics.plan import PLAN   # each topic's subsections (the textbook's table of contents)
 from content.topics.sections import SEC   # the full lesson, one subsection at a time (1.1 so far)
 L3 = ('uz', 'ru', 'en')
@@ -37,7 +38,8 @@ for t in TOPICS:
         plan=[dict(n=n, pg=pg, t=ml(tt)) for n, pg, tt in PLAN[t['id']]], sec=sec(t['id']),
         t=ml(t['t']), sub=ml(t['sub']), why=ml(t['why']), th=[ml(r) for r in t['th']],
         hist=ml(MORE[t['id']]['hist']), uses=[ml(u) for u in MORE[t['id']]['uses']],
-        ex=[dict(q=ml(e['q']), s=[ml(x) for x in e['s']], a=ml(e['a']), sec=e.get('sec', '')) for e in t['ex'] + MORE[t['id']]['ex']]))
+        ex=[dict(q=ml(e['q']), s=[ml(x) for x in e['s']], a=ml(e['a']), sec=e.get('sec', '')) for e in t['ex'] + MORE[t['id']]['ex']],
+        gen=[dict(tp=g['tp'], k=g['k'], sec=g['sec'], q=ml(g['q']), **({'o': g['opts'], 'r': g['ans']} if g['k'] == 'mc' else {'v': g['v'], 'a': g['a']})) for g in GEN.get(t['id'], [])]))
 chs = {k: dict(zip(L3, v)) for k, v in CH.items()}
 
 def body(path):

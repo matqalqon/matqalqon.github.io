@@ -88,6 +88,35 @@ for L in LESSONS:
         except Exception as e:
             fails.append((tag, "error", repr(e)))
 
+# generated practice problems (content/topics/gen.py, Jira MAT-5): `val` is the problem written for SymPy; its value must be the
+# typed answer, or exactly one choice, the one marked right. Plain symbols here: x**2+4=0 has no real roots.
+from content.topics.gen import GEN, SET
+GNS = dict(vars(__import__('sympy'))); GNS.update(x=Symbol('x'), n=Symbol('n'))
+def gsame(a, b):
+    if isinstance(a, (list, tuple)) or isinstance(b, (list, tuple)):
+        return isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)) and len(a) == len(b) and all(any(gsame(p, q) for q in b) for p in a)
+    if a in (oo, -oo) or b in (oo, -oo): return a == b
+    return simplify(expand_complex(a - b)) == 0
+n_gen = 0
+for tid, lst in GEN.items():
+    per = {}
+    for i, p in enumerate(lst):
+        n_gen += 1; tag = f'gen {tid} #{i} {p["val"]}'
+        try:
+            v = eval(p['val'], GNS)
+            if p['k'] == 'num':
+                c = complex(N(v))
+                if abs(c.real - p['v'][0]) > 1e-9 or abs(c.imag - p['v'][1]) > 1e-9: fails.append((tag, 'num', c, p['v']))
+            else:
+                ok = [gsame(v, eval(o, GNS)) for o in p['ox']]
+                if sum(ok) != 1 or ok.index(True) != p['ans'] or len(set(p['opts'])) != len(p['opts']) or len(p['opts']) < 3: fails.append((tag, 'mc', ok, p['opts']))
+            if len(p['q']) != 3 or not all(p['q']): fails.append((tag, 'lang'))
+        except Exception as e:
+            fails.append((tag, 'error', repr(e)))
+        per[p['tp']] = per.get(p['tp'], 0) + 1
+    if not 10 <= SET <= 20 or len(lst) < SET or not any(p['k'] == 'mc' for p in lst) or not any(p['k'] == 'num' for p in lst):
+        fails.append(('gen ' + tid, 'set', len(lst)))
+print("generated problems:", n_gen, "in", len(GEN), "topics")
 print("quiz questions:", total)
 print("manual (conceptual):", manual)
 print("FAILS:", len(fails))

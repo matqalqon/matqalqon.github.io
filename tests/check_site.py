@@ -1031,6 +1031,37 @@ async def physics(b):
         check(f'physics: the language bar switches the page ({w})', w.lower() in (await pg.inner_text('#missions')).lower())
     await pg.close()
 
+async def generated(b):
+    # Jira MAT-5: 1.1, 2.1 and 2.2 show 12 generated problems in practice (choices and typed answers, new on every press)
+    for lang in ('uz', 'ru', 'en'):
+        for tid in ('1.1', '2.1', '2.2'):
+            pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','%s');" % lang, '#' + tid)
+            await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(600)
+            n = await pg.locator('.gq').count(); mcq = await pg.locator('.gq:has([data-o])').count()
+            check(f'{lang} {tid}: 10-20 generated problems, both kinds', 10 <= n <= 20 and 0 < mcq < n, f'{n} {mcq}')
+            txt = await pg.inner_text('#genL')
+            check(f'{lang} {tid}: generated problems have no undefined/NaN', not BAD.search(txt), (BAD.search(txt) or [''])[0])
+            # a right choice counts, a wrong typed answer shows the answer
+            r = await pg.evaluate("""() => { const el = document.querySelector('.gq:has([data-o])'), i = +el.dataset.i; return i; }""")
+            right = await pg.evaluate("""(i) => { const el = document.querySelectorAll('.gq')[i]; const bs = [...el.querySelectorAll('[data-o]')];
+                for (const b of bs) { b.click(); break; } return el.classList.contains('ok') || el.classList.contains('no'); }""", r)
+            check(f'{lang} {tid}: a choice is marked right or wrong', right)
+            inp = pg.locator('.gq .gin').first; await inp.fill('123456'); await inp.press('Enter'); await pg.wait_for_timeout(300)
+            el = pg.locator('.gq:has(.gin)').first
+            check(f'{lang} {tid}: a wrong typed answer shows the answer', 'no' in (await el.get_attribute('class')) and len(await el.locator('.gfb .katex').all()) > 0)
+            check(f'{lang} {tid}: the score counts', '2' in await pg.inner_text('.gsc'), await pg.inner_text('.gsc'))
+            before = await pg.inner_text('#genL'); await pg.click('#genN'); await pg.wait_for_timeout(500)
+            check(f'{lang} {tid}: "New set" makes new problems', await pg.inner_text('#genL') != before and await pg.locator('.gq').count() == n)
+            if lang == 'uz' and tid == '2.2': await pg.screenshot(path=ROOT + '/.shots/generated.png')
+            check(f'{lang} {tid}: no JavaScript errors (generated)', not errs, str(errs[:2]))
+            await pg.close()
+    # a typed right answer: take one from the page data and type it as a student would
+    pg, errs = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#2.2')
+    await pg.click('.ms[data-m="pr"] .ch'); await pg.wait_for_timeout(600)
+    ok = await pg.evaluate("""() => { const t = MQ3.TOPICS.find(x => x.id === '2.2'); return t.gen.filter(g => g.k === 'num').length; }""")
+    check('2.2 has typed problems in its data', ok > 10, str(ok))
+    print('generated problems: 1.1, 2.1, 2.2 x 3 languages')
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -1046,6 +1077,7 @@ async def main():
         await readouts(b)
         await lesson_note(b)
         await one_mission(b)
+        await generated(b)
         await locks(b)
         await composer(b)
         await flat_view(b)

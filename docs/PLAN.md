@@ -467,6 +467,7 @@ YOT:
 - [x] MAT-1 Finish student accounts: every acceptance criterion checked. `tests/check_accounts.py` now also signs a student up,
   in, out and in again on a phone screen (section 9: through the welcome screen, Google, and the phone's own settings button).
 - [x] MAT-3 Live teacher locks: besides the live channel (Supabase Realtime), every page reads its class's open topics again every 6 s while it is shown, and at once when the phone wakes, the tab comes back or the network returns, so a lock reaches a phone within 10 s even when the live message was lost. `tests/check_accounts.py` checks it with a change that sends no live message.
+- [x] MAT-5 Problem generator for the first 3 topics (1.1, 2.1, 2.2): `content/topics/gen.py` has 27 templates (10, 8 and 9) and makes a bank of 162 problems at build time; *Amaliy mashq* shows 12 at a time (both choices and typed answers: fractions like 3/4 and complex numbers like 2-5i), marks each right or wrong with the answer, counts the score, and *Yangi to'plam* draws a new set. In 1.1 only taught subsections are used once any is marked. `tests/check_maths.py` evaluates each problem with SymPy (it prints "generated problems: 162"; any wrong answer counts in FAILS), and `tests/check_site.py` (`generated`) checks the pane in three languages.
 
 ### Work queue (2026-12-27, history views stay in their world; arrows on phones only)
 - [x] "Don't show the edge and those white areas from the animation in all topics. It is too far away and those borders should not
