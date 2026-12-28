@@ -385,6 +385,58 @@ Y6A = dict(
          'Source: lecture 6 (no figures for 2000-2003)'))
 
 
+# YOT lecture 8: Uzbekistan's road into the world community (the lecture's dates).
+S8 = ('Manba: YOT 8-ma\'ruzasi', 'Источник: лекция 8', 'Source: lecture 8')
+Y8 = dict(
+    rows=[(('16.12.1991', '16.12.1991', '16.12.1991'), ('Turkiya mustaqillikni birinchi tan oldi', 'Турция первой признала независимость', 'Turkey is the first to recognise independence'),
+           ('I. Karimov Turkiyaga tashrif buyuradi', 'визит И. Каримова в Турцию', 'I. Karimov visits Turkey'), 1),
+          (('fevral 1992', 'февраль 1992', 'Feb 1992'), ('YeXHT a\'zosi', 'член ОБСЕ (СБСЕ)', 'joins the CSCE (OSCE)'), None, 2),
+          (('2.03.1992', '2.03.1992', '2.03.1992'), ('BMT a\'zosi', 'член ООН', 'joins the UN'), ('jahon hamjamiyatining teng huquqli a\'zosi', 'равноправный член мирового сообщества',
+                                                                                           'an equal member of the world community'), 0),
+          (('1992', '1992', '1992'), ('Iqtisodiy hamkorlik tashkiloti (EKO)', 'Организация экономического сотрудничества (ЭКО)', 'Economic Cooperation Organization (ECO)'),
+           ('Turkiya, Eron, Pokiston tuzgan', 'основана Турцией, Ираном, Пакистаном', 'founded by Turkey, Iran and Pakistan'), 1),
+          (('27.09.1993', '27.09.1993', '27.09.1993'), ('BMT Bosh Assambleyasi, 48-sessiya', '48-я сессия Генассамблеи ООН', 'UN General Assembly, 48th session'),
+           ('yadro qurolidan xoli Markaziy Osiyo g\'oyasi', 'идея зоны, свободной от ядерного оружия', 'the idea of a nuclear-free Central Asia'), 2),
+          (('29.10.1993', '29.10.1993', '29.10.1993'), ('UNESCO a\'zosi', 'член ЮНЕСКО', 'joins UNESCO'), ('Ulug\'bek 600 yilligi dasturga kiritildi', '600-летие Улугбека в программе ЮНЕСКО',
+                                                                                                       'Ulugbek\'s 600th anniversary on its programme'), 0),
+          (('15.09.1995', '15.09.1995', '15.09.1995'), ('Toshkent kengash-seminari', 'Ташкентский семинар-совещание', 'Tashkent security seminar'),
+           ('31 davlat, 6 xalqaro tashkilot', '31 государство, 6 организаций', '31 states, 6 organisations'), 2),
+          (('21.06.1996', '21.06.1996', '21.06.1996'), ('Yevropa Ittifoqi bilan bitim (Florensiya)', 'Соглашение с Евросоюзом (Флоренция)', 'Agreement with the EU (Florence)'),
+           ('1999 yil 1 iyuldan kuchda', 'в силе с 1 июля 1999 года', 'in force from 1 July 1999'), 1),
+          (('15.09.1997', '15.09.1997', '15.09.1997'), ('"Markaziy Osiyo - yadrodan xoli zona"', '«Центральная Азия — зона без ядерного оружия»', '"Central Asia, a nuclear-free zone"'),
+           ('56 davlat, 16 tashkilot', '56 государств, 16 организаций', '56 states, 16 organisations'), 2),
+          (('15.06.2001', '15.06.2001', '15.06.2001'), ('Shanxay hamkorlik tashkiloti', 'Шанхайская организация сотрудничества', 'Shanghai Cooperation Organisation'),
+           ('O\'zbekiston - asoschilardan biri', 'Узбекистан — один из основателей', 'Uzbekistan is a founder'), 1),
+          (('18.10.2002', '18.10.2002', '18.10.2002'), ('BMT Bosh kotibi Kofi Annan tashrifi', 'визит Генсекретаря ООН Кофи Аннана', 'UN Secretary-General Kofi Annan visits'), None, 0),
+          (('17.06.2004', '17.06.2004', '17.06.2004'), ('SHHT ning Toshkent sammiti', 'Ташкентский саммит ШОС', 'SCO summit in Tashkent'),
+           ('Toshkentda Mintaqaviy aksilterror tuzilmasi', 'в Ташкенте — Региональная антитеррористическая структура', 'the Regional Anti-Terrorist Structure in Tashkent'), 2)],
+    keys=[('BMT va UNESCO', 'ООН и ЮНЕСКО', 'UN and UNESCO'), ('hamkorlik', 'сотрудничество', 'cooperation'), ('xavfsizlik', 'безопасность', 'security')],
+    title=('Jahon hamjamiyatiga yo\'l', 'Путь в мировое сообщество', 'The road into the world community'), src=S8)
+
+Y8D = dict(
+    bars=[(('Aloqa o\'rnatilgan davlatlar', 'Страны, с которыми установлены связи', 'Countries with ties'), 120),
+          (('Xorijiy va xalqaro vakolatxonalar', 'Иностранные и международные представительства', 'Foreign and international missions'), 88),
+          (('Toshkentdagi elchixonalar', 'Посольства в Ташкенте', 'Embassies in Tashkent'), 43),
+          (('Chetdagi elchixona va konsulliklar', 'Посольства и консульства за рубежом', 'Embassies and consulates abroad'), 30)],
+    total=(('Tan olinish natijasi (chetdagi vakolatxonalar - "30 dan ortiq")', 'Итог признания (за рубежом — «более 30»)', 'After recognition (abroad: "over 30")'), None),
+    title=('Diplomatik aloqalar', 'Дипломатические связи', 'Diplomatic ties'), src=S8)
+
+Y8Q = dict(
+    bars=[(('Rossiya bilan', 'с Россией', 'with Russia'), 520), (('Eron bilan', 'с Ираном', 'with Iran'), 50),
+          (('Qirg\'iziston bilan', 'с Кыргызстаном', 'with Kyrgyzstan'), 22), (('Tojikiston bilan', 'с Таджикистаном', 'with Tajikistan'), 15)],
+    total=(('O\'zbekistondagi qo\'shma korxonalar (2000-2002); Rossiyada yana 250 ga yaqin', 'Совместные предприятия в Узбекистане (2000-2002); в России ещё около 250',
+            'Joint ventures in Uzbekistan (2000-2002); about 250 more in Russia'), None),
+    title=('Qo\'shnilar bilan qo\'shma korxonalar', 'Совместные предприятия с соседями', 'Joint ventures with neighbours'), src=S8)
+
+Y8E = dict(
+    bars=[(('Eron orqali, 1996', 'Через Иран, 1996', 'Via Iran, 1996'), 34),
+          (('Eron orqali, 2001', 'Через Иран, 2001', 'Via Iran, 2001'), 487),
+          (('Eron tranziti, 2001', 'Транзит Ирана, 2001', 'Iran\'s transit, 2001'), 750)],
+    fmt=unit(' ming t', ' тыс. т', 'k t'),
+    total=(('O\'zbek yuki Eron orqali va Eron yuki O\'zbekiston orqali', 'Узбекские грузы через Иран и иранские через Узбекистан', 'Uzbek cargo via Iran and Iranian cargo via Uzbekistan'), None),
+    title=('Eron orqali tranzit', 'Транзит через Иран', 'Transit through Iran'), src=S8)
+
+
 # YOT lecture 7: the anniversaries Uzbekistan marked, by year (the lecture's list).
 Y7 = dict(
     rows=[(('1993', '1993', '1993'), ('Bahouddin Naqshband - 675 yil', 'Бахауддин Накшбанд — 675 лет', 'Bahauddin Naqshband, 675 years'), ('Buxoro', 'Бухара', 'Bukhara'), 1),
@@ -630,7 +682,8 @@ def bars(c, lang, path, W=1000, H=480, S=2):
     t = c['total'][0][i] + (f": {num(c['total'][1])}" if c['total'][1] else ''); d.text((40 * S, 70 * S), t, font=fl, fill=INK2)
     T, bh, gap = 128, 52, 18
     L = 40 + max(d.textlength(nm[i], font=fl) for nm, _ in c['bars']) / S + 24   # label column fits the longest label
-    vmax = max(v for _, v in c['bars']); x0, x1 = L * S, (W - 120) * S
+    vmax = max(v for _, v in c['bars']); x0 = L * S
+    x1 = min(W - 120, W - 40 - 12 - max(d.textlength(num(v), font=fv) for _, v in c['bars']) / S) * S   # the widest value still fits
     for r, (nm, v) in enumerate(c['bars']):              # one series: one hue, thin bars, value at the end
         y = (T + r * (bh + gap)) * S
         d.text((40 * S, y + (bh * S - 26 * S) / 2), nm[i], font=fl, fill=INK)
@@ -673,6 +726,11 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y7_yubiley_b_{g}.webp'); ladder(dict(Y7, rows=Y7['rows'][5:]), g, p); print(p)
         p = os.path.join(OUT, f'y7_meros_{g}.webp'); bars(Y7M, g, p, H=400); print(p)
         p = os.path.join(OUT, f'y7_sport_{g}.webp'); bars(Y7S, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y8_yol_a_{g}.webp'); ladder(dict(Y8, rows=Y8['rows'][:6]), g, p); print(p)
+        p = os.path.join(OUT, f'y8_yol_b_{g}.webp'); ladder(dict(Y8, rows=Y8['rows'][6:]), g, p); print(p)
+        p = os.path.join(OUT, f'y8_diplomat_{g}.webp'); bars(Y8D, g, p, H=470); print(p)
+        p = os.path.join(OUT, f'y8_qoshma_{g}.webp'); bars(Y8Q, g, p, H=470); print(p)
+        p = os.path.join(OUT, f'y8_eron_{g}.webp'); bars(Y8E, g, p, H=400); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
