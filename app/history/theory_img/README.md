@@ -29,3 +29,26 @@ Pictures beside the History theory slides (*Nazariya*), one WebP each (quality 8
 | `g13_savdo` | trade with the OTS states, 2016 and 2023 (bars) | Globallashuv 13 |
 | `g14_soha` | what each OTS economy brings (table of marks) | Globallashuv 14 |
 | `g15_loyiha` | the length of three Uzbek–Afghan projects (bars) | Globallashuv 15 |
+| `y1_fanlar` | which sciences the course draws on (hub) | YOT 1 |
+| `y2_davra`, `y2_davrb` | the stages of statehood and their ideas (timeline, two parts) | YOT 2 |
+| `y3_yola`, `y3_yolb` | the road to independence (timeline, two parts) | YOT 3 |
+| `y3_himoya` | social protection: what a family got (bars) | YOT 3 |
+| `y4_referendum` | the 1991 referendum and presidential election (bars) | YOT 4 |
+| `y4_xarita` | Uzbekistan's administrative units (map of regions) | YOT 4 |
+| `y5_hujjat` | the documents behind the right to vote (hub) | YOT 5 |
+| `y5_qonuna`, `y5_qonunb` | how the election laws grew (timeline, two parts) | YOT 5 |
+| `y5_palata` | the Legislative Chamber (bars) | YOT 5 |
+| `y6_xususiy`, `y6_biznes`, `y6_qishloq`, `y6_don`, `y6_avto` | privatisation, small business, farm output, grain, car making (bars) | YOT 6 |
+| `y7_yubiley_a`, `y7_yubiley_b` | the anniversaries (timeline, two parts) | YOT 7 |
+| `y7_meros`, `y7_sport` | heritage under protection; Uzbekistan's Olympic medals (bars) | YOT 7 |
+| `y8_yol_a`, `y8_yol_b` | the road into the world community (timeline, two parts) | YOT 8 |
+| `y8_diplomat`, `y8_qoshma`, `y8_eron` | diplomatic ties; joint ventures with neighbours; transit through Iran (bars) | YOT 8 |
+| `y9_reyting` | Uzbekistan's places in five world rankings (rank tracks: the place out of N, first place on the left) | YOT 9 |
+| `y9_qaror`, `y9_indeks` | the rankings documents (timeline); which rankings matter (hub) | YOT 9 |
+| `y10_davr`, `y10_saboq` | the national heroes through the ages (timeline); the lessons of heroism (hub) | YOT 10 |
+| `y11_maktab`, `y11_ozodlik` | the Jadids from school to theatre; the dream of freedom and the repression (timelines) | YOT 11 |
+| `y12_huquq`, `y12_tarbiya` | the legal base of youth policy (timeline); how patriotism is built (hub) | YOT 12 |
+
+YOT 8 also shows `g12_savdo`, and YOT 11 shows `y10_jadid`.
+
+**Portraits for YOT 10 and 11** (`y10_tomyris`, `y10_shirak`, `y10_spitamen`, `y10_jalal`, `y10_temur`, `y10_navoi`, `y10_jadid`, `y10_family`): the same pictures as the yot10 gallery (`app/history/models/p_*.js`), saved here as WebP so the theory slides can show them. Their sources and licences are listed in `app/history/models/LICENSE.md`: two are public domain (the *Chingiznama* page and the Navoi portrait), the rest were sent by the teacher and their authors are not known.
