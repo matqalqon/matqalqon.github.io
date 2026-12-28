@@ -11,7 +11,7 @@ Every push and every pull request runs `.github/workflows/ci.yml`:
 
 A red job shows the reason in *Actions*. Browser test screenshots are attached as the `shots` artifact.
 
-`Build APK` (`build-apk.yml`) runs separately when `android/`, `app/`, `content/`, `build/` or `settings/` change. It builds the site and the offline copy first, then the APK. `Keep Supabase awake` runs twice a week.
+`Build APK` (`build-apk.yml`) runs separately when `android/`, `app/`, `content/`, `build/` or `settings/` change. It builds the site and the offline copy first, opens three topics in the offline copy with the network blocked (`tests/check_android.py`), then builds the APK. `Keep Supabase awake` runs twice a week.
 
 ## The branch rule (set once, by the owner)
 

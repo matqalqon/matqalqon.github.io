@@ -20,6 +20,10 @@ jobs:
         run: |
           python build/build_site.py
           python build/build_android.py
+      - name: The offline copy opens 3 topics with no network (Jira MAT-6)
+        run: |
+          python -m playwright install --with-deps chromium
+          python tests/check_android.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
