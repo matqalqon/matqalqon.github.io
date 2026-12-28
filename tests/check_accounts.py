@@ -365,7 +365,9 @@ async def main():
         await pg.screenshot(path=ROOT + '/.shots/board-code.png')
         await pg.click('#so'); await pg.wait_for_timeout(400)
         await pg.evaluate("sessionStorage.removeItem('matqalqon-welcome')")   # a new day on the board: the welcome card again
-        await pg.goto(BASE + 'index.html#1.1'); await pg.wait_for_timeout(1500)
+        await pg.goto(BASE + 'index.html#1.1')
+        try: await pg.wait_for_selector('#welB', timeout=20000)   # the maths page is 1.3 MB: on a slow runner 1.5 s was not always enough
+        except Exception: pass
         check('board: the welcome screen links to the board sign-in', await pg.get_attribute('#welB', 'href') == 'login.html?board=1' if await pg.locator('#welB').count() else False)
         await pg.goto(BASE + 'login.html?board=1'); await pg.wait_for_timeout(500)
         check('board: email and code form, the code hidden as it is typed', await pg.locator('#bem').count() == 1 and await pg.locator('#bcd').count() == 1 and await pg.locator('#go').count() == 0)
@@ -376,6 +378,8 @@ async def main():
         check('board: before the owner switches it on, the page says so', 'not switched on' in await pg.inner_text('#msg'))
         await pg.evaluate("localStorage.removeItem('__mockNoEmail')")
         await pg.fill('#bem', ' Nodira@uni.uz '); await pg.fill('#bcd', code.lower().replace('-', ' ')); await pg.click('#bgo'); await pg.wait_for_timeout(2500)
+        try: await pg.wait_for_selector('#mqbPill', state='visible', timeout=20000)   # the app page after sign-in, on a slow runner
+        except Exception: pass
         m = await mock()
         check('board: email + code sign in (case and spaces forgiven) and open the app', pg.url.startswith(BASE + 'index.html') and m['session'] and m['session']['user']['email'] == 'nodira@uni.uz', pg.url)
         check('board: an 85-minute session with the time and Sign out', await pg.is_visible('#mqbPill') and '85 min' in await pg.inner_text('#mqbPill') and 'Sign out' in await pg.inner_text('#mqbPill'), await pg.inner_text('#mqbPill') if await pg.locator('#mqbPill').count() else '')
