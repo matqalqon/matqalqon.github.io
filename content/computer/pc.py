@@ -573,4 +573,8 @@ FEAT = dict(
              L("Rozetkadan keladigan sim shu uyaga kiradi; yonidagi tugma blok pitaniyani butunlay o'chiradi. Ichkarida ishlashdan oldin tugmani O ga qo'ying va simni sug'urib oling.",
                'Сюда вставляется провод от розетки; тумблер рядом полностью отключает блок питания. Перед работой внутри переведите тумблер в O и выньте провод.',
                'The cable from the wall goes in here; the switch beside it cuts the power supply off completely. Before working inside, set it to O and unplug the cable.')),
+    wall=F(L('Uzaytirgich (rozetka)', 'Удлинитель (розетка)', 'Power strip (wall socket)'),
+           L("Kompyuterning tok simi shu yerga ulanadi: O'zbekistonda tarmoq 220 V, 50 Hz, vilkalar C va F turida (F — yerga ulangan, ikki yon kontaktli). Qizil tugma uzaytirgichni o'chiradi; uning o'z simi devordagi rozetkaga boradi.",
+             'Сюда включается сетевой провод компьютера: в Узбекистане сеть 220 В, 50 Гц, вилки типов C и F (F — с заземлением, с двумя боковыми контактами). Красная кнопка выключает удлинитель; его собственный провод идёт к розетке в стене.',
+             "The computer's mains cable plugs in here: in Uzbekistan the mains is 220 V, 50 Hz, with type C and F plugs (F is earthed, with two side contacts). The red switch turns the strip off; its own cable goes to the socket in the wall.")),
 )

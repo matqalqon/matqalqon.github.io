@@ -59,7 +59,7 @@ const SC = new THREE.Scene(); SC.background = new THREE.Color('#f3ecdc');
 SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = .75;
 const CAM = new THREE.PerspectiveCamera(17, 1, 4, 4000);   // a long lens: the near-isometric look of the owner's reference
 const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 640;
-CT.maxPolarAngle = Math.PI * .56; CT.enablePan = true; CT.screenSpacePanning = true; CT.zoomToCursor = true;   // look from below the floor line, zoom where the pointer is (owner, 2026-12-25)
+CT.maxPolarAngle = Math.PI * .56; CT.enablePan = true; CT.screenSpacePanning = true; CT.zoomToCursor = true; if (window.MQ360) MQ360(CT, { sides: true });   // look from below the floor line, zoom where the pointer is (owner, 2026-12-25)
 const CX = -46;                                             // the case stands well away from the mat (owner, 2026-12-25: "too close to the motherboard")
 const HOME = { pos: V(150, 230, 380), tgt: V(4, 8, 14) };
 CAM.position.copy(HOME.pos); CT.target.copy(HOME.tgt);
@@ -504,7 +504,8 @@ function cable(p, quick) {
   let plug = null;
   if (p === 'ac') {   // the C13 plug sits in the inlet; the cord leaves its back straight out, then bends down to the floor and away
     const s = zw('inlet'), n = rearOf(P.psu, s), q = k => s.clone().addScaledVector(n, k);
-    plug = [s, n]; const f = q(9); pts = [q(2.5), q(4.2), V(f.x, Math.max(.4, s.y * .45), f.z), V(f.x - 6, .4, f.z + 4), V(f.x - 34, .4, f.z + 12)]; r = .45; col = '#24272c'; }
+    plug = [s, n]; const f = q(9), S = V(f.x - 40, 0, f.z + 12);   // S: the strip's first socket, on the floor (owner, 2026-12-28: "plug it to a socket too")
+    pts = [q(2.5), q(4.2), V(f.x, Math.max(.4, s.y * .45), f.z), V(f.x - 6, .4, f.z + 4), V(f.x - 26, .4, f.z + 11), V(S.x + 5.5, .9, S.z), V(S.x + 3.4, 2.7, S.z), V(S.x + 2.05, 2.75, S.z)]; r = .45; col = '#24272c'; plug.push(S); }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
   // the curve may swing out between its points; a cable in the case never goes through the solid side panel (z = -12.5)
@@ -524,7 +525,8 @@ function cable(p, quick) {
   const m = new THREE.Mesh(geo, toonC(col)); m.castShadow = true; parent.add(m); m.userData.pid = p;
   const head = plug ? acPlug(plug[0], plug[1]) : new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b'));
   if (!plug) head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
-  CAB[p] = [m, head]; if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
+  CAB[p] = [m, head]; if (plug) { const st = powerStrip(plug[2]); parent.add(st); CAB[p].push(st); }
+  if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
   if (!quick) { geo.setDrawRange(0, 0); head.visible = !!plug; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
 }
 
@@ -539,6 +541,28 @@ function acPlug(s, n) {
   const relief = new THREE.Mesh(new THREE.CylinderGeometry(.5, .62, .9, 14), mat); relief.rotation.z = Math.PI / 2; relief.position.set(2.75, 0, 0); g.add(relief);
   g.traverse(m => { if (m.isMesh) m.castShadow = true; });
   g.position.copy(s); g.quaternion.setFromUnitVectors(V(1, 0, 0), n); return g;
+}
+
+// the other end of the mains cord: a floor power strip with four Type F (Schuko) sockets and a lit switch, as used in Uzbekistan
+// (220 V, 50 Hz; plug types C and F), its own lead running off towards the wall; the cord's round plug sits in the first socket S
+function powerStrip(S) {
+  const g = new THREE.Group(); g.position.copy(S); g.userData.pid = 'ac';
+  const white = toonC('#eceae4'), dark = toonC('#3a3d44'), pin = toonC('#b9bec4');
+  const body = new THREE.Mesh(new RoundedBoxGeometry(5.4, 2.4, 22, 3, .7), white); body.position.set(0, 1.2, 7.8); g.add(body);
+  for (let i = 0; i < 4; i++) { const z = i * 4.6;
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.85, .14, 28), dark); cup.position.set(0, 2.42, z); g.add(cup);
+    if (i) for (const dx of [-.95, .95]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .16, 10), toonC('#15171b')); h.position.set(dx, 2.5, z); g.add(h); } }
+  const sw = new THREE.Mesh(new RoundedBoxGeometry(2.2, .7, 2.6, 2, .25), toonC('#d23b2f')); sw.position.set(0, 2.55, 17.2); sw.rotation.x = -.12; g.add(sw);
+  sw.material.emissive = new THREE.Color('#7a1a12');
+  // the Schuko plug in socket 1: a round body, a grip, the cord leaves it towards the PC
+  const pb = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.8, 1.3, 28), dark); pb.position.set(0, 3.1, 0); g.add(pb);
+  const pg = new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.6, 1.7, 2, .5), dark); pg.position.set(.5, 4.3, 0); g.add(pg);
+  // the strip's own lead to the wall
+  const lc = new THREE.CatmullRomCurve3([V(0, 1.0, 18.8), V(0, .5, 21.5), V(-3, .4, 30), V(-14, .4, 52)]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(lc, 40, .42, 8, false), white));
+  g.traverse(m => { if (m.isMesh) { m.castShadow = true; m.userData.pid = 'ac'; } });
+  W.feat = W.feat.filter(b => b.userData.feat !== 'wall'); feat('wall', g, V(0, 2.4, 7.8), [6, 5.6, 23]);
+  return g;
 }
 
 // ---------- the CPU cooler, drawn: a Noctua NH-D15 (twin tower, 6 heatpipes, two 140 mm fans) ----------
@@ -1193,7 +1217,7 @@ function pvInit() {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = THREE.NeutralToneMapping;
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#e9dfc8', 1.7)); const k = new THREE.DirectionalLight('#ffffff', 1.6); k.position.set(3, 5, 4); sc.add(k);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 1000), ct = new OrbitControls(cam, r.domElement);
-  ct.enableDamping = true; ct.enablePan = false; ct.autoRotate = true; ct.autoRotateSpeed = 1.6;
+  ct.enableDamping = true; ct.enablePan = false; ct.autoRotate = true; ct.autoRotateSpeed = 1.6; if (window.MQ360) MQ360(ct);   // turns over too (app/web/turn360.js)
   Object.assign(PV, { r, sc, cam, ct, fx: new OutlineEffect(r, { defaultThickness: .004, defaultColor: [.13, .14, .17] }) });
   const tick = () => { requestAnimationFrame(tick); const box = r.domElement.parentElement; if (!PV.obj || !box || !document.body.contains(box) || document.body.classList.contains('noR')) return;
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; if (r.domElement.width !== Math.round(w * r.getPixelRatio()) || r.domElement.height !== Math.round(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -1213,7 +1237,7 @@ function pvShow(id) {
   c.traverse(m => { m.visible = !(m.userData.zone || m.userData.feat); if (m.isMesh && m.material) { m.material = m.material.clone(); if (m.material.emissive && !W.rgb.includes(m.material)) { m.material.emissive.set('#000000'); } if (m.material.transparent && m.material.opacity < .5 && !m.userData.keepMat) { m.material.opacity = 1; m.material.transparent = false; m.material.depthWrite = true; } } });
   const g = new THREE.Group(); g.add(c); g.updateMatrixWorld(true); const bb = new THREE.Box3(); c.traverse(m => { if (m.isMesh && m.visible) bb.expandByObject(m); });
   const ctr = bb.getCenter(V()), rad = bb.getBoundingSphere(new THREE.Sphere()).radius || 1; c.position.sub(ctr); g.scale.setScalar(1 / rad);
-  PV.sc.add(g); PV.obj = g; PV.cam.position.copy(pvDir(bb)).multiplyScalar(4.1); PV.ct.target.set(0, 0, 0); PV.ct.minDistance = 1.4; PV.ct.maxDistance = 7; PV.ct.update();
+  PV.sc.add(g); PV.obj = g; window.MQ360 && MQ360.level(PV.ct); PV.cam.position.copy(pvDir(bb)).multiplyScalar(4.1); PV.ct.target.set(0, 0, 0); PV.ct.minDistance = 1.4; PV.ct.maxDistance = 7; PV.ct.update();
 }
 function renderAll() { syncCase(); renderTop(); renderParts(); renderSteps(); renderTabs(); renderTab(); renderVc(); labels(); resize(); }
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
