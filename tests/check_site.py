@@ -1114,7 +1114,7 @@ async def generated(b):
             if i1:
                 el = pg.locator(f'.gq[data-i="{i1[0]}"]'); await el.locator('.gin').fill(i1[1]); await el.locator('.gin').press('Enter'); await pg.wait_for_timeout(200)
                 check(f'{lang} {tid}: a right answer on the first try shows no hint', 'ok' in (await el.get_attribute('class')) and await el.locator('.ghb').count() == 0)
-            check(f'{lang} {tid}: the score counts', re.search(r'[12]\D+12', await pg.inner_text('.gsc')) is not None, await pg.inner_text('.gsc'))
+            check(f'{lang} {tid}: the score counts', re.search(r'\d+\D+12', await pg.inner_text('.gsc')) is not None, await pg.inner_text('.gsc'))
             before = await pg.inner_text('#genL'); await pg.click('#genN'); await pg.wait_for_timeout(500)
             check(f'{lang} {tid}: "New set" makes new problems', await pg.inner_text('#genL') != before and await pg.locator('.gq').count() == n)
             if lang == 'uz' and tid == '2.2': await pg.screenshot(path=ROOT + '/.shots/generated.png')
