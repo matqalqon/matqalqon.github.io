@@ -155,7 +155,7 @@ const zw = id => W.zones[id].box.getWorldPosition(V());
 const toonC = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: GRAD }, o));
 
 async function build() {
-  const [mb, gpu, ram, ssd, psu, cool, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'cool', 'case', 'cpu'].map(k => model(k).then(g => { loadTick(); return g; })));
+  const [mb, gpu, ram, ssd, psu, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'case', 'cpu'].map(k => model(k).then(g => { loadTick(); return g; })));
   // the case (Corsair 4000D Airflow model, recoloured white: the owner likes bright scenes)
   cs.traverse(m => { if (!m.isMesh) return; const n = m.material.name || '';
     if (/glass/.test(n)) { m.material = glassM; m.userData.keepMat = 1; m.userData.noPick = 1; m.castShadow = false; CASEGLASS.push(m); return; }
@@ -275,7 +275,7 @@ async function build() {
   P.ram = [0, 1].map(() => fit(ram.clone(), .5844, [0, -1, 0], [0, 0, 1], [-1, 0, 0], [.353, -.2142, .110]));
   P.ssd = fit(ssd, 100, [1, 0, 0], [0, 0, 1], [0, -1, 0], [.04, -.0011, 0]);
   // 14 cm fans as on a real twin-tower cooler (the model's were 17 cm and went into the graphics card, owner 2026-12-25), offset 2 cm up
-  P.cool = fit(cool, 37.6, [0, 1, 0], [0, 0, 1], [1, 0, 0], [-.0095 - 2 / 37.6, .50, -.156]);
+  P.cool = makeCooler();   // drawn here, part by part (owner, 2026-12-28: the old model was a grey blob)
   P.gpu = fit(gpu, 7.365, [-1, 0, 0], [0, 0, -1], [0, -1, 0], [1.946, 1.0727, -.05]);
   P.psu = fit(psu, 100, [0, 0, -1], [0, -1, 0], [-1, 0, 0], [0, .086, .0722]);
   P.paste = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 12), new THREE.MeshStandardMaterial({ color: '#b9bcc0', roughness: .35, metalness: .2 })); P.paste.scale.y = .45;
@@ -284,17 +284,15 @@ async function build() {
   for (const dv of [-3.9, 3.9]) { const b = new THREE.Mesh(new RoundedBoxGeometry(9.6, .9, .3, 2, .1), toonC('#2b2e35')); b.position.set(0, dv, .9); P.mount.add(b);
     for (const du of [-3.9, 3.9]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .9, 12), metal); sp.rotation.x = Math.PI / 2; sp.position.set(du, dv, .45); P.mount.add(sp); } }
   // fans spin about their own hub axis: the thinnest side of each blade set (owner, 2026-12-25: the old fans wobbled in and out)
-  cool.traverse(m => { if (m.isMesh && /fan/.test(m.name) && !/base/.test(m.name)) W.fans.push(pivotOf(m)); });
   gpu.traverse(m => { if (m.isMesh && /^Fan/.test(m.name)) W.fans.push(pivotOf(m)); });
   P.ram.forEach(r => r.traverse(m => { if (m.isMesh && m.material.name === 'Material.005') { m.material = m.material.clone(); W.rgb.push(m.material); } }));
   for (const k of ['ssd', 'psu']) mergeStatic(P[k], () => false);
   psu.traverse(m => { if (m.isMesh && /rocker_paddle/.test(m.material.name)) ROCKER = m; }); if (ROCKER) ROCKER = pivotOf(ROCKER, 'x');
-  cool.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set('#34373c'); m.material.metalness = .35; m.material.roughness = .55; } });
   for (const [k, o] of Object.entries(P)) for (const x of [].concat(o)) { if (x.userData.pid == null) x.userData.pid = k; x.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); }
 
   // the illustrated look: every model in flat toon tones; the PCB a deep blue as in the reference, metals light
   toon(cs); toon(mb, { '^BaseBoardM$': '#3e5aa8', 'BoardPlate|BoardChipset|BoardM2Cover|I_O_Cover': '#d3d7de', '^CapacitorsM$': '#b8bec8', 'BasePLasticM|Cubes1M|^ChipM$|Capacitor1M|Audio1m|USB2M|VideoPort': '#30343f', '^RGBM$': '#eef0f4', 'lambert1': '#9aa3ad', 'Pins2M': '#d8b35c' });
-  for (const k of ['cpu', 'ssd', 'cool', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
+  for (const k of ['cpu', 'ssd', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
   // the graphics card in plain dark grey (the owner did not recognise the washed-out silver; no maker's lettering)
   toon(P.gpu); P.gpu.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.map = null; m.material.color.set(/^Fan/.test(m.name) ? '#2a2d33' : '#41454d'); } });
   toon(so); [PWR, ...COVERS].forEach(o => toon(o)); toon(P.paste); toon(triM);
@@ -394,7 +392,7 @@ function place(p, z, quick) {
   if (p === 'cpu') { ST.leverAtCpu = ST.lever; BOARD.add(P.cpu); drop(P.cpu, Z.at, V(0, 0, 6), quick); }
   if (p === 'mount') { ST.mountAtCool = !has('cool'); BOARD.add(P.mount); P.mount.position.copy(bl(134, 87, 5.4)); drop(P.mount, bl(134, 87, 5.4), V(0, 0, 5), quick); }
   if (p === 'paste') { ST.pasteAtCool = !has('cool'); BOARD.add(P.paste); P.paste.position.copy(bl(134, 87, 6.6)); grow(P.paste, quick, .45); }
-  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); drop(P.cool, bl(134, 87, 6.5), V(0, 0, 14), quick); coolerClear(); }
+  if (p === 'cool') { ST.pasteAtCool = ST.pasteAtCool ?? false; ST.mountAtCool = ST.mountAtCool ?? false; BOARD.add(P.cool); coolerOn(quick); coolerClear(); }
   if (p === 'ssd') { BOARD.add(P.ssd); const g = P.ssd; g.position.copy(Z.at); g.rotation.set(0, quick ? 0 : -.52, 0);
     if (!quick) { g.position.add(V(0, 0, 1.2)); tween(700, t => { g.rotation.y = -.52 * (1 - ease(t)); g.position.z = Z.at.z + 1.2 * (1 - ease(t)); }); } }
   if (p === 'gpu') { ST.coversAtGpu = ST.covers.slice(); BOARD.add(P.gpu); gpuBracket(Z.at); drop(P.gpu, Z.at, V(0, 0, 16), quick); }
@@ -421,7 +419,7 @@ function setGlass(on, quick) {
 // its half of the frame) is slid up its clips by 4.9 cm, so its lower edge clears the sticks (4.5 cm tall) with room to spare
 let COOLFIX = false;
 function coolerClear() {
-  if (COOLFIX) return; COOLFIX = true; BOARD.updateMatrixWorld(true);
+  if (COOLFIX || W.parts.cool.userData.drawn) return;   // the drawn cooler has its front fan above the memory already COOLFIX = true; BOARD.updateMatrixWorld(true);
   const toB = o => new THREE.Matrix4().copy(BOARD.matrixWorld).invert().multiply(o.matrixWorld), UP = 4.9, DIMM = 20.05;
   const off = o => { const m = toB(o).invert(); return V(0, 0, UP).applyMatrix4(m).sub(V(0, 0, 0).applyMatrix4(m)); };
   const piv = []; W.parts.cool.traverse(o => { if (o.userData.ax && o.children.some(c => c.isMesh && /fan/.test(c.name))) piv.push(o); });
@@ -541,6 +539,94 @@ function acPlug(s, n) {
   const relief = new THREE.Mesh(new THREE.CylinderGeometry(.5, .62, .9, 14), mat); relief.rotation.z = Math.PI / 2; relief.position.set(2.75, 0, 0); g.add(relief);
   g.traverse(m => { if (m.isMesh) m.castShadow = true; });
   g.position.copy(s); g.quaternion.setFromUnitVectors(V(1, 0, 0), n); return g;
+}
+
+// ---------- the CPU cooler, drawn: a Noctua NH-D15 (twin tower, 6 heatpipes, two 140 mm fans) ----------
+// In the board's frame (cm; x along the board towards the memory, y up the board, z out of it), origin on the CPU, base at z = .52.
+// The parts follow the real cooler (noctua.at, NH-D15: 165 x 150 x 161 mm, 6 heatpipes, NF-A15 fans), scaled to fit the case.
+// The colours are Noctua's own: silver fins, nickel-plated copper, beige frames and brown blades, so that each part reads apart.
+function makeCooler() {
+  const g = new THREE.Group(); g.userData.drawn = true; g.userData.heat = []; g.userData.air = []; g.userData.screws = [];
+  const keep = (m, thin) => { m.userData.keepMat = true; m.castShadow = true; if (thin) m.material.userData.outlineParameters = { thickness: thin }; g.add(m); return m; };
+  const nickel = toonC('#c9ccd1'), copper = toonC('#c87a48'), fin = toonC('#dfe2e6'), cover = toonC('#3a3e46'), beige = toonC('#dcc6a6'), brown = toonC('#7b4a35'), dark = toonC('#2b2e35');
+  const Y0 = 1.3, FW = 12.4;                                  // the towers' centre on y, the fin width
+  const T = [{ x: -3.2, w: 3.5 }, { x: 3.1, w: 3.5 }];       // rear and front tower
+  // base: copper contact plate, nickel cap over the pipes, and the SecuFirm2 bar that screws into the mount
+  keep(new THREE.Mesh(new RoundedBoxGeometry(4.2, 4.0, .45, 2, .06), copper)).position.set(0, 0, .75);
+  keep(new THREE.Mesh(new RoundedBoxGeometry(4.6, 4.4, .7, 2, .14), nickel)).position.set(0, 0, 1.3);
+  keep(new THREE.Mesh(new RoundedBoxGeometry(1.1, 9.4, .32, 2, .1), dark)).position.set(0, 0, 1.82);
+  for (const sy of [-3.9, 3.9]) { const sc = new THREE.Group(); sc.position.set(0, sy, 2.0); g.add(sc); g.userData.screws.push(sc);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .3, 16), nickel); h.rotation.x = Math.PI / 2; h.position.z = .15; sc.add(h); h.userData.keepMat = true;
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .06), dark); slot.position.z = .31; sc.add(slot); slot.userData.keepMat = true;
+    const spr = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, 1.1, 10), nickel); spr.rotation.x = Math.PI / 2; spr.position.z = -.55; sc.add(spr); spr.userData.keepMat = true; }
+  // six U-shaped heatpipes: across the base side by side, then up both towers, staggered in two rows
+  const pipes = [];
+  for (let i = 0; i < 6; i++) {
+    const by = -1.55 + i * .62, ly = Y0 + (i - 2.5) * 1.75, dx = i % 2 ? .7 : -.7, top = 17.05;
+    const c = new THREE.CatmullRomCurve3([V(T[0].x + dx, ly, top), V(T[0].x + dx, ly, 4.6), V(T[0].x + dx * .6, ly * .55 + by * .45, 2.4), V(-1.3, by, 1.3), V(1.3, by, 1.3),
+      V(T[1].x - dx * .6, ly * .55 + by * .45, 2.4), V(T[1].x - dx, ly, 4.6), V(T[1].x - dx, ly, top)], false, 'centripetal');
+    pipes.push(c); keep(new THREE.Mesh(new THREE.TubeGeometry(c, 90, .3, 10, false), nickel), .002);
+  }
+  g.userData.pipes = pipes;
+  // the fin stacks: thin aluminium plates, 32 per tower (the real one has about 45), each under a dark cover with the pipe ends
+  const fg = new THREE.BoxGeometry(1, FW, .05);
+  for (const t of T) {
+    const n = 32, im = new THREE.InstancedMesh(fg, fin, n), m4 = new THREE.Matrix4();
+    for (let k = 0; k < n; k++) { m4.makeScale(t.w, 1, 1).setPosition(t.x, Y0, 4.15 + k * .395); im.setMatrixAt(k, m4); }
+    keep(im, .0016);
+    keep(new THREE.Mesh(new RoundedBoxGeometry(t.w + .25, FW + .3, .36, 2, .12), cover)).position.set(t.x, Y0, 17.05);
+    for (let i = 0; i < 6; i++) { const dx = i % 2 ? .7 : -.7, cap = keep(new THREE.Mesh(new THREE.CylinderGeometry(.33, .33, .14, 14), nickel)); cap.rotation.x = Math.PI / 2; cap.position.set(t.x + (t.x < 0 ? dx : -dx), Y0 + (i - 2.5) * 1.75, 17.27); }
+  }
+  // two NF-A15 fans: a beige frame with a round duct, brown corner pads, a hub and seven swept brown blades; between the towers
+  // and in front (raised 2 cm, as the real clips allow, so that it clears the memory)
+  const fan = (x, z, d) => {
+    const S = FW, r0 = S / 2 - .55, sh = new THREE.Shape(); const q = S / 2, rr = .9;
+    sh.moveTo(-q + rr, -q); sh.lineTo(q - rr, -q); sh.quadraticCurveTo(q, -q, q, -q + rr); sh.lineTo(q, q - rr); sh.quadraticCurveTo(q, q, q - rr, q); sh.lineTo(-q + rr, q); sh.quadraticCurveTo(-q, q, -q, q - rr); sh.lineTo(-q, -q + rr); sh.quadraticCurveTo(-q, -q, -q + rr, -q);
+    const hole = new THREE.Path(); hole.absarc(0, 0, r0, 0, Math.PI * 2, true); sh.holes.push(hole);
+    const fr = new THREE.Group(); fr.position.set(x, Y0, z); fr.rotation.y = Math.PI / 2; g.add(fr);
+    const frame = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2, curveSegments: 40 }), beige); frame.position.z = -d / 2; fr.add(frame);
+    for (const [px, py] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const pad = new THREE.Mesh(new RoundedBoxGeometry(1.25, 1.25, d + .3, 2, .25), brown); pad.position.set(px * (q - .55), py * (q - .55), 0); fr.add(pad); }
+    for (let k = 0; k < 4; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(r0, .22, .25), beige); st.position.set(Math.cos(k * Math.PI / 2 + Math.PI / 4) * r0 / 2, Math.sin(k * Math.PI / 2 + Math.PI / 4) * r0 / 2, d / 2 - .15); st.rotation.z = k * Math.PI / 2 + Math.PI / 4; fr.add(st); }
+    const rot = new THREE.Group(); rot.userData.ax = 'z'; fr.add(rot);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, d * .85, 32), beige); hub.rotation.x = Math.PI / 2; rot.add(hub);
+    const badge = new THREE.Mesh(new THREE.CircleGeometry(1.35, 32), brown); badge.position.z = d * .43 + .01; rot.add(badge);
+    const bs = new THREE.Shape(), r1 = 1.9, r2 = r0 - .2, N = 14;
+    for (let k = 0; k <= N; k++) { const r = r1 + (r2 - r1) * k / N, a = .55 * (k / N) ** 1.3 + .35; bs.lineTo !== undefined && (k ? bs.lineTo(r * Math.cos(a), r * Math.sin(a)) : bs.moveTo(r * Math.cos(a), r * Math.sin(a))); }
+    for (let k = N; k >= 0; k--) { const r = r1 + (r2 - r1) * k / N, a = .55 * (k / N) ** 1.3 - .38 - .12 * k / N; bs.lineTo(r * Math.cos(a), r * Math.sin(a)); }
+    const bg = new THREE.ExtrudeGeometry(bs, { depth: .07, bevelEnabled: false, curveSegments: 4 });
+    for (let k = 0; k < 7; k++) { const arm = new THREE.Group(); arm.rotation.z = k * Math.PI * 2 / 7; rot.add(arm); const bl_ = new THREE.Mesh(bg, brown); bl_.rotation.x = .5; arm.add(bl_); }
+    fr.traverse(m => { if (m.isMesh) { m.userData.keepMat = true; m.castShadow = true; } });
+    W.fans.push(rot); return fr;
+  };
+  g.userData.fans = [fan(-.05, 10.3, 2.4), fan(6.15, 11.2, 2.4)];
+  // how it works (shown while the PC runs, and while the cooler is chosen): heat rises up the pipes, the fans push air through the fins
+  // drawn on top of the fins (like an x-ray), without ink outlines
+  const fx = { transparent: true, depthWrite: false, depthTest: false }, heatM = new THREE.MeshBasicMaterial(Object.assign({ color: '#ff7a2e', opacity: .9 }, fx)), airM = new THREE.MeshBasicMaterial(Object.assign({ color: '#2f8fff', opacity: .6 }, fx));
+  heatM.userData.outlineParameters = airM.userData.outlineParameters = { visible: false };
+  for (let i = 0; i < 24; i++) { const h = new THREE.Mesh(new THREE.SphereGeometry(.34, 10, 8), heatM.clone()); h.material.userData.outlineParameters = { visible: false }; h.renderOrder = 20; h.visible = false; h.userData = { pipe: i % 6, t: Math.random(), side: i % 12 < 6 ? 0 : 1 }; g.add(h); g.userData.heat.push(h); }
+  for (let i = 0; i < 36; i++) { const a = new THREE.Mesh(new THREE.CapsuleGeometry(.09, 1.6, 2, 6).rotateZ(Math.PI / 2), airM.clone()); a.material.userData.outlineParameters = { visible: false }; a.renderOrder = 20; a.visible = false; a.userData = { y: Y0 + (Math.random() - .5) * (FW - 1.5), z: 5 + Math.random() * 11.5, t: Math.random() }; g.add(a); g.userData.air.push(a); }
+  return g;
+}
+// the cooler's animation: the dots of heat run from the base up both legs of each pipe and fade at the top, where the fins take it;
+// streaks of air come in at the front fan, pass both towers and leave at the rear, towards the case's back fan
+function coolAnim(dt, on, xray) {
+  const c = W.parts.cool; if (!c || !c.userData.drawn) return false; const u = c.userData;
+  if (on && u.xray !== xray) { u.xray = xray; u.heat.concat(u.air).forEach(m => { m.material.depthTest = !xray; }); }   // through the fins only while the cooler is chosen
+  if (!on) { if (u.anim) { u.heat.concat(u.air).forEach(m => { m.visible = false; }); u.anim = false; return true; } return false; }
+  u.anim = true;
+  for (const h of u.heat) { const d = h.userData; d.t = (d.t + dt * .32) % 1; const p = u.pipes[d.pipe], t = d.side ? .5 + d.t * .5 : .5 - d.t * .5;
+    h.position.copy(p.getPoint(t)); h.visible = true; const k = d.t; h.material.opacity = .95 * (1 - k * k); h.material.color.setHSL(.04 + .1 * k, 1, .55 + .1 * k); h.scale.setScalar(1 - .45 * k); }
+  for (const a of u.air) { const d = a.userData; d.t = (d.t + dt * .45) % 1; a.position.set(8.4 - d.t * 15.6, d.y, d.z); a.visible = true; a.material.opacity = .6 * Math.sin(Math.PI * d.t); }
+  return true;
+}
+// the cooler goes on: it comes down onto the CPU, the two spring screws turn down into the mount, the fans give a turn
+function coolerOn(quick) {
+  const c = W.parts.cool, at = bl(134, 87, 6.5); c.position.copy(at); if (quick || !c.userData.drawn) return;
+  const sc = c.userData.screws; sc.forEach(s => { s.position.z = 2.6; });
+  c.position.z += 14; c.rotation.z = .35;
+  tween(900, t => { const k = ease(t); c.position.z = at.z + 14 * (1 - k); c.rotation.z = .35 * (1 - k) * (1 - k); }, () => {
+    tween(700, t => { const k = ease(t); sc.forEach(s => { s.position.z = 2.6 - .6 * k; s.rotation.z = k * Math.PI * 6; }); }, () => {
+      tween(1400, t => { W.fans.filter(f => c.getObjectById(f.id)).forEach(f => { f.rotation.z += .5 * Math.sin(Math.PI * t); }); }); }); });
 }
 
 // ---------- the log (serial monitor) ----------
@@ -1200,15 +1286,17 @@ function loop(now) {
   if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
+  { const cs = S.sel === 'cool' && shown(W.parts.cool); if (coolAnim(dt, (ST && ST.booted) || cs, cs)) dirty = true;   // how the cooler works
+    if (cs && !(ST && ST.booted)) W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
 }
 const ARROW = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 24), new THREE.MeshToonMaterial({ color: '#f0a020', gradientMap: GRAD })); ARROW.rotation.x = Math.PI; ARROW.visible = false; SC.add(ARROW);
 
 // ---------- start ----------
-// the loading screen: the PC builder's own animation from app/web/loader.js (a motherboard builds itself); its bar counts the 8 models
+// the loading screen: the PC builder's own animation from app/web/loader.js (a motherboard builds itself); its bar counts the 7 models
 if (window.MQLOAD) MQLOAD.mount($('load'), 'pc'); else $('load').textContent = U('loading');
-let LOADED = 0; const loadTick = () => { LOADED++; if (window.MQLOAD) MQLOAD.set(LOADED / 8, $('load')); };
+let LOADED = 0; const loadTick = () => { LOADED++; if (window.MQLOAD) MQLOAD.set(LOADED / 7, $('load')); };
 langBar(() => { renderAll(); });
 try {
   await build(); ST = fresh(); resetWorld();

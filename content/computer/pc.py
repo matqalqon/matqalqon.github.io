@@ -57,7 +57,7 @@ PARTS = [
         'Заполняет мельчайшие зазоры между процессором и кулером, чтобы тепло хорошо проходило. Капля с горошину - в центр процессора.',
         'It fills the tiny gaps between the processor and the cooler so heat flows well. A pea-sized drop goes in the centre of the processor.'),
       [L('4 g shprits', 'Шприц 4 г', '4 g syringe'), L('Tokni o\'tkazmaydi', 'Не проводит ток', 'Not electrically conductive')]),
-    P('cool', '🌀', 'cooler', L('Protsessor kuleri', 'Кулер процессора', 'CPU cooler'), 'Noctua NH-D15 chromax.black', 120, False,
+    P('cool', '🌀', 'cooler', L('Protsessor kuleri', 'Кулер процессора', 'CPU cooler'), 'Noctua NH-D15', 120, False,
       L("Protsessorni sovutadi: issiqlikni mis quvurlar orqali yupqa temir qanotchalarga olib chiqadi, ventilyatorlar esa uni havoga haydaydi. Kulersiz protsessor bir necha soniyada qizib, o'zini o'chiradi.",
         'Охлаждает процессор: медные трубки уносят тепло к тонким металлическим рёбрам, а вентиляторы выдувают его в воздух. Без кулера процессор перегреется за секунды и выключится.',
         'It cools the processor: copper pipes carry the heat into thin metal fins and the fans blow it away. Without a cooler the processor overheats in seconds and switches itself off.'),
