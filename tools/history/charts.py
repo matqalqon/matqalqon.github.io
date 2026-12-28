@@ -385,6 +385,41 @@ Y6A = dict(
          'Source: lecture 6 (no figures for 2000-2003)'))
 
 
+# YOT lecture 11: the Jadid movement step by step (dates from the lecture's sources: Qosimov 2002, the 2019 history of Uzbekistan 1917-1991).
+S11 = ('Manba: 11-ma\'ruza; B. Qosimov, 2002', 'Источник: лекция 11; Б. Касымов, 2002', 'Source: lecture 11; B. Qosimov, 2002')
+Y11 = dict(
+    rows=[(('1901', '1901', '1901'), ('Munavvarqori yangi usul maktabi', 'Новометодная школа Мунавваркари', 'Munavvar Qori\'s new-method school'),
+           ('Toshkent', 'Ташкент', 'Tashkent'), 0),
+          (('1906', '1906', '1906'), ('"Taraqqiy" va "Xurshid" gazetalari', 'Газеты «Тараккий» и «Хуршид»', 'The newspapers Taraqqiy and Khurshid'),
+           ('birinchi milliy gazetalar', 'первые национальные газеты', 'the first national papers'), 1),
+          (('1911-1913', '1911-1913', '1911-1913'), ('Avloniy darsliklari', 'Учебники Авлони', 'Avloni\'s textbooks'),
+           ('"Birinchi muallim", "Turkiy guliston"', '«Первый учитель», «Тюркский гулистан»', 'First Teacher, Turkic Gulistan'), 0),
+          (('1913', '1913', '1913'), ('"Samarqand" gazetasi, "Oyna" jurnali', 'Газета «Самарканд», журнал «Ойна»', 'Samarqand newspaper, Oyna journal'),
+           ('Behbudiy', 'Бехбуди', 'Behbudi'), 1),
+          (('1914', '1914', '1914'), ('"Padarkush" sahnada', '«Отцеубийца» на сцене', 'The Patricide on stage'),
+           ('Samarqand, Toshkent', 'Самарканд, Ташкент', 'Samarkand, Tashkent'), 2),
+          (('1914', '1914', '1914'), ('"Sadoi Turkiston", "Sadoi Farg\'ona"', '«Садои Туркистон», «Садои Фаргона»', 'Sadoi Turkiston, Sadoi Farg\'ona'),
+           None, 1)],
+    keys=[('maktab', 'школа', 'school'), ('matbuot', 'печать', 'press'), ('teatr', 'театр', 'theatre')],
+    title=('Jadidlar: maktabdan teatrgacha', 'Джадиды: от школы до театра', 'The Jadids: from school to theatre'), src=S11)
+Y11B = dict(
+    rows=[(('27.11.1917', '27.11.1917', '27.11.1917'), ('Turkiston Muxtoriyati e\'lon qilindi', 'Провозглашена Туркестанская автономия', 'Turkestan Autonomy proclaimed'),
+           ('Qo\'qon, o\'lka musulmonlari qurultoyi', 'Коканд, съезд мусульман края', 'Kokand, congress of the region\'s Muslims'), 0),
+          (('02.1918', '02.1918', '02.1918'), ('Muxtoriyat qonga botirildi', 'Автономия потоплена в крови', 'The Autonomy crushed in blood'),
+           ('bolsheviklar qo\'shini', 'войска большевиков', 'by Bolshevik troops'), 1),
+          (('1920', '1920', '1920'), ('Xorazm va Buxoro xalq respublikalari', 'Хорезмская и Бухарская народные республики', 'Khorezm and Bukhara People\'s Republics'),
+           ('jadidlar hukumat tarkibida', 'джадиды в правительствах', 'Jadids in the governments'), 0),
+          (('1920-1930', '1920-1930', '1920-1930'), ('"Millatchilik" ayblovlari', 'Обвинения в «национализме»', 'Charges of "nationalism"'),
+           ('ta\'qib va qamoqlar', 'преследования и аресты', 'persecution and arrests'), 1),
+          (('1937-1938', '1937-1938', '1937-1938'), ('Katta qatag\'on', 'Большой террор', 'The Great Terror'),
+           ('Fitrat, Cho\'lpon, Qodiriy, F. Xo\'jayev otildi', 'расстреляны Фитрат, Чулпан, Кадыри, Ф. Ходжаев',
+            'Fitrat, Cho\'lpon, Qodiriy, F. Khojaev shot'), 1),
+          (('1991-', '1991-', '1991-'), ('Mustaqillik: nomlar qaytdi', 'Независимость: имена вернулись', 'Independence: the names return'),
+           ('asarlar qayta nashr etildi', 'труды переизданы', 'their works republished'), 2)],
+    keys=[('davlatchilik', 'государственность', 'statehood'), ('qatag\'on', 'репрессии', 'repression'), ('xotira', 'память', 'memory')],
+    title=('Ozodlik orzusi va qatag\'on', 'Мечта о свободе и репрессии', 'The dream of freedom and the repression'), src=S11)
+
+
 # YOT lecture 10: the national heroes in time order (dates from Herodotus, Arrian, Polyaenus and the encyclopedias the lecture lists).
 S10 = ('Manba: 10-ma\'ruza; Gerodot, Arrian', 'Источник: лекция 10; Геродот, Арриан', 'Source: lecture 10; Herodotus, Arrian')
 Y10 = dict(
@@ -859,6 +894,8 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y9_indeks_{g}.webp'); hub(Y9H, g, p, H=600); print(p)
         p = os.path.join(OUT, f'y10_davr_{g}.webp'); ladder(Y10, g, p); print(p)
         p = os.path.join(OUT, f'y10_saboq_{g}.webp'); hub(Y10H, g, p, H=540); print(p)
+        p = os.path.join(OUT, f'y11_maktab_{g}.webp'); ladder(Y11, g, p); print(p)
+        p = os.path.join(OUT, f'y11_ozodlik_{g}.webp'); ladder(Y11B, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
