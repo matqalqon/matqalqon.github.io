@@ -427,13 +427,14 @@ function showGloss(btn) {
   gpop.innerHTML = hits.map(h => `<div class="gi"><b><span class="gs">${B.esc(h.sym)}</span> — ${B.esc(tx(h.g.n))}</b><p>${B.esc(fixDec(tx(h.g.d)))}</p></div>`).join('');
   gpop.style.display = 'block'; const r = btn.getBoundingClientRect(), w = gpop.offsetWidth, h = gpop.offsetHeight;
   let x = r.left - w - 10, y = r.top - 8; if (x < 8) x = Math.min(window.innerWidth - w - 8, r.right + 10); if (y + h > window.innerHeight - 8) y = window.innerHeight - h - 8;
-  gpop.style.left = Math.max(8, x) + 'px'; gpop.style.top = Math.max(8, y) + 'px'; gpop._b = btn;
+  gpop.style.left = Math.max(8, x) + 'px'; gpop.style.top = Math.max(8, y) + 'px'; if (gpop._b !== btn) gpop._t = performance.now(); gpop._b = btn;
 }
 function hideGloss() { gpop.style.display = 'none'; gpop._b = null; }
 ['params', 'reads'].forEach(id => { const el = $(id);
-  el.addEventListener('mouseover', e => { const b = e.target.closest('.qm'); if (b) showGloss(b); });
-  el.addEventListener('mouseout', e => { if (e.target.closest('.qm')) hideGloss(); });
-  el.addEventListener('click', e => { const b = e.target.closest('.qm'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (gpop._b === b && gpop.style.display === 'block') hideGloss(); else showGloss(b); }, true);
+  // hover opens it for a mouse only: after a tap the browser also sends mouseover/mouseout, which would shut it at once (touch boards)
+  el.addEventListener('pointerover', e => { const b = e.pointerType === 'mouse' && e.target.closest('.qm'); if (b) showGloss(b); });
+  el.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('.qm')) hideGloss(); });
+  el.addEventListener('click', e => { const b = e.target.closest('.qm'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (gpop._b === b && gpop.style.display === 'block' && performance.now() - gpop._t > 500) hideGloss(); else showGloss(b); }, true);   // a tap sends mouseover and focus (both open it) just before its click: that click must not close it
   el.addEventListener('focusin', e => { const b = e.target.closest('.qm'); if (b) showGloss(b); }); el.addEventListener('focusout', hideGloss); });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.qm,#gpop')) hideGloss(); }); window.addEventListener('scroll', hideGloss, true);
 let noteKey = '';

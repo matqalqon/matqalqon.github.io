@@ -968,13 +968,17 @@ addEventListener('contextmenu', e => { if (S.hold) e.preventDefault(); });
 let HOLD = null;
 function holdPart(p, e) {
   S.hold = p || null; if (W.parts.glass && !has('glass')) W.parts.glass.visible = S.hold !== 'glass';   // taken from the desk
-  if (HOLD) { HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
+  if (HOLD) { if (HOLD.pd) HOLD.pd.remove(); HOLD.remove(); HOLD = null; } DZ = null; document.body.classList.remove('holding'); handDrop();
   if (p) { HOLD = document.createElement('div'); HOLD.className = 'lb tag hold'; Object.assign(HOLD.style, { position: 'fixed', zIndex: 60, pointerEvents: 'none', borderLeftColor: HL[p] || '#888' });
     HOLD.innerHTML = `<small>✋ ${esc(U('inhand'))}</small><b><span class="dot" style="background:${HL[p] || '#888'}"></span>${esc(tx(PART[p].name))}</b>`; document.body.appendChild(HOLD);
     handMake(p);
     document.body.classList.add('holding');
     if (e) { HOLD.style.left = e.clientX + 'px'; HOLD.style.top = e.clientY + 'px'; }
-    toast(PART[p].ic + ' ' + tx(PART[p].name) + ' ' + U('hold')); }
+    toast(PART[p].ic + ' ' + tx(PART[p].name) + ' ' + U('hold'));
+    // a touch board has no right button: a button puts the part back (owner, 2026-12-28: everything must work by touch)
+    const pd = document.createElement('button'); pd.id = 'putdown'; pd.type = 'button'; pd.textContent = U('putdown');
+    pd.onclick = ev => { ev.stopPropagation(); const q = S.hold; holdPart(null); if (q) toast(PART[q].ic + ' ' + tx(PART[q].name) + ' ' + U('unhold')); };
+    HOLD.pd = pd; document.body.appendChild(pd); }
   syncCase(); renderParts(); need();
 }
 // the part in the hand is its real 3D model (owner, 2026-12-25: "not a picture, I want a real 3D model"): a copy of the part, turned

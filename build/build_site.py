@@ -334,8 +334,22 @@ def _pj(v):   # (uz, ru, en) tuples -> {uz, ru, en} with units localised; dicts 
     if isinstance(v, (tuple, list)): return [_pj(x) for x in v]
     if isinstance(v, dict): return {k: _pj(x) for k, x in v.items() if not callable(x)}
     return v
-_pcourses = [dict(id='s1', ic='⚙️', t=ml(("1-semestr: mexanika, issiqlik, elektr", '1-й семестр: механика, теплота, электричество', 'Semester 1: mechanics, heat, electricity')), topics=[_pj(x) for x in _PS1.TOPICS])]
-if _PS2: _pcourses.append(dict(id='s2', ic='🔭', t=ml(("2-semestr: to'lqinlar, optika, kvant, yadro", '2-й семестр: волны, оптика, кванты, ядро', 'Semester 2: waves, optics, quanta, nuclei')), topics=[_pj(x) for x in _PS2.TOPICS]))
+_PTHI = os.path.join(APP, 'physics', 'theory_img')
+def _pth(b):   # a physics theory block: [title, text] or [title, text, {k, cap, a, w, wd}] (wd: the picture spans the page)
+    for t in (b[0], b[1]) + ((b[2]['cap'],) if len(b) > 2 else ()):
+        assert isinstance(t, tuple) and len(t) == 3 and all(isinstance(x, str) and x.strip() for x in t), ('physics theory text needs uz, ru, en', b[0])
+    if len(b) < 3: return [[_pj(b[0]), _pj(b[1])]]
+    k = b[2]['k']; w, h = _webp_size(os.path.join(_PTHI, k + '.webp'))
+    wd = b[2].get('wide') or w / h >= 1.6
+    pic = dict(k=k, cap=_pj(b[2]['cap']), a=round(w / h, 3), w=w, **({'wd': 1} if wd else {}))
+    # a wide picture (a whole slide) with a long text gets its own page and the text the next one, so neither is shrunk
+    # until a projected board cannot read it
+    if wd and len(b[1][0]) > 320: return [[_pj(b[0]), _pj(('', '', '')), pic], [_pj(b[0]), _pj(b[1])]]
+    return [[_pj(b[0]), _pj(b[1]), pic]]
+def _ptopic(x):
+    d = _pj({k: v for k, v in x.items() if k != 'th'}); d['th'] = [p for b in x['th'] for p in _pth(b)]; return d
+_pcourses = [dict(id='s1', ic='⚙️', t=ml(("1-semestr: mexanika, issiqlik, elektr", '1-й семестр: механика, теплота, электричество', 'Semester 1: mechanics, heat, electricity')), topics=[_ptopic(x) for x in _PS1.TOPICS])]
+if _PS2: _pcourses.append(dict(id='s2', ic='🔭', t=ml(("2-semestr: to'lqinlar, optika, kvant, yadro", '2-й семестр: волны, оптика, кванты, ядро', 'Semester 2: waves, optics, quanta, nuclei')), topics=[_ptopic(x) for x in _PS2.TOPICS]))
 phys = dict(courses=_pcourses)
 _papps = ''.join(open(f).read() for f in sorted(glob.glob(os.path.join(APP, 'physics', 'apps_*.js'))))
 w = open(os.path.join(APP, 'physics', 'physics.html')).read()
@@ -345,6 +359,7 @@ w = w.replace('</title>', '</title>\n' + icon, 1)
 open(os.path.join(DIST, 'physics.html'), 'w').write(w)
 # real 3D models for the Physics desk (Sketchfab, CC BY 4.0; app/physics/models/LICENSE.md), loaded as phys/m/<name>.js
 shutil.copytree(os.path.join(APP, 'physics', 'models'), os.path.join(DIST, 'phys', 'm'), dirs_exist_ok=True)
+shutil.copytree(_PTHI, os.path.join(DIST, 'phys', 'th'), dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.md'))   # the theory's pictures (the teacher's presentations)
 print('built physics.html', len(w), 'topics', sum(len(c['topics']) for c in phys['courses']))
 
 # the Computer literacy subject (content/computer/pc.py -> pc.html): a 3D PC builder in the owner's reference style (cream
@@ -384,6 +399,8 @@ guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().replace('</', '<\\/') + '</script>'
 # and the arrow navigation of every 3D view (app/web/nav3d.js): arrow keys and an arrow pad, smooth while held, never under the floor
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'nav3d.js')).read().replace('</', '<\\/') + '</script>'
+# taps beside small controls and long presses on touch boards (app/web/touch.js)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'touch.js')).read().replace('</', '<\\/') + '</script>'
 # and offline after one visit (app/web/offline.js + sw.js, Jira MAT-8)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'offline.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):

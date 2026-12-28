@@ -42,4 +42,5 @@ shutil.copytree(os.path.join(ROOT, 'app', 'bio', 'models'), WWW + '/bio', dirs_e
 shutil.copytree(os.path.join(ROOT, 'app', 'history', 'models'), WWW + '/hist/m', dirs_exist_ok=True)   # the History scenes' models
 shutil.copytree(os.path.join(ROOT, 'app', 'history', 'theory_img'), WWW + '/hist/th', dirs_exist_ok=True)   # the theory's pictures
 shutil.copytree(os.path.join(ROOT, 'app', 'physics', 'models'), WWW + '/phys/m', dirs_exist_ok=True)   # the Physics desk's models
+shutil.copytree(os.path.join(ROOT, 'app', 'physics', 'theory_img'), WWW + '/phys/th', dirs_exist_ok=True)   # the Physics theory's pictures
 print('fonts', len(faces))

@@ -340,6 +340,7 @@ UI = dict(
     rs_t=L("Qopqoq bilan yopiq: qo'shimcha karta (masalan, videokarta) uchun", 'Закрыта заглушкой: для дополнительной карты (например, видеокарты)', 'Closed with a cover: for an extra card (such as a graphics card)'),
     tocase=L("Plata tayyor. Endi korpus: plata oyoqchalari, ona plata, blok pitaniya, simlar.", 'Плата готова. Теперь корпус: стойки, материнская плата, блок питания, провода.', 'The board is ready. Now the case: the standoffs, the motherboard, the power supply, the cables.'),
     inhand=L("Qo'lingizda", 'В руке', 'In your hand'),
+    putdown=L("✕ Qo'ydim", '✕ Положить', '✕ Put it down'),
     nr_socket=L("Joy shu, lekin avval protsessor qulfi richagini ko'taring (uni bosing).", 'Место верное, но сначала поднимите рычаг-замок процессора (нажмите на него).', 'Right place, but first lift the processor lock lever (click it).'),
     nr_cpu=L("Joy shu, lekin avval protsessorni joyiga qo'yib, richagni yoping.", 'Место верное, но сначала поставьте процессор и закройте рычаг.', 'Right place, but first put the processor in and close the lever.'),
     nr_m2=L("Joy shu, lekin avval tez disk uyasining sovutgich qopqog'ini oching (uni bosing).", 'Место верное, но сначала снимите радиатор над разъёмом диска (нажмите на него).', 'Right place, but first take off the cooling cover over the disk slot (click it).'),

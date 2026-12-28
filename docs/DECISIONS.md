@@ -588,3 +588,16 @@ The constraints behind most choices:
 - **Why:** the ticket asks that the site opens in flight mode after one visit. A service worker does not see the requests of the first visit (it starts during it), so the page saves its own files; the pages are single files, so a short list covers them, and no precache list has to be kept by hand.
 - **Alternatives:** a build-time precache list (Workbox: a new tool and a list of every model, megabytes the student may never open); caching only in the service worker (the first visit would not be saved); the Android app (already offline, but not every student installs it).
 - **Expected result:** a page and its drawings open offline after one visit; a deploy still shows at once online, because pages come from the network first. Only what was seen is saved.
+
+## Physics theory pictures: cut from the teacher's presentations once, by a tool (2026-12-28)
+- **What:** `tools/physics/theory_img.py` cuts the pictures of the Physics theory slides (`app/physics/theory_img/*.webp`) out of the six presentations. Their figures are mostly drawn shapes, so each presentation is rendered to pages (LibreOffice to PDF, `pdftoppm`) and the figure is cut by a box written in the tool; photos inside a slide are taken from the `.pptx` itself. The build reads each picture's size from its WebP header (as for History) and puts a wide picture with a long text on a page of its own.
+- **Why:** the owner wants the teacher's own pictures in the theory, and a rendered page is the only way to get the drawn figures. The cut boxes live in the tool, so a picture can be cut again the same way; LibreOffice and Pillow run only on the developer's machine, and CI installs nothing new. The presentations are the teacher's files and are not committed.
+- **Alternatives:** screenshots by hand (cannot be repeated or checked); redrawing the figures (slower, and not the teacher's); the whole slides as pictures (their text would repeat the theory, too small on a board).
+- **Expected result:** every picture is sharp on a 1920×1080 board, each theory page fits the screen in three languages, and a tap shows a picture full screen.
+
+## Touch boards: one small script on every page instead of restyling every control (2026-12-28)
+- **What:** `app/web/touch.js`, put inline on every page by the build (like `guard.js`, plain old JavaScript). With a finger, a tap that lands on nothing clickable but within 14 px of exactly one control is sent to that control; two equally near controls get nothing, and a tap on a 3D view is left to the view. A long press on a control or a 3D view no longer opens the browser's menu (text and pictures keep it).
+- **Why:** the pages already use pointer events, so taps and drags work; what fails on a board is hitting a 17–24 px control with a finger. One script covers every subject, now and later, without changing how the pages look with a mouse.
+- **Alternatives:** larger controls on every page under `(pointer: coarse)` (many separate styles to change, and layouts tuned for the projector would move); a touch library such as Hammer.js (gestures the pages already handle with pointer events).
+- **Expected result:** `touch_board` in `tests/check_site.py` passes with real touch events at 1920×1080: a tap beside the maths "?" opens it, and physics, history and the PC builder work without a mouse.
+
