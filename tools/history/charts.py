@@ -385,6 +385,45 @@ Y6A = dict(
          'Source: lecture 6 (no figures for 2000-2003)'))
 
 
+# YOT lecture 7: the anniversaries Uzbekistan marked, by year (the lecture's list).
+Y7 = dict(
+    rows=[(('1993', '1993', '1993'), ('Bahouddin Naqshband - 675 yil', 'Бахауддин Накшбанд — 675 лет', 'Bahauddin Naqshband, 675 years'), ('Buxoro', 'Бухара', 'Bukhara'), 1),
+          (('1996', '1996', '1996'), ('Amir Temur - 660 yil', 'Амир Темур — 660 лет', 'Amir Temur, 660 years'),
+           ('"Amir Temur yili"; UNESCO, 50 dan ortiq mamlakat', '«Год Амира Темура»; ЮНЕСКО, 50+ стран', '"Year of Amir Temur"; UNESCO, 50+ countries'), 0),
+          (('1997', '1997', '1997'), ('Buxoro va Xiva - 2500 yil', 'Бухара и Хива — 2500 лет', 'Bukhara and Khiva, 2,500 years'), None, 2),
+          (('1998', '1998', '1998'), ('Imom al-Buxoriy - 1225 yil (hijriy)', 'Имам аль-Бухари — 1225 лет (по хиджре)', 'Imam al-Bukhari, 1,225 years (hijri)'),
+           ('Xartangda yodgorlik majmuasi', 'мемориальный комплекс в Хартанге', 'memorial complex at Khartang'), 1),
+          (('1999', '1999', '1999'), ('Jaloliddin Manguberdi - 800 yil; "Alpomish" - 1000 yil', 'Джалалиддин Мангуберди — 800; «Алпамыш» — 1000',
+                                      'Jalaluddin Manguberdi, 800; "Alpamysh", 1,000'), ('Urganch va Termizda majmualar', 'комплексы в Ургенче и Термезе',
+                                                                                          'memorials in Urgench and Termez'), 0),
+          (('2000', '2000', '2000'), ('al-Marg\'inoniy - 910; al-Moturidiy - 1130', 'аль-Маргинани — 910; аль-Матуриди — 1130', 'al-Marghinani, 910; al-Maturidi, 1,130'),
+           ('Marg\'ilon va Samarqandda', 'в Маргилане и Самарканде', 'in Margilan and Samarkand'), 1),
+          (('2002', '2002', '2002'), ('Termiz - 2500; Shahrisabz - 2700', 'Термез — 2500; Шахрисабз — 2700', 'Termez, 2,500; Shahrisabz, 2,700'),
+           ('Termizda arxeologiya muzeyi', 'археологический музей в Термезе', 'an archaeology museum in Termez'), 2),
+          (('2006', '2006', '2006'), ('Qarshi (Naxshab) - 2700 yil', 'Карши (Нахшаб) — 2700 лет', 'Karshi (Nakhshab), 2,700 years'), None, 2),
+          (('2007', '2007', '2007'), ('Samarqand - 2750; Marg\'ilon - 2000', 'Самарканд — 2750; Маргилан — 2000', 'Samarkand, 2,750; Margilan, 2,000'), None, 2),
+          (('2009', '2009', '2009'), ('Toshkent - 2200 yil', 'Ташкент — 2200 лет', 'Tashkent, 2,200 years'), None, 2)],
+    keys=[('tarixiy shaxslar', 'исторические личности', 'historical figures'), ('allomalar', 'богословы и учёные', 'scholars'), ('shaharlar', 'города', 'cities')],
+    title=('Yubileylar', 'Юбилеи', 'Anniversaries'),
+    src=('Manba: YOT 7-ma\'ruzasi', 'Источник: лекция 7', 'Source: lecture 7'))
+
+Y7M = dict(
+    bars=[(('Arxeologiya yodgorliklari', 'Памятники археологии', 'Archaeological sites'), 2700),
+          (('Me\'moriy obidalar', 'Памятники архитектуры', 'Architectural monuments'), 2500),
+          (('Monumental san\'at asarlari', 'Произведения монументального искусства', 'Works of monumental art'), 1800)],
+    total=(('Davlat muhofazasidagi yodgorliklar; 510 muzeyda 1,3 mln dan ortiq eksponat', 'Под охраной государства; в 510 музеях более 1,3 млн экспонатов',
+            'Protected by the state; 510 museums hold over 1.3 million objects'), None),
+    title=('Tarixiy meros muhofazada', 'Наследие под охраной', 'Heritage under protection'),
+    src=('Manba: YOT 7-ma\'ruzasi', 'Источник: лекция 7', 'Source: lecture 7'))
+
+Y7S = dict(
+    bars=[(('Oltin', 'Золото', 'Gold'), 15), (('Kumush', 'Серебро', 'Silver'), 12), (('Bronza', 'Бронза', 'Bronze'), 24)],
+    total=(('Pusan Osiyo o\'yinlari, 2002: 24 sport turi, 40 dan ortiq mamlakat orasida 5-o\'rin', 'Азиатские игры в Пусане, 2002: 24 вида, 5-е место из 40+ стран',
+            'Busan Asian Games, 2002: 24 sports, 5th of over 40 countries'), None),
+    title=('O\'zbekiston sportchilarining medallari', 'Медали спортсменов Узбекистана', 'Uzbekistan\'s medals'),
+    src=('Manba: YOT 7-ma\'ruzasi', 'Источник: лекция 7', 'Source: lecture 7'))
+
+
 # YOT lecture 5: the international documents on elections that the lecture names.
 Y5H = dict(
     centre=('Xalqaro saylov\nstandartlari', 'Международные\nизбирательные\nстандарты', 'International\nelection\nstandards'),
@@ -630,6 +669,10 @@ if __name__ == '__main__':
         p = os.path.join(OUT, f'y6_qishloq_{g}.webp'); bars(Y6Q, g, p, H=400); print(p)
         p = os.path.join(OUT, f'y6_don_{g}.webp'); bars(Y6D, g, p, H=470); print(p)
         p = os.path.join(OUT, f'y6_avto_{g}.webp'); bars(Y6A, g, p, H=540); print(p)
+        p = os.path.join(OUT, f'y7_yubiley_a_{g}.webp'); ladder(dict(Y7, rows=Y7['rows'][:5]), g, p); print(p)
+        p = os.path.join(OUT, f'y7_yubiley_b_{g}.webp'); ladder(dict(Y7, rows=Y7['rows'][5:]), g, p); print(p)
+        p = os.path.join(OUT, f'y7_meros_{g}.webp'); bars(Y7M, g, p, H=400); print(p)
+        p = os.path.join(OUT, f'y7_sport_{g}.webp'); bars(Y7S, g, p, H=400); print(p)
     for g in ('uz', 'ru', 'en'):
         p = os.path.join(OUT, f'g10_azo_{g}.webp'); matrix(G10, g, p); print(p)
     for g in ('uz', 'ru', 'en'):
