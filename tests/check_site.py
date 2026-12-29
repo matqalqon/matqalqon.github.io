@@ -327,27 +327,33 @@ async def composer(b):
     await pg.screenshot(path=ROOT + '/.shots/home.png')
     check('home: five subject cards (Mathematics, Biology, History, Physics, Computer literacy), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 5 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
-    await pg.click('#homePT'); await pg.wait_for_timeout(200)
+    # owner, 2026-12-29: a subject card opens that subject's encyclopedia volume, its topics inside; no separate encyclopedia tile
+    hr = await pg.evaluate("[...document.querySelectorAll('#homeP .sjb')].map(a => a.getAttribute('href')).join()")
+    check('home: each subject card opens its encyclopedia volume, and there is no separate encyclopedia tile',
+          hr == 'encyclopedia.html#math,encyclopedia.html#bio,encyclopedia.html#hist,encyclopedia.html#phys,encyclopedia.html#it' and await pg.locator('#homeEnc').count() == 0, hr)
+    async def subj(k):   # what the home page shows below the cards after that subject's card was pressed (the last one chosen)
+        await pg.evaluate("k => localStorage.setItem('matqalqon-subj', k)", k); await pg.reload(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
+    await subj('phys')
     check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)
     await pg.click('#homeP .chb[data-co="phys:s1"]'); await pg.wait_for_timeout(200)
     check('home: semester 1 lists 18 lectures linked to physics.html', await pg.locator('#homeP a.hc[href^="physics.html#s1."]').count() == 18)
-    await pg.click('#homeBT'); await pg.wait_for_timeout(200)
+    await subj('bio')
     await pg.click('#homeP .chb[data-co="bio:oan"]'); await pg.wait_for_timeout(200)
     check('home: Biology lists the university courses in the maths design, each topic opening the biology explorer', await pg.locator('#homeP .chb[data-co^="bio:"]').count() == 6 and await pg.locator('#homeP .chb:not([data-co])').count() == 0
           and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'biology.html#oan.1')
     check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
     check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
-    await pg.click('#homeHT'); await pg.wait_for_timeout(200)
+    await subj('hist')
     await pg.click('#homeP .chb[data-co="hist:yot"]'); await pg.wait_for_timeout(200)
     check('home: History lists Globallashuv and YOT in the maths design, each topic opening the history explorer', await pg.locator('#homeP .chb[data-co^="hist:"]').count() == 2
           and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'history.html#yot.1' and await pg.locator('#homeP .chb:not([data-co])').count() == 0)
-    await pg.click('#homeM'); await pg.wait_for_timeout(200)
+    await subj('math')
     check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
-    await pg.click('#homeM'); await pg.wait_for_timeout(200)
-    check('home: pressed again, a subject hides its topics (owner, 2026-12-21)', await pg.locator('#homeP .chb').count() == 0 and await pg.locator('#homeP .hg.bioT').count() == 0
-          and await pg.locator('#homeP .sjb.on').count() == 0)
-    await pg.click('#homeM'); await pg.wait_for_timeout(200)
+    async with pg.expect_navigation():
+        await pg.click('#homeM')
+    check('home: the Mathematics card opens the maths volume of the encyclopedia', pg.url.endswith('encyclopedia.html#math'), pg.url)
+    await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
@@ -1209,11 +1215,9 @@ async def encyclopedia(b):
     # opens, pages turn (click, keys, a jump riffles), the thumb tabs go to their part, the page's link opens its topic, three languages,
     # the home page links to it, a phone fits it, no page errors
     pg = await b.new_page(viewport={'width': 1280, 'height': 900}); await pg.route('**/*', route)
-    for subj, want in (('math', 'math'), ('phys', 'phys'), ('comp', 'it')):
-        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % subj)
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1200)
-        h = await pg.get_attribute('#homeEnc', 'href') if await pg.locator('#homeEnc').count() else None
-        check(f'home ({subj}): the encyclopedia tile opens its volume', h == 'encyclopedia.html#' + want, str(h))
+    await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#it'); await pg.wait_for_function('window.ENCYX && ENCYX.state().open >= 1', timeout=60000)
+    st = await pg.evaluate("({s: ENCYX.state(), pc: ENCYX.S.books.filter(b => b.h === 'pc.html#learn').length})")
+    check('encyclopedia: the IT volume holds its three courses, Computer literacy first (18 lesson steps of the PC builder)', st['s']['subj'] == 'it' and st['s']['tabs'] == 3 and st['pc'] == 18, str(st))
     await pg.close()
     for lang in ('uz', 'ru', 'en'):
         pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
