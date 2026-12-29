@@ -391,8 +391,7 @@ print('built pc.html', len(w), 'parts', len(pcd['parts']), 'lessons', len(pcd['s
 import importlib
 _ITJS = open(os.path.join(APP, 'it', 'it.js')).read().replace('</', '<\\/')
 for _mod, _page in (('arch', 'arch.html'), ('sec', 'security.html')):
-    try: _IT = importlib.import_module('content.it.' + _mod)
-    except ImportError: continue
+    _IT = importlib.import_module('content.it.' + _mod)
     def _ij(v):   # (uz, ru, en) -> {uz, ru, en}; functions (the answer checks) are left out
         if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): return dict(zip(L3, v))
         if isinstance(v, (tuple, list)): return [_ij(x) for x in v]

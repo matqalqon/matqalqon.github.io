@@ -351,7 +351,7 @@ function labels() {
     if (nd.fail) out.push({ k: k + ':x', kind: 'x', html: '✕ ' + esc(u3(['ishlamayapti', 'не работает', 'down'])), cls: 'x', at: () => nd.g.position.clone().setY(nd.h + .35), pri: 1, dy: -1 });
   }
   LINKS.forEach((l, i) => { if (!l.lab) return; out.push({ k: 'e' + i, kind: 'ed', html: fmt(l.lab), cls: 'ed', at: () => l.p0.clone().add(l.p1).multiplyScalar(.5), pri: 2, dy: 0, link: l }); });
-  out.forEach(o => { const e = document.createElement('div'); e.className = 'lb ' + o.cls; e.innerHTML = o.html; LAB.appendChild(e); o.e = e; });
+  out.forEach(o => { const e = document.createElement('div'); e.className = 'lb ' + o.cls; e.innerHTML = o.html; e.style.opacity = 0; LAB.appendChild(e); o.e = e; });
   LABS = out; placeLabels();
 }
 let LABS = [];
@@ -471,7 +471,7 @@ function renderHead() {
 let prevV = {};
 function renderChips() {
   const L = S.L; const v = {}; for (let i = 0; i <= S.k; i++) Object.assign(v, L.steps[i].v || {});
-  $('chips').innerHTML = (L.chips || []).map(c => { const val = v[c.k] == null ? '—' : (typeof v[c.k] === 'object' ? tx(v[c.k]) : v[c.k]); const fl = prevV[c.k] !== undefined && prevV[c.k] !== val && val !== '—';
+  $('chips').innerHTML = (L.chips || []).map(c => { const val = v[c.k] == null ? '—' : (typeof v[c.k] === 'object' ? tx(v[c.k]) : tx(String(v[c.k]))); const fl = prevV[c.k] !== undefined && prevV[c.k] !== val && val !== '—';
     return `<div class="chip${c.tot ? ' tot' : ''}${fl ? ' fl' : ''}"><small>${esc(tx(c.t))}</small><b>${fmt(String(val))}</b></div>`; }).join('');
   prevV = Object.assign({}, v); setTimeout(() => document.querySelectorAll('.chip.fl').forEach(e => e.classList.remove('fl')), 1200);
 }

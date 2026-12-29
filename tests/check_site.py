@@ -1082,6 +1082,43 @@ async def physics(b):
         check(f'physics: the language bar switches the page ({w})', w.lower() in (await pg.inner_text('#missions')).lower())
     await pg.close()
 
+async def it_courses(b):
+    # the IT courses (dist/arch.html, dist/security.html; Home: Information technology -> three courses): every lesson and step plays
+    # without an error, the labels of each step do not cover each other, the home dropdown opens all three courses
+    pg = await b.new_page(viewport={'width': 1280, 'height': 900}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.add_init_script("localStorage.setItem('matqalqon-subj','comp')")
+    await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1500)
+    hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
+    check('home: Information technology opens Computer literacy, System architecture and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
+    await pg.close()
+    for page, n in (('arch.html', 8), ('security.html', 9)):
+        for lang in ('uz', 'ru', 'en'):
+            pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+            pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+            await pg.add_init_script("localStorage.setItem('matqalqon-lang','%s')" % lang)
+            await pg.goto('file://' + ROOT + '/dist/' + page); await pg.wait_for_function('window.MQITX', timeout=60000); await pg.wait_for_timeout(800)
+            ls = await pg.evaluate('MQITX.LESSONS.map(l => [l.id, l.steps.length])')
+            check(f'{page} ({lang}): {n} lessons', len(ls) == n, ls)
+            over = []; bad = []
+            for lid, ns in ls:
+                for k in range(ns):
+                    await pg.evaluate(f"MQITX.setLesson('{lid}', {k})"); await pg.wait_for_timeout(450 if lang == 'uz' else 120)
+                    if lang != 'uz': continue
+                    r = await pg.evaluate("""() => { const R = [...document.querySelectorAll('#stage .lb')].filter(e => e.offsetParent && getComputedStyle(e).opacity > .5)
+                        .map(e => e.getBoundingClientRect()); let o = 0;
+                        for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], c = R[j];
+                          const w = Math.min(a.right, c.right) - Math.max(a.left, c.left), h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
+                          if (w > 6 && h > 6) o++; } return o; }""")
+                    if r: over.append(f'{lid}/{k + 1}')
+                    t = await pg.inner_text('body')
+                    if BAD.search(t): bad.append(f'{lid}/{k + 1}')
+            if lang == 'uz':
+                check(f'{page}: no two labels cover each other on any step', not over, str(over))
+                check(f'{page}: no undefined/NaN on any step', not bad, str(bad))
+            check(f'{page} ({lang}): no page errors on any lesson or step', not errs, str(errs[:3]))
+            await pg.close()
+
 async def generated(b):
     # Jira MAT-5: 1.1, 2.1 and 2.2 show 12 generated problems in practice (choices and typed answers, new on every press)
     for lang in ('uz', 'ru', 'en'):
@@ -1193,6 +1230,7 @@ async def main():
             await physics(b)
             await picture_motion(b)
             await touch_board(b)
+            await it_courses(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

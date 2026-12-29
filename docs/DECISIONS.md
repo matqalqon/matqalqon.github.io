@@ -626,3 +626,10 @@ The constraints behind most choices:
 - **Why:** the owner wants the presentation pictures to move so students see what happens, playing by default and stoppable by a student or the teacher. The pictures are the teacher's own, so the movement is laid on top of them instead of redrawing them; a spec of numbers keeps 47 pictures in one short file.
 - **Alternatives:** animated GIF or video files made from each slide (heavy, no stop button per picture, and no picture-specific motion without redrawing); CSS animations on HTML overlays (no clipping to the vessel, no particles); Lottie (a dependency and an authoring tool).
 - **Expected result:** every theory picture moves until its ⏸ is pressed; `check_site` checks the canvas, the button and that pressing it stops the drawing.
+
+## The IT courses: one data-driven isometric engine instead of a scene per lesson (2026-12-29)
+- **What:** `app/it/it.js` draws every lesson of System architecture and Cybersecurity from data (`content/it/`): parts (`N`), steps (`ST`) with animated links, badges and labels, on an orthographic three.js camera over a paper grid; `it.html` is the layout of the owner's reference video.
+- **Why:** the video's lessons are all "parts and the messages between them" (CPU and memory, servers and queues, attacker and firewall), so one engine fits all 17 lessons, and a new lesson is text only. The owner asked for hover and click on everything, short plain texts, and no overlapping labels: the engine places each label in the first free spot and the browser check proves it on every step.
+- **Alternatives:** a hand-built scene per lesson, as in History and Physics (richer, but 17 scenes would take weeks and drift in style); 2D SVG diagrams (lighter, but the owner asked for interactive 3D); a diagram library such as Mermaid (no 3D, no animation per step).
+- **Expected result:** a lesson is added by writing `content/it/*.py`; `tests/check_it.py` recomputes its examples and checks its texts; `check_site.py` plays it.
+
