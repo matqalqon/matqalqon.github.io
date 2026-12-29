@@ -26,6 +26,7 @@ for C in (ARCH, SEC):
             if len(L['ex']) < 3: fails.append(f'{w}: fewer than 3 worked examples')
             if len(L['quiz']) < 4: fails.append(f'{w}: fewer than 4 quiz questions')
             if not L['src']: fails.append(f'{w}: no sources')
+            if L['lvl'] not in (1, 2, 3): fails.append(f'{w}: level {L["lvl"]} (the page knows 1 beginner, 2 intermediate, 3 upper-intermediate)')
             for i, s in enumerate(L['steps']):
                 n_st += 1; en = s['x'][2]
                 if not (120 <= len(en) <= 340): fails.append(f'{w} step {i + 1}: {len(en)} characters in English (keep 120–340: easy, not too long)')
