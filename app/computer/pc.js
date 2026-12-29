@@ -14,7 +14,6 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
@@ -43,59 +42,61 @@ const host = $('cv');
 const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.05;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; host.appendChild(R.domElement);
-// the illustrated look (owner, 2026-12-24: "like the Arduino reference"): flat cel shading in three tones and dark ink outlines
-const FX = new OutlineEffect(R, { defaultThickness: .0055, defaultColor: [.13, .14, .17], defaultAlpha: 1 });
-const GRAD = (() => { const d = new Uint8Array([90, 175, 255]), t = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+// the datasheet look (owner, 2026-12-29: "more precise, looks more real and mature", from the owner's video):
+// physically based materials, soft studio light and real shadows; no cel shading and no ink outlines
+const FX = { render: (s, c) => R.render(s, c) };
+const GRAD = null;
 const NOLINE = { visible: false };
+// metal or plastic from the colour: a light, nearly grey colour is brushed metal (heatsinks, brackets, screws); copper is copper
+function surf(c) { const h = {}; c.getHSL(h);
+  if (h.s < .16 && h.l > .45 && h.l < .9) return { metalness: .6, roughness: .42 };   // brushed aluminium, steel
+  if (h.h > .04 && h.h < .14 && h.s > .4 && h.s < .72 && h.l > .45 && h.l < .68) return { metalness: .9, roughness: .3 };   // copper, gold
+  return { metalness: .05, roughness: h.l < .25 ? .48 : .58 }; }
+function realMat(o = {}) { const p = Object.assign({}, o); delete p.gradientMap; const c = new THREE.Color(p.color ?? (p.map ? '#ffffff' : '#888'));
+  return new THREE.MeshStandardMaterial(Object.assign(surf(c), p, { color: c })); }
 function toonMat(m, tint) {
-  const c = (m.color ? m.color.clone() : new THREE.Color('#888')), hsl = {}; c.getHSL(hsl);
-  if (hsl.l < .16) c.setHSL(hsl.h, hsl.s * .6, .16 + hsl.l * .4);                      // no pure black: charcoal, as in the reference
+  const c = (m.color ? m.color.clone() : new THREE.Color('#888'));
   if (tint) c.set(tint);
-  const t = new THREE.MeshToonMaterial({ color: c, map: tint ? null : (m.map || null), gradientMap: GRAD, transparent: !!m.transparent, opacity: m.opacity ?? 1, side: m.side ?? THREE.FrontSide });
+  const keep = !tint && m.isMeshStandardMaterial, s0 = surf(c);
+  const t = new THREE.MeshStandardMaterial({ color: c, map: tint ? null : (m.map || null), normalMap: keep ? m.normalMap : null, roughnessMap: keep ? m.roughnessMap : null, metalnessMap: keep ? m.metalnessMap : null,
+    metalness: keep ? m.metalness : s0.metalness, roughness: keep ? Math.max(.22, m.roughness) : s0.roughness, transparent: !!m.transparent, opacity: m.opacity ?? 1, side: m.side ?? THREE.FrontSide });
   t.name = m.name; return t;
 }
 function toon(root, tints = {}) { root.traverse(o => { if (o.isMesh && !o.userData.keepMat) { const n = o.material.name || ''; const k = Object.keys(tints).find(r => new RegExp(r).test(n)); o.material = toonMat(o.material, k && tints[k]); } }); }
-const SC = new THREE.Scene(); SC.background = new THREE.Color('#f3ecdc');
-SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = .75;
+const SC = new THREE.Scene(); SC.background = new THREE.Color('#f4f4f1');
+SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = 1.05;
 const CAM = new THREE.PerspectiveCamera(17, 1, 4, 4000);   // a long lens: the near-isometric look of the owner's reference
 const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 640;
 CT.maxPolarAngle = Math.PI * .56; CT.enablePan = true; CT.screenSpacePanning = true; CT.zoomToCursor = true; if (window.MQ360) MQ360(CT, { sides: true });   // look from below the floor line, zoom where the pointer is (owner, 2026-12-25)
 const CX = -46;                                             // the case stands well away from the mat (owner, 2026-12-25: "too close to the motherboard")
 const HOME = { pos: V(150, 230, 380), tgt: V(4, 8, 14) };
 CAM.position.copy(HOME.pos); CT.target.copy(HOME.tgt);
-SC.add(new THREE.HemisphereLight('#ffffff', '#efe6d2', 1.5));
-const KEY = new THREE.DirectionalLight('#ffffff', 1.9); KEY.position.set(60, 120, 80); KEY.castShadow = true; KEY.shadow.mapSize.set(2048, 2048);
+SC.add(new THREE.HemisphereLight('#ffffff', '#e4e6e2', 1.1));
+const KEY = new THREE.DirectionalLight('#ffffff', 2.4); KEY.position.set(60, 120, 80); KEY.castShadow = true; KEY.shadow.mapSize.set(2048, 2048);
 KEY.target.position.set(8, 0, 10); SC.add(KEY.target);
 Object.assign(KEY.shadow.camera, { left: -120, right: 120, top: 110, bottom: -110, near: 10, far: 450 }); KEY.shadow.bias = -0.0004; KEY.shadow.normalBias = .02; SC.add(KEY);
-const FILL = new THREE.DirectionalLight('#fff4e6', .6); FILL.position.set(-80, 40, 60); SC.add(FILL);
+const FILL = new THREE.DirectionalLight('#f4f7ff', .7); FILL.position.set(-80, 40, 60); SC.add(FILL);
 const INNER = new THREE.PointLight('#ffffff', 90, 60, 2); INNER.position.set(CX, 38, -2); SC.add(INNER);
 
-// the floor: cream blueprint paper with a fine grid and circuit traces (the owner's reference), and a mat for the bench work
+// the floor: a white datasheet with a fine dot grid (owner's video, 2026-12-29)
 function paperTex() {
-  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
-  g.fillStyle = '#f3ecdc'; g.fillRect(0, 0, N, N);
-  for (let i = 0; i <= N; i += 32) { g.strokeStyle = i % 128 ? '#e9e0cb' : '#ddd2b9'; g.lineWidth = i % 128 ? 1 : 1.6; g.beginPath(); g.moveTo(i, 0); g.lineTo(i, N); g.moveTo(0, i); g.lineTo(N, i); g.stroke(); }
-  // circuit traces: straight runs with 45-degree bends, ending in round pads (a fixed pattern, so the floor tiles look the same)
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  g.strokeStyle = '#d6c9ac'; g.fillStyle = '#f3ecdc'; g.lineWidth = 2.2; g.lineCap = 'round';
-  for (let k = 0; k < 26; k++) {
-    let x = Math.round(rnd() * 32) * 32, y = Math.round(rnd() * 32) * 32; g.beginPath(); g.moveTo(x, y);
-    for (let j = 0; j < 3; j++) { const d = [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [1, -1]][Math.floor(rnd() * 6)], L = 32 * (1 + Math.floor(rnd() * 4)); x += d[0] * L; y += d[1] * L; g.lineTo(x, y); }
-    g.stroke(); g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+  g.fillStyle = '#f4f4f1'; g.fillRect(0, 0, N, N); g.fillStyle = '#d9dbd6';
+  for (let x = 16; x < N; x += 32) for (let y = 16; y < N; y += 32) { g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(36, 36); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshBasicMaterial({ map: paperTex(), side: THREE.DoubleSide }));
-floor.rotation.x = -Math.PI / 2; floor.material.userData.outlineParameters = NOLINE; SC.add(floor);
-const shade = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ color: '#6b5a3a', opacity: .16 }));
+floor.rotation.x = -Math.PI / 2; floor.material.toneMapped = false; floor.material.userData.outlineParameters = NOLINE; SC.add(floor);
+const shade = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.ShadowMaterial({ color: '#2a2e33', opacity: .2 }));
 shade.rotation.x = -Math.PI / 2; shade.position.y = .02; shade.receiveShadow = true; shade.material.userData.outlineParameters = NOLINE; SC.add(shade);
 const MAT = { x: 58, z: 22 };
 const BIG = 1.9;   // on the bench the board is shown at 1.9x, so every slot is easy to see (owner, 2026-12-24); in the case it is its real size
 { const c = document.createElement('canvas'); c.width = 520; c.height = 400; const g = c.getContext('2d');
-  g.fillStyle = '#e6dcc4'; g.fillRect(0, 0, 520, 400); g.strokeStyle = '#d8ccb0'; g.lineWidth = 2;
+  g.fillStyle = '#bfc4c6'; g.fillRect(0, 0, 520, 400); g.strokeStyle = '#b3b8bb'; g.lineWidth = 2;
   for (let i = 0; i <= 520; i += 26) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 400); g.stroke(); } for (let i = 0; i <= 400; i += 26) { g.beginPath(); g.moveTo(0, i); g.lineTo(520, i); g.stroke(); }
-  g.fillStyle = '#a8977a'; g.font = '700 18px "JetBrains Mono", monospace'; g.fillText('ESD SAFE · ANTI-STATIC MAT', 18, 386);
+  g.fillStyle = '#9aa0a4'; g.font = '700 18px "JetBrains Mono", monospace'; g.fillText('ESD SAFE · ANTI-STATIC MAT', 18, 386);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const m = new THREE.Mesh(new RoundedBoxGeometry(56 * BIG, .3, 40 * BIG, 2, .6), new THREE.MeshToonMaterial({ map: t, gradientMap: GRAD }));
+  const m = new THREE.Mesh(new RoundedBoxGeometry(56 * BIG, .3, 40 * BIG, 2, .6), realMat({ map: t, gradientMap: GRAD }));
   m.position.set(MAT.x, .15, MAT.z); m.receiveShadow = true; SC.add(m); }
 
 // ---------- models ----------
@@ -152,7 +153,7 @@ function feat(id, parent, pos, size) {
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: FEDGE(id), transparent: true, opacity: 0 })); box.add(edges); box.userData.edges = edges;
   W.feat.push(box); return box; }
 const zw = id => W.zones[id].box.getWorldPosition(V());
-const toonC = (c, o = {}) => new THREE.MeshToonMaterial(Object.assign({ color: c, gradientMap: GRAD }, o));
+const toonC = (c, o = {}) => realMat(Object.assign({ color: c }, o));
 
 async function build() {
   const [mb, gpu, ram, ssd, psu, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'case', 'cpu'].map(k => model(k).then(g => { loadTick(); return g; })));
@@ -290,8 +291,8 @@ async function build() {
   psu.traverse(m => { if (m.isMesh && /rocker_paddle/.test(m.material.name)) ROCKER = m; }); if (ROCKER) ROCKER = pivotOf(ROCKER, 'x');
   for (const [k, o] of Object.entries(P)) for (const x of [].concat(o)) { if (x.userData.pid == null) x.userData.pid = k; x.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); }
 
-  // the illustrated look: every model in flat toon tones; the PCB a deep blue as in the reference, metals light
-  toon(cs); toon(mb, { '^BaseBoardM$': '#3e5aa8', 'BoardPlate|BoardChipset|BoardM2Cover|I_O_Cover': '#d3d7de', '^CapacitorsM$': '#b8bec8', 'BasePLasticM|Cubes1M|^ChipM$|Capacitor1M|Audio1m|USB2M|VideoPort': '#30343f', '^RGBM$': '#eef0f4', 'lambert1': '#9aa3ad', 'Pins2M': '#d8b35c' });
+  // the real look: the PCB solder-mask green as in the owner's video (2026-12-29), metals brushed
+  toon(cs); toon(mb, { '^BaseBoardM$': '#1f6a3d', 'BoardPlate|BoardChipset|BoardM2Cover|I_O_Cover': '#5b6169', '^CapacitorsM$': '#b8bec8', 'BasePLasticM|Cubes1M|^ChipM$|Capacitor1M|Audio1m|USB2M|VideoPort': '#30343f', '^RGBM$': '#eef0f4', 'lambert1': '#9aa3ad', 'Pins2M': '#d8b35c' });
   for (const k of ['cpu', 'ssd', 'psu']) toon(P[k]); P.ram.forEach(r => toon(r));
   // the graphics card in plain dark grey (the owner did not recognise the washed-out silver; no maker's lettering)
   toon(P.gpu); P.gpu.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.map = null; m.material.color.set(/^Fan/.test(m.name) ? '#2a2d33' : '#41454d'); } });
@@ -1215,10 +1216,10 @@ function renderTab() {
 const PV = { on: (() => { try { return localStorage.getItem('matqalqon-pc-3d') !== '0'; } catch (e) { return true; } })(), id: null, obj: null, r: null };
 function pvInit() {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.toneMapping = THREE.NeutralToneMapping;
-  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#e9dfc8', 1.7)); const k = new THREE.DirectionalLight('#ffffff', 1.6); k.position.set(3, 5, 4); sc.add(k);
+  const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#ffffff', '#e4e6e2', 1.3)); sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; const k = new THREE.DirectionalLight('#ffffff', 1.6); k.position.set(3, 5, 4); sc.add(k);
   const cam = new THREE.PerspectiveCamera(28, 1, .1, 1000), ct = new OrbitControls(cam, r.domElement);
   ct.enableDamping = true; ct.enablePan = false; ct.autoRotate = true; ct.autoRotateSpeed = 1.6; if (window.MQ360) MQ360(ct);   // turns over too (app/web/turn360.js)
-  Object.assign(PV, { r, sc, cam, ct, fx: new OutlineEffect(r, { defaultThickness: .004, defaultColor: [.13, .14, .17] }) });
+  Object.assign(PV, { r, sc, cam, ct, fx: { render: (s, c) => r.render(s, c) } });
   const tick = () => { requestAnimationFrame(tick); const box = r.domElement.parentElement; if (!PV.obj || !box || !document.body.contains(box) || document.body.classList.contains('noR')) return;
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; if (r.domElement.width !== Math.round(w * r.getPixelRatio()) || r.domElement.height !== Math.round(h * r.getPixelRatio())) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
     ct.update(); PV.fx.render(sc, cam); };
@@ -1294,9 +1295,21 @@ function loop(now) {
   { const cs = S.sel === 'cool' && shown(W.parts.cool);   // the chosen cooler's fans turn slowly (only fans, no heat or air marks: owner, 2026-12-28)
     if (cs && !(ST && ST.booted)) { W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); dirty = true; } }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
-  if (dirty) { FX.render(SC, CAM); placeLabels(); dirty = false; }
+  if (dirty) { FX.render(SC, CAM); placeLabels(); sheetHud(); dirty = false; }
 }
-const ARROW = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 24), new THREE.MeshToonMaterial({ color: '#f0a020', gradientMap: GRAD })); ARROW.rotation.x = Math.PI; ARROW.visible = false; SC.add(ARROW);
+// the datasheet frame on the stage (owner's video, 2026-12-29): the figure caption bottom left, the camera readout bottom right
+const HOMED = HOME.pos.distanceTo(HOME.tgt);
+function sheetHud() {
+  const d = CAM.position.clone().sub(CT.target), r = d.length() || 1;
+  const az = (Math.round(THREE.MathUtils.radToDeg(Math.atan2(d.x, d.z))) + 360) % 360, el = Math.round(THREE.MathUtils.radToDeg(Math.asin(d.y / r)));
+  const ro = $('azel'); if (ro) ro.textContent = `AZ ${az}°   EL ${el}°   ZOOM ${(HOMED / r).toFixed(1)}x`;
+  const fg = $('fig'); if (!fg) return;
+  const st = document.querySelector('.si.on'), sb = st && st.querySelector('b'), n = st && st.querySelector('em');
+  const sel = S.sel && W.parts && document.querySelector('#tab h3');
+  const t = sel ? sel.textContent.replace(/^\S+\s/, '') : sb ? sb.textContent : '';
+  const k = 'FIG. ' + (n ? n.textContent : '01'); if (fg.dataset.k !== k + t) { fg.dataset.k = k + t; fg.querySelector('small').textContent = k; fg.querySelector('b').textContent = t; fg.style.display = t ? '' : 'none'; }
+}
+const ARROW = new THREE.Mesh(new THREE.ConeGeometry(1.6, 3.8, 24), realMat({ color: '#f0a020', gradientMap: GRAD })); ARROW.rotation.x = Math.PI; ARROW.visible = false; SC.add(ARROW);
 
 // ---------- start ----------
 // the loading screen: the PC builder's own animation from app/web/loader.js (a motherboard builds itself); its bar counts the 7 models
