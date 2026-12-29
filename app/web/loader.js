@@ -9,6 +9,8 @@
      dental   a toothbrush brushes a molar, foam bubbles, the tooth sparkles
      cells    a cell divides (mitosis: the chromosomes line up and part, the cell pinches in two), a DNA helix turns
      pc       a motherboard is built: CPU into the socket, RAM in, the cooler and the RGB fans, the graphics card, power on
+     arch     (system architecture) requests run from a laptop through a load balancer to three servers and a database, the servers light up
+     sec      (cybersecurity) red attack packets bounce off a shield, green ones pass; a padlock's shackle closes, a key turns
      acct     (sign-in, admin, homework, settings) a pencil writes in a notebook and ticks it, a graduation cap bobs
    The build puts this file inline at the top of every page, after the old-browser guard (build/build_site.py). Pages that load
    3D models in their stage (pc, body, organs) draw the screen there: MQLOAD.mount(host, kind[, {dark}]); MQLOAD.set(0..1)
@@ -26,6 +28,8 @@
     dental: ['Stomatologiya yuklanmoqda', 'Загрузка стоматологии', 'Loading dentistry'],
     cells: ['Hujayralar yuklanmoqda', 'Загрузка клеток', 'Loading the cells'],
     pc: ['Kompyuter qismlari yuklanmoqda', 'Загрузка деталей компьютера', 'Loading the computer parts'],
+    arch: ['Tizimlar dizayni yuklanmoqda', 'Загрузка курса «Проектирование систем»', 'Loading system design'],
+    sec: ['Kiberxavfsizlik yuklanmoqda', 'Загрузка кибербезопасности', 'Loading cybersecurity'],
     acct: ['Yuklanmoqda', 'Загрузка', 'Loading']
   };
   var K = '#2b2f36', S = 'stroke="' + K + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
@@ -93,6 +97,18 @@
       + '<g class="mql-gpu"><rect x="26" y="96" width="150" height="40" rx="5" fill="#41454d" ' + S + '/><rect x="26" y="96" width="150" height="5" fill="#2f6fe4"/>'
       + fan(66, 117, 'f1') + fan(134, 117, 'f2') + '</g>'
       + '<circle class="mql-led" cx="206" cy="146" r="5" fill="#17a673" stroke="' + K + '" stroke-width="2"/>',
+    arch: '<g stroke="#d9dde5" stroke-width="1">' + grid() + '</g>'
+      + '<g fill="none" stroke="#9aa3ad" stroke-width="2" stroke-dasharray="4 4"><path d="M44 90H86M110 90L150 44M110 90H150M110 90L150 136M178 44L206 90M178 90H206M178 136L206 90"/></g>'
+      + '<g fill="#f3f5fa" ' + S + '><rect x="18" y="76" width="30" height="22" rx="3"/><path d="M14 102H52"/></g>'
+      + '<g><path d="M98 76L112 84V98L98 106L84 98V84Z" fill="#e3a22b" ' + S + '/></g>'
+      + srv(164, 44, 0) + srv(164, 90, 1) + srv(164, 136, 2)
+      + '<g transform="translate(214 90)"><ellipse cy="-14" rx="14" ry="5" fill="#b9a3e3" ' + S + '/><path d="M-14 -14V12A14 5 0 0 0 14 12V-14" fill="#b9a3e3" ' + S + '/><path d="M-14 0A14 5 0 0 0 14 0" fill="none" stroke="' + K + '" stroke-width="2"/></g>'
+      + pkt('M44 90H98L164 44L214 90', 0) + pkt('M44 90H98H164H214', 1) + pkt('M44 90H98L164 136L214 90', 2),
+    sec: '<g class="mql-shield"><path d="M150 26L196 40V84C196 116 176 136 150 148C124 136 104 116 104 84V40Z" fill="#2f9e62" ' + S + '/><path d="M150 38L184 48V84C184 108 170 124 150 134C130 124 116 108 116 84V48Z" fill="#3fbf7a" opacity=".6"/></g>'
+      + '<g transform="translate(150 92)"><path class="mql-shk" d="M-12 -6V-16A12 12 0 0 1 12 -16V-6" fill="none" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><rect x="-17" y="-6" width="34" height="28" rx="4" fill="#f6c343" ' + S + '/><circle cy="5" r="4" fill="' + K + '"/><path d="M0 5V13" stroke="' + K + '" stroke-width="3"/></g>'
+      + atk(0) + atk(.8) + atk(1.6) + okp(.4) + okp(1.2) + okp(2)
+      + '<g fill="#e8553f"><text x="20" y="40" font-size="13" font-family="monospace">0x41</text><text x="24" y="150" font-size="13" font-family="monospace">\' OR 1=1</text></g>'
+      + '<path d="M210 150H232" stroke="#17a673" stroke-width="3" stroke-linecap="round"/>',
     acct: '<g class="mql-cap"><path d="M120 14L170 32L120 50L70 32Z" fill="#2b2f36"/><path d="M92 40V54C104 62 136 62 148 54V40L120 50Z" fill="#41454d"/><path d="M170 32V52" stroke="#e9a23b" stroke-width="3"/><circle cx="170" cy="55" r="4" fill="#e9a23b"/></g>'
       + '<path d="M34 74C60 66 96 68 120 78C144 68 180 66 206 74V158C180 150 144 152 120 162C96 152 60 150 34 158Z" fill="#fffdf6" ' + S + '/><path d="M120 78V162" stroke="' + K + '" stroke-width="2"/>'
       + '<g stroke="#d8d2c2" stroke-width="1.4" fill="none"><path d="M44 96C66 92 92 94 112 100M44 112C66 108 92 110 112 116M44 128C66 124 92 126 112 132"/><path d="M128 100C148 94 174 92 196 96M128 116C148 110 174 108 196 112M128 132C148 126 174 124 196 128"/></g>'
@@ -111,6 +127,10 @@
   function bub(x, y, d) { return '<circle class="mql-bub" style="animation-delay:' + d + 's" cx="' + x + '" cy="' + y + '" r="5" fill="#fff" stroke="#9cc9e8" stroke-width="1.6"/>'; }
   function chrom(side) { return '<g class="mql-ch ' + (side < 0 ? 'cl' : 'cr') + '" stroke-width="3" stroke-linecap="round"><path d="M116 60l4 6M120 60l-4 6" stroke="#e8553f"/><path d="M116 68l4 6M120 68l-4 6" stroke="#2f6fe4"/><path d="M116 76l4 6M120 76l-4 6" stroke="#e9a23b"/></g>'; }
   function helix() { var s = '', i; for (i = 0; i < 16; i++) s += '<g transform="translate(' + (i * 12) + ' 0)"><line class="mql-rung" style="animation-delay:-' + (i * .12).toFixed(2) + 's" x1="0" y1="-11" x2="0" y2="11" stroke="' + (i % 2 ? '#e8553f' : '#2f6fe4') + '" stroke-width="3" stroke-linecap="round"/></g>'; return s; }
+  function srv(x, y, d) { return '<g><rect x="' + (x - 14) + '" y="' + (y - 13) + '" width="28" height="26" rx="4" fill="#7fa6ea" ' + S + '/><circle class="mql-srv" style="animation-delay:' + (d * .5) + 's" cx="' + (x + 7) + '" cy="' + (y - 5) + '" r="3" fill="#5a6170"/><path d="M' + (x - 9) + ' ' + (y + 4) + 'H' + (x + 9) + '" stroke="' + K + '" stroke-width="2"/></g>'; }
+  function pkt(p, d) { return '<circle r="5" fill="#2f6fe4" stroke="#fff" stroke-width="1.6"><animateMotion dur="3s" begin="-' + d + 's" repeatCount="indefinite" path="' + p + '"/></circle>'; }
+  function atk(d) { return '<rect x="-5" y="-5" width="10" height="10" rx="2" fill="#e8553f" stroke="#fff" stroke-width="1.4"><animateMotion dur="2.4s" begin="-' + d + 's" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" path="M16 ' + (70 + d * 20) + 'L100 ' + (84 + d * 4) + '"/></rect>'; }
+  function okp(d) { return '<circle r="5" fill="#17a673" stroke="#fff" stroke-width="1.6"><animateMotion dur="2.4s" begin="-' + d + 's" repeatCount="indefinite" path="M16 ' + (60 + d * 30) + 'C80 ' + (60 + d * 30) + ' 120 92 150 92S210 150 232 150"/></circle>'; }
   function fan(x, y, c) { return '<circle cx="' + x + '" cy="' + y + '" r="15" fill="#2a2d33" stroke="#9aa3ad" stroke-width="2"/><g class="mql-spin ' + c + '" style="transform-origin:' + x + 'px ' + y + 'px"><path d="M' + x + ' ' + y + 'l0-12q6 2 4 8zM' + x + ' ' + y + 'l12 0q-2 6-8 4zM' + x + ' ' + y + 'l0 12q-6-2-4-8zM' + x + ' ' + y + 'l-12 0q2-6 8-4z" fill="#9aa3ad"/></g>'; }
   var CSS = '.mql{display:flex;flex-direction:column;align-items:center;gap:12px;color:#5a6476;font:600 15px/1.3 system-ui,Segoe UI,Arial,sans-serif;text-align:center}'
     + '.mql>svg{width:min(300px,70vw);height:auto;overflow:visible}.mql b{color:#2b2f36;font-size:16px;letter-spacing:.2px}.mql.dark b{color:#e6ebf3}.mql.dark{color:#c9d1e0}'
@@ -146,6 +166,7 @@
     + '.mql-cool{animation:mqlCool 6s ease-in-out infinite}.mql-gpu{animation:mqlGpu 6s ease-in-out infinite}'
     + '.mql-spin{transform-box:view-box;animation:mqlTurn .7s linear infinite}.mql-spin.c{transform-origin:116px 58px}'
     + '.mql-rgb{animation:mqlHue 2.4s linear infinite}.mql-data{animation:mqlData 1.6s linear infinite}.mql-led{animation:mqlLed 6s linear infinite}'
+    + '.mql-srv{animation:mqlSrv 1.5s ease-in-out infinite}.mql-shk{animation:mqlShk 3s ease-in-out infinite}.mql-shield{transform-origin:50% 50%;animation:mqlBeat 2.4s ease-in-out infinite}'
     + '.mql-cap{animation:mqlBob 1.6s ease-in-out infinite alternate}'
     + '.mql-ink{stroke-dasharray:100;animation:mqlInk 4s linear infinite}.mql-tick{stroke-dasharray:100;animation:mqlTick 4s ease-out infinite}'
     + '.mql-pen{animation:mqlPen 4s linear infinite}'
@@ -184,6 +205,7 @@
     + '@keyframes mqlHue{0%{fill:#ff3b7a;stroke:#ff3b7a}25%{fill:#ffb020;stroke:#ffb020}50%{fill:#21d07a;stroke:#21d07a}75%{fill:#2f9bff;stroke:#2f9bff}100%{fill:#ff3b7a;stroke:#ff3b7a}}'
     + '@keyframes mqlData{to{stroke-dashoffset:-30}}'
     + '@keyframes mqlLed{0%,64%{fill:#5a6170}66%,92%{fill:#21d07a}100%{fill:#5a6170}}'
+    + '@keyframes mqlSrv{0%,100%{fill:#5a6170}40%,60%{fill:#21d07a}}@keyframes mqlShk{0%,20%{transform:translateY(-7px)}40%,100%{transform:translateY(0)}}'
     + '@keyframes mqlBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}'
     + '@keyframes mqlInk{0%{stroke-dashoffset:100}55%,100%{stroke-dashoffset:0}}'
     + '@keyframes mqlTick{0%,60%{stroke-dashoffset:100}80%,100%{stroke-dashoffset:0}}'
@@ -196,7 +218,7 @@
   function mount(host, kind, o) { if (!host) return; css(); host.innerHTML = html(kind, o && o.dark); }
   function set(f, host) { var b = (host || document).querySelectorAll('.mql .mqlbar'), i; for (i = 0; i < b.length; i++) { b[i].className = 'mqlbar set'; b[i].firstChild.style.width = Math.max(4, Math.min(100, f * 100)) + '%'; } }
   var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
-  var KIND = { index: 'maths', physics: 'physics', history: 'history', biology: 'biology', dental: 'dental', cells: 'cells', login: 'acct', admin: 'acct', homework: 'acct', settings: 'acct' }[page];
+  var KIND = { index: 'maths', physics: 'physics', history: 'history', biology: 'biology', dental: 'dental', cells: 'cells', arch: 'arch', security: 'sec', login: 'acct', admin: 'acct', homework: 'acct', settings: 'acct' }[page];
   var over = null, held = false, gone = false;
   function done() { if (gone || !over) return; gone = true; over.className = 'out'; setTimeout(function () { if (over && over.parentNode) over.parentNode.removeChild(over); }, 400); }
   if (KIND) { css(); over = document.createElement('div'); over.id = 'mqLoad'; over.innerHTML = html(KIND);

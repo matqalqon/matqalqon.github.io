@@ -1,0 +1,14 @@
+"""The System design course (dist/arch.html), rebuilt on 2026-12-29 at the owner's request: the topic plan of the interactive course
+"System Design" (designed-to-scale.vercel.app, 9 chapters; only the order of topics is taken, no text), every fact checked against
+MIT OpenCourseWare (6.033 Computer System Engineering, Spring 2018, CC BY-NC-SA 4.0) and the other sources each lesson names.
+Each lesson is one 80-minute class (content/it/base.py); levels rise gently from beginner. Chapters 1-2 are written (sd1.py,
+sd2.py); chapters 3-9 (data and storage, communication, reliability, architecture, security, shipping, whole systems) follow."""
+from content.it.sd1 import D1, D2, D3, D4, C033, DTS
+from content.it.sd2 import D5, D6, D7, D8
+
+ID = 'arch'
+TITLE = ('Tizimlar dizayni', 'Проектирование систем', 'System design')
+SHORT = ('tizimlar dizayni', 'проектирование систем', 'system design')
+MODS = [dict(t=("Asoslar", 'Основы', 'Foundations'), c='#e3a22b', lessons=[D1, D2, D3]),
+        dict(t=("Kengayish", 'Масштабирование', 'Scaling'), c='#7fa6ea', lessons=[D4, D5, D6, D7, D8])]
+SRC = [C033, DTS]

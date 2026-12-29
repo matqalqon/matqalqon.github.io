@@ -13,3 +13,4 @@
 After any change, run `python3 tests/check_maths.py` (must print `0 failed` and `FAILS: 0`) and rebuild.
 
 **Does not belong here:** code that runs in the browser (→ `app/`).
+- `it/` the IT courses (one engine, `app/it/`): `arch.py` (System design: chapters 1–2 of 9 in `sd1.py` and `sd2.py`, 8 lessons, facts from MIT 6.033; the topic order of the designed-to-scale course) and `sec.py` (Cybersecurity, 12 lessons in `sec_mit1.py`, `sec_mit2.py`, `sec_mit3.py` and `sec_ai.py`, from the MIT 6.858 lecture notes), `base.py` (the lesson helpers `N`, `ST`, `MC`, `FX`, `EX`, `Q`, `C`, `LESSON`). Checked by `tests/check_it.py`.

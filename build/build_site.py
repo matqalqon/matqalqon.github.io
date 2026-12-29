@@ -386,6 +386,26 @@ open(os.path.join(DIST, 'pc.html'), 'w').write(w)
 shutil.copytree(os.path.join(APP, 'computer', 'models'), os.path.join(DIST, 'pc', 'm'), dirs_exist_ok=True)
 print('built pc.html', len(w), 'parts', len(pcd['parts']), 'lessons', len(pcd['steps']))
 
+# the IT courses (content/it/: System design -> arch.html, Cybersecurity -> security.html): one engine (app/it/it.js), the
+# layout of the owner's reference video (2026-12-29): course tree, live numbers over an isometric 3D scene, the step card, the steps
+import importlib
+_ITJS = open(os.path.join(APP, 'it', 'it.js')).read().replace('</', '<\\/')
+for _mod, _page in (('arch', 'arch.html'), ('sec', 'security.html')):
+    _IT = importlib.import_module('content.it.' + _mod)
+    def _ij(v):   # (uz, ru, en) -> {uz, ru, en}; functions (the answer checks) are left out
+        if isinstance(v, tuple) and len(v) == 3 and all(isinstance(x, str) for x in v): return dict(zip(L3, v))
+        if isinstance(v, (tuple, list)): return [_ij(x) for x in v]
+        if isinstance(v, dict): return {k: _ij(x) for k, x in v.items() if x is not None and not callable(x)}
+        return v
+    itd = dict(id=_IT.ID, t=_ij(_IT.TITLE), mods=_ij(_IT.MODS), src=[list(x) for x in _IT.SRC])
+    w = open(os.path.join(APP, 'it', 'it.html')).read()
+    w = (w.replace('/*TITLE*/', _IT.TITLE[0]).replace('/*SHORT*/', _IT.SHORT[0]).replace('/*DESC*/', _IT.TITLE[2] + ': 80-minute lessons with an interactive 3D scene, formulas, worked examples and a quiz, in Uzbek, Russian and English.')
+          .replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*ITJS*/', _ITJS)
+          .replace('/*IT*/null', json.dumps(itd, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+    w = w.replace('</title>', '</title>\n' + icon, 1)
+    open(os.path.join(DIST, _page), 'w').write(w)
+    print('built', _page, len(w), 'lessons', sum(len(m['lessons']) for m in itd['mods']))
+
 # every subject's courses and topic titles, for the home page (one design for all subjects: chapters/courses that open
 # their topics, owner 2026-12-22) and the panel's Topics tab (each topic of every subject can be opened or closed)
 subjc = dict(bio=[dict(id=c['id'], ic=c['ic'], year=c['year'], t=c['t'], topics=[x['t'] for x in c['topics']]) for c in biol['courses']],
