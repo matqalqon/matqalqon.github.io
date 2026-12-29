@@ -1,13 +1,14 @@
-"""The System architecture course (dist/arch.html): modules of lessons, each lesson one 80-minute class (content/it/base.py).
-Beginner lessons first, then intermediate, then upper-intermediate, each a little harder than the one before (owner, 2026-12-29)."""
-from content.it.arch1 import A1, A2, A3, A4, S6004, S1800
-from content.it.arch2 import A5, A6, A7, A8
+"""The System design course (dist/arch.html), rebuilt on 2026-12-29 at the owner's request: the topic plan of the interactive course
+"System Design" (designed-to-scale.vercel.app, 9 chapters; only the order of topics is taken, no text), every fact checked against
+MIT OpenCourseWare (6.033 Computer System Engineering, Spring 2018, CC BY-NC-SA 4.0) and the other sources each lesson names.
+Each lesson is one 80-minute class (content/it/base.py); levels rise gently from beginner. Chapters 1-2 are written (sd1.py,
+sd2.py); chapters 3-9 (data and storage, communication, reliability, architecture, security, shipping, whole systems) follow."""
+from content.it.sd1 import D1, D2, D3, D4, C033, DTS
+from content.it.sd2 import D5, D6, D7, D8
 
 ID = 'arch'
-TITLE = ('Tizim arxitekturasi', 'Архитектура систем', 'System architecture')
-SHORT = ('arxitektura', 'архитектура', 'architecture')
-MODS = [dict(t=("Kompyuter ichida", 'Внутри компьютера', 'Inside the computer'), c='#e3a22b', lessons=[A1, A2, A3]),
-        dict(t=("Operatsion tizim", 'Операционная система', 'The operating system'), c='#7fa6ea', lessons=[A4]),
-        dict(t=("Tarmoq va veb", 'Сеть и веб', 'Networks and the web'), c='#2f9e62', lessons=[A5, A6]),
-        dict(t=("Masshtab va ishonchlilik", 'Масштаб и надёжность', 'Scale and reliability'), c='#d9473f', lessons=[A7, A8])]
-SRC = [S6004, S1800]
+TITLE = ('Tizimlar dizayni', 'Проектирование систем', 'System design')
+SHORT = ('tizimlar dizayni', 'проектирование систем', 'system design')
+MODS = [dict(t=("Asoslar", 'Основы', 'Foundations'), c='#e3a22b', lessons=[D1, D2, D3]),
+        dict(t=("Kengayish", 'Масштабирование', 'Scaling'), c='#7fa6ea', lessons=[D4, D5, D6, D7, D8])]
+SRC = [C033, DTS]

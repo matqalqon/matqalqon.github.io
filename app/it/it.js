@@ -1,14 +1,19 @@
-// The IT course engine (System architecture, Cybersecurity): an isometric 3D scene of the system the lesson is about, played step by
+// The IT course engine (System design, Cybersecurity): an isometric 3D scene of the system the lesson is about, played step by
 // step. Each step shows some parts, lights some, sends packets along links (requests, replies, attacks, encrypted data), sets the live
 // numbers above the scene and a card beside it. Every part can be hovered or clicked for what it is, what it does and why it matters.
 // Layout of the owner's reference video (2026-12-29); the data is content/it/*.py, inlined as IT by build/build_site.py.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // a plain (formula-like) string takes the decimal dot in English (rule 2: comma in UZ/RU); texts in three languages are already right
 const tx = o => o == null ? '' : (typeof o === 'string' ? (LANG === 'en' ? o.replace(/(\d),(\d)/g, '$1.$2').replace(/(\d)\{,\}(\d)/g, '$1.$2') : o) : (o[LANG] || o.uz || ''));
 const UI = {
-  learn: ["O'rganish", 'Изучение', 'Learn'], theory: ['Nazariya', 'Теория', 'Theory'], practice: ['Mashq', 'Практика', 'Practice'], plan: ['Dars rejasi', 'План урока', 'Lesson plan'],
+  learn: ["O'rganish", 'Изучение', 'Learn'], home: ['Boshlang\'ich ko\'rinish', 'Исходный вид', 'Home view'], theory: ['Nazariya', 'Теория', 'Theory'], practice: ['Mashq', 'Практика', 'Practice'], plan: ['Dars rejasi', 'План урока', 'Lesson plan'],
   course: ['Kurs', 'Курс', 'Course'], lessons: ['dars', 'уроков', 'lessons'], lesson: ['Dars', 'Урок', 'Lesson'], of: ['/', '/', 'of'],
   step: ['Qadam', 'Шаг', 'Step'], replay: ['Qayta', 'Повтор', 'Replay'], pause: ['Pauza', 'Пауза', 'Pause'], play: ['Davom', 'Дальше', 'Play'],
   back: ['Orqaga', 'Назад', 'Back'], next: ['Keyingi', 'Далее', 'Next'], done: ['Dars tugadi ✓', 'Урок пройден ✓', 'Lesson done ✓'],
@@ -31,15 +36,16 @@ const COL = { req: 0x3b7be0, res: 0x2f9e62, atk: 0xd9473f, enc: 0xc99412, hs: 0x
 const CSSC = { req: 'var(--req)', res: 'var(--res)', atk: 'var(--atk)', enc: 'var(--enc)', hs: 'var(--hs)', dat: 'var(--dat)' };
 
 // ---------- text: $math$ (KaTeX), **bold**, `code`, paragraphs ----------
-function fmt(s) {
-  s = tx(s); if (!s) return '';
+function fmt(s) { return fmtT(tx(s)); }
+function fmtT(s) {   // s is already in the reader's language: tx() must not run twice (it would turn 9,000 into 9.000 in English)
+  if (!s) return '';
   const parts = s.split(/(\$[^$]+\$)/g);
   return parts.map(p => {
     if (p.length > 2 && p[0] === '$' && p[p.length - 1] === '$') return km(p.slice(1, -1));
     return esc(p).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   }).join('');
 }
-const paras = s => tx(s).split(/\n\n+/).map(p => `<p>${fmt(p)}</p>`).join('');
+const paras = s => tx(s).split(/\n\n+/).map(p => `<p>${fmtT(p)}</p>`).join('');
 function km(t, disp) { try { return window.katex ? katex.renderToString(t, { throwOnError: false, displayMode: !!disp }) : esc(t); } catch (e) { return esc(t); } }
 
 // ---------- state ----------
@@ -53,10 +59,23 @@ const lockId = l => 'it:' + IT.id + '.' + l.id;
 // ---------- the 3D stage ----------
 const host = $('cv');
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
-R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
-R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.05;
+R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.02;
 host.appendChild(R.domElement);
-const SC = new THREE.Scene(); SC.background = new THREE.Color('#f3f1ea');
+// the datasheet look of the Computer literacy builder (owner, 2026-12-29: "use that design" for the IT courses): physically based
+// materials lit by a soft studio room, real soft shadows on a white dotted sheet, and soft contact shading (ambient occlusion, GTAO)
+// where parts meet the sheet, only on a real graphics chip of a computer (phones and the tests' software renderer draw without it)
+const AO = (() => { const q = new URLSearchParams(location.search).get('ao'); if (q) return q === '1';
+  try { const gl = R.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), n = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '';
+    return !/swiftshader|llvmpipe|software/i.test(n) && !matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })();
+let COMP = null;
+function draw() { if (!AO) return R.render(SC, CAM);
+  if (!COMP) { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(SC, CAM)); const ao = new GTAOPass(SC, CAM, 8, 8); ao.blendIntensity = .7;
+    ao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.2, thickness: .5, scale: 1, samples: 16 }); COMP.addPass(ao); COMP.addPass(new OutputPass()); }
+  const sz = R.getDrawingBufferSize(new THREE.Vector2()); if (COMP.w !== sz.x || COMP.h !== sz.y) { COMP.w = sz.x; COMP.h = sz.y; COMP.setPixelRatio(1); COMP.setSize(sz.x, sz.y); }
+  COMP.render(); }
+const SC = new THREE.Scene(); SC.background = new THREE.Color('#f4f4f1');
+SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = .55;
 const CAM = new THREE.OrthographicCamera(-10, 10, 10, -10, -200, 400);
 // a near-isometric view turned so the course's left-to-right flow (world x) runs mostly across the screen and fills the wide stage
 const AZ = .44, EL = Math.atan(1 / Math.SQRT2) * 1.02;
@@ -70,19 +89,18 @@ CT.enableDamping = true; CT.dampingFactor = .12; CT.screenSpacePanning = true; C
 CT.minPolarAngle = .15; CT.maxPolarAngle = Math.PI * .47;
 if (window.MQ360) MQ360(CT, { sides: true });   // turns all the way round (app/web/turn360.js); the floor stays under it
 const NAV = window.MQNAV ? MQNAV.add(CT, { floor: 0, onmove: () => {} }) : null;
-SC.add(new THREE.HemisphereLight(0xffffff, 0xe9e4d6, 1.55));
-const SUN = new THREE.DirectionalLight(0xffffff, 1.6); SUN.position.set(-9, 22, 14); SUN.castShadow = true;
-SUN.shadow.mapSize.set(2048, 2048); Object.assign(SUN.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 }); SUN.shadow.radius = 4; SUN.shadow.bias = -.0005;
-SC.add(SUN);
-{ // the floor: a soft paper grid, like a drawing board
+SC.add(new THREE.HemisphereLight(0xffffff, 0xe4e6e2, .75));
+const SUN = new THREE.DirectionalLight(0xffffff, 2.1); SUN.position.set(-9, 22, 14); SUN.castShadow = true;
+SUN.shadow.mapSize.set(2048, 2048); Object.assign(SUN.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 80 }); SUN.shadow.bias = -.0004; SUN.shadow.normalBias = .02;
+SC.add(SUN); { const fill = new THREE.DirectionalLight(0xf4f7ff, .55); fill.position.set(18, 10, -6); SC.add(fill); }
+{ // the floor: a white datasheet with a fine dot grid (as in the PC builder)
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#f3f1ea'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#e6e2d7'; g.lineWidth = 2;
-  for (let i = 0; i <= 256; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke(); }
-  g.fillStyle = '#dcd7ca'; for (let i = 0; i <= 256; i += 64) for (let j = 0; j <= 256; j += 64) { g.beginPath(); g.arc(i, j, 2.4, 0, 7); g.fill(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(60, 60); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  g.fillStyle = '#f4f4f1'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#d9dbd6';
+  for (let i = 16; i < 256; i += 32) for (let j = 16; j < 256; j += 32) { g.beginPath(); g.arc(i, j, 1.7, 0, 7); g.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(120, 120); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ map: t, toneMapped: false }));
   fl.rotation.x = -Math.PI / 2; fl.position.y = -.01; SC.add(fl);
-  const sh = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.ShadowMaterial({ color: 0x2d2a22, opacity: .16 }));
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.ShadowMaterial({ color: 0x2a2e33, opacity: .2 }));
   sh.rotation.x = -Math.PI / 2; sh.receiveShadow = true; SC.add(sh);
 }
 
@@ -138,7 +156,11 @@ function faceTex(n, color, shape) {   // the top face: a light tint of the part'
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .55, metalness: .05 }, o || {}));
+// physically based: plastic, painted metal or brushed aluminium, chosen from the colour as in the PC builder (pc.js surf)
+function surf(c) { const h = {}; new THREE.Color(c).getHSL(h);
+  if (h.s < .16 && h.l > .45 && h.l < .9) return { metalness: .45, roughness: .42 };
+  return { metalness: .05, roughness: h.l < .25 ? .45 : .55 }; }
+const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c }, surf(c), o || {}));
 function edges(geo, color, op) { return new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), new THREE.LineBasicMaterial({ color: color || 0xffffff, transparent: true, opacity: op == null ? .75 : op })); }
 
 // ---------- the parts ----------
@@ -149,8 +171,8 @@ function platform(w, d) {
   shp.moveTo(x + r, y); shp.lineTo(x + w - r, y); shp.quadraticCurveTo(x + w, y, x + w, y + r); shp.lineTo(x + w, y + d - r); shp.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
   shp.lineTo(x + r, y + d); shp.quadraticCurveTo(x, y + d, x, y + d - r); shp.lineTo(x, y + r); shp.quadraticCurveTo(x, y, x + r, y);
   const geo = new THREE.ExtrudeGeometry(shp, { depth: .12, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 2 }); geo.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(geo, std(0xfbfaf5, { roughness: .8 })); m.receiveShadow = true; m.castShadow = true; g.add(m);
-  const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(shp.getPoints(24).map(p => new THREE.Vector3(p.x * 1.08, .17, -p.y * 1.08))), new THREE.LineDashedMaterial({ color: 0x2f8f5b, dashSize: .16, gapSize: .1, transparent: true, opacity: 0 }));
+  const m = new THREE.Mesh(geo, std(0xffffff, { roughness: .7, metalness: 0 })); m.receiveShadow = true; m.castShadow = true; g.add(m);
+  const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(shp.getPoints(24).map(p => new THREE.Vector3(p.x * 1.08, .17, -p.y * 1.08))), new THREE.LineDashedMaterial({ color: 0x17a673, dashSize: .16, gapSize: .1, transparent: true, opacity: 0 }));
   ring.computeLineDistances(); g.add(ring); g.userData.ring = ring; g.userData.top = .15; return g;
 }
 function build(key, n) {
@@ -227,7 +249,7 @@ function build(key, n) {
     h = y0 + .16; r = .5; if (n.rot) g.rotation.y = n.rot;
   } else if (k === 'mem') {
     // a column of memory cells (a stack, a table, a buffer, a log): each step can rewrite them (ST m=...), and a changed cell drops in
-    const rows = n.rows || 6, W = n.cw || 2.6, D = .95, H = .4, gap = .06; const slabs = [];
+    const rows = n.rows || 6, W = (n.cw || 2.6) * 1.25, D = .95, H = .62, gap = .08; const slabs = [];
     for (let i = 0; i < rows; i++) {
       const geo = new THREE.BoxGeometry(W, H, D); const side = std(mix(c, '#ffffff', .35), { roughness: .5, transparent: true, opacity: 1 });
       const face = new THREE.MeshStandardMaterial({ roughness: .55, transparent: true, opacity: 1 }); const topm = std(mix(c, '#ffffff', .55), { roughness: .5, transparent: true, opacity: 1 });
@@ -250,16 +272,16 @@ function build(key, n) {
 const CELLC = { ok: '#bfe5cb', bad: '#f4b4a8', warn: '#f7dc95', new: '#c9dbfa', key: '#e3d3fb', dim: '#e4e2dc' };
 const cellSpec = v => v == null ? null : (typeof v === 'string' || v.uz != null ? { t: v } : v);
 function cellTex(sp, base) {
-  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 98; const g = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 122; const g = cv.getContext('2d');
   const bg = sp ? (CELLC[sp.c] || sp.c || '#' + mix(base, '#ffffff', .72).getHexString()) : '#f6f5f0';
-  g.fillStyle = bg; g.fillRect(0, 0, 640, 98); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3; g.strokeRect(2, 2, 636, 94);
-  if (!sp) { g.setLineDash([14, 10]); g.strokeStyle = 'rgba(0,0,0,.18)'; g.strokeRect(12, 12, 616, 74); }
+  g.fillStyle = bg; g.fillRect(0, 0, 640, 122); g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 3; g.strokeRect(2, 2, 636, 118);
+  if (!sp) { g.setLineDash([14, 10]); g.strokeStyle = 'rgba(0,0,0,.18)'; g.strokeRect(12, 12, 616, 98); }
   else {
     g.textBaseline = 'middle'; const ink = sp.c === 'bad' ? '#8a1d12' : '#1c2230';
-    let x0 = 22; if (sp.a) { g.font = '600 26px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(28,34,48,.55)'; g.textAlign = 'left'; g.fillText(tx(sp.a), 18, 50); x0 = 18 + g.measureText(tx(sp.a)).width + 14; }
-    const t = tx(sp.t); let fs = 42; g.font = `800 ${fs}px "JetBrains Mono", monospace`; const room = 640 - x0 - 22; const w = g.measureText(t).width;
-    if (w > room) { fs = Math.max(20, Math.floor(fs * room / w)); g.font = `800 ${fs}px "JetBrains Mono", monospace`; }
-    g.fillStyle = ink; g.textAlign = 'center'; g.fillText(t, x0 + room / 2, 51);
+    let x0 = 22; if (sp.a) { g.font = '600 32px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(28,34,48,.55)'; g.textAlign = 'left'; g.fillText(tx(sp.a), 18, 62); x0 = 18 + g.measureText(tx(sp.a)).width + 14; }
+    const t = tx(sp.t); let fs = 60; g.font = `800 ${fs}px "JetBrains Mono", monospace`; const room = 640 - x0 - 22; const w = g.measureText(t).width;
+    if (w > room) { fs = Math.max(26, Math.floor(fs * room / w)); g.font = `800 ${fs}px "JetBrains Mono", monospace`; }
+    g.fillStyle = ink; g.textAlign = 'center'; g.fillText(t, x0 + room / 2, 63);
   }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
@@ -390,7 +412,7 @@ const LAB = $('labs');
 function labels() {
   const st = S.L.steps[S.k]; LAB.innerHTML = ''; const out = [];
   for (const k in NODES) { const nd = NODES[k]; if (!nd.tv) continue;
-    out.push({ k, kind: 'nm', html: esc(tx(nd.n.t)), cls: 'nm' + (nd.hi ? ' hi' : ''), at: () => nd.g.position.clone().setY(0), pri: 0, dy: 1 });
+    out.push({ k, kind: 'nm', html: `<em>${String(nd.no).padStart(2, '0')}</em>${esc(tx(nd.n.t))}`, cls: 'nm' + (nd.hi ? ' hi' : ''), at: () => nd.g.position.clone().setY(0), pri: 0, dy: 1 });
     const bd = st.b && st.b[k]; if (bd) { const [t, f, c] = Array.isArray(bd) ? bd : [bd];
       out.push({ k: k + ':b', kind: 'bg', html: (f != null ? `<i><em style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></em></i>` : '') + `<span>${fmt(t)}</span>`, cls: 'bg' + (c ? ' ' + c : f != null && f > .85 ? ' bad' : f != null && f > .65 ? ' warn' : ''), at: () => nd.g.position.clone().setY(nd.h + .35), pri: 1, dy: -1 }); }
     if (nd.fail) out.push({ k: k + ':x', kind: 'x', html: '✕ ' + esc(u3(['ishlamayapti', 'не работает', 'down'])), cls: 'x', at: () => nd.g.position.clone().setY(nd.h + .35), pri: 1, dy: -1 });
@@ -404,7 +426,7 @@ function rectOf(el) { const r = el.getBoundingClientRect(), s = $('stage').getBo
 const ov = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
 function placeLabels() {
   if (!LABS.length) return; const W = host.clientWidth, H = host.clientHeight; const placed = [];
-  const taken = ['legend', 'note'].map(id => $(id)).filter(e => e && e.offsetParent && e.style.display !== 'none' && e.innerHTML).map(rectOf);
+  const taken = ['legend', 'note', 'fig', 'vc', 'azel'].map(id => $(id)).filter(e => e && e.offsetParent && e.style.display !== 'none' && e.innerHTML).map(rectOf);
   // the phone's arrow pad is off limits too
   document.querySelectorAll('#stage .mqnav').forEach(e => { if (e.offsetParent) taken.push(rectOf(e)); });
   // the parts themselves: a label may sit beside a part, never over its top face
@@ -464,6 +486,21 @@ let down = null, hoverK = null;
 R.domElement.addEventListener('pointerdown', ev => { down = { x: ev.clientX, y: ev.clientY }; });
 R.domElement.addEventListener('pointerup', ev => { if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return; const k = pick(ev); pinned = k; showTip(k, ev); if (k) NODES[k].pulse = 1; });
 
+// ---------- the datasheet frame: figure caption, camera readout (azimuth, elevation, zoom), the view pad ----------
+let hudT = 0;
+function hud() {
+  const now = performance.now(); if (now - hudT < 120) return; hudT = now; const e = $('azel'); if (!e) return;
+  const d = camDir(); const az = Math.round(((Math.atan2(d.x, d.z) * 180 / Math.PI) + 360) % 360), el = Math.round(Math.asin(Math.max(-1, Math.min(1, d.y))) * 180 / Math.PI);
+  e.textContent = `AZ ${az}°   EL ${el}°   ZOOM ${(CAM.zoom / (FIT.tz || 1)).toFixed(1)}x`;
+}
+function figCap() {
+  const L = S.L, st = L.steps[S.k];
+  $('fig').innerHTML = `<small>FIG. ${String(L.mi + 1).padStart(2, '0')}.${String(L.li + 1).padStart(2, '0')} · ${esc(u('step')).toUpperCase()} ${S.k + 1}/${L.steps.length}</small><b>${esc(tx(st.short || st.t))}</b>`;
+}
+const zoomBy = f => { FIT.anim = 0; CAM.zoom = Math.max(CT.minZoom, Math.min(CT.maxZoom, CAM.zoom * f)); CAM.updateProjectionMatrix(); };
+$('vIn').onclick = () => zoomBy(1.25); $('vOut').onclick = () => zoomBy(1 / 1.25);
+$('vHome').onclick = () => { CAM.position.copy(CT.target).addScaledVector(homeDir(), 60); fitView(); };
+
 // ---------- the render loop ----------
 let last = performance.now(), labT = 0;
 function frame(now) {
@@ -484,7 +521,7 @@ function frame(now) {
     const c = l.live ? COL[l.type] : (l.type === 'hs' ? 0x8a8f98 : 0x33363b); l.strip.material.color.setHex(c); l.arr.material.color.setHex(c); });
   tickPlay(dt);
   if (tipKey && !pinned && now - tipT > 2500) showTip(null);   // the hover card fades after 2.5 s (owner's rule)
-  R.render(SC, CAM);
+  draw(); hud();
   labT += dt; if (labT > .05) { labT = 0; placeLabels(); }
 }
 
@@ -506,7 +543,8 @@ $('tree').addEventListener('click', e => {
 $('menuB').onclick = () => document.body.classList.toggle('menu');
 function renderTabs() {
   const T = [['learn', '📖'], ['theory', '∑'], ['practice', '✎'], ['plan', '🕒']];
-  $('tabs').innerHTML = T.map(([k, ic]) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}">${ic} <span class="w">${esc(u(k))}</span></button>`).join('');
+  $('tabs').innerHTML = T.map(([k, ic], i) => `<button data-t="${k}" class="${S.tab === k ? 'on' : ''}"><em>0${i + 1}</em> <span class="w">${esc(u(k))}</span></button>`).join('');
+  $('vHome').title = u('home');
 }
 $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; S.tab = b.dataset.t; renderTabs(); renderAll(); };
 function renderHead() {
@@ -521,7 +559,7 @@ let prevV = {};
 function renderChips() {
   const L = S.L; const v = {}; for (let i = 0; i <= S.k; i++) Object.assign(v, L.steps[i].v || {});
   $('chips').innerHTML = (L.chips || []).map(c => { const val = v[c.k] == null ? '—' : (typeof v[c.k] === 'object' ? tx(v[c.k]) : tx(String(v[c.k]))); const fl = prevV[c.k] !== undefined && prevV[c.k] !== val && val !== '—';
-    return `<div class="chip${c.tot ? ' tot' : ''}${fl ? ' fl' : ''}"><small>${esc(tx(c.t))}</small><b>${fmt(String(val))}</b></div>`; }).join('');
+    return `<div class="chip${c.tot ? ' tot' : ''}${fl ? ' fl' : ''}"><small>${esc(tx(c.t))}</small><b>${fmtT(String(val))}</b></div>`; }).join('');
   prevV = Object.assign({}, v); setTimeout(() => document.querySelectorAll('.chip.fl').forEach(e => e.classList.remove('fl')), 1200);
 }
 function renderCard() {
@@ -590,7 +628,7 @@ $('read').addEventListener('click', e => {
 // ---------- lesson and step ----------
 function setLesson(id, k) {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0]; const changed = S.L !== L; S.L = L; S.open.add(L.mi);
-  if (changed) { clearLinks(); clearNodes(); for (const key in L.nodes) build(key, L.nodes[key]); prevV = {}; }
+  if (changed) { clearLinks(); clearNodes(); let no = 0; for (const key in L.nodes) build(key, L.nodes[key]).no = ++no; prevV = {}; }
   if (window.seenSubMark) seenSubMark(lockId(L));
   setStep(k || 0, changed);
 }
@@ -605,7 +643,7 @@ function renderAll(fresh) {
   const lk = window.lockCardHtml ? lockCardHtml(lockId(L)) : '';
   if (lk && !SUBLK.teacher) { document.body.classList.add('rd'); $('read').innerHTML = `<div class="wrap">${lk}</div>`; return; }
   if (S.tab !== 'learn') { renderRead(); if (lk) $('read').insertAdjacentHTML('afterbegin', lk); return; }
-  stepScene(L.steps[S.k]); if (fresh) fitView(true); renderChips(); renderCard(); renderLearn(); renderTimeline(); labels();
+  stepScene(L.steps[S.k]); if (fresh) fitView(true); figCap(); renderChips(); renderCard(); renderLearn(); renderTimeline(); labels();
   if (lk) $('card').insertAdjacentHTML('afterbegin', lk);
 }
 

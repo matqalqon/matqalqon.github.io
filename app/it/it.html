@@ -12,7 +12,7 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
 <script src="config.js"></script>
 <style>
-/* The IT courses (System architecture, Cybersecurity): one engine, the layout of the owner's reference video (2026-12-29):
+/* The IT courses (System design, Cybersecurity): one engine, the layout of the owner's reference video (2026-12-29):
    the course tree on the left, the lesson's title and live numbers over an isometric 3D scene in the middle, the step card on the
    right, the lesson's steps along the bottom. Our own branding; nothing from the video's site is copied. */
 :root{--bg:#f3f1ea;--card:#fffefb;--ink:#1d1f22;--mut:#6b6d70;--ln:#dedbd1;--ln2:#e9e6dd;--acc:#2f8f5b;--accl:#e3f2e8;--acc2:#24774b;
@@ -127,7 +127,7 @@ a{color:inherit}
 #card .tx code,.kw{font:600 12.5px var(--mono);background:#f1eee5;border-radius:5px;padding:0 4px}
 #card .gk{margin:12px 0;padding:10px 12px;border-radius:10px;background:#f2f5ff;border:1px solid #d9e1f7;display:flex;gap:9px;font-size:13px;line-height:1.5}
 #card .gk .ic{flex:none;width:26px;height:26px;border-radius:7px;background:#fff;border:1px solid #d9e1f7;display:flex;align-items:center;justify-content:center;font-size:14px}
-#card .gk b{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#4d64a3;margin-bottom:2px}
+#card .gk div>b:first-child{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#4d64a3;margin-bottom:2px}
 #card .wc{margin-top:12px}
 #card .wc b{display:block;font:700 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
 #card .wc li{font:500 12.5px/1.5 var(--mono);color:#3d3f43;margin-bottom:2px}
@@ -181,6 +181,40 @@ body.rd #read{display:block}body.rd #mid,body.rd #side{display:none}
 .task{background:#fffaf0;border:1px solid #ecd59c;border-radius:14px;padding:14px 16px;line-height:1.6}
 .srcs li{margin-bottom:4px;font-size:13px}
 .lkCard{margin-top:40px}
+/* the datasheet look of the Computer literacy builder (owner, 2026-12-29): white panels, a green accent, small mono capitals,
+   a framed figure on a dotted sheet with its caption, corner marks, a camera readout and a view pad; numbered badges on the parts */
+:root{--bg:#f5f3ec;--card:#ffffff;--ink:#1f2430;--mut:#6f7480;--ln:#e3dfd3;--ln2:#ecebe6;--acc:#17a673;--accl:#eaf6f0;--acc2:#11805a}
+#brand .bt{display:flex;flex-direction:column;line-height:1.1}#brand .bt b{font:800 16px var(--sans);letter-spacing:.3px}#brand .bt small{font:600 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+#tabs{background:#efece3;border-radius:12px;padding:4px}#tabs button{border:0;border-radius:9px;font:600 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+#tabs button em{font-style:normal;font-weight:500;opacity:.7}#tabs button.on{background:var(--ink);color:#fff;border:0}#tabs button:hover:not(.on){background:#e6e2d7}
+#langs button{font-family:var(--mono)}
+#head h1{font:700 22px/1.2 var(--sans);letter-spacing:-.015em}#head p{font-family:var(--sans);font-size:13px}#crumb{letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+.chip{border-radius:8px;background:#fff}.chip b{font-weight:600}.chip.tot{border-color:var(--acc);background:#f6fbf8}
+#ctl button{border-radius:8px;background:#fff}
+#stage{background:#f4f4f1;border:1px solid var(--ln);border-radius:12px}
+#stage .cn{position:absolute;width:16px;height:16px;border:1.5px solid #9aa0a6;z-index:2;pointer-events:none}
+#stage .cn.tl{left:10px;top:10px;border-width:1.5px 0 0 1.5px}#stage .cn.tr{right:10px;top:10px;border-width:1.5px 1.5px 0 0}#stage .cn.bl{left:10px;bottom:10px;border-width:0 0 1.5px 1.5px}#stage .cn.br{right:10px;bottom:10px;border-width:0 1.5px 1.5px 0}
+#fig{position:absolute;left:30px;top:18px;z-index:3;background:rgba(255,255,255,.92);border:1px solid var(--ln);border-radius:8px;padding:6px 12px 7px;pointer-events:none;max-width:calc(55% - 40px)}
+#fig small{display:block;font:500 10px var(--mono);letter-spacing:.1em;color:var(--mut)}#fig b{display:block;font:700 15px/1.25 var(--sans);letter-spacing:-.01em}
+#vc{position:absolute;right:30px;top:18px;z-index:3;display:flex;gap:3px;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:4px;box-shadow:0 4px 14px rgba(20,24,28,.08)}
+#vc button{border:0;background:none;border-radius:6px;min-width:30px;height:28px;font:600 15px var(--sans);color:#3d4048}#vc button:hover{background:#f2f3f0}
+#azel{position:absolute;right:30px;top:58px;z-index:3;font:500 10.5px var(--mono);color:var(--mut);white-space:pre;background:rgba(255,255,255,.85);border-radius:6px;padding:2px 8px;pointer-events:none}
+.lb{background:#fff;border-color:var(--ln);border-radius:8px;box-shadow:0 6px 18px rgba(20,24,28,.10);font-family:var(--sans)}
+.lb.nm{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 5px;font-weight:600}.lb.nm em{font:500 10.5px var(--mono);font-style:normal;background:var(--acc);color:#fff;border-radius:4px;padding:1px 5px}
+.lb.nm.hi{border-color:var(--acc);box-shadow:0 0 0 2px #cdeedf,0 6px 18px rgba(20,24,28,.1)}
+.lb.ed{font-family:var(--mono)}#lead path{stroke:#2b3036;stroke-dasharray:none;opacity:.55;stroke-width:1}
+#legend{background:rgba(255,255,255,.88);border:1px solid var(--ln);border-radius:8px;padding:5px 10px;left:14px;bottom:14px}
+#note{border-color:var(--ln);border-radius:8px;box-shadow:0 6px 18px rgba(20,24,28,.10);right:14px;bottom:14px}
+#tip{background:rgba(255,255,255,.96);color:var(--ink);border:1px solid var(--ln);border-radius:8px;box-shadow:0 10px 28px rgba(20,24,28,.16)}#tip b{color:var(--ink);font-family:var(--sans)}#tip small{color:var(--mut)}
+#steps{border-radius:10px}#steps .hd{font-weight:500;letter-spacing:.12em}
+#tl button i{font-weight:500}#tl button.on i{box-shadow:0 0 0 4px #d4f0e3}
+#card h2{font:700 18px/1.3 var(--sans);letter-spacing:-.01em}#card .sn{font-weight:500;letter-spacing:.12em}#card .tg{background:var(--accl);color:var(--acc2);border-color:#bfe5d3;font-weight:500}
+#card .gk{background:#f6fbf8;border-color:#cdeedf}#card .gk .ic{border-color:#cdeedf}#card .gk div>b:first-child{color:var(--acc2);font-weight:500;letter-spacing:.12em}
+#card .wc b,#learn b{font-weight:500;letter-spacing:.12em}
+#nav button{border-radius:8px}#learn label i.ok{background:var(--acc);border-color:var(--acc)}
+.mod>button,.mod li button{font-family:var(--sans)}.mod li button.on{box-shadow:inset 0 0 0 1px #bfe5d3}#tree h4{font-weight:600;letter-spacing:.04em}
+#read h2,#read h3{font-family:var(--sans);letter-spacing:-.01em}.fx,.ex,.qz,.plan,.task{border-radius:10px}
+@media (max-width:1300px){#azel{display:none}}
 /* phones and narrow screens */
 @media (max-width:1180px){#main{grid-template-columns:230px minmax(0,1fr) 300px}#head h1{font-size:19px}.chip{min-width:70px}}
 @media (max-width:960px){
@@ -195,6 +229,7 @@ body.rd #read{display:block}body.rd #mid,body.rd #side{display:none}
   #tl button span{display:none}
 }
 @media (max-width:960px) and (orientation:landscape) and (max-height:520px){#stage{height:78vh}}
+@media (max-width:960px){#fig{left:16px;top:14px;max-width:62%}#fig b{font-size:13px}#vc{right:16px;top:14px}}
 @media (max-width:560px){#brand b{display:none}#top{gap:8px;padding:0 10px}#tabs button{padding:6px 8px}#head h1{font-size:17px}}
 </style>
 </head>
@@ -202,7 +237,7 @@ body.rd #read{display:block}body.rd #mid,body.rd #side{display:none}
 <div id="app">
 <header id="top">
   <button id="menuB" aria-label="menu">☰</button>
-  <a id="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="5" fill="none" stroke="#2f8f5b" stroke-width="5"/><path d="M22 54h20M32 46v8" stroke="#1d1f22" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="28" r="7" fill="#e3a22b"/></svg><b>MatQalqon <i>/*SHORT*/</i></b></a>
+  <a id="brand" href="index.html"><svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="10" width="52" height="36" rx="5" fill="none" stroke="#2f8f5b" stroke-width="5"/><path d="M22 54h20M32 46v8" stroke="#1d1f22" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="28" r="7" fill="#e3a22b"/></svg><span class="bt"><b>MatQalqon</b><small>/*SHORT*/</small></span></a>
   <nav id="tabs"></nav>
   <span id="sp"></span>
   <div id="langs"></div>
@@ -214,7 +249,7 @@ body.rd #read{display:block}body.rd #mid,body.rd #side{display:none}
     <div id="crumb"></div>
     <div id="head"><div><h1 id="ttl"></h1><p id="sub"></p></div><div id="badges"></div></div>
     <div id="chipsRow"><div id="chips"></div><div id="ctl"><button id="replay">↻ <span></span></button><button id="pause">❚❚ <span></span></button></div></div>
-    <div id="stage"><div id="cv"></div><div id="labs"></div><div id="legend"></div><div id="note"></div><div id="tip"></div></div>
+    <div id="stage"><div id="cv"></div><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><div id="fig"></div><div id="vc"><button id="vHome" aria-label="home">⌂</button><button id="vOut" aria-label="−">−</button><button id="vIn" aria-label="+">+</button></div><div id="azel"></div><div id="labs"></div><div id="legend"></div><div id="note"></div><div id="tip"></div></div>
     <div id="steps"><div class="hd"><span id="tlH"></span><span id="tlN"></span></div><div id="tl"></div></div>
   </section>
   <aside id="side">

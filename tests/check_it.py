@@ -1,4 +1,4 @@
-"""IT courses data check (content/it/: System architecture, Cybersecurity): every text in three languages, Latin Uzbek, every worked
+"""IT courses data check (content/it/: System design, Cybersecurity): every text in three languages, Latin Uzbek, every worked
 example's answer recomputed (chk), quiz answers in range, lesson steps and links sound, levels rising gently. Prints "0 failed"."""
 import os, sys, re
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))

@@ -628,8 +628,26 @@ The constraints behind most choices:
 - **Expected result:** every theory picture moves until its ⏸ is pressed; `check_site` checks the canvas, the button and that pressing it stops the drawing.
 
 ## The IT courses: one data-driven isometric engine instead of a scene per lesson (2026-12-29)
-- **What:** `app/it/it.js` draws every lesson of System architecture and Cybersecurity from data (`content/it/`): parts (`N`), steps (`ST`) with animated links, badges and labels, on an orthographic three.js camera over a paper grid; `it.html` is the layout of the owner's reference video.
+- **What:** `app/it/it.js` draws every lesson of System design and Cybersecurity from data (`content/it/`): parts (`N`), steps (`ST`) with animated links, badges and labels, on an orthographic three.js camera over a paper grid; `it.html` is the layout of the owner's reference video.
 - **Why:** the video's lessons are all "parts and the messages between them" (CPU and memory, servers and queues, attacker and firewall), so one engine fits all 17 lessons, and a new lesson is text only. The owner asked for hover and click on everything, short plain texts, and no overlapping labels: the engine places each label in the first free spot and the browser check proves it on every step.
 - **Alternatives:** a hand-built scene per lesson, as in History and Physics (richer, but 17 scenes would take weeks and drift in style); 2D SVG diagrams (lighter, but the owner asked for interactive 3D); a diagram library such as Mermaid (no 3D, no animation per step).
 - **Expected result:** a lesson is added by writing `content/it/*.py`; `tests/check_it.py` recomputes its examples and checks its texts; `check_site.py` plays it.
 
+
+## The IT courses' facts: MIT OpenCourseWare lecture notes (2026-12-29)
+- **What:** Cybersecurity follows the lecture notes of MIT 6.858 *Computer Systems Security* (Fall 2014); System design takes every fact from the lecture outlines of MIT 6.033 *Computer System Engineering* (Spring 2018), plus a few named primary sources (the nginx load-balancing documentation, The Twelve-Factor App, Little 1961, the OWASP Top 10 for LLM Applications 2025). Each lesson lists its sources with links; the course lists the MIT course and its licence.
+- **Why:** the owner asked for free MIT courses and "all should be fact proven, nothing created out of nowhere". MIT OCW is free, stable and licensed CC BY-NC-SA 4.0, which allows a non-commercial, attributed adaptation like ours. The lessons are written in our own words, fitted to students in Tashkent (examples with sums, names and places from here), and every number is recomputed by `tests/check_it.py`.
+- **Alternatives:** newer MIT terms (6.1600, 6.5660, 6.1800) publish fewer notes on OCW; textbooks (not free to adapt); general web articles (not reliable enough to cite).
+- **Expected result:** every claim in a lesson can be traced to a linked lecture; anything not in a source is marked as an example or for the teacher to check.
+
+## System design: the topic order of the course the owner sent, not its text (2026-12-29)
+- **What:** `arch.html` became *System design*, with the 9 chapters and 40 lessons of the interactive course the owner sent (designed-to-scale.vercel.app) as its plan. Only the order and grouping of topics are used.
+- **Why:** the owner asked to "use this course's topic plans". That site states no licence, so none of its text, pictures or examples is copied; each lesson is written from MIT 6.033 and the sources it names. Chapters are shipped a few at a time (chapters 1–2 first) so each batch is checked and reviewed.
+- **Alternatives:** copying its lessons (not allowed without a licence); keeping the old 8-lesson *System architecture* (the owner asked for the new plan).
+- **Expected result:** the same chapter order students see in that course, with MIT-checked content and our 3D scenes; 32 lessons still to write.
+
+## The datasheet look on the IT pages: the PC builder's renderer reused (2026-12-29)
+- **What:** `app/it/it.js` now renders like `app/computer/pc.js`: three.js `RoomEnvironment` lighting, soft PCF shadows on a white dot-grid floor, and ambient occlusion (`GTAOPass` through `EffectComposer`, only on a real GPU, as in the PC builder), with the same FIG. caption, corner marks, AZ/EL/ZOOM readout and view buttons.
+- **Why:** the owner asked to use "the design … for computer literacy … more clear and more precise" on these courses. Reusing the same three.js add-ons (already in `node_modules/three/examples`) adds no new library and keeps one look across the IT subject.
+- **Alternatives:** a perspective lens like the PC builder's (would break the isometric fit and zoom of the step scenes; kept orthographic); no ambient occlusion (flatter); baked lighting (the scenes change every step).
+- **Expected result:** brighter, more readable scenes with soft contact shadows; the browser check runs without the occlusion pass (SwiftShader) and still plays every step.

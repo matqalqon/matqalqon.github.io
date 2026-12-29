@@ -1090,7 +1090,7 @@ async def it_courses(b):
     await pg.add_init_script("localStorage.setItem('matqalqon-subj','comp')")
     await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1500)
     hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
-    check('home: Information technology opens Computer literacy, System architecture and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
+    check('home: Information technology opens Computer literacy, System design and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
     await pg.close()
     for page, n in (('arch.html', 8), ('security.html', 12)):
         for lang in ('uz', 'ru', 'en'):

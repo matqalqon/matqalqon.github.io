@@ -28,7 +28,7 @@
     dental: ['Stomatologiya yuklanmoqda', 'Загрузка стоматологии', 'Loading dentistry'],
     cells: ['Hujayralar yuklanmoqda', 'Загрузка клеток', 'Loading the cells'],
     pc: ['Kompyuter qismlari yuklanmoqda', 'Загрузка деталей компьютера', 'Loading the computer parts'],
-    arch: ['Tizim arxitekturasi yuklanmoqda', 'Загрузка архитектуры систем', 'Loading system architecture'],
+    arch: ['Tizimlar dizayni yuklanmoqda', 'Загрузка курса «Проектирование систем»', 'Loading system design'],
     sec: ['Kiberxavfsizlik yuklanmoqda', 'Загрузка кибербезопасности', 'Loading cybersecurity'],
     acct: ['Yuklanmoqda', 'Загрузка', 'Loading']
   };
