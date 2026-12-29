@@ -132,6 +132,51 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .exq .shw{border:1px solid var(--acc);background:#fff;color:var(--acc2);border-radius:999px;padding:6px 14px;font-weight:700}
 .fm{font-family:"Cambria Math",Cambria,Georgia,serif;font-style:italic}
 @media (max-height:520px) and (max-width:1100px) and (orientation:landscape){.stg{min-height:84dvh!important}.pane{min-height:88dvh!important}}
+/* owner 2026-12-29 (reference videos): the bench look: cream graph paper, cartoon parts, name tags, a card with tabs, a toolbar, the lessons below */
+.stg.bench{background:#f2ede1;--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
+.stg.bench::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120'%3E%3Cg fill='none' stroke='%23b9ad92' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M0 30h70l18 18h90l14-14h68'/%3E%3Cpath d='M0 52h40l12 12h60'/%3E%3Ccircle cx='112' cy='64' r='3.5'/%3E%3Ccircle cx='246' cy='34' r='3.5'/%3E%3C/g%3E%3C/svg%3E") left -40px top 8px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='120'%3E%3Cg fill='none' stroke='%23b9ad92' stroke-width='1.4' opacity='.55'%3E%3Cpath d='M260 90h-70l-18-18h-90l-14 14H0'/%3E%3Cpath d='M260 68h-40l-12-12h-60'/%3E%3Ccircle cx='148' cy='56' r='3.5'/%3E%3Ccircle cx='14' cy='86' r='3.5'/%3E%3C/g%3E%3C/svg%3E") right calc(var(--ri,0px) - 30px) bottom 58px no-repeat}
+.stg.bench .flap,.stg.bench .hint{display:none}
+.stg.bench .pl.ntag{translate:-50% -50%;font:700 11px/1 var(--mono);letter-spacing:.8px;text-transform:uppercase;color:#24272c;background:#fffdf7;border:1.5px solid #24272c;border-radius:6px;padding:4px 7px;box-shadow:0 2px 0 #24272c;transition:opacity .25s,background .2s,color .2s}
+.stg.bench .pl.ntag.hot{background:#24272c;color:#fffdf7}
+.stg.bench .plk line{stroke:#24272c;stroke-width:1.5;opacity:1}.stg.bench .plk circle{fill:#fffdf7;stroke:#24272c;stroke-width:1.6;r:3}
+.stg.bench .hls.nolab .pl,.stg.bench .hls.nolab .plk{visibility:hidden}
+.stg.bench .pres{position:static;flex:none;max-width:none;margin:8px 10px 0;background:#2f3338;border:0;border-radius:9px;box-shadow:none;padding:7px 11px 8px;z-index:auto}
+.stg.bench .pres i{color:#9fe0c4;font-family:var(--mono);letter-spacing:1.2px}
+.stg.bench .pres .pl.val.rs{color:#f4f1e8;font:600 13.5px/1.4 var(--mono)}
+.stg.bench .spdb{bottom:62px}
+.stg.bench .ptip{border:1.5px solid #24272c;border-radius:10px;box-shadow:0 3px 0 #24272c}
+.pcard{position:absolute;z-index:4;right:12px;top:12px;bottom:58px;width:calc(var(--ri,340px) - 16px);display:flex;flex-direction:column;background:#fbf9f3;border:1.5px solid #3b3f45;border-radius:12px;box-shadow:0 3px 0 #3b3f45;overflow:hidden;font-family:Outfit,'Segoe UI',sans-serif}
+.stg.pcoff .pcard{bottom:auto;width:min(300px,calc(100% - 24px))}.stg.pcoff .pcm{display:none}.stg.pcoff .pcard .pres{margin-bottom:10px}.stg.pcoff .pcx{transform:scaleX(-1)}
+.pch{display:flex;align-items:center;gap:10px;padding:10px 12px 8px;border-bottom:1px solid #e2dccd}
+.pck{display:flex;align-items:center;gap:7px;min-width:0;flex:1}.pck span{width:28px;height:28px;flex:none;display:grid;place-items:center;border:1.5px solid #3b3f45;border-radius:7px;font-size:14px;background:#fff}
+.pck b{font:800 12px/1.2 var(--mono,monospace);letter-spacing:.7px;text-transform:uppercase;color:#24272c;min-width:0}.pck small{display:block;font:600 10px/1.25 var(--mono,monospace);letter-spacing:.4px;color:#7a7465;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcp{display:flex;align-items:center;gap:6px;flex:none}.pcp i{width:54px;height:6px;border-radius:3px;background:#e3ddcd;overflow:hidden}.pcp s{display:block;height:100%;background:#1f9a6a;border-radius:3px}.pcp b{font:700 11px var(--mono,monospace);color:#24272c}
+.pcx{flex:none;width:26px;height:26px;border-radius:7px;border:1.5px solid #c9c2b1;background:#fff;color:#3b3f45;font-weight:800}
+.pct{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid #e2dccd}.pct button{flex:1;border:0;background:none;padding:9px 2px 7px;font:700 10.5px/1 var(--mono,monospace);letter-spacing:.9px;text-transform:uppercase;color:#7a7465;border-bottom:2.5px solid transparent}
+.pct button.on{color:#24272c;border-bottom-color:#24272c}
+.pcm{flex:1;min-height:0;display:flex;flex-direction:column}.pcb{flex:1;overflow:auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.45;color:#2f3338}
+.pcb h3{margin:0 0 4px;font:800 14px/1.25 var(--mono,monospace);letter-spacing:.6px;text-transform:uppercase;color:#1d2024}.pcb h4{margin:14px 0 6px;font:800 11px var(--mono,monospace);letter-spacing:1px;text-transform:uppercase;color:#5b5648}
+.pcs{margin:0 0 10px;color:#6a6556;font-size:12.5px}
+.pci{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:6px 4px;border-radius:9px}.pci[data-pn]{cursor:help}.pci[data-pn]:hover{background:#efe9da}
+.pci b{display:block;font-size:13.5px;color:#1d2024;text-transform:capitalize}.pci small{display:block;font-size:12px;line-height:1.35;color:#5e594c}
+.pcn,.pcw{width:32px;height:32px;display:grid;place-items:center;border:1.5px solid #3b3f45;border-radius:8px;background:#fff;font:800 13px var(--mono,monospace);color:#24272c}.pcw img{width:28px;height:13px}
+.pcq{margin-top:4px;border:1.5px solid #d6cfbd;border-radius:10px;padding:9px 11px;background:#fff}.pcq em{font:800 10.5px var(--mono,monospace);letter-spacing:1px;text-transform:uppercase;color:#a3482c;font-style:normal}.pcq p{margin:4px 0 6px;font-weight:600}
+.pcq ol{margin:0 0 8px;padding-left:20px}.pcq li{margin:2px 0}.pcq li.ok{font-weight:800;color:#13775a}.pcq li.ok::after{content:' ✓'}
+.pca{border:1.5px solid #24272c;background:#24272c;color:#fff;border-radius:8px;padding:6px 11px;font:700 11px var(--mono,monospace);letter-spacing:.7px;text-transform:uppercase}
+.pcans{margin-top:8px;padding:7px 9px;border-radius:8px;background:#e6f4ee;color:#174d3b}
+.pcf{margin:6px 0 10px;padding:10px 12px;border:1.5px solid #d6cfbd;border-radius:9px;background:#fff;font:700 16px/1.35 var(--mono,monospace);color:#1d2024;white-space:pre-wrap}
+.pcy{width:100%;border-collapse:collapse;font-size:13px}.pcy td{padding:5px 6px;border-top:1px solid #e7e1d2;vertical-align:top}.pcy td:first-child{font:italic 700 14px Georgia,serif;white-space:nowrap;width:1%;color:#1d2024}.pcy tr:nth-child(odd) td{background:#f5f1e7}
+.ptool{position:absolute;z-index:4;left:calc((100% - var(--ri,0px)) / 2);bottom:12px;translate:-50% 0;display:flex;gap:2px;padding:4px;background:#fbf9f3;border:1.5px solid #3b3f45;border-radius:10px;box-shadow:0 3px 0 #3b3f45}
+.ptool button{width:34px;height:30px;border:0;border-radius:7px;background:none;font:700 15px/1 Outfit,sans-serif;color:#24272c}.ptool button:hover{background:#ece6d6}.ptool button.off{opacity:.4}
+.lstr{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #e2dccd;background:#f7f3ea}
+.lstr .lh{flex:none;font:800 10.5px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.9px;text-transform:uppercase;color:#3b3f45;max-width:110px}
+.lstr .lr{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none}.lstr .lr::-webkit-scrollbar{display:none}
+.lstr .lc{position:relative;flex:none;display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;width:212px;padding:5px 8px 5px 5px;border:1.5px solid #d9d2c1;border-radius:9px;background:#fff;text-align:left;font:700 10.5px/1.25 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.4px;text-transform:uppercase;color:#4a4639}
+.lstr .lc img,.lstr .lc .li{width:62px;height:35px;border-radius:5px;object-fit:cover;background:#f2ede1;display:grid;place-items:center;font-size:19px}
+.lstr .lc span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lstr .lc.on{border-color:#24272c;box-shadow:0 2px 0 #24272c;color:#1d2024}.lstr .lc.seen::after{content:'✓';position:absolute;right:-6px;top:-7px;width:17px;height:17px;border-radius:50%;background:#1f9a6a;color:#fff;font-size:10px;display:grid;place-items:center}
+.lstr .la{flex:none;width:34px;height:34px;border-radius:8px;border:1.5px solid #3b3f45;background:#fff;font-weight:800;color:#24272c}.lstr .la.nx{background:#24272c;color:#fff}
+@media (max-width:760px){.lstr .lh{display:none}.lstr .lc{width:168px}}
 </style>
 </head>
 <body>
@@ -154,7 +199,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 </script>
 <script>
 // The physics explorer (dist/physics.html): the Fizika course (2 semesters, 30 lectures) in the maths explorer's layout.
-// Text: content/physics/*.py (uz, ru, en). Scenes: phys_stage.js (inlined below): an open textbook on a desk.
+// Text: content/physics/*.py (uz, ru, en). Scenes: phys_stage.js (inlined below): a cartoon apparatus on a board on graph paper.
 const PHYS = /*PHYS*/null;
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
 const W = (uz, ru, en) => ({ uz, ru, en });
@@ -162,7 +207,7 @@ const UI = {
   title: W('Fizika', 'Физика', 'Physics'), missions: W('Vazifalar', 'Задания', 'Missions'), why: W('Nima uchun', 'Зачем', 'Why'), theory: W('Nazariya', 'Теория', 'Theory'),
   draw: W('Tajriba', 'Опыт', 'Experiment'), ex: W('Misollar', 'Примеры', 'Examples'), quiz: W('Test', 'Тест', 'Quiz'),
   whyS: W('Mavzu nima haqida va nega muhim', 'О чём тема и почему это важно', 'What the topic is about and why it matters'),
-  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W('Kitob ustidagi 3D tajriba', '3D-опыт на странице учебника', 'A 3D experiment on the textbook page'),
+  thS: W("Ma'ruza slaydlarda", 'Лекция слайдами', 'The lecture as slides'), drS: W('3D tajriba dastgohi', '3D-опыт на стенде', 'A 3D experiment on the bench'),
   exS: W('Yechilgan masalalar', 'Решённые задачи', 'Solved problems'), quizS: W("O'zingizni tekshiring", 'Проверьте себя', 'Check yourself'),
   add: W("Yoniga qo'shish", 'Добавить рядом', 'Add beside'), close: W('Yopish', 'Закрыть', 'Close'),
   prev: W('Oldingi', 'Назад', 'Previous'), next: W('Keyingi mavzu', 'Следующая тема', 'Next topic'), page: W('sahifa', 'стр.', 'page'), topics: W('mavzu', 'тем', 'topics'),
@@ -226,7 +271,7 @@ function body(m, tp) {
   if (m === 'ex') return `<div class="pb"><div class="exs">${tp.ex.map((e, i) => { const op = ST.ex[CUR().id + ST.k + ':' + i];
     return `<div class="exq${op ? ' open' : ''}"><h4>${i + 1}. ${esc(u('ex').replace(/ы$|lar$|s$/, ''))}</h4><p>${unitMark(esc(tx(e.q)))}</p><button class="shw" data-ex="${i}">${esc(u(op ? 'hide' : 'show'))}</button>`
       + `<div class="sol">${e.sol.map(l => `<div>${unitMark(esc(tx(l)))}</div>`).join('')}<div class="ans">${esc(u('ans'))}: ${unitMark(esc(tx(e.ans)))}</div></div></div>`; }).join('')}</div></div>`;
-  return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">${esc(u('ins'))}</span><span class="spdb" id="spdb"></span></div>`
+  return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">${esc(u('ins'))}</span><span class="spdb" id="spdb"></span></div><div class="lstr" id="lstr"></div>`
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button><button class="spd" aria-label="${esc(u('spd'))}"></button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 const steps = () => TP().sc.st;
@@ -244,9 +289,20 @@ function mountDraw() {
   const box = document.querySelector('#panes #stg'); if (!box) return; IDX = 0;
   if (window.MQPHYS && STAGE === null) STAGE = window.MQPHYS() || false;
   if (!STAGE) { if (window.MQPHYS || window.MQPHYS_FAIL) box.innerHTML += `<p class="none">${esc(u('no3d'))}</p>`; else window.MQPHYS_PENDING = true; caption(0); return; }
-  STAGE.mount(box, TP().sc); setSpd(SPD); setPlay(ST.play);
+  STAGE.mount(box, TP().sc); setSpd(SPD); setPlay(ST.play); strip();
 }
 function onStep(i, n) { IDX = i; caption(i); }
+// owner 2026-12-29 (reference videos): the lectures of the course in a strip under the experiment; a lecture already opened shows a
+// small picture of its apparatus (kept in this browser), the others their icon
+const thumbKey = k => 'matqalqon-pth-' + CUR().id + '.' + (k + 1);
+function strip() {
+  const S = $('lstr'); if (!S) return; const c = CUR();
+  S.innerHTML = `<span class="lh">${esc(u('lect'))} · ${esc(tx(c.t).split(':')[0])}</span><button class="la" data-ls="-1" aria-label="${esc(u('prev'))}">‹</button><div class="lr">${c.topics.map((t, k) => { let im = null; try { im = localStorage.getItem(thumbKey(k)); } catch (e) {}
+    return `<button class="lc${k === ST.k ? ' on' : ''}${im ? ' seen' : ''}" data-lk="${k}">${im ? `<img src="${im}" alt="">` : `<i class="li">${t.ic}</i>`}<span>${k + 1}. ${esc(tx(t.t))}</span></button>`; }).join('')}</div><button class="la nx" data-ls="1" aria-label="${esc(u('next'))}">›</button>`;
+  const on = S.querySelector('.lc.on'), r = S.querySelector('.lr'); if (on && r) r.scrollLeft = on.offsetLeft - r.offsetLeft - (r.clientWidth - on.offsetWidth) / 2;
+  const id = thumbKey(ST.k); clearTimeout(strip.t); strip.t = setTimeout(() => { if (thumbKey(ST.k) !== id || !STAGE || !STAGE.thumb) return; const d = STAGE.thumb(); if (!d) return; try { localStorage.setItem(id, d); } catch (e) {}
+    const b = S.querySelector('.lc.on'); if (b && !b.querySelector('img')) { b.querySelector('.li').outerHTML = `<img src="${d}" alt="">`; b.classList.add('seen'); } }, 3600);
+}
 function goG(i) { const n = steps().length; i = Math.max(0, Math.min(n - 1, i)); if (STAGE) STAGE.go(i); else { IDX = i; caption(i); } }
 function stopPlay() { clearTimeout(PT); }
 // the speed (reference videos: "Speed: 2× slower"): 1, ½, ¼ of normal; the apparatus and the autoplay slow down, the camera does not
@@ -333,11 +389,13 @@ function openM(m, plus) {
   renderHead(); renderPanes();
 }
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-st],[data-dot],[data-qi],[data-again],[data-ex],[data-flap],.sp,.sx,.bk,.fw,.pp,.spd,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;
+  const t = e.target.closest('[data-lk],[data-ls],[data-c],[data-k],[data-m],[data-plus],[data-x],[data-toc],[data-st],[data-dot],[data-qi],[data-again],[data-ex],[data-flap],.sp,.sx,.bk,.fw,.pp,.spd,#tog'); if (!t || t.classList.contains('pane')) return; const d = t.dataset;
   if (d.qi !== undefined) { answer(+d.qi, +d.qa); return; }
   if (d.again) { delete QA[CUR().id + ST.k]; renderPanes(); return; }
   if (d.ex !== undefined) { const k = CUR().id + ST.k + ':' + d.ex; ST.ex[k] = !ST.ex[k]; const q = t.closest('.exq'); q.classList.toggle('open', !!ST.ex[k]); t.textContent = u(ST.ex[k] ? 'hide' : 'show'); return; }
   if (d.flap) { if (STAGE) STAGE.flap(); return; }
+  if (d.lk !== undefined) { go(ST.c, +d.lk, true); return; }
+  if (d.ls !== undefined) { const k = ST.k + +d.ls; if (k >= 0 && k < CUR().topics.length) go(ST.c, k, true); return; }
   if (d.st !== undefined) { setPlay(false); goG(+d.st); return; }
   if (d.dot !== undefined) { setPlay(false); goG(+d.dot); return; }
   if (t.classList.contains('bk')) { setPlay(false); goG(IDX - 1); return; }
