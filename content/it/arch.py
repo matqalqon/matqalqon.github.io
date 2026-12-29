@@ -5,10 +5,12 @@ Each lesson is one 80-minute class (content/it/base.py); levels rise gently from
 sd2.py); chapters 3-9 (data and storage, communication, reliability, architecture, security, shipping, whole systems) follow."""
 from content.it.sd1 import D1, D2, D3, D4, C033, DTS
 from content.it.sd2 import D5, D6, D7, D8
+from content.it.sd3 import D9, D10, D11
 
 ID = 'arch'
 TITLE = ('Tizimlar dizayni', 'Проектирование систем', 'System design')
 SHORT = ('tizimlar dizayni', 'проектирование систем', 'system design')
 MODS = [dict(t=("Asoslar", 'Основы', 'Foundations'), c='#e3a22b', lessons=[D1, D2, D3]),
-        dict(t=("Kengayish", 'Масштабирование', 'Scaling'), c='#7fa6ea', lessons=[D4, D5, D6, D7, D8])]
+        dict(t=("Kengayish", 'Масштабирование', 'Scaling'), c='#7fa6ea', lessons=[D4, D5, D6, D7, D8]),
+        dict(t=("Ma'lumot va saqlash", 'Данные и хранение', 'Data and storage'), c='#b48ae8', lessons=[D9, D10, D11])]
 SRC = [C033, DTS]
