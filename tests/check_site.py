@@ -1204,6 +1204,62 @@ async def picture_motion(b):
         await pg.close()
     print('picture motion: physics and history theory pictures')
 
+async def encyclopedia(b):
+    # the encyclopedia (dist/encyclopedia.html; owner, 2026-12-29: one book per subject, the topics inside): every subject's volume
+    # opens, pages turn (click, keys, a jump riffles), the thumb tabs go to their part, the page's link opens its topic, three languages,
+    # the home page links to it, a phone fits it, no page errors
+    pg = await b.new_page(viewport={'width': 1280, 'height': 900}); await pg.route('**/*', route)
+    for subj, want in (('math', 'math'), ('phys', 'phys'), ('comp', 'it')):
+        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % subj)
+        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1200)
+        h = await pg.get_attribute('#homeEnc', 'href') if await pg.locator('#homeEnc').count() else None
+        check(f'home ({subj}): the encyclopedia tile opens its volume', h == 'encyclopedia.html#' + want, str(h))
+    await pg.close()
+    for lang in ('uz', 'ru', 'en'):
+        pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+        await pg.add_init_script("localStorage.setItem('matqalqon-lang','%s')" % lang)
+        await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#math'); await pg.wait_for_function('window.ENCYX && ENCYX.state().open >= 1', timeout=60000)
+        st = await pg.evaluate('ENCYX.state()')
+        check(f'encyclopedia ({lang}): the maths volume opens on its contents, a tab per part', st['subj'] == 'math' and st['spread'] == 0 and st['n'] == 33 and st['tabs'] == 7, str(st))
+        t = await pg.inner_text('#info'); check(f'encyclopedia ({lang}): the title column names the subject', {'uz': 'Matematika', 'ru': 'Математика', 'en': 'Mathematics'}[lang] in t, t[:80])
+        if lang == 'uz':
+            x, y = await pg.evaluate("ENCYX.screen('right')"); await pg.mouse.click(x, y)
+            await pg.wait_for_function('ENCYX.state().flips > 0', timeout=3000); await pg.wait_for_function('ENCYX.state().flips == 0 && ENCYX.state().spread == 1', timeout=8000)
+            check('encyclopedia: a click on the right page turns it (spread 1: topic 1.1)', True)
+            await pg.keyboard.press('ArrowRight'); await pg.wait_for_function('ENCYX.state().spread == 2 && ENCYX.state().flips == 0', timeout=8000)
+            await pg.keyboard.press('ArrowLeft'); await pg.wait_for_function('ENCYX.state().spread == 1 && ENCYX.state().flips == 0', timeout=8000)
+            check('encyclopedia: the arrow keys turn pages both ways', True)
+            await pg.evaluate('ENCYX.turnTo(20)'); await pg.wait_for_timeout(150); n = (await pg.evaluate('ENCYX.state()'))['flips']
+            await pg.wait_for_function('ENCYX.state().spread == 20 && ENCYX.state().flips == 0', timeout=8000)
+            check('encyclopedia: a jump riffles several leaves past', n > 2, str(n))
+            x, y = await pg.evaluate('ENCYX.screen(3)'); await pg.mouse.click(x, y)
+            await pg.wait_for_function('ENCYX.state().flips == 0 && ENCYX.state().spread != 20', timeout=8000)
+            k = await pg.evaluate('ENCYX.S.books[ENCYX.state().spread - 1].course.k'); check('encyclopedia: a thumb tab turns to the first topic of its part', k == 3, str(k))
+            href = await pg.evaluate('ENCYX.S.books[ENCYX.state().spread - 1].h')
+            x, y = await pg.evaluate("ENCYX.screen('go')"); await pg.mouse.move(x, y); await pg.wait_for_timeout(300)
+            async with pg.expect_navigation(timeout=8000): await pg.mouse.click(x, y)
+            check('encyclopedia: "Open the topic" on the page opens its topic', pg.url.endswith(href) and href.startswith('index.html#'), pg.url + ' ' + href)
+            for sid, page_ in (('bio', 'biology.html#'), ('hist', 'history.html#'), ('phys', 'physics.html#'), ('it', '.html#')):
+                await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#' + sid)   # the same page: the address change swaps the volume
+                await pg.wait_for_function("window.ENCYX && ENCYX.state().subj == '%s' && ENCYX.state().open >= 1" % sid, timeout=60000)
+                st = await pg.evaluate('[ENCYX.state(), ENCYX.S.books.every(b => b.h.includes("' + page_ + '") && b.t.uz && b.t.ru && b.t.en && b.p.uz)]')
+                check(f'encyclopedia: the {sid} volume opens, every topic has its link and its text in three languages', st[0]['subj'] == sid and st[0]['n'] > 10 and st[1], str(st[0]))
+            await pg.evaluate("ENCYX.switchTo('math')"); await pg.wait_for_function("ENCYX.state().subj == 'math' && ENCYX.state().open >= 1", timeout=15000)
+            check('encyclopedia: switching subject closes one volume and opens the other', True)
+            await pg.click('#modes [data-m=list]'); await pg.wait_for_timeout(300)
+            rows = await pg.locator('#list .row').count(); check('encyclopedia: All topics lists every topic', rows == 32, str(rows))
+            await pg.locator('#list .row').nth(5).click(); await pg.wait_for_function('ENCYX.state().spread == 6 && ENCYX.state().flips == 0', timeout=8000)
+            check('encyclopedia: a row of the list turns to its topic', True)
+        check(f'encyclopedia ({lang}): no page errors', not errs, str(errs[:3]))
+        await pg.close()
+    pg = await b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=1, is_mobile=True, has_touch=True); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#bio'); await pg.wait_for_function('window.ENCYX && ENCYX.state().open >= 1', timeout=60000)
+    sw = await pg.evaluate('document.documentElement.scrollWidth'); check('encyclopedia (phone): nothing wider than the screen', sw <= 391, str(sw))
+    check('encyclopedia (phone): no page errors', not errs, str(errs[:3]))
+    await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -1237,6 +1293,7 @@ async def main():
             await picture_motion(b)
             await touch_board(b)
             await it_courses(b)
+            await encyclopedia(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

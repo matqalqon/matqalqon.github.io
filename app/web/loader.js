@@ -30,6 +30,7 @@
     pc: ['Kompyuter qismlari yuklanmoqda', 'Загрузка деталей компьютера', 'Loading the computer parts'],
     arch: ['Tizimlar dizayni yuklanmoqda', 'Загрузка курса «Проектирование систем»', 'Loading system design'],
     sec: ['Kiberxavfsizlik yuklanmoqda', 'Загрузка кибербезопасности', 'Loading cybersecurity'],
+    ency: ['Ensiklopediya ochilmoqda', 'Открываем энциклопедию', 'Opening the encyclopedia'],
     acct: ['Yuklanmoqda', 'Загрузка', 'Loading']
   };
   var K = '#2b2f36', S = 'stroke="' + K + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
@@ -104,6 +105,12 @@
       + srv(164, 44, 0) + srv(164, 90, 1) + srv(164, 136, 2)
       + '<g transform="translate(214 90)"><ellipse cy="-14" rx="14" ry="5" fill="#b9a3e3" ' + S + '/><path d="M-14 -14V12A14 5 0 0 0 14 12V-14" fill="#b9a3e3" ' + S + '/><path d="M-14 0A14 5 0 0 0 14 0" fill="none" stroke="' + K + '" stroke-width="2"/></g>'
       + pkt('M44 90H98L164 44L214 90', 0) + pkt('M44 90H98H164H214', 1) + pkt('M44 90H98L164 136L214 90', 2),
+    ency: '<path d="M30 140L120 128L210 140V150L120 138L30 150Z" fill="#1e3f7a" ' + S + '/>'   // the encyclopedia: an open volume, leaves turning, a seal spinning up from the page
+      + '<path d="M36 136L120 124V60L36 72Z" fill="#fbf6ea" ' + S + '/><path d="M204 136L120 124V60L204 72Z" fill="#fbf6ea" ' + S + '/>'
+      + '<g fill="#cfc6b2"><rect x="138" y="80" width="50" height="4" transform="skewY(8)"/><rect x="138" y="90" width="44" height="4" transform="skewY(8)"/><rect x="138" y="100" width="48" height="4" transform="skewY(8)"/></g>'
+      + '<path class="mql-leaf" d="M120 124L204 136V72L120 60Z" fill="#f3ecdc" ' + S + '/><path class="mql-leaf b" d="M120 124L204 136V72L120 60Z" fill="#efe6d2" ' + S + '/>'
+      + '<g class="mql-seal"><circle cx="78" cy="54" r="22" fill="#1d1d22" stroke="#e7c873" stroke-width="3"/><circle cx="78" cy="54" r="14" fill="none" stroke="#3a3a42"/><circle cx="78" cy="54" r="8" fill="#b3263e"/><circle cx="78" cy="54" r="2" fill="#e9e3d6"/></g>'
+      + '<g fill="#e7c873" font-family="Georgia,serif" font-size="14"><text class="mql-gl" x="150" y="40">∫</text><text class="mql-gl b" x="176" y="50">π</text><text class="mql-gl c" x="200" y="36">Σ</text></g>',
     sec: '<g class="mql-shield"><path d="M150 26L196 40V84C196 116 176 136 150 148C124 136 104 116 104 84V40Z" fill="#2f9e62" ' + S + '/><path d="M150 38L184 48V84C184 108 170 124 150 134C130 124 116 108 116 84V48Z" fill="#3fbf7a" opacity=".6"/></g>'
       + '<g transform="translate(150 92)"><path class="mql-shk" d="M-12 -6V-16A12 12 0 0 1 12 -16V-6" fill="none" stroke="' + K + '" stroke-width="5" stroke-linecap="round"/><rect x="-17" y="-6" width="34" height="28" rx="4" fill="#f6c343" ' + S + '/><circle cy="5" r="4" fill="' + K + '"/><path d="M0 5V13" stroke="' + K + '" stroke-width="3"/></g>'
       + atk(0) + atk(.8) + atk(1.6) + okp(.4) + okp(1.2) + okp(2)
@@ -167,6 +174,8 @@
     + '.mql-spin{transform-box:view-box;animation:mqlTurn .7s linear infinite}.mql-spin.c{transform-origin:116px 58px}'
     + '.mql-rgb{animation:mqlHue 2.4s linear infinite}.mql-data{animation:mqlData 1.6s linear infinite}.mql-led{animation:mqlLed 6s linear infinite}'
     + '.mql-srv{animation:mqlSrv 1.5s ease-in-out infinite}.mql-shk{animation:mqlShk 3s ease-in-out infinite}.mql-shield{transform-origin:50% 50%;animation:mqlBeat 2.4s ease-in-out infinite}'
+    + '.mql-leaf{transform-origin:120px 92px;animation:mqlLeaf 2.2s cubic-bezier(.5,0,.4,1) infinite}.mql-leaf.b{animation-delay:1.1s}.mql-seal{transform-origin:78px 54px;animation:mqlSeal 3s ease-in-out infinite}.mql-gl{animation:mqlGl 3s linear infinite;opacity:0}.mql-gl.b{animation-delay:1s}.mql-gl.c{animation-delay:2s}'
+    + '@keyframes mqlLeaf{0%{transform:scaleX(1)}55%,100%{transform:scaleX(-1)}}@keyframes mqlSeal{0%,100%{transform:translateY(4px) rotate(0)}50%{transform:translateY(-6px) rotate(180deg)}}@keyframes mqlGl{0%{opacity:0;transform:translateY(10px)}30%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}'
     + '.mql-cap{animation:mqlBob 1.6s ease-in-out infinite alternate}'
     + '.mql-ink{stroke-dasharray:100;animation:mqlInk 4s linear infinite}.mql-tick{stroke-dasharray:100;animation:mqlTick 4s ease-out infinite}'
     + '.mql-pen{animation:mqlPen 4s linear infinite}'
@@ -218,7 +227,7 @@
   function mount(host, kind, o) { if (!host) return; css(); host.innerHTML = html(kind, o && o.dark); }
   function set(f, host) { var b = (host || document).querySelectorAll('.mql .mqlbar'), i; for (i = 0; i < b.length; i++) { b[i].className = 'mqlbar set'; b[i].firstChild.style.width = Math.max(4, Math.min(100, f * 100)) + '%'; } }
   var page = (location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
-  var KIND = { index: 'maths', physics: 'physics', history: 'history', biology: 'biology', dental: 'dental', cells: 'cells', arch: 'arch', security: 'sec', login: 'acct', admin: 'acct', homework: 'acct', settings: 'acct' }[page];
+  var KIND = { index: 'maths', physics: 'physics', history: 'history', biology: 'biology', dental: 'dental', cells: 'cells', arch: 'arch', security: 'sec', encyclopedia: 'ency', login: 'acct', admin: 'acct', homework: 'acct', settings: 'acct' }[page];
   var over = null, held = false, gone = false;
   function done() { if (gone || !over) return; gone = true; over.className = 'out'; setTimeout(function () { if (over && over.parentNode) over.parentNode.removeChild(over); }, 400); }
   if (KIND) { css(); over = document.createElement('div'); over.id = 'mqLoad'; over.innerHTML = html(KIND);

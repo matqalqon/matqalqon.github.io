@@ -417,6 +417,60 @@ for name in ('index.html', 'admin.html', 'settings.html'):
         w = open(f).read(); open(f, 'w').write(w.replace('/*SUBJC*/null', json.dumps(subjc, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
 print('subjects catalogue:', {k: sum(len(c['topics']) for c in v) for k, v in subjc.items()})
 
+# the 3D encyclopedia (app/encyclopedia/, owner 2026-12-29): one volume per subject, every topic a spread inside it; a topic is
+# its title, its course, the first sentences of its "why" and the page that teaches it
+import re as _re
+_TEXM = [(r'\tfrac12', '½'), (r'\approx', '≈'), (r'\ln', 'ln'), (r'\pi', 'π'), (r'\sin', 'sin'), ('^2', '²'), ('^n', 'ⁿ'), ('^x', 'ˣ'), ("''", '″')]
+def _plain(v):
+    v = v or ''
+    def m(x):
+        x = x.group(1)
+        for a, b in _TEXM: x = x.replace(a, b)
+        return x.replace('\\', '').replace('{', '').replace('}', '')
+    v = _re.sub(r'\$([^$]+)\$', m, v)
+    return _re.sub(r'\*\*|__|`', '', _re.sub(r'<[^>]+>', '', v)).strip()
+def _short(v, n):   # the first whole sentences that fit in n characters
+    v = _plain(v); out = ''
+    for sn in _re.split(r'(?<=[.!?…])\s+', v):
+        if out and len(out) + len(sn) + 1 > n: break
+        out = (out + ' ' + sn).strip()
+    return out if len(out) <= n + 40 else out[:n].rsplit(' ', 1)[0] + '…'
+def _txt(d, n): d = d if isinstance(d, dict) else {}; return {l: _short(d.get(l, ''), n) for l in L3}
+def _book(id, t, c, why, ic, href, sub=None):
+    return dict(id=id, t=t, c=c, ic=ic, h=href, s=_txt(why, 230), p=_txt(why, 620), **({'u': sub} if sub else {}))
+_ROM = {1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII'}
+_CHIC = {1: 'ℂ', 2: 'ƒ′', 3: '∫', 4: '∬', 5: 'Σ', 6: 'dy', 7: '∂'}
+ency = [dict(id='math', ic='∫', t=ml(('Matematika', 'Математика', 'Mathematics')),
+             courses=[dict(id='ch%d' % ch, ic=_ROM[ch], t=chs[ch] if isinstance(chs, dict) else chs[ch - 1]) for ch in sorted({x['ch'] for x in out})],
+             books=[_book(x['id'], x['t'], 'ch%d' % x['ch'], x['why'], _CHIC.get(x['ch'], '∫'), 'index.html#' + x['id'], x.get('sub')) for x in out]),
+        dict(id='bio', ic='🧬', t=ml(('Biologiya', 'Биология', 'Biology')),
+             courses=[dict(id=c['id'], ic=c['ic'], t=c['t']) for c in biol['courses']],
+             books=[_book('%s.%d' % (c['id'], k + 1), x['t'], c['id'], x['why'], c['ic'], 'biology.html#%s.%d' % (c['id'], k + 1)) for c in biol['courses'] for k, x in enumerate(c['topics'])]),
+        dict(id='hist', ic='🏛️', t=ml(('Tarix', 'История', 'History')),
+             courses=[dict(id=c['id'], ic=c['ic'], t=c['t']) for c in hist['courses']],
+             books=[_book('%s.%d' % (c['id'], k + 1), x['t'], c['id'], x['why'], x.get('ic') or c['ic'], 'history.html#%s.%d' % (c['id'], k + 1)) for c in hist['courses'] for k, x in enumerate(c['topics'])]),
+        dict(id='phys', ic='⚛️', t=ml(('Fizika', 'Физика', 'Physics')),
+             courses=[dict(id=c['id'], ic=c['ic'], t=c['t']) for c in phys['courses']],
+             books=[_book('%s.%d' % (c['id'], k + 1), x['t'], c['id'], x['why'], x.get('ic') or c['ic'], 'physics.html#%s.%d' % (c['id'], k + 1)) for c in phys['courses'] for k, x in enumerate(c['topics'])])]
+_itc, _itb = [], []
+for _mod, _page, _ic in (('arch', 'arch.html', '🧩'), ('sec', 'security.html', '🛡️')):
+    _IT = importlib.import_module('content.it.' + _mod)
+    _itc.append(dict(id=_mod, ic=_ic, t=_ij(_IT.TITLE)))
+    for _m in _IT.MODS:
+        for _l in _m['lessons']:
+            _sub = _ij(_l['sub']); _itb.append(_book(_l['id'], _ij(_l['t']), _mod, _sub, _ic, _page + '#' + _l['id']))
+ency.append(dict(id='it', ic='🖥️', t=ml(('Axborot texnologiyalari', 'Информационные технологии', 'Information technology')), courses=_itc, books=_itb))
+for _s in ency:   # every book and course in three languages, and no empty "why"
+    for _b in _s['books']:
+        assert all(_b['t'].get(l) and _b['s'].get(l) for l in L3), ('encyclopedia: missing text', _s['id'], _b['id'])
+w = open(os.path.join(APP, 'encyclopedia', 'encyclopedia.html')).read()
+w = (w.replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/'))
+      .replace('/*ENCYJS*/', open(os.path.join(APP, 'encyclopedia', 'ency.js')).read().replace('</', '<\\/'))
+      .replace('/*ENCY*/null', json.dumps(ency, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')))
+w = w.replace('</title>', '</title>\n' + icon, 1)
+open(os.path.join(DIST, 'encyclopedia.html'), 'w').write(w)
+print('built encyclopedia.html', len(w), {s['id']: len(s['books']) for s in ency})
+
 # the old-browser guard (app/web/guard.js), inline at the top of every page: a browser that cannot run the pages' modules
 # shows a bar that says so, instead of a page whose buttons look dead (classroom touch boards, 2026-12-22)
 guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('</', '<\\/') + '</script>'
