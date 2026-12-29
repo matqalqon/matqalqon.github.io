@@ -1310,6 +1310,25 @@ async def clear_and_still(b):
     await pg.evaluate(DRAWS); await pg.mouse.move(2, 2); n = await quiet(pg)
     check('encyclopedia: an open volume at rest is not redrawn', n == 0, str(n)); await pg.close()
 
+async def turn_steady(b):
+    # owner's video, 2026-12-29 (MAT-21): turning a model over the top again and again moved the point the view turns about,
+    # until the model left the picture and could no longer be turned. Drag the real root system over the top four times: the
+    # point looked at must stay where it was
+    pg = await b.new_page(viewport={'width': 1366, 'height': 800}); await pg.route('**/*', route)
+    await pg.goto(BIOLOGY_URL + '#bot1.5', wait_until='domcontentloaded'); await pg.wait_for_function('window.BIOX', timeout=90000)
+    await pg.click('#missions [data-m="dr"]')
+    await pg.wait_for_function("window.MQDRAW && MQDRAW.plant && MQDRAW.plant.cur.startsWith('real:')", timeout=120000); await pg.wait_for_timeout(2500)
+    T = "(() => { const e = MQNAV.views.find(v => v.ctl.domElement === MQDRAW.plant.canvas); return e.ctl.target.toArray(); })()"
+    t0 = await pg.evaluate(T); x, y = await pg.evaluate("(() => { const r = MQDRAW.plant.canvas.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+    for _ in range(4):
+        await pg.mouse.move(x, y); await pg.mouse.down()
+        for k in range(30): await pg.mouse.move(x + k * 4, y - k * 9); await pg.wait_for_timeout(16)
+        await pg.mouse.up(); await pg.wait_for_timeout(400)
+    t1 = await pg.evaluate(T)
+    check('3D views: turning a model over the top again and again keeps the point it turns about (no jump, MAT-21)', max(abs(a - c) for a, c in zip(t0, t1)) < 1e-3, f'{t0} -> {t1}')
+    await pg.close()
+
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -1338,6 +1357,7 @@ async def main():
             await dental(b)
             await cells(b)
             await biology(b)
+            await turn_steady(b)
             await history(b)
             await physics(b)
             await picture_motion(b)
