@@ -1127,7 +1127,7 @@ async def it_courses(b):
     ency = open(ROOT + '/dist/encyclopedia.html').read()
     check('encyclopedia: the IT volume opens Computer literacy, System architecture and Cybersecurity', all(h in ency for h in ('"h":"pc.html#learn"', '"h":"arch.html#', '"h":"security.html#')))
     await pg.close()
-    for page, n in (('arch.html', 14), ('security.html', 12)):
+    for page, n in (('arch.html', 14), ('security.html', 16)):
         for lang in ('uz', 'ru', 'en'):
             pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
