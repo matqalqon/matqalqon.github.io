@@ -1297,6 +1297,7 @@ async def clear_and_still(b):
         for c, k, i in steps:
             await pg.evaluate(f"{X}.go({c}, {k}, true); {X}.openM('dr')"); await pg.wait_for_function(f"{X}.stage && {X}.stage.n > {i}", timeout=60000)
             await pg.evaluate(f"{X}.stage.go({i}, 0)"); await pg.wait_for_timeout(2400)
+            await pg.evaluate(DRAWS); await pg.mouse.move(2, 2); await quiet(pg)   # measured once the step has settled: on a slow runner a label can still be moving at 2.4 s
             o = await pg.evaluate(OVER, sel)
             if o: bad.append(f'{c + 1}.{k + 1}/{i + 1}: {o}')
         check(f'{page}: the steps that were crowded have no label over another (the camera turns, labels make room)', not bad, str(bad))

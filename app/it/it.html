@@ -34,6 +34,7 @@ a{color:inherit}
 #langs{display:flex;border:1px solid var(--ln);border-radius:9px;overflow:hidden}
 #langs button{border:0;background:none;padding:5px 9px;font:600 12px var(--mono)}
 #langs button.on{background:var(--ink);color:#fff}
+#themeB{border:1px solid var(--ln);background:none;border-radius:9px;padding:4px 10px;font-size:15px;line-height:1.2}
 #homeB{border:1px solid var(--ln);background:none;border-radius:9px;padding:5px 10px;font:600 12px var(--mono);text-decoration:none}
 #menuB{display:none;border:1px solid var(--ln);background:none;border-radius:9px;padding:4px 10px;font-size:16px}
 /* body grid */
@@ -107,8 +108,8 @@ a{color:inherit}
 #steps{border:1px solid var(--ln);background:var(--card);border-radius:12px;padding:8px 14px 10px}
 #steps .hd{display:flex;justify-content:space-between;font:700 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 #tl{position:relative;display:flex;justify-content:space-between;margin-top:8px;gap:4px}
-#tl::before{content:'';position:absolute;left:12px;right:12px;top:10px;height:2px;background:var(--ln2)}
-#tl .fill{position:absolute;left:12px;top:10px;height:2px;background:var(--acc);transition:width .4s}
+#tl::before{content:'';position:absolute;left:var(--d0,12px);right:var(--d0,12px);top:10px;height:2px;background:var(--ln2)}
+#tl .fill{position:absolute;left:var(--d0,12px);top:10px;height:2px;background:var(--acc);transition:width .4s}
 #tl button{all:unset;cursor:pointer;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;min-width:0}
 #tl button i{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid #c9c5ba;font:700 10px/16px var(--mono);font-style:normal;text-align:center;color:#6b6d70}
 #tl button.dn i{border-color:var(--acc);color:var(--acc)}
@@ -231,6 +232,37 @@ body.rd #read{display:block}body.rd #mid,body.rd #side{display:none}
 @media (max-width:960px) and (orientation:landscape) and (max-height:520px){#stage{height:78vh}}
 @media (max-width:960px){#fig{left:16px;top:14px;max-width:62%}#fig b{font-size:13px}#vc{right:16px;top:14px}}
 @media (max-width:560px){#brand b{display:none}#top{gap:8px;padding:0 10px}#tabs button{padding:6px 8px}#head h1{font-size:17px}}
+
+/* dark mode (owner 2026-12-29, MAT-18): its own palette, chosen colour by colour: deep slate panels, a darker stage, light text,
+   the same green accent a little brighter; every light colour above has its dark one here */
+html.dark{--bg:#0d1116;--card:#161b22;--ink:#e6eaf0;--mut:#8f99a6;--ln:#29313b;--ln2:#20272f;--acc:#22b97f;--accl:#123127;--acc2:#7ae3b4;
+  --req:#5b95f0;--res:#3fc47e;--atk:#ef6a62;--enc:#e0b33a;--hs:#9aa1ab;--dat:#a07ef0;color-scheme:dark}
+html.dark #tabs{background:#0f141a}html.dark #tabs button{color:var(--mut)}html.dark #tabs button.on{background:var(--acc);color:#06140d}html.dark #tabs button:hover:not(.on){background:#1d242d}
+html.dark #langs button.on{background:var(--ink);color:#0d1116}
+html.dark .mod>button:hover,html.dark .mod li button:hover{background:#1d242d}html.dark .mod li button{color:#c9d0d9}
+html.dark .mod li button.on{box-shadow:inset 0 0 0 1px #24624a}html.dark .mod li .dt{border-color:#4a5562}
+html.dark .lv1{color:#6fdca8;border-color:#24624a;background:#102a20}html.dark .lv2{color:#ecc35c;border-color:#5c4a1c;background:#2a220f}html.dark .lv3{color:#f08f7a;border-color:#5e2f26;background:#2b1612}
+html.dark .chip{background:#1b2129}html.dark .chip.tot{background:#10261e;border-color:var(--acc)}html.dark .chip.fl{box-shadow:0 0 0 3px #1d4a38}
+html.dark #ctl button{background:#1b2129}html.dark #ctl button:hover{background:#232b35}
+html.dark #stage{background:#0f1318}html.dark #stage .cn{border-color:#4d5764}
+html.dark #fig,html.dark #legend,html.dark #azel{background:rgba(22,27,34,.92)}html.dark #legend{color:#b5bdc8}
+html.dark #vc{background:#1b2129;box-shadow:0 4px 14px rgba(0,0,0,.4)}html.dark #vc button{color:#d4dae2}html.dark #vc button:hover{background:#262e38}
+html.dark .lb{background:#1b2129;border-color:#323b46;color:var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.45)}html.dark .lb.nm em{color:#06140d}
+html.dark .lb.nm.hi{box-shadow:0 0 0 2px #1d4a38,0 6px 18px rgba(0,0,0,.45)}html.dark .lb.ed{color:#c9d0d9}html.dark .lb.bg i{background:#2c343e}html.dark .lb.x{border-color:#6b2f29}
+html.dark #lead path{stroke:#aab3bf}
+html.dark #note{background:#1b2129;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+html.dark #tip{background:rgba(27,33,41,.97);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+html.dark #tl button i{border-color:#46505c;color:#9aa4b1}html.dark #tl button span{color:#8f99a6}html.dark #tl button.on i{box-shadow:0 0 0 4px #1d4a38;color:#06140d}
+html.dark #card .tg{border-color:#24624a}html.dark #card .tx{color:#d2d8e0}html.dark #card .tx code,html.dark .kw{background:#232a33}
+html.dark #card .gk{background:#10221c;border-color:#1f4a3a}html.dark #card .gk .ic{background:#161b22;border-color:#1f4a3a}html.dark #card .wc li{color:#c9d0d9}
+html.dark #nav button.nx{color:#06140d}
+html.dark #learn label{color:#c9d0d9}html.dark #learn label i{border-color:#4a5562}
+html.dark .fx .wh,html.dark .qz .why{color:#c9d0d9}html.dark .ex button{background:#1b2129}
+html.dark .qz .o button{background:#1b2129}html.dark .qz .o button:hover:not(:disabled){background:#232b35}
+html.dark .qz .o button.ok{background:#10291f;border-color:#2c7a57}html.dark .qz .o button.no{background:#2b1513;border-color:#7a352e}
+html.dark #score{color:#0d1116}html.dark .plan div:nth-child(odd){background:#1b2129}html.dark .task{background:#231d10;border-color:#5c4a1c}
+html.dark #brand svg path{stroke:#e6eaf0}html.dark #themeB,html.dark #homeB{color:var(--ink)}
+html.dark .katex{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -241,6 +273,7 @@ body.rd #read{display:block}body.rd #mid,body.rd #side{display:none}
   <nav id="tabs"></nav>
   <span id="sp"></span>
   <div id="langs"></div>
+  <button id="themeB" aria-label="dark mode">☾</button>
   <a id="homeB" href="index.html">⌂</a>
 </header>
 <div id="main">
