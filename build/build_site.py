@@ -452,6 +452,13 @@ ency = [dict(id='math', ic='∫', t=ml(('Matematika', 'Математика', 'M
         dict(id='phys', ic='⚛️', t=ml(('Fizika', 'Физика', 'Physics')),
              courses=[dict(id=c['id'], ic=c['ic'], t=c['t']) for c in phys['courses']],
              books=[_book('%s.%d' % (c['id'], k + 1), x['t'], c['id'], x['why'], x.get('ic') or c['ic'], 'physics.html#%s.%d' % (c['id'], k + 1)) for c in phys['courses'] for k, x in enumerate(c['topics'])])]
+# the biology 3D pages (owner, 2026-12-29: the home page shows the subjects only, so these open from the biology volume)
+_B3 = [('body', 'body.html', '🧠', ('Odam tanasi 3D', 'Тело человека 3D', 'The human body in 3D'), ("80 dan ortiq a'zo, shifokorlar va olimlar.", 'Более 80 органов, врачи и учёные.', 'More than 80 organs, doctors and scientists.')),
+       ('organs', 'organs.html', '🔬', ("3D a'zolar kutubxonasi", 'Библиотека органов в 3D', '3D organ library'), ("Barcha a'zolar 3D ko'rinishda: qismlari, faktlar, ichki tuzilishi (skaner).", 'Все органы в 3D: части, факты, внутреннее строение (скан).', 'Every organ in 3D: parts, facts, inner structure (scan).')),
+       ('dental', 'dental.html', '🦷', ('Stomatologiya', 'Стоматология', 'Dentistry'), ('Tishlar 3D: tuzilishi, turlari, kasalliklar, davolash, test.', 'Зубы в 3D: строение, виды, болезни, лечение, тест.', 'Teeth in 3D: structure, types, diseases, treatment, quiz.')),
+       ('cells', 'cells.html', '🧫', ('Hujayra arxitekturasi', 'Архитектура клетки', 'Cell architecture'), ("5 hujayra 3D: o'simlik, hayvon, leykotsit, neyron, DNK.", '5 клеток в 3D: растительная, животная, лейкоцит, нейрон, ДНК.', '5 cells in 3D: plant, animal, white blood cell, neuron, DNA.'))]
+ency[1]['courses'].insert(0, dict(id='b3d', ic='🧠', t=ml(("3D bo'limlar", '3D-разделы', '3D sections'))))
+ency[1]['books'][:0] = [_book('b3d-' + i, ml(t), 'b3d', ml(w), ic, h) for i, h, ic, t, w in _B3]
 _itc, _itb = [], []
 # Computer literacy (pc.html, content/computer/pc.py): its 18 lesson steps, each opening the PC builder's lesson (owner,
 # 2026-12-29: pressing Information technology opens the volume with all three courses inside)

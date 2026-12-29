@@ -723,7 +723,7 @@ function physStage(o) {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
     go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; VQ = performance.now() + 400; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
       if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } if (!FIT) { paint(i); clipG(); } },
-    speed(x) { if (x) SPD = clamp(+x, .1, 1); return SPD; },
+    speed(x) { if (x) SPD = clamp(+x, .1, 10); return SPD; },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
     // a small picture of the experiment as it is now (the lesson strip under the scene shows the lectures already opened)

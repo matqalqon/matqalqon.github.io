@@ -339,9 +339,9 @@ async def composer(b):
         await subj(k); check(f'home: the {k} card was chosen last: still no topic list below the cards', await pg.evaluate(NOLIST) == 0)
     await subj('bio')
     check('home: Biology lists no courses here (they are in its volume)', await pg.evaluate(NOLIST) == 0)
-    check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
-    check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
-          and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
+    check('home: Biology shows no page tiles here (they are in its volume)', await pg.locator('#homeBio, #homeLib, #homeDent, #homeP .sj.bio').count() == 0)
+    ency = open(ROOT + '/dist/encyclopedia.html').read()
+    check('encyclopedia: the biology volume opens the 3D body, organ library, dentistry and cells', all('"h":"%s"' % h in ency for h in ('body.html', 'organs.html', 'dental.html', 'cells.html')))
     await subj('math')
     check('home: Mathematics again: no chapter list, no biology tiles', await pg.evaluate(NOLIST) == 0 and await pg.locator('#homeP .sj.bio').count() == 0)
     async with pg.expect_navigation():
@@ -1090,8 +1090,10 @@ async def it_courses(b):
     pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
     await pg.add_init_script("localStorage.setItem('matqalqon-subj','comp')")
     await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1500)
-    hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
-    check('home: Information technology opens Computer literacy, System architecture and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
+    check('home: Information technology shows no course tiles; its card opens the IT volume', await pg.locator('#homePC, #homeArch, #homeSec').count() == 0
+          and await pg.get_attribute('#homeCT', 'href') == 'encyclopedia.html#it')
+    ency = open(ROOT + '/dist/encyclopedia.html').read()
+    check('encyclopedia: the IT volume opens Computer literacy, System architecture and Cybersecurity', all(h in ency for h in ('"h":"pc.html#learn"', '"h":"arch.html#', '"h":"security.html#')))
     await pg.close()
     for page, n in (('arch.html', 14), ('security.html', 12)):
         for lang in ('uz', 'ru', 'en'):
@@ -1246,7 +1248,8 @@ async def encyclopedia(b):
             x, y = await pg.evaluate("ENCYX.screen('go')"); await pg.mouse.move(x, y); await pg.wait_for_timeout(300)
             async with pg.expect_navigation(timeout=8000): await pg.mouse.click(x, y)
             check('encyclopedia: "Open the topic" on the page opens its topic', pg.url.endswith(href) and href.startswith('index.html#'), pg.url + ' ' + href)
-            for sid, page_ in (('bio', 'biology.html#'), ('hist', 'history.html#'), ('phys', 'physics.html#'), ('it', '.html#')):
+            for sid, page_ in (('bio', '.html'),   # biology topics and its 3D pages (body, organs, dental, cells)
+                              ('hist', 'history.html#'), ('phys', 'physics.html#'), ('it', '.html#')):
                 await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#' + sid)   # the same page: the address change swaps the volume
                 await pg.wait_for_function("window.ENCYX && ENCYX.state().subj == '%s' && ENCYX.state().open >= 1" % sid, timeout=60000)
                 st = await pg.evaluate('[ENCYX.state(), ENCYX.S.books.every(b => b.h.includes("' + page_ + '") && b.t.uz && b.t.ru && b.t.en && b.p.uz)]')
