@@ -233,7 +233,7 @@
         const pq = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(pw, 4.6), .62), new THREE.MeshStandardMaterial({ map: canvasTex(900, 120, (c, w, h) => {
           const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#d9b968'); gr.addColorStop(1, '#a8842e'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
           c.strokeStyle = '#6e531a'; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#2a1e0a'; c.textAlign = 'center'; c.font = `600 25px ${SERIF}`; wrap(c, tx(im.cap), w / 2, 48, w * .92, 30, 3); }), metalness: .5, roughness: .35 }));
-        pq.position.set(0, -ph / 2 - 1.05, .04); g.add(pq); }
+        pq.position.set(0, -ph / 2 - .5, .46); g.add(pq); }   // just under the frame, in front of the wainscot's cap (0.4 deep): at .04 it was hidden inside the panelling
       const lampG = new THREE.Group(); const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .9, 6), goldM); arm.rotation.x = PI / 2; arm.position.set(0, 0, .45); const hood = new THREE.Mesh(new THREE.CylinderGeometry(.16, .2, 2.4, 14, 1, false, 0, PI), goldM); hood.rotation.z = PI / 2; hood.position.set(0, 0, .9);
       const glowS = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .12), new THREE.MeshBasicMaterial({ color: 0xfff1c9, transparent: true, opacity: .15 })); glowS.rotation.x = PI / 2; glowS.position.set(0, -.12, .9); lampG.add(arm, hood, glowS); lampG.position.set(0, ph / 2 + .95, 0); g.add(lampG);
       const lab2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.18), new THREE.MeshStandardMaterial({ map: card(e), roughness: .8 })); lab2.position.set(pw / 2 + 1.75, -1.4, .03); g.add(lab2);
@@ -244,7 +244,7 @@
     const fill = new THREE.PointLight(0xffd9a0, 40, 30); s.add(fill);
     const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 600 }, () => [(Math.random() - .5) * W * .8, Math.random() * Hh, z0 - Math.random() * len]).flat(), 3)), new THREE.PointsMaterial({ color: 0xfff1d6, size: .05, transparent: true, opacity: .5, depthWrite: false })); s.add(dust);
     function go(i, dur = 2600) {
-      const f = F[i], cx = -f.sd * 2.2, p = new THREE.Vector3(cx, 4.6, f.z + 7.8), tg = new THREE.Vector3(f.sd * (W / 2 - .6), 4.7, f.z + .4);
+      const f = F[i], cx = -f.sd * 2.2, ly = ev[i].img ? 4.15 : 4.7, p = new THREE.Vector3(cx, ly - .1, f.z + 7.8), tg = new THREE.Vector3(f.sd * (W / 2 - .6), ly, f.z + .4);   // a picture with a plaque: aimed a little lower, so the plaque under it is in view
       camAt(p, tg, dur);
       const a = spot.position.clone(), b = new THREE.Vector3(f.sd * 2.5, Hh - .6, f.z + 2), at = spot.target.position.clone();
       tween(dur, k => { spot.position.lerpVectors(a, b, k); spot.target.position.lerpVectors(at, new THREE.Vector3(f.sd * (W / 2), 5.1, f.z), k); fill.position.set(0, 7, spot.position.z + 3); });
