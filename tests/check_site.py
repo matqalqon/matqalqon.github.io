@@ -355,6 +355,8 @@ async def composer(b):
     check('home: the Mathematics card opens the maths volume of the encyclopedia', pg.url.endswith('encyclopedia.html#math'), pg.url)
     await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
+    if await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count():   # (the reloads above start again at topic 1.1, whose chapter is open)
+        await pg.click('#homeP .chb[data-ch="2"]'); await pg.wait_for_timeout(200)
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
     await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)

@@ -507,8 +507,8 @@ function placeLabels() {
       if (!pass && segs.some(g => g.l !== o.link && segHitsRect(g.a, g.b, { x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }))) continue;
       best = r; bi = ci; break; } if (best) break; }
     const vis = nd ? nd.op > .5 : (o.link ? o.link.op > .5 : true);
-    if (!best || !vis) { o.e.style.opacity = 0; if (vis) OUT.hidden++; continue; }
-    placed.push(best); OUT.rects.push({ r: best, o }); o.e.style.opacity = 1; o.e.style.transform = `translate(${Math.round(best.x)}px,${Math.round(best.y)}px)`;
+    if (!best || !vis) { o.e.style.transition = 'none'; o.e.style.opacity = 0; if (vis) OUT.hidden++; continue; }   // gone at once: a label fading out where another is placed would cover it
+    placed.push(best); OUT.rects.push({ r: best, o }); o.e.style.transition = ''; o.e.style.opacity = 1; o.e.style.transform = `translate(${Math.round(best.x)}px,${Math.round(best.y)}px)`;
     // a name that had to move away from right under its part gets a thin leader line to it, so it is never read as another part's
     if (o.kind === 'nm' && bi > 1) { const ax = p.x, ay = p.y + rw * .3; const lx = Math.max(best.x, Math.min(ax, best.x + w)), ly = Math.max(best.y, Math.min(ay, best.y + h)); leads.push(`M${ax.toFixed(1)} ${ay.toFixed(1)}L${lx.toFixed(1)} ${ly.toFixed(1)}`); OUT.leads++; }
   }
