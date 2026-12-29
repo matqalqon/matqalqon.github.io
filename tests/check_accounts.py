@@ -363,7 +363,9 @@ async def main():
         code = (await pg.inner_text('#cval')).strip()
         check('board: a code is made once and shown (XXXX-XXXX, no look-alikes)', len(code) == 9 and code[4] == '-' and not any(ch in code for ch in '01IO') and 'setpw' in (await mock())['calls'], code)
         await pg.screenshot(path=ROOT + '/.shots/board-code.png')
-        await pg.click('#so'); await pg.wait_for_timeout(400)
+        await pg.click('#so')
+        try: await pg.wait_for_selector('#so', state='detached', timeout=10000)   # the sign-out is async: open the home page only once it is done
+        except Exception: pass
         await pg.evaluate("sessionStorage.removeItem('matqalqon-welcome')")   # a new day on the board: the welcome card again
         await pg.goto(BASE + 'index.html#1.1')
         try: await pg.wait_for_selector('#welB', timeout=20000)   # the maths page is 1.3 MB: on a slow runner 1.5 s was not always enough
