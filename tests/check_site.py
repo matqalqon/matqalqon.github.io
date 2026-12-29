@@ -1090,19 +1090,26 @@ async def pc_builder(b):
     await pg.goto(PC_URL); await pg.wait_for_function("document.getElementById('load').style.display === 'none'", timeout=120000); await pg.wait_for_timeout(800)
     st = await pg.evaluate("[MQPCX.S.mode, MQPCX.S.step, [...document.querySelectorAll('#modes button')].map(b => b.dataset.m)]")
     check('pc: the page opens on Dars at step 01; the modes are Dars, Repair, Test', st[0] == 'learn' and st[1] == 0 and st[2] == ['learn', 'fix', 'test'], st)
-    await pg.click('#modes [data-m="fix"]'); await pg.wait_for_timeout(2500)
+    await pg.click('#modes [data-m="fix"]')
+    # the POST log is written line by line; a slow runner needs longer than a fast one, so wait for the line itself
+    try: await pg.wait_for_function("MQPCX.S.log.some(l => /ERROR/.test(l[0]))", timeout=30000)
+    except Exception: pass
     log = await pg.evaluate("MQPCX.S.log.map(l => l[0]).join(' | ')")
     check('pc repair: the built PC with a fault shows its signs in the log at power-on', 'ERROR' in log and await pg.locator('#slist .si.on').count() == 1, log[:200])
     lever = await pg.evaluate("MQPCX.ST.lever")
     await pg.evaluate("MQPCX.fixTry('click:lever')"); await pg.wait_for_timeout(300)
     check('pc repair: a part that is fine is left alone', await pg.evaluate("MQPCX.ST.lever") == lever and not await pg.evaluate("MQPCX.RP.ok"))
     for a in await pg.evaluate("MQPCX.PC.faults[MQPCX.RP.i].acts"): await pg.evaluate(f"MQPCX.fixTry({a!r})"); await pg.wait_for_timeout(700)
-    await pg.wait_for_timeout(4500)
+    try: await pg.wait_for_function("MQPCX.RP.ok && MQPCX.ST.booted", timeout=30000)
+    except Exception: pass
     check('pc repair: fixing the fault starts the computer and marks it fixed', await pg.evaluate("MQPCX.RP.ok && MQPCX.ST.booted && MQPCX.RP.fixed.size >= 1"))
     await pg.click('#modes [data-m="learn"]'); await pg.wait_for_timeout(800)
-    await pg.evaluate("MQPCX.startShow()"); await pg.wait_for_timeout(7200)
+    await pg.evaluate("MQPCX.startShow()")
+    # a scene lasts 6,5 s of the show's own clock; on a slow runner that is longer on the wall clock
+    try: await pg.wait_for_function("MQPCX.SHOW && MQPCX.SHOW.k >= 1", timeout=40000)
+    except Exception: pass
     sh = await pg.evaluate("[MQPCX.SHOW && MQPCX.SHOW.k, document.querySelector('.shcap') && document.querySelector('.shcap').textContent]")
-    check('pc: the show of how the PC works plays scene by scene with a caption', sh[0] == 1 and sh[1] and '2/' in sh[1], sh)
+    check('pc: the show of how the PC works plays scene by scene with a caption', sh[0] == 1 and sh[1] and '2/6' in sh[1], sh)
     await pg.evaluate("MQPCX.stopShow()")
     check('pc: no page errors', not errs, errs)
     await pg.close()
