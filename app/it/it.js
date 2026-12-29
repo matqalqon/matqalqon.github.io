@@ -1,4 +1,4 @@
-// The IT course engine (System design, Cybersecurity): an isometric 3D scene of the system the lesson is about, played step by
+// The IT course engine (System architecture, Cybersecurity): an isometric 3D scene of the system the lesson is about, played step by
 // step. Each step shows some parts, lights some, sends packets along links (requests, replies, attacks, encrypted data), sets the live
 // numbers above the scene and a card beside it. Every part can be hovered or clicked for what it is, what it does and why it matters.
 // Layout of the owner's reference video (2026-12-29); the data is content/it/*.py, inlined as IT by build/build_site.py.
@@ -439,13 +439,23 @@ function tickPlay(dt) {
 }
 
 // ---------- the step's scene ----------
-function stepScene(st) {
-  const L = S.L; const show = new Set(st.show || Object.keys(L.nodes)); const hi = new Set(st.hi || []); const fail = new Set(st.fail || []);
-  // a part comes onto the floor only on the step that first lights it, links to it or writes in it (owner 2026-12-29, MAT-19: "dont
-  // create this web servers if not next step is pressed"); a part that no step ever uses comes with its first step on the floor
-  const used = new Set(); L.steps.slice(0, S.k + 1).forEach(x => { (x.hi || []).forEach(k => used.add(k)); (x.e || []).forEach(e => { used.add(e[0]); used.add(e[1]); }); Object.keys(x.m || {}).forEach(k => used.add(k)); (x.fail || []).forEach(k => used.add(k)); });
-  const ever = new Set(); L.steps.forEach(x => { (x.hi || []).forEach(k => ever.add(k)); (x.e || []).forEach(e => { ever.add(e[0]); ever.add(e[1]); }); Object.keys(x.m || {}).forEach(k => ever.add(k)); (x.fail || []).forEach(k => ever.add(k)); });
+// the parts on the floor at step i of lesson L: a part comes onto the floor only on the step that first lights it, links to it or
+// writes in it (owner 2026-12-29, MAT-19: "dont create this web servers if not next step is pressed"); a part that no step ever
+// uses comes with its first step on the floor
+const usedBy = (x, set) => { (x.hi || []).forEach(k => set.add(k)); (x.e || []).forEach(e => { set.add(e[0]); set.add(e[1]); }); Object.keys(x.m || {}).forEach(k => set.add(k)); (x.fail || []).forEach(k => set.add(k)); return set; };
+function shownAt(L, i) {
+  const st = L.steps[i], show = new Set(st.show || Object.keys(L.nodes)), used = new Set(), ever = new Set();
+  L.steps.slice(0, i + 1).forEach(x => usedBy(x, used)); L.steps.forEach(x => usedBy(x, ever));
   for (const k of [...show]) if (ever.has(k) && !used.has(k)) show.delete(k);
+  return show;
+}
+// the parts' numbers follow the order they come onto the floor (owner 2026-12-29, MAT-22: "why 01, 02, then 05?")
+function partOrder(L) {
+  const out = []; L.steps.forEach((_, i) => shownAt(L, i).forEach(k => { if (!out.includes(k)) out.push(k); }));
+  Object.keys(L.nodes).forEach(k => { if (!out.includes(k)) out.push(k); }); return out;
+}
+function stepScene(st) {
+  const L = S.L; const show = shownAt(L, S.k); const hi = new Set(st.hi || []); const fail = new Set(st.fail || []);
   for (const k in NODES) { const nd = NODES[k]; nd.tv = show.has(k) ? 1 : 0; nd.hi = hi.has(k) ? 1 : 0; nd.fail = fail.has(k) ? 1 : 0;
     if (nd.slabs) setMem(nd, (st.m && st.m[k]) || nd.n.cells || [], !nd.vis); }
   clearLinks(); (st.e || []).forEach((e, i, a) => addLink(e, i, a)); planPlay();
@@ -784,7 +794,7 @@ $('read').addEventListener('click', e => {
 // ---------- lesson and step ----------
 function setLesson(id, k) {
   const L = LESSONS.find(l => l.id === id) || LESSONS[0]; const changed = S.L !== L; S.L = L; S.open.add(L.mi);
-  if (changed) { clearLinks(); clearNodes(); let no = 0; for (const key in L.nodes) build(key, L.nodes[key]).no = ++no; prevV = {}; }
+  if (changed) { clearLinks(); clearNodes(); const ord = partOrder(L); for (const key in L.nodes) build(key, L.nodes[key]).no = ord.indexOf(key) + 1; prevV = {}; }
   if (window.seenSubMark) seenSubMark(lockId(L));
   setStep(k || 0, changed);
 }

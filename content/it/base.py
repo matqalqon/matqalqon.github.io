@@ -1,4 +1,4 @@
-"""Helpers for the IT courses (content/it/arch.py: System design, content/it/sec.py: Cybersecurity).
+"""Helpers for the IT courses (content/it/arch.py: System architecture, content/it/sec.py: Cybersecurity).
 
 A lesson is one 80-minute class: an isometric 3D scene played step by step (the layout of the owner's reference video, 2026-12-29),
 formulas written the way people write them, worked examples whose answers are checked (tests/check_it.py), a quiz and a task.

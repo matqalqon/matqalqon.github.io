@@ -9,12 +9,14 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const W3 = (uz, ru, en) => ({ uz, ru, en });
-const tx = v => v == null ? '' : typeof v === 'string' ? v : (v[LANG] || v.uz || v.en || '');
+const tx = v => { if (v == null) return ''; if (typeof v === 'string') return v; const t = v[LANG] || v.uz || v.en || ''; return Array.isArray(t) ? t[2] : t; };
+// a count with its word: Russian has three forms (1 тема, 3 темы, 44 тем)
+const plural = (v, n) => { const t = v[LANG] || v.uz; if (!Array.isArray(t)) return tx(v); const a = n % 10, h = n % 100; return t[a === 1 && h !== 11 ? 0 : a >= 2 && a <= 4 && (h < 12 || h > 14) ? 1 : 2]; };
 const UI = {
   all: W3('Barcha mavzular', 'Все темы', 'All topics'), toc: W3('Mundarija', 'Оглавление', 'Contents'),
   play: W3('Varaqlash', 'Листать', 'Leaf through'), pause: W3("To'xtatish", 'Пауза', 'Pause'),
   go: W3('Mavzuni ochish →', 'Открыть тему →', 'Open the topic →'), close: W3('Yopish', 'Закрыть', 'Close'), open: W3('Kitobni ochish', 'Открыть книгу', 'Open the book'),
-  ency: W3('Ensiklopediya', 'Энциклопедия', 'Encyclopedia'), topics: W3('mavzu', 'тем', 'topics'), parts: W3("bo'lim", 'разделов', 'parts'),
+  ency: W3('Ensiklopediya', 'Энциклопедия', 'Encyclopedia'), topics: W3('mavzu', ['тема', 'темы', 'тем'], 'topics'), parts: W3("bo'lim", ['раздел', 'раздела', 'разделов'], 'parts'),
   page: W3('bet', 'стр.', 'p.'), read: W3('Bu mavzu nima haqida', 'О чём эта тема', 'What this topic is about'),
   hint: W3("Sahifani bosing yoki suring: varaq ochiladi · «Mavzuni ochish» — mavzu ochiladi", 'Нажмите на страницу или проведите — она перевернётся · «Открыть тему» — откроется тема', 'Click or swipe a page to turn it · “Open the topic” opens it'),
   hintC: W3('Kitobni bosing: u ochiladi', 'Нажмите на книгу — она откроется', 'Click the book to open it')
@@ -64,7 +66,7 @@ function coverTex(sj, col) {   // the front cover: the subject, a medallion, how
   g.font = `110px ${EMO}`; g.fillText(sj.ic, w / 2, 338);
   g.fillStyle = '#fbf4e2'; const [L, s] = fitText(g, tx(sj.t).toUpperCase(), w - 160, 2, 74, 700, SERIF); L.forEach((l, k) => g.fillText(l, w / 2, 560 + k * s * 1.12));
   g.fillStyle = GOLD; g.font = `italic 500 42px ${SERIF}`; g.fillText(tx(UI.ency), w / 2, 580 + L.length * s * 1.12);
-  g.fillRect(w / 2 - 90, 740, 180, 2.5); g.font = `500 28px ${SANS}`; g.fillText(`${sj.books.length} ${tx(UI.topics)} · ${sj.courses.length} ${tx(UI.parts)}`, w / 2, 790);
+  g.fillRect(w / 2 - 90, 740, 180, 2.5); g.font = `500 28px ${SANS}`; g.fillText(`${sj.books.length} ${plural(UI.topics, sj.books.length)} · ${sj.courses.length} ${plural(UI.parts, sj.courses.length)}`, w / 2, 790);
   return tex(c);
 }
 function spineTex(sj, col) { const w = 200, h = 1026, c = cv(w, h), g = c.getContext('2d'); cloth(g, w, h, shade(col, .9));
@@ -89,10 +91,11 @@ function pageCanvas(k, side) {   // spread k: 0 = the title page and the content
   if (k === 0 && !side) {   // the title page
     socket(g, sj.ic, S.col);
     g.textAlign = 'center'; g.fillStyle = '#1d1d22'; const [L, s] = fitText(g, tx(sj.t), PX - 200, 2, 96, 700, SERIF); L.forEach((l, i) => g.fillText(l, PX / 2, 740 + i * s * 1.1));
-    g.fillStyle = '#7a6f5c'; g.font = `italic 500 52px ${SERIF}`; g.fillText(tx(UI.ency), PX / 2, 750 + L.length * s * 1.1);
-    g.fillStyle = S.col; g.fillRect(PX / 2 - 80, 910, 160, 5);
-    g.fillStyle = '#7a6f5c'; g.font = `500 34px ${SANS}`; g.fillText(`${sj.books.length} ${tx(UI.topics)} · ${sj.courses.length} ${tx(UI.parts)}`, PX / 2, 980);
-    g.font = `600 28px ${SANS}`; g.fillStyle = '#a99c82'; g.fillText('MATQALQON', PX / 2, 1120);
+    // the rule sits under the word, wherever a one- or two-line title puts it (owner, 2026-12-29: a line ran through "Энциклопедия", MAT-22)
+    const ey = 750 + L.length * s * 1.1; g.fillStyle = '#7a6f5c'; g.font = `italic 500 52px ${SERIF}`; g.fillText(tx(UI.ency), PX / 2, ey);
+    g.fillStyle = S.col; g.fillRect(PX / 2 - 80, ey + 38, 160, 5);
+    g.fillStyle = '#7a6f5c'; g.font = `500 34px ${SANS}`; g.fillText(`${sj.books.length} ${plural(UI.topics, sj.books.length)} · ${sj.courses.length} ${plural(UI.parts, sj.courses.length)}`, PX / 2, ey + 105);
+    g.font = `600 28px ${SANS}`; g.fillStyle = '#a99c82'; g.fillText('MATQALQON', PX / 2, Math.max(1120, ey + 250));
     g.textAlign = 'left'; folio(g, 0, 'i', tx(UI.ency));
   } else if (k === 0) {   // the contents: each part with the pages of its topics (and their titles, when they fit)
     g.fillStyle = '#7a6f5c'; g.font = `600 32px ${SANS}`; g.fillText(tx(UI.toc).toUpperCase(), 90, 170); g.fillStyle = S.col; g.fillRect(90, 192, 90, 6);
@@ -102,7 +105,7 @@ function pageCanvas(k, side) {   // spread k: 0 = the title page and the content
       let ct = tx(co.t); while (g.measureText(ct).width > PX - 340 && ct.length > 4) ct = ct.slice(0, -2).trim() + '…'; g.fillText(ct, 118, y);
       g.textAlign = 'right'; g.fillStyle = '#7a6f5c'; g.font = `500 ${Math.round(lh * .66)}px ${SANS}`; const p0 = 2 * (bs[0].i + 1) + 1, p1 = 2 * (bs[bs.length - 1].i + 1) + 1;
       g.fillText(p0 === p1 ? String(p0) : `${p0}–${p1}`, PX - 90, y); g.textAlign = 'left'; y += lh * 1.32;
-      if (many) { g.fillStyle = '#7a6f5c'; g.font = `400 ${Math.round(lh * .5)}px ${SERIF}`; let t = `${bs.length} ${tx(UI.topics)} · ` + bs.map(x => tx(x.t)).join(' · ');
+      if (many) { g.fillStyle = '#7a6f5c'; g.font = `400 ${Math.round(lh * .5)}px ${SERIF}`; let t = `${bs.length} ${plural(UI.topics, bs.length)} · ` + bs.map(x => tx(x.t)).join(' · ');
         while (g.measureText(t).width > PX - 250 && t.length > 4) t = t.slice(0, -2).trim() + '…'; g.fillText(t, 118, y - lh * .38); y += lh * .5; }
       if (!many) for (const b of bs) { g.fillStyle = '#3a3a42'; g.font = `400 ${Math.round(lh * .64)}px ${SERIF}`; let t = tx(b.t); while (g.measureText(t).width > PX - 340 && t.length > 4) t = t.slice(0, -2).trim() + '…';
         g.fillText(t, 136, y); g.textAlign = 'right'; g.fillStyle = '#a99c82'; g.fillText(String(2 * (b.i + 1) + 1), PX - 90, y); g.textAlign = 'left'; y += lh; }
@@ -284,9 +287,9 @@ let lastInfo = '';
 function ui(full) {
   if (!S.sj) return; const k = S.spread, tab = S.hover && S.hover.tab != null ? S.courses[S.hover.tab] : null, b = k ? S.books[k - 1] : null;
   const key = (tab ? 't' + tab.id : 'p' + k) + LANG; if (key !== lastInfo) { lastInfo = key; const inf = $$('info'); inf.classList.remove('swap'); void inf.offsetWidth; inf.classList.add('swap'); }
-  if (tab) { const bs = S.books.filter(x => x.course.id === tab.id); $$('kick').textContent = `${tx(UI.toc)} · ${bs.length} ${tx(UI.topics)}`; $$('tt').textContent = tx(tab.t); $$('cs').textContent = tx(S.sj.t); $$('sx').textContent = bs.slice(0, 4).map(x => tx(x.t)).join(' · ') + (bs.length > 4 ? ' …' : ''); tint(tab.col); }
+  if (tab) { const bs = S.books.filter(x => x.course.id === tab.id); $$('kick').textContent = `${tx(UI.toc)} · ${bs.length} ${plural(UI.topics, bs.length)}`; $$('tt').textContent = tx(tab.t); $$('cs').textContent = tx(S.sj.t); $$('sx').textContent = bs.slice(0, 4).map(x => tx(x.t)).join(' · ') + (bs.length > 4 ? ' …' : ''); tint(tab.col); }
   else if (b) { $$('kick').textContent = `${tx(S.sj.t)} · ${tx(UI.ency)} · ${b.no}`; $$('tt').textContent = tx(b.t); $$('cs').textContent = tx(b.course.t); $$('sx').textContent = tx(b.s); tint(b.course.col); }
-  else { $$('kick').textContent = `MatQalqon · ${tx(UI.ency)}`; $$('tt').textContent = tx(S.sj.t); $$('cs').textContent = `${S.books.length} ${tx(UI.topics)} · ${S.courses.length} ${tx(UI.parts)}`; $$('sx').textContent = S.courses.map(c => tx(c.t)).join(' · '); tint(S.col); }
+  else { $$('kick').textContent = `MatQalqon · ${tx(UI.ency)}`; $$('tt').textContent = tx(S.sj.t); $$('cs').textContent = `${S.books.length} ${plural(UI.topics, S.books.length)} · ${S.courses.length} ${plural(UI.parts, S.courses.length)}`; $$('sx').textContent = S.courses.map(c => tx(c.t)).join(' · '); tint(S.col); }
   const m = $$('mini'); m.querySelector('.cv').style.background = b ? b.course.col : S.col; m.querySelector('.cv').textContent = b ? b.ic : S.sj.ic;
   m.querySelector('b').textContent = b ? tx(b.t) : tx(S.sj.t) + ' · ' + tx(UI.ency); m.querySelector('small').textContent = b ? tx(b.course.t) + ' · ' + b.no : tx(UI.toc);
   const go = $$('miniGo'); go.textContent = !S.wantOpen ? tx(UI.open) : b ? tx(UI.go) : tx(UI.all); go.dataset.h = S.wantOpen && b ? b.h : '';
@@ -313,7 +316,7 @@ document.getElementById('top').addEventListener('click', e => {
 function relabel() { for (const v of CACHE.values()) { v.t && v.t.dispose(); v.m && v.m.dispose(); } CACHE.clear(); const sp = S.spread; build(); S.spread = sp; showSpread(); bar(); ui(true); if (S.list) list(true); }
 function list(on) {
   S.list = on; const L = $$('list'); L.classList.toggle('on', on); bar(); if (!on) return; let prev = null;
-  L.innerHTML = `<button class="x" aria-label="✕">✕</button><header><b>${esc(tx(UI.all))}</b><span>${esc(tx(S.sj.t))} · ${esc(tx(UI.ency))} · ${S.books.length} ${esc(tx(UI.topics))}</span></header>`
+  L.innerHTML = `<button class="x" aria-label="✕">✕</button><header><b>${esc(tx(UI.all))}</b><span>${esc(tx(S.sj.t))} · ${esc(tx(UI.ency))} · ${S.books.length} ${esc(plural(UI.topics, S.books.length))}</span></header>`
     + S.books.map(b => { const h = b.course.id !== prev ? `<h4>${esc(b.course.ic || '')} ${esc(tx(b.course.t))}</h4>` : ''; prev = b.course.id;
       return h + `<button class="row${b.i + 1 === S.spread ? ' on' : ''}" data-k="${b.i + 1}"><b>${esc(b.no)}</b><span><i style="background:${b.course.col}"></i>${esc(tx(b.t))}</span><small>${esc(tx(UI.page))} ${2 * (b.i + 1) + 1}</small></button>`; }).join('');
   const r = L.querySelector('.row.on'); if (r) r.scrollIntoView({ block: 'center' });

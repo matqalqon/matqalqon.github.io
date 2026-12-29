@@ -1,4 +1,4 @@
-"""System design, chapter 3 (Data and storage), second part: replication, sharding and consistent hashing, lessons d12-d14.
+"""System architecture, chapter 3 (Data and storage), second part: replication, sharding and consistent hashing, lessons d12-d14.
 
 Facts from MIT 6.033 Computer System Engineering, Spring 2018 (MIT OpenCourseWare, CC BY-NC-SA 4.0): lecture 14 (availability =
 MTTF / (MTTF + MTTR) with its example of an OS that crashes monthly; RAID 1 mirroring; failures that are not independent),

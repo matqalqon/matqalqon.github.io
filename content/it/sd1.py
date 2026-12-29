@@ -1,4 +1,4 @@
-"""System design, chapter 1 (Foundations: how a request travels, latency and throughput, napkin maths) and the first lesson of
+"""System architecture, chapter 1 (Foundations: how a request travels, latency and throughput, napkin maths) and the first lesson of
 chapter 2 (vertical and horizontal scaling): lessons d1-d4.
 
 The topic plan follows the chapter list of the interactive course "System Design" (designed-to-scale.vercel.app), which the owner
@@ -318,7 +318,7 @@ D3 = LESSON('d3', 1,
           [("Ma'lumotni ko'p diskka bo'lish kerak", 'Данные надо делить на много дисков', 'The data must be split over many disks'), ("Bitta flesh yetadi", 'Хватит одной флешки', 'One USB stick will do'), ("Hech narsa", 'Ничего', 'Nothing')], 0,
           ("Taxmin loyihani darhol yo'naltiradi.", 'Прикидка сразу направляет проект.', 'An estimate steers the design at once.'))],
   task=("O'z maktabingiz yoki universitetingiz sayti uchun taxmin qiling: nechta o'quvchi, kuniga nechta kirish, har kirishda nechta so'rov. Soniyalik so'rovni va bir yillik saqlash hajmini (masalan, uy vazifasi fayllari) hisoblang.\n\nHar bir farazingizni alohida yozing.",
-        'Прикиньте для сайта своей школы или вуза: сколько учащихся, сколько входов в день, сколько запросов за вход. Посчитайте запросы в секунду и объём хранения за год (например, файлы домашних заданий).\n\nВыпишите каждое своё допущение.',
+        'Прикиньте для сайта своей школы или вуза: сколько учащихся, сколько входов в день, сколько запросов за вход. Посчитайте запросы в секунду и объём хранения за год (например, файлы домашних заданий).\n\nВыпишите каждое своё предположение.',
         'Estimate for your school or university website: how many students, how many visits a day, how many requests per visit. Work out requests per second and a year of storage (for example homework files).\n\nWrite down every assumption you make.'),
   src=[L033(7, 'Performance')])
 

@@ -1,4 +1,4 @@
-"""System design, chapter 3 (Data and storage), first half: SQL and NoSQL, indexes, storage engines, lessons d9-d11.
+"""System architecture, chapter 3 (Data and storage), first half: SQL and NoSQL, indexes, storage engines, lessons d9-d11.
 
 Facts from MIT 6.830 Database Systems, Fall 2010 (MIT OpenCourseWare, CC BY-NC-SA 4.0): lecture 2 (the 1970s data models:
 IMS's hierarchy repeats data and cannot hold a many-to-many link; Codd's relations, a high-level language, physical data
