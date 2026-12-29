@@ -1,7 +1,8 @@
 # app/computer — Kompyuter savodxonligi (Computer literacy)
 
-`pc.html` + `pc.js`: a 3D PC builder in the style of the owner's reference video (cream blueprint paper, an isometric bench,
-flat toon colours with ink outlines, a lessons strip, an inspector with *what it does*, specs and a system log).
+`pc.html` + `pc.js`: a 3D PC builder in the datasheet look of the owner's video (2026-12-29): a white technical sheet with
+monospace labels and green accents, a framed 3D figure (caption, AZ/EL/ZOOM readout), realistic physically based parts with soft
+shadows, a lessons strip, an inspector with *what it does*, specs and a system log.
 
 Layout: the lesson steps in the left sidebar, the 3D bench in the middle, the parts list along the bottom, the inspector on the right;
 ◧ / ◨ hide the side panels. Nothing is labelled until you point at it: every part and every place (socket, slots, headers, rear
