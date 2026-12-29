@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .pb.dr{padding:0;display:flex;flex-direction:column;overflow:hidden}
 .stg{position:relative;flex:1;min-height:240px;overflow:hidden;background:#dfe6ea;touch-action:pan-y}
 .stg canvas.h3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;cursor:grab}
-.ctl button.spd{width:auto;min-width:46px;border-radius:999px;padding:0 10px;font-size:13px}.spdb{position:absolute;left:12px;bottom:10px;z-index:3;background:#3b352c;color:#fffdf6;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;pointer-events:none}.spdb:empty{display:none}
+.ctl .spg{display:inline-flex;align-items:center;gap:4px}.ctl button.spd{width:34px;min-width:34px;border-radius:999px;padding:0;font-size:18px;font-weight:800}.ctl button.spd:disabled{opacity:.35;cursor:default}.ctl .spv{min-width:44px;text-align:center;font-size:13.5px;font-variant-numeric:tabular-nums}.spdb{position:absolute;left:12px;bottom:10px;z-index:3;background:#3b352c;color:#fffdf6;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;pointer-events:none}.spdb:empty{display:none}
 .hint{position:absolute;right:10px;bottom:8px;max-width:calc(100% - 200px);text-align:right;font-size:11.5px;color:var(--mut);background:rgba(255,255,255,.8);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:2}
 .cap{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 14px 12px;border-top:1px solid var(--line);background:#fffdf8}
 .ctl{grid-row:1/3;display:flex;align-items:center;gap:6px}
@@ -213,7 +213,9 @@ const UI = {
   prev: W('Oldingi', 'Назад', 'Previous'), next: W('Keyingi mavzu', 'Следующая тема', 'Next topic'), page: W('sahifa', 'стр.', 'page'), topics: W('mavzu', 'тем', 'topics'),
   step: W('Qadam', 'Шаг', 'Step'), play: W('Ijro', 'Пуск', 'Play'), pause: W('Pauza', 'Пауза', 'Pause'), drag: W('aylantiring, yaqinlashtiring', 'вращайте, приближайте', 'drag to turn, pinch to zoom'),
   ins: W("▶ — tajriba boshlanadi · raqamli qismga olib boring — u nima ekani chiqadi", '▶ — опыт начинается · наведите на номер детали — появится, что это', '▶ starts the experiment · point at a numbered part to see what it is'),
-  spd: W('Tezlik', 'Скорость', 'Speed'), spdN: W('Odatiy tezlik', 'Обычная скорость', 'Normal speed'), slower: W('{n}× sekinroq', 'в {n}× медленнее', '{n}× slower'),
+  spd: W('Tezlik', 'Скорость', 'Speed'), spdN: W('Odatiy tezlik', 'Обычная скорость', 'Normal speed'), slower: W('{n}× sekinroq', 'в {n}× медленнее', '{n}× slower'), faster: W('{n}× tezroq', 'в {n}× быстрее', '{n}× faster'),
+  slw: W("Sekinroq: bu tugma animatsiya tezligini kamaytiradi (0,25× gacha)", 'Медленнее: эта кнопка уменьшает скорость анимации (до 0,25×)', 'Slower: this button lowers the animation speed (down to 0.25×)'),
+  fst: W("Tezroq: bu tugma animatsiya tezligini oshiradi (10× gacha)", 'Быстрее: эта кнопка увеличивает скорость анимации (до 10×)', 'Faster: this button raises the animation speed (up to 10×)'),
   steps: W('Qadamlar', 'Шаги', 'Steps'), openDr: W("Tajribani oching: qadamlar shu yerda ko'rinadi.", 'Откройте опыт: шаги появятся здесь.', 'Open the experiment: its steps appear here.'),
   score: W("To'g'ri javoblar", 'Правильных ответов', 'Correct answers'), again: W('Qaytadan', 'Заново', 'Try again'), no3d: W("Bu qurilmada 3D ishlamadi.", 'На этом устройстве 3D не работает.', '3D does not work on this device.'),
   goDr: W("Tajribani ko'rish", 'Смотреть опыт', 'Watch the experiment'), goEx: W('Misollar', 'Примеры', 'Worked examples'), goQz: W('Testni yechish', 'Пройти тест', 'Take the quiz'),
@@ -272,7 +274,7 @@ function body(m, tp) {
     return `<div class="exq${op ? ' open' : ''}"><h4>${i + 1}. ${esc(u('ex').replace(/ы$|lar$|s$/, ''))}</h4><p>${unitMark(esc(tx(e.q)))}</p><button class="shw" data-ex="${i}">${esc(u(op ? 'hide' : 'show'))}</button>`
       + `<div class="sol">${e.sol.map(l => `<div>${unitMark(esc(tx(l)))}</div>`).join('')}<div class="ans">${esc(u('ans'))}: ${unitMark(esc(tx(e.ans)))}</div></div></div>`; }).join('')}</div></div>`;
   return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">${esc(u('ins'))}</span><span class="spdb" id="spdb"></span></div><div class="lstr" id="lstr"></div>`
-    + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button><button class="spd" aria-label="${esc(u('spd'))}"></button></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
+    + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button><span class="spg"><button class="spd sl" aria-label="${esc(u('slw'))}">−</button><b class="spv"></b><button class="spd fa" aria-label="${esc(u('fst'))}">+</button></span></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 const steps = () => TP().sc.st;
 function caption(i) {
@@ -305,12 +307,17 @@ function strip() {
 }
 function goG(i) { const n = steps().length; i = Math.max(0, Math.min(n - 1, i)); if (STAGE) STAGE.go(i); else { IDX = i; caption(i); } }
 function stopPlay() { clearTimeout(PT); }
-// the speed (reference videos: "Speed: 2× slower"): 1, ½, ¼ of normal; the apparatus and the autoplay slow down, the camera does not
-let SPD = 1; try { SPD = +localStorage.getItem('matqalqon-phys-spd') || 1; } catch (e) {} if (![1, .5, .25].includes(SPD)) SPD = 1;
+// the speed (owner, 2026-12-29): shown as a number (0,5×, 1×, 2× …); − slows down to 0,25×, + speeds up to 10×; the apparatus and the autoplay follow, the camera does not
+const SPDS = [.25, .5, 1, 2, 4, 10];
+let SPD = 1; try { SPD = +localStorage.getItem('matqalqon-phys-spd') || 1; } catch (e) {} if (!SPDS.includes(SPD)) SPD = 1;
+const spdTx = x => String(x).replace('.', LANG === 'en' ? '.' : ',') + '×';
 function setSpd(x) {
   SPD = x; try { localStorage.setItem('matqalqon-phys-spd', String(x)); } catch (e) {} if (STAGE && STAGE.speed) STAGE.speed(x);
-  const b = document.querySelector('#cap .spd'), n = Math.round(1 / x); if (b) { b.textContent = x === 1 ? '1×' : x === .5 ? '½×' : '¼×'; b.title = `${u('spd')}: ${x === 1 ? u('spdN') : u('slower').replace('{n}', n)}`; }
-  const g = $('spdb'); if (g) g.textContent = x === 1 ? '' : `${u('spd')}: ${u('slower').replace('{n}', n)}`;
+  const v = document.querySelector('#cap .spv'), i = SPDS.indexOf(x), sl = document.querySelector('#cap .spd.sl'), fa = document.querySelector('#cap .spd.fa');
+  const say = x === 1 ? u('spdN') : x < 1 ? u('slower').replace('{n}', spdTx(1 / x).replace('×', '')) : u('faster').replace('{n}', x);
+  if (v) { v.textContent = spdTx(x); v.title = `${u('spd')}: ${say}`; }
+  if (sl) { sl.title = u('slw'); sl.disabled = i <= 0; } if (fa) { fa.title = u('fst'); fa.disabled = i >= SPDS.length - 1; }
+  const g = $('spdb'); if (g) g.textContent = x === 1 ? '' : `${u('spd')}: ${say}`;
   if (ST.play) setPlay(true);
 }
 function setPlay(on) {
@@ -400,7 +407,7 @@ document.addEventListener('click', e => {
   if (d.dot !== undefined) { setPlay(false); goG(+d.dot); return; }
   if (t.classList.contains('bk')) { setPlay(false); goG(IDX - 1); return; }
   if (t.classList.contains('fw')) { setPlay(false); goG(IDX + 1); return; }
-  if (t.classList.contains('spd')) { setSpd(SPD === 1 ? .5 : SPD === .5 ? .25 : 1); return; }
+  if (t.classList.contains('spd')) { const i = SPDS.indexOf(SPD) + (t.classList.contains('fa') ? 1 : -1); if (i >= 0 && i < SPDS.length) setSpd(SPDS[i]); return; }
   // owner 2026-12-24: Play acts at once: the current step's experiment starts again from its beginning, then the steps follow
   if (t.classList.contains('pp')) { const on = !ST.play; if (on) { if (IDX >= steps().length - 1) goG(0); else if (STAGE) STAGE.go(IDX, 900); } setPlay(on); return; }
   if (t.id === 'tog') { document.body.classList.toggle('side'); return; }
