@@ -327,28 +327,36 @@ async def composer(b):
     await pg.screenshot(path=ROOT + '/.shots/home.png')
     check('home: five subject cards (Mathematics, Biology, History, Physics, Computer literacy), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 5 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
-    await pg.click('#homePT'); await pg.wait_for_timeout(200)
+    # owner, 2026-12-29: a subject card opens that subject's encyclopedia volume, its topics inside; no separate encyclopedia tile
+    hr = await pg.evaluate("[...document.querySelectorAll('#homeP .sjb')].map(a => a.getAttribute('href')).join()")
+    check('home: each subject card opens its encyclopedia volume, and there is no separate encyclopedia tile',
+          hr == 'encyclopedia.html#math,encyclopedia.html#bio,encyclopedia.html#hist,encyclopedia.html#phys,encyclopedia.html#it' and await pg.locator('#homeEnc').count() == 0, hr)
+    async def subj(k):   # what the home page shows below the cards after that subject's card was pressed (the last one chosen)
+        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % k); await pg.reload();   # (file:// storage does not outlive a reload here) await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
+    await subj('phys')
     check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)
     await pg.click('#homeP .chb[data-co="phys:s1"]'); await pg.wait_for_timeout(200)
     check('home: semester 1 lists 18 lectures linked to physics.html', await pg.locator('#homeP a.hc[href^="physics.html#s1."]').count() == 18)
-    await pg.click('#homeBT'); await pg.wait_for_timeout(200)
+    await subj('bio')
     await pg.click('#homeP .chb[data-co="bio:oan"]'); await pg.wait_for_timeout(200)
     check('home: Biology lists the university courses in the maths design, each topic opening the biology explorer', await pg.locator('#homeP .chb[data-co^="bio:"]').count() == 6 and await pg.locator('#homeP .chb:not([data-co])').count() == 0
           and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'biology.html#oan.1')
     check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
     check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
-    await pg.click('#homeHT'); await pg.wait_for_timeout(200)
+    await subj('hist')
     await pg.click('#homeP .chb[data-co="hist:yot"]'); await pg.wait_for_timeout(200)
     check('home: History lists Globallashuv and YOT in the maths design, each topic opening the history explorer', await pg.locator('#homeP .chb[data-co^="hist:"]').count() == 2
           and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'history.html#yot.1' and await pg.locator('#homeP .chb:not([data-co])').count() == 0)
-    await pg.click('#homeM'); await pg.wait_for_timeout(200)
+    await subj('math')
     check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
-    await pg.click('#homeM'); await pg.wait_for_timeout(200)
-    check('home: pressed again, a subject hides its topics (owner, 2026-12-21)', await pg.locator('#homeP .chb').count() == 0 and await pg.locator('#homeP .hg.bioT').count() == 0
-          and await pg.locator('#homeP .sjb.on').count() == 0)
-    await pg.click('#homeM'); await pg.wait_for_timeout(200)
+    async with pg.expect_navigation():
+        await pg.click('#homeM')
+    check('home: the Mathematics card opens the maths volume of the encyclopedia', pg.url.endswith('encyclopedia.html#math'), pg.url)
+    await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
+    if await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count():   # (the reloads above start again at topic 1.1, whose chapter is open)
+        await pg.click('#homeP .chb[data-ch="2"]'); await pg.wait_for_timeout(200)
     await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
     check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
     await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)
@@ -1095,7 +1103,7 @@ async def it_courses(b):
     hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
     check('home: Information technology opens Computer literacy, System design and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
     await pg.close()
-    for page, n in (('arch.html', 8), ('security.html', 12)):
+    for page, n in (('arch.html', 14), ('security.html', 12)):
         for lang in ('uz', 'ru', 'en'):
             pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
@@ -1103,11 +1111,14 @@ async def it_courses(b):
             await pg.goto('file://' + ROOT + '/dist/' + page); await pg.wait_for_function('window.MQITX', timeout=60000); await pg.wait_for_timeout(800)
             ls = await pg.evaluate('MQITX.LESSONS.map(l => [l.id, l.steps.length])')
             check(f'{page} ({lang}): {n} lessons', len(ls) == n, ls)
-            over = []; bad = []
+            over = []; bad = []; worse = []; turned = 0; steps = 0
             for lid, ns in ls:
                 for k in range(ns):
                     await pg.evaluate(f"MQITX.setLesson('{lid}', {k})"); await pg.wait_for_timeout(450 if lang == 'uz' else 120)
                     if lang != 'uz': continue
+                    # MAT-17: a crowded step turns the camera to the clearest angle, never to a more crowded one
+                    v = await pg.evaluate('MQITX.view()'); steps += 1; turned += bool(v['auto'])
+                    if v['score'] > v['base']: worse.append(f'{lid}/{k + 1}')
                     r = await pg.evaluate("""() => { const R = [...document.querySelectorAll('#stage .lb')].filter(e => e.offsetParent && getComputedStyle(e).opacity > .5)
                         .map(e => e.getBoundingClientRect()); let o = 0;
                         for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], c = R[j];
@@ -1119,6 +1130,13 @@ async def it_courses(b):
             if lang == 'uz':
                 check(f'{page}: no two labels cover each other on any step', not over, str(over))
                 check(f'{page}: no undefined/NaN on any step', not bad, str(bad))
+                check(f'{page}: the camera never turns to a more crowded view, and turns on crowded steps ({turned} of {steps})', not worse and turned > 0, str(worse))
+            if lang == 'en':   # MAT-16: at rest (paused, no pointer) the page draws nothing, so it never lags the board
+                await pg.click('#pause'); await pg.mouse.move(3, 3); await pg.wait_for_timeout(2600)
+                d = await pg.evaluate("""() => new Promise(r => { const c = document.querySelector('#cv canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); let n = 0;
+                  const o = gl.drawElements.bind(gl); gl.drawElements = (...a) => { n++; return o(...a); }; setTimeout(() => r(n), 1500); })""")
+                check(f'{page}: at rest the scene is not redrawn (smooth on classroom boards)', d == 0, str(d))
+                sub = await pg.inner_text('#brand small'); check(f'{page}: the course name under the logo is in English', sub.lower() in ('system design', 'cybersecurity'), sub)
             check(f'{page} ({lang}): no page errors on any lesson or step', not errs, str(errs[:3]))
             await pg.close()
 
@@ -1209,11 +1227,9 @@ async def encyclopedia(b):
     # opens, pages turn (click, keys, a jump riffles), the thumb tabs go to their part, the page's link opens its topic, three languages,
     # the home page links to it, a phone fits it, no page errors
     pg = await b.new_page(viewport={'width': 1280, 'height': 900}); await pg.route('**/*', route)
-    for subj, want in (('math', 'math'), ('phys', 'phys'), ('comp', 'it')):
-        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % subj)
-        await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1200)
-        h = await pg.get_attribute('#homeEnc', 'href') if await pg.locator('#homeEnc').count() else None
-        check(f'home ({subj}): the encyclopedia tile opens its volume', h == 'encyclopedia.html#' + want, str(h))
+    await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#it'); await pg.wait_for_function('window.ENCYX && ENCYX.state().open >= 1', timeout=60000)
+    st = await pg.evaluate("({s: ENCYX.state(), pc: ENCYX.S.books.filter(b => b.h === 'pc.html#learn').length})")
+    check('encyclopedia: the IT volume holds its three courses, Computer literacy first (18 lesson steps of the PC builder)', st['s']['subj'] == 'it' and st['s']['tabs'] == 3 and st['pc'] == 18, str(st))
     await pg.close()
     for lang in ('uz', 'ru', 'en'):
         pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
@@ -1266,7 +1282,7 @@ async def main():
         if '--only' in sys.argv:   # run one part while working on it: check_site.py --only physics
             await globals()[sys.argv[sys.argv.index('--only') + 1]](b); await b.close()
             print('check_site:', 'all passed' if not fails else f'{len(fails)} failed'); sys.exit(1 if fails else 0)
-        part = sys.argv[sys.argv.index('--part') + 1] if '--part' in sys.argv else 'all'   # CI runs the two parts side by side
+        part = sys.argv[sys.argv.index('--part') + 1] if '--part' in sys.argv else 'all'   # CI runs the three parts side by side
         if part in ('all', '1'):
             ids = await scenes_and_handles(b)
             await sheets(b, ids)
@@ -1292,6 +1308,7 @@ async def main():
             await physics(b)
             await picture_motion(b)
             await touch_board(b)
+        if part in ('all', '3'):   # (its own CI job: part 2 came near the 25-minute limit)
             await it_courses(b)
             await encyclopedia(b)
         await b.close()

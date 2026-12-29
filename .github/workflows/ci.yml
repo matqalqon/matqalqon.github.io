@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['1', '2']   # check_site.py in two halves side by side: 1 = maths and the app, 2 = the other subjects' pages
+        part: ['1', '2', '3']   # check_site.py in three parts side by side: 1 = maths and the app, 2 = the other subjects' pages, 3 = the IT courses and the encyclopedia
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v4

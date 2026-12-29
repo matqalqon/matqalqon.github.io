@@ -397,7 +397,7 @@ for _mod, _page in (('arch', 'arch.html'), ('sec', 'security.html')):
         if isinstance(v, (tuple, list)): return [_ij(x) for x in v]
         if isinstance(v, dict): return {k: _ij(x) for k, x in v.items() if x is not None and not callable(x)}
         return v
-    itd = dict(id=_IT.ID, t=_ij(_IT.TITLE), mods=_ij(_IT.MODS), src=[list(x) for x in _IT.SRC])
+    itd = dict(id=_IT.ID, t=_ij(_IT.TITLE), short=_ij(_IT.SHORT), mods=_ij(_IT.MODS), src=[list(x) for x in _IT.SRC])
     w = open(os.path.join(APP, 'it', 'it.html')).read()
     w = (w.replace('/*TITLE*/', _IT.TITLE[0]).replace('/*SHORT*/', _IT.SHORT[0]).replace('/*DESC*/', _IT.TITLE[2] + ': 80-minute lessons with an interactive 3D scene, formulas, worked examples and a quiz, in Uzbek, Russian and English.')
           .replace('/*SUPA*/', SUPA).replace('/*COMMON*/', common.replace('</', '<\\/')).replace('/*ITJS*/', _ITJS)
@@ -453,6 +453,12 @@ ency = [dict(id='math', ic='∫', t=ml(('Matematika', 'Математика', 'M
              courses=[dict(id=c['id'], ic=c['ic'], t=c['t']) for c in phys['courses']],
              books=[_book('%s.%d' % (c['id'], k + 1), x['t'], c['id'], x['why'], x.get('ic') or c['ic'], 'physics.html#%s.%d' % (c['id'], k + 1)) for c in phys['courses'] for k, x in enumerate(c['topics'])])]
 _itc, _itb = [], []
+# Computer literacy (pc.html, content/computer/pc.py): its 18 lesson steps, each opening the PC builder's lesson (owner,
+# 2026-12-29: pressing Information technology opens the volume with all three courses inside)
+_PC = importlib.import_module('content.computer.pc')
+_itc.append(dict(id='pc', ic='🛠️', t=ml(('Kompyuter savodxonligi', 'Компьютерная грамотность', 'Computer literacy'))))
+for _st in _PC.STEPS:
+    _itb.append(_book('pc-' + _st['id'], ml(_st['t']), 'pc', ml(_st['d']), _st['ic'], 'pc.html#learn'))
 for _mod, _page, _ic in (('arch', 'arch.html', '🧩'), ('sec', 'security.html', '🛡️')):
     _IT = importlib.import_module('content.it.' + _mod)
     _itc.append(dict(id=_mod, ic=_ic, t=_ij(_IT.TITLE)))

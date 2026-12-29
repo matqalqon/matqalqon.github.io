@@ -639,6 +639,7 @@ The constraints behind most choices:
 - **Why:** the owner asked for free MIT courses and "all should be fact proven, nothing created out of nowhere". MIT OCW is free, stable and licensed CC BY-NC-SA 4.0, which allows a non-commercial, attributed adaptation like ours. The lessons are written in our own words, fitted to students in Tashkent (examples with sums, names and places from here), and every number is recomputed by `tests/check_it.py`.
 - **Alternatives:** newer MIT terms (6.1600, 6.5660, 6.1800) publish fewer notes on OCW; textbooks (not free to adapt); general web articles (not reliable enough to cite).
 - **Expected result:** every claim in a lesson can be traced to a linked lecture; anything not in a source is marked as an example or for the teacher to check.
+- **Added for chapter 3 (2026-12-29):** the lecture notes of MIT 6.830 *Database Systems* (Fall 2010, OCW, CC BY-NC-SA) for databases, indexes, storage engines and partitioning, because 6.033 covers them only briefly; and two primary papers for consistent hashing, Karger et al., STOC 1997 (where the idea comes from, MIT) and DeCandia et al., *Dynamo*, SOSP 2007 (virtual nodes and copies on the ring), cited by DOI.
 
 ## System design: the topic order of the course the owner sent, not its text (2026-12-29)
 - **What:** `arch.html` became *System design*, with the 9 chapters and 40 lessons of the interactive course the owner sent (designed-to-scale.vercel.app) as its plan. Only the order and grouping of topics are used.
