@@ -322,45 +322,35 @@ async def composer(b):
     check('a bare URL opens the home page (#home)', await p2.is_visible('#homeP') and await p2.evaluate("location.hash") == '#home', await p2.evaluate("location.hash"))
     check('no JavaScript errors (home first)', not e2, str(e2[:3])); await p2.close()
     await pg.click('.brand>svg'); await pg.wait_for_timeout(300)
-    check('logo: opens the home page: tiles and 7 chapters, the current one unfolded', await pg.is_visible('#homeP') and await pg.locator('#homeP .chb').count() == 7
-          and await pg.locator('#homeP .hch.open').count() == 1 and await pg.locator('#homeP .hc.cur').count() == 1 and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
+    # owner, 2026-12-29 (MAT-20): the home page lists no topics; each subject's topics are in its encyclopedia volume
+    NOLIST = "document.querySelectorAll('#homeP .chb, #homeP .hc').length"
+    check('logo: opens the home page: tiles and subject cards, no topic list (the topics are in the encyclopedia)', await pg.is_visible('#homeP') and await pg.evaluate(NOLIST) == 0
+          and 'Continue' in await pg.inner_text('#homeC') and await pg.is_visible('#homeS'))
     await pg.screenshot(path=ROOT + '/.shots/home.png')
-    check('home: five subject cards (Mathematics, Biology, History, Physics, Computer literacy), Mathematics chosen and its chapters below', await pg.locator('#homeP .sjb').count() == 5 and await pg.locator('#homeP .sjb.math.on').count() == 1
+    check('home: five subject cards (Mathematics, Biology, History, Physics, Computer literacy), Mathematics chosen', await pg.locator('#homeP .sjb').count() == 5 and await pg.locator('#homeP .sjb.math.on').count() == 1
           and await pg.locator('#homeP .sj.bio').count() == 0)
     # owner, 2026-12-29: a subject card opens that subject's encyclopedia volume, its topics inside; no separate encyclopedia tile
     hr = await pg.evaluate("[...document.querySelectorAll('#homeP .sjb')].map(a => a.getAttribute('href')).join()")
     check('home: each subject card opens its encyclopedia volume, and there is no separate encyclopedia tile',
           hr == 'encyclopedia.html#math,encyclopedia.html#bio,encyclopedia.html#hist,encyclopedia.html#phys,encyclopedia.html#it' and await pg.locator('#homeEnc').count() == 0, hr)
     async def subj(k):   # what the home page shows below the cards after that subject's card was pressed (the last one chosen)
-        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % k); await pg.reload();   # (file:// storage does not outlive a reload here) await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
-    await subj('phys')
-    check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)
-    await pg.click('#homeP .chb[data-co="phys:s1"]'); await pg.wait_for_timeout(200)
-    check('home: semester 1 lists 18 lectures linked to physics.html', await pg.locator('#homeP a.hc[href^="physics.html#s1."]').count() == 18)
+        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % k); await pg.reload(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
+    for k in ('phys', 'hist'):
+        await subj(k); check(f'home: the {k} card was chosen last: still no topic list below the cards', await pg.evaluate(NOLIST) == 0)
     await subj('bio')
-    await pg.click('#homeP .chb[data-co="bio:oan"]'); await pg.wait_for_timeout(200)
-    check('home: Biology lists the university courses in the maths design, each topic opening the biology explorer', await pg.locator('#homeP .chb[data-co^="bio:"]').count() == 6 and await pg.locator('#homeP .chb:not([data-co])').count() == 0
-          and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'biology.html#oan.1')
+    check('home: Biology lists no courses here (they are in its volume)', await pg.evaluate(NOLIST) == 0)
     check('home: Biology holds the 3D body', await pg.get_attribute('#homeBio', 'href') == 'body.html' and 'body' in await pg.inner_text('#homeBio') and await pg.locator('#homeP .sj.bio #homeBio').count() == 1)
     check('home: Biology holds the 3D organ library', await pg.get_attribute('#homeLib', 'href') == 'organs.html' and 'organ library' in await pg.inner_text('#homeLib')
           and await pg.locator('#homeP .sj.bio #homeLib').count() == 1)
-    await subj('hist')
-    await pg.click('#homeP .chb[data-co="hist:yot"]'); await pg.wait_for_timeout(200)
-    check('home: History lists Globallashuv and YOT in the maths design, each topic opening the history explorer', await pg.locator('#homeP .chb[data-co^="hist:"]').count() == 2
-          and await pg.get_attribute('#homeP .hch.open a.hc >> nth=0', 'href') == 'history.html#yot.1' and await pg.locator('#homeP .chb:not([data-co])').count() == 0)
     await subj('math')
-    check('home: Mathematics again shows the chapters', await pg.locator('#homeP .chb').count() == 7 and await pg.locator('#homeP .sj.bio').count() == 0)
+    check('home: Mathematics again: no chapter list, no biology tiles', await pg.evaluate(NOLIST) == 0 and await pg.locator('#homeP .sj.bio').count() == 0)
     async with pg.expect_navigation():
         await pg.click('#homeM')
     check('home: the Mathematics card opens the maths volume of the encyclopedia', pg.url.endswith('encyclopedia.html#math'), pg.url)
     await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
-    if await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count():   # (the reloads above start again at topic 1.1, whose chapter is open)
-        await pg.click('#homeP .chb[data-ch="2"]'); await pg.wait_for_timeout(200)
-    await pg.click('#homeP .chb[data-ch="1"]'); await pg.wait_for_timeout(200)
-    check('home: a chapter row unfolds its topics', await pg.locator('#homeP .hch.open .chb[data-ch="1"]').count() == 1 and await pg.locator('#homeP .hc').count() == 1)
-    await pg.click('#homeP .hc[data-i="0"]'); await pg.wait_for_timeout(300)
-    check('home: a topic card opens that topic', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 0)
+    await pg.click('#homeC'); await pg.wait_for_timeout(300)
+    check('home: Continue opens the last topic', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 0)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
@@ -1101,7 +1091,7 @@ async def it_courses(b):
     await pg.add_init_script("localStorage.setItem('matqalqon-subj','comp')")
     await pg.goto('file://' + ROOT + '/dist/index.html'); await pg.wait_for_timeout(1500)
     hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
-    check('home: Information technology opens Computer literacy, System design and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
+    check('home: Information technology opens Computer literacy, System architecture and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
     await pg.close()
     for page, n in (('arch.html', 14), ('security.html', 12)):
         for lang in ('uz', 'ru', 'en'):
@@ -1136,7 +1126,7 @@ async def it_courses(b):
                 d = await pg.evaluate("""() => new Promise(r => { const c = document.querySelector('#cv canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); let n = 0;
                   const o = gl.drawElements.bind(gl); gl.drawElements = (...a) => { n++; return o(...a); }; setTimeout(() => r(n), 1500); })""")
                 check(f'{page}: at rest the scene is not redrawn (smooth on classroom boards)', d == 0, str(d))
-                sub = await pg.inner_text('#brand small'); check(f'{page}: the course name under the logo is in English', sub.lower() in ('system design', 'cybersecurity'), sub)
+                sub = await pg.inner_text('#brand small'); check(f'{page}: the course name under the logo is in English', sub.lower() in ('system architecture', 'cybersecurity'), sub)
             check(f'{page} ({lang}): no page errors on any lesson or step', not errs, str(errs[:3]))
             await pg.close()
 

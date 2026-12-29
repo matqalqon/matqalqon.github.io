@@ -1,4 +1,4 @@
-"""System design, chapter 2 (Scaling): load balancing, stateless services, caching and content delivery, lessons d5-d8.
+"""System architecture, chapter 2 (Scaling): load balancing, stateless services, caching and content delivery, lessons d5-d8.
 
 Facts from MIT 6.033 Computer System Engineering, Spring 2018 (MIT OpenCourseWare, CC BY-NC-SA 4.0): lecture 1 (enforced
 modularity, fate-sharing), lecture 2 (DNS: one name with many values gives load balancing; caching), lecture 7 (caching: average

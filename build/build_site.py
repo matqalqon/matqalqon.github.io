@@ -386,7 +386,7 @@ open(os.path.join(DIST, 'pc.html'), 'w').write(w)
 shutil.copytree(os.path.join(APP, 'computer', 'models'), os.path.join(DIST, 'pc', 'm'), dirs_exist_ok=True)
 print('built pc.html', len(w), 'parts', len(pcd['parts']), 'lessons', len(pcd['steps']))
 
-# the IT courses (content/it/: System design -> arch.html, Cybersecurity -> security.html): one engine (app/it/it.js), the
+# the IT courses (content/it/: System architecture -> arch.html, Cybersecurity -> security.html): one engine (app/it/it.js), the
 # layout of the owner's reference video (2026-12-29): course tree, live numbers over an isometric 3D scene, the step card, the steps
 import importlib
 _ITJS = open(os.path.join(APP, 'it', 'it.js')).read().replace('</', '<\\/')
@@ -490,6 +490,8 @@ guard += '\n<script>' + open(os.path.join(APP, 'web', 'still.js')).read().replac
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'view.js')).read().replace('</', '<\\/') + '</script>'
 # taps beside small controls and long presses on touch boards (app/web/touch.js)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'touch.js')).read().replace('</', '<\\/') + '</script>'
+# arrows (‹ › and the like) sit in the middle of their buttons on every page (app/web/chev.js, MAT-22)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'chev.js')).read().replace('</', '<\\/') + '</script>'
 # every 3D view turns all the way round, over the top too (app/web/turn360.js)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'turn360.js')).read().replace('</', '<\\/') + '</script>'
 # the full-screen picture viewer: wheel, Ctrl and pinch zoom, drag to move (app/web/zoomview.js)
