@@ -225,17 +225,60 @@ function build(key, n) {
     const L = (n.len || 6) * SPREAD; const geo = new THREE.BoxGeometry(L, .14, .5); add(geo, std(c, { roughness: .5 }), y0 + .07);
     for (let i = 0; i < Math.floor(L * 2.5); i++) { const ln = new THREE.Mesh(new THREE.BoxGeometry(.05, .02, .44), std(0xcfa64a, { metalness: .7, roughness: .3 })); ln.position.set(-L / 2 + .2 + i * .4, y0 + .15, 0); g.add(ln); }
     h = y0 + .16; r = .5; if (n.rot) g.rotation.y = n.rot;
+  } else if (k === 'mem') {
+    // a column of memory cells (a stack, a table, a buffer, a log): each step can rewrite them (ST m=...), and a changed cell drops in
+    const rows = n.rows || 6, W = n.cw || 2.6, D = .95, H = .4, gap = .06; const slabs = [];
+    for (let i = 0; i < rows; i++) {
+      const geo = new THREE.BoxGeometry(W, H, D); const side = std(mix(c, '#ffffff', .35), { roughness: .5, transparent: true, opacity: 1 });
+      const face = new THREE.MeshStandardMaterial({ roughness: .55, transparent: true, opacity: 1 }); const topm = std(mix(c, '#ffffff', .55), { roughness: .5, transparent: true, opacity: 1 });
+      const m = new THREE.Mesh(geo, [side, side, topm, side, face, side]); const y = y0 + H / 2 + (rows - 1 - i) * (H + gap);
+      m.position.y = y; m.castShadow = m.receiveShadow = true; m.userData.cell = i; m.userData.y = y; m.userData.anim = 0; g.add(m);
+      const ed = edges(geo, 0xffffff, .7); m.add(ed); slabs.push({ m, side, face, topm, ed, spec: undefined });
+    }
+    g.userData.slabs = slabs; h = y0 + rows * (H + gap); r = W / 2 + .1;
   } else if (k === 'doc') {
     const geo = new THREE.BoxGeometry(1.05, .05, 1.35); add(geo, std(0xffffff, { roughness: .8 }), y0 + .03);
     topFace(new THREE.PlaneGeometry(1.0, 1.3), y0 + .056); h = y0 + .06; r = .8;
   }
   const [x, z] = n.at || [0, 0]; g.position.set(x * SPREAD, 0, z * SPREAD); g.userData.key = key; SC.add(g);
-  const nd = { g, n, mats, top, h, r, pf, base: mats.map(m => m.color ? m.color.clone() : null), vis: 0, tv: 0, hi: 0, fail: 0, pulse: 0 };
+  const nd = { g, n, mats, top, h, r, pf, base: mats.map(m => m.color ? m.color.clone() : null), vis: 0, tv: 0, hi: 0, fail: 0, pulse: 0, slabs: g.userData.slabs };
+  if (k === 'mem') faceCam(nd);
   g.traverse(o => { if (o.isMesh) o.userData.key = key; });
   NODES[key] = nd; return nd;
 }
-function clearNodes() { for (const k in NODES) { const nd = NODES[k]; SC.remove(nd.g); nd.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); delete NODES[k]; } }
-function retexture() { for (const k in NODES) { const nd = NODES[k]; if (nd.top) { nd.top.material.map.dispose(); nd.top.material.map = faceTex(nd.n, new THREE.Color(nd.n.c || '#8fb3ec')); nd.top.material.needsUpdate = true; } } }
+// ---------- memory cells ----------
+const CELLC = { ok: '#bfe5cb', bad: '#f4b4a8', warn: '#f7dc95', new: '#c9dbfa', key: '#e3d3fb', dim: '#e4e2dc' };
+const cellSpec = v => v == null ? null : (typeof v === 'string' || v.uz != null ? { t: v } : v);
+function cellTex(sp, base) {
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 98; const g = cv.getContext('2d');
+  const bg = sp ? (CELLC[sp.c] || sp.c || '#' + mix(base, '#ffffff', .72).getHexString()) : '#f6f5f0';
+  g.fillStyle = bg; g.fillRect(0, 0, 640, 98); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 3; g.strokeRect(2, 2, 636, 94);
+  if (!sp) { g.setLineDash([14, 10]); g.strokeStyle = 'rgba(0,0,0,.18)'; g.strokeRect(12, 12, 616, 74); }
+  else {
+    g.textBaseline = 'middle'; const ink = sp.c === 'bad' ? '#8a1d12' : '#1c2230';
+    let x0 = 22; if (sp.a) { g.font = '600 26px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(28,34,48,.55)'; g.textAlign = 'left'; g.fillText(tx(sp.a), 18, 50); x0 = 18 + g.measureText(tx(sp.a)).width + 14; }
+    const t = tx(sp.t); let fs = 42; g.font = `800 ${fs}px "JetBrains Mono", monospace`; const room = 640 - x0 - 22; const w = g.measureText(t).width;
+    if (w > room) { fs = Math.max(20, Math.floor(fs * room / w)); g.font = `800 ${fs}px "JetBrains Mono", monospace`; }
+    g.fillStyle = ink; g.textAlign = 'center'; g.fillText(t, x0 + room / 2, 51);
+  }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function setMem(nd, cells, fresh) {
+  const base = new THREE.Color(nd.n.c || '#8fb3ec');
+  nd.slabs.forEach((s, i) => {
+    const sp = cellSpec(cells ? cells[i] : null); const key = JSON.stringify(sp) + LANG;
+    if (s.spec === key) return; const had = s.spec !== undefined; s.spec = key; s.cur = sp;
+    if (s.face.map) s.face.map.dispose(); s.face.map = cellTex(sp, base); s.face.needsUpdate = true;
+    const op = sp ? 1 : .35; [s.side, s.face, s.topm].forEach(m => { m.opacity = op; m.depthWrite = !!sp; });
+    s.side.color.copy(sp && (CELLC[sp.c] || (sp.c && sp.c[0] === '#')) ? mix(CELLC[sp.c] || sp.c, '#ffffff', .1) : mix(base, '#ffffff', .35));
+    s.ed.material.opacity = sp ? .7 : .25;
+    if (had && !fresh && sp) s.m.userData.anim = 1;
+  });
+}
+// a column of cells turns its written face towards the camera's home direction (the phone view looks from another side)
+function faceCam(nd) { if (nd.n.k !== 'mem') return; const d = homeDir(); nd.g.rotation.y = Math.atan2(d.x, d.z) + (nd.n.rot || 0); }
+function clearNodes() { for (const k in NODES) { const nd = NODES[k]; SC.remove(nd.g); nd.g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); delete NODES[k]; } }
+function retexture() { for (const k in NODES) { const nd = NODES[k]; if (nd.slabs) { const c = nd.slabs.map(s => s.cur); nd.slabs.forEach(s => s.spec = null); setMem(nd, c, true); } if (nd.top) { nd.top.material.map.dispose(); nd.top.material.map = faceTex(nd.n, new THREE.Color(nd.n.c || '#8fb3ec')); nd.top.material.needsUpdate = true; } } }
 
 // ---------- links and packets ----------
 const LINKS = [];   // {a, b, type, lab, g, mesh, arrow, p0, p1, len, grp}
@@ -294,7 +337,8 @@ function tickPlay(dt) {
 // ---------- the step's scene ----------
 function stepScene(st) {
   const L = S.L; const show = new Set(st.show || Object.keys(L.nodes)); const hi = new Set(st.hi || []); const fail = new Set(st.fail || []);
-  for (const k in NODES) { const nd = NODES[k]; nd.tv = show.has(k) ? 1 : 0; nd.hi = hi.has(k) ? 1 : 0; nd.fail = fail.has(k) ? 1 : 0; }
+  for (const k in NODES) { const nd = NODES[k]; nd.tv = show.has(k) ? 1 : 0; nd.hi = hi.has(k) ? 1 : 0; nd.fail = fail.has(k) ? 1 : 0;
+    if (nd.slabs) setMem(nd, (st.m && st.m[k]) || nd.n.cells || [], !nd.vis); }
   clearLinks(); (st.e || []).forEach((e, i, a) => addLink(e, i, a)); planPlay();
   legend(st); fitView();
 }
@@ -336,6 +380,7 @@ function fitView(now) {
 const camDir = () => CAM.position.clone().sub(CT.target).normalize();
 function resize() {
   const W = host.clientWidth, H = host.clientHeight; if (!W || !H) return; R.setSize(W, H);
+  for (const k in NODES) faceCam(NODES[k]);
   const asp = W / H; CAM.left = -10 * asp; CAM.right = 10 * asp; CAM.top = 10; CAM.bottom = -10; CAM.updateProjectionMatrix(); fitView(true);
 }
 new ResizeObserver(() => resize()).observe(host);
@@ -397,16 +442,18 @@ const _v = new THREE.Vector3();
 function proj(p) { _v.copy(p).project(CAM); return { x: (_v.x + 1) / 2 * host.clientWidth, y: (1 - _v.y) / 2 * host.clientHeight }; }
 
 // ---------- hover and click: what each part is, what it does, why it matters ----------
-const RC = new THREE.Raycaster(), MP = new THREE.Vector2(); let tipT = 0, tipKey = null, pinned = null;
+const RC = new THREE.Raycaster(), MP = new THREE.Vector2(); let tipT = 0, tipKey = null, pinned = null, hitCell = null;
 function pick(ev) {
   const r = R.domElement.getBoundingClientRect(); MP.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1); RC.setFromCamera(MP, CAM);
   const ms = []; for (const k in NODES) if (NODES[k].tv && NODES[k].op > .5) NODES[k].g.traverse(o => { if (o.isMesh) ms.push(o); });
-  const h = RC.intersectObjects(ms, false)[0]; return h ? h.object.userData.key : null;
+  const h = RC.intersectObjects(ms, false)[0]; hitCell = h && h.object.userData.cell != null ? h.object.userData.cell : null; return h ? h.object.userData.key : null;
 }
 function showTip(k, ev) {
   const tp = $('tip'); if (!k) { tp.classList.remove('on'); tipKey = null; R.domElement.style.cursor = ''; return; }
   const n = NODES[k].n; R.domElement.style.cursor = 'pointer';
-  if (tipKey !== k) { tp.innerHTML = `<b>${esc(tx(n.t))}</b>${fmt(n.i)}${n.w ? `<small>${esc(u('why'))}: ${fmt(n.w)}</small>` : ''}`; tipKey = k; }
+  const cs = hitCell != null && NODES[k].slabs ? NODES[k].slabs[hitCell].cur : null; const tk = k + (cs ? ':' + hitCell + ':' + S.k : '');
+  if (tipKey !== tk) { tp.innerHTML = cs ? `<b>${esc(tx(cs.t))}</b>${cs.i ? fmt(cs.i) : ''}<small>${esc(tx(n.t))}</small>`
+    : `<b>${esc(tx(n.t))}</b>${fmt(n.i)}${n.w ? `<small>${esc(u('why'))}: ${fmt(n.w)}</small>` : ''}`; tipKey = tk; }
   const s = $('stage').getBoundingClientRect(); let x = ev.clientX - s.left + 16, y = ev.clientY - s.top + 14;
   const w = tp.offsetWidth, h = tp.offsetHeight; if (x + w > s.width - 8) x = ev.clientX - s.left - w - 16; if (y + h > s.height - 8) y = Math.max(8, s.height - h - 8);
   tp.style.left = x + 'px'; tp.style.top = y + 'px'; tp.classList.add('on'); tipT = performance.now();
@@ -430,6 +477,8 @@ function frame(now) {
     nd.mats.forEach((m, i) => { if (!m.color || !nd.base[i]) return; const want = nd.fail ? mix(nd.base[i], '#9a9a9a', .75) : nd.base[i]; m.color.lerp(want, Math.min(1, dt * 6)); });
     if (nd.pulse > 0) { nd.pulse = Math.max(0, nd.pulse - dt * 2); nd.g.scale.setScalar(s * (1 + Math.sin(nd.pulse * Math.PI) * .06)); }
     if (nd.hi && !nd.fail) nd.g.position.y += Math.sin(now / 420) * .03 + .03;
+    if (nd.slabs) nd.slabs.forEach(s => { const u = s.m.userData; if (u.anim <= 0) return; u.anim = Math.max(0, u.anim - dt * 1.6); const e = u.anim * u.anim;
+      s.m.position.y = u.y + e * .9; s.m.position.x = s.cur && s.cur.c === 'bad' ? Math.sin(u.anim * 40) * .05 * u.anim : 0; s.m.scale.set(1 + Math.sin(u.anim * Math.PI) * .04, 1, 1); });
   }
   LINKS.forEach(l => { l.op += (1 - l.op) * Math.min(1, dt * 5); const base = l.type === 'hs' ? .75 : .55; l.strip.material.opacity = l.op * (l.live ? base + .3 : base); l.arr.material.opacity = l.op * (l.live ? .95 : .6);
     const c = l.live ? COL[l.type] : (l.type === 'hs' ? 0x8a8f98 : 0x33363b); l.strip.material.color.setHex(c); l.arr.material.color.setHex(c); });

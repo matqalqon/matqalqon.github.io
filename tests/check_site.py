@@ -1092,7 +1092,7 @@ async def it_courses(b):
     hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
     check('home: Information technology opens Computer literacy, System architecture and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
     await pg.close()
-    for page, n in (('arch.html', 8), ('security.html', 9)):
+    for page, n in (('arch.html', 8), ('security.html', 12)):
         for lang in ('uz', 'ru', 'en'):
             pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
