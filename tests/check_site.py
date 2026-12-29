@@ -1276,6 +1276,39 @@ async def encyclopedia(b):
     check('encyclopedia (phone): no page errors', not errs, str(errs[:3]))
     await pg.close()
 
+async def clear_and_still(b):
+    # MAT-17 on the other subjects: the steps that were crowded (labels on labels) are clear once they settle (app/web/view.js);
+    # MAT-16: a scene at rest is not redrawn (app/web/still.js)
+    OVER = """sel => { const R = [...document.querySelectorAll(sel)].filter(e => { const s = getComputedStyle(e); return e.offsetParent && s.display !== 'none' && +(e.style.opacity || s.opacity) > .5 && e.textContent.trim(); }).map(e => e.getBoundingClientRect());
+      let o = 0; for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], c = R[j]; if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 6 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 6) o++; } return o; }"""
+    DRAWS = """() => { window.__d = 0; for (const P of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype]) for (const f of ['drawElements', 'drawArrays']) { const o = P[f]; if (o && !o.__w) { P[f] = function (...a) { window.__d++; return o.apply(this, a); }; P[f].__w = 1; } } }"""
+    async def quiet(pg):   # a 1.5 s window with no draw call, within 12 s (a slow machine may still be opening the scene); the count of the last window
+        n = -1
+        for _ in range(8):
+            await pg.evaluate('window.__d = 0'); await pg.wait_for_timeout(1500); n = await pg.evaluate('__d')
+            if n == 0: break
+        return n
+    for page, X, sel, steps in (('history.html', 'HISTX', '.hl', [(0, 9, 3), (0, 9, 4), (0, 0, 2), (1, 3, 3), (1, 7, 6)]),
+                                ('physics.html', 'PHYSX', '.pl', [(0, 0, 1), (0, 7, 1), (0, 11, 0), (0, 14, 3), (1, 1, 3)])):
+        pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+        await pg.goto('file://' + ROOT + '/dist/' + page, wait_until='domcontentloaded'); await pg.wait_for_function('window.' + X, timeout=60000); await pg.wait_for_timeout(1500)
+        bad = []
+        for c, k, i in steps:
+            await pg.evaluate(f"{X}.go({c}, {k}, true); {X}.openM('dr')"); await pg.wait_for_function(f"{X}.stage && {X}.stage.n > {i}", timeout=60000)
+            await pg.evaluate(f"{X}.stage.go({i}, 0)"); await pg.wait_for_timeout(2400)
+            o = await pg.evaluate(OVER, sel)
+            if o: bad.append(f'{c + 1}.{k + 1}/{i + 1}: {o}')
+        check(f'{page}: the steps that were crowded have no label over another (the camera turns, labels make room)', not bad, str(bad))
+        await pg.evaluate(f"{X}.go(0, 0, true); {X}.openM('dr')"); await pg.wait_for_function(f"{X}.stage && {X}.stage.n > 0", timeout=60000); await pg.evaluate(f"{X}.stage.go(0, 0)")   # a still step (some steps move on purpose)
+        await pg.evaluate(DRAWS); await pg.mouse.move(2, 2); await pg.wait_for_timeout(1000)   # (after 3.6 s Physics draws the lecture once for its picture in the strip)
+        if page == 'physics.html': n = await quiet(pg); check('physics.html: at rest the bench is not redrawn (smooth on classroom boards)', n == 0, str(n))
+        check(f'{page}: no page errors (crowded steps, rest)', not errs, str(errs[:3])); await pg.close()
+    pg = await b.new_page(viewport={'width': 1440, 'height': 900}); await pg.route('**/*', route)
+    await pg.goto('file://' + ROOT + '/dist/encyclopedia.html#math', wait_until='domcontentloaded'); await pg.wait_for_timeout(6000)
+    await pg.evaluate(DRAWS); await pg.mouse.move(2, 2); n = await quiet(pg)
+    check('encyclopedia: an open volume at rest is not redrawn', n == 0, str(n)); await pg.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS)
@@ -1311,6 +1344,7 @@ async def main():
         if part in ('all', '3'):   # (its own CI job: part 2 came near the 25-minute limit)
             await it_courses(b)
             await encyclopedia(b)
+            await clear_and_still(b)
         await b.close()
     print('check_site:', 'all passed' if not fails else f'{len(fails)} failed')
     sys.exit(1 if fails else 0)

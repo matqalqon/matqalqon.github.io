@@ -7,7 +7,7 @@ function histStage(o) {
   let R;
   try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
   if (!R.getContext()) return null;
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); R.outputColorSpace = THREE.SRGBColorSpace;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const CV = R.domElement; CV.className = 'h3d';
   const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[o.lang()] || v.uz || ''));
@@ -27,7 +27,7 @@ function histStage(o) {
     // smooth, not jumpy (teacher 2026-12-24: "lagging, not smooth"): every frame is drawn; a slow computer gets a lower drawing
     // resolution (down to 0.6 px per CSS px) instead of skipped frames; very slow software WebGL still skips some frames
     DQ.iv = DQ.iv * .9 + Math.min(100, now - (last || now)) * .1;
-    if (++DQ.n > 30) { DQ.n = 0; const pr = R.getPixelRatio(), top = Math.min(window.devicePixelRatio || 1, 2);
+    if (++DQ.n > 30) { DQ.n = 0; const pr = R.getPixelRatio(), top = Math.min(window.devicePixelRatio || 1, 1.5);
       if ((cost > 24 || DQ.iv > 28) && pr > .6) { R.setPixelRatio(Math.max(.6, pr - .2)); size(); }
       else if (cost < 9 && DQ.iv < 19 && pr < top) { R.setPixelRatio(Math.min(top, pr + .2)); size(); } }
     if (cost > 60 && (skip = (skip + 1) % 2) !== 0) return;
@@ -35,9 +35,17 @@ function histStage(o) {
     { const run = tw; tw = []; const keep = run.filter(t => { const k = clamp((now - t.s) / t.d, 0, 1); if (now < t.s) return true; t.fn(ease(k), k); if (k >= 1) { if (t.done) t.done(); return false; } return true; }); tw = keep.concat(tw); }   // a tween started inside another one (tw gets new entries while this runs) is kept, not lost
     if (ctl) ctl.update();
     if (SC && SC.tick) SC.tick((now - T0) / 1000, dt);
-    R.render(scene, cam); labels();
+    // a crowded step turns the camera to its clearest view, higher up if needed, once the step has settled (app/web/view.js, MAT-17)
+    if (VQ && now > VQ && now > busy && !tw.length && window.MQVIEW && (!window.MQSTILL || MQSTILL.idle)) { VQ = 0;
+      const d = MQVIEW.best({ cam, ctl, labels, els: () => LB.map(L => L.e), box });
+      if (d) { const a = cam.position.clone(), t = ctl.target.clone(), r = a.distanceTo(t), P = new THREE.Vector3();
+        tween(900, k => { P.lerpVectors(a, d, k).sub(t).setLength(r).add(t); cam.position.copy(P); cam.lookAt(t); }); } }
+    let lk = LB.length; for (const L of LB) lk += (L.on ? 7 : 1) + L.e.innerHTML.length * 3;   // a label added, removed or rewritten counts as a change
+    const lch = lk !== LKEY; LKEY = lk;
+    if (!window.MQSTILL || MQSTILL.need('hist', scene, cam, tw.length > 0 || now < busy || lch)) { R.render(scene, cam); labels(); }   // drawn only when something changed (app/web/still.js)
     cost = cost * .9 + (performance.now() - t0) * .1;
   }
+  let LKEY = -1, VQ = 0;
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   // labels: HTML over the canvas, so text stays sharp and in the reader's language
   let LB = [];
@@ -61,7 +69,8 @@ function histStage(o) {
       if (/\bctry\b/.test(L.e.className) && y - L.y > L.h * 1.1) { L.vis = false; continue; }
       L.y2 = y; done.push(L); }
     for (const L of LB) { const y = L.y2 != null && L.vis ? L.y2 : L.y; L.y2 = null;
-      L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`; L.e.style.opacity = L.vis ? L.a : 0; }
+      L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`; L.e.style.transition = L.vis ? '' : 'none'; L.e.style.opacity = L.vis ? L.a : 0; }   // a hidden label goes at once (fading, it was covered by the next)
+    if (window.MQVIEW) MQVIEW.declutter(LB.filter(L => L.vis).reverse().map(L => ({ e: L.e })), box);   // none covers another, none leaves the picture (app/web/view.js)
   }
   // ---------------------------------------------------------------------------------------------------- real models
   // app/history/models/<name>.js (Sketchfab, CC BY 4.0, meshopt + WebP) sets window.MQHM[name] to a GLB in base64; loaded
@@ -1319,7 +1328,7 @@ function histStage(o) {
   }
   const api = {
     mount, get n() { return SC ? SC.n : 0; }, get i() { return cur; }, get info() { return { calls: R.info.render.calls, tris: R.info.render.triangles, geo: R.info.memory.geometries, tex: R.info.memory.textures, cost, pr: R.getPixelRatio() }; },
-    go(i, dur) { if (!SC) return; i = clamp(i, 0, SC.n - 1); cur = i; SC.go(i, dur == null ? 1500 : dur); draw2D(i); if (o.onStep) o.onStep(i, SC.n); },
+    go(i, dur) { if (!SC) return; i = clamp(i, 0, SC.n - 1); cur = i; VQ = performance.now() + 400; SC.go(i, dur == null ? 1500 : dur); draw2D(i); if (o.onStep) o.onStep(i, SC.n); },
     relabel() { if (SC && box) { const sc = box.__sc; if (sc) { const i = cur; mount(box, sc); api.go(i, 0); } } },
     stop
   };

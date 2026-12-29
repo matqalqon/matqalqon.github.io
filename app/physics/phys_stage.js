@@ -8,7 +8,7 @@ function physStage(o) {
   let R;
   try { R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
   if (!R.getContext()) return null;
-  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); R.outputColorSpace = THREE.SRGBColorSpace;
+  R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); R.outputColorSpace = THREE.SRGBColorSpace;
   R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.08; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const CV = R.domElement; CV.className = 'h3d';
   const tx = v => { if (v == null) return ''; if (typeof v === 'string') return v; const s = v[o.lang()] || v.uz || ''; if (v.en && typeof NAMES !== 'undefined') NAMES.set(s, v.en); return s; };
@@ -107,7 +107,7 @@ function physStage(o) {
     // smooth, not jumpy (teacher 2026-12-24: "lagging, not smooth"): every frame is drawn; a slow computer gets a lower drawing
     // resolution (down to 0.75 px per CSS px) instead of skipped frames, and the full resolution back once it keeps up
     DQ.iv = DQ.iv * .9 + Math.min(100, now - (last || now)) * .1;   // the time between frames: it shows a slow GPU too
-    if (++DQ.n > 30) { DQ.n = 0; const pr = R.getPixelRatio(), top = Math.min(window.devicePixelRatio || 1, 2);
+    if (++DQ.n > 30) { DQ.n = 0; const pr = R.getPixelRatio(), top = Math.min(window.devicePixelRatio || 1, 1.5);
       if ((cost > 24 || DQ.iv > 28) && pr > .75) { R.setPixelRatio(Math.max(.75, pr - .25)); if (box) R.setSize(box.clientWidth, box.clientHeight, false); }
       else if (cost < 9 && DQ.iv < 19 && pr < top) { R.setPixelRatio(Math.min(top, pr + .25)); if (box) R.setSize(box.clientWidth, box.clientHeight, false); } }
     const t0 = performance.now(), dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
@@ -118,9 +118,17 @@ function physStage(o) {
     VT += dt * SPD;
     if (A && A.tick) A.tick(VT, dt * SPD);
     if ((CLF = (CLF + 1) % 45) === 0) clipG();
-    R.render(scene, cam); labels();
+    // a crowded step turns the camera to its clearest view, higher up if needed, once the step has settled (app/web/view.js, MAT-17)
+    if (VQ && now > VQ && !tw.length && window.MQVIEW && (!window.MQSTILL || MQSTILL.idle)) { VQ = 0;
+      const d = MQVIEW.best({ cam, ctl, labels, els: () => LB.map(L => L.e), box });
+      if (d) { const a = cam.position.clone(), t = ctl.target.clone(), r = a.distanceTo(t), P = new THREE.Vector3();
+        tween(900, k => { P.lerpVectors(a, d, k).sub(t).setLength(r).add(t); cam.position.copy(P); cam.lookAt(t); }); } }
+    let lk = LB.length; for (const L of LB) lk += (L.on ? 7 : 1) + L.e.innerHTML.length * 3;   // a label added, removed or rewritten counts as a change
+    const lch = lk !== LKEY; LKEY = lk;
+    if (!window.MQSTILL || MQSTILL.need('phys', scene, cam, tw.length > 0 || lch)) { R.render(scene, cam); labels(); }   // drawn only when something changed (app/web/still.js)
     cost = cost * .9 + (performance.now() - t0) * .1;
   }
+  let LKEY = -1, VQ = 0;
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   // ---------------------------------------------------------------------------------------------------- labels (HTML, sharp, in the reader's language)
   let LB = [];
@@ -189,6 +197,7 @@ function physStage(o) {
       let y = L.y; for (let pass = 0; pass < 5; pass++) { let moved = false; for (const M of done) { if (Math.abs(M.x - L.x) < (M.w + L.w) / 2 + 4 && Math.abs(M.y2 - y) < (M.h + L.h) / 2 + 2) { y = M.y2 - (M.h + L.h) / 2 - 3; moved = true; } } if (!moved) break; }
       L.y2 = y; done.push(L); L.e.style.transform = `translate(${L.x.toFixed(1)}px,${y.toFixed(1)}px)`;
       if (L.ln) { const ux = L.x - L.ax, uy = y - L.ay, ul = Math.hypot(ux, uy) || 1; L.ln.setAttribute('x1', L.ax.toFixed(1)); L.ln.setAttribute('y1', L.ay.toFixed(1)); L.ln.setAttribute('x2', (L.x - ux / ul * 13).toFixed(1)); L.ln.setAttribute('y2', (y - uy / ul * 13).toFixed(1)); L.dot.setAttribute('cx', L.ax.toFixed(1)); L.dot.setAttribute('cy', L.ay.toFixed(1)); } }
+    if (window.MQVIEW) MQVIEW.declutter(done.filter(L => L.e.parentNode === ov).reverse().map(L => ({ e: L.e, fixed: !!L.ln })), box);   // none covers another, none leaves the picture (app/web/view.js)
   }
   // the apparatus's outline on the screen: its solid parts' box (GB, in world space, measured at each step), projected
   let GB = null, GG = null, CLR = null, CLIP = null; const GC = [...Array(8)].map(() => new THREE.Vector3());
@@ -712,7 +721,7 @@ function physStage(o) {
     GG.traverse(q => { if (!q.material) return; for (const m of [].concat(q.material)) if (m && m.clippingPlanes !== CLIP) { m.clippingPlanes = CLIP; m.clipShadows = true; m.needsUpdate = true; } }); }
   const api = {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
-    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
+    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; VQ = performance.now() + 400; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
       if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } if (!FIT) { paint(i); clipG(); } },
     speed(x) { if (x) SPD = clamp(+x, .1, 1); return SPD; },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },

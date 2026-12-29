@@ -951,7 +951,7 @@ function plantStage(lab, opt = {}) {
   }
   // ---------------------------------------------------------------- the renderer, shared by every topic
   let r; try { r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return null; }
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.9;
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 0.9;
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.localClippingEnabled = true;
   const scene = new THREE.Scene(); const hemi = new THREE.HemisphereLight(0xffffff, 0x8a9a80, 0.55); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xfff4e2, 2.1); key.position.set(-2.5, 5, 3.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -0.0008;
@@ -1088,7 +1088,7 @@ function plantStage(lab, opt = {}) {
     requestAnimationFrame(frame); if (!el || !vis || !el.isConnected || !root) return;
     const tt = (now - t0) / 1000; if (upd) upd(calm ? 3 : tt);
     if (flat || cutK != null) root.rotation.y = 0; else if (root.userData.still) root.rotation.y = 0; else if (!held || (held > 1 && now - held > 5000)) { held = 0; root.rotation.y = 0.3 * Math.sin(tt * 0.25); }
-    const C = flat ? ocam : cam; if (!flat) ctl.update(); r.render(scene, C);
+    const C = flat ? ocam : cam; if (!flat) ctl.update(); if (!window.MQSTILL || MQSTILL.need(el, scene, C)) r.render(scene, C);
     const st = root.userData.step; if (st !== undefined && st !== lastStep) { lastStep = st; if (opt.onStep) opt.onStep(st); }
     const w = el.clientWidth, h = el.clientHeight; root.updateMatrixWorld();
     // real models: a label whose point is hidden behind the model (or cut away) fades out

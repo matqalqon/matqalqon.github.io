@@ -511,7 +511,7 @@ function frame(now) {
   if (e && MODEL && e.anim === 'look') { const a = clock * 0.7; PIV.rotation.set(0.12 * Math.sin(a * 1.3), 0.3 * Math.sin(a) + 0.08 * Math.sin(a * 3.7), 0); }
   if (controls) { controls.autoRotate = ST.rot && !fly && !ST.part; controls.update(); }
   if (SCAN && SCANL) { SCAN.updateMatrixWorld(true); SCANL.forEach((q, i) => SCANP[i].copy(q).applyMatrix4(SCAN.matrixWorld)); }
-  renderer.render(scene, camera);
+  if (!window.MQSTILL || MQSTILL.need('organs', scene, camera, !!fly)) renderer.render(scene, camera);   // drawn only when something changed (app/web/still.js)
   if (MODEL) updateDots();
 }
 // ---------- start ----------
