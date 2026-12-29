@@ -59,7 +59,10 @@ const lockId = l => 'it:' + IT.id + '.' + l.id;
 // ---------- the 3D stage ----------
 const host = $('cv');
 const R = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true });
-R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+// smooth on classroom boards (owner, 2026-12-29: "the page is laggy", Jira MAT-16): the sun is fixed in the world, so its shadow
+// map is redrawn only when a part moves; the frame itself is drawn only when something changed (see frame())
+R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true;
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.02;
 host.appendChild(R.domElement);
 // the datasheet look of the Computer literacy builder (owner, 2026-12-29: "use that design" for the IT courses): physically based
@@ -69,7 +72,7 @@ const AO = (() => { const q = new URLSearchParams(location.search).get('ao'); if
   try { const gl = R.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), n = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '';
     return !/swiftshader|llvmpipe|software/i.test(n) && !matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })();
 let COMP = null;
-function draw() { if (!AO) return R.render(SC, CAM);
+function draw(ao) { if (!AO || !ao) return R.render(SC, CAM);
   if (!COMP) { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(SC, CAM)); const ao = new GTAOPass(SC, CAM, 8, 8); ao.blendIntensity = .7;
     ao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.2, thickness: .5, scale: 1, samples: 16 }); COMP.addPass(ao); COMP.addPass(new OutputPass()); }
   const sz = R.getDrawingBufferSize(new THREE.Vector2()); if (COMP.w !== sz.x || COMP.h !== sz.y) { COMP.w = sz.x; COMP.h = sz.y; COMP.setPixelRatio(1); COMP.setSize(sz.x, sz.y); }
@@ -330,7 +333,7 @@ function addLink(e, i, all) {
 }
 function clearLinks() { LINKS.forEach(l => { SC.remove(l.strip); SC.remove(l.arr); l.strip.geometry.dispose(); l.strip.material.dispose(); l.arr.geometry.dispose(); l.arr.material.dispose(); }); LINKS.length = 0; PK.forEach(p => SC.remove(p.m)); PK.length = 0; }
 const PKG = new THREE.SphereGeometry(.14, 18, 12);
-function pkMesh(type) { const m = new THREE.Mesh(PKG, new THREE.MeshStandardMaterial({ color: COL[type] || COL.req, emissive: COL[type] || COL.req, emissiveIntensity: .35, roughness: .3 })); m.castShadow = true; SC.add(m); return m; }
+function pkMesh(type) { const m = new THREE.Mesh(PKG, new THREE.MeshStandardMaterial({ color: COL[type] || COL.req, emissive: COL[type] || COL.req, emissiveIntensity: .35, roughness: .3 })); m.castShadow = false; SC.add(m); return m; }
 
 // the packets of a step play group by group (links with the same group move together), then wait and start again
 const PLAY = { t: 0, groups: [], dur: [], total: 0 };
@@ -362,7 +365,7 @@ function stepScene(st) {
   for (const k in NODES) { const nd = NODES[k]; nd.tv = show.has(k) ? 1 : 0; nd.hi = hi.has(k) ? 1 : 0; nd.fail = fail.has(k) ? 1 : 0;
     if (nd.slabs) setMem(nd, (st.m && st.m[k]) || nd.n.cells || [], !nd.vis); }
   clearLinks(); (st.e || []).forEach((e, i, a) => addLink(e, i, a)); planPlay();
-  legend(st); fitView();
+  legend(st); chooseView(false);
 }
 function legend(st) {
   const used = [...new Set((st.e || []).map(e => e[2] || 'req'))];
@@ -373,6 +376,54 @@ function legend(st) {
 }
 
 // ---------- camera: fit what the step shows ----------
+// a crowded view turns by itself (owner, 2026-12-29, Jira MAT-17: "it starts becoming messy … change camera view, so the class
+// will be visible from above"): each step is measured from a few camera angles, from the usual three-quarter view up towards a
+// view from above, and the camera moves to the clearest. Crowded means: a label that found no free place, a label lying on an
+// arrow, arrows crossing, parts covering each other, a name that needed a leader line. Turning away from the usual view costs a
+// little, so a clear step keeps it. Parts with readable side text (the memory tables) keep the view lower.
+const dirOf = (az, el) => new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+function segHitsRect(a, b, r) {   // does the screen segment a-b pass through the rectangle r?
+  if (Math.max(a.x, b.x) < r.x || Math.min(a.x, b.x) > r.x + r.w || Math.max(a.y, b.y) < r.y || Math.min(a.y, b.y) > r.y + r.h) return false;
+  const side = (x, y) => Math.sign((b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x));
+  const c = [side(r.x, r.y), side(r.x + r.w, r.y), side(r.x, r.y + r.h), side(r.x + r.w, r.y + r.h)];
+  return !(c.every(v => v > 0) || c.every(v => v < 0));
+}
+function segsCross(a, b, c, d) { const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }
+function clutter(out) {
+  const W = host.clientWidth, H = host.clientHeight; if (!out) return 0;
+  const segs = LINKS.map(l => ({ l, a: proj(l.p0), b: proj(l.p1) }));
+  let sc = out.hidden * 6 + out.leads * .5, onArrow = 0, cross = 0, cover = 0;
+  for (const { r, o } of out.rects) { const rr = { x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 };
+    for (const g of segs) { if (o.link === g.l) continue; if (segHitsRect(g.a, g.b, rr)) onArrow++; } }
+  for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) { const A = segs[i], B = segs[j];
+    if (A.l.a === B.l.a || A.l.a === B.l.b || A.l.b === B.l.a || A.l.b === B.l.b) continue; if (segsCross(A.a, A.b, B.a, B.b)) cross++; }
+  const ks = Object.keys(NODES).filter(k => NODES[k].tv), px = W / (CAM.right - CAM.left) * CAM.zoom;
+  for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) { const a = NODES[ks[i]], b = NODES[ks[j]];
+    const pa = proj(new THREE.Vector3(a.g.position.x, a.h * .5, a.g.position.z)), pb = proj(new THREE.Vector3(b.g.position.x, b.h * .5, b.g.position.z));
+    if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < (a.r + b.r) * px * .8) cover++; }
+  return sc + onArrow * 2 + cross * 1.5 + cover * 4;
+}
+let VIEW = { score: 0, base: 0, el: 0, auto: false };
+function chooseView(now) {
+  const W = host.clientWidth, H = host.clientHeight; if (!W || !H || !LABS.length) return fitView(now);
+  const az0 = W / H < .85 ? AZP : AZ, hasMem = Object.keys(NODES).some(k => NODES[k].tv && NODES[k].n.k === 'mem');
+  const els = hasMem ? [EL, .78, .92] : [EL, .85, 1.05, 1.32];
+  const cands = []; els.forEach((el, i) => [0, .3, -.3].forEach((da, j) => cands.push({ el, az: az0 + da, pen: i * .9 + (j ? .6 : 0) })));
+  const keep = { p: CAM.position.clone(), t: CT.target.clone(), z: CAM.zoom, anim: FIT.anim, td: FIT.td };
+  const ops = [], pose = []; for (const k in NODES) { const nd = NODES[k]; ops.push([nd, nd.op]); nd.op = nd.tv;
+    pose.push([nd, nd.g.position.y, nd.g.scale.x]); nd.g.position.y = nd.hi && !nd.fail ? .04 : 0; nd.g.scale.setScalar(1); } LINKS.forEach(l => ops.push([l, l.op]) && (l.op = 1));
+  LABS.forEach(o => { o.cw = o.e.offsetWidth; o.ch = o.e.offsetHeight; }); let best = null, base = 0;
+  cands.sort((x, y) => x.pen - y.pen);
+  for (const c of cands) { if (best && c.pen >= best.tot) continue;   // it cannot beat the best so far
+    const d = dirOf(c.az, c.el); fitView(true, d); const sc = clutter(placeLabels());
+    if (c === cands[0]) base = sc; const tot = sc + c.pen; if (!best || tot < best.tot - 1e-6) best = { tot, sc, c, d };
+    if (c === cands[0] && sc === 0) break; }
+  ops.forEach(([o, v]) => { o.op = v; }); pose.forEach(([nd, y, sc]) => { nd.g.position.y = y; nd.g.scale.setScalar(sc); }); LABS.forEach(o => { o.cw = o.ch = 0; });
+  CAM.position.copy(keep.p); CT.target.copy(keep.t); CAM.zoom = keep.z; CAM.updateProjectionMatrix(); CAM.lookAt(CT.target); CAM.updateMatrixWorld(); FIT.anim = keep.anim; FIT.td = keep.td;
+  VIEW = { score: best.sc, base, el: best.c.el, auto: best.c !== cands[0] };
+  fitView(now, best.d); placeLabels(); poke();
+}
 const FIT = { c: new THREE.Vector3(), z: 1, tc: new THREE.Vector3(), tz: 1, anim: 0, size: 10 };
 function visBox() {
   const b = new THREE.Box3(); let any = false;
@@ -381,9 +432,9 @@ function visBox() {
 }
 // parts stand this much further apart than their floor coordinates (more room between them and their labels)
 const SPREAD = 1.3;
-function fitView(now) {
+function fitView(now, want) {
   // each shown part's footprint and top, projected on the camera's right and up: the screen box of what is really there
-  const dir = now ? homeDir() : camDir(); const d0 = dir.lengthSq() > .5 ? dir : homeDir(); const right = new THREE.Vector3(0, 1, 0).cross(d0).normalize(), up = d0.clone().cross(right).normalize();
+  const dir = want ? want.clone() : now ? homeDir() : camDir(); FIT.td = want ? want.clone() : null; const d0 = dir.lengthSq() > .5 ? dir : homeDir(); const right = new THREE.Vector3(0, 1, 0).cross(d0).normalize(), up = d0.clone().cross(right).normalize();
   const pts = []; for (const k in NODES) { const nd = NODES[k]; if (!nd.tv) continue; const p = nd.g.position, r = nd.r + .35;
     for (const [dx, dz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { pts.push(new THREE.Vector3(p.x + dx, 0, p.z + dz)); pts.push(new THREE.Vector3(p.x + dx, nd.h + .6, p.z + dz)); } }
   if (!pts.length) pts.push(new THREE.Vector3(-4, 0, -4), new THREE.Vector3(4, 1, 4));
@@ -395,7 +446,7 @@ function fitView(now) {
   // room for the labels under the parts, the legend and the note box
   const fw = (w + .9) * 1.06, fh = (h + 1.1) * (asp < .85 ? 1.24 : 1.1); const half = Math.max(fh, fw / asp);
   FIT.size = half; FIT.tc.copy(c); FIT.tz = 10 / half;
-  if (now) { CT.target.copy(c); CAM.position.copy(c).addScaledVector(d0, 60); CAM.zoom = FIT.tz; CAM.updateProjectionMatrix(); FIT.anim = 0; }
+  if (now) { CT.target.copy(c); CAM.position.copy(c).addScaledVector(d0, 60); CAM.zoom = FIT.tz; CAM.updateProjectionMatrix(); CAM.lookAt(c); CAM.updateMatrixWorld(); FIT.anim = 0; }
   else FIT.anim = 1;
   CT.minZoom = FIT.tz * .55; CT.maxZoom = FIT.tz * 3.2;
 }
@@ -431,13 +482,16 @@ function placeLabels() {
   document.querySelectorAll('#stage .mqnav').forEach(e => { if (e.offsetParent) taken.push(rectOf(e)); });
   // the parts themselves: a label may sit beside a part, never over its top face
   const bodies = []; for (const k in NODES) { const nd = NODES[k]; if (!nd.tv || nd.op < .5) continue; const p = nd.g.position; const a = proj(new THREE.Vector3(p.x, nd.h, p.z)), b = proj(new THREE.Vector3(p.x, .15, p.z)); const rw = nd.r * CAM.zoom * W / (CAM.right - CAM.left) * .9; bodies.push({ x: a.x - rw, y: a.y - rw * .5, w: rw * 2, h: b.y - a.y + rw * .6, k }); }
-  const sorted = LABS.slice().sort((a, b) => a.pri - b.pri); const leads = [];
+  const sorted = LABS.slice().sort((a, b) => a.pri - b.pri); const leads = []; const OUT = { rects: [], hidden: 0, leads: 0 };
+  const segs = LINKS.filter(l => l.op > .5).map(l => ({ l, a: proj(l.p0), b: proj(l.p1) }));   // the arrows on the screen (MAT-17)
   for (const o of sorted) {
-    const p = proj(o.at()); const w = o.e.offsetWidth, h = o.e.offsetHeight; let best = null;
+    const p = proj(o.at()); const w = o.cw || o.e.offsetWidth, h = o.ch || o.e.offsetHeight; let best = null;
     const nd = NODES[o.k.split(':')[0]]; const rw = nd ? nd.r * CAM.zoom * W / (CAM.right - CAM.left) : 0;
     const topY = nd ? proj(new THREE.Vector3(nd.g.position.x, nd.h, nd.g.position.z)).y - p.y : 0;
     const cands = o.kind === 'nm' ? [[0, rw * .55 + 8], [0, topY - rw * .5 - h - 6], [0, rw * .55 + 30], [rw + 10 + w / 2, 0], [-(rw + 10 + w / 2), 0], [0, rw * .55 + 54]]
-      : o.kind === 'ed' ? [[0, -14], [0, 14], [0, -36], [0, 36], [w / 2 + 10, 0], [-w / 2 - 10, 0]]
+      : o.kind === 'ed' ? (() => { const a = proj(o.link.p0), b = proj(o.link.p1); const along = t => [(a.x - b.x) * (.5 - t), (a.y - b.y) * (.5 - t)];
+          const c = [[0, -14], [0, 14]]; for (const t of [.32, .68, .22, .78]) { const [x, y] = along(t); c.push([x, y - 14], [x, y + 14]); }
+          return c.concat([[0, -36], [0, 36], [w / 2 + 10, 0], [-w / 2 - 10, 0]]); })()
       : [[0, -10], [0, -32], [rw + w / 2, -10], [-(rw + w / 2), -10]];
     if (o.kind === 'nm') cands.push([rw * .8 + w / 2, -rw * .5], [-(rw * .8 + w / 2), -rw * .5], [0, rw * .55 + 78]);
     // first a spot clear of every other part; failing that, one that may cover another part's edge, but never another label
@@ -450,15 +504,17 @@ function placeLabels() {
       if (r.x < 4 || r.y < 4 || r.x + w > W - 4 || r.y + h > H - 4) continue;
       if (placed.some(q => ov(q, r, 4)) || taken.some(q => ov(q, r, 4))) continue;
       if (!pass && bodies.some(q => q.k !== (nd && o.k.split(':')[0]) && ov(q, r, 0))) continue;
+      if (!pass && segs.some(g => g.l !== o.link && segHitsRect(g.a, g.b, { x: r.x + 2, y: r.y + 2, w: r.w - 4, h: r.h - 4 }))) continue;
       best = r; bi = ci; break; } if (best) break; }
     const vis = nd ? nd.op > .5 : (o.link ? o.link.op > .5 : true);
-    if (!best || !vis) { o.e.style.opacity = 0; continue; }
-    placed.push(best); o.e.style.opacity = 1; o.e.style.transform = `translate(${Math.round(best.x)}px,${Math.round(best.y)}px)`;
+    if (!best || !vis) { o.e.style.opacity = 0; if (vis) OUT.hidden++; continue; }
+    placed.push(best); OUT.rects.push({ r: best, o }); o.e.style.opacity = 1; o.e.style.transform = `translate(${Math.round(best.x)}px,${Math.round(best.y)}px)`;
     // a name that had to move away from right under its part gets a thin leader line to it, so it is never read as another part's
-    if (o.kind === 'nm' && bi > 1) { const ax = p.x, ay = p.y + rw * .3; const lx = Math.max(best.x, Math.min(ax, best.x + w)), ly = Math.max(best.y, Math.min(ay, best.y + h)); leads.push(`M${ax.toFixed(1)} ${ay.toFixed(1)}L${lx.toFixed(1)} ${ly.toFixed(1)}`); }
+    if (o.kind === 'nm' && bi > 1) { const ax = p.x, ay = p.y + rw * .3; const lx = Math.max(best.x, Math.min(ax, best.x + w)), ly = Math.max(best.y, Math.min(ay, best.y + h)); leads.push(`M${ax.toFixed(1)} ${ay.toFixed(1)}L${lx.toFixed(1)} ${ly.toFixed(1)}`); OUT.leads++; }
   }
   let sv = $('lead'); if (!sv) { sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.id = 'lead'; sv.innerHTML = '<path/>'; LAB.prepend(sv); }
   sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.firstChild.setAttribute('d', leads.join(''));
+  return OUT;
 }
 const _v = new THREE.Vector3();
 function proj(p) { _v.copy(p).project(CAM); return { x: (_v.x + 1) / 2 * host.clientWidth, y: (1 - _v.y) / 2 * host.clientHeight }; }
@@ -499,30 +555,43 @@ function figCap() {
 }
 const zoomBy = f => { FIT.anim = 0; CAM.zoom = Math.max(CT.minZoom, Math.min(CT.maxZoom, CAM.zoom * f)); CAM.updateProjectionMatrix(); };
 $('vIn').onclick = () => zoomBy(1.25); $('vOut').onclick = () => zoomBy(1 / 1.25);
-$('vHome').onclick = () => { CAM.position.copy(CT.target).addScaledVector(homeDir(), 60); fitView(); };
+$('vHome').onclick = () => chooseView(false);
 
 // ---------- the render loop ----------
-let last = performance.now(), labT = 0;
+let last = performance.now(), labT = 0, ACT = 0, still = false, camSig = '';
+// poke(): something changed (a step, a hover, a click, a resize, the language); the scene animates for 1.5 s, then rests
+const poke = () => { ACT = performance.now() + 1500; still = false; };
+['pointermove', 'pointerdown', 'pointerup', 'wheel', 'touchstart'].forEach(e => document.addEventListener(e, poke, { passive: true }));
+addEventListener('resize', poke); addEventListener('keydown', poke);
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (FIT.anim > 0) { FIT.anim = Math.max(0, FIT.anim - dt * 2.2); const e = 1 - FIT.anim; const dir = camDir();
+  const act = now < ACT; let parts = act;   // parts: something in the scene itself moves (shadows to redraw)
+  if (FIT.anim > 0) { FIT.anim = Math.max(0, FIT.anim - dt * 2.2); const e = 1 - FIT.anim; const dir = camDir(); if (FIT.td) dir.lerp(FIT.td, .14 + .3 * e).normalize();
     CT.target.lerp(FIT.tc, .14 + .3 * e); CAM.zoom += (FIT.tz - CAM.zoom) * (.14 + .3 * e); CAM.position.copy(CT.target).addScaledVector(dir, 60); CAM.updateProjectionMatrix(); }
   CT.update();
   for (const k in NODES) { const nd = NODES[k]; const tgt = nd.tv; nd.vis += (tgt - nd.vis) * Math.min(1, dt * 7); nd.op = nd.vis;
     const s = .6 + .4 * nd.vis; nd.g.scale.setScalar(s); nd.g.visible = nd.vis > .02; nd.g.position.y = (1 - nd.vis) * -.4;
-    const ring = nd.pf.userData.ring; ring.material.opacity = nd.hi ? .55 + .45 * Math.sin(now / 260) * .5 + .2 : 0;
+    if (Math.abs(tgt - nd.vis) > .002 || nd.pulse > 0) parts = true;
+    const ring = nd.pf.userData.ring; ring.material.opacity = nd.hi ? (act ? .55 + .45 * Math.sin(now / 260) * .5 + .2 : .75) : 0;
     nd.mats.forEach((m, i) => { if (!m.color || !nd.base[i]) return; const want = nd.fail ? mix(nd.base[i], '#9a9a9a', .75) : nd.base[i]; m.color.lerp(want, Math.min(1, dt * 6)); });
     if (nd.pulse > 0) { nd.pulse = Math.max(0, nd.pulse - dt * 2); nd.g.scale.setScalar(s * (1 + Math.sin(nd.pulse * Math.PI) * .06)); }
-    if (nd.hi && !nd.fail) nd.g.position.y += Math.sin(now / 420) * .03 + .03;
-    if (nd.slabs) nd.slabs.forEach(s => { const u = s.m.userData; if (u.anim <= 0) return; u.anim = Math.max(0, u.anim - dt * 1.6); const e = u.anim * u.anim;
+    if (nd.hi && !nd.fail) nd.g.position.y += .04;
+    if (nd.slabs) nd.slabs.forEach(s => { const u = s.m.userData; if (u.anim <= 0) return; parts = true; u.anim = Math.max(0, u.anim - dt * 1.6); const e = u.anim * u.anim;
       s.m.position.y = u.y + e * .9; s.m.position.x = s.cur && s.cur.c === 'bad' ? Math.sin(u.anim * 40) * .05 * u.anim : 0; s.m.scale.set(1 + Math.sin(u.anim * Math.PI) * .04, 1, 1); });
   }
   LINKS.forEach(l => { l.op += (1 - l.op) * Math.min(1, dt * 5); const base = l.type === 'hs' ? .75 : .55; l.strip.material.opacity = l.op * (l.live ? base + .3 : base); l.arr.material.opacity = l.op * (l.live ? .95 : .6);
     const c = l.live ? COL[l.type] : (l.type === 'hs' ? 0x8a8f98 : 0x33363b); l.strip.material.color.setHex(c); l.arr.material.color.setHex(c); });
   tickPlay(dt);
   if (tipKey && !pinned && now - tipT > 2500) showTip(null);   // the hover card fades after 2.5 s (owner's rule)
-  draw(); hud();
-  labT += dt; if (labT > .05) { labT = 0; placeLabels(); }
+  const sig = [CAM.position.x, CAM.position.y, CAM.position.z, CAM.zoom, CT.target.x, CT.target.y, CT.target.z, host.clientWidth, host.clientHeight].map(v => v.toFixed(4)).join();
+  const cam = sig !== camSig; camSig = sig;
+  const play = PLAY.groups.length > 0 && !S.paused;   // packets travelling along the links
+  if (parts) R.shadowMap.needsUpdate = true;
+  if (act || parts || cam || FIT.anim > 0 || play) {
+    // moving: a plain frame (no ambient occlusion), labels and readout kept up to date at 20 per second
+    still = false; draw(false); if (cam) hud();
+    labT += dt; if (labT > .05 && (cam || parts || act)) { labT = 0; placeLabels(); }
+  } else if (!still) { still = true; R.shadowMap.needsUpdate = true; draw(true); hud(); placeLabels(); }   // at rest: one full frame, then nothing
 }
 
 // ---------- the page ----------
@@ -586,7 +655,7 @@ $('tl').onclick = e => { const b = e.target.closest('[data-s]'); if (b) setStep(
 $('back').onclick = () => S.k > 0 && setStep(S.k - 1);
 $('next').onclick = () => { const L = S.L; if (S.k < L.steps.length - 1) setStep(S.k + 1); else { const n = LESSONS[LESSONS.indexOf(L) + 1]; if (n) setLesson(n.id, 0); } };
 $('replay').onclick = () => { PLAY.t = 0; S.paused = false; renderHead(); };
-$('pause').onclick = () => { S.paused = !S.paused; renderHead(); };
+$('pause').onclick = () => { S.paused = !S.paused; poke(); renderHead(); };
 document.addEventListener('keydown', e => {
   if (S.tab !== 'learn' || e.target.closest('input,textarea')) return;
   if (e.key === 'PageDown' || (e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); $('next').click(); }
@@ -633,17 +702,19 @@ function setLesson(id, k) {
   setStep(k || 0, changed);
 }
 function setStep(k, fresh) {
+  poke();
   const L = S.L; S.k = Math.max(0, Math.min(L.steps.length - 1, k)); pinned = null; showTip(null);
   const p = PROG[L.id] = PROG[L.id] || { s: 0 }; if (S.k > p.s) { p.s = S.k; save(); }
   try { history.replaceState(null, '', '#' + L.id + '/' + (S.k + 1)); } catch (e) {}
   renderAll(fresh);
 }
 function renderAll(fresh) {
-  const L = S.L; document.body.classList.toggle('rd', S.tab !== 'learn'); renderTabs(); renderTree(); renderHead();
+  const L = S.L; document.body.classList.toggle('rd', S.tab !== 'learn'); renderTabs(); renderTree(); renderHead(); poke();
+  if (IT.short && $('brandS')) $('brandS').textContent = tx(IT.short);   // the course's name under the logo, in the reader's language (MAT-16)
   const lk = window.lockCardHtml ? lockCardHtml(lockId(L)) : '';
   if (lk && !SUBLK.teacher) { document.body.classList.add('rd'); $('read').innerHTML = `<div class="wrap">${lk}</div>`; return; }
   if (S.tab !== 'learn') { renderRead(); if (lk) $('read').insertAdjacentHTML('afterbegin', lk); return; }
-  stepScene(L.steps[S.k]); if (fresh) fitView(true); figCap(); renderChips(); renderCard(); renderLearn(); renderTimeline(); labels();
+  stepScene(L.steps[S.k]); if (fresh) chooseView(true); figCap(); renderChips(); renderCard(); renderLearn(); renderTimeline(); labels();
   if (lk) $('card').insertAdjacentHTML('afterbegin', lk);
 }
 
@@ -651,4 +722,4 @@ langBar(() => { retexture(); renderAll(); });
 if (window.subjectLocks) subjectLocks(() => renderAll());
 { const m = (location.hash || '').match(/^#([\w-]+)(?:\/(\d+))?/); const L = m && LESSONS.find(l => l.id === m[1]); resize(); setLesson(L ? L.id : LESSONS[0].id, m && m[2] ? +m[2] - 1 : 0); }
 requestAnimationFrame(frame);
-window.MQITX = { S, NODES, LINKS, LABS: () => LABS, CAM, CT, setLesson, setStep, LESSONS, THREE, placeLabels, PLAY };
+window.MQITX = { S, NODES, LINKS, LABS: () => LABS, CAM, CT, setLesson, setStep, LESSONS, THREE, placeLabels, PLAY, view: () => VIEW, clutter: () => clutter(placeLabels()) };

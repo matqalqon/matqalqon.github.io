@@ -332,7 +332,7 @@ async def composer(b):
     check('home: each subject card opens its encyclopedia volume, and there is no separate encyclopedia tile',
           hr == 'encyclopedia.html#math,encyclopedia.html#bio,encyclopedia.html#hist,encyclopedia.html#phys,encyclopedia.html#it' and await pg.locator('#homeEnc').count() == 0, hr)
     async def subj(k):   # what the home page shows below the cards after that subject's card was pressed (the last one chosen)
-        await pg.evaluate("k => localStorage.setItem('matqalqon-subj', k)", k); await pg.reload(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
+        await pg.add_init_script("localStorage.setItem('matqalqon-subj','%s')" % k); await pg.reload();   # (file:// storage does not outlive a reload here) await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     await subj('phys')
     check('home: the Physics card shows its semester, which opens its lectures (physics.html)', await pg.locator('#homeP .chb[data-co="phys:s1"]').count() == 1)
     await pg.click('#homeP .chb[data-co="phys:s1"]'); await pg.wait_for_timeout(200)
@@ -1101,7 +1101,7 @@ async def it_courses(b):
     hr = await pg.evaluate("[...document.querySelectorAll('#homePC,#homeArch,#homeSec')].map(a => a.getAttribute('href')).join()")
     check('home: Information technology opens Computer literacy, System design and Cybersecurity', hr == 'pc.html,arch.html,security.html', hr)
     await pg.close()
-    for page, n in (('arch.html', 8), ('security.html', 12)):
+    for page, n in (('arch.html', 14), ('security.html', 12)):
         for lang in ('uz', 'ru', 'en'):
             pg = await b.new_page(viewport={'width': 1440, 'height': 900}); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
@@ -1109,11 +1109,14 @@ async def it_courses(b):
             await pg.goto('file://' + ROOT + '/dist/' + page); await pg.wait_for_function('window.MQITX', timeout=60000); await pg.wait_for_timeout(800)
             ls = await pg.evaluate('MQITX.LESSONS.map(l => [l.id, l.steps.length])')
             check(f'{page} ({lang}): {n} lessons', len(ls) == n, ls)
-            over = []; bad = []
+            over = []; bad = []; worse = []; turned = 0; steps = 0
             for lid, ns in ls:
                 for k in range(ns):
                     await pg.evaluate(f"MQITX.setLesson('{lid}', {k})"); await pg.wait_for_timeout(450 if lang == 'uz' else 120)
                     if lang != 'uz': continue
+                    # MAT-17: a crowded step turns the camera to the clearest angle, never to a more crowded one
+                    v = await pg.evaluate('MQITX.view()'); steps += 1; turned += bool(v['auto'])
+                    if v['score'] > v['base']: worse.append(f'{lid}/{k + 1}')
                     r = await pg.evaluate("""() => { const R = [...document.querySelectorAll('#stage .lb')].filter(e => e.offsetParent && getComputedStyle(e).opacity > .5)
                         .map(e => e.getBoundingClientRect()); let o = 0;
                         for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) { const a = R[i], c = R[j];
@@ -1125,6 +1128,13 @@ async def it_courses(b):
             if lang == 'uz':
                 check(f'{page}: no two labels cover each other on any step', not over, str(over))
                 check(f'{page}: no undefined/NaN on any step', not bad, str(bad))
+                check(f'{page}: the camera never turns to a more crowded view, and turns on crowded steps ({turned} of {steps})', not worse and turned > 0, str(worse))
+            if lang == 'en':   # MAT-16: at rest (paused, no pointer) the page draws nothing, so it never lags the board
+                await pg.click('#pause'); await pg.mouse.move(3, 3); await pg.wait_for_timeout(2600)
+                d = await pg.evaluate("""() => new Promise(r => { const c = document.querySelector('#cv canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); let n = 0;
+                  const o = gl.drawElements.bind(gl); gl.drawElements = (...a) => { n++; return o(...a); }; setTimeout(() => r(n), 1500); })""")
+                check(f'{page}: at rest the scene is not redrawn (smooth on classroom boards)', d == 0, str(d))
+                sub = await pg.inner_text('#brand small'); check(f'{page}: the course name under the logo is in English', sub.lower() in ('system design', 'cybersecurity'), sub)
             check(f'{page} ({lang}): no page errors on any lesson or step', not errs, str(errs[:3]))
             await pg.close()
 
