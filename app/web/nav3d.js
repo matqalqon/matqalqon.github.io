@@ -37,9 +37,12 @@
     if (!q || Math.hypot(c.target.x - q.x, c.target.z - q.z) > .2 * d) e.gq = { x: c.target.x, z: c.target.z, y: ground(e) };
     return e.gq.y;
   }
-  function clampFloor(e) {
+  // only: the point looked at stays on or above the floor. A turn (drag) that takes the camera under the floor must not lift the
+  // view: views that turn over (turn360.js) go under on purpose, and lifting both moved the point the view turns about a little
+  // more on every turn, until the model left the picture and could no longer be turned (owner's video, 2026-12-29, MAT-21)
+  function clampFloor(e, only) {
     var f = floorY(e); if (f == null) return; var c = e.ctl, T = c.target, P = c.object.position, m = Math.max(.02 * P.distanceTo(T), .05);
-    var lift = Math.max(f - T.y, f + m - P.y, 0); if (lift > 0) { T.y += lift; P.y += lift; }
+    var lift = only ? Math.max(f - T.y, 0) : Math.max(f - T.y, f + m - P.y, 0); if (lift > 0) { T.y += lift; P.y += lift; }
   }
   // the border: the arrows move the view about the thing it showed when they started, never so far that it leaves the picture
   // (owner: "no need to go under the surface if there is border")
@@ -58,7 +61,7 @@
     var ox = me[0] * dx + me[4] * dy, oy = me[1] * dx + me[5] * dy, oz = me[2] * dx + me[6] * dy;
     ox *= d; oy *= d; oz *= d;
     cam.position.x += ox; cam.position.y += oy; cam.position.z += oz; c.target.x += ox; c.target.y += oy; c.target.z += oz;
-    clampHome(e); clampFloor(e); c.update(); e.lastT = { x: c.target.x, y: c.target.y, z: c.target.z }; if (e.onmove) e.onmove();
+    clampHome(e); clampFloor(e); e.panning = true; c.update(); e.panning = false; e.lastT = { x: c.target.x, y: c.target.y, z: c.target.z }; if (e.onmove) e.onmove();
   }
   function dir() { var x = 0, y = 0; for (var k in held) { x += held[k][0]; y += held[k][1]; } return [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))]; }
   function tick(now) {
@@ -141,7 +144,7 @@
         ctl.domElement.addEventListener('pointerenter', function () { e.hover = true; }); ctl.domElement.addEventListener('pointerleave', function () { e.hover = false; }); }
       e.floor = o.floor; e.keys = o.keys || 'hover'; e.onmove = o.onmove; e.THREE = o.THREE; e.scene = o.scene;
       ctl.addEventListener('change', function () { if (e.padEl && e.avoid) { clearTimeout(e.pt); e.pt = setTimeout(function () { place(e.padEl); }, 250); } });
-      if (e.floor != null) ctl.addEventListener('change', function () { if (e.ctl === ctl) clampFloor(e); });   // a drag-pan stops at the floor too
+      if (e.floor != null) ctl.addEventListener('change', function () { if (e.ctl === ctl && !e.panning) clampFloor(e, true); });   // a drag-pan stops at the floor too (the point looked at only)
       e.wantPad = o.pad !== false; if (e.wantPad && MOB.matches) makePad(e);   // a canvas not yet in the page gets its pad once it is (the check below)
       return { hold: function (dx, dy, key) { start(e, key || 'h', [dx, dy]); }, release: function (key) { stop(key || 'h'); }, entry: e };
     },

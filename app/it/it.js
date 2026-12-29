@@ -360,6 +360,7 @@ function clearNodes() { for (const k in NODES) { const nd = NODES[k]; SC.remove(
 function retexture() { for (const k in NODES) { const nd = NODES[k]; if (nd.slabs) { const c = nd.slabs.map(s => s.cur); nd.slabs.forEach(s => s.spec = null); setMem(nd, c, true); } if (nd.top) { nd.top.material.map.dispose(); nd.top.material.map = faceTex(nd.n, new THREE.Color(nd.n.c || '#8fb3ec')); nd.top.material.needsUpdate = true; } } }
 
 // ---------- links and packets ----------
+let EDGE_LABELS = false;
 const LINKS = [];   // {a, b, type, lab, g, mesh, arrow, p0, p1, len, grp}
 const PK = [];      // moving packets
 function dashTex() { const c = document.createElement('canvas'); c.width = 64; c.height = 4; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 36, 4); const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return t; }
@@ -367,8 +368,8 @@ const DASH = dashTex();
 function linkEnds(a, b, off) {
   const A = NODES[a], B = NODES[b]; const pa = A.g.position.clone(), pb = B.g.position.clone(); const d = pb.clone().sub(pa); const L = d.length(); d.normalize();
   const side = new THREE.Vector3(-d.z, 0, d.x).multiplyScalar(off || 0);
-  const p0 = pa.clone().addScaledVector(d, A.r + .25).add(side), p1 = pb.clone().addScaledVector(d, -(B.r + .3)).add(side); p0.y = p1.y = .2;
-  return [p0, p1, Math.max(.1, L - A.r - B.r - .55)];
+  const p0 = pa.clone().addScaledVector(d, A.r * .8).add(side), p1 = pb.clone().addScaledVector(d, -(B.r * .8 + .12)).add(side); p0.y = p1.y = .2;
+  return [p0, p1, Math.max(.1, L - A.r * 1.6 - .12)];
 }
 function addLink(e, i, all) {
   const [a, b, type, lab, grp] = e; if (!NODES[a] || !NODES[b]) return;
@@ -377,17 +378,32 @@ function addLink(e, i, all) {
   const [p0, p1, len] = linkEnds(a, b, twin ? .18 : 0);
   const d = p1.clone().sub(p0); const L = d.length(); const ang = Math.atan2(d.x, d.z);
   const dashed = type === 'hs';
-  const mat = new THREE.MeshBasicMaterial({ color: dashed ? 0x8a8f98 : 0x33363b, transparent: true, opacity: 0, toneMapped: false, depthWrite: false });
+  const mat = new THREE.MeshBasicMaterial({ color: lineCol(dashed), transparent: true, opacity: 0, toneMapped: false, depthWrite: false });
   if (dashed) { const t = DASH.clone(); t.needsUpdate = true; t.repeat.set(L / .28, 1); mat.map = t; mat.alphaMap = t; }
-  const strip = new THREE.Mesh(new THREE.PlaneGeometry(.05, L), mat); strip.rotation.order = 'YXZ'; strip.rotation.set(-Math.PI / 2, ang, 0);   // flat on the floor, along the link
+  const strip = new THREE.Mesh(new THREE.PlaneGeometry(.075, L), mat); strip.rotation.order = 'YXZ'; strip.rotation.set(-Math.PI / 2, ang, 0);   // flat on the floor, along the link
   strip.position.copy(p0).add(p1).multiplyScalar(.5); SC.add(strip);
-  const arr = new THREE.Mesh(new THREE.ConeGeometry(.12, .3, 3), new THREE.MeshBasicMaterial({ color: dashed ? 0x8a8f98 : 0x33363b, transparent: true, opacity: 0, toneMapped: false }));
+  const arr = new THREE.Mesh(new THREE.ConeGeometry(.13, .32, 3), new THREE.MeshBasicMaterial({ color: lineCol(dashed), transparent: true, opacity: 0, toneMapped: false }));
   arr.rotation.order = 'YXZ'; arr.rotation.set(Math.PI / 2, ang, 0); arr.position.copy(p1); SC.add(arr);
-  LINKS.push({ a, b, type: type || 'req', lab, grp: grp == null ? i : grp, strip, arr, p0, p1, len: L, op: 0 });
+  // the colour that fills the line behind the packet, from where it left to where it is
+  const fill = new THREE.Mesh(FILLG, new THREE.MeshBasicMaterial({ color: COL[type || 'req'], transparent: true, opacity: 0, toneMapped: false, depthWrite: false }));
+  fill.rotation.order = 'YXZ'; fill.rotation.set(-Math.PI / 2, ang + Math.PI, 0); fill.position.copy(p0); fill.position.y = .205; fill.scale.set(1, .001, 1); SC.add(fill);
+  // the ripple where the packet arrives
+  const rip = new THREE.Mesh(RIPG, new THREE.MeshBasicMaterial({ color: COL[type || 'req'], transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }));
+  rip.rotation.x = -Math.PI / 2; rip.position.copy(NODES[b].g.position); rip.position.y = .19; SC.add(rip);
+  LINKS.push({ a, b, type: type || 'req', lab, grp: grp == null ? i : grp, strip, arr, fill, rip, p0, p1, len: L, op: 0, rB: NODES[b].r });
 }
-function clearLinks() { LINKS.forEach(l => { SC.remove(l.strip); SC.remove(l.arr); l.strip.geometry.dispose(); l.strip.material.dispose(); l.arr.geometry.dispose(); l.arr.material.dispose(); }); LINKS.length = 0; PK.forEach(p => SC.remove(p.m)); PK.length = 0; }
-const PKG = new THREE.SphereGeometry(.14, 18, 12);
-function pkMesh(type) { const m = new THREE.Mesh(PKG, new THREE.MeshStandardMaterial({ color: COL[type] || COL.req, emissive: COL[type] || COL.req, emissiveIntensity: .35, roughness: .3 })); m.castShadow = false; SC.add(m); return m; }
+function clearLinks() { LINKS.forEach(l => { SC.remove(l.strip); SC.remove(l.arr); SC.remove(l.fill); SC.remove(l.rip); l.strip.geometry.dispose(); l.strip.material.dispose(); l.arr.geometry.dispose(); l.arr.material.dispose(); l.fill.material.dispose(); l.rip.material.dispose(); }); LINKS.length = 0; PK.forEach(p => { SC.remove(p.m); p.m.userData.trail.forEach(t => SC.remove(t)); }); PK.length = 0; }
+const lineCol = dashed => THEME.dark ? (dashed ? 0x7d8794 : 0xd3d9e2) : (dashed ? 0x7c818a : 0x1d1f22);
+const FILLG = new THREE.PlaneGeometry(.11, 1).translate(0, .5, 0), RIPG = new THREE.RingGeometry(.9, 1, 48);
+const PKG = new THREE.SphereGeometry(.13, 18, 12);
+const HALO = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+// a packet: a bright core, a soft halo in its colour and a short fading trail behind it
+function pkMesh(type) { const c = COL[type] || COL.req; const m = new THREE.Group();
+  const core = new THREE.Mesh(PKG, new THREE.MeshBasicMaterial({ color: new THREE.Color(c).lerp(new THREE.Color(0xffffff), .35), toneMapped: false })); m.add(core);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: c, transparent: true, opacity: .9, depthWrite: false, toneMapped: false })); halo.scale.setScalar(.85); m.add(halo);
+  m.userData.trail = [...Array(6)].map((_, k) => { const t = new THREE.Sprite(new THREE.SpriteMaterial({ map: HALO, color: c, transparent: true, opacity: .55 * (1 - k / 6), depthWrite: false, toneMapped: false })); t.scale.setScalar(.36 * (1 - k / 9)); SC.add(t); return t; });
+  SC.add(m); return m; }
 
 // the packets of a step play group by group (links with the same group move together), then wait and start again
 const PLAY = { t: 0, groups: [], dur: [], total: 0 };
@@ -396,7 +412,7 @@ function planPlay() {
   PLAY.groups = gs.map(g => LINKS.filter(l => l.grp === g));
   PLAY.dur = PLAY.groups.map(ls => Math.max(.7, Math.min(2.2, Math.max(...ls.map(l => l.len)) * .22)));
   PLAY.total = PLAY.dur.reduce((a, b) => a + b, 0) + (PLAY.groups.length ? 1.2 : 0); PLAY.t = 0;
-  PK.forEach(p => SC.remove(p.m)); PK.length = 0;
+  PK.forEach(p => { SC.remove(p.m); p.m.userData.trail.forEach(t => SC.remove(t)); }); PK.length = 0;
   LINKS.forEach(l => { const n = l.type === 'atk' ? 3 : 1; l.pk = []; for (let i = 0; i < n; i++) { const m = pkMesh(l.type); m.visible = false; l.pk.push(m); PK.push({ m }); } });
 }
 function tickPlay(dt) {
@@ -407,7 +423,16 @@ function tickPlay(dt) {
     const d = PLAY.dur[gi]; const f = t / d; t -= d;
     ls.forEach(l => {
       l.live = f >= 0 && f <= 1;
-      l.pk.forEach((m, i) => { const ff = f - i * .18; m.visible = ff >= 0 && ff <= 1; if (m.visible) { const e = ff < .5 ? 2 * ff * ff : 1 - Math.pow(-2 * ff + 2, 2) / 2; m.position.lerpVectors(l.p0, l.p1, e); m.position.y = .32 + Math.sin(ff * Math.PI) * .25; } });
+      const ease = x => x * x * (3 - 2 * x);   // starts gently, glides, settles
+      l.pk.forEach((m, i) => { const ff = f - i * .16; m.visible = ff >= 0 && ff <= 1; const tr = m.userData.trail;
+        if (m.visible) { const e = ease(ff); m.position.lerpVectors(l.p0, l.p1, e); m.position.y = .3; const k = Math.sin(ff * Math.PI); m.scale.setScalar(.7 + .3 * Math.min(1, k * 3));
+          tr.forEach((t, q) => { const eq = ease(Math.max(0, ff - (q + 1) * .022)); t.visible = ff - (q + 1) * .022 > 0; t.position.lerpVectors(l.p0, l.p1, eq); t.position.y = .3; }); }
+        else tr.forEach(t => t.visible = false); });
+      // the line fills with the packet's colour as it goes, stays lit for a moment, then fades before the next round
+      const fe = ease(Math.max(0, Math.min(1, f))); l.fill.scale.y = Math.max(.001, fe * l.p0.distanceTo(l.p1));
+      l.fillOp = f < 0 ? 0 : f <= 1 ? .95 : Math.max(0, .95 - (f - 1) * .9);
+      // the arrival: a ring spreads out round the part and fades
+      const ra = f - 1; if (ra >= 0 && ra < .6) { const q = ra / .6; l.rip.scale.setScalar(l.rB * (1.05 + q * .9)); l.rip.material.opacity = (1 - q) * .7; } else l.rip.material.opacity = 0;
       if (f > 1) l.done = true; else if (f < 0) l.done = false;
     });
   });
@@ -416,6 +441,11 @@ function tickPlay(dt) {
 // ---------- the step's scene ----------
 function stepScene(st) {
   const L = S.L; const show = new Set(st.show || Object.keys(L.nodes)); const hi = new Set(st.hi || []); const fail = new Set(st.fail || []);
+  // a part comes onto the floor only on the step that first lights it, links to it or writes in it (owner 2026-12-29, MAT-19: "dont
+  // create this web servers if not next step is pressed"); a part that no step ever uses comes with its first step on the floor
+  const used = new Set(); L.steps.slice(0, S.k + 1).forEach(x => { (x.hi || []).forEach(k => used.add(k)); (x.e || []).forEach(e => { used.add(e[0]); used.add(e[1]); }); Object.keys(x.m || {}).forEach(k => used.add(k)); (x.fail || []).forEach(k => used.add(k)); });
+  const ever = new Set(); L.steps.forEach(x => { (x.hi || []).forEach(k => ever.add(k)); (x.e || []).forEach(e => { ever.add(e[0]); ever.add(e[1]); }); Object.keys(x.m || {}).forEach(k => ever.add(k)); (x.fail || []).forEach(k => ever.add(k)); });
+  for (const k of [...show]) if (ever.has(k) && !used.has(k)) show.delete(k);
   for (const k in NODES) { const nd = NODES[k]; nd.tv = show.has(k) ? 1 : 0; nd.hi = hi.has(k) ? 1 : 0; nd.fail = fail.has(k) ? 1 : 0;
     if (nd.slabs) setMem(nd, (st.m && st.m[k]) || nd.n.cells || [], !nd.vis); }
   clearLinks(); (st.e || []).forEach((e, i, a) => addLink(e, i, a)); planPlay();
@@ -522,7 +552,8 @@ function labels() {
       out.push({ k: k + ':b', kind: 'bg', html: (f != null ? `<i><em style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"></em></i>` : '') + `<span>${fmt(t)}</span>`, cls: 'bg' + (c ? ' ' + c : f != null && f > .85 ? ' bad' : f != null && f > .65 ? ' warn' : ''), at: () => nd.g.position.clone().setY(nd.h + .35), pri: 1, dy: -1 }); }
     if (nd.fail) out.push({ k: k + ':x', kind: 'x', html: '✕ ' + esc(u3(['ishlamayapti', 'не работает', 'down'])), cls: 'x', at: () => nd.g.position.clone().setY(nd.h + .35), pri: 1, dy: -1 });
   }
-  LINKS.forEach((l, i) => { if (!l.lab) return; out.push({ k: 'e' + i, kind: 'ed', html: fmt(l.lab), cls: 'ed', at: () => l.p0.clone().add(l.p1).multiplyScalar(.5), pri: 2, dy: 0, link: l }); });
+  // the links carry no label on the floor (owner 2026-12-29, MAT-19: the step card says what travels); MQITX.edgeLabels turns them back on
+  LINKS.forEach((l, i) => { if (!l.lab || !EDGE_LABELS) return; out.push({ k: 'e' + i, kind: 'ed', html: fmt(l.lab), cls: 'ed', at: () => l.p0.clone().add(l.p1).multiplyScalar(.5), pri: 2, dy: 0, link: l }); });
   out.forEach(o => { const e = document.createElement('div'); e.className = 'lb ' + o.cls; e.innerHTML = o.html; e.style.opacity = 0; LAB.appendChild(e); o.e = e; });
   LABS = out; placeLabels();
 }
@@ -633,8 +664,8 @@ function frame(now) {
     if (nd.slabs) nd.slabs.forEach(s => { const u = s.m.userData; if (u.anim <= 0) return; parts = true; u.anim = Math.max(0, u.anim - dt * 1.6); const e = u.anim * u.anim;
       s.m.position.y = u.y + e * .9; s.m.position.x = s.cur && s.cur.c === 'bad' ? Math.sin(u.anim * 40) * .05 * u.anim : 0; s.m.scale.set(1 + Math.sin(u.anim * Math.PI) * .04, 1, 1); });
   }
-  LINKS.forEach(l => { l.op += (1 - l.op) * Math.min(1, dt * 5); const base = l.type === 'hs' ? .75 : .55; l.strip.material.opacity = l.op * (l.live ? base + .3 : base); l.arr.material.opacity = l.op * (l.live ? .95 : .6);
-    const c = l.live ? COL[l.type] : (l.type === 'hs' ? 0x8a8f98 : 0x33363b); l.strip.material.color.setHex(c); l.arr.material.color.setHex(c); });
+  LINKS.forEach(l => { l.op += (1 - l.op) * Math.min(1, dt * 5); l.strip.material.opacity = l.op * (l.type === 'hs' ? .8 : .9); l.arr.material.opacity = l.op;
+    const lit = l.fillOp > .3; l.arr.material.color.setHex(lit && l.done ? COL[l.type] : lineCol(l.type === 'hs')); l.strip.material.color.setHex(lineCol(l.type === 'hs')); l.fill.material.opacity = l.op * (l.fillOp || 0); });
   tickPlay(dt);
   if (tipKey && !pinned && now - tipT > 2500) showTip(null);   // the hover card fades after 2.5 s (owner's rule)
   const sig = [CAM.position.x, CAM.position.y, CAM.position.z, CAM.zoom, CT.target.x, CT.target.y, CT.target.z, host.clientWidth, host.clientHeight].map(v => v.toFixed(4)).join();
