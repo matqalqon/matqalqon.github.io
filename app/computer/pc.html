@@ -155,6 +155,11 @@ body{font-family:var(--sans);background:var(--bg);letter-spacing:-.005em}
 .lb .bt{border-radius:6px;letter-spacing:.06em;font-family:var(--mono);font-weight:500}
 .lb.tag{border-left-width:1px;padding:5px 10px 6px}.lb.tag b{font-weight:600}.lb.card{border-left-width:1px}
 .lb.hint{border-color:var(--grn);background:#f6fbf8}.lb.hint::before{background:repeating-linear-gradient(var(--grn) 0 6px,transparent 6px 10px)}.lb.hint::after{background:#f6fbf8;border-color:var(--grn)}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#lead line{stroke:#2b3036;stroke-width:1;opacity:.6}#lead circle{fill:#fff;stroke:var(--grn);stroke-width:1.6}
+.lb.card::after{display:none}
+.lb.call{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:9px;align-items:center;padding:7px 12px 7px 8px;border-radius:8px;max-width:290px;box-shadow:0 6px 18px rgba(20,24,28,.12)}.lb.call b{white-space:nowrap}
+.lb.call::after{display:none}.lb.call .cd{grid-row:1/3;font-style:normal;font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--grn);border-radius:6px;padding:7px 7px}
+.lb.call b{font-size:14px;font-weight:700;padding:0;line-height:1.15}.lb.call small{font-size:11.5px;margin:0;color:var(--mut)}
 #toast{border-radius:8px}#toast.bad{background:var(--red)}
 #load{background:#f4f4f1}
 #pop .bx,#res .bx{border-radius:12px}#pop button,#res .row button{border-radius:8px}#res li{border-radius:6px;background:var(--soft)}
@@ -169,7 +174,7 @@ body{font-family:var(--sans);background:var(--bg);letter-spacing:-.005em}
   <div id="langs"></div>
 </header>
 <aside id="steps"><div class="ph"><b id="stepsH"></b><span id="stepsN"></span><button id="sReset"></button></div><div id="slist"></div><div id="sfoot"></div></aside>
-<main id="stage"><div id="cv"></div><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><div id="fig"><small></small><b></b></div><div id="azel"></div><div id="labs"></div>
+<main id="stage"><div id="cv"></div><i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i><div id="fig"><small></small><b></b></div><div id="azel"></div><svg id="lead" aria-hidden="true"></svg><div id="labs"></div>
   <div id="hud"><button class="tg" id="tgL">◧</button><div id="tip"></div><button class="tg" id="tgR">◨</button></div>
   <div id="vc"><button id="vHint" class="w"></button><button id="vXray" class="w"></button><button id="vL" class="ar" aria-label="←">◀</button><button id="vU" class="ar" aria-label="↑">▲</button><button id="vD" class="ar" aria-label="↓">▼</button><button id="vR" class="ar" aria-label="→">▶</button><button id="vIn" aria-label="+">＋</button><button id="vOut" aria-label="−">－</button><button id="vHome" aria-label="⌂">⌂</button></div>
   <div id="res"><div class="bx" id="resB"></div></div>
