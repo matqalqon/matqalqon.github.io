@@ -42,3 +42,7 @@ Repository → *Settings* → *Rules* → *Rulesets* → *New ruleset* → *New 
   python3 build/build_site.py && python3 build/build_android.py
   python3 tests/check_site.py && python3 tests/check_accounts.py
   ```
+
+## A red ✕ on a green main commit
+
+GitHub shows every run of a commit on it. If a work branch is pushed at exactly the commit just merged into `main`, a second CI run starts on the branch for that commit; the next push to the branch cancels it, and its cancelled *Browser tests* show as a red ✕ on the `main` commit, even though the run on `main` passed and deployed (2026-12-29, `ec66fa8`). To avoid it, after a merge push the branch only together with a new commit. To clear an existing one, re-run the cancelled run (`gh api -X POST repos/{owner}/{repo}/actions/runs/{run_id}/rerun`).

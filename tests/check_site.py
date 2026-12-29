@@ -383,7 +383,10 @@ async def phone_fit(b):
     await pg.goto(URL + '#1.1'); await pg.wait_for_timeout(1500)
     await pg.evaluate("document.querySelector('.pane.on[data-m=\"why\"] .x2')?.click()"); await pg.wait_for_timeout(600)
     lay = "(() => { const H = innerHeight, r = e => document.querySelector(e).getBoundingClientRect(); return [r('.dock').bottom <= H, r('#right').top >= r('#center').bottom - 1, document.scrollingElement.scrollHeight > H + 100]; })()"
-    r1 = await pg.evaluate(lay); await pg.click('#tgR'); await pg.wait_for_timeout(700); top = await pg.evaluate('scrollY')
+    r1 = await pg.evaluate(lay); await pg.click('#tgR')
+    try: await pg.wait_for_function('scrollY > 200', timeout=4000)   # a smooth scroll: wait for it, slow CI machines start it late
+    except Exception: pass
+    top = await pg.evaluate('scrollY')
     await pg.evaluate("scrollTo(0, 0); document.body.classList.add('noR')"); await pg.wait_for_timeout(300); r2 = await pg.evaluate(lay); await pg.evaluate("document.body.classList.remove('noR')")
     check('phone: drawing and its bar fill the first screen, the panel follows and the page scrolls', all(r1) and all(r2), str(r1) + str(r2))
     check('phone: the panel button scrolls down to the panel', top > 200, str(top))
