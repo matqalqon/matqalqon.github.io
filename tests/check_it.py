@@ -30,6 +30,17 @@ for C in (ARCH, SEC):
             for i, s in enumerate(L['steps']):
                 n_st += 1; en = s['x'][2]
                 if not (120 <= len(en) <= 340): fails.append(f'{w} step {i + 1}: {len(en)} characters in English (keep 120–340: easy, not too long)')
+            # what the page puts on the floor at each step (app/it/it.js shownAt): a part shows from the first step that lights it,
+            # links it, fills its cells or marks it down. Step 1 shows only the start, at most two parts and no attack; each later
+            # step brings at most three new parts (owner 2026-12-29, MAT-28: "i am at 1st step and being shown step 3 already").
+            used_by = lambda x: set(x.get('hi', [])) | set(x.get('fail', [])) | set(x.get('m', {}) or {}) | {k for e in x.get('e', []) for k in e[:2]}
+            ever = set().union(*[used_by(x) for x in L['steps']]); seen = set(); prev = set()
+            for i, s in enumerate(L['steps']):
+                seen |= used_by(s); now = {k for k in s['show'] if k in seen or k not in ever}
+                if i == 0 and len(now) > 2: fails.append(f'{w} step 1 shows {len(now)} parts ({", ".join(sorted(now))}): show only the start, at most 2')
+                if i == 0 and any(e[2] == 'atk' for e in s.get('e', [])): fails.append(f'{w} step 1 already shows an attack')
+                if i > 0 and len(now - prev) > 3: fails.append(f'{w} step {i + 1} brings {len(now - prev)} new parts ({", ".join(sorted(now - prev))}): at most 3, one idea a step')
+                prev = now
             for i, e in enumerate(L['ex']):
                 n_ex += 1
                 try: ok = e['chk']()
