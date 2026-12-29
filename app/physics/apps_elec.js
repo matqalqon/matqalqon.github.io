@@ -42,7 +42,9 @@
     const stand = x => { const g = new THREE.Group(); g.add(C.at(cyl(.45, .55, .15, { c: '#e9e6dc' }), 0, .08, 0), C.at(cyl(.06, .06, Y - .35, { c: '#dff1fb', op: .5 }), 0, (Y - .35) / 2 + .15, 0)); G.add(g); return g; };
     const sA = stand(), sB = stand();
     const bA = ball(.36, { c: '#d9dbe0', m: .6, r: .25 }), bB = ball(.36, { c: '#d9dbe0', m: .6, r: .25 }); G.add(bA, bB);
-    const gA = signMesh(C, 1, 0xc0392b), gB = signMesh(C, -1, 0x1f5fb5); G.add(gA, gB);
+    const gA = signMesh(C, 1, 0xc0392b, 1.7), gB = signMesh(C, -1, 0x1f5fb5, 1.7); G.add(gA, gB);
+    // owner 2026-12-29 (MAT-25): the sign is on the sphere too: a red-tinted sphere is positive, a blue-tinted one negative
+    const tint = (b, q) => b.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.material.isLineBasicMaterial) o.material.color.set(q > 0 ? '#eab3aa' : '#b3c6ea'); });
     const fA = arrow('#c0392b', .07), fB = arrow('#c0392b', .07); G.add(fA, fB);
     const LG = new THREE.Group(); G.add(LG); let flows = [];
     const tq = ball(.12, { c: '#e0a526', e: '#e0a526', ei: .5 }); G.add(tq);
@@ -51,10 +53,10 @@
     const fl = []; for (let i = 0; i < 26; i++) { const a = arrow('#1f9d55', .04); G.add(a); fl.push(a); }
     const cd = card(3.0, 2.2, null); cd.position.set(2.9, 0, -2.6); cd.rotation.y = -.2; G.add(cd);
     const lval = lab('', V3(0, 5.4, Z0), 'val'), lP = lab('P', () => step === 3 ? V3(P.x, Y + .4, P.z) : null, 'sym'), lE = lab('E', () => step === 3 ? V3(P.x + Et.x * .5, Y + .5, P.z + Et.z * .5) : null, 'vec p');
-    const lF = lab('F', () => step <= 2 && step !== 1 ? fA.position.clone().add(V3(-.4, .5, 0)) : null, 'vec r'), lq1 = lab('q₁', () => bA.position.clone().add(V3(0, .75, 0)), 'sym'), lq2 = lab('q₂', () => bB.visible ? bB.position.clone().add(V3(0, .75, 0)) : null, 'sym');
+    const lF = lab('F', () => step <= 2 && step !== 1 ? fA.position.clone().add(V3(-.4, .5, 0)) : null, 'vec r'), lq1 = lab('q₁ > 0', () => bA.position.clone().add(V3(0, .9, 0)), 'sym'), lq2 = lab('q₂ < 0', () => bB.visible ? bB.position.clone().add(V3(0, .75, 0)) : null, 'sym');
     const t1 = lab('1 ' + tx(W3("metall shar", 'металлический шар', 'metal sphere')), () => bA.position.clone().add(V3(-1.1, -.7, .9)), 'tag'), t2 = lab('2 ' + tx(W3("izolyator ustun", 'изолирующая стойка', 'insulating stand')), () => sB.visible ? sB.position.clone().add(V3(1.0, .5, .9)) : null, 'tag');
     const t3 = lab('3 ' + tx(W3("sinov zaryadi", 'пробный заряд', 'test charge')), () => tq.visible ? tq.position.clone().add(V3(.3, .5, 0)) : null, 'tag');
-    let step = 0, r = 3, rT = 3, qB = -1, P = V3(0, Y, -1.6), Et = V3(), ph = 0;
+    let step = 0, r = 3, rT = 3, qB = -1, P = V3(0, Y, -1.6), Et = V3(), ph = 0, rB = 0;
     function build() { LG.clear(); flows = [];
       const Q = [{ x: -r / 2, z: Z0, q: 1 }]; if (step !== 5) Q.push({ x: r / 2, z: Z0, q: qB });
       const { lines, E } = fieldLines(C, Q, Y, { n: step === 5 ? 14 : 12, box: [-5.2, 5.2, -3.4, 4.2] });
@@ -73,9 +75,13 @@
     C.key([gA, gB], W3('zaryad ishorasi', 'знак заряда', 'sign of the charge'), W3("Qizil + — musbat zaryad, ko'k − — manfiy zaryad.", 'Красный + — положительный заряд, синий − — отрицательный.', 'A red + is a positive charge, a blue − a negative one.'), { k: 'dot', c: '#c0392b' });
     C.key(cd, W3('F(r) grafigi', 'график F(r)', 'graph of F(r)'), W3("Kuch masofa kvadratiga teskari kamayadi: r ikki marta oshsa, F to'rt marta kamayadi. Qizil nuqta — hozirgi masofa.", 'Сила убывает обратно пропорционально квадрату расстояния: при удвоении r она уменьшается в 4 раза. Красная точка — нынешнее расстояние.', 'The force falls as the inverse square of the distance: double r and F drops four times. The red dot is the present distance.'));
     const api = { n: 6,
-      go(i) { step = i; rT = i === 0 ? 3.4 : 3.2; r = rT; qB = i === 2 ? 1 : -1; gB.clear(); gB.add(signMesh(C, qB, qB > 0 ? 0xc0392b : 0x1f5fb5)); Ef = build(); ph = 0; },
+      go(i) { step = i; rT = i === 0 ? 3.4 : 3.2; r = rT; rB = r; qB = i === 2 ? 1 : -1; gB.clear(); gB.add(signMesh(C, qB, qB > 0 ? 0xc0392b : 0x1f5fb5, 1.7)); tint(bA, 1); tint(bB, qB);
+        lq2.e.textContent = qB > 0 ? 'q₂ > 0' : 'q₂ < 0'; Ef = build(); ph = 0; },
       tick(T, dt) {
         if (step === 0) { r = 2.4 + 1.6 * (.5 + .5 * Math.sin(T * .9)); }
+        // like charges repel (MAT-25): the two positive spheres are let go close together and push each other apart, again and again;
+        // the force arrows shrink as 1/r², the field lines follow
+        if (step === 2) { const u = (T * .3) % 1, e = 1 - Math.pow(1 - Math.min(1, u / .8), 3); r = 1.7 + 2.9 * e; if (Math.abs(r - rB) > .15 || (u < .05 && rB > 2.5)) { rB = r; Ef = build(); } }
         const xA = -r / 2, xB = r / 2; sA.position.set(xA, 0, Z0); bA.position.set(xA, Y, Z0); gA.position.set(xA, Y + .5, Z0); sB.position.set(xB, 0, Z0); bB.position.set(xB, Y, Z0); gB.position.set(xB, Y + .5, Z0);
         const two = step !== 5; sB.visible = bB.visible = gB.visible = two;
         const F = 3.2 / (r * r); fA.visible = fB.visible = two && step !== 1 && step !== 4 && step !== 3; if (fA.visible) { const d = qB < 0 ? 1 : -1; fA.set(V3(xA, Y, Z0), V3(d * F * 2.2 + .01, 0, 0)); fB.set(V3(xB, Y, Z0), V3(-d * F * 2.2 - .01, 0, 0)); }

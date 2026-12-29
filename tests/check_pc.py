@@ -11,7 +11,18 @@ def tri(v, where):
         return
     if isinstance(v, (list, tuple)): [tri(x, f'{where}[{i}]') for i, x in enumerate(v)]
     elif isinstance(v, dict): [tri(x, f'{where}.{k}') for k, x in v.items()]
-for n in ('PARTS', 'STEPS', 'CHECKS', 'UI', 'ZONES', 'FEAT'): tri(getattr(PC, n), n)
+for n in ('PARTS', 'STEPS', 'CHECKS', 'UI', 'ZONES', 'FEAT', 'FAULTS'): tri(getattr(PC, n), n)
+# Ta'mirlash (Repair): each fault leaves undone lesson actions that really are in the lesson, with a symptom, a hint and a reason
+_all = [a for s in PC.STEPS for a in s['acts'] if a != 'look']
+if len(PC.FAULTS) < 6: fails.append('Repair: fewer than 6 faults')
+for f in PC.FAULTS:
+    left_ = list(_all)
+    for a in f['acts']:
+        if a in left_: left_.remove(a)
+        else: fails.append(f"fault {f['id']}: {a} is not a lesson action")
+    for k in ('sym', 'hint', 'why'):
+        if k not in f: fails.append(f"fault {f['id']}: no {k}")
+if len({f['id'] for f in PC.FAULTS}) != len(PC.FAULTS): fails.append('Repair: two faults share an id')
 ids = {p['id'] for p in PC.PARTS}
 for p in PC.PARTS:
     if not isinstance(p.get('price'), (int, float)) or p['price'] < 0: fails.append('price ' + p['id'])
