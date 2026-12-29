@@ -76,7 +76,10 @@ async def main():
         await pg.screenshot(path=ROOT + '/.shots/login-profile.png')
 
         # 3. app as a student: name chip, progress saved to the account
-        await pg.goto(BASE + 'index.html#2.1'); await pg.wait_for_timeout(2500)
+        await pg.goto(BASE + 'index.html#2.1')
+        try: await pg.wait_for_selector('#acctB:has-text("Ali")', timeout=30000)   # a slow CI runner needed more than a fixed 2.5 s (2026-12-29)
+        except Exception: pass
+        await pg.wait_for_timeout(500)
         check('student chip', 'Ali' in await pg.inner_text('#acctB'))
         check('account menu: the name is the only button, the menu is closed', await pg.inner_text('#meL') == 'Ali' and not await pg.is_visible('#meM') and not await pg.is_visible('#setB') and not await pg.is_visible('#keyB'))
         await pg.click('#meB'); await pg.wait_for_timeout(150)
@@ -368,7 +371,7 @@ async def main():
         except Exception: pass
         await pg.evaluate("sessionStorage.removeItem('matqalqon-welcome')")   # a new day on the board: the welcome card again
         await pg.goto(BASE + 'index.html#1.1')
-        try: await pg.wait_for_selector('#welB', timeout=20000)   # the maths page is 1.3 MB: on a slow runner 1.5 s was not always enough
+        try: await pg.wait_for_selector('#welB', timeout=40000)   # the maths page is 1.3 MB: on a slow runner 1.5 s was not always enough
         except Exception: pass
         check('board: the welcome screen links to the board sign-in', await pg.get_attribute('#welB', 'href') == 'login.html?board=1' if await pg.locator('#welB').count() else False)
         await pg.goto(BASE + 'login.html?board=1'); await pg.wait_for_timeout(500)
