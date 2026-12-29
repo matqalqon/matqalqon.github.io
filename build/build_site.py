@@ -484,6 +484,10 @@ guard = '<script>' + open(os.path.join(APP, 'web', 'guard.js')).read().replace('
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'loader.js')).read().replace('</', '<\\/') + '</script>'
 # and the arrow navigation of every 3D view (app/web/nav3d.js): arrow keys and an arrow pad, smooth while held, never under the floor
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'nav3d.js')).read().replace('</', '<\\/') + '</script>'
+# and the still rule (app/web/still.js): a 3D view is drawn only when something on it changed, so a page at rest costs nothing
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'still.js')).read().replace('</', '<\\/') + '</script>'
+# and the clearest view of a crowded step (app/web/view.js): the camera turns, up to a view from above, so labels do not cover each other
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'view.js')).read().replace('</', '<\\/') + '</script>'
 # taps beside small controls and long presses on touch boards (app/web/touch.js)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'touch.js')).read().replace('</', '<\\/') + '</script>'
 # every 3D view turns all the way round, over the top too (app/web/turn360.js)

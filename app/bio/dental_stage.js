@@ -778,6 +778,7 @@ function dentalStage(COL, opt = {}) {
       v.ctl.update();
       const cw = Math.round(w * PR), ch = Math.round(h * PR); if (v.cv.width !== cw || v.cv.height !== ch) { v.cv.width = cw; v.cv.height = ch; v.cam.aspect = w / h; v.cam.updateProjectionMatrix(); }
       if (w > RW || h > RH) { RW = Math.max(RW, w); RH = Math.max(RH, h); r.setSize(RW, RH, false); }
+      if (window.MQSTILL && !MQSTILL.need(v, v.root, v.cam)) return;   // this card's view did not change: its picture stays (app/web/still.js)
       r.setViewport(0, 0, w, h); scene.add(v.root); r.render(scene, v.cam); scene.remove(v.root);
       v.pins.forEach(({ o, d, s0 }) => { let on = true; for (let x = o; x; x = x.parent) if (!x.visible) { on = false; break; } if (on && Math.abs(o.scale.x) < 0.2 * s0) on = false;
         if (on) { const q = o.getWorldPosition(V3()).project(v.cam); on = q.z < 1 && Math.abs(q.x) < 1.05 && Math.abs(q.y) < 1.05; if (on) { d.style.left = ((q.x + 1) / 2 * w).toFixed(0) + 'px'; d.style.top = ((1 - q.y) / 2 * h).toFixed(0) + 'px'; } }

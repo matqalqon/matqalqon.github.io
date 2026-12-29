@@ -31,7 +31,7 @@ const host = $$('stage');
 
 // ---------- stage ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 host.appendChild(renderer.domElement);
@@ -231,17 +231,18 @@ function loop(now) {
     if (S.open >= 1 && S.queue != null && S.fly === 0) { const q = S.queue; S.queue = null; turnTo(q); }
     const o = ease(S.open), P = fit(), fl = S.fly, c = 1 - o;
     B.lpiv.rotation.y = Math.PI * c; B.spine.scale.x = Math.max(.02, c); B.spine.visible = c > .02;
-    const bob = Math.sin(T * .9) * .1 * (1 - o * .7);
+    const bob = Math.sin(T * .9) * .1 * c;   // closed it floats; open it lies still, so a page at rest is not redrawn
     // closed it floats upright, turning slowly, like the reference's records; open it lies back to show its pages
     const fx = fl > 0 ? -fl * fl * P.vw * .9 : fl < 0 ? fl * fl * P.vw * .9 * -1 : 0;
     book.position.set(P.x + c * (-PW / 2) + fx, P.y + bob - (fl > 0 ? fl * 1.2 : 0), P.z - c * .3);
     E.set(-.5 * o + c * (Math.sin(T * .5) * .07 - .04), c * (Math.sin(T * .4) * .32 - .22) + fl * 1.1, c * Math.sin(T * .6) * .04 - (fl > 0 ? fl * .4 : 0));
-    Qt.setFromEuler(E); book.quaternion.slerp(Qt, 1 - Math.exp(-dt * 7));
+    Qt.setFromEuler(E); if (book.quaternion.angleTo(Qt) < 1e-4) book.quaternion.copy(Qt); else book.quaternion.slerp(Qt, 1 - Math.exp(-dt * 7));
     sun.target.position.copy(book.position); sun.position.set(book.position.x - 3, book.position.y + 6, book.position.z + 9);
     stepFlips(dt);
-    B.tabs.forEach(m => { const on = S.hover && S.hover.tab === m.userData.tab; m.position.x += (m.userData.x + (on ? .14 : 0) - m.position.x) * (1 - Math.exp(-dt * 12)); });
+    B.tabs.forEach(m => { const on = S.hover && S.hover.tab === m.userData.tab; { const d = m.userData.x + (on ? .14 : 0) - m.position.x; m.position.x = Math.abs(d) < 1e-4 ? m.position.x + d : m.position.x + d * (1 - Math.exp(-dt * 12)); } });
   }
-  renderer.render(scene, cam); requestAnimationFrame(loop);
+  if (!window.MQSTILL || MQSTILL.need('ency', scene, cam)) renderer.render(scene, cam);   // drawn only when something changed (app/web/still.js)
+  requestAnimationFrame(loop);
 }
 function size() { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.fov = cam.aspect < .8 ? 40 : 30; cam.updateProjectionMatrix(); }
 addEventListener('resize', size);

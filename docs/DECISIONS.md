@@ -664,3 +664,29 @@ The constraints behind most choices:
 - **Why:** the owner sent a video of floating records and asked for the subjects' topics to open "like this, but as an encyclopedia", then corrected the first try: "one encyclopedia and topics should be inside", no disc on the page, nothing flying around, "it should be clean", and chose the closed volume (photo 6) for every subject.
 - **Alternatives:** one book per topic floating or piled (rejected by the owner); a page-flip library (none is in the project; a 3D leaf bent in a few lines of code is enough); DOM pages over the canvas (they cannot curl with the leaf).
 - **Expected result:** one clean book per subject; every topic two clicks away from its lesson; browser checks (`tests/check_site.py`, part 2, `encyclopedia`) open every volume, turn pages by click, keys, tabs and the list, follow a topic's link, in three languages and on a phone.
+
+## A 3D view is drawn only when something on it changed (`app/web/still.js`, 2026-12-29, Jira MAT-16)
+- **What:** a small classic script inlined into every page (like `nav3d.js`). Each frame a page asks `MQSTILL.need(key, scene, camera, force)`:
+  yes while the reader touches the page and 0.7 s after, while the camera moves, and while anything in the scene changes (position, turn,
+  size, visibility, colour, opacity, light, a texture or geometry update, a shader's number); `force` for what the page knows (a tween,
+  a label added or rewritten). Physics, History, the encyclopedia, the biology course, cells, the organ library and the dentistry
+  cards use it; the IT pages and the PC builder keep their own rule; the 3D body its own. Pixel ratio at most 1.5 on these pages.
+- **Why:** the owner: "the page is laggy, all newly added pages should be smooth and do not lag". The pages drew every frame with soft
+  shadows even when nothing moved, which keeps a classroom board's GPU busy and makes the rest of the page slow.
+- **Alternatives:** a "dirty" flag set by hand at every change in every page (hundreds of places in the apparatus and scene code, easy to
+  miss one and leave a stale picture); a lower frame rate (still busy, and motion turns choppy).
+- **Expected result:** a still scene costs nothing (measured: 0 draw calls in 2 s on Physics, the encyclopedia, biology and dentistry);
+  scenes with motion on purpose (a pulsing highlight, a turning cell) draw as before.
+
+## The clearest view of a crowded step (`app/web/view.js`, 2026-12-29, Jira MAT-17)
+- **What:** `MQVIEW.best({cam, ctl, labels, els, box})` measures the labels as the reader sees them (two covering each other, one
+  leaving the picture, one disappearing), tries the camera higher (up to a view from above) and turned a little either way at the same
+  distance, and returns the clearest. Physics and History call it once a step has settled and move the camera there in 0.9 s (the IT
+  pages have their own, `chooseView` in `app/it/it.js`). `MQVIEW.declutter(list, box)` then moves any label that still covers another
+  a line up or down, keeps labels inside the picture, or hides one with no free place.
+- **Why:** the owner: "it starts becoming messy … teach our app to understand that and change the camera view, so the class will be
+  visible from above". A label hidden at once (not fading) is part of it: a fading label was covered by the next one.
+- **Alternatives:** hand-set cameras per step (hundreds of steps, and it breaks when a language makes labels longer); always from above
+  (loses the 3D the owner likes).
+- **Expected result:** no step of Physics (166) or History (171) has labels covering each other (measured after each step settles).
+

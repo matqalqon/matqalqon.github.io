@@ -183,7 +183,7 @@ float fbm(vec3 p){ return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.15 * vn(p 
         if (C.pulse) { const u = still ? 0.5 : (t * 0.45) % 1.25, p = C.pulse; p.g.visible = u < 1; p.g.position.copy(p.a).lerp(p.z, Math.min(1, u)); p.halo.scale.setScalar(1 + 0.25 * Math.sin(t * 9)); }
         if (sel && C.parts.get(sel)) { const e = 0.22 + 0.12 * Math.sin(t * 3.2); C.parts.get(sel).forEach(o => o.material.emissiveIntensity = e); } }
       if (tween) { const u = Math.min(1, (performance.now() - tween.t) / 650), k = u * u * (3 - 2 * u); cam.position.lerpVectors(tween.a, tween.b, k); if (u >= 1) tween = null; }
-      ctl.update(); if (comp && C && Q.ao) comp.render(); else r.render(scene, cam); if (C && ready) lead(); perf(); })();
+      ctl.update(); if (!window.MQSTILL || MQSTILL.need(el, scene, cam, !!tween)) { if (comp && C && Q.ao) comp.render(); else r.render(scene, cam); } if (C && ready) lead(); perf(); })();
     // owner 2026-12-24: "the cells page lags": the quality steps down while frames are slow (the ambient occlusion first, then the
     // pixel ratio, then the shadow redrawn every third frame), measured over two seconds once a cell is on screen
     // judged over 2 s or 120 frames, whichever comes first; a very slow frame counts too (before, frames over 250 ms were skipped,
