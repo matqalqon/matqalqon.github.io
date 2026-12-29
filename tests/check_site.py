@@ -1282,7 +1282,7 @@ async def main():
         if '--only' in sys.argv:   # run one part while working on it: check_site.py --only physics
             await globals()[sys.argv[sys.argv.index('--only') + 1]](b); await b.close()
             print('check_site:', 'all passed' if not fails else f'{len(fails)} failed'); sys.exit(1 if fails else 0)
-        part = sys.argv[sys.argv.index('--part') + 1] if '--part' in sys.argv else 'all'   # CI runs the two parts side by side
+        part = sys.argv[sys.argv.index('--part') + 1] if '--part' in sys.argv else 'all'   # CI runs the three parts side by side
         if part in ('all', '1'):
             ids = await scenes_and_handles(b)
             await sheets(b, ids)
@@ -1308,6 +1308,7 @@ async def main():
             await physics(b)
             await picture_motion(b)
             await touch_board(b)
+        if part in ('all', '3'):   # (its own CI job: part 2 came near the 25-minute limit)
             await it_courses(b)
             await encyclopedia(b)
         await b.close()
