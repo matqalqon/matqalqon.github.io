@@ -12,10 +12,6 @@
       if (sgn < 0) pts.reverse(); if (pts.length > 3 && (sgn > 0 || !Q.some(o => o.q > 0))) lines.push(pts); } }
     return { lines, E };
   }
-  // closed equipotential loops: walk perpendicular to E from seed points
-  function equip(C, E, seeds, Y) { const { V3 } = C; return seeds.map(([x0, z0]) => { let x = x0, z = z0; const pts = [V3(x, Y, z)];
-    for (let i = 0; i < 1400; i++) { const [ex, ez] = E(x, z), L = Math.hypot(ex, ez) || 1; x += -ez / L * .04; z += ex / L * .04; if (i % 3 === 0) pts.push(V3(x, Y, z)); if (i > 40 && Math.hypot(x - x0, z - z0) < .05) break; if (Math.abs(x) > 6 || Math.abs(z) > 5) break; }
-    pts.push(V3(x0, Y, z0)); return pts; }); }
   // a wire along points with ink
   // owner 2026-12-24 (reference videos): a wire is a clear sheath with the current glowing inside it, so the electrons are seen
   // running; a wire given its own colour (p.c) stays solid
@@ -42,7 +38,9 @@
     const stand = x => { const g = new THREE.Group(); g.add(C.at(cyl(.45, .55, .15, { c: '#e9e6dc' }), 0, .08, 0), C.at(cyl(.06, .06, Y - .35, { c: '#dff1fb', op: .5 }), 0, (Y - .35) / 2 + .15, 0)); G.add(g); return g; };
     const sA = stand(), sB = stand();
     const bA = ball(.36, { c: '#d9dbe0', m: .6, r: .25 }), bB = ball(.36, { c: '#d9dbe0', m: .6, r: .25 }); G.add(bA, bB);
-    const gA = signMesh(C, 1, 0xc0392b), gB = signMesh(C, -1, 0x1f5fb5); G.add(gA, gB);
+    const gA = signMesh(C, 1, 0xc0392b, 1.7), gB = signMesh(C, -1, 0x1f5fb5, 1.7); G.add(gA, gB);
+    // owner 2026-12-29 (MAT-25): the sign is on the sphere too: a red-tinted sphere is positive, a blue-tinted one negative
+    const tint = (b, q) => b.traverse(o => { if (o.isMesh && o.material && o.material.color && !o.material.isLineBasicMaterial) o.material.color.set(q > 0 ? '#eab3aa' : '#b3c6ea'); });
     const fA = arrow('#c0392b', .07), fB = arrow('#c0392b', .07); G.add(fA, fB);
     const LG = new THREE.Group(); G.add(LG); let flows = [];
     const tq = ball(.12, { c: '#e0a526', e: '#e0a526', ei: .5 }); G.add(tq);
@@ -51,15 +49,23 @@
     const fl = []; for (let i = 0; i < 26; i++) { const a = arrow('#1f9d55', .04); G.add(a); fl.push(a); }
     const cd = card(3.0, 2.2, null); cd.position.set(2.9, 0, -2.6); cd.rotation.y = -.2; G.add(cd);
     const lval = lab('', V3(0, 5.4, Z0), 'val'), lP = lab('P', () => step === 3 ? V3(P.x, Y + .4, P.z) : null, 'sym'), lE = lab('E', () => step === 3 ? V3(P.x + Et.x * .5, Y + .5, P.z + Et.z * .5) : null, 'vec p');
-    const lF = lab('F', () => step <= 2 && step !== 1 ? fA.position.clone().add(V3(-.4, .5, 0)) : null, 'vec r'), lq1 = lab('q₁', () => bA.position.clone().add(V3(0, .75, 0)), 'sym'), lq2 = lab('q₂', () => bB.visible ? bB.position.clone().add(V3(0, .75, 0)) : null, 'sym');
-    const t1 = lab('1 ' + tx(W3("metall shar", 'металлический шар', 'metal sphere')), () => bA.position.clone().add(V3(-1.1, -.7, .9)), 'tag'), t2 = lab('2 ' + tx(W3("izolyator ustun", 'изолирующая стойка', 'insulating stand')), () => sB.visible ? sB.position.clone().add(V3(1.0, .5, .9)) : null, 'tag');
+    const lF = lab('F', () => step <= 2 && step !== 1 ? fA.position.clone().add(V3(-.4, .5, 0)) : null, 'vec r'), lq1 = lab('q₁ > 0', () => bA.position.clone().add(V3(0, .9, 0)), 'sym'), lq2 = lab('q₂ < 0', () => bB.visible ? bB.position.clone().add(V3(0, .75, 0)) : null, 'sym');
+    const t1 = lab('1 ' + tx(W3("metall shar", 'металлический шар', 'metal sphere')), () => step !== 4 ? bA.position.clone().add(V3(-1.1, -.7, .9)) : null, 'tag'), t2 = lab('2 ' + tx(W3("izolyator ustun", 'изолирующая стойка', 'insulating stand')), () => sB.visible && step !== 4 ? sB.position.clone().add(V3(1.0, .5, .9)) : null, 'tag');
     const t3 = lab('3 ' + tx(W3("sinov zaryadi", 'пробный заряд', 'test charge')), () => tq.visible ? tq.position.clone().add(V3(.3, .5, 0)) : null, 'tag');
-    let step = 0, r = 3, rT = 3, qB = -1, P = V3(0, Y, -1.6), Et = V3(), ph = 0;
+    let eqC = null, step = 0, r = 3, rT = 3, qB = -1, P = V3(0, Y, -1.6), Et = V3(), ph = 0, rB = 0;
     function build() { LG.clear(); flows = [];
       const Q = [{ x: -r / 2, z: Z0, q: 1 }]; if (step !== 5) Q.push({ x: r / 2, z: Z0, q: qB });
-      const { lines, E } = fieldLines(C, Q, Y, { n: step === 5 ? 14 : 12, box: [-5.2, 5.2, -3.4, 4.2] });
-      if (step >= 1) for (const pts of lines) { const l = line(pts, 0xc0392b, 2.2, .75); LG.add(l); if (step === 1 && flows.length < 6 && pts.length > 20) { const c = new THREE.CatmullRomCurve3(pts); const f = flow(c, 3, '#e0a526', .06); f.speed = 1.3; LG.add(f); flows.push(f); } }
-      if (step === 4) { const seeds = [[-r / 2 + .7, Z0], [-r / 2 + 1.15, Z0], [r / 2 - .7, Z0], [r / 2 - 1.15, Z0], [0, Z0]]; for (const pts of equip(C, E, seeds, Y)) LG.add(dashed(pts, 0x1f5fb5, 2.2, .14)); }
+      // step 5 (MAT-25, "very messy"): half the field lines, drawn fainter, so the three equipotentials stand out
+      const { lines, E } = fieldLines(C, Q, Y, { n: step === 5 ? 14 : step === 4 ? 6 : 12, box: [-5.2, 5.2, -3.4, 4.2] });
+      if (step >= 1) for (const pts of lines) { const l = line(pts, 0xc0392b, step === 4 ? 1.6 : 2.2, step === 4 ? .4 : .75); LG.add(l); if (step === 1 && flows.length < 6 && pts.length > 20) { const c = new THREE.CatmullRomCurve3(pts); const f = flow(c, 3, '#e0a526', .06); f.speed = 1.3; LG.add(f); flows.push(f); } }
+      // the equipotentials as exact contours of φ = Σ q/r (MAT-25: the traced ones drifted and wound round many times, a dense
+      // band): around each charge, along 120 rays, bisection finds where φ equals its value 0,8 from the charge; between two
+      // opposite equal charges φ = 0 on the straight line half-way
+      eqC = null; if (step === 4) { const phi = (x, z) => Q.reduce((S, q) => S + q.q / Math.max(1e-3, Math.hypot(x - q.x, z - q.z)), 0);
+        Q.forEach((q, k) => { const p0 = phi(q.x + (k ? -.8 : .8), q.z), pts = []; for (let j = 0; j < 120; j++) { const a = j / 120 * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a); let lo = .05, hi = 1.5;
+            for (let it = 0; it < 30; it++) { const m = (lo + hi) / 2, v = phi(q.x + cx * m, q.z + cz * m); if ((v - p0) * Math.sign(q.q) > 0) lo = m; else hi = m; } const m = (lo + hi) / 2; pts.push(V3(q.x + cx * m, Y, q.z + cz * m)); }
+          pts.push(pts[0].clone()); LG.add(dashed(pts, 0x1f5fb5, 3, .16)); if (k === 0) eqC = new THREE.CatmullRomCurve3(pts.slice(0, -1), true); });
+        if (Q.length === 2 && Q[0].q === -Q[1].q) LG.add(dashed([V3(0, Y, -3.2), V3(0, Y, 4.0)], 0x1f5fb5, 3, .16)); }
       return E; }
     let Ef = null;
     // the key under the figure (owner 2026-12-24: every coloured mark is named)
@@ -73,15 +79,19 @@
     C.key([gA, gB], W3('zaryad ishorasi', 'знак заряда', 'sign of the charge'), W3("Qizil + — musbat zaryad, ko'k − — manfiy zaryad.", 'Красный + — положительный заряд, синий − — отрицательный.', 'A red + is a positive charge, a blue − a negative one.'), { k: 'dot', c: '#c0392b' });
     C.key(cd, W3('F(r) grafigi', 'график F(r)', 'graph of F(r)'), W3("Kuch masofa kvadratiga teskari kamayadi: r ikki marta oshsa, F to'rt marta kamayadi. Qizil nuqta — hozirgi masofa.", 'Сила убывает обратно пропорционально квадрату расстояния: при удвоении r она уменьшается в 4 раза. Красная точка — нынешнее расстояние.', 'The force falls as the inverse square of the distance: double r and F drops four times. The red dot is the present distance.'));
     const api = { n: 6,
-      go(i) { step = i; rT = i === 0 ? 3.4 : 3.2; r = rT; qB = i === 2 ? 1 : -1; gB.clear(); gB.add(signMesh(C, qB, qB > 0 ? 0xc0392b : 0x1f5fb5)); Ef = build(); ph = 0; },
+      go(i) { step = i; rT = i === 0 ? 3.4 : 3.2; r = rT; rB = r; qB = i === 2 ? 1 : -1; gB.clear(); gB.add(signMesh(C, qB, qB > 0 ? 0xc0392b : 0x1f5fb5, 1.7)); tint(bA, 1); tint(bB, qB);
+        lq2.e.textContent = qB > 0 ? 'q₂ > 0' : 'q₂ < 0'; Ef = build(); ph = 0; },
       tick(T, dt) {
         if (step === 0) { r = 2.4 + 1.6 * (.5 + .5 * Math.sin(T * .9)); }
+        // like charges repel (MAT-25): the two positive spheres are let go close together and push each other apart, again and again;
+        // the force arrows shrink as 1/r², the field lines follow
+        if (step === 2) { const u = (T * .3) % 1, e = 1 - Math.pow(1 - Math.min(1, u / .8), 3); r = 1.7 + 2.9 * e; if (Math.abs(r - rB) > .15 || (u < .05 && rB > 2.5)) { rB = r; Ef = build(); } }
         const xA = -r / 2, xB = r / 2; sA.position.set(xA, 0, Z0); bA.position.set(xA, Y, Z0); gA.position.set(xA, Y + .5, Z0); sB.position.set(xB, 0, Z0); bB.position.set(xB, Y, Z0); gB.position.set(xB, Y + .5, Z0);
         const two = step !== 5; sB.visible = bB.visible = gB.visible = two;
         const F = 3.2 / (r * r); fA.visible = fB.visible = two && step !== 1 && step !== 4 && step !== 3; if (fA.visible) { const d = qB < 0 ? 1 : -1; fA.set(V3(xA, Y, Z0), V3(d * F * 2.2 + .01, 0, 0)); fB.set(V3(xB, Y, Z0), V3(-d * F * 2.2 - .01, 0, 0)); }
         for (const f of flows) f.step(dt);
         tq.visible = step === 1 || step === 4; if (step === 4) { ph += dt * .5; const R = .7; let x = xA + .7, z = Z0; // a test charge walking along the first equipotential (approximated by a circle around q₁)
-          tq.position.set(xA + Math.cos(ph) * R, Y, Z0 + Math.sin(ph) * R); } else if (step === 1) tq.position.set(xA + .5 + ((T * .6) % 1) * (r - 1), Y + Math.sin(((T * .6) % 1) * Math.PI) * 0, Z0 - .0);
+          if (eqC) tq.position.copy(eqC.getPointAt((ph * .12) % 1)); else tq.position.set(xA + Math.cos(ph) * R, Y, Z0 + Math.sin(ph) * R); } else if (step === 1) tq.position.set(xA + .5 + ((T * .6) % 1) * (r - 1), Y + Math.sin(((T * .6) % 1) * Math.PI) * 0, Z0 - .0);
         eP.forEach(a => a.visible = step === 3); if (step === 3) { P.set(Math.sin(T * .4) * 1.4, Y, -1.4 + Math.cos(T * .4) * .5); const e = (q, x) => { const d = V3(P.x - x, 0, P.z - Z0), L = d.length(); return d.multiplyScalar(q * 2.4 / (L * L * L)); };
           const e1 = e(1, xA), e2 = e(qB, xB); Et = e1.clone().add(e2); eP[0].set(P, e1); eP[1].set(P, e2); eP[2].set(P, Et); }
         gs.visible = step === 5; fl.forEach((a, i) => { a.visible = step === 5; if (a.visible) { const u = (i + .5) / fl.length, th = Math.acos(1 - 2 * u), phi = i * 2.399 + T * .3; const n = V3(Math.sin(th) * Math.cos(phi), Math.cos(th), Math.sin(th) * Math.sin(phi)); a.set(bA.position.clone().addScaledVector(n, 1.3), n.multiplyScalar(.55)); } });
@@ -260,7 +270,8 @@
       go(i) { step = i; t0 = 0; rx = -1.2; trail = []; },
       tick(T, dt) { t0 += dt;
         BA.forEach((a, i) => { const r = i % 3, c = Math.floor(i / 3); a.set(V3(X0 - GAP / 2 + .1, PY - .6 + r * .6, Z0 - .8 + c * .8), V3(GAP - .3, 0, 0)); a.visible = step !== 2 && step !== 3; });
-        comp.forEach((g, i) => { g.visible = step === 0; const a = i / comp.length * Math.PI * 2, R = 2.6 + (i % 2) * .6; g.position.set(X0 + Math.cos(a) * (R + .4), .2, Z0 + Math.sin(a) * R * .9); // direction of a dipole field around the magnet: roughly from N to S around
+        // step 1 (MAT-25): the compasses are carried slowly around the magnet and each needle keeps turning along B where it is
+        comp.forEach((g, i) => { g.visible = step === 0; const a = i / comp.length * Math.PI * 2 + (step === 0 ? t0 * .12 : 0), R = 2.6 + (i % 2) * .6; g.position.set(X0 + Math.cos(a) * (R + .4), .2, Z0 + Math.sin(a) * R * .9); // direction of a dipole field around the magnet: roughly from N to S around
           const px = g.position.x - X0, pz = g.position.z - Z0, dN = V3(px + GAP / 2 + .5, 0, pz), dS = V3(px - GAP / 2 - .5, 0, pz); const b = dN.clone().multiplyScalar(1 / Math.pow(dN.length(), 3)).sub(dS.clone().multiplyScalar(1 / Math.pow(dS.length(), 3)));
           const ang = Math.atan2(-b.z, b.x); g.rotation.y += ((ang - g.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI) * Math.min(1, dt * 3) + Math.sin(T * 7 + i) * .004; });
         rails.visible = rod.visible = fR.visible = iR.visible = step === 1; if (step === 1) { rx = Math.min(1.4, rx + dt * .5 * (1 + t0 * .3)); if (rx >= 1.4) { rx = -1.2; t0 = 0; } rod.position.set(X0 + rx, PY - .85, Z0); fR.set(V3(X0 + rx, PY - .85, Z0), V3(1.2, 0, 0)); iR.set(V3(X0 + rx + .05, PY - .55, Z0 + 1.0), V3(0, 0, -2.0)); }
@@ -294,7 +305,10 @@
     const dl = arrow('#e0a526', .06), dB = arrow('#7a3fc4', .06), rv = C.dashed([V3(), V3()], 0x2b2b2b, 1.6); G.add(dl, dB, rv); const rlines = []; for (let k = 0; k < 6; k++) { const l = line([V3(), V3()], 0x7a3fc4, 2, .7); G.add(l); rlines.push(l); }
     // the solenoid coil along x
     const coilG = new THREE.Group(); G.add(coilG); const RS = .8, LS = 4.0, turns = 14; { const pts = []; for (let i = 0; i <= turns * 32; i++) { const a = i / 32 * Math.PI * 2; pts.push(V3(-LS / 2 + LS * i / (turns * 32), Math.sin(a) * RS, Math.cos(a) * RS)); } coilG.add(C.tube(pts, .05, { c: '#c77d3a', m: .4, seg: turns * 64 })); }
-    coilG.position.set(X0, PY, Z0); const sB = []; for (let i = 0; i < 5; i++) { const a = arrow('#7a3fc4', .05); G.add(a); sB.push(a); }
+    coilG.position.set(X0, PY, Z0);
+    // the current runs along the coil's wire (MAT-25: the solenoid steps move); the helix in world coordinates, a little outside the wire
+    const cfl = (() => { const pts = []; for (let i = 0; i <= turns * 24; i++) { const a = i / 24 * Math.PI * 2; pts.push(V3(X0 - LS / 2 + LS * i / (turns * 24), PY + Math.sin(a) * (RS + .02), Z0 + Math.cos(a) * (RS + .02))); } return flow(new THREE.CatmullRomCurve3(pts), 90, '#e0a526', .045); })(); cfl.speed = 3; G.add(cfl);
+    const sB = []; for (let i = 0; i < 5; i++) { const a = arrow('#7a3fc4', .05); G.add(a); sB.push(a); }
     const outL = []; for (let k = 0; k < 4; k++) { const pts = []; const R = 1.4 + k * .45; for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI; pts.push(V3(X0 + Math.cos(a) * (LS / 2 + R * .5) * 1.0, PY + Math.sin(a) * R * .9, Z0)); } const l = line(pts, 0x7a3fc4, 1.6, .55); G.add(l); outL.push(l); const l2 = line(pts.map(p => V3(p.x, 2 * PY - p.y, p.z)), 0x7a3fc4, 1.6, .55); G.add(l2); outL.push(l2); }
     const core = cyl(.55, .55, LS + .6, { c: '#9aa0aa', m: .6, r: .3 }); core.rotation.z = Math.PI / 2; G.add(core);
     const dom = []; for (let i = 0; i < 18; i++) { const a = arrow('#c0392b', .03); G.add(a); a.userData.d = V3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); dom.push(a); }
@@ -312,15 +326,20 @@
     const api = { n: 5,
       go(i) { step = i; t0 = 0; hist = []; Mg = -1; },
       tick(T, dt) { t0 += dt;
-        const s0 = step === 0; plate.visible = sw.visible = sfl.visible = s0; rings.forEach(r => r.visible = s0); sfl.step(dt);
-        nd.forEach(g => { g.visible = s0; const r = g.userData.r, a = g.userData.a; g.position.set(X0 + Math.cos(a) * r, PY - .8, Z0 + Math.sin(a) * r); const tgt = -a - Math.PI / 2 + Math.PI; const k = Math.min(1, t0 * .8); g.rotation.y = (1 - k) * (Math.sin(T * 3 + a) * .5) + k * tgt; });
+        // step 1 (MAT-25): the current is switched on for 3,2 s and off for 1,8 s; with it the needles line up around the wire,
+        // without it they all turn back to one direction (the Earth's field), as in Oersted's experiment
+        const s0 = step === 0, cy0 = t0 % 5, on0 = cy0 < 3.2, k0 = on0 ? Math.min(1, cy0 * .9) : Math.max(0, 1 - (cy0 - 3.2) * 1.4);
+        plate.visible = sw.visible = s0; sfl.visible = s0 && on0; rings.forEach(r => r.visible = s0 && on0); sfl.step(dt);
+        nd.forEach(g => { g.visible = s0; const r = g.userData.r, a = g.userData.a; g.position.set(X0 + Math.cos(a) * r, PY - .8, Z0 + Math.sin(a) * r); let tgt = -a - Math.PI / 2 + Math.PI; tgt -= Math.round(tgt / (2 * Math.PI)) * 2 * Math.PI; g.rotation.y = k0 * tgt + (1 - k0) * Math.sin(T * 5 + a) * .06 * (1 - k0); });
         const s1 = step === 1; ringW.visible = dl.visible = dB.visible = rv.visible = s1; rlines.forEach(l => l.visible = s1);
         if (s1) { const a = t0 * .6, p = V3(X0 + Math.cos(a) * 1.2, PY + Math.sin(a) * 1.2, Z0), tg = V3(-Math.sin(a), Math.cos(a), 0).multiplyScalar(.6); dl.set(p, tg); const P = V3(X0, PY, Z0 + 1.8); rv.setPts([p, P]); const rr = P.clone().sub(p); const b = tg.clone().cross(rr).normalize().multiplyScalar(.9); dB.set(P, b);
           rlines.forEach((l, k) => { const ang = k / 6 * Math.PI * 2 + 0, pts = []; const R0 = 1.2; for (let i = 0; i <= 40; i++) { const u = i / 40 * Math.PI * 2; const rr2 = .35 + k * .0; pts.push(V3(X0 + Math.cos(ang) * (R0 + rr2 * Math.cos(u)), PY + Math.sin(ang) * (R0 + rr2 * Math.cos(u)), Z0 + rr2 * Math.sin(u))); } l.setPts(pts); }); }
-        const s2 = step >= 2; coilG.visible = s2; sB.forEach((a, i) => { a.set(V3(X0 - LS / 2 + .2, PY + (i - 2) * .28, Z0 + (i % 2 ? .2 : -.2)), V3(LS - .4, 0, 0).multiplyScalar(step >= 3 ? 1 : .85)); a.visible = s2; }); outL.forEach(l => l.visible = s2);
-        core.visible = step >= 3; core.position.set(X0 + (step === 3 ? Math.max(0, 4.5 - t0 * 1.5) : 0), PY, Z0);
+        const cy3 = t0 % 9, cx3 = cy3 < 6.5 ? Math.max(0, 4.5 - cy3 * 1.5) : Math.min(4.5, (cy3 - 6.5) * 2.2);
+        const s2 = step >= 2; coilG.visible = s2; cfl.visible = s2; if (s2) cfl.step(dt); sB.forEach((a, i) => { a.set(V3(X0 - LS / 2 + .2, PY + (i - 2) * .28, Z0 + (i % 2 ? .2 : -.2)), V3(LS - .4, 0, 0).multiplyScalar(step === 3 ? .85 + .15 * (1 - cx3 / 4.5) : step >= 3 ? 1 : .85 + .04 * Math.sin(T * 3 + i))); a.visible = s2; }); outL.forEach(l => l.visible = s2);
+        // step 4 (MAT-25): the core slides in, the domains line up and B grows; then it slides out and the cycle repeats (9 s)
+        core.visible = step >= 3; core.position.set(X0 + (step === 3 ? cx3 : 0), PY, Z0);
         let H = 1; if (step === 4) { Hp += dt * .8; H = Math.sin(Hp); const up = Math.cos(Hp) > 0; const Hc = .35; if (up && H > Hc) Mg = Math.min(1, Mg + dt * 2.4); if (!up && H < -Hc) Mg = Math.max(-1, Mg - dt * 2.4); hist.push([H, Math.tanh(2.2 * (H)) * .25 + Mg * .7]); if (hist.length > 400) hist.shift(); }
-        const al = step === 3 ? Math.min(1, Math.max(0, (t0 - 2.4) * .6)) : step === 4 ? (Mg + 1) / 2 : 0;
+        const al = step === 3 ? (cy3 < 6.5 ? Math.min(1, Math.max(0, (cy3 - 2.4) * .6)) : 0) : step === 4 ? (Mg + 1) / 2 : 0;
         dom.forEach((a, i) => { const vis = step >= 3 && core.position.x - X0 < .5; const r = i % 3, c = Math.floor(i / 3); const p = V3(X0 - LS / 2 + .5 + c * .65, PY - .25 + r * .25, Z0 + .58); const d = a.userData.d.clone().lerp(V3(step === 4 ? (Mg >= 0 ? 1 : -1) : 1, 0, 0), step === 4 ? Math.abs(Mg) : al).normalize().multiplyScalar(.3); a.set(p.clone().addScaledVector(d, -.5), d); a.visible = vis; });
         hc.visible = step === 4; if (step === 4 && Math.floor(T * 6) !== api._f) { api._f = Math.floor(T * 6); hc.draw((g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); const cx = w / 2, cy = h / 2; g.strokeStyle = '#2b2b2b'; g.lineWidth = 4; g.beginPath(); g.moveTo(30, cy); g.lineTo(w - 20, cy); g.moveTo(cx, h - 20); g.lineTo(cx, 20); g.stroke();
           g.fillStyle = '#2b2b2b'; g.font = 'italic bold 40px Georgia, serif'; g.fillText('H', w - 60, cy - 14); g.fillText('B', cx + 14, 52); g.strokeStyle = '#c0392b'; g.lineWidth = 6; g.beginPath(); hist.forEach(([x, y], i) => { const X = cx + x * (w / 2 - 40), Y = cy - y * (h / 2 - 40); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
@@ -373,7 +392,8 @@
         else { ia.visible = ba.visible = bi.visible = false; }
         if (step === 3) { const xr = X0 - 1.2 + ((t0 * .8) % 4.4); rodR.position.set(xr, .45, Z0); vR.set(V3(xr, .6, Z0 + 1.3), V3(.9, 0, 0)); Bdots.forEach((a, i) => { const r = i % 3, c = Math.floor(i / 3); a.set(V3(X0 - 1.4 + c * 1.1, .4, Z0 - .7 + r * .7), V3(0, .6, 0)); }); lampR.glow(.6 + .2 * Math.sin(T * 9) * 0); iflow.visible = false; emf = .8; }
         if (step === 4) { const a = t0 * 1.5; gl.rotation.y = a; emf = Math.sin(a); flux = Math.cos(a); }
-        if (step === 5) { const on = t0 > 1.0; kp.rotation.z = on ? 0 : .6; const I = on ? 1 - Math.exp(-(t0 - 1.0) / 1.4) : 0; lampS.glow(I); emf = I; }
+        // step 6 (MAT-25): close the switch, the lamp brightens slowly; after 7 s it opens, the lamp goes out, and again (9 s)
+        if (step === 5) { if (t0 > 9) { t0 = 0; hist = []; } if (t0 > 7) { kp.rotation.z = .6; lampS.glow(Math.max(0, (1 - Math.exp(-6 / 1.4)) * (1 - (t0 - 7) * 3))); emf = 0; } else { const on = t0 > 1.0; kp.rotation.z = on ? 0 : .6; const I = on ? 1 - Math.exp(-(t0 - 1.0) / 1.4) : 0; lampS.glow(I); emf = I; } }
         if (step === 2 || step === 4 || step === 5) { hist.push([flux, emf]); if (hist.length > 260) hist.shift(); }
         cd.visible = step === 2 || step === 4 || step === 5; if (cd.visible && Math.floor(T * 6) !== api._f) { api._f = Math.floor(T * 6); cd.draw((g, w, h) => { const A = axes(g, w, h, 't', step === 5 ? 'I' : 'Φ, ℰ'); const n = hist.length;
           if (step !== 5) { g.strokeStyle = '#7a3fc4'; g.lineWidth = 5; g.beginPath(); hist.forEach(([f], i) => { const x = A.X(i / 260), y = A.Y(.5 + f * .42 * (step === 2 ? 1.0 : 1)); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }

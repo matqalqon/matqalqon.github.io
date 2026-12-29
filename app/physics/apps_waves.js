@@ -141,7 +141,8 @@
         hist.push([t, q, i]); while (hist.length && t - hist[0][0] > 6) hist.shift();
         const n = Math.round(Math.abs(q) * 9); qs.forEach((s, k) => { const pos = k < 9, kk = k % 9, on = kk < n; s.visible = on && step !== 4; const left = pos === (q > 0); s.children.forEach(c => c.material.color.set(pos ? 0xc0392b : 0x1f5fb5)); s.children[1] && (s.children[1].visible = pos);
           s.position.set(left ? XA - .1 : XB + .1, PYc - .6 + (kk % 3) * .6, Z0 - .6 + Math.floor(kk / 3) * .6); });
-        ea.forEach((a, k) => { a.set(V3(XA + .08, PYc - .6 + (k % 3) * .6, Z0 - .6 + Math.floor(k / 3) * .6), V3(.64 * q, 0, 0)); a.visible = step !== 4 && Math.abs(q) > .08; });
+        // step 1 (MAT-25): no current, but the field lines shimmer from + to −, so the class sees where E points
+        const sh = step === 0 ? .12 : 0; ea.forEach((a, k) => { a.set(V3(XA + .08, PYc - .6 + (k % 3) * .6, Z0 - .6 + Math.floor(k / 3) * .6), V3(.64 * q * (1 - sh + sh * Math.sin(T * 4 - k * .9)), 0, 0)); a.visible = step !== 4 && Math.abs(q) > .08; });
         ba.forEach((a, k) => { a.set(V3(CX0 + .2 + k * .6, CY, Z0), V3(1.0 * i, 0, 0)); a.visible = Math.abs(i) > .08; });
         fa.speed = fb.speed = i * 2.2; fa.visible = fb.visible = Math.abs(i) > .03; fa.step(dt); fb.step(dt);
         gE.set(step === 4 ? 0 : q * q); gB.set(i * i); scope();
@@ -344,6 +345,8 @@
     const zone = new THREE.Group(); G.add(zone); const zT = C.canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let m = 12; m >= 1; m--) { const r = Math.sqrt(m / 12) * 250; g.fillStyle = m % 2 ? '#2b2b2b' : '#fff'; g.beginPath(); g.arc(256, 256, r, 0, 7); g.fill(); } });
     const zp = new THREE.Mesh(new THREE.CircleGeometry(1.4, 64), new THREE.MeshBasicMaterial({ map: zT, side: THREE.DoubleSide })); zp.rotation.y = Math.PI / 2; zp.position.set(-1.6, 1.9, OZ); zone.add(zp); zone.add(C.at(cyl(.05, .05, 1.9, { c: '#5b5f66' }), -1.6, .95, OZ));
     const zP = C.ball(.13, { c: '#ffd34d', e: '#ffcf33', ei: .9 }); zP.position.set(2.9, 1.9, OZ); zone.add(zP);
+    // light from the middle of each open (odd) zone travels to P; the pulses leave together and arrive in step (MAT-25)
+    const zf = [1, 3, 5].map(m => { const f = C.flow(new THREE.LineCurve3(V3(-1.6, 1.9 + 1.4 * Math.sqrt((m - .5) / 12), OZ), V3(2.9, 1.9, OZ)), 4, '#ffcf33', .06); f.speed = 1.6; zone.add(f); return f; });
     const zl = []; for (let m = 0; m <= 5; m++) { const l = line([V3(-1.6, 1.9 + 1.4 * Math.sqrt(m / 12) * 1, OZ), V3(2.9, 1.9, OZ)], m % 2 ? 0x2b2b2b : 0xc56a12, 1.5, .8); zone.add(l); zl.push(l); }
     // the crystal (step 4)
     const cry = new THREE.Group(); G.add(cry); for (let r = 0; r < 4; r++) for (let k = 0; k < 11; k++) { const b = C.ball(.13, { c: '#7d8fb0' }); b.position.set(-2.5 + k * .55, .7 + r * .75, -.3); cry.add(b); }
@@ -372,7 +375,7 @@
           { const ph = -arm.rotation.y; let best = null; rays.forEach(r => { if (r.visible && (best == null || Math.abs(r.userData.phi - ph) < Math.abs(best.userData.phi - ph))) best = r; });
             telRay.visible = !!best && Math.abs(best.userData.phi - ph) < .06; if (telRay.visible) { telRay.color(best.material.color); telRay.set(V3(OX + .05, OY, OZ), V3(OX + 2.5 * Math.cos(ph), OY, OZ + 2.5 * Math.sin(ph))); } }
           lval.e.textContent = step === 0 ? 'a·sinθ = m·λ (min)' : step === 2 ? `d·sinθ = m·λ · d = 1/600 ${C.un('mm')} · θ₁ = ${f(19.3, 1)}°` : 'd·sinθ = m·λ · θ(λ)'; }
-        if (step === 1) { zp.rotation.x = t * .2; lval.e.textContent = 'rₘ = √(m·b·λ)'; }
+        if (step === 1) { zp.rotation.x = t * .2; zf.forEach(f => f.step(dt)); zP.scale.setScalar(1 + .35 * Math.max(0, Math.sin(t * 2.2))); lval.e.textContent = 'rₘ = √(m·b·λ)'; }
         if (step === 4) { th = (12 + 40 * (.5 - .5 * Math.cos(t * 2 * Math.PI / 14))) * Math.PI / 180; const d = .75, lam = .75 * 2 * Math.sin(26 * Math.PI / 180);
           const hit = [V3(-.3, .7 + 3 * d, -.3), V3(-.3, .7 + 2 * d, -.3)], u = V3(Math.cos(th), -Math.sin(th), 0), o = V3(Math.cos(th), Math.sin(th), 0);
           hit.forEach((p, k) => { xin[k].set(p.clone().addScaledVector(u, -4), p); xout[k].set(p, p.clone().addScaledVector(o, 4)); });

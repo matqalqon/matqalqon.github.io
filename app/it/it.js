@@ -21,7 +21,12 @@ const UI = {
   back: ['Orqaga', 'Назад', 'Back'], next: ['Keyingi', 'Далее', 'Next'], done: ['Dars tugadi ✓', 'Урок пройден ✓', 'Lesson done ✓'],
   good: ['Bilib qo\'ying', 'Полезно знать', 'Good to know'], changed: ["Nima o'zgardi", 'Что изменилось', 'What changed'], youLearn: ["Siz o'rganasiz", 'Вы узнаете', "You'll learn"],
   inLesson: ['Bu darsda', 'В этом уроке', 'In this lesson'], min: ['daq', 'мин', 'min'], steps: ['qadam', 'шагов', 'steps'],
-  lv: [['Boshlang\'ich', 'Начальный', 'Beginner'], ["O'rta", 'Средний', 'Intermediate'], ["O'rtadan yuqori", 'Выше среднего', 'Upper-intermediate']],
+  lv: [['Boshlang\'ich', 'Начальный', 'Beginner'], ["O'rta", 'Средний', 'Intermediate'], ['Qiyin', 'Сложный', 'Hard']],
+  // what each level means, shown on hover (owner 2026-12-29, MAT-27: "students would not understand what it means")
+  lvI: [["Boshlang'ich daraja: oldindan bilim kerak emas, asosiy tushunchalar.", 'Начальный уровень: заранее знать ничего не нужно, основные понятия.', 'Beginner level: no prior knowledge needed, the basic ideas.'],
+        ["O'rta daraja: oldingi darslarni bilish kerak, hisob-kitob va taqqoslash bor.", 'Средний уровень: нужны прошлые уроки, есть расчёты и сравнения.', 'Intermediate level: builds on the earlier lessons, with calculations and comparisons.'],
+        ["Qiyin daraja: ko'p qismli tizimlar, chuqur tahlil; avval o'rta darslarni o'ting.", 'Сложный уровень: системы из многих частей, глубокий разбор; сначала пройдите средние уроки.', 'Hard level: systems with many parts, deeper analysis; take the intermediate lessons first.']],
+  skip: ["O'tkazish", 'Пропустить', 'Skip'], skipI: ["Animatsiyani oxiriga o'tkazadi; tugagan bo'lsa — keyingi qadamga", 'Сразу показывает конец анимации; если она закончилась — следующий шаг', 'Jumps to the end of the animation; if it has ended, to the next step'],
   fx: ['Formulalar', 'Формулы', 'Formulas'], fxLead: ["Odamlar daftarga qanday yozsa, shunday yozilgan: har bir belgi nima ekanini pastda o'qing.", 'Записаны так, как их пишут люди в тетради: что значит каждый знак — ниже.', 'Written the way people write them in a notebook: what each symbol means is below.'],
   ex: ['Ishlangan misollar', 'Разобранные примеры', 'Worked examples'], show: ["Yechimni ko'rsatish", 'Показать решение', 'Show the solution'], hide: ['Yashirish', 'Скрыть', 'Hide'],
   ans: ['Javob', 'Ответ', 'Answer'], quiz: ['Test', 'Тест', 'Quiz'], score: ['Natija', 'Результат', 'Score'], task: ['Amaliy topshiriq', 'Практическое задание', 'Hands-on task'],
@@ -677,7 +682,8 @@ function frame(now) {
   LINKS.forEach(l => { l.op += (1 - l.op) * Math.min(1, dt * 5); l.strip.material.opacity = l.op * (l.type === 'hs' ? .8 : .9); l.arr.material.opacity = l.op;
     const lit = l.fillOp > .3; l.arr.material.color.setHex(lit && l.done ? COL[l.type] : lineCol(l.type === 'hs')); l.strip.material.color.setHex(lineCol(l.type === 'hs')); l.fill.material.opacity = l.op * (l.fillOp || 0); });
   tickPlay(dt);
-  if (tipKey && !pinned && now - tipT > 2500) showTip(null);   // the hover card fades after 2.5 s (owner's rule)
+  // the hover card stays while the pointer is on its part and goes when it leaves (owner 2026-12-29, MAT-27); one left by a touch fades after 6 s
+  if (tipKey && !pinned && !hoverK && now - tipT > 6000) showTip(null);
   const sig = [CAM.position.x, CAM.position.y, CAM.position.z, CAM.zoom, CT.target.x, CT.target.y, CT.target.z, host.clientWidth, host.clientHeight].map(v => v.toFixed(4)).join();
   const cam = sig !== camSig; camSig = sig;
   const play = PLAY.groups.length > 0 && !S.paused;   // packets travelling along the links
@@ -690,7 +696,7 @@ function frame(now) {
 }
 
 // ---------- the page ----------
-function lvBadge(l) { return `<span class="lv lv${l.lvl}">${esc(u3(UI.lv[l.lvl - 1]))}</span>`; }
+function lvBadge(l) { return `<span class="lv lv${l.lvl}" title="${esc(u3(UI.lvI[l.lvl - 1]))}">${esc(u3(UI.lv[l.lvl - 1]))}</span>`; }
 function lessonDone(l) { const p = PROG[l.id]; return !!p && p.s >= l.steps.length - 1; }
 function renderTree() {
   const t = $('tree');
@@ -715,8 +721,9 @@ function renderHead() {
   const L = S.L, m = IT.mods[L.mi];
   $('crumb').textContent = `${String(L.mi + 1).padStart(2, '0')}. ${tx(m.t)}  /  ${u('lesson')} ${L.li + 1} ${u('of')} ${m.lessons.length}`;
   $('ttl').textContent = tx(L.t); $('sub').textContent = tx(L.sub);
-  $('badges').innerHTML = `<span class="bd">🕒 80 ${esc(u('min'))}</span><span class="bd lv${L.lvl}">${esc(u3(UI.lv[L.lvl - 1]))}</span><span class="bd">☰ ${L.steps.length} ${esc(u('steps'))}</span>`;
+  $('badges').innerHTML = `<span class="bd">🕒 80 ${esc(u('min'))}</span><span class="bd lv${L.lvl}" title="${esc(u3(UI.lvI[L.lvl - 1]))}">${esc(u3(UI.lv[L.lvl - 1]))}</span><span class="bd">☰ ${L.steps.length} ${esc(u('steps'))}</span>`;
   $('replay').querySelector('span').textContent = u('replay');
+  $('skip').querySelector('span').textContent = u('skip'); $('skip').title = u('skipI');
   $('pause').innerHTML = S.paused ? `▶ <span>${esc(u('play'))}</span>` : `❚❚ <span>${esc(u('pause'))}</span>`;
 }
 let prevV = {};
@@ -753,6 +760,8 @@ $('back').onclick = () => S.k > 0 && setStep(S.k - 1);
 $('next').onclick = () => { const L = S.L; if (S.k < L.steps.length - 1) setStep(S.k + 1); else { const n = LESSONS[LESSONS.indexOf(L) + 1]; if (n) setLesson(n.id, 0); } };
 $('replay').onclick = () => { PLAY.t = 0; S.paused = false; renderHead(); };
 $('pause').onclick = () => { S.paused = !S.paused; poke(); renderHead(); };
+// skip (MAT-27): show the end of the step's animation at once; if it is already there, go on to the next step
+$('skip').onclick = () => { const end = PLAY.total - (PLAY.groups.length ? 1.2 : 0); if (PLAY.groups.length && PLAY.t < end - .05) { PLAY.t = end - .01; S.paused = true; poke(); renderHead(); } else { S.paused = false; $('next').click(); } };
 document.addEventListener('keydown', e => {
   if (S.tab !== 'learn' || e.target.closest('input,textarea')) return;
   if (e.key === 'PageDown' || (e.key === ' ' && !e.target.closest('button'))) { e.preventDefault(); $('next').click(); }

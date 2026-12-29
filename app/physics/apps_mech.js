@@ -86,7 +86,9 @@
         ax.visible = true; mp.visible = i === 1; va.visible = i === 3 || i === 4; pathL.visible = disp.visible = false; dm.count = 0;
         setTilt(i === 4 ? .05 : 0, Math.min(dur, 900)); plot(); },
       tick(T, dt) {
-        if (mode === 'rest') { cart.position.x = X0; tape.visible = false; dm.count = 0; ham.rotation.z = 0; return; }
+        // step 2 (MAT-25: every step moves): the cart rolls slowly to and fro and its material point rides with it
+        if (mode === 'rest') { const u = shown === 1 ? (1 - Math.cos(T * .7)) / 2 : 0; cart.position.x = X0 + u * 3 * U; mp.scale.setScalar(shown === 1 ? 1 + .25 * Math.sin(T * 4) : 1);
+          tape.visible = false; dm.count = 0; ham.rotation.z = 0; return; }
         if (pause > 0) { pause -= dt; if (pause <= 0) { t = 0; ticks = []; hist = []; } return; }
         t += dt; const te = tEnd(); if (t >= te) { t = te; pause = 1.6; }
         const x = xOf(t); cart.position.x = X0 + x * U;
@@ -374,8 +376,8 @@
     const api = { n: 5,
       go(i) { step = i; wait = 0; Q = 0; lift = 0; mu = i === 3 ? .35 : 0; x = X0; v = 0; hline(i === 0 || i === 2 || i === 4); if (i === 4 || i === 0) { x = 0; } },
       tick(T, dt) {
-        if (step === 0) { lift = Math.min(1, lift + dt * .5); x = lerp(0, X0, ease(lift)); v = 0; }
-        else if (step === 4) { if (wait > 0) { wait -= dt; if (wait <= 0) { lift = 0; } } else { lift = Math.min(1, lift + dt * .3); x = lerp(0, X0, ease(lift)); v = 0; if (lift >= 1) wait = 1.5; } }
+        // steps 1 and 5 (MAT-25): the rope lifts the ball again and again, so Eₚ = mgh keeps growing in front of the class
+        if (step === 0 || step === 4) { if (wait > 0) { wait -= dt; if (wait <= 0) { lift = 0; } } else { lift = Math.min(1, lift + dt * (step === 0 ? .4 : .3)); x = lerp(0, X0, ease(lift)); v = 0; if (lift >= 1) wait = 1.5; } }
         else { if (wait > 0) { wait -= dt; if (wait <= 0) { x = X0; v = 0; Q = 0; } }
           else { const n = 16, sl = step === 1 ? .3 + .7 * Math.min(1, Math.abs(x) / 1.2) : 1; for (let k = 0; k < n; k++) { const h = dt * sl / n, s = df(x), c = 1 / Math.sqrt(1 + s * s); let a = -g0 * s * c * c; if (mu && Math.abs(v) > 1e-3) { const fr = mu * Math.sign(v) * c; a -= fr; Q += Math.abs(fr * v) * h; } v += a * h; x += v * h; }
             // owner 2026-12-24 ("animations freeze in the middle"): the ball no longer stops dead at the bottom; it passes the lowest

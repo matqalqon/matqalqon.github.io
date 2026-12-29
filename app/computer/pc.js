@@ -120,8 +120,10 @@ function model(name) {
   return MP[name] || (MP[name] = new Promise((ok, no) => {
     if (window.MQPC && window.MQPC[name]) return ok();
     const e = document.createElement('script'); e.src = `pc/m/${name}.js`; e.onload = ok; e.onerror = no; document.head.appendChild(e);
-  }).then(async () => { await MeshoptDecoder.ready; const bin = Uint8Array.from(atob(window.MQPC[name]), c => c.charCodeAt(0)); delete window.MQPC[name];
-    const g = await new Promise((r, j) => GL.parse(bin.buffer, '', r, j)); g.scene.updateMatrixWorld(true); return g.scene; }));
+  }).then(async () => { await MeshoptDecoder.ready; // the browser decodes the base64 itself (owner 2026-12-29, MAT-26: the page froze while loading; a char-by-char copy took ~1 s)
+    const buf = await (await fetch('data:application/octet-stream;base64,' + window.MQPC[name])).arrayBuffer(); delete window.MQPC[name];
+    await new Promise(r => setTimeout(r, 0));   // let the loading animation draw a frame between models
+    const g = await new Promise((r, j) => GL.parse(buf, '', r, j)); g.scene.updateMatrixWorld(true); return g.scene; }));
 }
 // merge a model's static meshes by material (hundreds of small meshes -> a few draw calls); keep(m) leaves a mesh alone
 function mergeStatic(root, keep = () => false) {
@@ -752,7 +754,7 @@ function logPlace(p, z) { log('[OK] ' + tx(PART[p].name) + ' → ' + ZN(z) + (p 
 // prog: actions done in each step; hist: every lesson action in the order done (replayed on load and when coming back from the test)
 const S = { mode: 'learn', step: 0, tab: 'ov', sel: 'mb', done: new Set(), prog: {}, hist: [], log: [], hover: null, card: null, labs: [], hints: true, tip: true, xray: false, drag: null };
 try { const d = JSON.parse(localStorage.getItem('matqalqon-pc2') || '{}');
-  if (Array.isArray(d.done)) S.done = new Set(d.done); if (d.prog) S.prog = d.prog; if (Array.isArray(d.hist)) S.hist = d.hist; if (d.hints === false) S.hints = false; if (d.tip === false) S.tip = false; if (d.step) S.step = d.step; } catch (e) {}
+  if (Array.isArray(d.done)) S.done = new Set(d.done); if (d.prog) S.prog = d.prog; if (Array.isArray(d.hist)) S.hist = d.hist; if (d.hints === false) S.hints = false; if (d.tip === false) S.tip = false; } catch (e) {}   // owner 2026-12-29 (MAT-26): Dars always opens at step 01
 const save = () => { try { localStorage.setItem('matqalqon-pc2', JSON.stringify({ done: [...S.done], prog: S.prog, hist: S.hist, hints: S.hints, tip: S.tip, step: S.step })); } catch (e) {} };
 
 function resetWorld() {
@@ -1109,6 +1111,7 @@ function tryClick(cx, cy) {
   const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
   if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
   if (S.mode === 'test') { clickZone(z); renderParts(); return true; }
+  if (S.mode === 'fix') { if (z === 'power') { S.log.length = 0; post(true); return true; } return fixTry('click:' + z); }
   // explore (owner, 2026-12-27: "make it possible to remove it in O'rganish too"): a click on the glass takes it off, onto the desk
   if (S.mode === 'explore' && z === 'panel') { setGlass(false); toast(U('glass_off')); labels(); need(); return true; }
   return false;
@@ -1155,6 +1158,7 @@ function tryPlace(part, cx, cy) {
     for (const z of zs) if (lessonTry('place:' + part + '@' + z)) return true;
     const nr = !zs.length && notReady(part, cx, cy); toast(nr || (U('wrongspot') + (S.hints ? ' — ' + hintText() : '')), true); return false;
   }
+  if (S.mode === 'fix') { const z = left(part) > 0 && zs.find(z => !occupied(z)); if (!z) { toast((!zs.length && notReady(part, cx, cy)) || U('wrongspot'), true); return false; } return fixTry('place:' + part + '@' + z); }
   if (S.mode !== 'test') return false;
   const z = left(part) > 0 && zs.find(z => z === 'cpu' ? !has(part) : !occupied(z));
   if (!z) { toast((!zs.length && notReady(part, cx, cy)) || U('wrongspot'), true); return false; }
@@ -1257,13 +1261,13 @@ addEventListener('pointermove', e => { if (!HOLD) return; HOLD.style.left = e.cl
 // ---------- rendering the panels ----------
 function renderTop() {
   $('sub').textContent = U('sub'); document.title = 'MatQalqon — ' + U('title');
-  $('modes').innerHTML = [['explore', 'm_explore'], ['learn', 'm_learn'], ['test', 'm_test']].map(([m, k]) => `<button data-m="${m}" class="${S.mode === m ? 'on' : ''}">${esc(U(k))}</button>`).join('');
+  $('modes').innerHTML = [['learn', 'm_learn'], ['fix', 'm_fix'], ['test', 'm_test']].map(([m, k]) => `<button data-m="${m}" class="${S.mode === m ? 'on' : ''}">${esc(U(k))}</button>`).join('');
   const n = PC.steps.length, d = PC.steps.filter(s => S.done.has(s.id)).length;
-  $('progT').textContent = S.mode === 'learn' ? U('steps2') + ' ' + d + '/' + n : S.mode === 'test' ? U('m_test') : U('m_explore');
+  $('progT').textContent = S.mode === 'learn' ? U('steps2') + ' ' + d + '/' + n : S.mode === 'test' ? U('m_test') : U('m_fix') + ' ' + RP.fixed.size + '/' + PC.faults.length;
   $('progB').style.width = Math.round(d / n * 100) + '%';
   $('partsH').textContent = U('parts');
   const tip = $('tip'); tip.style.display = S.tip ? '' : 'none';
-  tip.innerHTML = `<button class="x" title="${esc(U('close'))}">✕</button>${esc(S.mode === 'test' ? U('tintro') : S.mode === 'explore' ? U('ehint') : U('drag') + ' ' + U('hover'))}`;
+  tip.innerHTML = `<button class="x" title="${esc(U('close'))}">✕</button>${esc(S.mode === 'test' ? U('tintro') : S.mode === 'fix' ? U('fx_intro') : U('drag') + ' ' + U('hover'))}`;
   tip.querySelector('.x').onclick = () => { S.tip = false; save(); renderTop(); };
   $('tgL').title = U('lpanel'); $('tgR').title = U('rpanel');
 }
@@ -1290,7 +1294,7 @@ function renderParts() {
 }
 // the left sidebar: the lesson steps (the open one expanded), the test's Complete button, or the explore list
 function renderSteps() {
-  const el = $('slist'), ft = $('sfoot'); $('stepsH').textContent = S.mode === 'learn' ? U('steps2') : S.mode === 'test' ? U('m_test') : U('m_explore');
+  const el = $('slist'), ft = $('sfoot'); $('stepsH').textContent = S.mode === 'learn' ? U('steps2') : S.mode === 'test' ? U('m_test') : U('m_fix');
   $('sReset').style.display = S.mode === 'learn' ? '' : 'none'; $('sReset').textContent = '↺ ' + U('restart');
   if (S.mode === 'learn') {
     const n = PC.steps.length; $('stepsN').textContent = PC.steps.filter(stepDone).length + '/' + n;
@@ -1298,25 +1302,39 @@ function renderSteps() {
       let body = '';
       if (on) { const look = s.acts[0] === 'look';
         body = `<div class="bd"><p>${esc(tx(s.d))}</p><div class="k">${esc(U('how'))}</div><ol>${s.how.map((h, j) => `<li class="${look ? 'tip' : j < pg || ok ? 'ok' : j === pg ? 'cur' : ''}">${esc(tx(h))}</li>`).join('')}</ol>`
-          + `<div class="row"><button class="sec" data-prev="1" ${i ? '' : 'disabled'}>‹</button>${look && !ok ? `<button data-look="1">✓ ${esc(U('done'))}</button>` : ''}<button data-next="1" ${i < n - 1 ? '' : 'disabled'}>${esc(U('next'))} ›</button></div></div>`; }
+          + `<div class="row"><button class="sec" data-prev="1" ${i ? '' : 'disabled'}>‹</button>${look && !ok ? `<button data-look="1">✓ ${esc(U('done'))}</button>` : ''}${i === n - 1 && ok ? `<button data-show="1">${SHOW ? '■ ' + esc(U('sh_stop')) : '▶ ' + esc(U('sh_btn'))}</button>` : ''}<button data-next="1" ${i < n - 1 ? '' : 'disabled'}>${esc(U('next'))} ›</button></div></div>`; }
       return `<div class="si${on ? ' on' : ''}${ok ? ' ok' : ''}${lock ? ' lock' : ''}" data-s="${i}"><button class="hd"><em>${String(i + 1).padStart(2, '0')}</em><span class="i">${s.ic}</span><b>${esc(tx(s.t))}</b><span class="st">${ok ? '✓' : lock ? '🔒' : pg ? pg + '/' + s.acts.length : ''}</span></button>${body}</div>`; }).join('');
     ft.innerHTML = ''; ft.style.display = 'none'; return;
   }
   $('stepsN').textContent = ''; ft.style.display = '';
   if (S.mode === 'test') { el.innerHTML = `<p style="font-size:13.5px;line-height:1.5;color:#3a3f4b;margin:4px 6px">${esc(U('tintro'))}</p>`; ft.innerHTML = `<button class="cbtn" id="done">${esc(U('complete'))}</button>`; $('done').onclick = () => complete(); return; }
-  // explore: the parts and the places, each a button that flies to it and opens its card
-  const fids = Object.keys(FEAT);
-  el.innerHTML = `<div class="k" style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:4px 4px 6px">${esc(U('parts'))}</div><div class="xl">`
-    + ['mb', 'cpu', 'ram', 'ssd', 'cool', 'gpu', 'psu', 'case'].map(k => `<button data-xp="${k}" class="${S.card && S.card.id === k ? 'on' : ''}"><span class="ic">${PART[k].ic}</span><span><i style="background:${HL[k]}"></i>${esc(tx(PART[k].name))}</span></button>`).join('')
-    + `</div><div class="k" style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut);font-weight:800;margin:12px 4px 6px">${esc(tx({ uz: "Joylar va portlar", ru: 'Места и порты', en: 'Places and ports' }))}</div><div class="xl">`
-    + fids.map(k => `<button data-xf="${k}" class="${S.card && S.card.id === k ? 'on' : ''}" style="grid-template-columns:minmax(0,1fr)"><span><i style="background:${FCOL[k]}"></i>${esc(tx(FEAT[k].n))}</span></button>`).join('') + '</div>';
-  ft.innerHTML = esc(U('ehint'));
+  // Ta'mirlash (Repair): the list of faults, the open one with its signs, a hint and, once fixed, why
+  const F = PC.faults[RP.i], n = PC.faults.length;
+  $('stepsN').textContent = RP.fixed.size + '/' + n;
+  el.innerHTML = PC.faults.map((f, i) => { const on = i === RP.i, ok = RP.fixed.has(f.id);
+    let body = '';
+    if (on) body = `<div class="bd"><div class="k">${esc(U('fx_sym'))}</div><p>${esc(tx(f.sym))}</p>`
+      + (RP.ok ? `<div class="k">✅ ${esc(U('fx_ok'))}</div><p>${esc(tx(f.why))}</p>` : RP.hint ? `<div class="k">💡 ${esc(U('fx_hint'))}</div><p>${esc(tx(f.hint))}</p>` : '')
+      + `<div class="row">${RP.ok ? '' : `<button class="sec" data-fxh="1"${RP.hint ? ' disabled' : ''}>💡 ${esc(U('fx_hint'))}</button><button class="sec" data-fxp="1">⏻ ${esc(U('fx_retry'))}</button>`}`
+      + `<button data-fxn="1"${i < n - 1 || !RP.ok ? '' : ' disabled'}>${esc(U('fx_next'))} ›</button></div></div>`;
+    return `<div class="si${on ? ' on' : ''}${ok ? ' ok' : ''}" data-fx="${i}"><button class="hd"><em>${String(i + 1).padStart(2, '0')}</em><span class="i">${ok ? f.ic : '🔧'}</span><b>${esc(U('fx_case'))} ${i + 1}</b><span class="st">${ok ? '✓' : ''}</span></button>${body}</div>`; }).join('');
+  ft.innerHTML = esc(RP.fixed.size === n ? '🏆 ' + U('fx_all') : U('fx_intro'));
 }
 $('slist').addEventListener('click', e => {
   const b = e.target;
+  if (b.closest('[data-show]')) return SHOW ? stopShow() : startShow();
+  if (S.mode === 'fix') {
+    if (b.closest('[data-fxh]')) { RP.hint = true; return renderSteps(); }
+    if (b.closest('[data-fxp]')) { S.log.length = 0; post(true); return; }
+    if (b.closest('[data-fxn]')) return fixOpen((RP.i + 1) % PC.faults.length);
+    const h = b.closest('.si .hd'); if (h) { const i = +h.parentElement.dataset.fx; if (i !== RP.i) fixOpen(i); }
+    return;
+  }
   if (b.closest('[data-prev]')) return openStep(S.step - 1);
   if (b.closest('[data-next]')) return openStep(S.step + 1);
-  if (b.closest('[data-look]')) { const s = curStep(); S.prog[s.id] = 1; S.done.add(s.id); save(); toast('✓ ' + tx(s.t)); return openStep(Math.min(S.step + 1, PC.steps.length - 1)); }
+  if (b.closest('[data-look]')) { const s = curStep(); S.prog[s.id] = 1; S.done.add(s.id); save(); toast('✓ ' + tx(s.t));
+    if (PC.steps.every(t => S.done.has(t.id))) { renderSteps(); return startShow(); }
+    return openStep(Math.min(S.step + 1, PC.steps.length - 1)); }
   const xp = b.closest('[data-xp]'), xf = b.closest('[data-xf]');
   if (xp) { const k = xp.dataset.xp, o = [].concat(W.parts[k])[0]; SC.updateMatrixWorld(true); S.sel = k; S.card = { kind: 'part', id: k, at: new THREE.Box3().setFromObject(o).getCenter(V()) };
     if (k !== 'case' && !S.xray) setXray(true); fly(o, { case: 90, mb: 46, psu: 46, gpu: 50, cool: 34 }[k] || 26); renderTabs(); renderTab(); renderSteps(); labels(); return; }
@@ -1390,6 +1408,8 @@ function lessonWorld() { resetWorld(); S.hist.forEach(a => act(a, true)); S.log.
 function setMode(m) {
   S.mode = m; S.log.length = 0; if (S.hold) holdPart(null); S.hover = null; setGlow(null); $('res').style.display = 'none'; S.hover = null; S.card = null; setGlow(null); if (S.xray) setXray(false);
   try { history.replaceState(null, '', '#' + m); } catch (e) {}
+  stopShow();
+  if (m === 'fix') { fixWorld(); return; }
   if (m === 'learn') { lessonWorld(); log('[..] ' + tx(curStep().t), 'mu'); renderAll(); return focusAct(true); }
   resetWorld();
   if (m === 'explore') { setGlass(false, true); allActs().forEach(a => act(a, true)); S.log.length = 0; boot(true); S.sel = 'mb'; S.tab = 'ov'; renderAll(); fly(W.parts.case, 96, true); return; }
@@ -1403,6 +1423,82 @@ function complete() {
   $('res').style.display = 'grid'; $('rClose').onclick = () => $('res').style.display = 'none'; $('rAgain').onclick = () => setMode('test');
   S.tab = 'log'; renderTabs(); renderTab();
   try { localStorage.setItem('matqalqon-pct', n + '/' + r.length); } catch (e) {}
+}
+
+// ---------- Ta'mirlash (Repair, owner 2026-12-29, MAT-26) ----------
+// the built PC with one fault (content/computer/pc.py FAULTS): every lesson action but the fault's, the glass off, then the power
+// button; the POST log and the card show the signs, and only the fault's own actions are taken
+const RP = { i: 0, rem: [], fixed: new Set(), ok: false, hint: false };
+try { const d = JSON.parse(localStorage.getItem('matqalqon-pcfix') || '{}'); if (Array.isArray(d.fixed)) RP.fixed = new Set(d.fixed); if (d.i > 0 && d.i < PC.faults.length) RP.i = d.i; } catch (e) {}
+const fxSave = () => { try { localStorage.setItem('matqalqon-pcfix', JSON.stringify({ fixed: [...RP.fixed], i: RP.i })); } catch (e) {} };
+function fixWorld() {
+  const F = PC.faults[RP.i]; resetWorld(); RP.rem = F.acts.slice(); RP.ok = false; RP.hint = false;
+  const skip = F.acts.concat(['place:glass@side', 'click:power']);
+  allActs().forEach(a => { const k = skip.indexOf(a); if (k >= 0) skip.splice(k, 1); else act(a, true); });
+  S.log.length = 0; S.tab = 'log'; S.sel = 'mb'; renderAll(); fly(W.parts.case, 96, true);
+  setTimeout(() => { if (S.mode === 'fix' && !RP.ok) post(true); }, 500);
+}
+function fixOpen(i) { RP.i = i; fxSave(); fixWorld(); }
+function fixTry(a) {
+  if (RP.ok) { toast(U('fx_done')); return true; }
+  const k = RP.rem.indexOf(a); if (k < 0) { toast(U('fx_no'), true); return true; }
+  RP.rem.splice(k, 1); act(a); renderParts(); need();
+  if (!RP.rem.length) { RP.ok = true; RP.fixed.add(PC.faults[RP.i].id); fxSave();
+    setTimeout(() => { S.log.length = 0; post(true); renderTop(); renderSteps(); toast('✅ ' + U('fx_ok')); }, 700); }
+  renderSteps(); return true;
+}
+
+// ---------- the show at the end of the lesson (owner 2026-12-29: "in the end they will see how the case is working") ----------
+// six scenes: the mains to the power supply, the power wires, the data path, the air through the case, the cooler, all running
+const SHOWS = [
+  { p: 'psu', d: 60, t: { uz: "⚡ Blok pitaniya rozetkadagi 220 V o'zgaruvchan tokni 12 V, 5 V va 3,3 V o'zgarmas tokka aylantiradi.", ru: '⚡ Блок питания превращает переменный ток 220 В из розетки в постоянный 12 В, 5 В и 3,3 В.', en: '⚡ The power supply turns the 220 V alternating current from the socket into 12 V, 5 V and 3.3 V direct current.' } },
+  { p: 'c24', glow: ['c24', 'c8', 'cg'], d: 80, t: { uz: "🔌 Simlar tokni tarqatadi: 24 kontaktli sim platani, 8 kontaktli sim protsessorni, alohida sim videokartani quvvatlaydi.", ru: '🔌 Кабели разносят ток: 24-контактный питает плату, 8-контактный — процессор, отдельный — видеокарту.', en: '🔌 The cables carry the power: the 24-pin feeds the board, the 8-pin the processor, its own cable the graphics card.' } },
+  { p: 'ssd', glow: ['ssd', 'ram', 'cpu', 'gpu'], d: 46, t: { uz: "💾 Dastur diskdan (SSD) operativ xotiraga (RAM) yuklanadi, protsessor uni bajaradi, videokarta natijani ekranga chizadi.", ru: '💾 Программа загружается с диска (SSD) в оперативную память (RAM), процессор её выполняет, видеокарта рисует результат на экране.', en: '💾 A program loads from the drive (SSD) into memory (RAM), the processor runs it and the graphics card draws the result on the screen.' } },
+  { p: 'case', air: true, d: 100, t: { uz: "🌬 Old ventilyatorlar sovuq havoni ichkariga tortadi; qizigan havo orqa va yuqori panjaralardan chiqib ketadi.", ru: '🌬 Передние вентиляторы втягивают холодный воздух; нагретый воздух выходит через заднюю и верхнюю решётки.', en: '🌬 The front fans pull cool air in; the warmed air leaves through the rear and top grilles.' } },
+  { p: 'cool', air: true, d: 40, t: { uz: "🌀 Termopasta protsessor issiqligini radiatorga uzatadi, kuller ventilyatori uni havoga haydaydi.", ru: '🌀 Термопаста передаёт тепло процессора радиатору, вентилятор кулера уносит его в воздух.', en: "🌀 The thermal paste passes the processor's heat to the heatsink, and the cooler fan blows it into the air." } },
+  { p: 'case', air: true, d: 110, t: { uz: "✅ Kompyuter yig'ildi va ishlayapti!", ru: '✅ Компьютер собран и работает!', en: '✅ The computer is built and running!' } },
+];
+let SHOW = null, AIR = null;
+function airInit() {
+  const N = 320, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({ size: 2.1, vertexColors: true, transparent: true, opacity: .85, depthWrite: false, toneMapped: false });
+  m.userData.outlineParameters = NOLINE;
+  AIR = new THREE.Points(g, m); AIR.frustumCulled = false; AIR.userData.noPick = 1; AIR.visible = false; SC.add(AIR);
+  AIR.userData.v = Array.from({ length: N }, () => airSpawn({}, true));
+}
+// the case runs from x = -23 (front, three intake fans) to x = -68 (rear); the air drifts up as it warms
+function airSpawn(o, any) { const B = new THREE.Box3().setFromObject(W.parts.case); o.x = B.max.x + 1 - (any ? Math.random() * (B.max.x - B.min.x) : 0); o.y = B.min.y + 6 + Math.random() * (B.max.y - B.min.y - 12);
+  o.z = B.min.z + 3 + Math.random() * (B.max.z - B.min.z - 6); o.s = 14 + Math.random() * 10; o.x0 = B.max.x; o.x1 = B.min.x; o.top = B.max.y; return o; }
+function airTick(dt) {
+  const P = AIR.geometry.attributes.position, C = AIR.geometry.attributes.color, c0 = new THREE.Color('#38bdf8'), c1 = new THREE.Color('#f97316'), c = new THREE.Color();
+  AIR.userData.v.forEach((o, i) => { o.x -= o.s * dt; const u = clamp((o.x0 - o.x) / (o.x0 - o.x1), 0, 1); o.y += dt * (2 + 10 * u * u);
+    if (o.x < o.x1 - 3 || o.y > o.top + 4) airSpawn(o, false);
+    P.setXYZ(i, o.x, o.y, o.z); c.copy(c0).lerp(c1, u); C.setXYZ(i, c.r, c.g, c.b); });
+  P.needsUpdate = true; C.needsUpdate = true;
+}
+let SHCAP = null;
+function startShow() {
+  // the whole PC, built and running (the lesson's own world comes back when the show ends)
+  resetWorld(); allActs().forEach(a => a !== 'click:power' && a !== 'place:glass@side' && act(a, true)); S.log.length = 0; boot(true); syncCase();
+  if (!AIR) airInit(); if (S.xray) setXray(false);   // the side panel lies on the desk: the inside is in plain sight
+  SHOW = { k: -1, t0: 0 }; if (!SHCAP) { SHCAP = document.createElement('div'); SHCAP.className = 'shcap'; host.appendChild(SHCAP); }
+  SHCAP.style.display = ''; showScene(0); renderSteps();
+}
+function showScene(k) {
+  SHOW.k = k; SHOW.t0 = performance.now(); const sc = SHOWS[k], o = W.parts[sc.p];
+  SHCAP.innerHTML = `<b>${k + 1}/${SHOWS.length}</b> ${esc(tx(sc.t))}`; AIR.visible = !!sc.air;
+  if (o) fly([].concat(o)[0], sc.d); SHOW.g = sc.glow ? 0 : -1; setGlow('part', sc.glow ? sc.glow[0] : sc.p);
+}
+function tickShow(now, dt) {
+  if (AIR && AIR.visible) airTick(dt);
+  const sc = SHOWS[SHOW.k], t = now - SHOW.t0;
+  if (sc.glow) { const g = Math.min(sc.glow.length - 1, Math.floor(t / 1500)); if (g !== SHOW.g) { SHOW.g = g; setGlow('part', sc.glow[g]); } }
+  if (t > 6500) { if (SHOW.k + 1 < SHOWS.length) showScene(SHOW.k + 1); else if (t > 9000) stopShow(); }
+}
+function stopShow() {
+  if (!SHOW) return; SHOW = null; if (AIR) AIR.visible = false; if (SHCAP) SHCAP.style.display = 'none'; setGlow(null); need();
+  if (S.mode === 'learn') { lessonWorld(); renderAll(); syncCase(); }
 }
 
 // ---------- loop ----------
@@ -1422,6 +1518,7 @@ function loop(now) {
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
   { const cs = S.sel === 'cool' && shown(W.parts.cool);   // the chosen cooler's fans turn slowly (only fans, no heat or air marks: owner, 2026-12-28)
     if (cs && !(ST && ST.booted)) { W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); dirty = true; } }
+  if (SHOW) { tickShow(now, dt); dirty = true; }
   if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
   if (dirty) { FX.render(SC, CAM); placeLabels(); sheetHud(); dirty = false; }
 }
@@ -1446,8 +1543,15 @@ let LOADED = 0; const loadTick = () => { LOADED++; if (window.MQLOAD) MQLOAD.set
 langBar(() => { renderAll(); });
 try {
   await build(); ST = fresh(); resetWorld();
+  // warm up before the loading screen goes (MAT-26): textures go to the GPU one per frame and the shaders compile in the
+  // background, so the first frames after loading do not freeze the page
+  { const seen = new Set(); SC.traverse(o => { if (!o.material) return; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { for (const k in m) { const t = m[k]; if (t && t.isTexture && !seen.has(t)) seen.add(t); } }); });
+    for (const t of seen) { R.initTexture(t); await new Promise(r => requestAnimationFrame(r)); }
+    // every part's shader, the hidden ones too (they show up later in the lesson)
+    const hid = []; SC.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } });
+    try { await R.compileAsync(SC, CAM); } catch (e) {} hid.forEach(o => o.visible = false); }
   $('load').style.display = 'none';
-  const h = (location.hash || '').slice(1); setMode(['explore', 'learn', 'test'].includes(h) ? h : 'learn');
-  window.MQPCX = { S, get ST() { return ST; }, W, PC, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt, boot, THREE };
+  const h = (location.hash || '').slice(1); setMode(['fix', 'learn', 'test'].includes(h) ? h : 'learn');
+  window.MQPCX = { S, get ST() { return ST; }, W, PC, RP, fixTry, fixOpen, startShow, stopShow, get SHOW() { return SHOW; }, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt, boot, THREE };
 } catch (e) { console.error(e); $('load').textContent = '3D: ' + (e && e.message || e); }
 requestAnimationFrame(loop);

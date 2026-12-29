@@ -1083,6 +1083,38 @@ async def physics(b):
         check(f'physics: the language bar switches the page ({w})', w.lower() in (await pg.inner_text('#missions')).lower())
     await pg.close()
 
+async def pc_builder(b):
+    # the PC builder (owner 2026-12-29, MAT-26): Dars opens at step 01, Ta'mirlash (Repair) is a built PC with one fault to find
+    # and fix, and the end of the lesson shows how the PC works (power, data, the air through the case)
+    pg = await b.new_page(viewport={'width': 1600, 'height': 950}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); await pg.route('**/*', route)
+    await pg.goto(PC_URL); await pg.wait_for_function("document.getElementById('load').style.display === 'none'", timeout=120000); await pg.wait_for_timeout(800)
+    st = await pg.evaluate("[MQPCX.S.mode, MQPCX.S.step, [...document.querySelectorAll('#modes button')].map(b => b.dataset.m)]")
+    check('pc: the page opens on Dars at step 01; the modes are Dars, Repair, Test', st[0] == 'learn' and st[1] == 0 and st[2] == ['learn', 'fix', 'test'], st)
+    await pg.click('#modes [data-m="fix"]')
+    # the POST log is written line by line; a slow runner needs longer than a fast one, so wait for the line itself
+    try: await pg.wait_for_function("MQPCX.S.log.some(l => /ERROR/.test(l[0]))", timeout=30000)
+    except Exception: pass
+    log = await pg.evaluate("MQPCX.S.log.map(l => l[0]).join(' | ')")
+    check('pc repair: the built PC with a fault shows its signs in the log at power-on', 'ERROR' in log and await pg.locator('#slist .si.on').count() == 1, log[:200])
+    lever = await pg.evaluate("MQPCX.ST.lever")
+    await pg.evaluate("MQPCX.fixTry('click:lever')"); await pg.wait_for_timeout(300)
+    check('pc repair: a part that is fine is left alone', await pg.evaluate("MQPCX.ST.lever") == lever and not await pg.evaluate("MQPCX.RP.ok"))
+    for a in await pg.evaluate("MQPCX.PC.faults[MQPCX.RP.i].acts"): await pg.evaluate(f"MQPCX.fixTry({a!r})"); await pg.wait_for_timeout(700)
+    try: await pg.wait_for_function("MQPCX.RP.ok && MQPCX.ST.booted", timeout=30000)
+    except Exception: pass
+    check('pc repair: fixing the fault starts the computer and marks it fixed', await pg.evaluate("MQPCX.RP.ok && MQPCX.ST.booted && MQPCX.RP.fixed.size >= 1"))
+    await pg.click('#modes [data-m="learn"]'); await pg.wait_for_timeout(800)
+    await pg.evaluate("MQPCX.startShow()")
+    # a scene lasts 6,5 s of the show's own clock; on a slow runner that is longer on the wall clock
+    try: await pg.wait_for_function("MQPCX.SHOW && MQPCX.SHOW.k >= 1", timeout=40000)
+    except Exception: pass
+    sh = await pg.evaluate("[MQPCX.SHOW && MQPCX.SHOW.k, document.querySelector('.shcap') && document.querySelector('.shcap').textContent]")
+    check('pc: the show of how the PC works plays scene by scene with a caption', sh[0] == 1 and sh[1] and '2/6' in sh[1], sh)
+    await pg.evaluate("MQPCX.stopShow()")
+    check('pc: no page errors', not errs, errs)
+    await pg.close()
+
+
 async def it_courses(b):
     # the IT courses (dist/arch.html, dist/security.html; Home: Information technology -> three courses): every lesson and step plays
     # without an error, the labels of each step do not cover each other, the home dropdown opens all three courses
@@ -1357,6 +1389,7 @@ async def main():
             await touch_board(b)
         if part in ('all', '3'):   # (its own CI job: part 2 came near the 25-minute limit)
             await it_courses(b)
+            await pc_builder(b)
             await encyclopedia(b)
             await clear_and_still(b)
         await b.close()

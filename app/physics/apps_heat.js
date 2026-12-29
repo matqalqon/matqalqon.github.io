@@ -277,14 +277,15 @@
       go(i) { step = i; u = 0; wait = 0; tag.e.textContent = tx([W3('Izoxorik: V = const', 'Изохорный: V = const', 'Isochoric: V = const'), W3('Izobarik: p = const', 'Изобарный: p = const', 'Isobaric: p = const'), W3('Izotermik: T = const', 'Изотермический: T = const', 'Isothermal: T = const'), W3('Adiabatik: Q = 0', 'Адиабатный: Q = 0', 'Adiabatic: Q = 0'), W3('Hammasi bir grafikda', 'Все на одном графике', 'All on one graph')][i]); },
       tick(T, dt) {
         if (wait > 0) { wait -= dt; if (wait <= 0) u = 0; } else { u = Math.min(1, u + dt * (step === 3 ? .55 : .18)); if (u >= 1) wait = 1.6; }
-        const k = Math.min(3, step), q = Qs(k, step === 4 ? 1 : u), H0 = 1.6, H = H0 * (step === 4 ? 1 : q.V);
+        // step 5 (MAT-25): the cylinder plays the four processes in turn, 3,2 s each, while the graph shows all four
+        const cyc = step === 4, k = cyc ? Math.floor(T / 3.2) % 4 : Math.min(3, step), uu = cyc ? Math.min(1, (T / 3.2 % 1) * 1.25) : u, q = Qs(k, uu), H0 = 1.6, H = H0 * q.V;
         gas.scale.y = H; gas.position.set(X0, BY + H / 2, Z0); pis.position.set(X0, BY + H, Z0);
         gas.material.color.copy(heatCol(THREE, .2 + (q.Tn - 1) * .55)); gas.material.emissive.copy(gas.material.color);
-        pins.visible = step === 0; pins.position.y = BY + H + .4; wt.visible = step === 1; hand.visible = step === 2 || step === 3; bath.visible = step === 2; foam.visible = step === 3;
-        bur.on(step === 0 || step === 1 ? (wait ? 0 : 1) : 0); bur.tick(T, dt);
+        pins.visible = k === 0; pins.position.y = BY + H + .4; wt.visible = k === 1; hand.visible = k === 2 || k === 3; bath.visible = k === 2; foam.visible = k === 3;
+        bur.on(k <= 1 ? (wait && !cyc ? 0 : 1) : 0); bur.tick(T, dt);
         th.set(.25 + (q.Tn - 1) * .45); mp.set(-1 + (q.p - .5) * 1.0); mp.tick(dt);
         if (Math.floor(T * 6) !== api._f) { api._f = Math.floor(T * 6); draw(); }
-        lval.e.textContent = step === 0 ? 'A = 0,  Q = ΔU' : step === 1 ? 'Q = ΔU + p·ΔV' : step === 2 ? 'ΔU = 0,  Q = A' : step === 3 ? 'Q = 0,  A = −ΔU,  p·Vᵞ = const' : 'Q = ΔU + A';
+        lval.e.textContent = cyc ? ['V = const', 'p = const', 'T = const', 'Q = 0'][k] + ':  Q = ΔU + A' : step === 0 ? 'A = 0,  Q = ΔU' : step === 1 ? 'Q = ΔU + p·ΔV' : step === 2 ? 'ΔU = 0,  Q = A' : step === 3 ? 'Q = 0,  A = −ΔU,  p·Vᵞ = const' : 'Q = ΔU + A';
       } };
     return api;
   };
