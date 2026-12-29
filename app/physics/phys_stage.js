@@ -97,7 +97,7 @@ function physStage(o) {
   const tweenA = (dur, fn, delay = 0, done) => tween(dur / SPD, fn, delay / SPD, done);
   const tween = (dur, fn, delay = 0, done) => { const t = { s: performance.now() + delay, d: Math.max(1, dur), fn, done }; tw.push(t); return t; };
   const INKS = [];
-  function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); fitCam(); if (HOME && HOME.refit && !HOME.moved && Math.abs((HOME.sz || 0) - w * 10000 - h) > .5) { HOME.sz = w * 10000 + h; HOME.refit(); } } INKS.forEach(m => m.resolution.set(w, h)); }
+  function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); if (BENCH) inset(); fitCam(); if (HOME && HOME.refit && !HOME.moved && Math.abs((HOME.sz || 0) - w * 10000 - h) > .5) { HOME.sz = w * 10000 + h; HOME.refit(); } } INKS.forEach(m => m.resolution.set(w, h)); }
   const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => size()) : null;
   const DQ = { n: 0, s: 0, iv: 16 };
   function frame(now) {
@@ -128,12 +128,12 @@ function physStage(o) {
   // page under the figure ("1 wall socket  2 plug ..."); so a tag "N name" shows N on a line from the part and goes to the legend
   let LK = null, RES = null;
   function lab(html, pos, cls = '') { const e = document.createElement('div'); e.className = 'pl ' + cls; const L = { e, p: pos, on: true, val: / val/.test(' ' + cls), vec: / vec/.test(' ' + cls) && !/ val/.test(' ' + cls), sym: / sym/.test(' ' + cls), html, vc: (/ vec (\w)/.exec(' ' + cls) || [])[1], nk: / nk/.test(' ' + cls) };
-    const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; L.key = NAMES.get(m[2]); e.className = 'pl num'; e.textContent = m[1];
+    const m = / tag/.test(' ' + cls) && /^(\d+)\s+(.+)$/.exec(String(html)); if (m) { L.num = m[1]; L.leg = m[2]; L.key = NAMES.get(m[2]); e.className = BENCH ? 'pl ntag' : 'pl num'; e.textContent = BENCH ? m[2] : m[1];
       if (!LK) { LK = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); LK.setAttribute('class', 'plk'); ov.prepend(LK); }
       L.ln = document.createElementNS('http://www.w3.org/2000/svg', 'line'); L.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); L.dot.setAttribute('r', '2.2'); LK.append(L.ln, L.dot); }
     else e.innerHTML = html;
     // owner 2026-12-24 ("show what this thing is doing and what is the result"): values and results are printed in the result card
-    if (L.val) { if (!RES || !RES.isConnected) { RES = document.createElement('div'); RES.className = 'pres'; RES.innerHTML = `<i>${esc(tx(W3('Natija', 'Результат', 'Result')))}</i>`; ov.appendChild(RES); }
+    if (L.val) { if (!RES || !RES.isConnected) { RES = document.createElement('div'); RES.className = 'pres'; RES.innerHTML = `<i>${esc(tx(W3('Natija', 'Результат', 'Result')))}</i>`; if (BENCH && CARD) CARD.insertBefore(RES, CARD.children[1] || null); else ov.appendChild(RES); }
       e.className = 'pl val rs'; RES.appendChild(e); LB.push(L); return L; }
     ov.appendChild(e); LB.push(L); return L; }
   // owner 2026-12-24 ("every different kind of colored shaped thing needs to be described", "what are those blue things"): every
@@ -208,14 +208,18 @@ function physStage(o) {
     for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; if (++n >= maxLines) return y; } else line = t; }
     if (line) { g.fillText(line, x, y); y += lh; } return y; }
   // ---------------------------------------------------------------------------------------------------- the pencil-sketch look
-  const PAPER = '#fbfaf5';
-  function inkMat(c = 0x2b2b2b, w = 1.7, op = .92) { const m = new LineMaterial({ color: c, linewidth: w, transparent: op < 1, opacity: op, depthTest: true }); m.resolution.set(box ? box.clientWidth : 800, box ? box.clientHeight : 600); INKS.push(m); return m; }
+  // owner 2026-12-29 (three reference videos of toy-like electronics benches): the apparatus is drawn as cartoon parts, cream and
+  // flat-coloured bodies in three tones of light (toon shading) with thick dark outlines, standing on a board on graph paper
+  const BENCH = true;
+  const PAPER = BENCH ? '#f6f1e5' : '#fbfaf5';
+  const TOON = BENCH ? (() => { const d = new Uint8Array([178, 178, 178, 255, 226, 226, 226, 255, 255, 255, 255, 255]); const t = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })() : null;
+  function inkMat(c = BENCH ? 0x24272c : 0x2b2b2b, w = BENCH ? 2.3 : 1.7, op = BENCH ? 1 : .92) { const m = new LineMaterial({ color: c, linewidth: w, transparent: op < 1, opacity: op, depthTest: true }); m.resolution.set(box ? box.clientWidth : 800, box ? box.clientHeight : 600); INKS.push(m); return m; }
   let INK = null, INKF = null;
   function inkOf(geom, thr = 28, m) { const e = new THREE.EdgesGeometry(geom, thr); const g = new LineSegmentsGeometry().fromEdgesGeometry(e); e.dispose(); const l = new LineSegments2(g, m || INK); l.renderOrder = 2; return l; }
   // an outline drawn behind a body (inverted hull): curved shapes get their silhouette like a pencil line
   const HULL = new Map();
-  function hullMat(th) { if (HULL.has(th)) return HULL.get(th); const m = new THREE.MeshBasicMaterial({ color: 0x2b2b2b, side: THREE.BackSide });
-    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(objectNormal) * ${th.toFixed(4)};`); }; HULL.set(th, m); return m; }
+  function hullMat(th) { if (HULL.has(th)) return HULL.get(th); const m = new THREE.MeshBasicMaterial({ color: BENCH ? 0x24272c : 0x2b2b2b, side: THREE.BackSide }), t2 = BENCH ? th * 1.5 : th;
+    m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${t2.toFixed(4)};`); }; m.customProgramCacheKey = () => 'hull' + t2.toFixed(4); HULL.set(th, m); return m; }
   // owner 2026-12-24 (reference photo: a white plaster-like apparatus drawn in pencil): every body is shaded by pencil hatching:
   // lit faces stay paper-white, faces turned from the light get diagonal strokes, the darkest and the shadows cross-hatching.
   // The strokes are in screen space (HS px apart, like a pencil on the screen's paper) and drawn in the fragment shader.
@@ -232,8 +236,9 @@ function physStage(o) {
     m.customProgramCacheKey = () => 'hatch' + HS + PM; return m; }
   // sk(geometry, {c: fill colour, op: opacity, ink: false, hull: thickness, thr: edge angle, e: emissive}) -> a group: the body, its ink lines
   function sk(geom, p = {}) {
-    const mat = p.mat || new THREE.MeshStandardMaterial({ color: col(p.c || PAPER), roughness: p.r != null ? p.r : .82, metalness: p.m || 0, transparent: p.op != null && p.op < 1, opacity: p.op != null ? p.op : 1, emissive: col(p.e || '#000'), emissiveIntensity: p.ei || 1, side: p.ds ? THREE.DoubleSide : THREE.FrontSide, depthWrite: p.op == null || p.op >= .6 });
-    if (!p.mat && p.hatch !== false && !(p.op != null && p.op < .6) && !p.e) hatch(mat, (p.c || PAPER) === PAPER ? .45 : .15);
+    const mat = p.mat || (BENCH && !(p.op != null && p.op < .6) ? new THREE.MeshToonMaterial({ color: col(p.c || PAPER), gradientMap: TOON, transparent: p.op != null && p.op < 1, opacity: p.op != null ? p.op : 1, emissive: col(p.e || '#000'), emissiveIntensity: p.ei || 1, side: p.ds ? THREE.DoubleSide : THREE.FrontSide, depthWrite: p.op == null || p.op >= .6 })
+      : new THREE.MeshStandardMaterial({ color: col(p.c || PAPER), roughness: p.r != null ? p.r : .82, metalness: p.m || 0, transparent: p.op != null && p.op < 1, opacity: p.op != null ? p.op : 1, emissive: col(p.e || '#000'), emissiveIntensity: p.ei || 1, side: p.ds ? THREE.DoubleSide : THREE.FrontSide, depthWrite: p.op == null || p.op >= .6 }));
+    if (!BENCH && !p.mat && p.hatch !== false && !(p.op != null && p.op < .6) && !p.e) hatch(mat, (p.c || PAPER) === PAPER ? .45 : .15);
     const m = new THREE.Mesh(geom, mat); m.castShadow = p.sh !== false; m.receiveShadow = true;
     const g = new THREE.Group(); g.add(m); g.userData.m = m;
     if (p.ink !== false) g.add(inkOf(geom, p.thr || 28, p.im));
@@ -466,6 +471,61 @@ function physStage(o) {
       tick() {} };
     return api;
   }
+  // owner 2026-12-29 (reference videos): no notebook; the apparatus stands on a board on cream graph paper. The page's text (formula,
+  // symbols, question and answer, the parts and the marks) moves into the card beside the scene (bench chrome below).
+  function bench() {
+    const G = new THREE.Group();
+    const gt = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#f2ede1'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(104,92,66,.14)'; g.lineWidth = 2;
+      for (let i = 0; i <= 8; i++) { const x = i * 64; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.moveTo(0, x); g.lineTo(w, x); g.stroke(); } });
+    gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(30, 30); gt.anisotropy = R.capabilities.getMaxAnisotropy();   // a cell is one unit
+    const fl0 = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshBasicMaterial({ map: gt })); fl0.rotation.x = -Math.PI / 2; G.add(fl0);
+    const shd = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.ShadowMaterial({ color: 0x4a3c22, opacity: .2 })); shd.rotation.x = -Math.PI / 2; shd.position.y = .004; shd.receiveShadow = true; G.add(shd);
+    const LT = canvasTex(8, 8), RT = canvasTex(8, 8), flT = canvasTex(8, 8), fl = new THREE.Group(); let open = false;
+    return { G, LT, RT, fl, flT, get open() { return open; }, setFlap(v) { open = v; }, tick() {} };
+  }
+  // the card beside the scene: the experiment's progress, then three tabs: overview (the step, the question and its answer),
+  // components (the named parts, each with what it does, and the coloured marks) and maths (the formula and its symbols)
+  let CARD = null, TAB = 'o', RI = 0, CARDON = null;
+  const CT = { o: W3('Umumiy', 'Обзор', 'Overview'), c: W3('Qismlar', 'Детали', 'Components'), m: W3('Formula', 'Формула', 'Maths') };
+  const swURL = sw => { const c = document.createElement('canvas'); c.width = 62; c.height = 28; swatch(c.getContext('2d'), sw, 4, 14); return c.toDataURL(); };
+  function cardHTML(d, i) {
+    const n = SCN.st.length, head = `<div class="pck"><span>${esc((o.topic() && o.topic().ic) || '📖')}</span><b>${esc(o.lectureNo ? o.lectureNo() : '')}<small>${esc(o.course())}</small></b></div><div class="pcp"><i><s style="width:${((i + 1) / n * 100).toFixed(0)}%"></s></i><b>${i + 1}/${n}</b></div><button class="pcx" title="${esc(tx(W3('Yashirish', 'Скрыть', 'Hide')))}">⟩</button>`;
+    const tabs = `<div class="pct">${['o', 'c', 'm'].map(t => `<button data-pt="${t}" class="${t === TAB ? 'on' : ''}">${esc(tx(CT[t]))}</button>`).join('')}</div>`;
+    let b = '';
+    if (TAB === 'o') b = `<h3>${esc(d.sub)}</h3><p class="pcs">${esc(d.fig)}</p><div class="pcq"><em>${esc(d.ql)}</em><p>${esc(d.q)}</p><ol>${d.opts.map((x, j) => `<li class="${d.open && j === d.ok ? 'ok' : ''}">${esc(x)}</li>`).join('')}</ol>`
+      + `<button class="pca">${esc(tx(d.open ? W3('Javobni yashirish', 'Скрыть ответ', 'Hide the answer') : W3("Javobni ko'rsatish", 'Показать ответ', 'Show the answer')))}</button>${d.open ? `<div class="pcans"><b>${esc(d.al)}:</b> ${esc(d.ans)}</div>` : ''}</div>`;
+    else if (TAB === 'c') b = `<h3>${esc(tx(CT.c))}</h3><p class="pcs">${esc(tx(W3("Tajriba nimalardan iborat (qism ustiga olib boring — sahnada belgilanadi).", 'Из чего состоит опыт (наведите на деталь — она отметится на сцене).', 'What this experiment is built from (point at one to mark it in the scene).')))}</p>`
+      + d.leg.map(([k, t]) => { const info = PART[NAMES.get(t)]; return `<div class="pci" data-pn="${esc(k)}"><span class="pcn">${esc(k)}</span><span><b>${esc(t)}</b>${info ? `<small>${esc(tx(info))}</small>` : ''}</span></div>`; }).join('')
+      + (d.keys.length ? `<h4>${esc(tx(W3('Rangli belgilar', 'Цветные метки', 'Coloured marks')))}</h4>` + d.keys.map(k => `<div class="pci"><span class="pcw"><img src="${swURL(k.sw)}" alt=""></span><span><b>${esc(k.t)}</b></span></div>`).join('') : '');
+    else b = `<h3>${esc(d.fl)}</h3><div class="pcf">${esc(d.f)}</div><table class="pcy">${d.terms.map(([sy, m]) => `<tr><td>${esc(plain(sy))}</td><td>${esc(m)}</td></tr>`).join('')}</table>`;
+    return [head, tabs + `<div class="pcb">${b}</div>`];
+  }
+  // the card: its header, the result of the step (RES, kept between steps), then the tabs and their page
+  function paintCard(i) { if (!CARD || !SCN) return; const d = pageData(Math.max(0, i)), pb0 = CARD.querySelector('.pcb'), y = pb0 ? pb0.scrollTop : 0, [h, m] = cardHTML(d, Math.max(0, i));
+    CARD.querySelector('.pch').innerHTML = h; CARD.querySelector('.pcm').innerHTML = m; const pb = CARD.querySelector('.pcb'); if (pb) pb.scrollTop = y; }
+  // the card's width is kept free on the right of the picture: the camera's view is shifted left by half of it
+  function inset() { if (!cam || !box) return; const w = box.clientWidth || 800, h = box.clientHeight || 500;
+    const want = CARDON == null ? w >= 760 : CARDON; RI = want && w >= 520 ? Math.min(300, Math.round(w * .31)) + 16 : 0; box.classList.toggle('pcoff', !want); box.style.setProperty('--ri', RI + 'px');
+    if (RI && w >= 760) cam.setViewOffset(w, h, RI / 2, 0, w, h); else { RI = 0; cam.clearViewOffset(); } cam.updateProjectionMatrix(); }
+  function chrome() {
+    CARD = document.createElement('div'); CARD.className = 'pcard'; CARD.innerHTML = '<div class="pch"></div><div class="pcm"></div>'; box.appendChild(CARD);
+    const bar = document.createElement('div'); bar.className = 'ptool';
+    const B = [['rs', '↺', W3("Ko'rinishni tiklash", 'Вернуть вид', 'Reset the view')], ['rp', '⟲', W3('Qadamni qayta ijro', 'Повторить шаг', 'Replay the step')], ['zo', '−', W3('Uzoqlashtirish', 'Отдалить', 'Zoom out')], ['zi', '+', W3('Yaqinlashtirish', 'Приблизить', 'Zoom in')],
+      ['lb', 'ⓘ', W3('Yozuvlar', 'Подписи', 'Labels')], ['ph', '📷', W3('Rasmni saqlash', 'Сохранить картинку', 'Save a picture')]];
+    bar.innerHTML = B.map(([k, i, t]) => `<button data-pb="${k}" title="${esc(tx(t))}" aria-label="${esc(tx(t))}">${i}</button>`).join(''); box.appendChild(bar);
+    const zoom = f => { const t = ctl.target, d = cam.position.clone().sub(t), L = clamp(d.length() * f, ctl.minDistance, ctl.maxDistance); if (HOME) HOME.moved = true; const p0 = cam.position.clone(), P = t.clone().add(d.setLength(L)); tween(320, e => cam.position.lerpVectors(p0, P, e)); };
+    bar.onclick = e => { const k = (e.target.closest('[data-pb]') || {}).dataset; if (!k || !k.pb) return; const c = k.pb;
+      if (c === 'rs' && HOME) { HOME.moved = false; const p0 = cam.position.clone(), t0 = ctl.target.clone(); tween(900, e => { cam.position.lerpVectors(p0, HOME.pos, e); ctl.target.lerpVectors(t0, HOME.tgt, e); }); }
+      else if (c === 'rp') api.go(Math.max(0, cur), 900); else if (c === 'zo') zoom(1.22); else if (c === 'zi') zoom(1 / 1.22);
+      else if (c === 'lb') { ov.classList.toggle('nolab'); e.target.closest('button').classList.toggle('off'); }
+      else if (c === 'ph') { R.render(scene, cam); const a = document.createElement('a'); a.href = CV.toDataURL('image/png'); a.download = 'matqalqon-' + (o.pageNo ? o.pageNo() : 'tajriba') + '-' + (cur + 1) + '.png'; document.body.appendChild(a); a.click(); a.remove(); } };
+    const toggle = on => { CARDON = on; inset(); if (HOME && HOME.refit && !HOME.moved) HOME.refit(); };
+    CARD.onclick = e => { const t = e.target.closest('[data-pt],.pcx,.pca'); if (!t) return; if (t.dataset.pt) { TAB = t.dataset.pt; paintCard(cur); return; }
+      if (t.classList.contains('pcx')) { toggle(box.classList.contains('pcoff')); return; } if (t.classList.contains('pca')) { BK.setFlap(!BK.open); paintCard(cur); } };
+    // a part named in the card is marked in the scene while the pointer is over its row
+    CARD.onpointerover = e => { const r = e.target.closest('[data-pn]'); LB.forEach(L => { if (L.ln) L.e.classList.toggle('hot', !!r && L.num === r.dataset.pn); }); };
+    CARD.onpointerleave = () => LB.forEach(L => L.e && L.e.classList.remove('hot'));
+  }
   // ---------------------------------------------------------------------------------------------------- the camera: bounded (owner: no zooming out or panning away)
   let HOME = null;
   function fitCam() { if (!HOME || !cam) return; const a = cam.aspect || 1.6; const k = a < 1.25 ? clamp(1.25 / a, 1, 1.9) : 1;
@@ -491,7 +551,7 @@ function physStage(o) {
     for (const L of LB) { if (!L.vec || !L.on || L.nk) continue; const p = typeof L.p === 'function' ? L.p() : L.p; if (!p) continue; const sy = plain(L.html); if (!sy) continue; const m = symMeaning(L.html), t = sy + (m ? ' — ' + m : '');
       if (seen.has(t)) continue; seen.add(t); out.push({ sw: { k: 'arrow', c: VC[L.vc] || '#2b2620' }, t }); }
     return out; }
-  function paint(i) { const d = pageData(i); redraw(BK.LT, g => { g.save(); g.scale(LS, LS); drawLeft(g, 1100, LH, d); g.restore(); }); redraw(BK.RT, g => { g.save(); g.scale(LS, LS); drawRight(g, 1100, LH, d); g.restore(); });
+  function paint(i) { if (BENCH) { paintCard(i); return; } const d = pageData(i); redraw(BK.LT, g => { g.save(); g.scale(LS, LS); drawLeft(g, 1100, LH, d); g.restore(); }); redraw(BK.RT, g => { g.save(); g.scale(LS, LS); drawRight(g, 1100, LH, d); g.restore(); });
     redraw(BK.flT, (g, w, h) => { g.fillStyle = '#f7e7a8'; g.fillRect(0, 0, w, h); g.fillStyle = '#5a4510'; g.font = 'bold 54px Outfit, Arial, sans-serif'; g.fillText(tx(W3("Javobni ko'rish uchun", 'Поднимите листок,', 'Lift the flap')), 50, 110);
       g.font = '40px Georgia, serif'; g.fillText(tx(W3("varaqni ko'taring ↗", 'чтобы увидеть ответ ↗', 'to see the answer ↗')), 50, 180); g.font = 'italic 32px Georgia, serif'; g.fillStyle = '#8a7130'; g.fillText(tx(W3('…avval o\'zingiz javob bering', '…сначала ответьте сами', '…after you have made your prediction')), 50, 250); });
     // the flap sits over the answer box: the page's canvas y -> world z
@@ -531,23 +591,24 @@ function physStage(o) {
   }
   let lastPg = null;
   function mount(el, sc) {
-    const pg = o.order ? o.order() : 0, same = el.__sc === sc, oldC = BK && !same && lastPg != null ? snap(pg >= lastPg ? BK.RT : BK.LT) : null, dir = lastPg != null && pg < lastPg ? -1 : 1; lastPg = pg;
+    const pg = o.order ? o.order() : 0, same = el.__sc === sc, oldC = !BENCH && BK && !same && lastPg != null ? snap(pg >= lastPg ? BK.RT : BK.LT) : null, dir = lastPg != null && pg < lastPg ? -1 : 1; lastPg = pg;
     box = el; box.__sc = sc; stop(); tw = []; LB = []; LK = null; RES = null; cur = -1; INKS.length = 0; KEYS = []; MARKS = []; CLR = null; R.localClippingEnabled = true;
     if (scene) scene.traverse(m => { if (m.userData.keep) return; if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (!x || !x.dispose) return; if (x.map) x.map.dispose(); x.dispose(); }); });
-    box.querySelectorAll('.h3d,.hls').forEach(e => e.remove());
-    box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov);
-    INK = inkMat(); INKF = inkMat(0x2b2b2b, 1.1, .6);
+    box.querySelectorAll('.h3d,.hls,.pcard,.pco,.ptool').forEach(e => e.remove()); CARD = null;
+    box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov); box.classList.toggle('bench', BENCH);
+    INK = inkMat(); INKF = inkMat(BENCH ? 0x24272c : 0x2b2b2b, BENCH ? 1.4 : 1.1, BENCH ? .75 : .6);
     const w = box.clientWidth || 800, h = box.clientHeight || 600;
-    cam = new THREE.PerspectiveCamera(34, w / h, .1, 400); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.addEventListener('start', () => { if (HOME) HOME.moved = true; });
+    cam = new THREE.PerspectiveCamera(BENCH ? 26 : 34, w / h, .1, 400); if (BENCH) chrome(); if (ctl) ctl.dispose(); ctl = new OrbitControls(cam, CV); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.addEventListener('start', () => { if (HOME) HOME.moved = true; });
     ctl.maxPolarAngle = Math.PI * .43; ctl.minPolarAngle = .12; if (window.MQ360) MQ360(ctl, { sides: true }); else { ctl.minAzimuthAngle = -.9; ctl.maxAzimuthAngle = .9; }   // all the way round the desk (owner, 2026-12-28) ctl.screenSpacePanning = true;
-    scene = new THREE.Scene(); scene.background = col(o.sem() === 2 ? '#e8e5de' : '#5a3a20'); scene.fog = new THREE.Fog(scene.background, 60, 120);
+    scene = new THREE.Scene(); scene.background = col(BENCH ? '#f2ede1' : o.sem() === 2 ? '#e8e5de' : '#5a3a20'); scene.fog = new THREE.Fog(scene.background, BENCH ? 45 : 60, BENCH ? 95 : 120);
+    R.toneMapping = BENCH ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     if (window.MQNAV) MQNAV.add(ctl, { floor: 'auto', THREE, scene });   // arrows move the view, never under the desk (app/web/nav3d.js)
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8a70, .95));   /* softer fill: shadows dark enough to be hatched */
-    const sun = new THREE.DirectionalLight(0xfff4e2, 2.6); sun.position.set(-9, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    scene.add(new THREE.HemisphereLight(0xffffff, BENCH ? 0xe4dccb : 0x9a8a70, BENCH ? .95 : .95));   /* softer fill: shadows dark enough to be hatched */
+    const sun = new THREE.DirectionalLight(0xfff4e2, BENCH ? 1.55 : 2.6); sun.position.set(BENCH ? -8 : -9, 26, BENCH ? 16 : 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const c = sun.shadow.camera; c.left = -16; c.right = 16; c.top = 14; c.bottom = -14; c.far = 80; sun.shadow.bias = -.0005; sun.shadow.radius = 4; scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xdfe8ff, .5); fill.position.set(14, 10, -8); scene.add(fill);
-    BK = book(o.sem()); scene.add(BK.G);
-    SCN = sc; const G = GG = new THREE.Group(); G.position.set(PW / 2 + .1, PY - .02, -.2); scene.add(G);
+    const fill = new THREE.DirectionalLight(0xdfe8ff, BENCH ? .22 : .5); fill.position.set(14, 10, -8); scene.add(fill);
+    BK = BENCH ? bench() : book(o.sem()); scene.add(BK.G);
+    SCN = sc; const G = GG = new THREE.Group(); G.position.set(PW / 2 + .1, BENCH ? .01 : PY - .02, -.2); scene.add(G);
     // apparatus code works in G's frame: labels given there are moved to the world here
     const labG = (h, p, c) => lab(h, typeof p === 'function' ? () => { const q = p(); return q ? G.localToWorld(q.clone()) : q; } : p && G.localToWorld(p.clone()), c);
     const lw = (obj, v) => G.worldToLocal(obj.localToWorld(v));
@@ -575,26 +636,26 @@ function physStage(o) {
         const x0 = Math.max(X0, mn.x * S + ox - .6), x1 = Math.min(X1, mx.x * S + ox + .6), z0 = Math.max(Z0, mn.z * S + oz - .6), z1 = Math.min(Z1, mx.z * S + oz + .6);
         // nothing is drawn outside the board: field lines, rays and glows are cut at its edges
         CLR = [Gx0 + x0, Gx0 + x1, Gz0 + z0, Gz0 + z1];
-        if (x1 - x0 > 1 && z1 - z0 > 1) { const TH = .3, bd = box3(x1 - x0, TH, z1 - z0, { thr: 10 }); bd.position.set(((x0 + x1) / 2 - ox) / S, (-TH / 2 + .01) / S, ((z0 + z1) / 2 - oz) / S); bd.scale.set(1 / S, 1 / S, 1 / S); G.add(bd); bd.traverse(q => { q.userData.board = true; });
+        if (x1 - x0 > 1 && z1 - z0 > 1) { const TH = BENCH ? .42 : .3, bd = box3(x1 - x0, TH, z1 - z0, { thr: 10, c: BENCH ? '#fbf8f0' : undefined, hull: BENCH ? .02 : 0 }); bd.position.set(((x0 + x1) / 2 - ox) / S, (-TH / 2 + .01) / S, ((z0 + z1) / 2 - oz) / S); bd.scale.set(1 / S, 1 / S, 1 / S); G.add(bd); bd.traverse(q => { q.userData.board = true; });
           /* the board's four brass-headed screws and a small plate with the lecture number, as on a school demonstration board */
-          const W2 = (x1 - x0) / 2 - .35, D2 = (z1 - z0) / 2 - .35; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { const sc2 = cyl(.13, .13, .05, { seg: 20, c: '#d9cfae' }); sc2.position.set(sx * W2, TH / 2 + .02, sz * D2); bd.add(sc2);
+          const W2 = (x1 - x0) / 2 - .35, D2 = (z1 - z0) / 2 - .35; if (!BENCH) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => { const sc2 = cyl(.13, .13, .05, { seg: 20, c: '#d9cfae' }); sc2.position.set(sx * W2, TH / 2 + .02, sz * D2); bd.add(sc2);
             const sl = box3(.2, .02, .03, { sharp: true, hatch: false, c: '#2b2b2b' }); sl.position.set(sx * W2, TH / 2 + .05, sz * D2); sl.rotation.y = (sx * sz) * .6; bd.add(sl); });
-          const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .5), new THREE.MeshBasicMaterial({ map: canvasTex(480, 100, (g, w, h) => { g.fillStyle = '#efe7d2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b2b2b'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#2b2b2b'; g.font = '700 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.lectureNo ? o.lectureNo() : '№ ' + (o.pageNo ? o.pageNo() : ''), w / 2, h / 2 + 2); }), transparent: false }));
+          const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .5), new THREE.MeshBasicMaterial({ map: canvasTex(480, 100, (g, w, h) => { g.fillStyle = BENCH ? '#2f3338' : '#efe7d2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#2b2b2b'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = BENCH ? '#f4f1e8' : '#2b2b2b'; g.font = BENCH ? '700 44px ui-monospace, Menlo, Consolas, monospace' : '700 46px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.lectureNo ? o.lectureNo() : '№ ' + (o.pageNo ? o.pageNo() : ''), w / 2, h / 2 + 2); }), transparent: false }));
           pl.rotation.x = -Math.PI / 2; pl.position.set(W2 - 1.1, TH / 2 + .012, D2 + .05); bd.add(pl);
           G.position.y += TH; } } }
     // owner 2026-12-24 (three reference videos, "the same positioning of the camera"): straight in front of the book, about 55° above
     // it, the open book filling the width of the frame with a strip of desk above it
-    HOME = Object.assign({ pos: V3(0, 20.6, 15.4), tgt: V3(0, .4, 1.2), min: 6, max: 34 }, A.home || {});   // min 6: the reader can come close to see the screws and cables
+    HOME = Object.assign(BENCH ? { pos: V3(11, 16, 18.4), tgt: V3(0, .4, 1.2), min: 6, max: 44 } : { pos: V3(0, 20.6, 15.4), tgt: V3(0, .4, 1.2), min: 6, max: 34 }, A.home || {});   // bench: three-quarter view from the front right, as in the reference videos   // min 6: the reader can come close to see the screws and cables
     cam.position.copy(HOME.pos); ctl.target.copy(HOME.tgt); fitCam(); const a = cam.aspect, k = a < 1.25 ? clamp(1.25 / a, 1, 1.9) : 1; cam.position.copy(HOME.tgt.clone().add(HOME.pos.clone().sub(HOME.tgt).multiplyScalar(k)));
     // owner 2026-12-24 ("by default show everything, don't cut anything"): the first view backs off until every step's apparatus
     // (and the room its labels need above it) is inside the frame
     { const all = new THREE.Box3(), CELLS = new Map(); for (let k = 0; k < (A.n || 1); k++) { api.go(k, 0); if (A.tick) A.tick(0, .5); const b = measure(G, false, CELLS); if (b) all.union(b); }
-      api.go(0, 0); cur = -1; FIT = false; const app = all.clone(), book = new THREE.Box3(V3(-PW - .5, 0, -PD / 2 - .5), V3(PW + .5, PY, PD / 2 + .6)); /* the whole notebook with its cover */ all.union(book); const CB = [...CELLS.values()].map(c => new THREE.Box3(V3(c.x, c.y0, c.z), V3(c.x + 1, c.y, c.z + 1)));   // the camera fits the flat notebook and the apparatus as two boxes, so a tall part in the middle does not count as tall at the book's far edge   // and the open notebook: the formula page and the key under the figure
+      api.go(0, 0); cur = -1; FIT = false; const app = all.clone(), book = BENCH ? new THREE.Box3(V3(CLR[0], 0, CLR[2]), V3(CLR[1], .5, CLR[3])) : new THREE.Box3(V3(-PW - .5, 0, -PD / 2 - .5), V3(PW + .5, PY, PD / 2 + .6)); /* the whole notebook with its cover */ all.union(book); const CB = [...CELLS.values()].map(c => new THREE.Box3(V3(c.x, c.y0, c.z), V3(c.x + 1, c.y, c.z + 1)));   // the camera fits the flat notebook and the apparatus as two boxes, so a tall part in the middle does not count as tall at the book's far edge   // and the open notebook: the formula page and the key under the figure
       // the fit runs again whenever the stage changes size (the step panel below it settles after the first view), until the
       // reader turns or zooms the view themselves
       const c = all.getCenter(V3()), d0 = HOME.pos.clone().sub(HOME.tgt), H = HOME;
       if (!all.isEmpty()) H.refit = () => { if (H !== HOME) return; const t = ctl.target.clone(); t.y = H.tgt.y; t.x = c.x; t.z = c.z; ctl.target.copy(t); let f = .45; cam.position.copy(t).add(d0.clone().multiplyScalar(f));
-        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8 + CB.length * 8; k++) { const B = k < 8 ? book : CB[(k >> 3) - 1], kk = k & 7; const q = GC[kk].set(kk & 1 ? B.max.x : B.min.x, kk & 2 ? B.max.y : B.min.y, kk & 4 ? B.max.z : B.min.z).project(cam); if (Math.abs(q.x) > 1 - 50 / (box.clientWidth || 800) || q.y > 1 - 34 / (box.clientHeight || 500) || q.y < -1 + 14 / (box.clientHeight || 500)) return false; } return true; };
+        const fits = () => { cam.lookAt(t); cam.updateMatrixWorld(true); for (let k = 0; k < 8 + CB.length * 8; k++) { const B = k < 8 ? book : CB[(k >> 3) - 1], kk = k & 7; const q = GC[kk].set(kk & 1 ? B.max.x : B.min.x, kk & 2 ? B.max.y : B.min.y, kk & 4 ? B.max.z : B.min.z).project(cam); if (q.x < -1 + 50 / (box.clientWidth || 800) || q.x > 1 - (50 + 2 * RI) / (box.clientWidth || 800) || q.y > 1 - (BENCH ? 46 : 34) / (box.clientHeight || 500) || q.y < -1 + (BENCH ? 66 : 14) / (box.clientHeight || 500)) return false; } return true; };
         const fitAt = z => { t.z = z; const at = ff => { f = ff; cam.position.copy(t).add(d0.clone().multiplyScalar(f)); return fits(); }; let lo = .45, hi = 3; if (at(lo)) return f; if (!at(hi)) return f; for (let it = 0; it < 12; it++) { const m = (lo + hi) / 2; if (at(m)) hi = m; else lo = m; } at(hi); return f; };
         // aim the camera where it can come closest: try aim points along the book and keep the nearest view (teacher 2026-12-24:
         // "no blurry texts at all": the closer the camera, the larger the page text on screen)
@@ -636,7 +697,7 @@ function physStage(o) {
     CV.onpointermove = e => { const now = performance.now(); if (now - hovT < 40) return; hovT = now; hover(e); };
     CV.onpointerleave = hideTip;
     // panning stays over the book
-    ctl.addEventListener('change', () => { const t = ctl.target, cx = clamp(t.x, -6, 9), cz = clamp(t.z, -5, 5), cy = clamp(t.y, 0, 5); if (cx !== t.x || cz !== t.z || cy !== t.y) { const d = V3(cx - t.x, cy - t.y, cz - t.z); t.add(d); cam.position.add(d); } });
+    ctl.addEventListener('change', () => { const t = ctl.target, cx = BENCH && CLR ? clamp(t.x, CLR[0] - 2, CLR[1] + 2) : clamp(t.x, -6, 9), cz = BENCH && CLR ? clamp(t.z, CLR[2] - 2, CLR[3] + 2) : clamp(t.z, -5, 5), cy = clamp(t.y, 0, 5); if (cx !== t.x || cz !== t.z || cy !== t.y) { const d = V3(cx - t.x, cy - t.y, cz - t.z); t.add(d); cam.position.add(d); } });
     // a click on the flap lifts it (and lowers it again)
     let down = null; CV.onpointerdown = e => { down = [e.clientX, e.clientY]; };
     CV.onpointerup = e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; if (e.pointerType !== 'mouse') hover({ buttons: 0, clientX: e.clientX, clientY: e.clientY }); const r = CV.getBoundingClientRect(), m = new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
@@ -644,7 +705,8 @@ function physStage(o) {
       else if (A.click) A.click(rc); };
     size(); if (RO) { RO.disconnect(); RO.observe(box); }
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
-    if (oldC && !(o.still && o.still())) turnPage(dir, oldC, G); else if (!same && !(o.still && o.still())) reveal(G, 300);
+    if (BENCH) { if (!same && !(o.still && o.still())) { const y0 = G.position.y, S0 = G.userData.S || 1; reveal(G, 120); tween(900, (e, k) => { const b = k < 1 ? 1 - Math.pow(1 - k, 3) * Math.cos(k * 7.5) : 1; G.position.y = y0 + 2.4 * (1 - b); }); } }
+    else if (oldC && !(o.still && o.still())) turnPage(dir, oldC, G); else if (!same && !(o.still && o.still())) reveal(G, 300);
   }
   function clipG() { if (!GG || !CLR) return; if (!CLIP || CLIP.k !== CLR) { CLIP = [new THREE.Plane(V3(1, 0, 0), -CLR[0] + .02), new THREE.Plane(V3(-1, 0, 0), CLR[1] + .02), new THREE.Plane(V3(0, 0, 1), -CLR[2] + .02), new THREE.Plane(V3(0, 0, -1), CLR[3] + .02)]; CLIP.k = CLR; }
     GG.traverse(q => { if (!q.material) return; for (const m of [].concat(q.material)) if (m && m.clippingPlanes !== CLIP) { m.clippingPlanes = CLIP; m.clipShadows = true; m.needsUpdate = true; } }); }
@@ -655,6 +717,9 @@ function physStage(o) {
     speed(x) { if (x) SPD = clamp(+x, .1, 1); return SPD; },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
+    // a small picture of the experiment as it is now (the lesson strip under the scene shows the lectures already opened)
+    thumb() { if (!box || !scene) return null; R.render(scene, cam); const w = box.clientWidth - RI, h = box.clientHeight, c = document.createElement('canvas'); c.width = 192; c.height = 108; const g = c.getContext('2d'), sw = CV.width * (w / box.clientWidth), sh = CV.height, k = Math.min(sw / 192, sh / 108);
+      g.fillStyle = '#f2ede1'; g.fillRect(0, 0, 192, 108); g.drawImage(CV, (sw - 192 * k) / 2, (sh - 108 * k) / 2, 192 * k, 108 * k, 0, 0, 192, 108); return c.toDataURL('image/jpeg', .72); },
     stop, apps: () => Object.keys(APP), nSteps: a => APP[a] && APP[a].n, get cam() { return cam; }, get ctl() { return ctl; }
   };
   api.dbg = () => ({ cam, ctl, scene, R, A, BK, G: GG, GB, HOME, LB, KEYS, CLR, keysNow });

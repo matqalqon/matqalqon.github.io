@@ -2,7 +2,7 @@
 
 The single place for "where are we and what's next". Update it in the same pull request as the work it describes.
 
-Last updated: 2026-12-29 (IT courses rebuilt from MIT OpenCourseWare in the PC builder's datasheet look: Cybersecurity, 12 lessons from MIT 6.858; System design, chapters 1–2 of 9 (8 lessons) in the topic order of the course the owner sent, every fact from MIT 6.033; chapters 3–9 next)
+Last updated: 2026-12-29 (Physics: the bench look of the owner's three reference videos, in place of the notebook; IT courses rebuilt from MIT OpenCourseWare in the PC builder's datasheet look: Cybersecurity, 12 lessons from MIT 6.858; System design, chapters 1–2 of 9 (8 lessons) in the topic order of the course the owner sent, every fact from MIT 6.033; chapters 3–9 next)
 
 ## How we work (the owner's rules)
 
@@ -453,6 +453,13 @@ YOT:
   licence (`app/history/models/LICENSE.md`): confirm they may be shown on the public website.
 - [x] Navoi (2026-12-25, the owner: "No fix it" on whether the turban-and-globe portrait is Navoi): it is not, so his frame shows
   the museum portrait of Navoi again (attributed to Mahmud Muzahhib, Mashhad; public domain).
+
+### Physics: the bench look (2026-12-29, the owner's three reference videos)
+- ✅ Every apparatus is a cartoon model: toon shading in three tones, thick dark outlines, cream board on graph paper, seen three-quarter from the front right; parts named by tags on leader lines; hover cards unchanged (as the owner asked).
+- ✅ The notebook's page text is now a card beside the scene: the step's result, then tabs *Umumiy* (the step, the question, *Javobni ko'rsatish*), *Qismlar* (each part with what it does, pointing at a row marks the part; the coloured marks) and *Formula* (the formula and its symbols); it folds away with ⟩ (folded by default on narrow screens).
+- ✅ A toolbar under the scene (reset view, replay the step, zoom, labels on/off, save a picture) and a strip of the course's lectures (a small picture of each one already opened, ‹ › to move).
+- ✅ Fixed: the outline shader of round parts never compiled (it used a value the basic material does not have), so balls and wires had no outline.
+- Open: the owner looks at the new look on the classroom board.
 
 ### IT courses rebuilt from MIT (2026-12-29, owner: "Take free MIT courses … check facts from MIT … the design … for computer literacy … 3D and interactive")
 - ✅ The look of the PC builder (`pc.html`) on both IT pages: white datasheet paper with a dot grid, soft shadows, room lighting and ambient occlusion (on a real GPU), a FIG. caption, corner marks, AZ/EL/ZOOM readout, view buttons (home, −, +), numbered green badges on the parts and numbered tabs.
