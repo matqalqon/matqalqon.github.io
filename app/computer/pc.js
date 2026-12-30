@@ -45,7 +45,8 @@ const money = n => '$' + (n < 10000 ? String(n) : String(n).replace(/\B(?=(\d{3}
 const host = $('cv');
 const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.toneMapping = THREE.NeutralToneMapping; R.toneMappingExposure = 1.12;
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; host.appendChild(R.domElement);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; host.appendChild(R.domElement);
+// (shadows are redrawn only when something in the scene moves, not when the view turns: owner, 2026-12-30, "not smooth")
 // the datasheet look (owner, 2026-12-29: "more precise, looks more real and mature", from the owner's video):
 // physically based materials, soft studio light and real shadows; no cel shading and no ink outlines
 // soft contact shading where parts meet the board and each other (ambient occlusion, GTAO), as in the owner's video; only on a real
@@ -54,7 +55,7 @@ const AO = (() => { const q = new URLSearchParams(location.search).get('ao'); if
   try { const gl = R.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), n = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : '';
     return !/swiftshader|llvmpipe|software/i.test(n) && !matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } })();
 let COMP = null;
-const FX = { render: (s, c) => { if (!AO) return R.render(s, c);
+const FX = { render: (s, c, mv) => { if (!AO || mv) return R.render(s, c);   // while the view moves, no ambient occlusion: one plain pass; it comes back when the view rests
   if (!COMP) { COMP = new EffectComposer(R); COMP.addPass(new RenderPass(s, c)); const ao = new GTAOPass(s, c, 8, 8); ao.blendIntensity = .75;
     ao.updateGtaoMaterial({ radius: .9, distanceExponent: 1.2, thickness: .6, scale: 1, samples: 16 }); COMP.addPass(ao); COMP.addPass(new OutputPass()); COMP.ao = ao; }
   const sz = R.getDrawingBufferSize(new THREE.Vector2()); if (COMP.w !== sz.x || COMP.h !== sz.y) { COMP.w = sz.x; COMP.h = sz.y; COMP.setPixelRatio(1); COMP.setSize(sz.x, sz.y); }
@@ -254,10 +255,10 @@ const toonC = (c, o = {}) => realMat(Object.assign({ color: c }, o));
 
 async function build() {
   const [mb, gpu, ram, ssd, psu, cs, cpu] = await Promise.all(['mb', 'gpu', 'ram', 'ssd', 'psu', 'case', 'cpu'].map(k => model(k).then(g => { loadTick(); return g; })));
-  // the case (Corsair 4000D Airflow model, recoloured white: the owner likes bright scenes)
+  // the case (Corsair 4000D Airflow model, recoloured dark grey: the owner, 2026-12-30: "my eyesight is hurting by looking at it. Make it black or dark grey")
   cs.traverse(m => { if (!m.isMesh) return; const n = m.material.name || '';
     if (/glass/.test(n)) { m.material = glassM; m.userData.keepMat = 1; m.userData.noPick = 1; m.castShadow = false; CASEGLASS.push(m); return; }
-    m.material = m.material.clone(); m.material.color.set(/dust/.test(n) ? '#8f969e' : /plastic/.test(n) ? '#e6e8ea' : '#f1f2f3'); m.material.metalness = .25; m.material.roughness = .5;
+    m.material = m.material.clone(); m.material.color.set(/dust/.test(n) ? '#1b1e22' : /plastic/.test(n) ? '#2a2e33' : '#3a3f45'); m.material.metalness = .35; m.material.roughness = .55;
     if (m.material.map && !/dust|d343/.test(n)) m.material.map = null; });
   mergeStatic(cs, m => CASEGLASS.includes(m)); cs.scale.setScalar(100); CASE.add(cs); cs.userData.pid = 'case'; W.parts.case = cs;
   // the glass panel once it is off: it lies flat on the desk beside the case, where it can be seen and picked up again (owner,
@@ -1019,7 +1020,8 @@ function placeLabels() {
   const hit = (q, rs) => rs.reduce((a, r) => a + Math.max(0, Math.min(q.r, r.r) - Math.max(q.l, r.l)) * Math.max(0, Math.min(q.b, r.b) - Math.max(q.t, r.t)), 0);
   let lines = '';
   // the callouts float clear of the object they name, as in the owner's video: the object's outline on screen counts as taken for them
-  let obj = null; if (S.labs.some(l => l.cls === 'call')) { const o = inCase() ? CASE : W.parts.mb, bx = new THREE.Box3().setFromObject(o); obj = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 };
+  let obj = null; if (S.labs.some(l => l.cls === 'call')) { const o = inCase() ? CASE : W.parts.mb;   // the object's box is measured once per scene change, not every frame
+    if (!OBJBOX || OBJBOX.o !== o) OBJBOX = { o, bx: new THREE.Box3().setFromObject(o) }; const bx = OBJBOX.bx; obj = { l: 1e9, t: 1e9, r: -1e9, b: -1e9 };
     for (let k = 0; k < 8; k++) { const p = V(k & 1 ? bx.max.x : bx.min.x, k & 2 ? bx.max.y : bx.min.y, k & 4 ? bx.max.z : bx.min.z).project(CAM), x = (p.x + 1) / 2 * W0, y = (1 - p.y) / 2 * H0;
       obj.l = Math.min(obj.l, x); obj.r = Math.max(obj.r, x); obj.t = Math.min(obj.t, y); obj.b = Math.max(obj.b, y); }
     const sh = (obj.r - obj.l) * .1, sv = (obj.b - obj.t) * .1; obj.l += sh; obj.r -= sh; obj.t += sv; obj.b -= sv; }
@@ -1502,25 +1504,30 @@ function stopShow() {
 }
 
 // ---------- loop ----------
-let dirty = true; function need() { dirty = true; }
-CT.addEventListener('change', () => { need(); if (S.mode !== 'test' && !!S.rear !== rearView()) labels(); });   // the rear names show when the view turns to the back
+// two kinds of change: the scene (parts moved, so the shadows are redrawn) and only the view (the camera turned: the same shadows)
+let dirty = true, sceneDirty = true, camT = -1e9, lastMv = false, OBJBOX = null;
+function need() { dirty = true; sceneDirty = true; OBJBOX = null; }
+CT.addEventListener('change', () => { dirty = true; camT = performance.now(); if (S.mode !== 'test' && !!S.rear !== rearView()) labels(); });   // the rear names show when the view turns to the back
 function resize() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; R.setSize(w, h, false); CAM.aspect = w / h; CAM.updateProjectionMatrix(); need(); }
 new ResizeObserver(resize).observe(host);
 let last = performance.now();
 function loop(now) {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (W.anim.length) { for (const a of W.anim.slice()) { const t = clamp((now - a.t0) / a.dur, 0, 1); a.fn(t); if (t >= 1) { W.anim.splice(W.anim.indexOf(a), 1); a.done && a.done(); } } dirty = true; }
+  if (W.anim.length) { for (const a of W.anim.slice()) { const t = clamp((now - a.t0) / a.dur, 0, 1); a.fn(t); if (t >= 1) { W.anim.splice(W.anim.indexOf(a), 1); a.done && a.done(); } } need(); }
   CT.update();
   // the lesson target pulses (when hints are on); while dragging, the place under the pointer
   const a = S.mode === 'learn' && S.hints ? curAct() : null, z = DZ || (a && a !== 'look' ? a.split(':')[1].split('@').pop() : null), k = .5 + .5 * Math.sin(now / 260);
   if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
-    ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }
+    ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }   // a pulse: no shadow redraw
   { const cs = S.sel === 'cool' && shown(W.parts.cool);   // the chosen cooler's fans turn slowly (only fans, no heat or air marks: owner, 2026-12-28)
     if (cs && !(ST && ST.booted)) { W.fans.forEach(f => { if (W.parts.cool.getObjectById(f.id)) f.rotation.z += dt * 6; }); dirty = true; } }
-  if (SHOW) { tickShow(now, dt); dirty = true; }
-  if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }
-  if (dirty) { FX.render(SC, CAM); placeLabels(); sheetHud(); dirty = false; }
+  if (SHOW) { tickShow(now, dt); need(); }
+  if (ST && ST.booted) { W.fans.forEach(f => f.rotation[f.userData.ax] += dt * 14); const h = (now / 4000) % 1; W.rgb.forEach(m => m.emissive.setHSL(h, .8, .55)); rgbFans(now / 1000); dirty = true; }   // spinning fans and colours: the shadows stay
+  // moving: the view turned in the last 150 ms, or something animates every frame (the show, a running PC); then the cheap pass
+  const mv = now - camT < 150 || !!SHOW || !!(ST && ST.booted) || W.anim.length > 0;
+  if (!dirty && lastMv && !mv) dirty = true;   // the view came to rest: one full frame with the soft contact shading
+  if (dirty) { if (sceneDirty) { R.shadowMap.needsUpdate = true; sceneDirty = false; } FX.render(SC, CAM, mv); lastMv = mv; placeLabels(); sheetHud(); dirty = false; }
 }
 // the datasheet frame on the stage (owner's video, 2026-12-29): the figure caption bottom left, the camera readout bottom right
 const HOMED = HOME.pos.distanceTo(HOME.tgt);
