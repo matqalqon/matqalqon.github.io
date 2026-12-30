@@ -1,17 +1,18 @@
 """System architecture, chapter 3 (Data and storage), second part: replication, sharding and consistent hashing, lessons d12-d14.
 
-Facts from MIT 6.033 Computer System Engineering, Spring 2018 (MIT OpenCourseWare, CC BY-NC-SA 4.0): lecture 14 (availability =
-MTTF / (MTTF + MTTR) with its example of an OS that crashes monthly; RAID 1 mirroring; failures that are not independent),
-lecture 18 (accounts A-M on one server and N-Z on another) and lecture 19 (replicated state machines; primary/backup, the primary
-waits for the backup before answering; split brain; the view server that pings replicas); MIT 6.830 Database Systems, Fall 2010:
-lecture 17 (partitioning rows by hash, by range or round robin, and when each works; the eBay example of items and bids hashed on
-item_id) and lecture 19 (GFS keeps each 64 MB chunk on three servers; the primary orders writes and forwards them to two
-backups); D. Karger et al., "Consistent hashing and random trees" (STOC 1997, MIT), the origin of consistent hashing; G. DeCandia
-et al., "Dynamo: Amazon's highly available key-value store" (SOSP 2007): a ring, several positions per node, a key kept on the
-next N nodes. The share of keys that move is computed in the worked examples. Numbers marked "example" are made up."""
+Facts from MIT 6.1800 Computer Systems Engineering, Spring 2026 (its lecture slides): lecture 15 (availability =
+MTTF / (MTTF + MTTR) with its example of a system that fails every 30 days and takes 10 minutes to repair, .9997; RAID 1
+mirroring needs 2N disks), lectures 19 and 20 (an A-M server and an N-Z server) and lecture 20 (replication: two plain copies
+diverge when the writes A=20 and A=30 arrive in different orders; primary/backup, the primary chooses the order and answers only
+when the backup has the write; a network partition and two primaries; the view server that pings replicas); MIT 6.830 Database
+Systems, Fall 2010: lecture 17 (partitioning rows by hash, by range or round robin, and when each works; the eBay example of items
+and bids hashed on item_id) and lecture 19 (GFS keeps each 64 MB chunk on three servers; the primary orders writes and forwards
+them to two backups); D. Karger et al., "Consistent hashing and random trees" (STOC 1997, MIT), the origin of consistent hashing;
+G. DeCandia et al., "Dynamo: Amazon's highly available key-value store" (SOSP 2007): a ring, several positions per node, a key
+kept on the next N nodes. The share of keys that move is computed in the worked examples. Numbers marked "example" are made up."""
 from sympy import Rational
 from content.it.base import N, ST, FX, EX, Q, C, MC, LESSON
-from content.it.sd1 import BLUE, YEL, GRN, LIL, TEAL, GREY, CORAL, PINK, L033
+from content.it.sd1 import BLUE, YEL, GRN, LIL, TEAL, GREY, CORAL, PINK, L1800
 from content.it.sd3 import L830
 
 KARGER = ('D. Karger et al., "Consistent hashing and random trees", ACM STOC 1997', 'https://doi.org/10.1145/258533.258660')
@@ -29,10 +30,10 @@ def _ring_owner(points, k):
     return after[0] if after else min(points)
 
 
-# ---------------------------------------------------------------- d12: replication (6.033 lectures 14 and 19; GFS in 6.830 lecture 19)
+# ---------------------------------------------------------------- d12: replication (6.1800 2026 lectures 15 and 20; GFS in 6.830 lecture 19)
 D12 = LESSON('d12', 3,
   ("Replikatsiya (nusxalash)", 'Репликация', 'Replication'),
-  ("Ma'lumotning bir nechta nusxasi: ishlash ulushi, oyna, asosiy va zaxira server, «ikki miya» xavfi. MIT 6.033, 14 va 19-ma'ruzalar.", 'Несколько копий данных: доступность, зеркало, основной и резервный сервер, риск «раздвоения». MIT 6.033, лекции 14 и 19.', 'Several copies of the data: availability, mirroring, primary and backup, the split-brain danger. MIT 6.033, lectures 14 and 19.'),
+  ("Ma'lumotning bir nechta nusxasi: ishlash ulushi, oyna, asosiy va zaxira server, «ikki miya» xavfi. MIT 6.1800 (2026), 15 va 20-ma'ruzalar.", 'Несколько копий данных: доступность, зеркало, основной и резервный сервер, риск «раздвоения». MIT 6.1800 (2026), лекции 15 и 20.', 'Several copies of the data: availability, mirroring, primary and backup, the split-brain danger. MIT 6.033, lectures 14 and 19.'),
   [("Ishlash ulushini MTTF va MTTR dan hisoblash", 'Считать доступность по MTTF и MTTR', 'Compute availability from MTTF and MTTR'),
    ("Asosiy/zaxira sxemasini chizish", 'Рисовать схему основной/резервный', 'Draw the primary/backup scheme'),
    ("Yozuvlar tartibi nega muhimligini aytish", 'Объяснять, почему важен порядок записей', 'Say why the order of writes matters'),
@@ -58,11 +59,11 @@ D12 = LESSON('d12', 3,
       m=dict(p=[MC("A = 80", 'new', '1'), MC("B = 50", None, '2')], b=[MC("A = 80", 'new', '1'), MC("B = 50", None, '2')]), v=dict(c='2'),
       short=("Oyna", 'Зеркало', 'Mirror'), ch=[("Ikkinchi nusxa paydo bo'ldi", 'Появилась вторая копия', 'A second copy appears')]),
    ST(("Tartib muhim", 'Порядок важен', 'Order matters'),
-      ("Ikki mijoz bir vaqtda yozdi: «A = 0» va «A = A + 10». Tarmoq ularni nusxalarga **turli tartibda** yetkazsa, birida 10, boshqasida 0 bo'ladi (MIT).\n\nYechim: nusxalar bir xil holatdan boshlansin va **bir xil amallarni bir xil tartibda** bajarsin.",
-       'Два клиента пишут одновременно: «A = 0» и «A = A + 10». Если сеть доставит их копиям **в разном порядке**, в одной будет 10, в другой 0 (MIT).\n\nРешение: копии стартуют с одного состояния и выполняют **одни и те же операции в одном порядке**.',
-       'Two clients write at once: "A = 0" and "A = A + 10". If the network delivers them to the copies **in different orders**, one ends with 10 and the other with 0 (MIT).\n\nThe fix: start from the same state and apply **the same operations in the same order**.'),
-      hi=['p', 'b'], e=[['cli', 'p', 'atk', ("A = 0, keyin +10", 'A = 0, потом +10', 'A = 0, then +10'), 0], ['cli', 'b', 'atk', ("+10, keyin A = 0", '+10, потом A = 0', '+10, then A = 0'), 0]],
-      m=dict(p=[MC("A = 10", 'bad', '1', ("0 yozildi, keyin +10.", 'Записали 0, потом +10.', '0 was written, then +10.')), MC("B = 50", None, '2')], b=[MC("A = 0", 'bad', '1', ("+10 bo'ldi, keyin 0 yozildi.", 'Было +10, потом записали 0.', '+10 first, then 0 was written.')), MC("B = 50", None, '2')]),
+      ("Ikki mijoz bir vaqtda yozdi: «A = 20» va «A = 30». Tarmoq ularni nusxalarga **turli tartibda** yetkazsa, birida 30, boshqasida 20 qoladi (MIT 6.1800).\n\nYechim: nusxalar bir xil holatdan boshlansin va **bir xil amallarni bir xil tartibda** bajarsin.",
+       'Два клиента пишут одновременно: «A = 20» и «A = 30». Если сеть доставит их копиям **в разном порядке**, в одной останется 30, в другой 20 (MIT 6.1800).\n\nРешение: копии стартуют с одного состояния и выполняют **одни и те же операции в одном порядке**.',
+       'Two clients write at once: "A = 20" and "A = 30". If the network delivers them to the copies **in different orders**, one ends with 30 and the other with 20 (MIT 6.1800).\n\nThe fix: start from the same state and apply **the same operations in the same order**.'),
+      hi=['p', 'b'], e=[['cli', 'p', 'atk', ("A = 20, keyin A = 30", 'A = 20, потом A = 30', 'A = 20, then A = 30'), 0], ['cli', 'b', 'atk', ("A = 30, keyin A = 20", 'A = 30, потом A = 20', 'A = 30, then A = 20'), 0]],
+      m=dict(p=[MC("A = 30", 'bad', '1', ("20 yozildi, keyin 30.", 'Записали 20, потом 30.', '20 was written, then 30.')), MC("B = 50", None, '2')], b=[MC("A = 20", 'bad', '1', ("30 yozildi, keyin 20.", 'Записали 30, потом 20.', '30 was written, then 20.')), MC("B = 50", None, '2')]),
       short=("Tartib", 'Порядок', 'Order'), ch=[("Nusxalar farq qildi", 'Копии разошлись', 'The copies disagree')]),
    ST(("Asosiy va zaxira", 'Основной и резервный', 'Primary and backup'),
       ("MIT sxemasi: barcha yozuvlar **asosiy** serverga keladi. U tartibni tanlaydi, har yozuvni **zaxiraga** yuboradi va zaxira «oldim» degandan keyingina mijozga javob beradi.\n\nShunda ikki nusxa doim bir xil.",
@@ -79,24 +80,24 @@ D12 = LESSON('d12', 3,
       m=dict(b=[MC("A = 85", 'new', '1'), MC("B = 50", None, '2')]), b=dict(b=("asosiy", 1, 'ok')), v=dict(c='1'),
       short=("O'chdi", 'Упал', 'Failover'), ch=[("S2 — yangi asosiy", 'S2 — новый основной', 'S2 is the new primary')]),
    ST(("«Ikki miya» xavfi", 'Риск «раздвоения»', 'Split brain'),
-      ("Agar S1 o'lmagan, faqat tarmoqdan **uzilgan** bo'lsa-chi? U ham, S2 ham o'zini asosiy deb bilsa, nusxalar ikkiga bo'linadi — MIT buni **split brain** deydi.\n\nQoida: kim asosiy ekanini **faqat bitta hakam** (VS) aytadi; asosiy har yozuvni zaxira tasdiqlashini kutadi.",
-       'А если S1 не умер, а только **отрезан** сетью? Если и он, и S2 считают себя основными, копии раздваиваются — MIT называет это **split brain**.\n\nПравило: кто основной, говорит **только один арбитр** (VS); основной ждёт подтверждения каждой записи резервным.',
-       'What if S1 is not dead but only **cut off**? If both it and S2 think they are primary, the data splits in two: MIT calls this **split brain**.\n\nThe rule: **one referee** (the VS) alone names the primary, and a primary waits for the backup to confirm every write.'),
+      ("Agar S1 o'lmagan, faqat tarmoqdan **uzilgan** bo'lsa-chi? U ham, S2 ham o'zini asosiy deb bilsa, nusxalar ikkiga bo'linadi — buni **split brain** («ikki miya») deyishadi.\n\nQoida: kim asosiy ekanini **faqat bitta hakam** (VS) aytadi; asosiy har yozuvni zaxira tasdiqlashini kutadi.",
+       'А если S1 не умер, а только **отрезан** сетью? Если и он, и S2 считают себя основными, копии раздваиваются — это называют **split brain**.\n\nПравило: кто основной, говорит **только один арбитр** (VS); основной ждёт подтверждения каждой записи резервным.',
+       'What if S1 is not dead but only **cut off**? If both it and S2 think they are primary, the data splits in two: this is called **split brain**.\n\nThe rule: **one referee** (the VS) alone names the primary, and a primary waits for the backup to confirm every write.'),
       show=['cli', 'vs', 'p', 'b'], fail=[], hi=['p', 'b'], e=[['cli', 'p', 'atk', ("A = 0 ?", 'A = 0 ?', 'A = 0 ?'), 0], ['p', 'b', 'req', ("uzatish", 'переслать', 'forward'), 1]],
       b=dict(p=("rad", .3, 'bad'), b=("asosiy", 1, 'ok')),
       v=dict(c='2'),
       good=("VS ning o'zi ham yiqilishi mumkin. Uni nusxalash uchun «taqsimlangan kelishuv» kerak: Paxos yoki Raft (keyingi darslar).", 'Сам VS тоже может упасть. Чтобы его копировать, нужен «распределённый консенсус»: Paxos или Raft (следующие уроки).', 'The VS itself can fail too. Replicating it needs distributed consensus: Paxos or Raft (later lessons).'),
       short=("Ikki miya", 'Раздвоение', 'Split brain'), ch=[("S2 eski asosiyni rad etadi", 'S2 отвергает старого основного', 'S2 rejects the old primary')]),
    ST(("Uchta nusxa (GFS)", 'Три копии (GFS)', 'Three copies (GFS)'),
-      ("Google ning GFS i (MIT 6.830, 19-ma'ruza) har 64 MB bo'lakni **uchta** serverda saqlaydi. Bittasi asosiy: tartibni tanlab, ikki zaxiraga uzatadi.\n\nMIT ogohlantiradi: nusxalar faqat buzilishlar **bir-biriga bog'liq bo'lmasa** yordam beradi (bir xil tok, bir xil xato emas).",
-       'GFS от Google (MIT 6.830, лекция 19) хранит каждый кусок по 64 МБ на **трёх** серверах. Один основной: выбирает порядок и пересылает двум резервным.\n\nMIT предупреждает: копии помогают, только если сбои **независимы** (не общее питание, не общая ошибка).',
-       'Google\'s GFS (MIT 6.830, lecture 19) keeps each 64 MB chunk on **three** servers. One is primary: it orders the writes and forwards them to two backups.\n\nMIT warns: copies help only if failures are **independent** (not one power line, not one shared bug).'),
+      ("Google ning GFS i (MIT 6.830, 19-ma'ruza) har 64 MB bo'lakni **uchta** serverda saqlaydi. Bittasi asosiy: tartibni tanlab, ikki zaxiraga uzatadi.\n\nYodda tuting: nusxalar faqat buzilishlar **bir-biriga bog'liq bo'lmasa** yordam beradi (bir xil tok, bir xil xato emas).",
+       'GFS от Google (MIT 6.830, лекция 19) хранит каждый кусок по 64 МБ на **трёх** серверах. Один основной: выбирает порядок и пересылает двум резервным.\n\nПомните: копии помогают, только если сбои **независимы** (не общее питание, не общая ошибка).',
+       'Google\'s GFS (MIT 6.830, lecture 19) keeps each 64 MB chunk on **three** servers. One is primary: it orders the writes and forwards them to two backups.\n\nRemember: copies help only if failures are **independent** (not one power line, not one shared bug).'),
       show=['cli', 'p', 'b', 's3'], hi=['s3'], e=[['cli', 'p', 'req', ("yozish", 'запись', 'write'), 0], ['p', 'b', 'dat', '', 1], ['p', 's3', 'dat', '', 1]],
       m=dict(p=[MC("A = 85", 'ok', '1'), MC("B = 50", None, '2')], b=[MC("A = 85", 'ok', '1'), MC("B = 50", None, '2')], s3=[MC("A = 85", 'ok', '1'), MC("B = 50", None, '2')]),
       b=dict(p=None), v=dict(c='3', a='0,999999'), short=("3 nusxa", '3 копии', '3 copies'), ch=[("Uchinchi nusxa", 'Третья копия', 'A third copy')])],
   chips=[C('c', ("Nusxalar", 'Копий', 'Copies')), C('a', ("Ishlash ulushi", 'Доступность', 'Availability'), tot=True)],
   fx=[FX(("Ishlash ulushi", 'Доступность', 'Availability'), r"A = \frac{MTTF}{MTTF + MTTR}",
-         ("MIT 6.033, 14-ma'ruza: tizim ishlagan vaqtning ulushi.", 'MIT 6.033, лекция 14: доля времени, когда система работает.', 'MIT 6.033, lecture 14: the share of time the system is up.'),
+         ("MIT 6.1800, 15-ma'ruza: tizim ishlagan vaqtning ulushi.", 'MIT 6.1800, лекция 15: доля времени, когда система работает.', 'MIT 6.1800, lecture 15: the share of time the system is up.'),
          [("MTTF", ("buzilishgacha o'rtacha vaqt", 'среднее время до отказа', 'mean time to failure')), ("MTTR", ("tiklashning o'rtacha vaqti", 'среднее время восстановления', 'mean time to repair'))]),
       FX(("k nusxa (mustaqil buzilishlar)", 'k копий (независимые отказы)', 'k copies (independent failures)'), r"A_k = 1 - (1 - A)^k",
          ("Hammasi birdan ishlamay qolishi ehtimoli — har birinikining ko'paytmasi. Faqat buzilishlar mustaqil bo'lsa to'g'ri.", 'Вероятность, что все лежат сразу, — произведение вероятностей. Верно, только если отказы независимы.', 'The chance that all are down at once is the product of each one\'s chance. True only for independent failures.'),
@@ -125,9 +126,9 @@ D12 = LESSON('d12', 3,
   task=("Uchta nusxali tizim chizing: asosiy, ikki zaxira va ko'rinish serveri. Quyidagi hodisalarni ketma-ket yozing: (1) oddiy yozuv, (2) asosiy o'chdi, (3) eski asosiy qaytib keldi.\n\nHar hodisada kim asosiy ekanini va qaysi xabarlar yuborilishini ko'rsating.",
         'Нарисуйте систему с тремя копиями: основной, два резервных и сервер представлений. Распишите по шагам: (1) обычная запись, (2) основной упал, (3) старый основной вернулся.\n\nНа каждом шаге покажите, кто основной и какие сообщения идут.',
         'Draw a three-copy system: a primary, two backups and a view server. Write out step by step: (1) a normal write, (2) the primary dies, (3) the old primary comes back.\n\nAt each step show who is primary and which messages are sent.'),
-  src=[L033(14, 'Reliability, RAID'), L033(19, 'Replicated state machines'), L830(19, 'GFS and BigTable')])
+  src=[L1800(15, 'Reliability'), L1800(20, 'Replication'), L830(19, 'GFS and BigTable')])
 
-# ---------------------------------------------------------------- d13: sharding (6.830 lecture 17; 6.033 lecture 18)
+# ---------------------------------------------------------------- d13: sharding (6.830 lecture 17; 6.1800 2026 lectures 19, 20)
 D13 = LESSON('d13', 3,
   ("Bo'laklash (sharding)", 'Шардирование', 'Sharding'),
   ("Ma'lumot bitta serverga sig'masa, qatorlarni serverlarga bo'lish: xesh, oraliq yoki navbat bilan. MIT 6.830, 17-ma'ruza.", 'Когда данные не влезают в один сервер, строки делят между серверами: по хешу, по диапазону или по кругу. MIT 6.830, лекция 17.', 'When data outgrows one server, split the rows across servers: by hash, by range or round robin. MIT 6.830, lecture 17.'),
@@ -172,9 +173,9 @@ D13 = LESSON('d13', 3,
       hi=['s0', 's1', 's2'], e=[['r', 's0', 'req', ("10–15 may", '10–15 мая', 'May 10–15'), 0], ['r', 's1', 'req', '', 0], ['r', 's2', 'req', '', 0]],
       v=dict(q='3'), short=("Oraliq", 'Диапазон', 'Range'), ch=[("So'rov 3 serverga", 'Запрос на 3 сервера', 'The query hits 3 servers')]),
    ST(("Oraliq bo'yicha bo'lish", 'Деление по диапазону', 'Partition by range'),
-      ("MIT 6.033 misoli: A–M hisoblar bir serverda, N–Z boshqasida. Oraliq so'rovlar uchun yaxshi, lekin **o'ylab** tanlash kerak: ma'lumot o'sgan sari chegaralarni qayta bo'lish kerak bo'ladi.\n\nBir harfga mijoz ko'p bo'lsa, o'sha server qiziydi.",
-       'Пример MIT 6.033: счета A–M на одном сервере, N–Z на другом. Хорошо для диапазонов, но выбирать надо **с умом**: по мере роста данных границы приходится переделывать.\n\nЕсли на одну букву много клиентов, тот сервер перегревается.',
-       'MIT 6.033\'s example: accounts A–M on one server, N–Z on another. Good for ranges, but it takes **thought**: as data grows the boundaries must be redrawn.\n\nIf one letter has many customers, that server runs hot.'),
+      ("MIT 6.1800 misoli: A–M hisoblar bir serverda, N–Z boshqasida. Oraliq so'rovlar uchun yaxshi, lekin **o'ylab** tanlash kerak: ma'lumot o'sgan sari chegaralarni qayta bo'lish kerak bo'ladi.\n\nBir harfga mijoz ko'p bo'lsa, o'sha server qiziydi.",
+       'Пример MIT 6.1800: счета A–M на одном сервере, N–Z на другом. Хорошо для диапазонов, но выбирать надо **с умом**: по мере роста данных границы приходится переделывать.\n\nЕсли на одну букву много клиентов, тот сервер перегревается.',
+       'MIT 6.1800\'s example: accounts A–M on one server, N–Z on another. Good for ranges, but it takes **thought**: as data grows the boundaries must be redrawn.\n\nIf one letter has many customers, that server runs hot.'),
       show=['app', 'r', 's0', 's1'], hi=['s0', 's1'], e=[['app', 'r', 'req', ("hisob: Malika", 'счёт: Малика', 'account: Malika'), 0], ['r', 's0', 'req', "A–M", 1]],
       m=dict(s0=[MC("A … F", None), MC("G … L", None), MC("M (Malika)", 'ok')], s1=[MC("N … S", None), MC("T … Z", None)]),
       b=dict(s0=("70%", .7, 'warn'), s1=("30%", .3, 'ok')), v=dict(s='2', q='1'),
@@ -214,7 +215,7 @@ D13 = LESSON('d13', 3,
   task=("Python da 0 dan 9999 gacha kalitlarni `k % n` bilan n = 5 serverga bo'ling va har serverdagi kalitlar sonini sanang.\n\nKeyin n = 6 qiling: nechta kalit serverini o'zgartirdi? Ulushini foizda yozing va `n/(n+1)` bilan solishtiring.",
         'Разложите на Python ключи от 0 до 9999 по n = 5 серверам через `k % n` и посчитайте ключи на каждом.\n\nЗатем сделайте n = 6: сколько ключей сменили сервер? Запишите долю в процентах и сравните с `n/(n+1)`.',
         'In Python, split keys 0 to 9999 across n = 5 servers with `k % n` and count the keys on each.\n\nThen set n = 6: how many keys changed server? Write the share as a percentage and compare it with `n/(n+1)`.'),
-  src=[L830(17, 'Parallel databases: partitioning'), L033(18, 'Distributed transactions')])
+  src=[L830(17, 'Parallel databases: partitioning'), L1800(19, 'Distributed transactions')])
 
 # ---------------------------------------------------------------- d14: consistent hashing (Karger et al. 1997; Dynamo 2007)
 D14 = LESSON('d14', 3,

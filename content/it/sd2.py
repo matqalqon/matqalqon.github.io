@@ -1,13 +1,16 @@
 """System architecture, chapter 2 (Scaling): load balancing, stateless services, caching and content delivery, lessons d5-d8.
 
-Facts from MIT 6.033 Computer System Engineering, Spring 2018 (MIT OpenCourseWare, CC BY-NC-SA 4.0): lecture 1 (enforced
-modularity, fate-sharing), lecture 2 (DNS: one name with many values gives load balancing; caching), lecture 7 (caching: average
-access time, least-recently-used eviction, when caches help and hurt) and lecture 13 (content delivery networks: several servers
-near the clients). The balancing methods (round robin, weights, least connections, the same client to the same server, marking a
-server failed) are those of the nginx documentation; the stateless "share-nothing" process is factor VI of The Twelve-Factor App.
-The speed of light in glass fibre (about two thirds of its speed in vacuum, ~200 000 km/s) is physics; the Tashkent-Frankfurt
-distance (~4 670 km) is the great-circle distance between the two cities' coordinates. Numbers marked "example" are made up."""
+Facts from MIT 6.1800 Computer Systems Engineering, Spring 2026 (its lecture outlines and slides): lecture 1 (modularity,
+client/server, failures), lecture 2 (DNS: one name with many values; caching) and lecture 13 (the application layer: client/server,
+CDNs with edge servers near the clients, P2P). The cache formulas (average access time, least-recently-used eviction, when caches
+help and hurt) and the LAN round trip of ~0.1 ms are from MIT 6.033 (Spring 2018, OpenCourseWare) lecture 7, Performance, which
+the 2026 course does not have. The balancing methods (round robin, weights, least connections, the same client to the same server,
+marking a server failed) are those of the nginx documentation; the stateless "share-nothing" process is factor VI of The
+Twelve-Factor App. The speed of light in glass fibre (about two thirds of its speed in vacuum, ~200 000 km/s) is physics; the
+Tashkent-Frankfurt distance (~4 670 km) is the great-circle distance between the two cities' coordinates. Numbers marked
+"example" are made up."""
 from sympy import Rational, ceiling
+from content.it.sd1 import L1800
 from content.it.base import N, ST, FX, EX, Q, C, MC, LESSON
 from content.it.sd1 import L033, BLUE, YEL, GRN, LIL, TEAL, GREY, CORAL, PINK
 
@@ -25,10 +28,10 @@ def _lru(cap, seq):
     return out
 
 
-# ---------------------------------------------------------------- d5: load balancing (6.033 lecture 2; nginx)
+# ---------------------------------------------------------------- d5: load balancing (6.1800 2026 lecture 2; nginx)
 D5 = LESSON('d5', 2,
   ("Yuklamani taqsimlash", 'Балансировка нагрузки', 'Load balancing'),
-  ("So'rovlarni serverlarga qanday bo'lish: DNS, navbat bilan, og'irlik bilan, eng kam ulanish va tekshiruv. MIT 6.033 va nginx.", 'Как делить запросы между серверами: DNS, по кругу, по весу, по наименьшим соединениям и проверка. MIT 6.033 и nginx.', 'How to split requests across servers: DNS, round robin, weights, least connections and health checks. MIT 6.033 and nginx.'),
+  ("So'rovlarni serverlarga qanday bo'lish: DNS, navbat bilan, og'irlik bilan, eng kam ulanish va tekshiruv. MIT 6.1800 (2026) va nginx.", 'Как делить запросы между серверами: DNS, по кругу, по весу, по наименьшим соединениям и проверка. MIT 6.1800 (2026) и nginx.', 'How to split requests across servers: DNS, round robin, weights, least connections and health checks. MIT 6.033 (2018) and nginx.'),
   [("DNS orqali va taqsimlovchi orqali bo'lishni solishtirish", 'Сравнивать деление через DNS и через балансировщик', 'Compare splitting by DNS and by a balancer'),
    ("Navbat bilan va og'irlik bilan bo'lishni hisoblash", 'Считать деление по кругу и по весу', 'Compute round-robin and weighted splits'),
    ("«Eng kam ulanish» qachon yaxshiroqligini aytish", 'Объяснять, когда лучше «наименьшие соединения»', 'Say when "least connections" is better'),
@@ -122,12 +125,12 @@ D5 = LESSON('d5', 2,
   task=("Bitta kompyuterda nginx o'rnating (yoki o'qituvchi ko'rsatadi) va uchta oddiy server (masalan, `python3 -m http.server 8001`, 8002, 8003) oldiga `upstream` yozing. Avval round robin, keyin `least_conn` va `weight=3` ni sinang.\n\nBitta serverni o'chiring va nima bo'lishini yozing.",
         'Установите nginx на одном компьютере (или покажет преподаватель) и напишите `upstream` перед тремя простыми серверами (например, `python3 -m http.server 8001`, 8002, 8003). Попробуйте round robin, затем `least_conn` и `weight=3`.\n\nВыключите один сервер и запишите, что произошло.',
         'Install nginx on one computer (or the teacher demonstrates) and put an `upstream` in front of three simple servers (say `python3 -m http.server 8001`, 8002, 8003). Try round robin, then `least_conn` and `weight=3`.\n\nStop one server and write down what happens.'),
-  src=[L033(2, 'Naming'), NGINX])
+  src=[L1800(2, 'Naming'), NGINX])
 
-# ---------------------------------------------------------------- d6: stateless services (6.033 lecture 1; Twelve-Factor VI)
+# ---------------------------------------------------------------- d6: stateless services (6.1800 2026 lecture 1; Twelve-Factor VI)
 D6 = LESSON('d6', 2,
   ("Holatsiz xizmatlar", 'Сервисы без состояния', 'Stateless services'),
-  ("Foydalanuvchi ma'lumotini serverda emas, umumiy omborda saqlash — shunda istalgan server javob beradi. MIT 6.033, 1-ma'ruza.", 'Хранить данные пользователя не на сервере, а в общем хранилище — тогда ответит любой сервер. MIT 6.033, лекция 1.', 'Keep user data in a shared store, not on the server, so any server can answer. MIT 6.033, lecture 1.'),
+  ("Foydalanuvchi ma'lumotini serverda emas, umumiy omborda saqlash — shunda istalgan server javob beradi. MIT 6.1800 (2026), 1-ma'ruza.", 'Хранить данные пользователя не на сервере, а в общем хранилище — тогда ответит любой сервер. MIT 6.1800 (2026), лекция 1.', 'Keep user data in a shared store, not on the server, so any server can answer. MIT 6.033 (2018), lecture 1.'),
   [("Holat (sessiya) nima ekanini tushuntirish", 'Объяснять, что такое состояние (сессия)', 'Explain what state (a session) is'),
    ("«Yopishqoq» sessiyalarning xavfini ko'rsatish", 'Показывать риск «липких» сессий', 'Show the risk of sticky sessions'),
    ("Holatni umumiy omborga ko'chirish", 'Выносить состояние в общее хранилище', 'Move state into a shared store'),
@@ -161,9 +164,9 @@ D6 = LESSON('d6', 2,
       b=dict(s1=("70%", .7, 'warn'), s2=("20%", .2, 'ok'), s3=("30%", .3, 'ok')), v=dict(st=("A ga yopishgan", 'привязана к A', 'stuck to A')),
       short=("Yopishqoq", 'Липкая', 'Sticky'), ch=[("Aziza doim A ga boradi", 'Азиза всегда идёт на A', 'Aziza always goes to A')]),
    ST(("A o'chsa — hammasi yo'qoladi", 'A упал — пропало всё', 'If A dies, all is lost'),
-      ("Server A to'xtadi. Undagi **barcha** sessiyalar — Aziza va A dagi boshqa hamma — yo'qoldi. MIT buni **taqdirdoshlik** (fate-sharing) deydi: bir qism buzilsa, unga bog'liq hamma narsa birga buziladi.\n\n9000 sessiya 3 serverda bo'lsa, 3000 kishi chiqib ketadi.",
-       'Сервер A встал. **Все** его сессии — Азиза и все остальные на A — пропали. MIT называет это **общей судьбой** (fate-sharing): ломается часть — ломается всё, что к ней привязано.\n\nЕсли 9000 сессий на 3 серверах, вылетят 3000 человек.',
-       'Server A stops. **All** its sessions, Aziza\'s and everyone else\'s on A, are gone. MIT calls this **fate-sharing**: when one part breaks, everything tied to it breaks too.\n\nWith 9000 sessions on 3 servers, 3000 people are logged out.'),
+      ("Server A to'xtadi. Undagi **barcha** sessiyalar — Aziza va A dagi boshqa hamma — yo'qoldi. Bu **taqdirdoshlik** (fate-sharing): bir qism buzilsa, unga bog'liq hamma narsa birga buziladi.\n\n9000 sessiya 3 serverda bo'lsa, 3000 kishi chiqib ketadi.",
+       'Сервер A встал. **Все** его сессии — Азиза и все остальные на A — пропали. Это **общая судьба** (fate-sharing): ломается часть — ломается всё, что к ней привязано.\n\nЕсли 9000 сессий на 3 серверах, вылетят 3000 человек.',
+       'Server A stops. **All** its sessions, Aziza\'s and everyone else\'s on A, are gone. This is **fate-sharing**: when one part breaks, everything tied to it breaks too.\n\nWith 9000 sessions on 3 servers, 3000 people are logged out.'),
       fail=['s1'], m=dict(mem=[MC(("17: yo'qoldi", '17: потеряна', '17: lost'), 'bad'), MC(("… 3000 ta", '… 3000 шт.', '… 3000 of them'), 'bad'), None]),
       v=dict(lost='3000'), short=("Taqdirdosh", 'Общая судьба', 'Fate-sharing'), ch=[("3000 sessiya yo'qoldi", 'Потеряно 3000 сессий', '3000 sessions lost')]),
    ST(("Holatni tashqariga chiqarish", 'Вынести состояние наружу', 'Moving state out'),
@@ -186,7 +189,7 @@ D6 = LESSON('d6', 2,
          [("S", ("barcha sessiyalar", 'все сессии', 'all sessions')), ("n", ("serverlar soni", 'число серверов', 'number of servers'))]),
       FX(("Ombordan o'qish narxi", 'Цена чтения из хранилища', 'The cost of reading the store'), r"t = t_{\text{server}} + t_{\text{LAN}}",
          ("Har so'rovga bitta mahalliy tarmoq yo'li (≈ 0,1 ms) qo'shiladi.", 'К каждому запросу прибавляется один путь по локальной сети (≈ 0,1 мс).', 'Each request adds one local-network trip (≈ 0.1 ms).'),
-         [("t_{\\text{LAN}}", ("≈ 0,1 ms (MIT 6.033)", '≈ 0,1 мс (MIT 6.033)', '≈ 0.1 ms (MIT 6.033)'))])],
+         [("t_{\\text{LAN}}", ("≈ 0,1 ms (MIT 6.033, 2018)", '≈ 0,1 мс (MIT 6.033, 2018)', '≈ 0.1 ms (MIT 6.033, 2018)'))])],
   ex=[EX(("9000 sessiya 3 ta yopishqoq serverda teng bo'lingan. Bittasi o'chsa, nechta yo'qoladi?", '9000 сессий поровну на 3 липких серверах. Сколько потеряется при отказе одного?', '9000 sessions spread evenly over 3 sticky servers. How many are lost if one fails?'),
          ("$9000 / 3 = 3000$.", '$9000 / 3 = 3000$.', '$9000 / 3 = 3000$.'), ("3000", '3000', '3000'), lambda: Rational(9000, 3) == 3000),
       EX(("Server 20 ms ishlaydi, ombordan o'qish 0,1 ms qo'shadi. Vaqt necha foizga oshadi?", 'Сервер работает 20 мс, чтение из хранилища добавляет 0,1 мс. На сколько процентов выросло время?', 'A server takes 20 ms and reading the store adds 0.1 ms. By what percentage does the time grow?'),
@@ -199,7 +202,7 @@ D6 = LESSON('d6', 2,
           ("Masalan, kim kirgani va savatchada nima borligi.", 'Например, кто вошёл и что в корзине.', 'For example who is logged in and what is in the basket.')),
         Q(("Yopishqoq sessiyaning xavfi?", 'Риск липких сессий?', 'The risk of sticky sessions?'),
           [("Server o'chsa, uning hamma sessiyasi yo'qoladi", 'Упал сервер — пропали все его сессии', 'When a server dies, all its sessions go'), ("Juda tez ishlaydi", 'Работает слишком быстро', 'It runs too fast'), ("Parol so'raydi", 'Спрашивает пароль', 'It asks for a password')], 0,
-          ("Bu MIT dagi taqdirdoshlik (fate-sharing).", 'Это общая судьба (fate-sharing) из MIT.', 'This is MIT\'s fate-sharing.')),
+          ("Bu taqdirdoshlik (fate-sharing).", 'Это общая судьба (fate-sharing).', 'This is fate-sharing.')),
         Q(("Holatsiz serverda sessiya qayerda?", 'Где сессия у сервера без состояния?', 'Where is the session with a stateless server?'),
           [("Umumiy omborda", 'В общем хранилище', 'In a shared store'), ("Server xotirasida", 'В памяти сервера', 'In the server\'s memory'), ("Hech qayerda", 'Нигде', 'Nowhere')], 0,
           ("Har so'rovda server uni ombordan o'qiydi.", 'На каждый запрос сервер читает её из хранилища.', 'Each request reads it from the store.')),
@@ -209,12 +212,12 @@ D6 = LESSON('d6', 2,
   task=("Oddiy veb-ilovada (masalan, Flask) sessiyani avval server xotirasida, keyin faylda yoki Redis da saqlang. Ilovaning ikkita nusxasini ishga tushiring va so'rovlarni navbat bilan bering.\n\nHar ikki holatda nusxalardan birini o'chirib, foydalanuvchi bilan nima bo'lishini yozing.",
         'В простом веб-приложении (например, Flask) храните сессию сначала в памяти сервера, затем в файле или Redis. Запустите две копии и раздавайте запросы по кругу.\n\nВ обоих случаях выключите одну копию и запишите, что стало с пользователем.',
         'In a simple web app (Flask, say) keep the session first in server memory, then in a file or Redis. Run two copies and hand them requests in turn.\n\nIn each case stop one copy and write down what happens to the user.'),
-  src=[L033(1, 'Introduction to systems'), F12, NGINX])
+  src=[L1800(1, 'Modularity, abstraction, and the impact of systems'), L033(7, 'Performance'), F12, NGINX])
 
-# ---------------------------------------------------------------- d7: caching (6.033 lectures 2, 7)
+# ---------------------------------------------------------------- d7: caching (6.1800 2026 lecture 2; 6.033 2018 lecture 7)
 D7 = LESSON('d7', 2,
   ("Keshlash", 'Кэширование', 'Caching'),
-  ("Tez-tez kerak bo'ladigan narsani yaqin va tez joyda saqlash: tegish, o'tkazib yuborish, o'rtacha vaqt va LRU. MIT 6.033, 2 va 7-ma'ruzalar.", 'Хранить часто нужное в близком и быстром месте: попадание, промах, среднее время и LRU. MIT 6.033, лекции 2 и 7.', 'Keeping what is needed often in a close, fast place: hits, misses, average time and LRU. MIT 6.033, lectures 2 and 7.'),
+  ("Tez-tez kerak bo'ladigan narsani yaqin va tez joyda saqlash: tegish, o'tkazib yuborish, o'rtacha vaqt va LRU. MIT 6.1800 (2026), 2-ma'ruza va 6.033 (2018), 7-ma'ruza.", 'Хранить часто нужное в близком и быстром месте: попадание, промах, среднее время и LRU. MIT 6.1800 (2026), лекция 2, и 6.033 (2018), лекция 7.', 'Keeping what is needed often in a close, fast place: hits, misses, average time and LRU. MIT 6.1800 (2026), lecture 2, and 6.033 (2018), lecture 7.'),
   [("Kesh tegishi va o'tkazib yuborishini ajratish", 'Различать попадание и промах кэша', 'Tell a cache hit from a miss'),
    ("O'rtacha murojaat vaqtini hisoblash", 'Считать среднее время доступа', 'Compute the average access time'),
    ("LRU bo'yicha nimani chiqarishni aniqlash", 'Определять, что вытеснит LRU', 'Work out what LRU evicts'),
@@ -266,7 +269,7 @@ D7 = LESSON('d7', 2,
       short=("Eski", 'Устарел', 'Stale'), ch=[("Keshdagi narx eskirdi", 'Цена в кэше устарела', 'The cached price is stale')])],
   chips=[C('hit', ("Tegish ulushi", 'Доля попаданий', 'Hit rate')), C('t', ("O'rtacha vaqt", 'Среднее время', 'Average time'), tot=True)],
   fx=[FX(("O'rtacha murojaat vaqti", 'Среднее время доступа', 'Average access time'), r"\bar t = t_{h} \cdot h + t_{m} \cdot (1 - h)",
-         ("MIT 6.033: tegish va o'tkazish vaqtlarining ulushlari bilan o'rtachasi.", 'MIT 6.033: среднее времён попадания и промаха с их долями.', 'MIT 6.033: hit and miss times weighted by how often each happens.'),
+         ("MIT 6.033 (2018): tegish va o'tkazish vaqtlarining ulushlari bilan o'rtachasi.", 'MIT 6.033 (2018): среднее времён попадания и промаха с их долями.', 'MIT 6.033 (2018): hit and miss times weighted by how often each happens.'),
          [("t_h", ("tegish vaqti (keshdan)", 'время попадания (из кэша)', 'hit time (from the cache)')), ("t_m", ("o'tkazish vaqti (bazadan)", 'время промаха (из базы)', 'miss time (from the database)')), ("h", ("tegish ulushi, 0 dan 1 gacha", 'доля попаданий, от 0 до 1', 'hit rate, from 0 to 1'))])],
   ex=[EX(("Tegish 0,1 ms, o'tkazish 10 ms, tegish ulushi 90%. O'rtacha vaqt?", 'Попадание 0,1 мс, промах 10 мс, попаданий 90%. Среднее время?', 'Hit 0.1 ms, miss 10 ms, 90% hits. Average time?'),
          ("$0{,}9 \\cdot 0{,}1 + 0{,}1 \\cdot 10 = 0{,}09 + 1 = 1{,}09$ ms.", '$0{,}9 \\cdot 0{,}1 + 0{,}1 \\cdot 10 = 0{,}09 + 1 = 1{,}09$ мс.', '$0{,}9 \\cdot 0{,}1 + 0{,}1 \\cdot 10 = 0{,}09 + 1 = 1{,}09$ ms.'),
@@ -292,12 +295,12 @@ D7 = LESSON('d7', 2,
   task=("Python da 3 joyli LRU kesh yozing (`collections.OrderedDict` bilan). 20 ta so'rovdan iborat ro'yxat bering va tegish ulushini hisoblang.\n\nKesh hajmini 2, 3, 5 qilib sinang va natijalarni jadvalga yozing: hajm oshsa, tegish ulushi qanday o'zgaradi?",
         'Напишите на Python LRU-кэш на 3 места (через `collections.OrderedDict`). Подайте список из 20 запросов и посчитайте долю попаданий.\n\nПопробуйте размер 2, 3, 5 и запишите в таблицу: как меняется доля попаданий с размером?',
         'Write a 3-slot LRU cache in Python (with `collections.OrderedDict`). Feed it a list of 20 requests and compute the hit rate.\n\nTry sizes 2, 3 and 5 and tabulate the results: how does the hit rate change with size?'),
-  src=[L033(7, 'Performance'), L033(2, 'Naming')])
+  src=[L033(7, 'Performance'), L1800(2, 'Naming')])
 
-# ---------------------------------------------------------------- d8: content delivery (6.033 lecture 13)
+# ---------------------------------------------------------------- d8: content delivery (6.1800 2026 lecture 13)
 D8 = LESSON('d8', 2,
   ("Kontent yetkazish tarmog'i (CDN)", 'Сеть доставки контента (CDN)', 'Content delivery (CDN)'),
-  ("Fayllarning nusxalarini foydalanuvchiga yaqin serverlarda saqlash: masofa, fizika va keshlash. MIT 6.033, 13-ma'ruza.", 'Хранить копии файлов на серверах рядом с пользователем: расстояние, физика и кэш. MIT 6.033, лекция 13.', 'Keeping copies of files on servers near the users: distance, physics and caching. MIT 6.033, lecture 13.'),
+  ("Fayllarning nusxalarini foydalanuvchiga yaqin serverlarda saqlash: masofa, fizika va keshlash. MIT 6.1800 (2026), 13-ma'ruza.", 'Хранить копии файлов на серверах рядом с пользователем: расстояние, физика и кэш. MIT 6.1800 (2026), лекция 13.', 'Keeping copies of files on servers near the users: distance, physics and caching. MIT 6.033 (2018), lecture 13.'),
   [("Masofa kechikishni qanday cheklashini hisoblash", 'Считать, как расстояние ограничивает задержку', 'Compute how distance limits latency'),
    ("CDN chekka serverining ishini tushuntirish", 'Объяснять работу пограничного сервера CDN', 'Explain what a CDN edge server does'),
    ("Asosiy serverdan olinadigan yukni hisoblash", 'Считать нагрузку, снятую с основного сервера', 'Compute the load taken off the origin'),
@@ -321,9 +324,9 @@ D8 = LESSON('d8', 2,
       hi=['net'], e=[['users', 'net', 'req', '≈ 200 000 km/s', 0], ['net', 'origin', 'req', '', 1]],
       v=dict(rtt=("≥ 47 ms", '≥ 47 мс', '≥ 47 ms')), short=("Fizika", 'Физика', 'Physics'), ch=[("Masofa — 47 ms dan kam emas", 'Расстояние — не меньше 47 мс', 'Distance costs at least 47 ms')]),
    ST(("Nusxani yaqinga qo'yish", 'Поставить копию рядом', 'Putting a copy nearby'),
-      ("MIT 6.033: bir nechta server sotib olib, ularni **foydalanuvchilarga yaqin** joylashtiramiz — bu **CDN**. Toshkentdagi chekka server fayllarning nusxasini saqlaydi.\n\nYo'l bir necha o'n km gacha qisqaradi, kechikish bir necha ms bo'ladi.",
-       'MIT 6.033: покупаем несколько серверов и ставим их **рядом с пользователями** — это **CDN**. Пограничный сервер в Ташкенте хранит копии файлов.\n\nПуть сокращается до десятков км, задержка — до нескольких мс.',
-       'MIT 6.033: buy several servers and place them **near the users**: a **CDN**. An edge server in Tashkent keeps copies of the files.\n\nThe path shrinks to tens of kilometres and the delay to a few milliseconds.'),
+      ("MIT 6.1800: bir nechta server sotib olib, ularni **foydalanuvchilarga yaqin** joylashtiramiz — bu **CDN**. Toshkentdagi chekka server fayllarning nusxasini saqlaydi.\n\nYo'l bir necha o'n km gacha qisqaradi, kechikish bir necha ms bo'ladi.",
+       'MIT 6.1800: покупаем несколько серверов и ставим их **рядом с пользователями** — это **CDN**. Пограничный сервер в Ташкенте хранит копии файлов.\n\nПуть сокращается до десятков км, задержка — до нескольких мс.',
+       'MIT 6.1800: buy several servers and place them **near the users**: a **CDN**. An edge server in Tashkent keeps copies of the files.\n\nThe path shrinks to tens of kilometres and the delay to a few milliseconds.'),
       show=['users', 'edge', 'net', 'origin'], hi=['edge'], e=[['users', 'edge', 'req', ("rasm.jpg", 'rasm.jpg', 'rasm.jpg'), 0]],
       short=("CDN", 'CDN', 'CDN'), ch=[("Toshkentda chekka server paydo bo'ldi", 'В Ташкенте появился пограничный сервер', 'An edge server appears in Tashkent')]),
    ST(("Birinchi so'rov: o'tkazish", 'Первый запрос: промах', 'The first request: a miss'),
@@ -341,9 +344,9 @@ D8 = LESSON('d8', 2,
       b=dict(edge=(("hit 95%", 'попадания 95%', 'hit 95%'), .95, 'ok'), origin=("5%", .05, 'ok')), v=dict(rtt=("≈ 5 ms", '≈ 5 мс', '≈ 5 ms'), off='95%'),
       short=("Hit", 'Попадание', 'Hit'), ch=[("Asosiy serverga 5% qoldi", 'На основной сервер осталось 5%', '5% left for the origin')]),
    ST(("Zaxira va chegaralar", 'Запас и ограничения', 'Spares and limits'),
-      ("Chekka serverlar ko'p: biri o'chsa, foydalanuvchi boshqasiga yuboriladi — MIT aytganidek, yagona nosozlik nuqtasi yo'q.\n\nLekin CDN asosan **o'zgarmas** fayllar (rasm, video, skript) uchun. Har kimga boshqacha sahifa (savatcha, xabarlar) baribir asosiy serverda yasaladi.",
-       'Пограничных серверов много: откажет один — пользователя направят на другой; как говорит MIT, единой точки отказа нет.\n\nНо CDN — в основном для **неизменных** файлов (картинки, видео, скрипты). Персональные страницы (корзина, сообщения) всё равно строит основной сервер.',
-       'There are many edge servers: if one fails, users are sent to another. As MIT notes, there is no single point of failure.\n\nBut a CDN is mainly for **unchanging** files (images, video, scripts). Personal pages (a basket, messages) are still built by the origin.'),
+      ("Chekka serverlar ko'p: biri o'chsa, foydalanuvchi boshqasiga yuboriladi — yagona nosozlik nuqtasi yo'q.\n\nLekin CDN asosan **o'zgarmas** fayllar (rasm, video, skript) uchun. Har kimga boshqacha sahifa (savatcha, xabarlar) baribir asosiy serverda yasaladi.",
+       'Пограничных серверов много: откажет один — пользователя направят на другой: единой точки отказа нет.\n\nНо CDN — в основном для **неизменных** файлов (картинки, видео, скрипты). Персональные страницы (корзина, сообщения) всё равно строит основной сервер.',
+       'There are many edge servers: if one fails, users are sent to another. So there is no single point of failure.\n\nBut a CDN is mainly for **unchanging** files (images, video, scripts). Personal pages (a basket, messages) are still built by the origin.'),
       show=['users', 'edge', 'edge2', 'net', 'origin'], fail=['edge'], hi=['edge2'], e=[['users', 'edge2', 'req', '', 0], ['edge2', 'users', 'res', '', 1], ['users', 'origin', 'req', ("savatcha", 'корзина', 'basket'), 2]],
       good=("YouTube kabi videoxizmatlar ham shu g'oyaga tayanadi: mashhur video tomoshabinga yaqin serverdan beriladi.", 'Видеосервисы вроде YouTube опираются на ту же идею: популярное видео отдаётся с сервера рядом со зрителем.', 'Video services such as YouTube rely on the same idea: a popular video is served from a server near the viewer.'),
       short=("Zaxira", 'Запас', 'Spares'), ch=[("Chekka o'chdi — boshqasi javob berdi", 'Край отказал — ответил другой', 'An edge failed; another answered')])],
@@ -364,7 +367,7 @@ D8 = LESSON('d8', 2,
          ("$1000 \\cdot 0{,}1 = 100$ GB.", '$1000 \\cdot 0{,}1 = 100$ ГБ.', '$1000 \\cdot 0{,}1 = 100$ GB.'), ("100 GB", '100 ГБ', '100 GB'), lambda: 1000 * Rational(1, 10) == 100)],
   quiz=[Q(("CDN nima qiladi?", 'Что делает CDN?', 'What does a CDN do?'),
           [("Fayl nusxalarini foydalanuvchiga yaqin saqlaydi", 'Хранит копии файлов рядом с пользователем', 'Keeps copies of files near the users'), ("Parollarni tekshiradi", 'Проверяет пароли', 'Checks passwords'), ("Bazani o'chiradi", 'Удаляет базу', 'Deletes the database')], 0,
-          ("MIT 6.033: serverlarni mijozlarga yaqin qo'yish kechikishni kamaytiradi.", 'MIT 6.033: серверы рядом с клиентами снижают задержку.', 'MIT 6.033: servers near clients cut the delay.')),
+          ("MIT 6.1800: serverlarni mijozlarga yaqin qo'yish kechikishni kamaytiradi.", 'MIT 6.1800: серверы рядом с клиентами снижают задержку.', 'MIT 6.1800: servers near clients cut the delay.')),
         Q(("Nega kuchliroq server masofa kechikishini kamaytirmaydi?", 'Почему мощный сервер не убирает задержку расстояния?', 'Why can a faster server not remove distance delay?'),
           [("Signal tezligi fizika bilan cheklangan", 'Скорость сигнала ограничена физикой', 'Signal speed is limited by physics'), ("Server juda qimmat", 'Сервер слишком дорог', 'The server is too expensive'), ("DNS sekin", 'DNS медленная', 'DNS is slow')], 0,
           ("Yorug'lik tolada ≈ 200 000 km/s dan tez yurmaydi.", 'Свет в волокне не быстрее ≈ 200 000 км/с.', 'Light in fibre goes no faster than ≈ 200,000 km/s.')),
@@ -376,4 +379,4 @@ D8 = LESSON('d8', 2,
   task=("Brauzerda F12 → Network ni ochib, katta saytning (masalan, yangiliklar sayti) rasmlariga qarang. Response Headers da `x-cache`, `cf-cache-status`, `age` kabi sarlavhalarni toping: fayl CDN keshidan keldimi (HIT) yoki yo'q (MISS)?\n\nSahifani yangilab, o'zgarishni yozing.",
         'Откройте F12 → Network и посмотрите на картинки крупного сайта (например, новостного). Найдите в Response Headers заголовки вроде `x-cache`, `cf-cache-status`, `age`: пришёл ли файл из кэша CDN (HIT) или нет (MISS)?\n\nОбновите страницу и запишите изменения.',
         'Open F12 → Network and look at a big site\'s images (a news site, say). In Response Headers find headers like `x-cache`, `cf-cache-status` or `age`: did the file come from the CDN cache (HIT) or not (MISS)?\n\nReload and note what changes.'),
-  src=[L033(13, 'Peer-to-peer networks and CDNs')])
+  src=[L1800(13, 'Application layer')])

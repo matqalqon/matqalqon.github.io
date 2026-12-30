@@ -4,11 +4,11 @@ Facts from MIT 6.830 Database Systems, Fall 2010 (MIT OpenCourseWare, CC BY-NC-S
 IMS's hierarchy repeats data and cannot hold a many-to-many link; Codd's relations, a high-level language, physical data
 independence), lecture 6 (access methods: heap file, sorted file, B+tree, clustered index; the cost table, disk numbers of
 10 ms per seek and 100 MB/s) and lecture 19 (BigTable: a sorted map of row, column family, column and time; single-row atomic
-updates; no joins; a log, a memtable and immutable SSTables, compaction); MIT 6.033 lecture 16 (a log makes writes small
+updates; no joins; a log, a memtable and immutable SSTables, compaction); MIT 6.1800 (Spring 2026) lecture 17 (a log makes writes small
 appends). Numbers marked "example" are made up for the exercise."""
 from sympy import Rational, ceiling, log
 from content.it.base import N, ST, FX, EX, Q, C, MC, LESSON
-from content.it.sd1 import BLUE, YEL, GRN, LIL, TEAL, GREY, CORAL, PINK, L033
+from content.it.sd1 import BLUE, YEL, GRN, LIL, TEAL, GREY, CORAL, PINK, L1800
 
 COURSE = 'https://ocw.mit.edu/courses/6-830-database-systems-fall-2010/'
 
@@ -189,10 +189,10 @@ D10 = LESSON('d10', 2,
         'In SQLite (Python `sqlite3`) build a table of 1,000,000 rows (name, phone). Time `SELECT … WHERE phone = ?`.\n\nThen add an index on phone with `CREATE INDEX` and time it again. Note what `EXPLAIN QUERY PLAN` says.'),
   src=[L830(6, 'Access methods: B+trees and hashing')])
 
-# ---------------------------------------------------------------- d11: storage engines (6.830 lectures 6 and 19; 6.033 lecture 16)
+# ---------------------------------------------------------------- d11: storage engines (6.830 lectures 6 and 19; 6.1800 2026 lecture 17)
 D11 = LESSON('d11', 3,
   ("Saqlash mexanizmlari", 'Движки хранения', 'Storage engines'),
-  ("Ma'lumot diskka qanday yoziladi: joyida yangilash (B+ daraxt) yoki jurnal, xotira jadvali va o'zgarmas fayllar (BigTable). MIT 6.830 va 6.033.", 'Как данные пишутся на диск: обновление на месте (B+дерево) или журнал, таблица в памяти и неизменяемые файлы (BigTable). MIT 6.830 и 6.033.', 'How data reaches the disk: updating in place (a B+tree) or a log, an in-memory table and immutable files (BigTable). MIT 6.830 and 6.033.'),
+  ("Ma'lumot diskka qanday yoziladi: joyida yangilash (B+ daraxt) yoki jurnal, xotira jadvali va o'zgarmas fayllar (BigTable). MIT 6.830 va 6.1800.", 'Как данные пишутся на диск: обновление на месте (B+дерево) или журнал, таблица в памяти и неизменяемые файлы (BigTable). MIT 6.830 и 6.1800.', 'How data reaches the disk: updating in place (a B+tree) or a log, an in-memory table and immutable files (BigTable). MIT 6.830 and 6.1800.'),
   [("Tasodifiy va ketma-ket yozishni solishtirish", 'Сравнивать случайную и последовательную запись', 'Compare random and sequential writes'),
    ("Jurnal nima uchun tez ekanini aytish", 'Объяснять, почему журнал быстр', 'Say why a log is fast'),
    ("Xotira jadvali va SSTable yo'lini kuzatish", 'Прослеживать путь через memtable и SSTable', 'Follow a write through the memtable and SSTables'),
@@ -200,7 +200,7 @@ D11 = LESSON('d11', 3,
   dict(
     app=N('hex', (-6.5, 0), ("Ilova", 'Приложение', 'App'), ("Sekundiga minglab yozuv yuboradi (masalan, kliklar).", 'Шлёт тысячи записей в секунду (например, клики).', 'Sends thousands of writes a second (clicks, say).'), ("Yozish tez bo'lishi kerak.", 'Запись должна быть быстрой.', 'Writes must be fast.'), c=BLUE, ic='code', tag='APP'),
     tree=N('box', (-2, -3.6), ("B+ daraxt (joyida)", 'B+дерево (на месте)', 'B+tree (in place)'), ("Har yozuv o'z sahifasini topib, uni o'zgartiradi.", 'Каждая запись находит свою страницу и меняет её.', 'Each write finds its page and changes it.'), ("Sahifalar diskning turli joyida.", 'Страницы в разных местах диска.', 'The pages are all over the disk.'), c=GREY, ic='doc', h=.5),
-    log=N('mem', (-1.6, 1.6), ("Jurnal (log)", 'Журнал (log)', 'Log'), ("Faqat oxiriga qo'shiladi.", 'Только дописывается в конец.', 'Only ever appended to.'), ("MIT 6.033: yozish — kichik qo'shimcha.", 'MIT 6.033: запись — маленькое дописывание.', 'MIT 6.033: a write is a small append.'), rows=4, cw=3, c=YEL),
+    log=N('mem', (-1.6, 1.6), ("Jurnal (log)", 'Журнал (log)', 'Log'), ("Faqat oxiriga qo'shiladi.", 'Только дописывается в конец.', 'Only ever appended to.'), ("MIT 6.1800: yozish — kichik qo'shimcha.", 'MIT 6.1800: запись — маленькое дописывание.', 'MIT 6.1800: a write is a small append.'), rows=4, cw=3, c=YEL),
     mt=N('mem', (2.4, 1.6), ("Xotira jadvali (memtable)", 'Таблица в памяти (memtable)', 'Memtable'), ("So'nggi yozuvlar, kalit tartibida, operativ xotirada.", 'Последние записи по порядку ключей, в памяти.', 'Recent writes, sorted by key, in memory.'), ("Tez o'qiladi va tez yoziladi.", 'Быстро читается и пишется.', 'Fast to read and write.'), rows=4, cw=3, c=GRN),
     ss1=N('mem', (6.2, -2.4), ("SSTable 1", 'SSTable 1', 'SSTable 1'), ("Diskdagi o'zgarmas, tartiblangan fayl; oxirida indeksi bor.", 'Неизменяемый сортированный файл на диске; индекс в конце.', 'An immutable sorted file on disk, with its index at the end.'), ("Bir marta yoziladi, keyin faqat o'qiladi.", 'Пишется один раз, потом только читается.', 'Written once, then only read.'), rows=4, cw=2.8, c=LIL),
     ss2=N('mem', (6.2, 2.6), ("SSTable 2", 'SSTable 2', 'SSTable 2'), ("Yangiroq fayl.", 'Более новый файл.', 'A newer file.'), ("Eski kalitning yangi qiymati shu yerda bo'lishi mumkin.", 'Здесь может быть новое значение старого ключа.', 'May hold a newer value of an old key.'), rows=3, cw=2.8, c=LIL),
@@ -212,9 +212,9 @@ D11 = LESSON('d11', 3,
       show=['app', 'tree', 'disk'], hi=['tree', 'disk'], e=[['tree', 'disk', 'dat', ("sakrash 10 ms", 'прыжок 10 мс', 'seek 10 ms'), 0]],
       b=dict(disk=("100%", 1, 'bad')), v=dict(w='100/s'), short=("Joyida", 'На месте', 'In place'), ch=[("~100 yozish/s", '~100 записей/с', '~100 writes/s')]),
    ST(("Avval jurnalga", 'Сначала в журнал', 'The log first'),
-      ("Boshqa yo'l (BigTable): har yozuvni avval **jurnal oxiriga** qo'shamiz. Disk sakramaydi, ketma-ket yozadi — MIT: 100 MB/s.\n\nJurnal yozuvni yo'qotmaslik uchun: kompyuter o'chsa, undan qayta tiklanadi (MIT 6.033, 16-ma'ruza).",
-       'Другой путь (BigTable): каждую запись сначала **дописываем в конец журнала**. Диск не прыгает, пишет подряд — MIT: 100 МБ/с.\n\nЖурнал — чтобы не потерять запись: при сбое по нему восстанавливаются (MIT 6.033, лекция 16).',
-       'Another way (BigTable): first **append** each write to the end of a log. The disk does not jump; it writes in sequence at 100 MB/s (MIT).\n\nThe log keeps writes safe: after a crash the data is rebuilt from it (MIT 6.033, lecture 16).'),
+      ("Boshqa yo'l (BigTable): har yozuvni avval **jurnal oxiriga** qo'shamiz. Disk sakramaydi, ketma-ket yozadi — MIT: 100 MB/s.\n\nJurnal yozuvni yo'qotmaslik uchun: kompyuter o'chsa, undan qayta tiklanadi (MIT 6.1800, 17-ma'ruza).",
+       'Другой путь (BigTable): каждую запись сначала **дописываем в конец журнала**. Диск не прыгает, пишет подряд — MIT: 100 МБ/с.\n\nЖурнал — чтобы не потерять запись: при сбое по нему восстанавливаются (MIT 6.1800, лекция 17).',
+       'Another way (BigTable): first **append** each write to the end of a log. The disk does not jump; it writes in sequence at 100 MB/s (MIT).\n\nThe log keeps writes safe: after a crash the data is rebuilt from it (MIT 6.1800, lecture 17).'),
       show=['app', 'log', 'mt', 'disk'], hi=['log'], e=[['app', 'log', 'dat', ("qo'shish", 'дописать', 'append'), 0], ['log', 'disk', 'dat', ("ketma-ket", 'подряд', 'in sequence'), 1]],
       m=dict(log=[MC("k=731 · 5", None, '1'), MC("k=12 · 9", None, '2'), MC("k=455 · 1", None, '3'), MC("k=731 · 6", 'new', '4', ("Eski qiymatning ustiga emas — oxiriga.", 'Не поверх старого — в конец.', 'Not over the old value: at the end.'))]),
       b=dict(disk=("10%", .1, 'ok')), v=dict(w='~10 000/s'), short=("Jurnal", 'Журнал', 'Log'), ch=[("Yozish ketma-ket", 'Запись подряд', 'Writes are sequential')]),
@@ -275,4 +275,4 @@ D11 = LESSON('d11', 3,
   task=("Python da kichik «LSM» yozing: `put(k, v)` qiymatni lug'atga (memtable) qo'shadi; 4 ta yozuvdan keyin u tartiblangan ro'yxat (SSTable) bo'lib saqlanadi. `get(k)` avval memtable ga, keyin yangidan eskiga SSTable larga qaraydi.\n\nIkki SSTable ni birlashtiruvchi `compact()` ni ham yozing.",
         'Напишите на Python маленький «LSM»: `put(k, v)` кладёт значение в словарь (memtable); после 4 записей он сохраняется сортированным списком (SSTable). `get(k)` смотрит в memtable, затем в SSTable от новой к старой.\n\nНапишите и `compact()`, сливающий две SSTable.',
         'Write a tiny "LSM" in Python: `put(k, v)` puts a value in a dict (the memtable); after 4 writes it is saved as a sorted list (an SSTable). `get(k)` looks in the memtable, then in the SSTables from newest to oldest.\n\nAlso write `compact()`, which merges two SSTables.'),
-  src=[L830(19, 'NoSQL: BigTable'), L830(6, 'Access methods'), L033(16, 'Logging')])
+  src=[L830(19, 'NoSQL: BigTable'), L830(6, 'Access methods'), L1800(17, 'Logging')])
