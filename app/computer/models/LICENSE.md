@@ -2,7 +2,7 @@
 
 Every file here is `window.MQPC["<name>"] = "<base64 GLB>"`, loaded by `app/computer/pc.js` (`model()`); the build copies the folder to `dist/pc/m/`.
 The models come from Sketchfab under **Creative Commons Attribution 4.0** (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
-They were compressed (gltfpack, smaller textures); in the page they are drawn in flat toon colours with outlines,
+They were compressed (gltfpack, smaller textures; gpu.js also simplified to about a third of its triangles, `gltfpack -si 0.35`, 2026-12-31, so the page stays smooth); in the page they are drawn in flat toon colours with outlines,
 some built-in parts of the motherboard model are hidden (its own CPU, RAM and M.2 drive) and the lever and plate of the socket move. Nothing else was changed.
 
 | File | Model | Author | Source |
