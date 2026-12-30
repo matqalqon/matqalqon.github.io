@@ -81,7 +81,7 @@ function toon(root, tints = {}) { root.traverse(o => { if (o.isMesh && !o.userDa
 const SC = new THREE.Scene(); SC.background = new THREE.Color('#f4f4f1');
 SC.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), 0.04).texture; SC.environmentIntensity = 1.05;
 const CAM = new THREE.PerspectiveCamera(17, 1, 4, 4000);   // a long lens: the near-isometric look of the owner's reference
-const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 640;
+const CT = new OrbitControls(CAM, R.domElement); CT.enableDamping = true; CT.dampingFactor = .09; CT.minDistance = 30; CT.maxDistance = 480;
 CT.maxPolarAngle = Math.PI * .56; CT.enablePan = true; CT.screenSpacePanning = true; CT.zoomToCursor = true; if (window.MQ360) MQ360(CT, { sides: true });   // look from below the floor line, zoom where the pointer is (owner, 2026-12-25)
 const CX = -46;                                             // the case stands well away from the mat (owner, 2026-12-25: "too close to the motherboard")
 const HOME = { pos: V(150, 230, 380), tgt: V(4, 8, 14) };
@@ -1108,9 +1108,23 @@ function focusPart(p) {
 }
 // move the view without the mouse (owner, 2026-12-26: "moving around is very hard: let me use the arrow keys, and on the phone
 // too", then "it should move smoothly until the user stops pressing, and not under the surface"): app/web/nav3d.js, the desk is the floor
-const NAV = window.MQNAV ? MQNAV.add(CT, { floor: 0, keys: 'always', pad: false, onmove: () => need() }) : null;
+// the view stays on the desk around the case and the mat (owner, 2026-12-31: "i am going inside and down and above out of script
+// and borders"): the point looked at stays in this box, the camera above the desk
+const DESK = { min: { x: CX - 45, y: 0, z: -40 }, max: { x: 75, y: 60, z: 40 } };
+const NAV = window.MQNAV ? MQNAV.add(CT, { floor: 0, keys: 'always', pad: false, box: () => DESK, onmove: () => need() }) : null;
+// Repair: the place the fault needs, when the pointer is on it or within 36 px of it on the screen (owner, 2026-12-31: "I tried to do
+// everything here, but nothing is working": the PSU's small switch sat inside the box of the PSU screws, which took the click)
+function fixNear(cx, cy, zs) {
+  const want = RP.rem.filter(a => a.startsWith('click:')).map(a => a.slice(6)); const hit = zs.find(z => want.includes(z)); if (hit) return hit;
+  const r = R.domElement.getBoundingClientRect();
+  for (const z of want) { const Z = W.zones[z]; if (!Z || !shown(Z.box.parent)) continue; const p = zw(z).project(CAM);
+    if (p.z < 1 && Math.hypot(r.left + (p.x + 1) / 2 * r.width - cx, r.top + (1 - p.y) / 2 * r.height - cy) < 36) return z; }
+  return null;
+}
 function tryClick(cx, cy) {
-  const zs = zoneHits(cx, cy, null); if (!zs.length) return false; const z = zs[0];
+  let zs = zoneHits(cx, cy, null);
+  if (S.mode === 'fix' && !RP.ok) { const n = fixNear(cx, cy, zs); if (n) zs = [n]; }
+  if (!zs.length) return false; const z = zs[0];
   if (S.mode === 'learn') { if (lessonTry('click:' + z)) return true; toast(U('notnow') + (S.hints ? ' — ' + hintText() : ''), true); return true; }
   if (S.mode === 'test') { clickZone(z); renderParts(); return true; }
   if (S.mode === 'fix') { if (z === 'power') { S.log.length = 0; post(true); return true; } return fixTry('click:' + z); }
@@ -1316,8 +1330,9 @@ function renderSteps() {
   el.innerHTML = PC.faults.map((f, i) => { const on = i === RP.i, ok = RP.fixed.has(f.id);
     let body = '';
     if (on) body = `<div class="bd"><div class="k">${esc(U('fx_sym'))}</div><p>${esc(tx(f.sym))}</p>`
-      + (RP.ok ? `<div class="k">✅ ${esc(U('fx_ok'))}</div><p>${esc(tx(f.why))}</p>` : RP.hint ? `<div class="k">💡 ${esc(U('fx_hint'))}</div><p>${esc(tx(f.hint))}</p>` : '')
-      + `<div class="row">${RP.ok ? '' : `<button class="sec" data-fxh="1"${RP.hint ? ' disabled' : ''}>💡 ${esc(U('fx_hint'))}</button><button class="sec" data-fxp="1">⏻ ${esc(U('fx_retry'))}</button>`}`
+      + (RP.ok ? `<div class="k">✅ ${esc(U('fx_ok'))}</div><p>${esc(tx(f.why))}</p>` : (RP.hint ? `<div class="k fxk">💡 ${esc(U('fx_hint'))}</div><p class="fxh">${esc(tx(f.hint))}</p>` : '')
+        + (RP.how ? `<div class="k fxk">🛠 ${esc(U('fx_how'))}</div><ol class="fxs">${f.fix.map(t => `<li>${esc(tx(t))}</li>`).join('')}</ol>` : ''))
+      + `<div class="row">${RP.ok ? '' : !RP.hint ? `<button class="sec" data-fxh="1">💡 ${esc(U('fx_hint'))}</button>` : `<button class="sec" data-fxs="1"${RP.how ? ' disabled' : ''}>🛠 ${esc(U('fx_how'))}</button>`}${RP.ok ? '' : `<button class="sec" data-fxp="1">⏻ ${esc(U('fx_retry'))}</button>`}`
       + `<button data-fxn="1"${i < n - 1 || !RP.ok ? '' : ' disabled'}>${esc(U('fx_next'))} ›</button></div></div>`;
     return `<div class="si${on ? ' on' : ''}${ok ? ' ok' : ''}" data-fx="${i}"><button class="hd"><em>${String(i + 1).padStart(2, '0')}</em><span class="i">${ok ? f.ic : '🔧'}</span><b>${esc(U('fx_case'))} ${i + 1}</b><span class="st">${ok ? '✓' : ''}</span></button>${body}</div>`; }).join('');
   ft.innerHTML = esc(RP.fixed.size === n ? '🏆 ' + U('fx_all') : U('fx_intro'));
@@ -1326,7 +1341,8 @@ $('slist').addEventListener('click', e => {
   const b = e.target;
   if (b.closest('[data-show]')) return SHOW ? stopShow() : startShow();
   if (S.mode === 'fix') {
-    if (b.closest('[data-fxh]')) { RP.hint = true; return renderSteps(); }
+    if (b.closest('[data-fxh]')) { RP.hint = true; fixPoint(); return renderSteps(); }
+    if (b.closest('[data-fxs]')) { RP.how = true; fixPoint(); return renderSteps(); }
     if (b.closest('[data-fxp]')) { S.log.length = 0; post(true); return; }
     if (b.closest('[data-fxn]')) return fixOpen((RP.i + 1) % PC.faults.length);
     const h = b.closest('.si .hd'); if (h) { const i = +h.parentElement.dataset.fx; if (i !== RP.i) fixOpen(i); }
@@ -1434,12 +1450,16 @@ const RP = { i: 0, rem: [], fixed: new Set(), ok: false, hint: false };
 try { const d = JSON.parse(localStorage.getItem('matqalqon-pcfix') || '{}'); if (Array.isArray(d.fixed)) RP.fixed = new Set(d.fixed); if (d.i > 0 && d.i < PC.faults.length) RP.i = d.i; } catch (e) {}
 const fxSave = () => { try { localStorage.setItem('matqalqon-pcfix', JSON.stringify({ fixed: [...RP.fixed], i: RP.i })); } catch (e) {} };
 function fixWorld() {
-  const F = PC.faults[RP.i]; resetWorld(); RP.rem = F.acts.slice(); RP.ok = false; RP.hint = false;
+  const F = PC.faults[RP.i]; resetWorld(); RP.rem = F.acts.slice(); RP.ok = false; RP.hint = false; RP.how = false;
   const skip = F.acts.concat(['place:glass@side', 'click:power']);
   allActs().forEach(a => { const k = skip.indexOf(a); if (k >= 0) skip.splice(k, 1); else act(a, true); });
   S.log.length = 0; S.tab = 'log'; S.sel = 'mb'; renderAll(); fly(W.parts.case, 96, true);
   setTimeout(() => { if (S.mode === 'fix' && !RP.ok) post(true); }, 500);
 }
+// a hint shows the place in the scene too: the view flies to it (the case see-through when it is inside) and it pulses, with the arrow
+function fixZone() { const a = RP.rem[0]; return a ? a.split(':')[1].split('@').pop() : null; }
+function fixPoint() { const z = fixZone(); if (!z || !W.zones[z]) return; const bx = W.zones[z].box;
+  if (bx.parent !== CASE && !S.xray && !['psusw', 'inlet', 'power'].includes(z)) setXray(true); fly(bx, z === 'psusw' ? 40 : 30); need(); }
 function fixOpen(i) { RP.i = i; fxSave(); fixWorld(); }
 function fixTry(a) {
   if (RP.ok) { toast(U('fx_done')); return true; }
@@ -1516,7 +1536,7 @@ function loop(now) {
   if (W.anim.length) { for (const a of W.anim.slice()) { const t = clamp((now - a.t0) / a.dur, 0, 1); a.fn(t); if (t >= 1) { W.anim.splice(W.anim.indexOf(a), 1); a.done && a.done(); } } need(); }
   CT.update();
   // the lesson target pulses (when hints are on); while dragging, the place under the pointer
-  const a = S.mode === 'learn' && S.hints ? curAct() : null, z = DZ || (a && a !== 'look' ? a.split(':')[1].split('@').pop() : null), k = .5 + .5 * Math.sin(now / 260);
+  const a = S.mode === 'learn' && S.hints ? curAct() : null, z = DZ || (a && a !== 'look' ? a.split(':')[1].split('@').pop() : null) || (S.mode === 'fix' && RP.hint && !RP.ok ? fixZone() : null), k = .5 + .5 * Math.sin(now / 260);
   if (z || ARROW.visible) {
     for (const [id, Z] of Object.entries(W.zones)) { const on = id === z; Z.box.material.opacity = on && !Z.flat ? .12 + .14 * k : 0; Z.edges.material.opacity = on ? .55 + .45 * k : 0; }
     ARROW.visible = !!z && shown(W.zones[z].box.parent); if (ARROW.visible) { const p = zw(z); ARROW.position.copy(p).add(V(0, 5 + 1.2 * k, 0)); } dirty = true; }   // a pulse: no shadow redraw

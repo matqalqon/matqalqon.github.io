@@ -259,7 +259,13 @@ const SUBJ = { get v() { try { const v = localStorage.getItem('matqalqon-subj');
 function renderHome() {
   const t = TOPICS[cur], chs = [...new Set(TOPICS.map(x => x.ch))], seen = B.S.seen || {}, nSeen = TOPICS.filter(x => seen[x.id]).length;
   let A = null; try { A = ACC; } catch (e) {}   // account.js (website accounts) may not have started yet
-  const acc = A && A.sb && A.ready, user = acc && A.user, cls = user && A.cls;
+  let acc = A && A.sb && A.ready, user = acc && A.user, cls = user && A.cls, snapCls = null;
+  // the account tiles as they were last time (owner, 2026-12-31: "after reloading … that container is becoming smaller, remove that
+  // kind of reloading and changing sizes"): until the account has loaded, the page draws the tiles it had, so nothing changes size
+  const HK = 'matqalqon-home-acc';
+  if (acc) { try { localStorage.setItem(HK, JSON.stringify({ user: !!user, cls: cls ? { name: cls.name, code: cls.code, frozen: !!cls.frozen, t: (A.mem.find(m => m.class_id === cls.id) || {}).role === 'teacher' } : null })); } catch (e) {} }
+  else if (!A || (A.sb && !A.ready)) { let sn = null; try { sn = JSON.parse(localStorage.getItem(HK) || 'null'); } catch (e) {}
+    if (sn) { acc = true; user = sn.user; snapCls = sn.cls; } }
   if (homeCh === null) homeCh = t.ch;
   // the subject icons: 3D renders of the project's own models (app/subject_icons.js, made by tools/icon/subjects.py); the emoji
   // stays where the icons are not bundled
@@ -284,7 +290,8 @@ function renderHome() {
   // tile texts: class names come from users, so textContent
   const put = (id, h, p) => { const el = $(id); if (!el) return; el.querySelector('.tx b').textContent = h; el.querySelector('.tx small').textContent = p; };
   if (acc) {
-    if (cls) put('homeK', ht('cls') + ': ' + cls.name, (A.mem.find(m => m.class_id === cls.id) || {}).role === 'teacher' ? ht('tP')(cls.code) + (cls.frozen ? ' · ❄ ' + ht('frz') : '') : ht('sP'));
+    if (snapCls && !cls) put('homeK', ht('cls') + ': ' + snapCls.name, snapCls.t ? ht('tP')(snapCls.code) + (snapCls.frozen ? ' · ❄ ' + ht('frz') : '') : ht('sP'));
+    else if (cls) put('homeK', ht('cls') + ': ' + cls.name, (A.mem.find(m => m.class_id === cls.id) || {}).role === 'teacher' ? ht('tP')(cls.code) + (cls.frozen ? ' · ❄ ' + ht('frz') : '') : ht('sP'));
     else put('homeK', ht('noCls'), ht('noClsP') + ', ' + ht('mkP'));
     put('homeP2', user ? ht('panel') : ht('signIn'), user ? ht('panelP') : ht('signInP'));
   }

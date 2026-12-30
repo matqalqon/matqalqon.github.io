@@ -232,7 +232,14 @@ async def main():
         check('class: joined with the typed code', len(mem) == 1 and mem[0]['role'] == 'student' and m['profiles'][1]['active_class'] == 'c1' and not await q.is_visible('#joinD'), str(mem))
         await q.click('.brand>svg'); await q.wait_for_timeout(300)
         check('home: the class tile names the class', 'Group 101' in await q.inner_text('#homeK') and 'Panel' in await q.inner_text('#homeP2'), await q.inner_text('#homeK'))
-        await q.screenshot(path=ROOT + '/.shots/home-student.png'); await q.click('#homeX')
+        await q.screenshot(path=ROOT + '/.shots/home-student.png')
+        # a reload draws the same tiles at once (owner, 2026-12-31: the green tile was wide, then shrank once the account had loaded)
+        await q.goto(BASE + 'index.html#home'); ws = []
+        for _ in range(30):
+            ws.append(await q.evaluate("(()=>{const e=document.getElementById('homeC'); return e && e.offsetParent ? e.offsetWidth : null})()")); await q.wait_for_timeout(60)
+        seen = [w for w in ws if w]
+        check('home: a reload does not change the tile sizes', len(seen) > 5 and len(set(seen)) == 1 and q.url.endswith('#home'), str(ws))
+        await q.click('#homeX')
         check('class: student sees the class locks', await q.locator('.ti.locked').count() == 28, str(await q.locator('.ti.locked').count()))
         await q.click('#meB'); await q.click('#keyB'); await q.wait_for_timeout(400)
         check('class: student cannot use teacher mode', not await q.evaluate("document.body.classList.contains('teacher')"))
