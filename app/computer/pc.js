@@ -388,7 +388,10 @@ async function build() {
   gpu.traverse(m => { if (m.isMesh && /^Fan/.test(m.name)) W.fans.push(pivotOf(m)); });
   P.ram.forEach(r => r.traverse(m => { if (m.isMesh && m.material.name === 'Material.005') { m.material = m.material.clone(); W.rgb.push(m.material); } }));
   for (const k of ['ssd', 'psu']) mergeStatic(P[k], () => false);
-  psu.traverse(m => { if (m.isMesh && /rocker_paddle/.test(m.material.name)) ROCKER = m; }); if (ROCKER) ROCKER = pivotOf(ROCKER, 'x');
+  // the rocker switch (owner, 2026-12-31: "how it is getting solved, i genuinely dont understand"): it is found in the merged power
+  // supply (looking in the model before it was merged found nothing, so the switch never moved and its click box sat at the
+  // supply's middle, under the grille); its I and O sit one above the other, so it rocks about the across axis
+  P.psu.traverse(m => { if (m.isMesh && /rocker_paddle/.test(m.material.name)) ROCKER = m; }); if (ROCKER) ROCKER = pivotOf(ROCKER, 'z');
   for (const [k, o] of Object.entries(P)) for (const x of [].concat(o)) { if (x.userData.pid == null) x.userData.pid = k; x.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } }); }
 
   // the real look: the PCB solder-mask green as in the owner's video (2026-12-29), metals brushed
@@ -420,19 +423,24 @@ async function build() {
   zone('m2', { parent: BOARD, pos: bl(117, 159.5, 9), size: [8.4, 2.6, 1], accepts: ['ssd'], need: () => ST.m2out, at: bl(157, 159.5, 7) });
   zone('pcie1', { parent: BOARD, pos: bl(95.5, 178.5, 10), size: [8.8, 1.3, 1.4], accepts: ['gpu'], need: () => inCase(), at: bl(12, 178.5, 8) });
   zone('pcie2', { parent: BOARD, pos: bl(95.5, 237.5, 10), size: [8.8, 1.3, 1.4], accepts: ['gpu'], need: () => inCase(), at: bl(12, 237.5, 8) });
-  zone('atx24', { parent: BOARD, pos: bl(237.5, 102, 12), size: [1.3, 5.3, 1.6], accepts: ['c24'], need: () => has('psu') && inCase(), at: bl(237.5, 102, 12) });
-  zone('eps', { parent: BOARD, pos: bl(65.5, 10, 12), size: [2, 1.1, 1.4], accepts: ['c8'], need: () => has('psu') && inCase(), at: bl(65.5, 10, 12) });
+  // where each plug goes: the socket as the board model has it (board cm: x0, y0, x1, y1, the height of its top), read from
+  // the model's own meshes (owner, 2026-12-31: "fix all cables and they should fit to what they are connecting"; the plugs
+  // used to end beside their sockets); the video card's 12V-2x6 socket is drawn on its top edge (the model has none)
+  for (const [k, sk] of Object.entries(SOCK)) { if (k === 'cg') continue; const s = sk; const pos = V((s[0] + s[2]) / 2, (s[1] + s[3]) / 2, s[4] / 2 + .3); SOCKPOS[k] = pos; }
+  zone('atx24', { parent: BOARD, pos: SOCKPOS.c24, size: SOCKSZ('c24'), accepts: ['c24'], need: () => has('psu') && inCase(), at: SOCKPOS.c24 });
+  zone('eps', { parent: BOARD, pos: SOCKPOS.c8, size: SOCKSZ('c8'), accepts: ['c8'], need: () => has('psu') && inCase(), at: SOCKPOS.c8 });
   zone('fanhdr', { parent: BOARD, pos: bl(177, 19.5, 6), size: [1.4, .9, 1], accepts: ['cfan'], need: () => has('cool'), at: bl(177, 19.5, 6) });
-  zone('fpanel', { parent: BOARD, pos: bl(205, 292, 6), size: [2.6, 1.2, 1], accepts: ['cfp'], need: () => inCase(), at: bl(205, 292, 6) });
-  zone('usb3', { parent: BOARD, pos: bl(238, 182, 6), size: [1.2, 2.6, 1], accepts: ['cusb'], need: () => inCase(), at: bl(238, 182, 6) });
-  zone('usbc', { parent: BOARD, pos: bl(238, 150, 6), size: [1.2, 1.6, 1], accepts: ['cusbc'], need: () => inCase(), at: bl(238, 150, 6) });
-  zone('hdaudio', { parent: BOARD, pos: bl(45, 293, 6), size: [2, 1.2, 1], accepts: ['caud'], need: () => inCase(), at: bl(45, 293, 6) });
-  zone('sysfan', { parent: BOARD, pos: bl(160, 293, 6), size: [1.4, 1.2, 1], accepts: ['csys'], need: () => inCase(), at: bl(160, 293, 6) });
+  zone('fpanel', { parent: BOARD, pos: SOCKPOS.cfp, size: SOCKSZ('cfp'), accepts: ['cfp'], need: () => inCase(), at: SOCKPOS.cfp });
+  zone('usb3', { parent: BOARD, pos: SOCKPOS.cusb, size: SOCKSZ('cusb'), accepts: ['cusb'], need: () => inCase(), at: SOCKPOS.cusb });
+  zone('usbc', { parent: BOARD, pos: SOCKPOS.cusbc, size: SOCKSZ('cusbc'), accepts: ['cusbc'], need: () => inCase(), at: SOCKPOS.cusbc });
+  zone('hdaudio', { parent: BOARD, pos: SOCKPOS.caud, size: SOCKSZ('caud'), accepts: ['caud'], need: () => inCase(), at: SOCKPOS.caud });
+  zone('sysfan', { parent: BOARD, pos: SOCKPOS.csys, size: SOCKSZ('csys'), accepts: ['csys'], need: () => inCase(), at: SOCKPOS.csys });
   zone('tray', { parent: CASE, pos: V(-7.5, 25.8, -9.6), size: [24, 29.5, .6], accepts: ['stand'], need: () => !inCase() && !has('glass') });
   zone('case', { parent: CASE, pos: V(-7.5, 25.8, -7.8), size: [24.5, 30, 1.4], accepts: ['mb'], need: () => !has('glass') });
   zone('bay', { parent: CASE, pos: V(-13.4, 6.3, PZ), size: [14.4, 8.8, 15.2], accepts: ['psu'], need: () => !has('glass'), at: V(-20.5, 2.0, PZ) });
   zone('side', { parent: CASE, pos: V(-.15, 22.6, 9.9), size: [41.5, 42.5, .5], accepts: ['glass'], need: () => !has('glass'), flat: true });   // flat: lit by its outline only, a fill would look like glass
-  zone('gpupwr', { parent: P.gpu, pos: V(15, 0, 14.6), size: [2.4, 1.6, 1.2], accepts: ['cg'], need: () => has('gpu') && has('psu') && inCase() });
+  { const g = new THREE.Mesh(new RoundedBoxGeometry(1.9, .72, .6, 2, .08), toonC('#15171c')); g.position.set(15, 0, 13.55); P.gpu.add(g); }   // the 12V-2x6 socket
+  zone('gpupwr', { parent: P.gpu, pos: V(15, 0, 14.1), size: [2.5, 1.3, 1.4], accepts: ['cg'], need: () => has('gpu') && has('psu') && inCase() });
   zone('inlet', { parent: P.psu, pos: V(0, 0, 0), size: [2.6, 2.4, 1.4], accepts: ['ac'], need: () => has('psu') });
   zone('lever', { parent: BOARD, pos: bl(164, 90, 6), size: [1.4, 7, 1.4], click: true, need: () => !has('mount') });
   zone('m2screw', { parent: BOARD, pos: bl(161, 159.5, 6.5), size: [1.2, 1.2, 1.2], click: true });
@@ -578,7 +586,7 @@ function coverOff(k, quick) {
   tween(700, t => { c.position.set(p0.x - 14 * t, p0.y + 6 * Math.sin(Math.PI * t), p0.z + 10 * t); c.rotation.y = 2 * t; }, () => c.visible = false);
   log('[..] ' + U('cover') + ' ' + (k + 1), 'mu');
 }
-function setSwitch(on) { ST.psusw = on; if (ROCKER) ROCKER.rotation.x = on ? .25 : 0; log((on ? '[OK] ' : '[..] ') + U('psusw') + ': ' + (on ? 'I' : 'O'), on ? 'ok' : 'mu'); need(); }
+function setSwitch(on) { ST.psusw = on; if (ROCKER) ROCKER.rotation.z = on ? -.2 : .2; log((on ? '[OK] ' : '[..] ') + U('psusw') + ': ' + (on ? 'I' : 'O'), on ? 'ok' : 'mu'); need(); }
 function m2Screw(quick) {
   const s = W.marks.m2, out = !ST.m2out; ST.m2out = out; if (!out) ST.m2fixed = has('ssd');
   const z0 = s.position.z, z1 = out ? bl(0, 0, 14).z : bl(0, 0, has('ssd') ? 7.6 : 5.6).z, x0 = s.position.x, x1 = bl(out ? 168 : 161, 0, 0).x;
@@ -599,6 +607,17 @@ function tidyUp(quick) {
 // cables: tubes along a path from the power supply (or the case front, the cooler fan, the wall) to the socket; most run behind the
 // board wall (z = -11.4) and come forward through a grommet next to their socket, as in a real build
 const CAB = {};
+// the sockets, by cable (board cm: x0, y0, x1, y1, top; 'cg' is in the video card's frame)
+const SOCK = { c24: [23.28, -12.75, 24.18, -7.68, 1.86], c8: [5.72, -1.4, 7.43, -.57, 1.79], cusbc: [23.31, -14.44, 23.89, -13.17, 1.5],
+  cusb: [23.42, -21.27, 24.36, -18.98, .87], caud: [6.82, -29.52, 8.78, -28.73, .93], cfp: [19.2, -29.43, 20.68, -28.64, 1.03],
+  csys: [15.15, -29.28, 17.34, -28.64, .69], cfan: [17.25, -2.18, 18.16, -1.67, 1.02], cg: [14.05, -.36, 15.95, .36, 13.85] };
+const SOCKPOS = {}, SOCKSZ = k => { const s = SOCK[k]; return [s[2] - s[0] + .5, s[3] - s[1] + .5, s[4] + .8]; };
+// the plug on socket k: its frame, centre, size, and the point where the cable leaves its back (with the way out)
+function plugOf(k, local) { const s = SOCK[k], F = k === 'cg' ? W.parts.gpu : BOARD, big = ['c24', 'c8', 'cg'].includes(k), ph = big ? 1.15 : .75;
+  const w = s[2] - s[0] + .14, h = s[3] - s[1] + .14, cx = (s[0] + s[2]) / 2, cy = (s[1] + s[3]) / 2, z0 = s[4] - .3;
+  const L = v => local ? v : F.localToWorld(v); F.updateMatrixWorld(true);
+  return { F, w, h, ph, c: L(V(cx, cy, z0 + ph / 2)), e: L(V(cx, cy, z0 + ph)), out: L(V(cx, cy, z0 + ph + 1.5)) }; }
+
 function recable() { for (const k of Object.keys(CAB)) { if (k === 'cfan' || k === 'ac') continue; CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.geometry.dispose(); }); if (CAB[k].tidy) CAB[k].tidy.dispose(); delete CAB[k]; cable(k, true); } need(); }
 function cable(p, quick) {
   const P = W.parts; SC.updateMatrixWorld(true); const cw = v => CASE.localToWorld(v.clone());
@@ -606,7 +625,7 @@ function cable(p, quick) {
   let pts, r = .42, parent = SC, col = '#2d3140', loose = null;
   const end = id => zw(id), back = -11.4;
   const fioS = k => [cw(V(18.0, 43.8, FIOPLUG[k])), cw(V(17.7, 42.7, FIOPLUG[k]))];   // out of its plug under the front I/O board, then down
-  if (p === 'c24') { const e = end('atx24'); pts = [psuS(-2), cw(V(4, 9, -6)), cw(V(8.4, 12, back)), cw(V(8.4, 26, back)), cw(V(7.2, 30, -9.4)), V(e.x + 2.2, e.y, e.z), e]; r = .62; loose = [psuS(-2), cw(V(6, 12, 2)), cw(V(9, 26, 1)), V(e.x + 3, e.y, e.z + 2), e]; }
+  if (p === 'c24') { const e = end('atx24'); pts = [psuS(-2), cw(V(4, 9, -6)), cw(V(8.4, 12, back)), cw(V(8.4, 26, back)), cw(V(7.2, 30, -9.4)), V(e.x + 2.2, e.y, e.z), e]; r = .5; loose = [psuS(-2), cw(V(6, 12, 2)), cw(V(9, 26, 1)), V(e.x + 3, e.y, e.z + 2), e]; }
   if (p === 'c8') { const e = end('eps'); pts = [psuS(-5), cw(V(2, 9, back)), cw(V(-2, 38, back)), cw(V(-13.6, 44, back)), cw(V(-14.2, 44.2, -9.6)), V(e.x, e.y + 1.6, e.z), e]; loose = [psuS(-5), cw(V(4, 14, 3)), cw(V(-4, 38, 2)), V(e.x, e.y + 2.6, e.z + 1.6), e]; }
   if (p === 'cg') { const e = end('gpupwr'); pts = [psuS(3), cw(V(6, 9, back)), cw(V(7.6, 16, back)), cw(V(7.6, 17, -7)), V(e.x + 1.6, e.y + 1.6, e.z), e]; r = .5; loose = [psuS(3), cw(V(6, 12, 4)), V(e.x + 2, e.y + 2, e.z + 1.4), e]; }
   if (p === 'cfp') { const e = end('fpanel'); pts = [...fioS('cfp'), cw(V(16, 40, back)), cw(V(16, 9.6, back)), cw(V(e.x - CX, 9.6, back)), cw(V(e.x - CX, 9.6, -8.6)), V(e.x, e.y - 1.2, e.z), e]; r = .22; col = '#6d4cc2'; }
@@ -621,6 +640,9 @@ function cable(p, quick) {
     pts = [q(2.5), q(4.2), V(f.x, Math.max(.4, s.y * .45), f.z), V(f.x - 6, .4, f.z + 4), V(f.x - 26, .4, f.z + 11), V(S.x + 5.5, .9, S.z), V(S.x + 3.4, 2.7, S.z), V(S.x + 2.05, 2.75, S.z)]; r = .45; col = '#24272c'; plug.push(S); }
   if (p === 'cfan') { parent = BOARD; pts = [bl(150, 60, 70), bl(165, 35, 40), bl(177, 22, 12), bl(177, 19.5, 6)]; r = .14; col = '#2b2f36'; }
   if (!inCase() && parent === SC && p !== 'ac') return;
+  // the cable ends straight out of the back of its plug, and the plug sits on its socket
+  const pk = SOCK[p] ? plugOf(p, parent !== SC) : null;
+  if (pk) for (const a of [pts, loose]) if (a) { a[a.length - 1] = pk.e; a[a.length - 2] = pk.out; }
   // the curve may swing out between its points; a cable in the case never goes through the solid side panel (z = -12.5)
   const tube = pts => { const c = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
     // nor through the cooler, the memory or the video card (owner, 2026-12-26: "it is going through the fan"): where the path
@@ -636,8 +658,11 @@ function cable(p, quick) {
   // until the cables are tied, the power cables hang loose in front of the board; tidying swaps them for the routed path
   const geo = tube(loose && !ST.tidy ? loose : pts);
   const m = new THREE.Mesh(geo, toonC(col)); m.castShadow = true; parent.add(m); m.userData.pid = p;
-  const head = plug ? acPlug(plug[0], plug[1]) : new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b'));
-  if (!plug) head.position.copy(pts[pts.length - 1]); parent.add(head); head.userData.pid = p;
+  const head = plug ? acPlug(plug[0], plug[1]) : pk ? new THREE.Mesh(new RoundedBoxGeometry(pk.w, pk.h, pk.ph, 2, .06), toonC('#1f222b'))
+    : new THREE.Mesh(new RoundedBoxGeometry(r * 3.2, r * 3.2, r * 3.2, 2, r * .5), toonC('#1f222b'));
+  if (pk) { head.position.copy(pk.c); if (parent === SC) head.quaternion.copy(pk.F.getWorldQuaternion(new THREE.Quaternion())); }
+  else if (!plug) head.position.copy(pts[pts.length - 1]);
+  parent.add(head); head.userData.pid = p;
   CAB[p] = [m, head]; if (plug) { const st = powerStrip(plug[2]); parent.add(st); CAB[p].push(st); }
   if (loose && !ST.tidy) CAB[p].tidy = tube(pts); const n = geo.index.count;
   if (!quick) { geo.setDrawRange(0, 0); head.visible = !!plug; tween(900, t => geo.setDrawRange(0, Math.floor(n * ease(t) / 60) * 60), () => { geo.setDrawRange(0, n); head.visible = true; }); }
@@ -765,7 +790,7 @@ function resetWorld() {
   for (const k of Object.keys(CAB)) { CAB[k].slice(0, 2).forEach(m => { m.parent && m.parent.remove(m); m.traverse(o => o.geometry && o.geometry.dispose()); }); delete CAB[k]; }
   if (SLOTC) SLOTC.visible = true;
   COVERS.forEach(c => { c.visible = true; c.rotation.set(0, 0, 0); }); COVERS[0].position.set(-21.05, 22.93, -3.6); COVERS[1].position.set(-21.05, 20.88, -3.6);
-  CASEGLASS.forEach(m => { m.visible = true; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.x = 0;
+  CASEGLASS.forEach(m => { m.visible = true; m.position.z = 0; }); LEVER.g.rotation.x = 0; if (ROCKER) ROCKER.rotation.z = .2;
   for (const k of ['psuscrew', 'mbscrew', 'gpuscrew', 'tidy']) W.marks[k].visible = false;
   W.marks.m2.position.copy(bl(161, 159.5, 5.6)); W.marks.m2.rotation.set(0, 0, 0);
   W.anim.length = 0; ST = fresh(); moveBoard(BENCH, true); boot(false);
@@ -1162,7 +1187,7 @@ function glassBack(cx, cy) {
 // the right place, not ready yet (owner, 2026-12-25: the processor over its socket said only "Not here"): say what is missing
 function notReady(part, cx, cy) {
   const z = zoneHits(cx, cy, part, true)[0]; if (!z) return null;
-  if (z === 'socket') return U('nr_socket'); if (z === 'cpu') return U('nr_cpu'); if (z === 'm2') return U('nr_m2');
+  if (z === 'socket') return U('nr_socket'); if (z === 'cpu') return U('nr_cpu'); if (z === 'm2') { if (S.mode === 'fix' && !RP.ok) { RP.hint = true; fixPoint(); renderSteps(); } return U('nr_m2'); }
   if (['tray', 'case', 'bay', 'side'].includes(z) && has('glass')) return U('nr_glass');
   if (z === 'fanhdr') return U('nr_cool'); if (['atx24', 'eps', 'gpupwr'].includes(z) && !has('psu')) return U('nr_psu');
   if (/^(pcie|atx24|eps|fpanel|usb|hdaudio|sysfan|gpupwr)/.test(z) && !inCase()) return U('nr_case');
@@ -1547,6 +1572,10 @@ function loop(now) {
   // moving: the view turned in the last 150 ms, or something animates every frame (the show, a running PC); then the cheap pass
   const mv = now - camT < 150 || !!SHOW || !!(ST && ST.booted) || W.anim.length > 0;
   if (!dirty && lastMv && !mv) dirty = true;   // the view came to rest: one full frame with the soft contact shading
+  // the click boxes and hover boxes (79, each with an outline) are see-through until lit: drawing them cost two draw calls
+  // each on every frame for nothing (owner, 2026-12-31: "app again is not smooth"); a box that shows nothing is skipped
+  // (material.visible only stops the drawing; clicks still find it)
+  if (dirty) { for (const b of W.hit.concat(W.feat)) { b.material.visible = b.material.opacity > .001; const e = b.userData.edges || (b.children[0] && b.children[0].isLineSegments ? b.children[0] : null); if (e) e.material.visible = e.material.opacity > .001; } }
   if (dirty) { if (sceneDirty) { R.shadowMap.needsUpdate = true; sceneDirty = false; } FX.render(SC, CAM, mv); lastMv = mv; placeLabels(); sheetHud(); dirty = false; }
 }
 // the datasheet frame on the stage (owner's video, 2026-12-29): the figure caption bottom left, the camera readout bottom right
@@ -1579,6 +1608,6 @@ try {
     try { await R.compileAsync(SC, CAM); } catch (e) {} hid.forEach(o => o.visible = false); }
   $('load').style.display = 'none';
   const h = (location.hash || '').slice(1); setMode(['fix', 'learn', 'test'].includes(h) ? h : 'learn');
-  window.MQPCX = { S, get ST() { return ST; }, W, PC, RP, fixTry, fixOpen, startShow, stopShow, get SHOW() { return SHOW; }, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt, boot, THREE };
+  window.MQPCX = { R, FX, S, get ST() { return ST; }, W, PC, RP, fixTry, fixOpen, startShow, stopShow, get SHOW() { return SHOW; }, place, act, openStep, setMode, complete, results, zw, CAM, CT, tryPlace, tryClick, lessonTry, need, setXray, thingAt, fly, labels, renderAll, CASE, BOARD, bl, setGlow, pickAt, boot, THREE };
 } catch (e) { console.error(e); $('load').textContent = '3D: ' + (e && e.message || e); }
 requestAnimationFrame(loop);
