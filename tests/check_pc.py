@@ -22,6 +22,8 @@ for f in PC.FAULTS:
         else: fails.append(f"fault {f['id']}: {a} is not a lesson action")
     for k in ('sym', 'hint', 'why'):
         if k not in f: fails.append(f"fault {f['id']}: no {k}")
+    # how to fix it, step by step (owner, 2026-12-31: "All nosozliks dont have proper logic and solving instructions")
+    if len(f.get('fix') or []) < 3: fails.append(f"fault {f['id']}: fewer than 3 steps in fix")
 if len({f['id'] for f in PC.FAULTS}) != len(PC.FAULTS): fails.append('Repair: two faults share an id')
 ids = {p['id'] for p in PC.PARTS}
 for p in PC.PARTS:

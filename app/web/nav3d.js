@@ -137,14 +137,44 @@
   // the on-screen arrows are for phone screens only (owner, 2026-12-27: "add it only for mobile resolutions"); a computer has the arrow keys
   var MOB = window.matchMedia ? matchMedia('(max-width: 900px), (max-height: 500px)') : { matches: false };
   setInterval(function () { REG.forEach(function (e) { if (e.wantPad && MOB.matches) makePad(e); if (e.padEl) { e.padEl.style.display = MOB.matches ? '' : 'none'; if (MOB.matches) place(e.padEl); } }); }, 400);
+  // the border of every view (owner, 2026-12-31: "make border with ground and sky, dont let users cross that border"): a drag or a
+  // pan keeps the point looked at near the thing the page showed (its own home, set by the page's camera moves, not the user's), the
+  // zoom inside the page's range or 3 times the home distance, and on a page with a floor the camera above it: the lowest angle the
+  // turn may reach is worked out from the camera's height over the floor, so the point the view turns about does not move.
+  // the user's move: a drag, a wheel step, the arrows, or the slowing down (damping) after a drag, read from the controls' own state;
+  // anything else that moves the camera is the page's own (a fly to a part, a step's view), which becomes the new home
+  function userMoving(e) {
+    var c = e.ctl; if (e.drag || e.panning || performance.now() - (e.dragEnd || 0) < 250) return true;
+    var sd = c._sphericalDelta, po = c._panOffset;
+    return !!((c.state != null && c.state !== -1) || (sd && Math.abs(sd.theta) + Math.abs(sd.phi) > 1e-8) || (po && po.lengthSq() > 1e-12));
+  }
+  function bound(e) {
+    var c = e.ctl, T = c.target, P = c.object.position;
+    if (!userMoving(e)) { e.bh = { x: T.x, y: T.y, z: T.z, r: Math.max(P.distanceTo(T), 1e-3) }; }
+    var H = e.bh; if (!H) return;
+    var R = H.r * .45, dx = T.x - H.x, dy = T.y - H.y, dz = T.z - H.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (d > R) { var k = R / d - 1; dx *= k; dy *= k; dz *= k; T.x += dx; T.y += dy; T.z += dz; P.x += dx; P.y += dy; P.z += dz; }
+    if (e.bbox) { var b = e.bbox(), sx = Math.min(Math.max(T.x, b.min.x), b.max.x) - T.x, sy = Math.min(Math.max(T.y, b.min.y), b.max.y) - T.y, sz = Math.min(Math.max(T.z, b.min.z), b.max.z) - T.z;   // a page's own box for the point looked at
+      if (sx || sy || sz) { T.x += sx; T.y += sy; T.z += sz; P.x += sx; P.y += sy; P.z += sz; } }
+    var mx = Math.min(isFinite(c.maxDistance) ? c.maxDistance : 1e9, H.r * 3), r = P.distanceTo(T);
+    if (r > mx) { P.sub(T).multiplyScalar(mx / r).add(T); r = mx; }
+    if (e.floor != null && c.object.up.y > .99) {
+      var f = floorY(e); if (f == null) return; var m = Math.max(.04 * r, .05), q = (f + m - T.y) / r;
+      if (e.pol0 == null) e.pol0 = c.maxPolarAngle;
+      c.maxPolarAngle = Math.min(e.pol0, Math.acos(Math.max(-1, Math.min(1, q))));
+    }
+  }
   window.MQNAV = {
     add: function (ctl, o) {
       o = o || {}; var e = find(ctl.domElement);
       if (e) { e.ctl = ctl; } else { e = { ctl: ctl, hover: false, focus: false }; REG.push(e);
         ctl.domElement.addEventListener('pointerenter', function () { e.hover = true; }); ctl.domElement.addEventListener('pointerleave', function () { e.hover = false; }); }
-      e.floor = o.floor; e.keys = o.keys || 'hover'; e.onmove = o.onmove; e.THREE = o.THREE; e.scene = o.scene;
+      e.floor = o.floor; e.bbox = o.box; e.keys = o.keys || 'hover'; e.onmove = o.onmove; e.THREE = o.THREE; e.scene = o.scene;
       ctl.addEventListener('change', function () { if (e.padEl && e.avoid) { clearTimeout(e.pt); e.pt = setTimeout(function () { place(e.padEl); }, 250); } });
-      if (e.floor != null) ctl.addEventListener('change', function () { if (e.ctl === ctl && !e.panning) clampFloor(e, true); });   // a drag-pan stops at the floor too (the point looked at only)
+      if (e.floor != null) ctl.addEventListener('change', function () { if (e.ctl === ctl && !e.panning) clampFloor(e, true); });
+      if (!e.bounded) { e.bounded = true;
+        ctl.addEventListener('start', function () { e.drag = true; }); ctl.addEventListener('end', function () { e.drag = false; e.dragEnd = performance.now(); });
+        ctl.addEventListener('change', function () { if (e.ctl === ctl) bound(e); }); }   // a drag-pan stops at the floor too (the point looked at only)
       e.wantPad = o.pad !== false; if (e.wantPad && MOB.matches) makePad(e);   // a canvas not yet in the page gets its pad once it is (the check below)
       return { hold: function (dx, dy, key) { start(e, key || 'h', [dx, dy]); }, release: function (key) { stop(key || 'h'); }, entry: e };
     },
