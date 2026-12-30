@@ -121,7 +121,7 @@ const FLOOR = {};
 }
 
 // dark mode (MAT-18): the reader's choice, kept on this device
-const THEME = { dark: (() => { try { return localStorage.getItem('matqalqon-it-theme') === 'dark'; } catch (e) { return false; } })() };
+const THEME = { dark: (() => { try { return (localStorage.getItem('matqalqon-theme') || localStorage.getItem('matqalqon-it-theme')) === 'dark'; } catch (e) { return false; } })() };
 // dark mode (MAT-18, owner: "Add toggle with dark and light mode"): the page takes its dark palette (it.html, html.dark), the floor,
 // the lights and the platforms change, the backdrop is rebuilt in its dark colours
 function applyTheme() {
@@ -132,7 +132,7 @@ function applyTheme() {
   const b = $('themeB'); if (b) { b.textContent = D ? '☀' : '☾'; b.title = u(D ? 'light' : 'dark'); b.setAttribute('aria-label', b.title); }
   poke();
 }
-if ($('themeB')) $('themeB').onclick = () => { THEME.dark = !THEME.dark; try { localStorage.setItem('matqalqon-it-theme', THEME.dark ? 'dark' : 'light'); } catch (e) {} applyTheme(); };
+if ($('themeB')) $('themeB').onclick = () => { THEME.dark = !THEME.dark; try { localStorage.setItem('matqalqon-theme', THEME.dark ? 'dark' : 'light'); } catch (e) {} applyTheme(); };
 
 // ---------- icons for the top faces (drawn, so they stay sharp in every language) ----------
 const ICON = {

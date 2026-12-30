@@ -503,6 +503,8 @@ guard += '\n<script>' + open(os.path.join(APP, 'web', 'chev.js')).read().replace
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'turn360.js')).read().replace('</', '<\\/') + '</script>'
 # the full-screen picture viewer: wheel, Ctrl and pinch zoom, drag to move (app/web/zoomview.js)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'zoomview.js')).read().replace('</', '<\\/') + '</script>'
+# light and dark theme on every page, a ☾ / ☀ button in each UZ RU EN switch (app/web/theme.js)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'theme.js')).read().replace('</', '<\\/') + '</script>'
 # and offline after one visit (app/web/offline.js + sw.js, Jira MAT-8)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'offline.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):
