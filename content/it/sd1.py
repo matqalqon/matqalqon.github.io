@@ -2,11 +2,13 @@
 chapter 2 (vertical and horizontal scaling): lessons d1-d4.
 
 The topic plan follows the chapter list of the interactive course "System Design" (designed-to-scale.vercel.app), which the owner
-sent on 2026-12-29; none of its text is copied. Every fact comes from MIT OpenCourseWare, 6.033 Computer System Engineering,
-Spring 2018 (CC BY-NC-SA 4.0): lecture 1 (modularity, client/server, RPCs are not procedure calls), lecture 2 (naming, DNS),
-lecture 7 (performance: latency, throughput, utilization, bottlenecks, the disk example and the "useful numbers"), lecture 8
-(layers of the Internet), lecture 11 (TCP: sequence numbers, ACKs, the round-trip time) and lecture 14 (MTTF, MTTR,
-availability). Little's law is J. D. C. Little's 1961 theorem. Numbers marked "example" are made up for the arithmetic and say so."""
+sent on 2026-12-29; none of its text is copied. Facts from MIT 6.1800 Computer Systems Engineering, Spring 2026 (its lecture
+outlines and slides, web.mit.edu/6.1800): lecture 1 (modularity, client/server, RPCs, failures as machines are added), lecture 2
+(naming, DNS: hosts.txt, the hierarchy, the default nameserver, recursive queries, caching), lecture 8 (layers of the Internet and
+its history: hosts.txt, then DNS in the early 1980s), lecture 11 (TCP) and lecture 15 (MTTF, MTTR, availability). The 2026 course
+has no performance lecture (its lecture 7 was cancelled), so latency, throughput, utilization, bottlenecks, the disk example and the
+"useful numbers" (d2, d3) come from MIT 6.033, Spring 2018 (OpenCourseWare, CC BY-NC-SA 4.0), lecture 7, and each says so.
+Little's law is J. D. C. Little's 1961 theorem. Numbers marked "example" are made up for the arithmetic and say so."""
 from sympy import Rational, ceiling, floor
 from content.it.base import N, ST, FX, EX, Q, C, MC, LESSON
 
@@ -18,23 +20,29 @@ WEEK = {1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5, 9: 5, 10: 6, 11: 6, 12: 
 
 
 def L033(n, name):
-    """The MIT 6.033 (Spring 2018) lecture outline of lecture n."""
+    """The MIT 6.033 (Spring 2018) lecture outline of lecture n: used only for lecture 7, Performance, which 6.1800 in 2026 does not have."""
     w = WEEK[n]
-    return (f'MIT 6.033 Computer System Engineering (Spring 2018), lecture {n}: {name}',
+    return (f"MIT 6.033 Computer System Engineering (Spring 2018), lecture {n}: {name} (6.1800 in 2026 has no performance lecture)",
             f'https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/pages/week-{w}/lecture-{n}-outline/')
 
 
 C033 = ('MIT 6.033 Computer System Engineering, Spring 2018 (MIT OpenCourseWare, CC BY-NC-SA 4.0)',
         'https://ocw.mit.edu/courses/6-033-computer-system-engineering-spring-2018/')
+def L1800(n, name):
+    """The MIT 6.1800 (Spring 2026) lecture n: its slides on the course site."""
+    return (f'MIT 6.1800 Computer Systems Engineering (Spring 2026), lecture {n}: {name}', f'https://web.mit.edu/6.1800/www/lectures/s{n:02d}' + ('.pdf' if n == 15 else '-all.pdf'))
+
+
+C1800 = ('MIT 6.1800 Computer Systems Engineering, Spring 2026 (lecture outlines and slides)', 'https://web.mit.edu/6.1800/www/lectures.shtml')
 DTS = ('System Design: an interactive course (designed-to-scale.vercel.app): the order of topics only', 'https://designed-to-scale.vercel.app/')
 LITTLE = ('J. D. C. Little, "A Proof for the Queuing Formula: L = λW", Operations Research 9(3), 1961', 'https://doi.org/10.1287/opre.9.3.383')
 
 EXN = ("(namuna)", '(пример)', '(example)')
 
-# ---------------------------------------------------------------- d1: how a request travels (6.033 lectures 1, 2, 8, 11)
+# ---------------------------------------------------------------- d1: how a request travels (6.1800 2026 lectures 1, 2, 8, 11)
 D1 = LESSON('d1', 1,
   ("So'rov qanday yo'l bosadi", 'Как путешествует запрос', 'How a request travels'),
-  ("Manzilni yozganingizdan sahifa ochilguncha: DNS, ulanish, so'rov, javob. MIT 6.033, 1, 2, 8 va 11-ma'ruzalar.", 'От ввода адреса до открытой страницы: DNS, соединение, запрос, ответ. MIT 6.033, лекции 1, 2, 8 и 11.', 'From typing an address to an open page: DNS, the connection, the request, the response. MIT 6.033, lectures 1, 2, 8 and 11.'),
+  ("Manzilni yozganingizdan sahifa ochilguncha: DNS, ulanish, so'rov, javob. MIT 6.1800 (2026), 1, 2, 8 va 11-ma'ruzalar.", 'От ввода адреса до открытой страницы: DNS, соединение, запрос, ответ. MIT 6.1800 (2026), лекции 1, 2, 8 и 11.', 'From typing an address to an open page: DNS, the connection, the request, the response. MIT 6.1800 (2026), lectures 1, 2, 8 and 11.'),
   [("Nom (domen) va IP manzilni ajratish", 'Отличать имя (домен) от IP-адреса', 'Tell a name (domain) from an IP address'),
    ("DNS ierarxiyasini va keshini tushuntirish", 'Объяснять иерархию DNS и кэш', 'Explain the DNS hierarchy and its cache'),
    ("So'rov vaqtini bosqichlarga bo'lib qo'shish", 'Складывать время запроса по этапам', 'Add up a request\'s time stage by stage'),
@@ -66,12 +74,12 @@ D1 = LESSON('d1', 1,
       show=['user', 'res', 'root', 'tld', 'auth', 'web'], hi=['root', 'tld', 'auth'],
       e=[['user', 'res', 'req', ("kutubxona.uz = ?", 'kutubxona.uz = ?', 'kutubxona.uz = ?'), -1], ['res', 'root', 'req', ".uz?", 0], ['root', 'res', 'res', ("→ .uz serveri", '→ сервер .uz', '→ .uz server'), 1], ['res', 'tld', 'req', "kutubxona.uz?", 2], ['tld', 'res', 'res', ("→ sayt serveri", '→ сервер сайта', '→ site server'), 3], ['res', 'auth', 'req', "A?", 4], ['auth', 'res', 'res', "203.0.113.7", 5]],
       v=dict(dns=("40 ms (namuna)", '40 мс (пример)', '40 ms (example)')),
-      good=("MIT: avvallari har kompyuterda bitta `hosts.txt` fayli bo'lgan. Internet o'sgach, uni yangilab turish imkonsiz bo'ldi, shuning uchun 1982-yil DNS paydo bo'ldi.", 'MIT: раньше на каждом компьютере был один файл `hosts.txt`. Когда интернет вырос, обновлять его стало невозможно, и в 1982 году появилась DNS.', 'MIT: early on every computer had one `hosts.txt` file. As the Internet grew it became impossible to keep up to date, so DNS arrived in 1982.'),
+      good=("MIT: avvallari har kompyuterda bitta `hosts.txt` fayli bo'lgan. Internet o'sgach, uni yangilab turish imkonsiz bo'ldi, shuning uchun 1980-yillar boshida DNS paydo bo'ldi.", 'MIT: раньше на каждом компьютере был один файл `hosts.txt`. Когда интернет вырос, обновлять его стало невозможно, и в начале 1980-х появилась DNS.', 'MIT: early on every computer had one `hosts.txt` file. As the Internet grew it became impossible to keep up to date, so DNS arrived in the early 1980s.'),
       short=("DNS", 'DNS', 'DNS'), ch=[("Ildiz → .uz → sayt serveri", 'Корень → .uz → сервер сайта', 'Root → .uz → site server')]),
    ST(("Kesh: ikkinchi marta tezroq", 'Кэш: во второй раз быстрее', 'The cache: faster the second time'),
-      ("Rezolver va brauzer javobni **eslab qoladi** (kesh). Keyingi safar daraxtga borilmaydi: IP darhol ma'lum.\n\nMIT xulosasi: bir zonani bir necha server ushlab turishi, rekursiv so'rov va kesh birgalikda DNS ni tez qiladi.",
-       'Резолвер и браузер **запоминают** ответ (кэш). В следующий раз по дереву не ходят: IP известен сразу.\n\nВывод MIT: несколько серверов на зону, рекурсивные запросы и кэш вместе делают DNS быстрой.',
-       'The resolver and the browser **remember** the answer (a cache). Next time nobody walks the tree: the IP is known at once.\n\nMIT\'s point: several servers per zone, recursive queries and caching together make DNS fast.'),
+      ("Rezolver va brauzer javobni **eslab qoladi** (kesh). Keyingi safar daraxtga borilmaydi: IP darhol ma'lum.\n\nMIT xulosasi: kesh, rekursiv so'rov va standart nom serverini o'zingiz tanlay olishingiz birgalikda DNS ni tez qiladi.",
+       'Резолвер и браузер **запоминают** ответ (кэш). В следующий раз по дереву не ходят: IP известен сразу.\n\nВывод MIT: кэш, рекурсивные запросы и возможность выбрать свой сервер имён по умолчанию вместе делают DNS быстрой.',
+       'The resolver and the browser **remember** the answer (a cache). Next time nobody walks the tree: the IP is known at once.\n\nMIT\'s point: caching, recursive queries and choosing your own default nameserver together make DNS fast.'),
       show=['user', 'res', 'web'], hi=['res'], e=[['user', 'res', 'req', "kutubxona.uz?", 0], ['res', 'user', 'res', ("keshdan: 203.0.113.7", 'из кэша: 203.0.113.7', 'from cache: 203.0.113.7'), 1]],
       b=dict(res=(("kesh: bor", 'кэш: есть', 'cache: hit'), None, 'ok')), v=dict(dns=("≈0 ms (keshda)", '≈0 мс (в кэше)', '≈0 ms (cached)')),
       short=("Kesh", 'Кэш', 'Cache'), ch=[("Javob keshdan keldi", 'Ответ пришёл из кэша', 'The answer came from the cache')]),
@@ -127,7 +135,7 @@ D1 = LESSON('d1', 1,
           ("Nom odam uchun qulay, lekin paket IP bo'yicha yuradi.", 'Имя удобно людям, а пакеты ходят по IP.', 'Names are for people; packets travel by IP address.')),
         Q(("Nega DNS bitta ulkan jadval emas?", 'Почему DNS — не одна огромная таблица?', 'Why is DNS not one giant table?'),
           [("Bitta mashinaga juda ko'p so'rov tushadi va uni yangilash qiyin", 'Одна машина получала бы огромный поток запросов, и её трудно обновлять', 'One machine would get a flood of requests and be hard to update'), ("Jadval juda chiroyli emas", 'Таблица некрасива', 'Tables look ugly'), ("IP manzillar yo'q", 'IP-адресов нет', 'There are no IP addresses')], 0,
-          ("MIT 6.033: ierarxiya va zonalar ishni bo'ladi.", 'MIT 6.033: иерархия и зоны делят работу.', 'MIT 6.033: the hierarchy and its zones share the work.')),
+          ("MIT 6.1800: ierarxiya va zonalar ishni bo'ladi.", 'MIT 6.1800: иерархия и зоны делят работу.', 'MIT 6.1800: the hierarchy and its zones share the work.')),
         Q(("TCP kelishuvi qancha vaqt oladi?", 'Сколько длится TCP-рукопожатие?', 'How long does the TCP handshake take?'),
           [("Taxminan bitta aylanma vaqt (RTT)", 'Около одного времени кругового пути (RTT)', 'About one round-trip time (RTT)'), ("Bir soniya doim", 'Всегда секунду', 'Always one second'), ("Nol", 'Ноль', 'Zero')], 0,
           ("SYN boradi, SYN-ACK qaytadi: bitta borib-kelish.", 'SYN туда, SYN-ACK обратно: один путь туда-обратно.', 'SYN goes, SYN-ACK comes back: one round trip.')),
@@ -137,12 +145,12 @@ D1 = LESSON('d1', 1,
   task=("Brauzerda F12 → Network (Tarmoq) oynasini oching va istalgan saytni yangilang. Birinchi so'rovning Timing bo'limida DNS, Connect, Waiting, Content Download vaqtlarini yozing va qaysi biri eng uzunligini toping.\n\nSo'ng sahifani yana yangilang: DNS vaqti qanday o'zgardi? Nega?",
         'Откройте в браузере F12 → Network и обновите любой сайт. В разделе Timing первого запроса выпишите DNS, Connect, Waiting, Content Download и найдите самый долгий.\n\nОбновите страницу снова: как изменилось время DNS? Почему?',
         'Open F12 → Network in your browser and reload any site. In the first request\'s Timing tab write down DNS, Connect, Waiting and Content Download, and find the longest.\n\nReload again: how did the DNS time change? Why?'),
-  src=[L033(1, 'Introduction to systems'), L033(2, 'Naming'), L033(8, 'Introduction to networking'), L033(11, 'TCP congestion control')])
+  src=[L1800(1, 'Modularity, abstraction, and the impact of systems'), L1800(2, 'Naming'), L1800(8, 'Intro to networking and layering'), L1800(11, 'Transport layer: TCP')])
 
-# ---------------------------------------------------------------- d2: latency and throughput (6.033 lecture 7; Little 1961)
+# ---------------------------------------------------------------- d2: latency and throughput (6.033 2018 lecture 7; Little 1961)
 D2 = LESSON('d2', 1,
   ("Kechikish va o'tkazuvchanlik", 'Задержка и пропускная способность', 'Latency and throughput'),
-  ("Tizim tezligining ikki o'lchovi, yuklama oshganda nima bo'ladi va «tor joy» qanday topiladi. MIT 6.033, 7-ma'ruza.", 'Две меры скорости системы, что бывает под нагрузкой и как найти «узкое место». MIT 6.033, лекция 7.', 'Two measures of a system\'s speed, what load does to them, and how to find the bottleneck. MIT 6.033, lecture 7.'),
+  ("Tizim tezligining ikki o'lchovi, yuklama oshganda nima bo'ladi va «tor joy» qanday topiladi. MIT 6.033 (2018), 7-ma'ruza.", 'Две меры скорости системы, что бывает под нагрузкой и как найти «узкое место». MIT 6.033 (2018), лекция 7.', 'Two measures of a system\'s speed, what load does to them, and how to find the bottleneck. MIT 6.033 (2018), lecture 7.'),
   [("Kechikish va o'tkazuvchanlikni ajratish", 'Различать задержку и пропускную способность', 'Tell latency from throughput'),
    ("Yuklama oshganda ular qanday o'zgarishini aytish", 'Объяснять, как они меняются под нагрузкой', 'Say how both change as load grows'),
    ("Bandlik va p99 ni hisoblash", 'Считать загрузку и p99', 'Compute utilization and p99'),
@@ -204,7 +212,7 @@ D2 = LESSON('d2', 1,
   chips=[C('lat', ("Kechikish", 'Задержка', 'Latency')), C('thr', ("O'tkazuvchanlik", 'Пропускная', 'Throughput')), C('util', ("Bandlik", 'Загрузка', 'Utilization')),
          C('p50', 'p50'), C('p99', 'p99'), C('inq', ("Ichkarida", 'Внутри', 'Inside'), tot=True)],
   fx=[FX(("Bandlik", 'Загрузка', 'Utilization'), r"U = \dfrac{X}{X_{\max}}",
-         ("O'lchangan o'tkazuvchanlikni mumkin bo'lgan eng kattasiga bo'lamiz (MIT 6.033).", 'Делим измеренную пропускную способность на наибольшую возможную (MIT 6.033).', 'Divide the measured throughput by the largest possible (MIT 6.033).'),
+         ("O'lchangan o'tkazuvchanlikni mumkin bo'lgan eng kattasiga bo'lamiz (MIT 6.033, 2018).", 'Делим измеренную пропускную способность на наибольшую возможную (MIT 6.033, 2018).', 'Divide the measured throughput by the largest possible (MIT 6.033, 2018).'),
          [("X", ("o'lchangan o'tkazuvchanlik (so'rov/s)", 'измеренная пропускная (запр./с)', 'measured throughput (req/s)')), ("X_{\\max}", ("eng katta o'tkazuvchanlik", 'наибольшая пропускная', 'the largest throughput'))]),
       FX(("Little qonuni", 'Закон Литтла', 'Little\'s law'), r"L = \lambda \, W",
          ("Barqaror tizimda ichkaridagi o'rtacha son = kelish tezligi × o'rtacha turish vaqti.", 'В устойчивой системе среднее число внутри = скорость прихода × среднее время пребывания.', 'In a steady system, the average number inside = arrival rate × average time spent.'),
@@ -220,7 +228,7 @@ D2 = LESSON('d2', 1,
          ("50 so'rov/s", '50 запр./с', '50 req/s'), lambda: Rational(1000, 20) == 50)],
   quiz=[Q(("Yuklama chegaradan oshsa, nima bo'ladi?", 'Что будет, когда нагрузка превысит предел?', 'What happens when load passes the limit?'),
           [("O'tkazuvchanlik to'xtaydi, kechikish oshadi", 'Пропускная застывает, задержка растёт', 'Throughput levels off and latency rises'), ("Ikkalasi ham kamayadi", 'Обе падают', 'Both fall'), ("Kechikish nolga tushadi", 'Задержка падает до нуля', 'Latency drops to zero')], 0,
-          ("MIT 6.033 chizmasi: tekis kechikish, keyin keskin o'sish.", 'График MIT 6.033: ровная задержка, затем резкий рост.', 'MIT 6.033\'s curve: flat latency, then a sharp rise.')),
+          ("MIT 6.033 (2018) chizmasi: tekis kechikish, keyin keskin o'sish.", 'График MIT 6.033 (2018): ровная задержка, затем резкий рост.', 'MIT 6.033 (2018)\'s curve: flat latency, then a sharp rise.')),
         Q(("CPU 100%, disk 20% band. Nimani tezlashtirish kerak?", 'CPU занят на 100%, диск на 20%. Что ускорять?', 'CPU is 100% busy, the disk 20%. What should be sped up?'),
           [("CPU ishini", 'Работу CPU', 'The CPU\'s work'), ("Diskni", 'Диск', 'The disk'), ("Monitorni", 'Монитор', 'The monitor')], 0,
           ("Tor joyni yengillatish kerak — bu CPU.", 'Облегчать надо узкое место — это CPU.', 'Relax the bottleneck, which is the CPU.')),
@@ -235,10 +243,10 @@ D2 = LESSON('d2', 1,
         'A class experiment: one "server" (a student) spends 3 seconds per card. Hand in a card every 5 seconds, then every 2. Record each card\'s wait, find p50 and the longest.\n\nCheck the result with Little\'s law.'),
   src=[L033(7, 'Performance'), LITTLE])
 
-# ---------------------------------------------------------------- d3: napkin maths (6.033 lecture 7: useful numbers, the disk example)
+# ---------------------------------------------------------------- d3: napkin maths (6.033 2018 lecture 7: useful numbers, the disk example)
 D3 = LESSON('d3', 1,
   ("Taxminiy hisob («salfetka matematikasi»)", 'Прикидка на салфетке', 'Napkin maths'),
-  ("Loyihalashdan oldin raqamlar bilan taxmin qilish: kechikishlar zinapoyasi, disk va kunlik so'rovlar. MIT 6.033, 7-ma'ruza.", 'Прикинуть числа до проектирования: лестница задержек, диск и запросы за сутки. MIT 6.033, лекция 7.', 'Estimating with numbers before designing: the ladder of delays, the disk, and requests per day. MIT 6.033, lecture 7.'),
+  ("Loyihalashdan oldin raqamlar bilan taxmin qilish: kechikishlar zinapoyasi, disk va kunlik so'rovlar. MIT 6.033 (2018), 7-ma'ruza.", 'Прикинуть числа до проектирования: лестница задержек, диск и запросы за сутки. MIT 6.033 (2018), лекция 7.', 'Estimating with numbers before designing: the ladder of delays, the disk, and requests per day. MIT 6.033 (2018), lecture 7.'),
   [("Asosiy kechikish sonlarini yoddan bilish", 'Помнить основные числа задержек', 'Know the key latency numbers by heart'),
    ("Tasodifiy va ketma-ket o'qishni solishtirish", 'Сравнивать случайное и последовательное чтение', 'Compare random and sequential reads'),
    ("Kunlik so'rovni soniyalikka aylantirish", 'Переводить запросы в сутки в запросы в секунду', 'Turn requests per day into requests per second'),
@@ -249,7 +257,7 @@ D3 = LESSON('d3', 1,
     lan=N('box', (0.8, 0), ("Mahalliy tarmoq (LAN)", 'Локальная сеть (LAN)', 'Local network (LAN)'), ("Bir binodagi serverlar orasida ≈ 0,1 ms.", 'Между серверами в одном здании ≈ 0,1 мс.', '≈ 0.1 ms between servers in one building.'), ("Xotiradan 1000 marta sekin.", 'В 1000 раз медленнее памяти.', '1000 times slower than memory.'), c=TEAL, ic='router', tag='LAN'),
     hdd=N('disk', (4.2, 0), ("Qattiq disk (HDD)", 'Жёсткий диск (HDD)', 'Hard disk (HDD)'), ("Tasodifiy o'qish ≈ 10 ms: kallak yurib, plastina aylanadi.", 'Случайное чтение ≈ 10 мс: головка ходит, пластина вращается.', 'A random read ≈ 10 ms: the head moves and the platter spins.'), ("Vaqtning 99% i harakatga ketadi.", '99% времени уходит на движение.', '99% of the time goes on movement.'), tag='HDD'),
     wan=N('cloud', (7.6, 0), ("Internet (uzoq yo'l)", 'Интернет (дальний путь)', 'Internet (long haul)'), ("AQSh ning sharqidan g'arbigacha ≈ 25–50 ms.", 'С востока на запад США ≈ 25–50 мс.', 'East to west coast of the US ≈ 25–50 ms.'), ("Masofani yorug'lik ham tezlashtira olmaydi.", 'Расстояние не ускорить даже светом.', 'Not even light can make distance faster.'), c=BLUE),
-    lad=N('mem', (0.8, 4), ("Kechikishlar zinapoyasi", 'Лестница задержек', 'Ladder of delays'), ("MIT 6.033 dagi «foydali sonlar».", '«Полезные числа» из MIT 6.033.', 'The "useful numbers" from MIT 6.033.'), ("Taxmin qilishning asosi.", 'Основа прикидки.', 'The basis of every estimate.'), rows=5, cw=4.2, c=YEL)),
+    lad=N('mem', (0.8, 4), ("Kechikishlar zinapoyasi", 'Лестница задержек', 'Ladder of delays'), ("MIT 6.033 (2018) dagi «foydali sonlar».", '«Полезные числа» из MIT 6.033 (2018).', 'The "useful numbers" from MIT 6.033 (2018).'), ("Taxmin qilishning asosi.", 'Основа прикидки.', 'The basis of every estimate.'), rows=5, cw=4.2, c=YEL)),
   [ST(("Nega taxmin qilamiz", 'Зачем прикидывать', 'Why estimate'),
       ("MIT: yangi temir sotib olish har doim ham yordam bermaydi — Mur qonuni sekinlashmoqda, yuklama esa tezroq o'sishi mumkin. Shuning uchun tizimni **oldindan** hisoblab loyihalaymiz.\n\nBuning uchun bir nechta sonni yoddan bilish kifoya.",
        'MIT: покупка нового железа не всегда помогает — закон Мура замедляется, а нагрузка может расти быстрее. Поэтому систему проектируют, **заранее** посчитав.\n\nДля этого достаточно помнить несколько чисел.',
@@ -283,7 +291,7 @@ D3 = LESSON('d3', 1,
        'Теперь читаем целую дорожку (≈ 512 КБ) разом: переход на соседнюю 0,8 мс + один оборот 8,3 мс = 9,1 мс. Скорость: 512 КБ ÷ 9,1 мс ≈ **55 МБ/с** — в 170 раз быстрее!\n\nУрок MIT: избегайте случайного доступа.',
        'Now read a whole track (≈ 512 KB) at once: 0.8 ms to the next track + one turn of 8.3 ms = 9.1 ms. Speed: 512 KB ÷ 9.1 ms ≈ **55 MB/s**, 170 times faster!\n\nMIT\'s lesson: avoid random access.'),
       e=[['hdd', 'ram', 'dat', '512 KB', 0]], b=dict(hdd=(("55 MB/s", '55 МБ/с', '55 MB/s'), .3, 'ok')), v=dict(lat='9,1 ms', thr='55 MB/s'),
-      good=("SSD da kallak yo'q, shuning uchun tasodifiy o'qish ancha tez; lekin u ham bloklab yozadi (MIT 6.033).", 'У SSD нет головки, поэтому случайное чтение намного быстрее; но и он пишет блоками (MIT 6.033).', 'An SSD has no moving head, so random reads are far faster; it still writes in blocks (MIT 6.033).'),
+      good=("SSD da kallak yo'q, shuning uchun tasodifiy o'qish ancha tez; lekin u ham bloklab yozadi (MIT 6.033, 2018).", 'У SSD нет головки, поэтому случайное чтение намного быстрее; но и он пишет блоками (MIT 6.033, 2018).', 'An SSD has no moving head, so random reads are far faster; it still writes in blocks (MIT 6.033, 2018).'),
       short=("Ketma-ket", 'Подряд', 'Sequential'), ch=[("Ketma-ket: 55 MB/s", 'Подряд: 55 МБ/с', 'Sequential: 55 MB/s')]),
    ST(("Kuniga million foydalanuvchi", 'Миллион пользователей в день', 'A million users a day'),
       ("Taxmin: 1 000 000 foydalanuvchi kuniga 10 tadan so'rov qiladi = 10 000 000 so'rov. Bir kunda 86 400 soniya bor: 10 000 000 ÷ 86 400 ≈ **116 so'rov/s**.\n\nEng gavjum soat o'rtachadan bir necha barobar ko'p bo'lishi mumkin — buni alohida o'lchash kerak.",
@@ -328,10 +336,10 @@ D3 = LESSON('d3', 1,
         'Estimate for your school or university website: how many students, how many visits a day, how many requests per visit. Work out requests per second and a year of storage (for example homework files).\n\nWrite down every assumption you make.'),
   src=[L033(7, 'Performance')])
 
-# ---------------------------------------------------------------- d4: vertical and horizontal scaling (6.033 lectures 7, 14)
+# ---------------------------------------------------------------- d4: vertical and horizontal scaling (6.1800 2026 lectures 1, 15)
 D4 = LESSON('d4', 1,
   ("Vertikal va gorizontal kengayish", 'Вертикальное и горизонтальное масштабирование', 'Vertical and horizontal scaling'),
-  ("Kattaroq mashina yoki ko'proq mashina: narxi, chegarasi va ishonchliligi. MIT 6.033, 7 va 14-ma'ruzalar.", 'Машина побольше или машин побольше: цена, предел и надёжность. MIT 6.033, лекции 7 и 14.', 'A bigger machine or more machines: cost, limits and reliability. MIT 6.033, lectures 7 and 14.'),
+  ("Kattaroq mashina yoki ko'proq mashina: narxi, chegarasi va ishonchliligi. MIT 6.1800 (2026), 1 va 15-ma'ruzalar.", 'Машина побольше или машин побольше: цена, предел и надёжность. MIT 6.1800 (2026), лекции 1 и 15.', 'A bigger machine or more machines: cost, limits and reliability. MIT 6.1800 (2026), lectures 1 and 15.'),
   [("Vertikal va gorizontal kengayishni ajratish", 'Различать вертикальное и горизонтальное масштабирование', 'Tell vertical from horizontal scaling'),
    ("Yagona nosozlik nuqtasini topish", 'Находить единую точку отказа', 'Spot a single point of failure'),
    ("Kerakli serverlar sonini hisoblash (N+1)", 'Считать нужное число серверов (N+1)', 'Count the servers needed (N+1)'),
@@ -351,9 +359,9 @@ D4 = LESSON('d4', 1,
       b=dict(big=(("160%", '160%', '160%'), 1, 'bad')), v=dict(load='800/s', cap='500/s', srv='1'),
       short=("Yetmaydi", 'Мало', 'Too small'), ch=[("Yuklama sig'imdan oshdi", 'Нагрузка превысила ёмкость', 'Load is above capacity')]),
    ST(("Vertikal: kattaroq mashina", 'Вертикально: машина побольше', 'Vertical: a bigger machine'),
-      ("**Vertikal kengayish** — ko'proq yadro, xotira, tezroq disk. Afzalligi: dasturni o'zgartirish shart emas.\n\nKamchiligi: eng katta mashinaning chegarasi bor va narxi tez oshadi. MIT: Mur qonuni sekinlashmoqda, temir yuklamaga ulgurmasligi mumkin.",
-       '**Вертикальное масштабирование** — больше ядер, памяти, быстрее диск. Плюс: программу менять не надо.\n\nМинус: у самой большой машины есть предел, и цена растёт быстро. MIT: закон Мура замедляется, железо может не успевать за нагрузкой.',
-       '**Vertical scaling**: more cores, more memory, a faster disk. The upside: the program does not change.\n\nThe downside: the biggest machine has a limit and the price climbs fast. MIT: Moore\'s law is slowing; hardware may not keep up with load.'),
+      ("**Vertikal kengayish** — ko'proq yadro, xotira, tezroq disk. Afzalligi: dasturni o'zgartirish shart emas.\n\nKamchiligi: eng katta mashinaning chegarasi bor va narxi tez oshadi. Bu mashina buzilsa-chi? Buni keyingi qadam ko'rsatadi.",
+       '**Вертикальное масштабирование** — больше ядер, памяти, быстрее диск. Плюс: программу менять не надо.\n\nМинус: у самой большой машины есть предел, и цена растёт быстро. А если эта машина сломается? Это покажет следующий шаг.',
+       '**Vertical scaling**: more cores, more memory, a faster disk. The upside: the program does not change.\n\nThe downside: the biggest machine has a limit and the price climbs fast. And what if this machine breaks? The next step shows it.'),
       hi=['big'], e=[['users', 'big', 'req', ("800/s", '800/с', '800/s'), 0], ['big', 'users', 'res', ("javob", 'ответ', 'reply'), 1]],
       b=dict(big=(("1000/s · 80%", '1000/с · 80%', '1000/s · 80%'), .8, 'warn')), v=dict(cap='1000/s'),
       short=("Vertikal", 'Вертикально', 'Vertical'), ch=[("Sig'im 1000/s ga oshdi", 'Ёмкость выросла до 1000/с', 'Capacity raised to 1000/s')]),
@@ -390,7 +398,7 @@ D4 = LESSON('d4', 1,
          ("Yuklamani bitta server sig'imiga bo'lib, yuqoriga yaxlitlaymiz va bitta zaxira qo'shamiz.", 'Делим нагрузку на ёмкость одного сервера, округляем вверх и добавляем один запасной.', 'Divide the load by one server\'s capacity, round up, and add one spare.'),
          [("\\lambda", ("yuklama (so'rov/s)", 'нагрузка (запр./с)', 'load (req/s)')), ("x", ("bitta serverning sig'imi", 'ёмкость одного сервера', 'one server\'s capacity')), ("\\lceil\\,\\rceil", ("yuqoriga yaxlitlash", 'округление вверх', 'rounding up'))]),
       FX(("Mavjudlik", 'Доступность', 'Availability'), r"A = \dfrac{\text{MTTF}}{\text{MTTF} + \text{MTTR}}",
-         ("MIT 6.033: ishlagan vaqtning ulushi.", 'MIT 6.033: доля времени, когда система работает.', 'MIT 6.033: the share of time the system is working.'),
+         ("MIT 6.1800: ishlagan vaqtning ulushi.", 'MIT 6.1800: доля времени, когда система работает.', 'MIT 6.1800: the share of time the system is working.'),
          [("\\text{MTTF}", ("buzilishgacha o'rtacha vaqt", 'среднее время до отказа', 'mean time to failure')), ("\\text{MTTR}", ("tiklashga o'rtacha vaqt", 'среднее время восстановления', 'mean time to repair'))])],
   ex=[EX(("Yuklama 1800 so'rov/s, bitta server 500 so'rov/s qiladi. N+1 qoidasi bilan nechta server kerak?", 'Нагрузка 1800 запр./с, сервер тянет 500 запр./с. Сколько серверов по правилу N+1?', 'Load is 1800 req/s and a server does 500 req/s. How many servers with the N+1 rule?'),
          ("$\\lceil 1800/500 \\rceil = \\lceil 3{,}6 \\rceil = 4$; zaxira bilan $4 + 1 = 5$.", '$\\lceil 1800/500 \\rceil = \\lceil 3{,}6 \\rceil = 4$; с запасным $4 + 1 = 5$.', '$\\lceil 1800/500 \\rceil = \\lceil 3{,}6 \\rceil = 4$; with a spare $4 + 1 = 5$.'),
@@ -415,4 +423,4 @@ D4 = LESSON('d4', 1,
   task=("Kichik internet-do'kon uchun reja tuzing: hozir 300 so'rov/s, bir yilda 3 barobar o'sadi. Bitta server 400 so'rov/s qiladi. Hozir va bir yildan keyin N+1 qoidasi bilan nechta server kerak?\n\nVertikal yo'l bilan nima qilgan bo'lardingiz va qachon u yetmay qoladi?",
         'Составьте план для небольшого интернет-магазина: сейчас 300 запр./с, за год рост в 3 раза. Один сервер тянет 400 запр./с. Сколько серверов по N+1 нужно сейчас и через год?\n\nЧто бы вы сделали вертикально и когда этого перестанет хватать?',
         'Plan for a small online shop: 300 req/s now, three times that in a year. One server does 400 req/s. How many servers with N+1 now and in a year?\n\nWhat would the vertical route look like, and when would it run out?'),
-  src=[L033(7, 'Performance'), L033(14, 'Fault tolerance')])
+  src=[L1800(1, 'Modularity, abstraction, and the impact of systems'), L1800(15, 'Reliability')])

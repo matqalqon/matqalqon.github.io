@@ -653,6 +653,12 @@ The constraints behind most choices:
 - **Alternatives:** copying its lessons (not allowed without a licence); keeping the old 8-lesson *System architecture* (the owner asked for the new plan).
 - **Expected result:** the same chapter order students see in that course, with MIT-checked content and our 3D scenes; 32 lessons still to write.
 
+## System architecture: MIT 6.1800, Spring 2026, in place of 6.033 Spring 2018 (2026-12-30)
+- **What:** the 14 System architecture lessons cite the lecture slides and outlines of MIT 6.1800 *Computer Systems Engineering*, Spring 2026 (web.mit.edu/6.1800, the successor of 6.033): lectures 1, 2, 8, 11, 13, 15, 17, 19 and 20. Only lecture 7 of 6.033 (Spring 2018, OCW) stays, for d2, d3 and the cache formulas of d7, because the 2026 course has no performance lecture.
+- **Why:** the owner asked why the course was "still 2018". The 2026 slides are public on the course site; where they state a fact differently (DNS in the early 1980s, the replica example A=20 / A=30), the lesson follows them, and claims that no 2026 slide makes were removed or no longer credited to MIT.
+- **Alternatives:** keeping 6.033 2018 (old); 6.172 *Performance Engineering* for the performance numbers (also 2018 on OCW, and about code speed, not system design); dropping the performance numbers (the lessons would lose their worked examples).
+- **Expected result:** every lesson but d2, d3 and part of d7 links a 2026 lecture; the course's sources box names MIT 6.1800 Spring 2026.
+
 ## The datasheet look on the IT pages: the PC builder's renderer reused (2026-12-29)
 - **What:** `app/it/it.js` now renders like `app/computer/pc.js`: three.js `RoomEnvironment` lighting, soft PCF shadows on a white dot-grid floor, and ambient occlusion (`GTAOPass` through `EffectComposer`, only on a real GPU, as in the PC builder), with the same FIG. caption, corner marks, AZ/EL/ZOOM readout and view buttons.
 - **Why:** the owner asked to use "the design … for computer literacy … more clear and more precise" on these courses. Reusing the same three.js add-ons (already in `node_modules/three/examples`) adds no new library and keeps one look across the IT subject.
