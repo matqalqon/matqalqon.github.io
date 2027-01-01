@@ -290,7 +290,7 @@ _CN = {'QAT': ('Qatar', 'Катар', 'Qatar'), 'KWT': ('Quvayt', 'Кувейт'
        'RUS': ('Rossiya', 'Россия', 'Russia'), 'SGP': ('Singapur', 'Сингапур', 'Singapore'), 'TJK': ('Tojikiston', 'Таджикистан', 'Tajikistan'), 'TKM': ('Turkmaniston', 'Туркменистан', 'Turkmenistan'),
        'TUR': ('Turkiya', 'Турция', 'Türkiye'), 'USA': ('AQSH', 'США', 'USA'), 'UZB': ("O'zbekiston", 'Узбекистан', 'Uzbekistan'), 'VNM': ('Vyetnam', 'Вьетнам', 'Vietnam'),
        'ARM': ('Armaniston', 'Армения', 'Armenia'), 'SAU': ('Saudiya Arabistoni', 'Саудовская Аравия', 'Saudi Arabia'), 'IRQ': ('Iroq', 'Ирак', 'Iraq'), 'ARE': ('BAA', 'ОАЭ', 'UAE')}
-hist = dict(geo=dict(json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.json'))), era=json.load(open(os.path.join(ROOT, 'content', 'history', 'geo_era.json')))), cnames={k: ml(tuple(v)) for k, v in _CN.items()},
+hist = dict(geo=dict(json.load(open(os.path.join(ROOT, 'content', 'history', 'geo.json'))), era=json.load(open(os.path.join(ROOT, 'content', 'history', 'geo_era.json')))), iso2=json.load(open(os.path.join(ROOT, 'content', 'history', 'iso2.json'))), cnames={k: ml(tuple(v)) for k, v in _CN.items()},
             courses=[dict(id='glob', ic='🌐', t=ml(("Globallashuv", 'Глобализация', 'Globalisation')), topics=[_htopic(x) for x in _HG.TOPICS]),
                      dict(id='yot', ic='🇺🇿', t=ml(("Yangi O'zbekiston tarixi", 'История Нового Узбекистана', 'History of New Uzbekistan')), topics=[_htopic(x) for x in _HY.TOPICS])])
 # real 3D models for the History scenes (Sketchfab, CC BY 4.0; app/history/models/LICENSE.md), loaded per scene as hist/m/<name>.js

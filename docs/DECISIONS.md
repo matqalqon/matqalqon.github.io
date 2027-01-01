@@ -708,3 +708,12 @@ The constraints behind most choices:
   (loses the 3D the owner likes).
 - **Expected result:** no step of Physics (166) or History (171) has labels covering each other (measured after each step settles).
 
+
+## Country codes on the history maps (`pycountry`, once, 2027-01-01, Jira MAT-40)
+
+- **What:** the history maps label each country with its two-letter ISO 3166-1 code (UZ, KZ, AF …). The owner asked for this on 2027-01-01.
+- **How:** `tools/history/iso2.py` uses `pycountry` once to turn the maps' three-letter ids into `content/history/iso2.json`. It runs only when `geo.json` changes, so the build and the site do not need it.
+- **Alternatives:**
+  - A hand-written table: easy to get wrong.
+  - Codes from Natural Earth: `geo.json` keeps only the three-letter id.
+- **Expected:** every country on the maps shows its code. Four disputed areas have no ISO code (Kashmir, Northern Cyprus, Kosovo, Somaliland); they keep their names.

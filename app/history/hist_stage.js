@@ -137,7 +137,9 @@ function histStage(o) {
   const mat = (c, o2 = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: col(c), roughness: .75, metalness: .05 }, o2));
   function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.c = c; return t; }
   // =============================================================================================== MAP
-  const UZN = o.cnames || {};
+  // countries are labelled with their two-letter ISO code (owner 2027-01-01: "rename countries to their 2 letter names, Uzbekistan
+  // to UZ"; content/history/iso2.json, tools/history/iso2.py); the few disputed areas with no code keep their names
+  const UZN = Object.assign({}, o.cnames || {}); for (const k in (o.iso2 || {})) UZN[k] = { uz: o.iso2[k], ru: o.iso2[k], en: o.iso2[k] };
   const GEO = o.geo;
   function views(v) {
     if (v === 'world' || v === 'globe') return { lon0: -180, lon1: 180, lat0: -58, lat1: 84, kx: 1 / 3, ky: 1 / 3, cx: 0, cy: 13, layer: GEO.world };
