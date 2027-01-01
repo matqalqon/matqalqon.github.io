@@ -350,7 +350,9 @@ async def composer(b):
     await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     # the big tile: the last lesson of any subject (app/web/last.js); with none, "Start" and topic 1.1
-    await pg.evaluate("localStorage.removeItem('matqalqon-last')"); await pg.reload(); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
+    # a fresh page with nothing stored (this page was opened at § 2.3, and on a slow CI machine it could record 2.3 again)
+    await pg.close(); pg, e3 = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#home'); errs += e3; pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
     try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})() && /1\\.1/.test(document.getElementById('homeC').textContent)", timeout=15000)
     except Exception: pass
     await pg.wait_for_timeout(400)
@@ -372,7 +374,11 @@ async def composer(b):
     await pg.goto('file://' + ROOT + '/dist/index.html#home'); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
     try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})()", timeout=15000)
     except Exception: pass
-    await pg.click('#homeC'); await pg.wait_for_timeout(300)
+    for _ in range(4):   # the loading screen can still cover the tile on a slow CI machine: click again until the topic opens
+        await pg.click('#homeC')
+        try: await pg.wait_for_selector('#aiBtn2', state='visible', timeout=15000); break
+        except Exception: pass
+    await pg.wait_for_timeout(300)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
@@ -616,6 +622,8 @@ async def body(b):
     check('body: Escape closes the AI chooser', not await pg.is_visible('#aiSheet'))
     # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
     # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
+    check('body: the heart and breathing start still (they move only after ❤)', await pg.evaluate("BODY.beat()") == 0)
+    await pg.evaluate("document.querySelector('[data-anim]').click()"); await pg.wait_for_timeout(200)
     b1 = await pg.evaluate('BODY.beat()')
     try: await pg.wait_for_function(f'BODY.beat() !== {b1!r}', timeout=30000)
     except Exception: pass
