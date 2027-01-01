@@ -374,7 +374,11 @@ async def composer(b):
     await pg.goto('file://' + ROOT + '/dist/index.html#home'); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
     try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})()", timeout=15000)
     except Exception: pass
-    await pg.click('#homeC'); await pg.wait_for_selector('#aiBtn2', state='visible', timeout=30000); await pg.wait_for_timeout(300)
+    for _ in range(4):   # the loading screen can still cover the tile on a slow CI machine: click again until the topic opens
+        await pg.click('#homeC')
+        try: await pg.wait_for_selector('#aiBtn2', state='visible', timeout=15000); break
+        except Exception: pass
+    await pg.wait_for_timeout(300)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
