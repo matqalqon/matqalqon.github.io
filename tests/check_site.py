@@ -619,7 +619,7 @@ async def body(b):
     # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
     # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
     check('body: the heart and breathing start still (they move only after ❤)', await pg.evaluate("BODY.beat()") == 0)
-    await pg.click('[data-anim]'); await pg.wait_for_timeout(200)
+    await pg.evaluate("document.querySelector('[data-anim]').click()"); await pg.wait_for_timeout(200)
     b1 = await pg.evaluate('BODY.beat()')
     try: await pg.wait_for_function(f'BODY.beat() !== {b1!r}', timeout=30000)
     except Exception: pass
