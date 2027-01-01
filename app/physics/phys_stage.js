@@ -115,8 +115,10 @@ function physStage(o) {
     if (ctl) ctl.update();
     const T = (now - T0) / 1000;
     if (BK && BK.tick) BK.tick(T, dt);
-    VT += dt * SPD;
-    if (A && A.tick) A.tick(VT, dt * SPD);
+    // the apparatus moves only while Play is on (owner 2027-01-01: "when i press stop button, it is not stopping. Only if the button
+    // play presses show animations"); moving between steps still eases the parts into place
+    const adt = RUN ? dt * SPD : 0; VT += adt;
+    if (A && A.tick && (RUN || RUN1)) { A.tick(VT, adt); RUN1 = false; }
     if ((CLF = (CLF + 1) % 45) === 0) clipG();
     // a crowded step turns the camera to its clearest view, higher up if needed, once the step has settled (app/web/view.js, MAT-17)
     if (VQ && now > VQ && !tw.length && window.MQVIEW && (!window.MQSTILL || MQSTILL.idle)) { VQ = 0;
@@ -128,7 +130,7 @@ function physStage(o) {
     if (!window.MQSTILL || MQSTILL.need('phys', scene, cam, tw.length > 0 || lch)) { R.render(scene, cam); labels(); }   // drawn only when something changed (app/web/still.js)
     cost = cost * .9 + (performance.now() - t0) * .1;
   }
-  let LKEY = -1, VQ = 0;
+  let LKEY = -1, VQ = 0, RUN = false, RUN1 = true;
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   // ---------------------------------------------------------------------------------------------------- labels (HTML, sharp, in the reader's language)
   let LB = [];
@@ -498,7 +500,7 @@ function physStage(o) {
   const CT = { o: W3('Umumiy', 'Обзор', 'Overview'), c: W3('Qismlar', 'Детали', 'Components'), m: W3('Formula', 'Формула', 'Maths') };
   const swURL = sw => { const c = document.createElement('canvas'); c.width = 62; c.height = 28; swatch(c.getContext('2d'), sw, 4, 14); return c.toDataURL(); };
   function cardHTML(d, i) {
-    const n = SCN.st.length, head = `<div class="pck"><span>${esc((o.topic() && o.topic().ic) || '📖')}</span><b>${esc(o.lectureNo ? o.lectureNo() : '')}<small>${esc(o.course())}</small></b></div><div class="pcp"><i><s style="width:${((i + 1) / n * 100).toFixed(0)}%"></s></i><b>${i + 1}/${n}</b></div><button class="pcx" title="${esc(tx(W3('Yashirish', 'Скрыть', 'Hide')))}">⟩</button>`;
+    const n = SCN.st.length, head = `<div class="pck"><span>${esc((o.topic() && o.topic().ic) || '📖')}</span><b>${esc(o.lectureNo ? o.lectureNo() : '')}<small>${esc(o.course())}</small></b></div><div class="pcp"><i><s style="width:${((i + 1) / n * 100).toFixed(0)}%"></s></i><b>${i + 1}/${n}</b></div><button class="pcx" title="${esc(tx(W3('Yashirish', 'Скрыть', 'Hide')))}" aria-label="${esc(tx(W3('Yashirish', 'Скрыть', 'Hide')))}"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
     const tabs = `<div class="pct">${['o', 'c', 'm'].map(t => `<button data-pt="${t}" class="${t === TAB ? 'on' : ''}">${esc(tx(CT[t]))}</button>`).join('')}</div>`;
     let b = '';
     if (TAB === 'o') b = `<h3>${esc(d.sub)}</h3><p class="pcs">${esc(d.fig)}</p><div class="pcq"><em>${esc(d.ql)}</em><p>${esc(d.q)}</p><ol>${d.opts.map((x, j) => `<li class="${d.open && j === d.ok ? 'ok' : ''}">${esc(x)}</li>`).join('')}</ol>`
@@ -721,9 +723,10 @@ function physStage(o) {
     GG.traverse(q => { if (!q.material) return; for (const m of [].concat(q.material)) if (m && m.clippingPlanes !== CLIP) { m.clippingPlanes = CLIP; m.clipShadows = true; m.needsUpdate = true; } }); }
   const api = {
     mount, get n() { return SCN ? SCN.st.length : 0; }, get an() { return A && A.n; }, get i() { return cur; },
-    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; VQ = performance.now() + 400; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
+    go(i, dur) { if (!SCN) return; i = clamp(i, 0, SCN.st.length - 1); const first = cur < 0; cur = i; VQ = performance.now() + 400; RUN1 = true; A.go(i, dur == null ? 1500 : dur, first); if (o.onStep) o.onStep(i, SCN.st.length);
       if (box) { if (A.tick) A.tick(0, 0); GB = GG && measure(GG, true); } if (!FIT) { paint(i); clipG(); } },
     speed(x) { if (x) SPD = clamp(+x, .1, 10); return SPD; },
+    run(on) { if (on !== undefined) { RUN = !!on; RUN1 = true; if (window.MQSTILL && MQSTILL.wake) MQSTILL.wake(); } return RUN; },
     relabel() { if (SCN && box) { const i = cur; mount(box, box.__sc); api.go(i, 0); } },
     flap(open) { if (BK) { BK.setFlap(open == null ? !BK.open : open); setTimeout(() => paint(Math.max(0, cur)), 300); } },
     // a small picture of the experiment as it is now (the lesson strip under the scene shows the lectures already opened)

@@ -15,7 +15,7 @@ function histStage(o) {
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const col = c => new THREE.Color(c);
   // ---------------------------------------------------------------------------------------------------- the frame loop
-  let box = null, ov = null, flat = null, cam = null, ctl = null, SC = null, scene = null, raf = 0, last = 0, tw = [], busy = 0, cost = 16, skip = 0, T0 = performance.now();
+  let box = null, ov = null, flat = null, cam = null, ctl = null, SC = null, scene = null, raf = 0, last = 0, tw = [], busy = 0, cost = 16, skip = 0, T0 = performance.now(), HT = 0, RUN = false, SETTLE = 0;
   const tween = (dur, fn, delay = 0, done) => { const t = { s: performance.now() + delay, d: Math.max(1, dur), fn, done }; tw.push(t); busy = Math.max(busy, t.s + dur); return t; };
   function size() { if (!box) return; const w = box.clientWidth || 600, h = box.clientHeight || 400; R.setSize(w, h, false); if (cam) { cam.aspect = w / h; cam.updateProjectionMatrix(); } }
   const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => size()) : null;
@@ -34,7 +34,10 @@ function histStage(o) {
     const t0 = performance.now(), dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
     { const run = tw; tw = []; const keep = run.filter(t => { const k = clamp((now - t.s) / t.d, 0, 1); if (now < t.s) return true; t.fn(ease(k), k); if (k >= 1) { if (t.done) t.done(); return false; } return true; }); tw = keep.concat(tw); }   // a tween started inside another one (tw gets new entries while this runs) is kept, not lost
     if (ctl) ctl.update();
-    if (SC && SC.tick) SC.tick((now - T0) / 1000, dt);
+    // the scene moves only while Play is on (owner 2027-01-01: "Only if the button play presses show animations"); after a step change
+    // it has a moment to settle into that step, then it stands still until Play
+    const live = RUN || now < SETTLE; if (live) HT += dt;
+    if (SC && SC.tick && (live || HT === 0)) SC.tick(HT, live ? dt : 0);
     // a crowded step turns the camera to its clearest view, higher up if needed, once the step has settled (app/web/view.js, MAT-17)
     if (VQ && now > VQ && now > busy && !tw.length && window.MQVIEW && (!window.MQSTILL || MQSTILL.idle)) { VQ = 0;
       const d = MQVIEW.best({ cam, ctl, labels, els: () => LB.map(L => L.e), box });
@@ -1299,7 +1302,7 @@ function histStage(o) {
     const on = flat.querySelector('.tlx.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }
   function mount(el, sc) {
-    box = el; box.__sc = sc; stop(); tw = []; LB = []; cur = -1;
+    box = el; box.__sc = sc; stop(); tw = []; LB = []; cur = -1; HT = 0; SETTLE = performance.now() + 4000;
     if (scene) scene.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) [].concat(m.material).forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); });
     box.querySelectorAll('.h3d,.hls,.h2d').forEach(e => e.remove());
     box.appendChild(CV); ov = document.createElement('div'); ov.className = 'hls'; box.appendChild(ov); flat = document.createElement('div'); flat.className = 'h2d'; box.appendChild(flat);
@@ -1327,8 +1330,9 @@ function histStage(o) {
     api.go(0, 0); last = 0; raf = requestAnimationFrame(frame);
   }
   const api = {
+    run(on) { if (on !== undefined) { RUN = !!on; SETTLE = Math.max(SETTLE, performance.now() + 300); } return RUN; },
     mount, get n() { return SC ? SC.n : 0; }, get i() { return cur; }, get info() { return { calls: R.info.render.calls, tris: R.info.render.triangles, geo: R.info.memory.geometries, tex: R.info.memory.textures, cost, pr: R.getPixelRatio() }; },
-    go(i, dur) { if (!SC) return; i = clamp(i, 0, SC.n - 1); cur = i; VQ = performance.now() + 400; SC.go(i, dur == null ? 1500 : dur); draw2D(i); if (o.onStep) o.onStep(i, SC.n); },
+    go(i, dur) { if (!SC) return; i = clamp(i, 0, SC.n - 1); cur = i; VQ = performance.now() + 400; SETTLE = performance.now() + (dur == null ? 1500 : dur) + 2500; SC.go(i, dur == null ? 1500 : dur); draw2D(i); if (o.onStep) o.onStep(i, SC.n); },
     relabel() { if (SC && box) { const sc = box.__sc; if (sc) { const i = cur; mount(box, sc); api.go(i, 0); } } },
     stop
   };

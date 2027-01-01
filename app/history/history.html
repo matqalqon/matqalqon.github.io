@@ -317,7 +317,7 @@ function goG(g) {
 }
 function stopPlay() { clearTimeout(PT); }
 function setPlay(on) {
-  ST.play = on; stopPlay(); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
+  ST.play = on; stopPlay(); if (STAGE && STAGE.run) STAGE.run(on); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
   if (!on || !STAGE) return;   // a slide every ~4 s (owner, 2026-12-23); after the last one, back to the first
   PT = setTimeout(() => { if (!ST.play) return; const n = ALL().length; if (GI() >= n - 1) { setPlay(false); goG(0); return; } goG(GI() + 1); setPlay(true); }, 3800);
 }
