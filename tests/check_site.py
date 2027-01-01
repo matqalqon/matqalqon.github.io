@@ -650,6 +650,8 @@ async def body(b):
     check('body: ▶ moves the tour to the next organ', await pg.evaluate("BODY.TOUR.i === 1 && BODY.ST.sel === BODY.D.tour[1]"))
     await pg.click('#tour [data-tstop]'); await pg.wait_for_timeout(200)
     check('body: ✕ ends the tour and brings back the skeleton view', await pg.evaluate("!BODY.TOUR.on && BODY.ST.mode === 'skel' && !BODY.ST.sel") and not await pg.is_visible('#tour'))
+    dk = await pg.evaluate("(() => { const s = document.getElementById('stage').getBoundingClientRect(); return [...document.querySelectorAll('#dock button')].filter(b => { const r = b.getBoundingClientRect(); return r.left < s.left - 1 || r.right > s.right + 1; }).length; })()")
+    check('body: every button of the bottom bar is on screen (the bar wraps, owner 2027-01-01)', dk == 0, str(dk))
     check('no JavaScript errors (body)', not errs, str(errs[:3])); await ctx.close()
     ph = await b.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs = []
     ph.on('pageerror', lambda e: errs.append(str(e))); await ph.route('**/*', route)

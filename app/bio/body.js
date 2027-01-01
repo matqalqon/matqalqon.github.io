@@ -1413,6 +1413,8 @@ function frame(now) {
   DRAW.dirty = false; DRAW.last = now; DRAW.n = (DRAW.n || 0) + 1; DRAW.drew = true;
   lifted(() => renderer.render(scene, camera));
 }
+// a one-row dock (phones) also scrolls sideways with the mouse wheel
+{ const dk = $('dock'); if (dk) dk.addEventListener('wheel', e => { if (dk.scrollWidth > dk.clientWidth + 2 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { dk.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); }
 addEventListener('resize', resize);
 if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
 
