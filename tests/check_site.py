@@ -350,9 +350,9 @@ async def composer(b):
     await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     # the big tile: the last lesson of any subject (app/web/last.js); with none, "Start" and topic 1.1
-    # open #home itself (a reload can catch the page while its address still names § 2.3, which rightly records 2.3)
-    await pg.evaluate("localStorage.removeItem('matqalqon-last')"); await pg.goto(pg.url.split('#')[0] + '#home'); await pg.reload()
-    await pg.evaluate("localStorage.removeItem('matqalqon-last')"); await pg.reload(); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
+    # a fresh page with nothing stored (this page was opened at § 2.3, and on a slow CI machine it could record 2.3 again)
+    await pg.close(); pg, e3 = await page(b, "localStorage.setItem('matqalqon-lang','en');", '#home'); errs += e3; pg.on('pageerror', lambda e: errs.append(str(e)))
+    await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
     try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})() && /1\\.1/.test(document.getElementById('homeC').textContent)", timeout=15000)
     except Exception: pass
     await pg.wait_for_timeout(400)
