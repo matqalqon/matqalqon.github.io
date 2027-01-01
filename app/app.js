@@ -96,6 +96,8 @@ function select(i, fromHash) {
   const old = cur; cur = (i + TOPICS.length) % TOPICS.length;
   // every topic opens with "Why do we need it?" alone: the teacher reads it, then theory starts (teacher review 2026-12-19, second round)
   if (firstSel || cur !== old) SEL = ['why']; firstSel = false; const t = TOPICS[cur]; curSc = SC[t.sc];
+  // a topic is 'opened' when it is chosen, or named in the address; the page's own first topic under the home page is not
+  if (fromHash !== true || TOPICS.some(x => '#' + x.id === decodeURIComponent(location.hash))) mathLast();
   document.documentElement.style.setProperty('--tc', t.col);
   const P = {}; curSc.params.forEach(q => P[q.k] = q.v);
   const S0 = (t.sec || [])[0]; if (S0 && S0.p && !S0.st.length) Object.assign(P, S0.p);   // a lesson without steps opens on its first subsection's picture (2.6)
@@ -233,21 +235,31 @@ function thStep(d) {   // next or previous page; past the ends, the next or prev
 }
 // the home page (owner, 2026-12-20): the logo opens it; every chapter and topic as cards, "continue", the panel and settings
 const HT = {
-  uz: { cont: 'Davom etish', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
+  uz: { cont: 'Davom etish', start: 'Boshlash', expl: n => `${n} / 32 mavzu ko'rilgan`, topics: 'Mavzular', seen: "ko'rilgan", close: 'Yopish',
     cls: 'Sinfim', noCls: "Sinfga qo'shilish", noClsP: "O'qituvchi aytgan kod bilan", mkP: "yoki o'z sinfingizni yarating", tP: n => `o'qituvchi · kod ${n}`, sP: 'talaba', frz: 'muzlatilgan',
     panel: 'Panel', panelP: 'Natijalar va sinflar', signIn: 'Kirish', signInP: 'Google bilan, parolsiz', set: 'Sozlamalar', setP: "Til, panellar, matn o'lchami, sinflar", hw: 'Uy vazifalari', hwP: "Muddatlar, topshirish va baholar",
     subj: 'Fanlar', compH: 'Axborot texnologiyalari', compS: "Kompyuter savodxonligi · Tizim arxitekturasi · Kiberxavfsizlik", compT: 'Kompyuter savodxonligi', compP: "Kompyuterni o'zing yig': 3D qismlar, narxlar, darslar va test", archT: 'Tizim arxitekturasi', archP: "So'rov yo'lidan millionlab foydalanuvchigacha: MIT asosida, 3D sxemalar", secT: 'Kiberxavfsizlik', secP: "MIT 6.566 (2026) asosida, yakkalashdan AI agentlarigacha: 16 dars, 3D sxemalar", math: 'Matematika', mathP: 'Hisob · 7 bob, 32 mavzu', bio: 'Odam tanasi 3D', bioP: "80 dan ortiq a'zo, shifokorlar va olimlar", lib: "3D a'zolar kutubxonasi", libP: "Barcha a'zolar 3D ko'rinishda: qismlari, faktlar, ichki tuzilishi (skaner)", bioH: 'Biologiya', mathH: 'Matematika', bioS: "1–4-kurs: Botanika, anatomiya, metodika · 3D tana, a'zolar, tishlar", bioC: "Universitet kurslari yillar bo'yicha, matematika kabi: nima uchun kerak, nazariya (slaydlar) va 3D chizma.", yr: n => n ? `${n}-kurs` : "Qo'shimcha", dent: 'Stomatologiya', dentP: "Tishlar 3D: tuzilishi, turlari, kasalliklar, davolash, test", cell: 'Hujayra arxitekturasi', cellP: "5 hujayra 3D: o'simlik, hayvon, leykotsit, neyron, DNK", histH: 'Tarix', histS: "Globallashuv · Yangi O'zbekiston tarixi · xaritalar va janglar", histC: "Ikki fan matematika kabi: nima uchun kerak, nazariya (slaydlar), 3D va 2D animatsiya (xaritalar, janglar, vaqt chizig'i) va test.", histN: 'mavzu', physH: 'Fizika', physS: "2 semestr · darslik stolda: 3D asboblar, formulalar, misollar", physC: "Har bir ma'ruza stol ustidagi ochiq darslik kabi: chap sahifada formula va savol, o'ng sahifada jonli 3D asbob; nima uchun kerak, nazariya, misollar va test." },
-  ru: { cont: 'Продолжить', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
+  ru: { cont: 'Продолжить', start: 'Начать', expl: n => `просмотрено тем: ${n} / 32`, topics: 'Темы', seen: 'просмотрено', close: 'Закрыть',
     cls: 'Мой класс', noCls: 'Присоединиться к классу', noClsP: 'По коду от преподавателя', mkP: 'или создайте свой класс', tP: n => `преподаватель · код ${n}`, sP: 'студент', frz: 'заморожен',
     panel: 'Панель', panelP: 'Результаты и классы', signIn: 'Войти', signInP: 'Через Google, без пароля', set: 'Настройки', setP: 'Язык, панели, размер текста, классы', hw: 'Домашние задания', hwP: 'Сроки, сдача и оценки',
     subj: 'Предметы', compH: 'Информационные технологии', compS: 'Компьютерная грамотность · Системная архитектура · Кибербезопасность', compT: 'Компьютерная грамотность', compP: 'Собери компьютер сам: 3D-детали, цены, уроки и тест', archT: 'Системная архитектура', archP: 'От пути запроса до миллионов пользователей: по MIT, 3D-схемы', secT: 'Кибербезопасность', secP: 'По MIT 6.566 (2026), от изоляции до ИИ-агентов: 16 уроков, 3D-схемы', math: 'Математика', mathP: 'Hisob · 7 глав, 32 темы', bio: 'Тело человека 3D', bioP: 'Более 80 органов, врачи и учёные', lib: 'Библиотека органов в 3D', libP: 'Все органы в 3D: части, факты, внутреннее строение (скан)', bioH: 'Биология', mathH: 'Математика', bioS: '1–4 курс: ботаника, анатомия, методика · 3D-тело, органы, зубы', bioC: 'Университетские курсы по годам, как в математике: зачем это нужно, теория (слайды) и 3D-чертёж.', yr: n => n ? `${n} курс` : 'Дополнительно', dent: 'Стоматология', dentP: 'Зубы в 3D: строение, виды, болезни, лечение, тест', cell: 'Архитектура клетки', cellP: '5 клеток в 3D: растительная, животная, лейкоцит, нейрон, ДНК', histH: 'История', histS: 'Глобализация · История Нового Узбекистана · карты и битвы', histC: 'Два предмета, как в математике: зачем это нужно, теория (слайды), 3D- и 2D-анимация (карты, битвы, лента времени) и тест.', histN: 'тем', physH: 'Физика', physS: '2 семестра · учебник на столе: 3D-приборы, формулы, примеры', physC: 'Каждая лекция — открытый учебник на столе: слева формула и вопрос, справа живой 3D-прибор; зачем это нужно, теория, примеры и тест.' },
-  en: { cont: 'Continue', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
+  en: { cont: 'Continue', start: 'Start', expl: n => `${n} / 32 topics explored`, topics: 'Topics', seen: 'explored', close: 'Close',
     cls: 'My class', noCls: 'Join a class', noClsP: 'With the code from your teacher', mkP: 'or create your own class', tP: n => `teacher · code ${n}`, sP: 'student', frz: 'frozen',
     panel: 'Panel', panelP: 'Progress and classes', signIn: 'Sign in', signInP: 'With Google, no password', set: 'Settings', setP: 'Language, panels, text size, classes', hw: 'Homework', hwP: 'Deadlines, hand-in and grades',
     subj: 'Subjects', compH: 'Information technology', compS: 'Computer literacy · System architecture · Cybersecurity', compT: 'Computer literacy', compP: 'Build a PC yourself: 3D parts, prices, lessons and a test', archT: 'System architecture', archP: 'From a request\'s journey to millions of users: based on MIT, 3D diagrams', secT: 'Cybersecurity', secP: 'Based on MIT 6.566 (2026), from isolation to AI agents: 16 lessons, 3D diagrams', math: 'Mathematics', mathP: 'Hisob · 7 chapters, 32 topics', bio: 'The human body in 3D', bioP: 'More than 80 organs, doctors and scientists', lib: '3D organ library', libP: 'Every organ in 3D: parts, facts, inner structure (scan)', bioH: 'Biology', mathH: 'Mathematics', bioS: 'Years 1–4: botany, anatomy, teaching · 3D body, organs, teeth', bioC: 'University courses by year, laid out like the maths: why it matters, theory as slides and a 3D drawing.', yr: n => n ? `Year ${n}` : 'Extra', dent: 'Dentistry', dentP: 'Teeth in 3D: structure, types, diseases, treatment, quiz', cell: 'Cell architecture', cellP: '5 cells in 3D: plant, animal, white blood cell, neuron, DNA', histH: 'History', histS: 'Globalisation · History of New Uzbekistan · maps and battles', histC: 'Two subjects laid out like the maths: why it matters, theory as slides, 3D and 2D animation (maps, battles, timelines) and a quiz.', histN: 'topics', physH: 'Physics', physS: '2 semesters · a textbook on a desk: 3D apparatus, formulas, examples', physC: 'Each lecture is an open textbook on a desk: the formula and a question on the left page, a live 3D apparatus on the right; why it matters, theory, worked examples and a quiz.' } };
 const ht = k => HT[B.LANG][k];
 // the biology page (body.html) is built next to index.html on the website and in the APK, not in the claude.ai copy
 const HAS_BODY = !/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname);
+// the big tile: the last lesson opened on any subject (app/web/last.js; owner 2027-01-01: "The app needs to actually save last
+// lesson and show that lesson and davom etish accordingly"); with none yet, "Start" and topic 1.1
+const lastRec = () => { const L = window.MQLAST && MQLAST.get(); return L && (L.s !== 'math' || TOPICS.some(x => x.id === L.id)) ? L : null; };
+function lastTile(t, nSeen) {
+  const L = lastRec(), bar = w => `<i><em style="width:${Math.round(w * 100)}%"></em></i>`;
+  if (!L) { const f = TOPICS[0]; return `<small>${ht('start')} · ${B.esc(tx(MQLAST ? MQLAST.SUBJ.math : ''))}</small><b>§ ${f.id} · ${B.esc(tx(f.t))}</b>${bar(nSeen / TOPICS.length)}<small>${ht('expl')(nSeen)}</small>`; }
+  if (L.s === 'math') { const m = TOPICS.find(x => x.id === L.id); return `<small>${ht('cont')} · ${B.esc(tx(MQLAST.SUBJ.math))}</small><b>§ ${m.id} · ${B.esc(tx(m.t))}</b>${bar(nSeen / TOPICS.length)}<small>${ht('expl')(nSeen)}</small>`; }
+  return `<small>${ht('cont')} · ${B.esc(tx(MQLAST.SUBJ[L.s] || ''))}</small><b>${B.esc(tx(L.t))}</b>${bar(L.p || 0)}<small>${B.esc(tx(L.c))}${L.p ? ' · ' + Math.round(L.p * 100) + '%' : ''}</small>`;
+}
+const mathLast = () => { if (window.MQLAST) { const t = TOPICS[cur]; MQLAST.set({ s: 'math', id: t.id, t: t.t, h: 'index.html#' + t.id }); } };
 let homeCh = null;   // the chapter unfolded on the home page (the current topic's at first)
 const HISTC = /*HISTC*/null;   // the History subjects (content/history), each opens the history explorer (history.html)
 const BIOC = /*BIOC*/null;
@@ -272,7 +284,7 @@ function renderHome() {
   const SIC = (k, e) => typeof SUBJ_ICONS !== 'undefined' && SUBJ_ICONS[k] ? `<span class="ic im ${k}"><img src="${SUBJ_ICONS[k]}" alt="" width="52" height="52"></span>` : `<span class="ic">${e}</span>`;
   const tile = (id, ic, h, p, extra) => `<button class="tile${extra || ''}" id="${id}"><span class="ic">${ic}</span><span class="tx"><b></b><small></small></span>${p === null ? '' : '<span class="ar">›</span>'}</button>`;
   $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b></div></div><div class="hlang" role="group" aria-label="Til / Язык / Language">${['uz', 'ru', 'en'].map(l => `<button data-hl="${l}" class="${B.LANG === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
-    + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx"><small>${ht('cont')}</small><b>§ ${t.id} · ${B.esc(tx(t.t))}</b><i><em style="width:${Math.round(nSeen / TOPICS.length * 100)}%"></em></i><small>${ht('expl')(nSeen)}</small></span></button>`
+    + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx">${lastTile(t, nSeen)}</span></button>`
     + (acc ? tile('homeK', '👥') : '') + (user ? tile('homeW', '📚') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
     // the subjects (owner, 2026-12-21; 2026-12-29): a card for each opens its encyclopedia volume; the last one chosen lists its topics below
     + (HAS_BODY ? `<h3 class="hsec">${ht('subj')}</h3><div class="subj2">`
@@ -302,7 +314,10 @@ function openHome(first) { homeCh = null; renderHome(); $('homeP').hidden = fals
 function closeHome() { $('homeP').hidden = true; if (location.hash === '#home') try { history.replaceState(null, '', location.pathname + location.search + '#' + TOPICS[cur].id); } catch (e) {} }
 $('homeP').addEventListener('click', e => {
   const sb = e.target.closest('.sjb'); if (sb) { SUBJ.v = sb.dataset.subj; return; }   // a subject card opens its encyclopedia volume, its topics inside (owner, 2026-12-29); home then lists that subject's topics
-  if (e.target.closest('#homeX') || e.target.closest('#homeC')) { closeHome(); return; }
+  if (e.target.closest('#homeC')) { const L = lastRec();
+    if (L && L.s !== 'math') { location.href = L.h; return; }
+    const i = L ? TOPICS.findIndex(x => x.id === L.id) : 0; if (i >= 0 && i !== cur) select(i); closeHome(); mathLast(); return; }
+  if (e.target.closest('#homeX')) { closeHome(); return; }
   { const hl = e.target.closest('[data-hl]'); if (hl) { const lb = document.querySelector(`.brand .lang button[data-l="${hl.dataset.hl}"]`); if (lb) lb.click(); renderHome(); return; } }   // the home page's own UZ / RU / EN
   if (e.target.closest('#homeS')) { openSettings(); return; }
   if (e.target.closest('#homeW')) { location.href = 'homework.html'; return; }

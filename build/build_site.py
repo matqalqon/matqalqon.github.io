@@ -505,6 +505,8 @@ guard += '\n<script>' + open(os.path.join(APP, 'web', 'turn360.js')).read().repl
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'zoomview.js')).read().replace('</', '<\\/') + '</script>'
 # light and dark theme on every page, a ☾ / ☀ button in each UZ RU EN switch (app/web/theme.js)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'theme.js')).read().replace('</', '<\\/') + '</script>'
+# the last lesson opened, for the home page's "continue" tile (app/web/last.js)
+guard += '\n<script>' + open(os.path.join(APP, 'web', 'last.js')).read().replace('</', '<\\/') + '</script>'
 # and offline after one visit (app/web/offline.js + sw.js, Jira MAT-8)
 guard += '\n<script>' + open(os.path.join(APP, 'web', 'offline.js')).read().replace('</', '<\\/') + '</script>'
 for name in sorted(os.listdir(DIST)):

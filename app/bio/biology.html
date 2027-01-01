@@ -270,7 +270,8 @@ function go(c, k, keepOpen) {
   render(); document.body.classList.remove('side');
 }
 function render() {
-  document.title = 'MatQalqon — ' + tx(TP().t); $('sub').textContent = u('title');
+  document.title = 'MatQalqon — ' + tx(TP().t);
+  if (window.MQLAST) MQLAST.set({ s: 'bio', t: TP().t, c: CUR().t, p: (ST.k + 1) / CUR().topics.length }); $('sub').textContent = u('title');
   renderList(); renderHead(); renderPanes();
 }
 function openM(m, plus) {

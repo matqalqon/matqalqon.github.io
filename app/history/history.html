@@ -387,7 +387,8 @@ function go(c, k, keepOpen) {
   try { history.replaceState(null, '', '#' + CUR().id + '.' + (k + 1)); localStorage.setItem('matqalqon-hist', CUR().id + '.' + (k + 1)); } catch (e) {}
   render(); document.body.classList.remove('side');
 }
-function render() { document.title = 'MatQalqon — ' + tx(TP().t); $('sub').textContent = u('title'); renderList(); renderHead(); renderPanes(); }
+function render() { document.title = 'MatQalqon — ' + tx(TP().t);
+  if (window.MQLAST) MQLAST.set({ s: 'hist', t: TP().t, c: CUR().t, p: (ST.k + 1) / CUR().topics.length }); $('sub').textContent = u('title'); renderList(); renderHead(); renderPanes(); }
 function openM(m, plus) {
   if (plus) { if (ST.open.includes(m)) return; ST.open = ST.open.length >= 2 ? [ST.open[0], m] : [...ST.open, m]; }
   else ST.open = [m];

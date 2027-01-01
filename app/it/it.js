@@ -812,6 +812,7 @@ function setStep(k, fresh) {
   const L = S.L; S.k = Math.max(0, Math.min(L.steps.length - 1, k)); pinned = null; showTip(null);
   const p = PROG[L.id] = PROG[L.id] || { s: 0 }; if (S.k > p.s) { p.s = S.k; save(); }
   try { history.replaceState(null, '', '#' + L.id + '/' + (S.k + 1)); } catch (e) {}
+  if (window.MQLAST) MQLAST.set({ s: 'it', t: L.t, c: /security/.test(location.pathname) ? { uz: 'Kiberxavfsizlik', ru: 'Кибербезопасность', en: 'Cybersecurity' } : { uz: 'Tizim arxitekturasi', ru: 'Системная архитектура', en: 'System architecture' }, p: (S.k + 1) / L.steps.length });
   renderAll(fresh);
 }
 function renderAll(fresh) {
