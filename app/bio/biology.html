@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MatQalqon — Biologiya</title>
-<meta name="description" content="Biology university courses by year in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Botany with 3D drawings, human anatomy on the 3D body, teaching methods and dentistry.">
+<title>Bilimify — Biologiya</title>
+<meta name="description" content="Biology university courses by year in Uzbek, Russian and English, laid out like the Bilimify maths explorer: Botany with 3D drawings, human anatomy on the 3D body, teaching methods and dentistry.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 </head>
 <body>
 <aside id="side">
-  <a class="brand" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <a class="brand" href="index.html#home" id="homeA"><span id="brand"></span><div><b>Bilimify</b><small id="sub"></small></div></a>
   <div id="langs"></div>
   <nav id="list"></nav>
 </aside>
@@ -270,7 +270,7 @@ function go(c, k, keepOpen) {
   render(); document.body.classList.remove('side');
 }
 function render() {
-  document.title = 'MatQalqon — ' + tx(TP().t);
+  document.title = 'Bilimify — ' + tx(TP().t);
   if (window.MQLAST) MQLAST.set({ s: 'bio', t: TP().t, c: CUR().t, p: (ST.k + 1) / CUR().topics.length }); $('sub').textContent = u('title');
   renderList(); renderHead(); renderPanes();
 }

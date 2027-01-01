@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MatQalqon — Hujayra arxitekturasi</title>
+<title>Bilimify — Hujayra arxitekturasi</title>
 <meta name="description" content="Cell architecture in Uzbek, Russian and English: a plant cell, an animal cell, a white blood cell, a neuron and DNA as real cut-open 3D models with labelled structures.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
@@ -85,7 +85,7 @@ aside{min-height:0;overflow:auto;background:var(--card);border-radius:22px;paddi
 </head>
 <body>
 <header>
-  <a class="logo" href="index.html#home"><i></i><span><span id="hT"></span><small>MatQalqon</small></span></a>
+  <a class="logo" href="index.html#home"><i></i><span><span id="hT"></span><small>Bilimify</small></span></a>
   <nav id="tabs"></nav>
   <div class="hr"><div class="srch"><input id="q" autocomplete="off"><div id="res"></div></div><div id="langs"></div></div>
 </header>
@@ -111,7 +111,7 @@ const ST = { cell: D.cells[0].id, part: '', open: '', tab: 'str', thumbs: {}, sn
 const cellOf = id => D.cells.find(c => c.id === id) || D.cells[0];
 window.CELLX = { D, ST, set: id => go(id), pick: k => pickPart(k) };
 function render() {
-  document.title = 'MatQalqon — ' + u('title'); $('hT').textContent = u('title'); $('q').placeholder = u('search');
+  document.title = 'Bilimify — ' + u('title'); $('hT').textContent = u('title'); $('q').placeholder = u('search');
   $('tabs').innerHTML = [['str', 'explore'], ['types', 'types'], ['det', 'details'], ['fn', 'funcs']].map(([k, l]) => `<button data-t="${k}" class="${ST.tab === k ? 'on' : ''}">${esc(u(l))}</button>`).join('');
   $('menu').innerHTML = D.cells.map(c => `<button data-c="${c.id}" class="${c.id === ST.cell ? 'on' : ''}">${ST.snaps[c.id] ? `<img alt="" src="${ST.snaps[c.id]}">` : `<span class="ic">${c.ic}</span>`}<span class="tx"><b>${esc(tx(c.t))}</b><small>${esc(tx(c.sub))}</small></span></button>`).join('');
   $('nt').textContent = u('n_types'); $('motto').textContent = u('motto');

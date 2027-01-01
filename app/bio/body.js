@@ -1260,7 +1260,7 @@ function renderDock() {
   $('rr').oninput = e => { ST.rr = +e.target.value; $('rrV').textContent = ST.rr; };
 }
 function render() {
-  document.title = 'MatQalqon — ' + u('sub'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
+  document.title = 'Bilimify — ' + u('sub'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
   renderTabs(); renderList(); renderDock();
   if ($('card').classList.contains('open')) { if (ST.sel) openOrgan(ST.sel, { fromBody: true }); else if (ST.focus && ST.focus.kind === 'spec') openSpec(ST.focus.id); }
   if (ST.focus) setFocus(ST.focus);

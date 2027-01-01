@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MatQalqon — Stomatologiya</title>
+<title>Bilimify — Stomatologiya</title>
 <meta name="description" content="Dentistry in Uzbek, Russian and English: the structure of a tooth, the types of teeth with an FDI chart, diseases, treatments, diagnosis, emergencies, prevention, the dental profession, history and a quiz — with sources.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
@@ -139,7 +139,7 @@ ol.src{font-size:13.5px;line-height:1.55;color:#4b4139;padding-left:22px}
 </head>
 <body>
 <header>
-  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <a class="home" href="index.html#home" id="homeA"><span id="brand"></span><div><b>Bilimify</b><small id="sub"></small></div></a>
   <span class="sp"></span><div id="langs"></div>
 </header>
 <div id="app"><button class="tg on" id="tgL" title="☰">◧</button><button class="tg on" id="tgR" title="ⓘ">◨</button>
@@ -236,7 +236,7 @@ function toothInfo() {
 const field = (k, v, c) => `<div class="${c || ''}"><b>${esc(u(k))}</b>${esc(tx(v))}</div>`;
 function render() {
   setTimeout(() => window.DENTAL && window.DENTAL.car3d && window.DENTAL.car3d(), 0);   // the caries box's 3D, drawn again after the page is
-  document.title = 'MatQalqon — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
+  document.title = 'Bilimify — ' + u('title'); $('sub').textContent = u('sub'); $('brand').innerHTML = BRAND;
   const go = (id, t, d) => { const e = $(id); e.textContent = t; const sm = document.createElement('small'); sm.textContent = d; e.appendChild(sm); };
   go('libA', u('in3d'), u('in3dD')); go('crsA', '📚 ' + u('course'), u('courseD')); go('bodyA', u('body'), u('bodyD')); $('sideT').textContent = u('more');
   $('tgL').title = u('tgL'); $('tgR').title = u('tgR');

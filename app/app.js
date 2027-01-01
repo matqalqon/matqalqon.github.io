@@ -283,7 +283,7 @@ function renderHome() {
   // stays where the icons are not bundled
   const SIC = (k, e) => typeof SUBJ_ICONS !== 'undefined' && SUBJ_ICONS[k] ? `<span class="ic im ${k}"><img src="${SUBJ_ICONS[k]}" alt="" width="52" height="52"></span>` : `<span class="ic">${e}</span>`;
   const tile = (id, ic, h, p, extra) => `<button class="tile${extra || ''}" id="${id}"><span class="ic">${ic}</span><span class="tx"><b></b><small></small></span>${p === null ? '' : '<span class="ar">›</span>'}</button>`;
-  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>MatQalqon</b></div></div><div class="hlang" role="group" aria-label="Til / Язык / Language">${['uz', 'ru', 'en'].map(l => `<button data-hl="${l}" class="${B.LANG === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
+  $('homeB').innerHTML = `<div class="hh"><div class="hl">${document.querySelector('.brand svg').outerHTML}<div><b>Bilimify</b></div></div><div class="hlang" role="group" aria-label="Til / Язык / Language">${['uz', 'ru', 'en'].map(l => `<button data-hl="${l}" class="${B.LANG === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('')}</div><button class="x" id="homeX" aria-label="${ht('close')}">✕</button></div>`
     + `<div class="tiles"><button class="tile main" id="homeC"><span class="ic">▶</span><span class="tx">${lastTile(t, nSeen)}</span></button>`
     + (acc ? tile('homeK', '👥') : '') + (user ? tile('homeW', '📚') : '') + (acc ? tile('homeP2', '👤') : '') + tile('homeS', '⚙') + `</div>`
     // the subjects (owner, 2026-12-21; 2026-12-29): a card for each opens its encyclopedia volume; the last one chosen lists its topics below
