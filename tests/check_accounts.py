@@ -376,11 +376,19 @@ async def main():
         await pg.click('#so')
         try: await pg.wait_for_selector('#so', state='detached', timeout=10000)   # the sign-out is async: open the home page only once it is done
         except Exception: pass
+        for _ in range(40):   # a slow runner: the sign-out must have reached the (fake) server before the page opens again
+            if not ((await mock()) or {}).get('session'): break
+            await pg.wait_for_timeout(250)
         await pg.evaluate("sessionStorage.removeItem('matqalqon-welcome')")   # a new day on the board: the welcome card again
         await pg.goto(BASE + 'index.html#1.1')
         try: await pg.wait_for_selector('#welB', timeout=40000)   # the maths page is 1.3 MB: on a slow runner 1.5 s was not always enough
         except Exception: pass
-        check('board: the welcome screen links to the board sign-in', await pg.get_attribute('#welB', 'href') == 'login.html?board=1' if await pg.locator('#welB').count() else False)
+        diag = await pg.evaluate("""(() => { const m = JSON.parse(localStorage.getItem('__mock') || 'null') || {};
+          return JSON.stringify({ url: location.href, wel: !!document.getElementById('acctWel'), welSeen: sessionStorage.getItem('matqalqon-welcome'),
+            session: !!m.session, requireLogin: m.site_config && m.site_config[0] && m.site_config[0].require_login, board: !!(window.MQBoard && MQBoard.active()),
+            gate: !!document.getElementById('acctGate'), chip: (document.getElementById('acct') || {}).textContent }); })()""")
+        if not await pg.locator('#welB').count(): await pg.screenshot(path=ROOT + '/.shots/board-welcome-missing.png')
+        check('board: the welcome screen links to the board sign-in', await pg.get_attribute('#welB', 'href') == 'login.html?board=1' if await pg.locator('#welB').count() else False, diag)
         await pg.goto(BASE + 'login.html?board=1'); await pg.wait_for_timeout(500)
         check('board: email and code form, the code hidden as it is typed', await pg.locator('#bem').count() == 1 and await pg.locator('#bcd').count() == 1 and await pg.locator('#go').count() == 0)
         await pg.screenshot(path=ROOT + '/.shots/board-signin.png')
