@@ -349,8 +349,30 @@ async def composer(b):
     check('home: the Mathematics card opens the maths volume of the encyclopedia', pg.url.endswith('encyclopedia.html#math'), pg.url)
     await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
+    # the big tile: the last lesson of any subject (app/web/last.js); with none, "Start" and topic 1.1
+    await pg.evaluate("localStorage.removeItem('matqalqon-last')"); await pg.reload(); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
+    try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})() && /1\\.1/.test(document.getElementById('homeC').textContent)", timeout=15000)
+    except Exception: pass
+    await pg.wait_for_timeout(400)
+    tt = await pg.evaluate("document.getElementById('homeC').textContent")
+    check('home: with no lesson opened yet, the big tile says Start and § 1.1', any(w in tt for w in ('Boshlash', 'Начать', 'Start')) and '1.1' in tt, tt)
     await pg.click('#homeC'); await pg.wait_for_timeout(300)
-    check('home: Continue opens the last topic', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 0)
+    check('home: Start opens topic 1.1', not await pg.is_visible('#homeP') and await pg.evaluate('MQ3.cur') == 0)
+    check('home: an opened maths topic is kept as the last lesson', await pg.evaluate("(MQLAST.get() || {}).id") == '1.1')
+    await pg.evaluate("MQLAST.set({ s: 'phys', t: { uz: 'Sinov darsi', ru: 'Sinov darsi', en: 'Sinov darsi' }, c: { uz: 'Kurs', ru: 'Курс', en: 'Course' }, p: .5, h: 'physics.html#s1.3' }); location.hash = '#home'")
+    await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
+    try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})() && /Sinov darsi/.test(document.getElementById('homeC').textContent)", timeout=15000)
+    except Exception: pass
+    tt = await pg.evaluate("document.getElementById('homeC').textContent")
+    check('home: the big tile continues the last lesson of another subject', any(w in tt for w in ('Davom etish', 'Продолжить', 'Continue')) and any(w in tt for w in ('Fizika', 'Физика', 'Physics')) and 'Sinov darsi' in tt, tt)
+    async with pg.expect_navigation():
+        await pg.click('#homeC')
+    check('home: Continue opens that lesson', pg.url.endswith('physics.html#s1.3'), pg.url)
+    await pg.evaluate("localStorage.removeItem('matqalqon-last')")
+    await pg.goto('file://' + ROOT + '/dist/index.html#home'); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
+    try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})()", timeout=15000)
+    except Exception: pass
+    await pg.click('#homeC'); await pg.wait_for_timeout(300)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);

@@ -957,6 +957,7 @@ function openStep(k, quiet) {
   if (!unlocked(s)) { const miss = s.req.filter(r => !S.done.has(r)).map(r => PC.steps.find(t => t.id === r));
     popup(U('locked'), `<p>${esc(U('needfirst'))}</p><ul>${miss.map(t => `<li>${t.ic} ${esc(tx(t.t))}</li>`).join('')}</ul>`); return; }
   S.step = k; S.card = null; save();
+  if (window.MQLAST) MQLAST.set({ s: 'pc', t: s.t, c: { uz: 'Dars', ru: 'Урок', en: 'Lesson' }, p: (k + 1) / PC.steps.length, h: 'pc.html' });
   if (s.id === 'bios' && ST.booted) bios();
   renderAll(); focusAct(!quiet ? false : true);
 }
