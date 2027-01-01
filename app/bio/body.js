@@ -18,7 +18,7 @@ const L = {
     docs: 'Shifokorlar (davolaydi)', surgs: 'Jarrohlar (operatsiya qiladi)', scis: 'Olimlar (tadqiq qiladi)', who: "Kim o'rganadi va davolaydi",
     where: 'Qayerda', uni: 'Universitet darajasida', school: 'Maktab', univ: 'Universitet', topicN: n => `${n}-mavzu`, slides: "Ma'ruza slaydlari", nOrg: n => `A'zolar: ${n}`, lecture: "Ma'ruza",
     alone: "Faqat shu", all: 'Hammasini ko\'rsatish', listen: '🔊 Tinglash', lib: '🔬 Batafsil 3D', tour: '🎬 Sayohat', tourT: "Tana bo'ylab sayohat: kamera a'zodan a'zoga uchadi", tourStop: 'To\'xtatish', tourEnd: "Sayohat tugadi. Istalgan a'zoni bosing.", ai: '🤖 AI dan so\'rash', dent: "Stomatologiya bo'limi", path: "Bu kasbni qanday egallash mumkin", wholeBody: "Butun tana bilan ishlaydi",
-    wear: 'Ichki kiyim', wearT: "Ichki kiyim: kiygan yoki yechilgan", front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
+    skload: 'Teri yuklanmoqda…', wear: 'Ichki kiyim', wearT: "Ichki kiyim: kiygan yoki yechilgan", front: 'Old', back: 'Orqa', side: 'Yon', reset: 'Joyiga', anim: '❤ Hayot', bpm: 'Puls', rr: 'Nafas', male: '♂ Erkak', female: '♀ Ayol', skinB: 'Teri', lBone: 'Suyaklar', lMusc: 'Muskullar', lSkin: 'Teri', math: 'Matematika', lifeT: 'Yurak urishi va nafas', mSkel: 'Skelet', mGlass: 'Shaffof', modeT: 'Tana ko\'rinishi: skelet yoki shaffof (rentgen)',
     kind: { doc: 'Shifokor', surg: 'Jarroh', sci: 'Olim' }, organs: n => `${n} ta a'zo`, none: "Hech narsa topilmadi.", nogl: "Bu brauzer 3D (WebGL) ni ko'rsata olmadi. Boshqa brauzerda oching.",
     aiQ: (o) => `«${o}» a'zosi haqida o'zbek tilida, talaba uchun tushuntirib bering: tuzilishi, vazifasi va asosiy kasalliklari.`, close: 'Yopish' },
   ru: { sub: 'Биология · Тело человека 3D', tSys: 'Системы', tDoc: 'Врачи', tCourse: 'Курс', tSci: 'Учёные', q: 'Поиск: сердце, yurak, liver…',
@@ -28,7 +28,7 @@ const L = {
     docs: 'Врачи (лечат)', surgs: 'Хирурги (оперируют)', scis: 'Учёные (исследуют)', who: 'Кто изучает и лечит',
     where: 'Где', uni: 'На уровне университета', school: 'Школа', univ: 'Университет', topicN: n => `Тема ${n}`, slides: 'Слайды лекции', nOrg: n => `Органы: ${n}`, lecture: 'Лекция',
     alone: 'Только этот', all: 'Показать всё', listen: '🔊 Слушать', lib: '🔬 Подробно 3D', tour: '🎬 Экскурсия', tourT: 'Экскурсия по телу: камера летит от органа к органу', tourStop: 'Стоп', tourEnd: 'Экскурсия окончена. Нажмите на любой орган.', ai: '🤖 Спросить ИИ', dent: 'Раздел «Стоматология»', path: 'Как стать', wholeBody: 'Работает со всем телом',
-    wear: 'Бельё', wearT: 'Нижнее бельё: надето или снято', front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
+    skload: 'Загружается кожа…', wear: 'Бельё', wearT: 'Нижнее бельё: надето или снято', front: 'Спереди', back: 'Сзади', side: 'Сбоку', reset: 'Сброс', anim: '❤ Жизнь', bpm: 'Пульс', rr: 'Дыхание', male: '♂ Муж.', female: '♀ Жен.', skinB: 'Кожа', lBone: 'Кости', lMusc: 'Мышцы', lSkin: 'Кожа', math: 'Математика', lifeT: 'Сердцебиение и дыхание', mSkel: 'Скелет', mGlass: 'Прозрачное', modeT: 'Вид тела: скелет или прозрачное (рентген)',
     kind: { doc: 'Врач', surg: 'Хирург', sci: 'Учёный' }, organs: n => `органов: ${n}`, none: 'Ничего не найдено.', nogl: 'Этот браузер не смог показать 3D (WebGL). Откройте в другом браузере.',
     aiQ: (o) => `Объясни студенту на русском языке, что такое «${o}»: строение, функции и основные болезни.`, close: 'Закрыть' },
   en: { sub: 'Biology · Human body 3D', tSys: 'Systems', tDoc: 'Doctors', tCourse: 'Course', tSci: 'Scientists', q: 'Search: heart, yurak, сердце…',
@@ -38,7 +38,7 @@ const L = {
     docs: 'Doctors (treat)', surgs: 'Surgeons (operate)', scis: 'Scientists (research)', who: 'Who studies and treats it',
     where: 'Where', uni: 'University level', school: 'School', univ: 'University', topicN: n => `Topic ${n}`, slides: 'Lecture slides', nOrg: n => `Organs: ${n}`, lecture: 'Lecture',
     alone: 'Only this', all: 'Show all', listen: '🔊 Listen', lib: '🔬 Details 3D', tour: '🎬 Tour', tourT: 'A tour of the body: the camera flies from organ to organ', tourStop: 'Stop', tourEnd: 'The tour is over. Click any organ.', ai: '🤖 Ask AI', dent: 'The dentistry section', path: 'How to become one', wholeBody: 'Works with the whole body',
-    wear: 'Underwear', wearT: 'Underwear: on or off', front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
+    skload: 'Loading the skin…', wear: 'Underwear', wearT: 'Underwear: on or off', front: 'Front', back: 'Back', side: 'Side', reset: 'Reset', anim: '❤ Alive', bpm: 'Pulse', rr: 'Breaths', male: '♂ Male', female: '♀ Female', skinB: 'Skin', lBone: 'Bones', lMusc: 'Muscles', lSkin: 'Skin', math: 'Maths', lifeT: 'Heartbeat and breathing', mSkel: 'Skeleton', mGlass: 'See-through', modeT: 'Body view: skeleton or see-through (X-ray)',
     kind: { doc: 'Doctor', surg: 'Surgeon', sci: 'Scientist' }, organs: n => `${n} organs`, none: 'Nothing found.', nogl: 'This browser could not show 3D (WebGL). Please open the page in another browser.',
     aiQ: (o) => `Explain the ${o} to a university student: its structure, what it does and its main diseases.`, close: 'Close' } };
 const tx = v => v == null ? '' : (typeof v === 'string' ? v : (v[LANG] || v.uz));
@@ -52,7 +52,7 @@ const DPR = { v: Math.min(devicePixelRatio || 1, 1.5), slow: 0 };
 function tuneDPR(ms) {
   if (document.hidden || ms > 1500) return;   // a pause (tab switch, a model being unpacked) is not slowness; a frame of 0.25–1.5 s is (before, those were skipped, so the slowest devices never stepped down)
   DPR.slow = ms > 26 ? DPR.slow + 1 : Math.max(0, DPR.slow - 1);
-  if (DPR.slow > 12 && DPR.v > 0.75) { DPR.slow = 0; DPR.v = Math.max(0.75, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
+  if (DPR.slow > 12 && DPR.v > 0.5) { DPR.slow = 0; DPR.v = Math.max(0.5, DPR.v - 0.25); renderer.setPixelRatio(DPR.v); resize(); }
 }
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); }
@@ -284,15 +284,9 @@ function mat(look, extra = {}, key = '') {
             + exp(-pow((q.y - 3.9) / 0.35, 2.0)) * 0.3 * smoothstep(0.2, 0.6, q.z);
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.86, 0.82), clamp(rosy, 0.0, 0.6));
           diffuseColor.rgb *= 0.94 + 0.08 * pore;
-          // nipples and areolae (the owner, 2026-12-22): on the front of the chest, larger on the female breast's apex
-          // (the realistic bodies have their own, modelled: REAL_SKIN)
-          #ifndef REAL_SKIN
-          { vec2 nc = vec2(mix(0.88, 0.84, uFem), mix(11.72, 11.8, uFem)); float ra = mix(0.12, 0.17, uFem), nr = mix(0.035, 0.05, uFem);
-            float r = length(vec2(abs(q.x) - nc.x, q.y - nc.y)), fr = smoothstep(0.15, 0.45, q.z);
-            float ar = (1.0 - smoothstep(ra * 0.75, ra, r)) * fr, ni = (1.0 - smoothstep(nr * 0.6, nr, r)) * fr;
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.46, 0.42), ar * (0.75 + 0.25 * n3(vWP * 400.0)));
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.36, 0.33), ni); }
-          #else
+          // no painted nipples on the atlas skin (owner 2027-01-01: "I told you to remove those nipples from the body");
+          // the realistic female body has hers, modelled (REAL_SKIN)
+          #ifdef REAL_SKIN
           // the realistic bodies: areola and nipple round each breast's apex, found on the mesh (uNip: apex, areola radius)
           if (uNip.w > 0.0) { vec3 d = vec3(abs(q.x) - uNip.x, q.y - uNip.y, q.z - uNip.z); float r = length(d), ra = uNip.w, nr = ra * 0.3;
             float ar = 1.0 - smoothstep(ra * 0.8, ra, r), ni = 1.0 - smoothstep(nr * 0.6, nr, r);
@@ -436,7 +430,7 @@ function femGroin(m) {
 // her hair up in a bun, all three CC BY 4.0 from Sketchfab (app/bio/models/LICENSE.md), fitted onto the anatomy by
 // tools/bio/skins.mjs (the same height, the arms lowered to its pose). Once loaded they replace the atlas skin; the
 // female one has her own shape, so the shader's female morph is off for them (uFem 0) and their nipples are modelled.
-const REALSK = {}; let REALP = null;
+const REALSK = {}; let REALP = null, REALFAIL = false;   // REALFAIL: the realistic bodies did not load, the atlas skin stands in
 function realSkins() {
   if (REALP) return REALP;
   return REALP = Promise.all(['skinM', 'skinF'].map(loadDetail)).then(([sm, sf]) => {
@@ -452,7 +446,7 @@ function realSkins() {
         x.userData.id = 'skin'; x.userData.realSkin = sx; x.userData.det = false; G.skin.add(x); MESHES.push(x); return x; }); });
     // owner 2026-12-24: no painted nipples on the male body ("please remove those brown things")
     nipples(skinFM, 'f', 0.19, 10.5, 12.6); skinFM.userData.U.uScalp.value = 1; maleGenitals(skinM); breastsFromSkin(skinFM); underwear(skinM, skinFM); femSkin(); applyLook();
-  }).catch(e => console.error('body: realistic skin', e));
+  }).catch(e => { console.error('body: realistic skin', e); REALFAIL = true; femSkin(); });
 }
 // the realistic male body is a base mesh without genitals (owner, 2026-12-22: "why you removed genitals from men?").
 // They are modelled here at adult proportions (flaccid penis about 9 cm long and 3 cm across, scrotum about 6 cm
@@ -639,7 +633,11 @@ function maleGenitals(skinM) {
 // (BodyParts3D), made around this skeleton, so the glass shell holds the bones exactly (owner, 2026-12-23: the realistic
 // body, its legs set wider than the atlas's, read as four legs through the glass)
 function femSkin() {
-  const f = FEM.value >= 0.5, atlas = !REALSK.m || ST.mode === 'glass';
+  // the atlas skin is only the see-through shell; the solid body waits for the realistic one, with a note, instead of
+  // showing the bald stand-in (owner 2027-01-01: its white eyes, no hair, the painted nipples, "where is female")
+  const f = FEM.value >= 0.5, atlas = ST.mode === 'glass' || REALFAIL, wait = !atlas && !REALSK.m && G.skin.visible && G.skin.children.length > 0;
+  let wn = document.getElementById('skwait'); if (wait && !wn) { wn = document.createElement('div'); wn.id = 'skwait'; wn.className = 'skwait'; (document.getElementById('stage') || document.body).appendChild(wn); }
+  if (wn) { wn.hidden = !wait; wn.textContent = L[LANG].skload; }
   if (atlas && FEM.value > 0 && SKP.length) SKP.splice(0).forEach(m => (femGroin(m) || []).forEach(x => { x.material = m.material; x.userData.t = m.userData.t; G.skin.add(x); MESHES.push(x); }));
   G.skin.children.forEach(x => { x.visible = x.userData.realSkin ? !atlas && (x.userData.realSkin === 'f') === f && (!x.userData.gen || (x.userData.gen === 3) === ST.wear) : atlas; });
   if (atlas) SKF.forEach(([m, fm, p]) => { m.visible = !f; fm.visible = p.visible = f; });
@@ -1022,7 +1020,9 @@ function animateFlow(time) {
 const shapeCheck = () => ({ missing: D.org.filter(o => !G[o.id].children.length).map(o => o.id), extra: Object.keys(G).filter(id => !ORG[id]) });
 // ---------- state ----------
 let LIFE = false;   // the heartbeat and breathing panel is open
-const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', mode: 'skel', anim: true, bpm: 70, rr: 16, hover: null, wear: true };
+// the heart and breathing start still: they move once ❤ is pressed (owner 2027-01-01: "Only if the button play presses show
+// animations"; and, always on, they redrew the whole body ~30 times a second, which froze slow computers: MAT-39)
+const ST = { tab: 'sys', q: '', sel: null, focus: null, hidden: new Set(['musc', 'skin']), sex: 'm', mode: 'skel', anim: false, bpm: 70, rr: 16, hover: null, wear: true };
 try { const s = JSON.parse(localStorage.getItem('matqalqon-body2') || '{}'); if (Array.isArray(s.hidden)) ST.hidden = new Set(s.hidden); if (s.sex === 'f' || s.sex === 'm') ST.sex = s.sex; if (s.mode === 'glass') ST.mode = 'glass'; if (s.wear === false) ST.wear = false; } catch (e) {}
 const save = () => { try { localStorage.setItem('matqalqon-body2', JSON.stringify({ hidden: [...ST.hidden], sex: ST.sex, mode: ST.mode, wear: ST.wear })); } catch (e) {} };
 // the organs of a course topic; topic 1 (history, methods, bone tissue) shows the whole skeleton
