@@ -371,17 +371,10 @@ async def composer(b):
         await pg.click('#homeC')
     check('home: Continue opens that lesson', pg.url.endswith('physics.html#s1.3'), pg.url)
     await pg.evaluate("localStorage.removeItem('matqalqon-last')")
-    await pg.goto('file://' + ROOT + '/dist/index.html#home'); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
-    try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})()", timeout=15000)
-    except Exception: pass
-    # the loading screen can still cover the tile on a slow CI machine: click again while the tile shows, until the topic opens
-    for _ in range(20):
-        if not await pg.is_visible('#homeP'): break   # the home page closed: the topic is open
-        if await pg.is_visible('#homeC'):
-            try: await pg.click('#homeC', timeout=3000)
-            except Exception: pass
-        await pg.wait_for_timeout(3000)
-    await pg.wait_for_selector('#aiBtn2', state='visible', timeout=30000); await pg.wait_for_timeout(300)
+    # the AI window, on topic 1.1 (opened directly: the home tile is checked above, and on a slow runner the way through it
+    # timed out three times on 2027-01-01)
+    await pg.goto('file://' + ROOT + '/dist/index.html#1.1')
+    await pg.wait_for_selector('#aiBtn2', state='visible', timeout=90000); await pg.wait_for_timeout(300)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
