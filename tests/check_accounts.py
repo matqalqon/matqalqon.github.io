@@ -25,11 +25,14 @@ def check(name, ok, extra=''):
     print(('PASS ' if ok else 'FAIL ') + name + (f'  [{extra}]' if extra else ''))
     if not ok: fails.append(name)
 
+# service_workers='block': the site's service worker (app/web/sw.js) fetches the CDN and same-origin files itself, past the
+# test's routes, so once it controlled a page that page loaded the real supabase-js and the real config.js and showed no
+# account chip (failed on slow runners, 2027-01-01). check_offline.py checks the service worker.
 async def main():
     srv = serve()
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        ctx = await b.new_context(viewport={'width': 1280, 'height': 820}); errs = []
+        ctx = await b.new_context(service_workers='block', viewport={'width': 1280, 'height': 820}); errs = []
         await ctx.route('**/*', route)
         pg = await ctx.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
         mock = lambda: pg.evaluate("JSON.parse(localStorage.getItem('__mock')||'null')")
@@ -194,7 +197,7 @@ async def main():
         check('no page errors', not errs, str(errs[:3]))
 
         # 11. classes: anyone signed in creates a class and teaches it; students join with its code or link
-        ctx2 = await b.new_context(viewport={'width': 1280, 'height': 820}); errs2 = []
+        ctx2 = await b.new_context(service_workers='block', viewport={'width': 1280, 'height': 820}); errs2 = []
         await ctx2.route('**/*', route)
         q = await ctx2.new_page(); q.on('pageerror', lambda e: errs2.append(str(e)))
         st = lambda: q.evaluate("JSON.parse(localStorage.getItem('__mock')||'null')")
@@ -435,7 +438,7 @@ async def main():
 
         # 9. on a phone (Jira MAT-1: "a student can sign up, log in and log out on a phone"): a new student signs up with Google,
         # is signed in on the app, signs out from the phone's own settings button, and signs in again
-        ph = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs3 = []
+        ph = await b.new_context(service_workers='block', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); errs3 = []
         await ph.route('**/*', route); q = await ph.new_page(); q.on('pageerror', lambda e: errs3.append(str(e)))
         qmock = lambda: q.evaluate("JSON.parse(localStorage.getItem('__mock')||'null')")
         await q.goto(BASE + 'index.html#home'); await q.evaluate("localStorage.setItem('matqalqon-lang','en')"); await q.reload(); await q.wait_for_timeout(1800)
