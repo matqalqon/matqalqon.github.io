@@ -376,6 +376,9 @@ async def main():
         await pg.click('#so')
         try: await pg.wait_for_selector('#so', state='detached', timeout=10000)   # the sign-out is async: open the home page only once it is done
         except Exception: pass
+        for _ in range(40):   # a slow runner: the sign-out must have reached the (fake) server before the page opens again
+            if not ((await mock()) or {}).get('session'): break
+            await pg.wait_for_timeout(250)
         await pg.evaluate("sessionStorage.removeItem('matqalqon-welcome')")   # a new day on the board: the welcome card again
         await pg.goto(BASE + 'index.html#1.1')
         try: await pg.wait_for_selector('#welB', timeout=40000)   # the maths page is 1.3 MB: on a slow runner 1.5 s was not always enough
