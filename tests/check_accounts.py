@@ -77,10 +77,13 @@ async def main():
 
         # 3. app as a student: name chip, progress saved to the account
         await pg.goto(BASE + 'index.html#2.1')
-        try: await pg.wait_for_selector('#acctB:has-text("Ali")', timeout=30000)   # a slow CI runner needed more than a fixed 2.5 s (2026-12-29)
-        except Exception: pass
+        for _ in range(2):   # a slow CI runner needed more than a fixed 2.5 s (2026-12-29); once (2027-01-01) the chip never came: load again
+            try: await pg.wait_for_selector('#acctB:has-text("Ali")', timeout=30000); break
+            except Exception: await pg.reload()
         await pg.wait_for_timeout(500)
-        check('student chip', 'Ali' in await pg.inner_text('#acctB'))
+        chip = await pg.inner_text('#acctB', timeout=5000) if await pg.locator('#acctB').count() else ''
+        check('student chip', 'Ali' in chip, chip or await pg.evaluate("JSON.stringify({ url: location.href, body: document.body.className, ready: document.readyState, cfg: typeof window.MQCFG })"))
+        if not chip: raise SystemExit('check_accounts: the app page never showed the account chip')
         check('account menu: the name is the only button, the menu is closed', await pg.inner_text('#meL') == 'Ali' and not await pg.is_visible('#meM') and not await pg.is_visible('#setB') and not await pg.is_visible('#keyB'))
         await pg.click('#meB'); await pg.wait_for_timeout(150)
         check('account menu: profile, panel, teacher and settings inside', await pg.is_visible('#meM') and await pg.is_visible('#acctB a[href="login.html"]') and await pg.is_visible('#acctB a[href="admin.html"]') and await pg.is_visible('#keyB') and await pg.is_visible('#setB') and 'ali@gmail.com' in await pg.inner_text('#meM'))
