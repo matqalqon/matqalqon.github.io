@@ -445,7 +445,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 /*HSTAGE*/
-window.MQHIST = () => histStage({ geo: HIST.geo, lang: () => LANG, cnames: HIST.cnames, onStep: (i, n) => HISTX.onStep(i, n) });
+window.MQHIST = () => histStage({ geo: HIST.geo, lang: () => LANG, cnames: HIST.cnames, iso2: HIST.iso2, onStep: (i, n) => HISTX.onStep(i, n) });
 if (window.MQHIST_PENDING) { window.MQHIST_PENDING = false; if (HISTX.ST.open.includes('dr')) { const s = HISTX; s.openM && s.go(s.ST.c, s.ST.k, true); } }
 </script>
 </body>
