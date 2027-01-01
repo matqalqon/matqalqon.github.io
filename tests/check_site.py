@@ -374,11 +374,14 @@ async def composer(b):
     await pg.goto('file://' + ROOT + '/dist/index.html#home'); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
     try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})()", timeout=15000)
     except Exception: pass
-    for _ in range(4):   # the loading screen can still cover the tile on a slow CI machine: click again until the topic opens
-        await pg.click('#homeC')
-        try: await pg.wait_for_selector('#aiBtn2', state='visible', timeout=15000); break
-        except Exception: pass
-    await pg.wait_for_timeout(300)
+    # the loading screen can still cover the tile on a slow CI machine: click again while the tile shows, until the topic opens
+    for _ in range(20):
+        if not await pg.is_visible('#homeP'): break   # the home page closed: the topic is open
+        if await pg.is_visible('#homeC'):
+            try: await pg.click('#homeC', timeout=3000)
+            except Exception: pass
+        await pg.wait_for_timeout(3000)
+    await pg.wait_for_selector('#aiBtn2', state='visible', timeout=30000); await pg.wait_for_timeout(300)
     await pg.click('#aiBtn2'); await pg.wait_for_timeout(300)
     check('AI: a Send button', await pg.is_visible('#aiSend') and 'Send' in await pg.inner_text('#aiSend'))
     paste = """(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 200);
@@ -798,7 +801,9 @@ async def dental(b):
     await pg.wait_for_function("(() => { const t = document.querySelector('#d-perio .dcap .dtx'); return t && t.textContent.length > 20; })()", timeout=60000)
     check('dental: a disease plays in steps, each explained under the picture, not over it (owner photos 11-12)', await pg.evaluate("""(() => { const c = document.querySelector('#d-perio .dcap'), b = document.querySelector('#d-perio .st3');
       return !!c && !c.hidden && c.previousElementSibling === b && c.querySelector('.dno').textContent === '1 / 4' && c.querySelectorAll('.dbar i').length === 4; })()"""))
-    await pg.click('#d-perio .dcap .dnx'); await pg.wait_for_timeout(300)
+    await pg.click('#d-perio .dcap .dnx')
+    try: await pg.wait_for_function("document.querySelector('#d-perio .dno').textContent.startsWith('2 /')", timeout=8000)   # a slow runner draws the step late
+    except Exception: pass
     check('dental: ▶ goes to the next step and its text', await pg.evaluate("document.querySelector('#d-perio .dno').textContent.startsWith('2 /')"))
     await pg.click('[data-s="treat"]'); await pg.click('#t-implant summary'); await pg.wait_for_timeout(300)
     check('dental: the treatment that is opened gets its own 3D view', await pg.evaluate("MQSTAGE.stage.cur === 'implant' && !!document.querySelector('#t-implant .st3 canvas')"))
