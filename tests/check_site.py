@@ -350,6 +350,8 @@ async def composer(b):
     await pg.go_back(); await pg.wait_for_selector('#homeP .sjb', state='visible', timeout=20000); await pg.wait_for_timeout(300)
     check('home: a full page (#home), not a popup', await pg.evaluate("location.hash === '#home' && (() => { const r = document.getElementById('homeP').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; })()"))
     # the big tile: the last lesson of any subject (app/web/last.js); with none, "Start" and topic 1.1
+    # open #home itself (a reload can catch the page while its address still names § 2.3, which rightly records 2.3)
+    await pg.evaluate("localStorage.removeItem('matqalqon-last')"); await pg.goto(pg.url.split('#')[0] + '#home'); await pg.reload()
     await pg.evaluate("localStorage.removeItem('matqalqon-last')"); await pg.reload(); await pg.wait_for_selector('#homeC', state='visible', timeout=20000)
     try: await pg.wait_for_function("(()=>{const c=document.getElementById('homeC'); if(!c) return false; const r=c.getBoundingClientRect(); const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return !!e && c.contains(e)})() && /1\\.1/.test(document.getElementById('homeC').textContent)", timeout=15000)
     except Exception: pass
@@ -616,6 +618,8 @@ async def body(b):
     check('body: Escape closes the AI chooser', not await pg.is_visible('#aiSheet'))
     # the beat: its phase moves on frame by frame, and the heart's size follows the lub-dub curve of that phase
     # (sampling the size alone misses the short squeezes when software WebGL in CI draws few frames)
+    check('body: the heart and breathing start still (they move only after ❤)', await pg.evaluate("BODY.beat()") == 0)
+    await pg.click('[data-anim]'); await pg.wait_for_timeout(200)
     b1 = await pg.evaluate('BODY.beat()')
     try: await pg.wait_for_function(f'BODY.beat() !== {b1!r}', timeout=30000)
     except Exception: pass
