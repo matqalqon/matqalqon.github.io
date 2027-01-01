@@ -73,8 +73,9 @@
     const tEnd = () => mode === 'uni' ? 7.6 : mode === 'acc' ? Math.sqrt(7.6 / .25) : mode === 'back' ? 9 : 0;
     function plot() { gc.draw((g, w, h) => { const Ax = axes(g, w, h, 't, s', 'x, m'); const te = Math.max(tEnd(), 1);
       g.fillStyle = '#2b2b2b'; g.font = '30px Georgia, serif'; for (let i = 1; i <= 4; i++) { g.fillText(String(i * 2), Ax.X(0) - 40, Ax.Y(i * 2 / 8) + 10); }
+      if (mode === 'rest') curveOn(g, Ax, u => shown === 1 ? (1 - Math.cos(.7 * u * 9)) / 2 * 3 / 8 : .02, '#1f6fd1', 10, 160);   // at rest x stays the same: a level line (owner 2027-01-01: the board showed nothing)
       if (hist.length > 1) curveOn(g, Ax, null || (u => { const tt = u * te; if (tt > t + 1e-6) return null; return xOf(tt) / 8; }), mode === 'acc' ? '#c0392b' : mode === 'back' ? '#e07b20' : '#1f6fd1', 10, 200);
-      g.fillStyle = '#4b4438'; g.font = 'italic bold 44px Georgia, serif'; g.fillText(mode === 'uni' ? 'x = v·t' : mode === 'acc' ? 'x = at²/2' : mode === 'back' ? 's ≠ |Δr|' : 't = 0', w - 290, 70); }); }
+      g.fillStyle = '#4b4438'; g.font = 'italic bold 44px Georgia, serif'; g.fillText(mode === 'uni' ? 'x = v·t' : mode === 'acc' ? 'x = at²/2' : mode === 'back' ? 's ≠ |Δr|' : shown === 1 ? 'x(t)' : 'x = const', w - 290, 70); }); }
     const wedge = box3(1.0, 1, 1.2, { c: '#e9d9b8' }); wedge.position.set(X0 - 1.0, 0, TZ); G.add(wedge); wedge.visible = false;
     let shown = -1, tilt = 0, plotT = 0;
     function setTilt(a, dur) { const a0 = tilt; tween(dur, k => { tilt = a0 + (a - a0) * k; rig.rotation.z = -tilt; rig.position.y = Math.sin(tilt) * 5.2; const hh = Math.sin(tilt) * 10.3; wedge.visible = hh > .05; wedge.scale.y = Math.max(.01, hh); wedge.position.y = hh / 2; }); }

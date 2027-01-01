@@ -151,7 +151,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
 .pck{display:flex;align-items:center;gap:7px;min-width:0;flex:1}.pck span{width:28px;height:28px;flex:none;display:grid;place-items:center;border:1.5px solid #3b3f45;border-radius:7px;font-size:14px;background:#fff}
 .pck b{font:800 12px/1.2 var(--mono,monospace);letter-spacing:.7px;text-transform:uppercase;color:#24272c;min-width:0}.pck small{display:block;font:600 10px/1.25 var(--mono,monospace);letter-spacing:.4px;color:#7a7465;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcp{display:flex;align-items:center;gap:6px;flex:none}.pcp i{width:54px;height:6px;border-radius:3px;background:#e3ddcd;overflow:hidden}.pcp s{display:block;height:100%;background:#1f9a6a;border-radius:3px}.pcp b{font:700 11px var(--mono,monospace);color:#24272c}
-.pcx{flex:none;width:26px;height:26px;border-radius:7px;border:1.5px solid #c9c2b1;background:#fff;color:#3b3f45;font-weight:800}
+.pcx{flex:none;width:26px;height:26px;border-radius:7px;border:1.5px solid #c9c2b1;background:#fff;color:#3b3f45;font-weight:800;display:grid;place-items:center;padding:0;line-height:0}.pcx svg{display:block}
 .pct{display:flex;gap:2px;padding:0 10px;border-bottom:1px solid #e2dccd}.pct button{flex:1;border:0;background:none;padding:9px 2px 7px;font:700 10.5px/1 var(--mono,monospace);letter-spacing:.9px;text-transform:uppercase;color:#7a7465;border-bottom:2.5px solid transparent}
 .pct button.on{color:#24272c;border-bottom-color:#24272c}
 .pcm{flex:1;min-height:0;display:flex;flex-direction:column}.pcb{flex:1;overflow:auto;padding:12px 14px 14px;font-size:13.5px;line-height:1.45;color:#2f3338}
@@ -273,7 +273,7 @@ function body(m, tp) {
   if (m === 'ex') return `<div class="pb"><div class="exs">${tp.ex.map((e, i) => { const op = ST.ex[CUR().id + ST.k + ':' + i];
     return `<div class="exq${op ? ' open' : ''}"><h4>${i + 1}. ${esc(u('ex').replace(/ы$|lar$|s$/, ''))}</h4><p>${unitMark(esc(tx(e.q)))}</p><button class="shw" data-ex="${i}">${esc(u(op ? 'hide' : 'show'))}</button>`
       + `<div class="sol">${e.sol.map(l => `<div>${unitMark(esc(tx(l)))}</div>`).join('')}<div class="ans">${esc(u('ans'))}: ${unitMark(esc(tx(e.ans)))}</div></div></div>`; }).join('')}</div></div>`;
-  return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">${esc(u('ins'))}</span><span class="spdb" id="spdb"></span></div><div class="lstr" id="lstr"></div>`
+  return `<div class="pb dr"><div class="stg" id="stg" data-v="3"><button class="flap" data-flap="1">📝 ${esc(u('flap'))}</button><span class="hint">${esc(u('ins'))}</span><span class="spdb" id="spdb"></span></div>`
     + `<div class="cap" id="cap"><div class="ctl"><button class="bk" aria-label="${esc(u('prev'))}">◀</button><button class="pp" aria-label="${esc(u('play'))}">▶</button><button class="fw" aria-label="${esc(u('step'))}">▶▶</button><span class="spg"><button class="spd sl" aria-label="${esc(u('slw'))}">−</button><b class="spv"></b><button class="spd fa" aria-label="${esc(u('fst'))}">+</button></span></div><div class="ttl"></div><div class="txt"></div><div class="dots"></div></div></div>`;
 }
 const steps = () => TP().sc.st;
@@ -321,7 +321,7 @@ function setSpd(x) {
   if (ST.play) setPlay(true);
 }
 function setPlay(on) {
-  ST.play = on; stopPlay(); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
+  ST.play = on; stopPlay(); if (STAGE && STAGE.run) STAGE.run(on); const b = document.querySelector('#cap .pp'); if (b) { b.textContent = on ? '❚❚' : '▶'; b.setAttribute('aria-label', u(on ? 'pause' : 'play')); }
   if (!on || !STAGE) return;   // a step every ~7 s: each apparatus needs time to run its experiment; after the last, back to the first
   PT = setTimeout(() => { if (!ST.play) return; const n = steps().length; if (IDX >= n - 1) { setPlay(false); goG(0); return; } goG(IDX + 1); setPlay(true); }, 7000 / SPD);
 }
