@@ -801,7 +801,9 @@ async def dental(b):
     await pg.wait_for_function("(() => { const t = document.querySelector('#d-perio .dcap .dtx'); return t && t.textContent.length > 20; })()", timeout=60000)
     check('dental: a disease plays in steps, each explained under the picture, not over it (owner photos 11-12)', await pg.evaluate("""(() => { const c = document.querySelector('#d-perio .dcap'), b = document.querySelector('#d-perio .st3');
       return !!c && !c.hidden && c.previousElementSibling === b && c.querySelector('.dno').textContent === '1 / 4' && c.querySelectorAll('.dbar i').length === 4; })()"""))
-    await pg.click('#d-perio .dcap .dnx'); await pg.wait_for_timeout(300)
+    await pg.click('#d-perio .dcap .dnx')
+    try: await pg.wait_for_function("document.querySelector('#d-perio .dno').textContent.startsWith('2 /')", timeout=8000)   # a slow runner draws the step late
+    except Exception: pass
     check('dental: ▶ goes to the next step and its text', await pg.evaluate("document.querySelector('#d-perio .dno').textContent.startsWith('2 /')"))
     await pg.click('[data-s="treat"]'); await pg.click('#t-implant summary'); await pg.wait_for_timeout(300)
     check('dental: the treatment that is opened gets its own 3D view', await pg.evaluate("MQSTAGE.stage.cur === 'implant' && !!document.querySelector('#t-implant .st3 canvas')"))
