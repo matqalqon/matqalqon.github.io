@@ -1302,7 +1302,7 @@ addEventListener('pointermove', e => { if (!HOLD) return; HOLD.style.left = e.cl
 
 // ---------- rendering the panels ----------
 function renderTop() {
-  $('sub').textContent = U('sub'); document.title = 'MatQalqon — ' + U('title');
+  $('sub').textContent = U('sub'); document.title = 'Bilimify — ' + U('title');
   $('modes').innerHTML = [['learn', 'm_learn'], ['fix', 'm_fix'], ['test', 'm_test']].map(([m, k]) => `<button data-m="${m}" class="${S.mode === m ? 'on' : ''}">${esc(U(k))}</button>`).join('');
   const n = PC.steps.length, d = PC.steps.filter(s => S.done.has(s.id)).length;
   $('progT').textContent = S.mode === 'learn' ? U('steps2') + ' ' + d + '/' + n : S.mode === 'test' ? U('m_test') : U('m_fix') + ' ' + RP.fixed.size + '/' + PC.faults.length;

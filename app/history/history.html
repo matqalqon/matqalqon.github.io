@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MatQalqon — Tarix</title>
-<meta name="description" content="History in Uzbek, Russian and English, laid out like the MatQalqon maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D animated maps, timelines and battles, and quizzes.">
+<title>Bilimify — Tarix</title>
+<meta name="description" content="History in Uzbek, Russian and English, laid out like the Bilimify maths explorer: Globalisation and the History of New Uzbekistan, with theory slides, 3D animated maps, timelines and battles, and quizzes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",/*SUPA*/}}</script>
@@ -177,7 +177,7 @@ svg.bat path.ma{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:1
 </head>
 <body>
 <aside id="side">
-  <a class="brand" href="index.html#home"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a>
+  <a class="brand" href="index.html#home"><span id="brand"></span><div><b>Bilimify</b><small id="sub"></small></div></a>
   <div id="langs"></div>
   <nav id="list"></nav>
 </aside>
@@ -387,7 +387,7 @@ function go(c, k, keepOpen) {
   try { history.replaceState(null, '', '#' + CUR().id + '.' + (k + 1)); localStorage.setItem('matqalqon-hist', CUR().id + '.' + (k + 1)); } catch (e) {}
   render(); document.body.classList.remove('side');
 }
-function render() { document.title = 'MatQalqon — ' + tx(TP().t);
+function render() { document.title = 'Bilimify — ' + tx(TP().t);
   if (window.MQLAST) MQLAST.set({ s: 'hist', t: TP().t, c: CUR().t, p: (ST.k + 1) / CUR().topics.length }); $('sub').textContent = u('title'); renderList(); renderHead(); renderPanes(); }
 function openM(m, plus) {
   if (plus) { if (ST.open.includes(m)) return; ST.open = ST.open.length >= 2 ? [ST.open[0], m] : [...ST.open, m]; }

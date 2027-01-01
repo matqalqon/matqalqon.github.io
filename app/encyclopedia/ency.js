@@ -289,7 +289,7 @@ function ui(full) {
   const key = (tab ? 't' + tab.id : 'p' + k) + LANG; if (key !== lastInfo) { lastInfo = key; const inf = $$('info'); inf.classList.remove('swap'); void inf.offsetWidth; inf.classList.add('swap'); }
   if (tab) { const bs = S.books.filter(x => x.course.id === tab.id); $$('kick').textContent = `${tx(UI.toc)} · ${bs.length} ${plural(UI.topics, bs.length)}`; $$('tt').textContent = tx(tab.t); $$('cs').textContent = tx(S.sj.t); $$('sx').textContent = bs.slice(0, 4).map(x => tx(x.t)).join(' · ') + (bs.length > 4 ? ' …' : ''); tint(tab.col); }
   else if (b) { $$('kick').textContent = `${tx(S.sj.t)} · ${tx(UI.ency)} · ${b.no}`; $$('tt').textContent = tx(b.t); $$('cs').textContent = tx(b.course.t); $$('sx').textContent = tx(b.s); tint(b.course.col); }
-  else { $$('kick').textContent = `MatQalqon · ${tx(UI.ency)}`; $$('tt').textContent = tx(S.sj.t); $$('cs').textContent = `${S.books.length} ${plural(UI.topics, S.books.length)} · ${S.courses.length} ${plural(UI.parts, S.courses.length)}`; $$('sx').textContent = S.courses.map(c => tx(c.t)).join(' · '); tint(S.col); }
+  else { $$('kick').textContent = `Bilimify · ${tx(UI.ency)}`; $$('tt').textContent = tx(S.sj.t); $$('cs').textContent = `${S.books.length} ${plural(UI.topics, S.books.length)} · ${S.courses.length} ${plural(UI.parts, S.courses.length)}`; $$('sx').textContent = S.courses.map(c => tx(c.t)).join(' · '); tint(S.col); }
   const m = $$('mini'); m.querySelector('.cv').style.background = b ? b.course.col : S.col; m.querySelector('.cv').textContent = b ? b.ic : S.sj.ic;
   m.querySelector('b').textContent = b ? tx(b.t) : tx(S.sj.t) + ' · ' + tx(UI.ency); m.querySelector('small').textContent = b ? tx(b.course.t) + ' · ' + b.no : tx(UI.toc);
   const go = $$('miniGo'); go.textContent = !S.wantOpen ? tx(UI.open) : b ? tx(UI.go) : tx(UI.all); go.dataset.h = S.wantOpen && b ? b.h : '';
@@ -298,7 +298,7 @@ function ui(full) {
     return `<button data-k="${i}" class="${i === k ? 'on' : ''}${c ? ' c' : ''}" title="${esc(x ? tx(x.t) : tx(UI.toc))}"><i></i></button>`; }).join('') + '<em></em>';
   else R.querySelectorAll('button').forEach((x, i) => x.classList.toggle('on', i === k));
   const on = R.querySelector('button.on'), em = R.querySelector('em'); if (on && em) { em.textContent = b ? b.no : tx(UI.toc); em.style.top = (on.offsetTop + on.offsetHeight / 2) + 'px'; }
-  document.title = 'MatQalqon — ' + tx(UI.ency) + ' · ' + tx(S.sj.t);
+  document.title = 'Bilimify — ' + tx(UI.ency) + ' · ' + tx(S.sj.t);
 }
 $$('miniGo').onclick = () => { const h = $$('miniGo').dataset.h; if (!S.wantOpen) openBook(); else if (h) location.href = h; else list(true); };
 $$('rule').addEventListener('click', e => { const x = e.target.closest('button'); if (x) turnTo(+x.dataset.k); });

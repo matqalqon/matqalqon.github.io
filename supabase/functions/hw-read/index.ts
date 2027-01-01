@@ -32,7 +32,7 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-const SYSTEM = `You read university homework for MatQalqon (maths, biology, history; Uzbek in Latin script, Russian or English).
+const SYSTEM = `You read university homework for Bilimify (maths, biology, history; Uzbek in Latin script, Russian or English).
 Copy exactly what is written: do not solve, correct, translate or add anything. Keep the language and the numbering of the page.
 Write formulas in LaTeX between $…$ (display formulas between $$…$$), the way a maths teacher writes them: powers as ^{…}, fractions as \\frac, roots as \\sqrt, never programmer syntax.
 One item per task (or per answer). In "unsure" name any word or symbol you could not read clearly, else leave it empty.

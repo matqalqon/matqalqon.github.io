@@ -316,7 +316,7 @@ function hwWatch(sb, me, onNew) {
     sb.channel('hw-new').on('postgres_changes', { event: '*', schema: 'public', table: 'homeworks' }, p => {
       const n = p.new || {}; if (!mine.has(n.class_id) || n.status !== 'posted' || (p.old && p.old.status === 'posted')) return;
       const msg = hwt('newHw', n.title || ''); toast(msg);
-      try { if (window.Notification && Notification.permission === 'granted') new Notification('MatQalqon', { body: msg }); } catch (e) {}
+      try { if (window.Notification && Notification.permission === 'granted') new Notification('Bilimify', { body: msg }); } catch (e) {}
       if (onNew) onNew(n); }).subscribe();
   }, () => {});
 }

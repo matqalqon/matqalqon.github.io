@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     if (!ids.length) return json({ sent: 0 });
     const { data: subs } = await admin.from("push_subs").select("endpoint,sub").in("user_id", ids);
     webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT")!, Deno.env.get("VAPID_PUBLIC_KEY")!, Deno.env.get("VAPID_PRIVATE_KEY")!);
-    const payload = JSON.stringify({ title: "MatQalqon", body: "📚 " + hw.title, url: "homework.html" });
+    const payload = JSON.stringify({ title: "Bilimify", body: "📚 " + hw.title, url: "homework.html" });
     let sent = 0;
     for (const s of subs || []) {
       try { await webpush.sendNotification(s.sub, payload); sent++; }

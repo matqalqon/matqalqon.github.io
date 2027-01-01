@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MatQalqon — Admin</title>
+<title>Bilimify — Admin</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
@@ -63,7 +63,7 @@ code{background:#f1f3f6;border-radius:6px;padding:1px 5px}
 </style>
 </head>
 <body>
-<header><a class="home" href="index.html#home"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a><span class="sp"></span><div id="langs"></div><a href="index.html" id="toApp"></a><a href="login.html" id="me"></a><button class="out" id="out" hidden></button></header>
+<header><a class="home" href="index.html#home"><span id="brand"></span><div><b>Bilimify</b><small id="sub"></small></div></a><span class="sp"></span><div id="langs"></div><a href="index.html" id="toApp"></a><a href="login.html" id="me"></a><button class="out" id="out" hidden></button></header>
 <main id="main" aria-live="polite"></main>
 <script type="module">
 /*COMMON*/
@@ -132,8 +132,8 @@ const count = o => o && typeof o === 'object' ? Object.keys(o).length : 0;
 function head() {
   $('brand').innerHTML = BRAND; $('sub').textContent = t('sub'); $('toApp').textContent = t('toApp'); $('out').textContent = t('out');
   if (klass) { $('sub').textContent = klass.name + ' · ' + t('cCode') + ': ' + klass.code; }
-  else if (mine) { $('sub').textContent = t('mySub'); document.title = 'MatQalqon — ' + t('mySub'); }
-  $('me').textContent = me ? '👤 ' + (me.full_name || me.email).split(' ')[0] : ''; $('out').hidden = !me; if (!mine) document.title = 'MatQalqon — ' + t('sub');
+  else if (mine) { $('sub').textContent = t('mySub'); document.title = 'Bilimify — ' + t('mySub'); }
+  $('me').textContent = me ? '👤 ' + (me.full_name || me.email).split(' ')[0] : ''; $('out').hidden = !me; if (!mine) document.title = 'Bilimify — ' + t('sub');
 }
 function render() {
   head(); const m = $('main');

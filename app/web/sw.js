@@ -1,4 +1,4 @@
-// MatQalqon's service worker: homework notifications (Web Push from supabase/functions/hw-push) and, since Jira MAT-8,
+// Bilimify's service worker: homework notifications (Web Push from supabase/functions/hw-push) and, since Jira MAT-8,
 // the pages offline. Each page saves what it loaded into the cache after a visit (app/web/offline.js), so a page seen once
 // opens again with flight mode on.
 //   pages (HTML), config.js, locks.json: the network first (a new deploy shows at once), the cached copy when offline;
@@ -28,7 +28,7 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'MatQalqon', { body: d.body || '', data: { url: d.url || 'homework.html' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Bilimify', { body: d.body || '', data: { url: d.url || 'homework.html' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

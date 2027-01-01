@@ -5,9 +5,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 let LANG = 'uz';
 try { const l = localStorage.getItem('matqalqon-lang'); if (['uz', 'ru', 'en'].includes(l)) LANG = l; } catch (e) {}
 const C = {
-  uz: { noconf: "Hisoblar hali sozlanmagan: config.js faylida Supabase manzili va kaliti yo'q (README → «Hisoblar»).", noload: "Yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang.", back: '‹ MatQalqon', out: 'Chiqish', roles: { student: 'Talaba', teacher: "O'qituvchi", admin: 'Admin', blocked: 'Bloklangan' } },
-  ru: { noconf: 'Аккаунты ещё не настроены: в config.js нет адреса и ключа Supabase (README → «Аккаунты»).', noload: 'Не удалось загрузить. Проверьте интернет и обновите страницу.', back: '‹ MatQalqon', out: 'Выйти', roles: { student: 'Студент', teacher: 'Преподаватель', admin: 'Админ', blocked: 'Заблокирован' } },
-  en: { noconf: 'Accounts are not set up yet: config.js has no Supabase URL and key (README → "Accounts").', noload: 'Could not load. Check the internet connection and reload the page.', back: '‹ MatQalqon', out: 'Sign out', roles: { student: 'Student', teacher: 'Teacher', admin: 'Admin', blocked: 'Blocked' } } };
+  uz: { noconf: "Hisoblar hali sozlanmagan: config.js faylida Supabase manzili va kaliti yo'q (README → «Hisoblar»).", noload: "Yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang.", back: '‹ Bilimify', out: 'Chiqish', roles: { student: 'Talaba', teacher: "O'qituvchi", admin: 'Admin', blocked: 'Bloklangan' } },
+  ru: { noconf: 'Аккаунты ещё не настроены: в config.js нет адреса и ключа Supabase (README → «Аккаунты»).', noload: 'Не удалось загрузить. Проверьте интернет и обновите страницу.', back: '‹ Bilimify', out: 'Выйти', roles: { student: 'Студент', teacher: 'Преподаватель', admin: 'Админ', blocked: 'Заблокирован' } },
+  en: { noconf: 'Accounts are not set up yet: config.js has no Supabase URL and key (README → "Accounts").', noload: 'Could not load. Check the internet connection and reload the page.', back: '‹ Bilimify', out: 'Sign out', roles: { student: 'Student', teacher: 'Teacher', admin: 'Admin', blocked: 'Blocked' } } };
 // t('key') looks in the page's own dictionary L first, then in C
 function t(k, ...a) { const v = (L[LANG] && L[LANG][k] !== undefined) ? L[LANG][k] : C[LANG][k]; return typeof v === 'function' ? v(...a) : (v === undefined ? k : v); }
 function langBar(onChange) {

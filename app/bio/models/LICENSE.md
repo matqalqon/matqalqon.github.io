@@ -10,15 +10,15 @@ licensed under [CC BY-SA 2.1 Japan](https://creativecommons.org/licenses/by-sa/2
 We took them from *Anatomía en capas* by Alexis Parrón (https://github.com/niuxito/human-body), whose meshes are the same
 BodyParts3D data simplified and released under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-**Changes made for MatQalqon.** The 934 structures were regrouped into the app's organs (for example every part of the
+**Changes made for Bilimify.** The 934 structures were regrouped into the app's organs (for example every part of the
 heart wall, valves and coronary vessels into one "heart"), the other muscles and male external organs kept as context,
 small structures inside the brain dropped, meshes simplified again, rescaled to decimetres and recentred, and recompressed
 with gltfpack. The scripts are in `tools/bio/` (see its README).
 
-**Licence of these files:** CC BY-SA 4.0. If you reuse them, credit DBCLS (BodyParts3D), Alexis Parrón and MatQalqon,
+**Licence of these files:** CC BY-SA 4.0. If you reuse them, credit DBCLS (BodyParts3D), Alexis Parrón and Bilimify,
 say what you changed, and share your version under the same licence. The page shows the credit under the drawing.
 
-The rest of MatQalqon is not affected by this licence (the models are separate files the page loads).
+The rest of Bilimify is not affected by this licence (the models are separate files the page loads).
 
 ## The close-ups (`detail/*.js`)
 
@@ -72,8 +72,8 @@ mirrored to tile, and saved as JPEG. The page projects it onto the bones from th
 
 The organs the atlas has no mesh for (joint capsules, the spinal cord, tongue, lymph nodes, tonsils, pharynx, salivary
 glands, ovaries, tubes, uterus, breasts, thyroid, parathyroids), as the body page draws them, exported once by
-`tools/bio/drawn.py` so the library can show them without running the body page. MatQalqon's own work, under the same
-licence as the rest of MatQalqon. Where a realistic model or real neighbours exist, the library shows those instead
+`tools/bio/drawn.py` so the library can show them without running the body page. Bilimify's own work, under the same
+licence as the rest of Bilimify. Where a realistic model or real neighbours exist, the library shows those instead
 (`content/bio/library.py`, `GEN_MODEL` and `CONTEXT`).
 
 

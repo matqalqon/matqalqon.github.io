@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MatQalqon — Uy vazifalari</title>
+<title>Bilimify — Uy vazifalari</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -62,7 +62,7 @@ code{background:#f1f3f6;border-radius:6px;padding:1px 5px}
 </style>
 </head>
 <body>
-<header><a class="home" href="index.html#home"><span id="brand"></span><div><b>MatQalqon</b><small id="sub"></small></div></a><span class="sp"></span><div id="langs"></div><a href="index.html#home" id="toApp"></a><a href="login.html" id="me"></a></header>
+<header><a class="home" href="index.html#home"><span id="brand"></span><div><b>Bilimify</b><small id="sub"></small></div></a><span class="sp"></span><div id="langs"></div><a href="index.html#home" id="toApp"></a><a href="login.html" id="me"></a></header>
 <main id="main" aria-live="polite"></main>
 <script type="module">
 // the student's homework page (teacher review 2026-12-22): the homework of my classes, answers typed or from a photo, hand-in.
@@ -73,7 +73,7 @@ const L = { uz: { sub: 'Uy vazifalari', toApp: 'Bosh sahifa ›', panel: "O'qitu
   ru: { sub: 'Домашние задания', toApp: 'Главная ›', panel: 'Задать домашнее задание как преподаватель: панель управления ›', in: 'Войти через Google' },
   en: { sub: 'Homework', toApp: 'Home ›', panel: 'Give homework as a teacher: the panel ›', in: 'Sign in with Google' } };
 let sb = 'wait', me = null, view = null, teaches = false;
-function head() { $('brand').innerHTML = BRAND; $('sub').textContent = t('sub'); $('toApp').textContent = t('toApp'); document.title = 'MatQalqon — ' + t('sub');
+function head() { $('brand').innerHTML = BRAND; $('sub').textContent = t('sub'); $('toApp').textContent = t('toApp'); document.title = 'Bilimify — ' + t('sub');
   $('me').textContent = me ? '👤 ' + (me.full_name || me.email || '').split(' ')[0] : ''; }
 function render() {
   head(); const m = $('main');
