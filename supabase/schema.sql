@@ -407,6 +407,12 @@ create table if not exists public.hw_feedback (
   fixed_text  jsonb,
   created_at  timestamptz not null default now()
 );
+-- the teacher's answer key (MAT-48): apart from homeworks, because the class's students read those; only its teachers read this
+create table if not exists public.hw_keys (
+  homework_id uuid primary key references public.homeworks (id) on delete cascade,
+  keys        jsonb not null default '[]'::jsonb,      -- [{ "n": 1, "key": "B | b" }]
+  updated_at  timestamptz not null default now()
+);
 -- phones that asked for notifications (Web Push); the hw-push function sends to them
 create table if not exists public.push_subs (
   endpoint   text primary key,
@@ -439,6 +445,10 @@ alter table public.homeworks      enable row level security;
 alter table public.hw_submissions enable row level security;
 alter table public.hw_feedback    enable row level security;
 alter table public.push_subs      enable row level security;
+alter table public.hw_keys        enable row level security;
+drop policy if exists "hw_keys: the class's teachers" on public.hw_keys;
+create policy "hw_keys: the class's teachers" on public.hw_keys
+  for all to authenticated using (public.class_role(public.hw_class(homework_id)) = 'teacher') with check (public.class_role(public.hw_class(homework_id)) = 'teacher');
 drop policy if exists "homeworks: teachers all, students posted" on public.homeworks;
 create policy "homeworks: teachers all, students posted" on public.homeworks
   for select to authenticated using (public.class_role(class_id) = 'teacher' or (public.class_role(class_id) = 'student' and status = 'posted') or public.is_admin());
@@ -468,6 +478,7 @@ create policy "push_subs: own" on public.push_subs
 
 grant select, insert, update, delete on public.homeworks to authenticated;
 grant select, insert, update on public.hw_submissions to authenticated;
+grant select, insert, update, delete on public.hw_keys to authenticated;
 grant select, insert on public.hw_feedback to authenticated;
 grant usage on sequence public.hw_feedback_id_seq to authenticated;
 grant select, insert, update, delete on public.push_subs to authenticated;

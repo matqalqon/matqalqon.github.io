@@ -103,7 +103,7 @@ The first sign-in asks once: **🎓 I'm a student / 👩‍🏫 I'm a teacher** 
 
 Homework lives in the same Supabase project. Once:
 
-1. **Tables and file storage.** *SQL Editor* → paste all of `supabase/schema.sql` again → *Run*. It adds the tables `homeworks`, `hw_submissions`, `hw_feedback`, `push_subs`, the private storage bucket `homework`, and the functions `set_my_name` and `admin_delete_user`. It is safe to run again.
+1. **Tables and file storage.** *SQL Editor* → paste all of `supabase/schema.sql` again → *Run*. It adds the tables `homeworks`, `hw_submissions`, `hw_keys` (the teachers' answer keys, 2027-01-02: run it again so that auto-check can save keys), `hw_feedback`, `push_subs`, the private storage bucket `homework`, and the functions `set_my_name` and `admin_delete_user`. It is safe to run again.
 2. **Reading the files** needs no setup. Photos, PDFs, Word and PowerPoint files are read on the teacher's or student's own device (`app/web/reader.js`, MAT-48): free, with no limit and no key. It replaced the Claude API reading (2027-01-02). If you had deployed the old `hw-read` function, you can delete it with `supabase functions delete hw-read` and remove the `ANTHROPIC_API_KEY` secret with `supabase secrets unset ANTHROPIC_API_KEY`.
 3. **Phone notifications when the site is closed** (`supabase/functions/hw-push`, Web Push, optional):
    - `npx web-push generate-vapid-keys` prints a public and a private key;

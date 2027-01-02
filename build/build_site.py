@@ -113,7 +113,7 @@ print('built index.html', len(t), 'topics', len(out))
 mini = [dict(id=x['id'], ch=x['ch'], t=x['t']) for x in out]
 common = open(os.path.join(APP, 'web', 'board.js')).read() + '\n' + open(os.path.join(APP, 'web', 'common.js')).read()   # board sessions first: common.js starts them
 icon = re.search(r'<link rel="icon"[^>]*>', open(os.path.join(APP, 'quiz', 'template.html')).read()).group(0)   # the same tab icon on every page
-hwjs = open(os.path.join(APP, 'web', 'reader.js')).read() + '\n' + open(os.path.join(APP, 'web', 'hw.js')).read()   # the on-device reader (MAT-48), then   # homework: the teacher's tab in admin.html, the student's homework.html
+hwjs = '\n'.join(open(os.path.join(APP, 'web', f)).read() for f in ('reader.js', 'check.js', 'hw.js'))   # the on-device reader and checker (MAT-48), then homework: the teacher's tab in admin.html, the student's homework.html
 for name in ('login.html', 'admin.html', 'privacy.html', 'check.html', 'homework.html'):   # check.html: the screen check for classroom boards
     w = open(os.path.join(APP, 'web', name)).read()
     for a, b in (('/*COMMON*/', common), ('/*TOPICS*/null', json.dumps(mini, ensure_ascii=False)), ('/*CHS*/null', json.dumps(chs, ensure_ascii=False)), ('/*SUPA*/', SUPA), ('/*HW*/', hwjs)):
