@@ -12,6 +12,10 @@ const HWL = {
     noAI: "Bu faylda matn topilmadi. Aniqroq rasm yuklang yoki vazifalarni qo'lda yozing.", aiErr: "O'qib bo'lmadi", unsure: "Aniq o'qilmadi",
     draft: 'Qoralama', posted: "E'lon qilingan", save: 'Saqlash', post: "📣 E'lon qilish", postC: n => `Uy vazifasi sinfdagi ${n} talabaga yuboriladi. Davom etasizmi?`, saved: 'Saqlandi', postD: "E'lon qilindi: talabalarga xabar yuborildi",
     need: "Sarlavha, muddat va kamida bitta vazifa kerak.", back: '‹ Ro\'yxat', edit: 'Tahrirlash', del: "O'chirish", delC: "Uy vazifasi va barcha javoblar o'chirilsinmi?",
+    key: "Javob kaliti (faqat o'qituvchilar ko'radi)", keyPh: "To'g'ri javob. Bir nechta bo'lsa | bilan ajrating: B  yoki  1991 | 1991-yil", keyF: "📖 Kalitni fayldan o'qish",
+    keyP: "Javob kaliti bo'lsa, topshirilgan ishlar shu qurilmada avtomatik tekshiriladi va baho taklif qilinadi: test harfi, sonlar va so'zlar bo'yicha. Bahoni siz tasdiqlaysiz.",
+    keyRead: n => `Kalit o'qildi: ${n} ta javob`, keyNone: "Faylda javoblar topilmadi", ac: 'Avtotekshiruv', use: "Qo'yish", vOk: "to'g'ri", vPart: 'qisman', vNo: "noto'g'ri", keyIs: 'Kalit',
+    mean: "🧠 Ma'nosi yaqin javoblarni topish", meanP: "Bir marta taxminan 120 MB yuklanadi, keyin brauzerda saqlanadi.", meanD: n => `Ma'nosi bo'yicha ko'rildi: ${n} ta javob. Yaqinlari «qisman» deb belgilandi, ularni o'qib chiqing`, meanErr: "Ma'no modeli yuklanmadi",
     handed: 'Topshirdi', st: 'Talaba', status: 'Holat', when: 'Topshirilgan', grade: 'Baho', note: 'Izoh', notSub: 'Topshirmagan', drafting: 'Yozmoqda', late: 'kechikkan', auto: 'avto',
     give: 'Baholash', open: "Ko'rish", ans: 'Javob', noAns: "Javob yo'q", gSaved: 'Baho saqlandi', of: 'dan',
     my: 'Mening uy vazifalarim', noMy: "Sizda hali uy vazifasi yo'q. Sinfga qo'shilganingizda o'qituvchi bergan vazifalar shu yerda chiqadi.", left: 'Qoldi', over: "Muddat o'tdi",
@@ -29,6 +33,10 @@ const HWL = {
     noAI: 'В этом файле не найден текст. Загрузите более чёткое фото или впишите задачи вручную.', aiErr: 'Не удалось прочитать', unsure: 'Неразборчиво',
     draft: 'Черновик', posted: 'Опубликовано', save: 'Сохранить', post: '📣 Опубликовать', postC: n => `Задание получат ${n} студентов класса. Продолжить?`, saved: 'Сохранено', postD: 'Опубликовано: студенты получили уведомление',
     need: 'Нужны название, срок и хотя бы одна задача.', back: '‹ Список', edit: 'Изменить', del: 'Удалить', delC: 'Удалить задание и все ответы?',
+    key: 'Ключ ответа (видят только преподаватели)', keyPh: 'Верный ответ. Несколько вариантов через |: B  или  1991 | 1991 год', keyF: '📖 Прочитать ключ из файла',
+    keyP: 'Если есть ключ, сданные работы проверяются автоматически на этом устройстве и предлагается оценка: по букве теста, числам и словам. Оценку подтверждаете вы.',
+    keyRead: n => `Ключ прочитан: ответов ${n}`, keyNone: 'В файле не найдено ответов', ac: 'Автопроверка', use: 'Поставить', vOk: 'верно', vPart: 'частично', vNo: 'неверно', keyIs: 'Ключ',
+    mean: '🧠 Найти ответы, близкие по смыслу', meanP: 'Один раз загружается около 120 МБ, затем хранится в браузере.', meanD: n => `Просмотрено по смыслу: ответов ${n}. Близкие отмечены «частично», прочитайте их`, meanErr: 'Модель смысла не загрузилась',
     handed: 'Сдали', st: 'Студент', status: 'Статус', when: 'Сдано', grade: 'Оценка', note: 'Комментарий', notSub: 'Не сдал', drafting: 'Пишет', late: 'с опозданием', auto: 'авто',
     give: 'Оценить', open: 'Открыть', ans: 'Ответ', noAns: 'Ответа нет', gSaved: 'Оценка сохранена', of: 'из',
     my: 'Мои домашние задания', noMy: 'Заданий пока нет. Когда вы присоединитесь к классу, здесь появятся задания преподавателя.', left: 'Осталось', over: 'Срок прошёл',
@@ -46,6 +54,10 @@ const HWL = {
     noAI: 'No text was found in this file. Upload a clearer photo or type the tasks in.', aiErr: 'It could not be read', unsure: 'Not clearly read',
     draft: 'Draft', posted: 'Posted', save: 'Save', post: '📣 Post', postC: n => `The homework goes to the ${n} students of the class. Go on?`, saved: 'Saved', postD: 'Posted: the students have been notified',
     need: 'A title, a deadline and at least one task are needed.', back: '‹ List', edit: 'Edit', del: 'Delete', delC: 'Delete the homework and all its answers?',
+    key: 'Answer key (only teachers see it)', keyPh: 'The right answer. Several accepted ones with |: B  or  1991 | the year 1991', keyF: '📖 Read the key from a file',
+    keyP: 'With a key, handed-in work is checked on this device and a grade is suggested: by the test letter, the numbers and the words. You confirm the grade.',
+    keyRead: n => `Key read: ${n} answers`, keyNone: 'No answers were found in the file', ac: 'Auto-check', use: 'Use', vOk: 'right', vPart: 'partly', vNo: 'wrong', keyIs: 'Key',
+    mean: '🧠 Find answers close in meaning', meanP: 'About 120 MB is downloaded once, then kept by the browser.', meanD: n => `Looked at by meaning: ${n} answers. Close ones are marked partly: read them`, meanErr: 'The meaning model did not load',
     handed: 'Handed in', st: 'Student', status: 'Status', when: 'Handed in', grade: 'Grade', note: 'Note', notSub: 'Not handed in', drafting: 'Writing', late: 'late', auto: 'auto',
     give: 'Grade', open: 'Open', ans: 'Answer', noAns: 'No answer', gSaved: 'Grade saved', of: 'of',
     my: 'My homework', noMy: 'No homework yet. Once you join a class, your teacher\'s homework appears here.', left: 'Left', over: 'Deadline passed',
@@ -109,6 +121,7 @@ const HWCSS = `.hw .hwh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 .hw .tk .row{display:flex;gap:8px;align-items:center}.hw .tk .row .sp{flex:1}.hw .box{border-radius:14px;padding:12px 14px;margin:12px 0;background:#f2fbf8;border:1px solid #bfe9dc}.hw .box.wa{background:#fff8e6;border-color:#f1dca2}
 .hw .acts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.hw .hwf{display:inline-block;margin:4px 8px 4px 0;font-size:13px}.hw .muted{color:var(--mut,#6b7385);font-size:13px}
 .hw table{width:100%;border-collapse:collapse}.hw td,.hw th{padding:8px;border-bottom:1px solid var(--line,#e2e5eb);text-align:left;font-size:13.5px;vertical-align:top}.hw td input{width:70px}.hw td textarea{min-height:36px}
+.hw .ky{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:12.5px;font-weight:700;color:#6b4e00}.hw .ky input{background:#fffaf0;border-color:#f1dca2}.hw .kv{margin-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hw .acx{margin-top:4px}.hw .acx .btn{padding:3px 10px;font-size:12px}
 .hw .katex{white-space:nowrap}.hw .katex-display{overflow-x:auto;overflow-y:hidden}`;
 function hwCss() { if ($('hwCss')) return; const s = document.createElement('style'); s.id = 'hwCss'; s.textContent = HWCSS; document.head.appendChild(s); }
 
@@ -147,20 +160,26 @@ function hwTeacher(sb, me, classes, el, topics) {
     if ($('hwC')) { $('hwC').querySelectorAll('option').forEach((o, i) => o.textContent = classes[i].name); $('hwC').onchange = e => { S.cls = e.target.value; go('list'); }; }
     el.querySelectorAll('.hwi').forEach(b => { const h = S.list[+b.dataset.i]; b.querySelector('b').textContent = h.title;
       b.querySelector('small').textContent = [hwt('subjs')[h.subject], h.topic, hwt('given') + ': ' + h.assigned_on].filter(Boolean).join(' · ');
-      b.onclick = () => { S.cur = JSON.parse(JSON.stringify(h)); S.ai = null; S.remarks = false; go(h.status === 'posted' ? 'subs' : 'edit'); }; });
+      b.onclick = async () => { S.cur = JSON.parse(JSON.stringify(h)); S.ai = null; S.remarks = false; S.marks = null; await loadKeys(S.cur); go(h.status === 'posted' ? 'subs' : 'edit'); }; });
     $('hwN').onclick = () => { S.cur = { id: crypto.randomUUID(), class_id: S.cls, title: '', subject: 'math', topic: '', assigned_on: new Date().toISOString().slice(0, 10), due_at: new Date(Date.now() + 7 * 864e5).toISOString(), tasks: [], source: [], max_points: 5, status: 'draft', isNew: true };
       S.ai = null; S.remarks = false; go('edit'); };
   }
   const readForm = () => { const h = S.cur;
     h.title = $('hwT').value.trim().slice(0, 120); h.subject = $('hwS').value; h.topic = $('hwTp').value.trim().slice(0, 160); h.assigned_on = $('hwG').value || h.assigned_on;
     h.due_at = $('hwD').value ? new Date($('hwD').value).toISOString() : h.due_at; h.max_points = Math.max(1, Math.min(100, +$('hwP').value || 5));
-    h.tasks = [...el.querySelectorAll('.tk textarea')].map((x, i) => ({ n: i + 1, text: x.value.trim() })).filter(x => x.text); };
+    const rows = [...el.querySelectorAll('#hwTk .tk')].map(d => ({ text: d.querySelector('textarea').value.trim(), key: d.querySelector('.kyi').value.trim().slice(0, 500) })).filter(x => x.text);
+    h.tasks = rows.map((x, i) => ({ n: i + 1, text: x.text })); h.keys = rows.map((x, i) => ({ n: i + 1, key: x.key })).filter(x => x.key); };   // keys apart: students read the tasks
   async function saveRow(extra) {
     const h = S.cur, row = { id: h.id, class_id: h.class_id, title: h.title, subject: h.subject, topic: h.topic, assigned_on: h.assigned_on, due_at: h.due_at, tasks: h.tasks, source: h.source, max_points: h.max_points, status: h.status, ...(extra || {}) };
     const { data, error } = await sb.from('homeworks').upsert(row).select('*');
     if (error || !data || !data.length) { toast(hwt('saved') + ' ✗ ' + (error ? error.message : ''), true); return false; }
-    Object.assign(S.cur, data[0]); delete S.cur.isNew; return true;
+    const keys = S.cur.keys || []; Object.assign(S.cur, data[0], { keys }); delete S.cur.isNew;
+    if (keys.length || S.cur.hadKeys) { const { error: ek } = await sb.from('hw_keys').upsert({ homework_id: S.cur.id, keys }).select('homework_id'); if (ek) { toast(hwt('saved') + ' ✗ ' + ek.message, true); return false; } S.cur.hadKeys = true; }
+    return true;
   }
+  // the answer key lives in its own table, which only the class's teachers can read (supabase/schema.sql, hw_keys)
+  async function loadKeys(h) { if (h.isNew) { h.keys = h.keys || []; return; } const { data } = await sb.from('hw_keys').select('keys').eq('homework_id', h.id).maybeSingle();
+    h.keys = (data && data.keys) || []; h.hadKeys = !!data; }
   function drawEdit() {
     const h = S.cur, tl = (topics && topics[h.subject]) || [];
     el.innerHTML = `<div class="card"><div class="hwh"><button class="btn" id="hwB">${hwt('back')}</button><h2></h2>${h.isNew ? '' : `<button class="btn bad" id="hwX">${hwt('del')}</button>`}</div>
@@ -169,20 +188,28 @@ function hwTeacher(sb, me, classes, el, topics) {
       <label class="f">${hwt('topic')}<input id="hwTp" list="hwTl" maxlength="160" placeholder="${esc(hwt('topicPh'))}"><datalist id="hwTl">${tl.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
       <label class="f">${hwt('given')}<input id="hwG" type="date"></label><label class="f">${hwt('due')}<input id="hwD" type="datetime-local"></label><label class="f">${hwt('pts')}<input id="hwP" type="number" min="1" max="100"></label></div>
       <h3>${hwt('files')}</h3><p class="muted">${hwt('filesP')}</p><div class="acts"><input id="hwF" type="file" accept="image/*,application/pdf,.pdf,.docx,.pptx,.txt,.md" multiple style="width:auto"><button class="btn" id="hwR">${hwt('read')}</button></div><div id="hwFl"></div>
-      <div id="hwAsk"></div><h3>${hwt('tasks')}</h3><div id="hwTk"></div><button class="btn" id="hwA">${hwt('addT')}</button>
+      <div id="hwAsk"></div><h3>${hwt('tasks')}</h3><p class="muted">🔑 ${hwt('keyP')}</p><div class="acts"><button class="btn" id="hwKR">${hwt('keyF')}</button><input id="hwKF" type="file" accept="image/*,application/pdf,.pdf,.docx,.pptx,.txt,.md" hidden></div><div id="hwTk"></div><button class="btn" id="hwA">${hwt('addT')}</button>
       <div class="acts" style="margin-top:16px"><button class="btn" id="hwSv">${hwt('save')}</button><button class="btn pri" id="hwPo">${hwt('post')}</button></div></div>`;
     el.querySelector('.hwh h2').textContent = h.title || hwt('new').replace('＋ ', '');
     $('hwT').value = h.title; $('hwTp').value = h.topic; $('hwG').value = h.assigned_on; $('hwD').value = hwLocal(h.due_at); $('hwP').value = h.max_points;
     $('hwS').onchange = () => { readForm(); drawEdit(); };
     hwLinks(sb, h.source, $('hwFl'));
     const tasksEl = $('hwTk');
-    const addTask = (tx, un) => { const d = document.createElement('div'); d.className = 'tk';
-      d.innerHTML = `<div class="row"><span class="tn"></span><span class="sp"></span><button class="btn rmT">${hwt('rmT')}</button></div><textarea placeholder="${esc(hwt('taskPh'))}"></textarea><div class="pv"></div>${un ? '<div class="un"></div>' : ''}`;
-      const ta = d.querySelector('textarea'); ta.value = tx || ''; hwMath(d.querySelector('.pv'), ta.value); if (un) d.querySelector('.un').textContent = hwt('unsure') + ': ' + un;
+    const addTask = (tx, un, ky) => { const d = document.createElement('div'); d.className = 'tk';
+      d.innerHTML = `<div class="row"><span class="tn"></span><span class="sp"></span><button class="btn rmT">${hwt('rmT')}</button></div><textarea placeholder="${esc(hwt('taskPh'))}"></textarea><div class="pv"></div>${un ? '<div class="un"></div>' : ''}<label class="ky">🔑 ${hwt('key')}<input class="kyi" maxlength="500" placeholder="${esc(hwt('keyPh'))}"></label>`;
+      d.querySelector('.kyi').value = ky || ''; const ta = d.querySelector('textarea'); ta.value = tx || ''; hwMath(d.querySelector('.pv'), ta.value); if (un) d.querySelector('.un').textContent = hwt('unsure') + ': ' + un;
       ta.oninput = () => hwMath(d.querySelector('.pv'), ta.value); d.querySelector('.rmT').onclick = () => { d.remove(); num(); }; tasksEl.appendChild(d); num(); };
     const num = () => tasksEl.querySelectorAll('.tk .tn').forEach((x, i) => x.textContent = (i + 1) + '.');
-    (h.tasks.length ? h.tasks : [{ text: '' }]).forEach(x => addTask(x.text, x.unsure));
+    (h.tasks.length ? h.tasks : [{ text: '' }]).forEach(x => addTask(x.text, x.unsure, ((h.keys || []).find(k => k.n === x.n) || {}).key));
     $('hwA').onclick = () => addTask('');
+    // the key from a file (a PDF, photo, Word …), read on this device and never uploaded: answers by task number
+    $('hwKR').onclick = () => $('hwKF').click();
+    $('hwKF').onchange = async () => { const f = [...$('hwKF').files]; if (!f.length) return; readForm(); const b = $('hwKR'); b.disabled = true;
+      const r = await hwRead(sb, { kind: 'answers', files: f, tasks: S.cur.tasks.length ? S.cur.tasks : null }, b); b.disabled = false; b.textContent = hwt('keyF'); $('hwKF').value = '';
+      const got = (r.items || []).filter(x => x.text); if (r.error || !got.length) { toast(hwt('keyNone'), true); return; }
+      const rows = [...tasksEl.querySelectorAll('.tk')]; while (rows.length < Math.max(...got.map(x => x.n))) { addTask(''); rows.push(tasksEl.lastChild); }
+      got.forEach(x => { const d = rows[x.n - 1]; if (d) d.querySelector('.kyi').value = x.text.replace(/\s*\n\s*/g, ' ').slice(0, 500); });
+      readForm(); toast(hwt('keyRead', got.length)); };
     const ask = () => { const a = $('hwAsk'); if (!S.ai) { a.innerHTML = ''; return; }
       a.innerHTML = `<div class="box${S.remarks ? ' wa' : ''}"><b>${hwt('ask')}</b>${S.ai.note ? '<p class="muted" id="hwNote"></p>' : ''}<div class="acts"><button class="btn pri" id="hwY">${hwt('yes')}</button><button class="btn" id="hwNo">${hwt('no')}</button></div>
         ${S.remarks ? `<p class="muted">${hwt('fixP')}</p><textarea id="hwRem" placeholder="${esc(hwt('remPh'))}"></textarea><div class="acts"><button class="btn" id="hwAg">${hwt('again')}</button></div>` : ''}</div>`;
@@ -217,12 +244,18 @@ function hwTeacher(sb, me, classes, el, topics) {
     const h = S.cur; el.innerHTML = `<div class="card">${spinner()}</div>`;
     const [st, { data: subs }] = await Promise.all([students(), sb.from('hw_submissions').select('*').eq('homework_id', h.id)]);
     const sub = id => (subs || []).find(s => s.student === id);
+    // the auto-check (app/web/check.js): each answer against the key; kept while this homework is open, so a check by meaning stays
+    const keys = h.keys || []; if (!S.marks) S.marks = {};
+    const mk = s => !keys.length || !s ? null : (S.marks[s.student] && S.marks[s.student].at === s.updated_at + JSON.stringify(s.answers)) ? S.marks[s.student]
+      : (S.marks[s.student] = Object.assign(MQCHECK.mark(h.tasks, s.answers, keys, h.max_points), { at: s.updated_at + JSON.stringify(s.answers) }));
+    const vp = r => r.v === 'none' ? '' : `<span class="pill ${r.v === 'ok' ? 'ok' : r.v === 'part' ? 'wa' : 'bad'}">${r.v === 'ok' ? '✓ ' + hwt('vOk') : r.v === 'part' ? '≈ ' + hwt('vPart') : '✗ ' + hwt('vNo')}${r.how === 'meaning' ? ' 🧠' : ''}</span>`;
+    const unsureWords = () => Object.values(S.marks).some(m => m.per.some(p => p.r.how === 'words' && p.r.v !== 'ok' && p.a));
     el.innerHTML = `<div class="card"><div class="hwh"><button class="btn" id="hwB">${hwt('back')}</button><h2></h2><button class="btn" id="hwE">${hwt('edit')}</button></div>
       <p class="muted" id="hwM"></p><div id="hwQ"></div><div id="hwFl"></div></div>
-      <div class="card"><h2>${hwt('handed')}: ${(subs || []).filter(s => s.status === 'submitted').length} / ${st.length}</h2><div class="tw"><table><thead><tr><th>${hwt('st')}</th><th>${hwt('status')}</th><th>${hwt('when')}</th><th>${hwt('grade')} (${hwt('of')} ${h.max_points})</th><th>${hwt('note')}</th><th></th></tr></thead><tbody>
+      <div class="card"><h2>${hwt('handed')}: ${(subs || []).filter(s => s.status === 'submitted').length} / ${st.length}</h2>${(subs || []).forEach(mk) || (keys.length && unsureWords()) ? `<div class="acts"><button class="btn" id="hwMe">${hwt('mean')}</button><small class="muted">${hwt('meanP')}</small></div>` : ''}<div class="tw"><table><thead><tr><th>${hwt('st')}</th><th>${hwt('status')}</th><th>${hwt('when')}</th><th>${hwt('grade')} (${hwt('of')} ${h.max_points})</th><th>${hwt('note')}</th><th></th></tr></thead><tbody>
       ${st.map((u, i) => { const s = sub(u.id), g = hwGrade(h, s);
         return `<tr data-i="${i}"><td><b class="nm"></b><small class="muted em"></small></td><td>${!s ? `<span class="pill bad">${hwt('notSub')}</span>` : s.status === 'submitted' ? `<span class="pill ok">${hwt('subd')}</span>${hwLate(h, s) ? ` <span class="pill wa">${hwt('late')}</span>` : ''}` : `<span class="pill wa">${hwt('drafting')}</span>`}</td>
-          <td>${s && s.submitted_at ? esc(hwDate(s.submitted_at)) : '—'}</td><td><input type="number" min="0" max="${h.max_points}" step="0.5" class="gi" value="${g ? g.g : ''}">${g && g.auto ? ` <small class="muted">${hwt('auto')}</small>` : ''}</td>
+          <td>${s && s.submitted_at ? esc(hwDate(s.submitted_at)) : '—'}</td><td><input type="number" min="0" max="${h.max_points}" step="0.5" class="gi" value="${g ? g.g : ''}">${g && g.auto ? ` <small class="muted">${hwt('auto')}</small>` : ''}${(() => { const m = mk(s); return m && m.points != null && s.status === 'submitted' ? `<div class="acx"><small class="muted">${hwt('ac')}: <b>${m.points}</b> / ${h.max_points}</small> <button class="btn use">${hwt('use')}</button></div>` : ''; })()}</td>
           <td><textarea class="ni"></textarea></td><td><button class="btn gs">${hwt('give')}</button> ${s ? `<button class="btn op">${hwt('open')}</button>` : ''}</td></tr><tr class="ax" data-i="${i}" hidden><td colspan="6"></td></tr>`; }).join('')}</tbody></table></div></div>`;
     el.querySelector('.hwh h2').textContent = h.title;
     $('hwM').textContent = [hwt('subjs')[h.subject], h.topic, hwt('given') + ': ' + h.assigned_on, hwt('due') + ': ' + hwDate(h.due_at)].filter(Boolean).join(' · ');
@@ -233,12 +266,20 @@ function hwTeacher(sb, me, classes, el, topics) {
       tr.querySelector('.gs').onclick = async () => { const v = tr.querySelector('.gi').value, row = { homework_id: h.id, student: u.id, grade: v === '' ? null : +v, teacher_note: tr.querySelector('.ni').value.slice(0, 2000) };
         const { error } = s ? await sb.from('hw_submissions').update({ grade: row.grade, teacher_note: row.teacher_note }).eq('homework_id', h.id).eq('student', u.id) : await sb.from('hw_submissions').insert(row);
         if (error) { toast(error.message, true); return; } toast(hwt('gSaved')); drawSubs(); };
+      const us = tr.querySelector('.use'); if (us) us.onclick = () => { tr.querySelector('.gi').value = mk(s).points; tr.querySelector('.gi').focus(); };
       const op = tr.querySelector('.op'); if (op) op.onclick = () => { const ax = el.querySelector(`tr.ax[data-i="${tr.dataset.i}"]`); ax.hidden = !ax.hidden; if (ax.hidden) return;
         const td = ax.querySelector('td'); td.innerHTML = ''; h.tasks.forEach(x => { const a = (s.answers || []).find(y => y.n === x.n), d = document.createElement('div'); d.className = 'tk';
-          d.innerHTML = '<span class="tn"></span><span class="tx"></span><div class="pv"></div>'; d.querySelector('.tn').textContent = x.n + '.'; hwMath(d.querySelector('.tx'), x.text);
+          const m = mk(s), pr = m && m.per.find(y => y.n === x.n);
+          d.innerHTML = '<span class="tn"></span><span class="tx"></span><div class="pv"></div>' + (pr && pr.k ? `<div class="kv">${vp(pr.r)} <small class="muted">🔑 ${hwt('keyIs')}: <span class="kt"></span></small></div>` : '');
+          d.querySelector('.tn').textContent = x.n + '.'; hwMath(d.querySelector('.tx'), x.text); if (pr && pr.k) hwMath(d.querySelector('.kt'), pr.k);
           if (a && a.text) hwMath(d.querySelector('.pv'), a.text); else d.querySelector('.pv').textContent = hwt('noAns'); td.appendChild(d); });
         const f = document.createElement('div'); td.appendChild(f); hwLinks(sb, s.files, f); }; });
     $('hwB').onclick = () => go('list'); $('hwE').onclick = () => go('edit');
+    if ($('hwMe')) $('hwMe').onclick = async () => { const b = $('hwMe'); b.disabled = true; let n = 0;
+      try { for (const m of Object.values(S.marks)) { n += await MQCHECK.byMeaning(m.per, f => { b.textContent = hwt('mean') + ' ' + Math.round(f * 100) + '%'; });
+          const had = m.per.filter(p => p.r.v !== 'none'); m.points = had.length ? Math.round(had.reduce((t, p) => t + (p.r.v === 'ok' ? 1 : p.r.v === 'part' ? 0.5 : 0), 0) / had.length * h.max_points * 2) / 2 : null; }
+        toast(hwt('meanD', n)); } catch (e) { toast(hwt('meanErr'), true); }
+      drawSubs(); };
   }
   draw();
   return { redraw: draw };

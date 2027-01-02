@@ -3,7 +3,8 @@
 const K = '__mock';
 const load = () => { const s = JSON.parse(localStorage.getItem(K) || 'null') || { users: [], profiles: [], progress: [], cfg: { id: 1, open: ['1.1', '2.1', '2.2'], require_login: false }, session: null, calls: [] };
   if (!s.classes) Object.assign(s, { classes: [], class_members: [], class_secrets: [], n: 0 });
-  if (!s.homeworks) Object.assign(s, { homeworks: [], hw_submissions: [], hw_feedback: [], push_subs: [], files: [] }); return s; };
+  if (!s.homeworks) Object.assign(s, { homeworks: [], hw_submissions: [], hw_feedback: [], push_subs: [], files: [] });
+  if (!s.hw_keys) s.hw_keys = []; return s; };
 const store = f => { const s = load(); const r = f(s); localStorage.setItem(K, JSON.stringify(s)); return r; };
 const chans = [];   // [table, callback]
 const notify = (table, row) => setTimeout(() => chans.forEach(([t, c]) => t === table && c({ new: JSON.parse(JSON.stringify(row)) })), 0);
@@ -34,19 +35,21 @@ function query(table) {
     // homework (supabase/schema.sql): a class's teachers see all of it, its students only what is posted; answers: one's own or the class teacher's
     const hwc = h => (s.homeworks.find(x => x.id === h) || {}).class_id;
     if (table === 'homeworks' && q.op === 'select') list = list.filter(r => p && (crole(s, r.class_id, p.id) === 'teacher' || (crole(s, r.class_id, p.id) === 'student' && r.status === 'posted')));
+    if (table === 'hw_keys' && q.op === 'select') list = list.filter(r => p && crole(s, hwc(r.homework_id), p.id) === 'teacher');   // the answer key: teachers only
     if (table === 'hw_submissions' && q.op === 'select') list = list.filter(r => p && (r.student === p.id || crole(s, hwc(r.homework_id), p.id) === 'teacher'));
     if (q.op === 'insert' || (q.op === 'upsert' && table !== 'progress')) {
       if (!p) return { data: null, error: { message: 'rls' } };
       const rowsIn = (Array.isArray(q.patch) ? q.patch : [q.patch]).map(x => JSON.parse(JSON.stringify(x))), out = [];
       for (const r of rowsIn) {
         if (table === 'homeworks' && crole(s, r.class_id, p.id) !== 'teacher') return { data: null, error: { message: 'rls homeworks' } };
+        if (table === 'hw_keys' && crole(s, hwc(r.homework_id), p.id) !== 'teacher') return { data: null, error: { message: 'rls hw_keys' } };
         if (table === 'hw_submissions') { const tch = crole(s, hwc(r.homework_id), p.id) === 'teacher';
           if (!tch && r.student !== p.id) return { data: null, error: { message: 'rls hw_submissions' } };
           const ex = s.hw_submissions.find(x => x.homework_id === r.homework_id && x.student === r.student);
           if (!tch) { delete r.grade; delete r.teacher_note; if (r.status === 'submitted' && (!ex || ex.status !== 'submitted')) r.submitted_at = new Date().toISOString(); }
           if (ex) { Object.assign(ex, r); out.push(ex); } else { const n = Object.assign({ answers: [], files: [], status: 'draft', grade: null, teacher_note: '', submitted_at: null }, r); s.hw_submissions.push(n); out.push(n); }
           continue; }
-        const key = { homeworks: 'id', push_subs: 'endpoint' }[table], ex = key && s[table].find(x => x[key] === r[key]);
+        const key = { homeworks: 'id', push_subs: 'endpoint', hw_keys: 'homework_id' }[table], ex = key && s[table].find(x => x[key] === r[key]);
         if (ex) { Object.assign(ex, r); out.push(ex); } else { if (table === 'homeworks') r.created_at = new Date().toISOString(); s[table].push(r); out.push(r); }
       }
       if (table === 'homeworks') out.forEach(r => notify('homeworks', r));

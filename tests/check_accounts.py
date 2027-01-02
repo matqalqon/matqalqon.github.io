@@ -357,14 +357,20 @@ async def main():
         await q.click('#hwAg'); await q.wait_for_timeout(600)
         m = await st(); check('homework: the remark is saved for the project, and no paid AI is called', any(f['note'] == 'In task 2 it is 7, not 5' for f in m['hw_feedback']) and not any(c.startswith('fn:hw-read') for c in m['calls']))
         await q.fill('#hwT', 'Homework 1'); await q.fill('#hwTp', '§ 1.1 Complex numbers'); await q.locator('.tk textarea').nth(1).fill('Solve $2x+1=7$')
+        # the answer key (MAT-48 step 2): typed under a task, or read from a file by task number; kept where only teachers read it
+        await q.set_input_files('#hwKF', files=[{'name': 'key.txt', 'mimeType': 'text/plain', 'buffer': '1) 9 | nine\n2) x = 3\n'.encode()}]); await q.wait_for_timeout(1500)
+        check('homework: the answer key is read from a file into the tasks by number', await q.locator('.kyi').nth(0).input_value() == '9 | nine' and await q.locator('.kyi').nth(1).input_value() == 'x = 3',
+              str([await q.locator('.kyi').nth(i).input_value() for i in range(await q.locator('.kyi').count())]))
         q.once('dialog', lambda d: asyncio.ensure_future(d.accept())); await q.click('#hwPo'); await q.wait_for_timeout(700)
         m = await st(); h = m['homeworks'][0] if m['homeworks'] else {}
+        check('homework: the key is kept apart from the homework, which students read', m.get('hw_keys') and m['hw_keys'][0]['keys'] == [{'n': 1, 'key': '9 | nine'}, {'n': 2, 'key': 'x = 3'}] and 'nine' not in json.dumps(h), str(m.get('hw_keys'))[:200])
         check('homework: posted with its tasks, topic and deadline', h.get('status') == 'posted' and h.get('topic') == '§ 1.1 Complex numbers' and len(h.get('tasks', [])) == 2 and h['tasks'][1]['text'] == 'Solve $2x+1=7$' and h.get('due_at'), str(h)[:200])
         check('homework: the students are notified (push function called)', any(c.startswith('fn:hw-push') for c in m['calls']))
         await who('u2'); await q.goto(BASE + 'homework.html'); await q.wait_for_timeout(900)
         check('homework: the student sees it', 'Homework 1' in await q.inner_text('#main'))
         await q.click('.hwi'); await q.wait_for_timeout(300)
         check('homework: tasks shown as maths', await q.locator('.tk .tx .katex').count() >= 2)
+        check('homework: the student never gets the answer key', 'nine' not in await q.content() and await q.evaluate("import('@supabase/supabase-js').then(m => m.createClient('u', 'k').from('hw_keys').select('*')).then(r => (r.data || []).length)") == 0)
         await q.set_input_files('#hwF', files=[{'name': 'mine.txt', 'mimeType': 'text/plain', 'buffer': '1) $9$\n2) $x=3$\n'.encode()}])
         await q.click('#hwR')
         try: await q.wait_for_selector('#hwOk', timeout=30000)
@@ -383,6 +389,19 @@ async def main():
         await who('u1'); await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(900); await q.click('.tabs button[data-t="homework"]'); await q.wait_for_timeout(400)
         await q.click('.hwi'); await q.wait_for_timeout(500)
         check('homework: the teacher sees who handed in', 'Handed in: 1 / 1' in await q.inner_text('#pane'))
+        pane = await q.inner_text('#pane')
+        check('homework: the auto-check suggests a grade from the key', 'Auto-check: 5 / 5' in pane, pane[:300])
+        await q.click('.op'); await q.wait_for_timeout(300)
+        check('homework: each answer is marked right, with the key beside it', await q.locator('.ax .kv .pill.ok').count() == 2 and 'Key' in await q.inner_text('.ax'))
+        await q.fill('.gi', ''); await q.click('.use'); check('homework: Use puts the suggested grade in, the teacher saves it', await q.locator('.gi').input_value() == '5')
+        r = await q.evaluate("""[['B', 'b)'], ['Javob: C', 'B'], ['0,5', '1/2'], ['$\\\\frac{1}{2}$', '0.5'], ['x=3', '4'], ['1991-yil 31-avgust', '1991'],
+          ["Mustaqillik 1991-yil 31-avgustda e'lon qilindi", "1991-yil 31-avgust mustaqillik e'lon qilindi"], ['Oshqozon ovqatni hazm qiladi', 'Yurak qonni haydaydi'], ['', 'B']].map(([a, k]) => MQCHECK.compare(a, k).v)""")
+        check('homework: the checker: test letters, numbers as written, words in any order', r == ['ok', 'no', 'ok', 'ok', 'no', 'ok', 'ok', 'no', 'no'], str(r))
+        # by meaning: a stand-in model (the real one is 120 MB): the same sense is close, numbers and letters are never judged by it
+        r = await q.evaluate("""(async () => { MQCHECK.emb = async l => l.map(t => /heart|yurak/i.test(t) ? [1, 0] : [0, 1]);   // the heart answers alike, the rest apart
+          const per = [{ a: 'The heart pumps blood', k: 'Yurak qonni haydaydi', r: MQCHECK.compare('The heart pumps blood', 'Yurak qonni haydaydi') }, { a: '4', k: '3', r: MQCHECK.compare('4', '3') }];
+          await MQCHECK.byMeaning(per); return per.map(p => p.r.v + ':' + p.r.how); })()""")
+        check('homework: an answer in other words or another language is marked partly for the teacher to read, never right; numbers are never judged by meaning', r == ['part:meaning', 'no:number'], str(r))
         await q.fill('.gi', '5'); await q.click('.gs'); await q.wait_for_timeout(500)
         m = await st(); check('homework: graded', m['hw_submissions'][0].get('grade') == 5)
         g = await q.evaluate("[MQHW.grade({due_at: new Date(Date.now()-864e5).toISOString()}, null), MQHW.grade({due_at: new Date(Date.now()+864e5).toISOString()}, null), MQHW.grade({due_at: new Date(Date.now()-864e5).toISOString()}, {grade: 4, status: 'submitted'})]")
