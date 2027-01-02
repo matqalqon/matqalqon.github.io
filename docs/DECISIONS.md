@@ -295,11 +295,17 @@ The constraints behind most choices:
 - **Alternatives:** Leaflet or MapLibre maps (tiles need a network and a key, and are 2D only); videos or GIFs (not translatable, not steppable, heavy); Cesium (far too heavy for phones).
 - **Expected result:** every topic's lecture can be followed step by step on a projector or a phone, in three languages, offline in the APK like the rest.
 
-## Homework: Supabase tables and storage, Claude reading pictures, Web Push (2026-12-22)
+## Homework: Supabase tables and storage, Claude reading pictures, Web Push (2026-12-22; the Claude reading was replaced on 2027-01-02, see the next entry)
 - **What:** homework is stored in Supabase (tables and a private storage bucket, with row-level security in `supabase/schema.sql`); a Supabase Edge Function (`hw-read`) sends the uploaded pictures or PDF to Claude (the Anthropic API, model `claude-opus-5-6`, structured JSON output) and returns the tasks or the answers as text with LaTeX; another (`hw-push`) sends Web Push notifications.
 - **Why:** the accounts already live in Supabase, so homework needs no second service. The API key must stay on a server: an Edge Function keeps it as a Supabase secret, and it downloads the files with the caller's own sign-in, so the same storage rules decide what each person may have read. Claude reads handwriting, printed tasks and PDFs in Uzbek, Russian and English and writes formulas as LaTeX, which the pages show with KaTeX. Web Push is the only way a website can notify a phone while it is closed.
 - **Alternatives:** OCR (Tesseract) cannot read handwritten maths or write LaTeX; Mathpix reads maths but not the Uzbek text around it and costs per page; Firebase Cloud Messaging would add a second backend for notifications.
 - **Expected result:** the teacher checks and corrects the reading before posting; corrections and remarks are kept in `hw_feedback` and sent with the next reading. Without the functions deployed, homework still works with typed tasks and answers.
+
+## Homework read on the device: pdf.js, Tesseract.js, mammoth, JSZip (2027-01-02, MAT-48)
+- **What:** `app/web/reader.js` reads homework files in the browser of whoever uploads them: PDF text with pdf.js (Mozilla), scanned pages and photos with Tesseract.js (Uzbek Latin, Russian and English language files), Word with mammoth, PowerPoint slides with JSZip, text files as they are. It splits the text at the task numbers (`1.`, `2)`, `3-masala`, `Задача 4`, `Task 5`). Each library loads from jsdelivr only when a file of its kind is read; the tests serve them from `node_modules`. The Claude API function `hw-read` was removed.
+- **Why:** the owner's API credit ran out, and a free cloud tier (Gemini) has daily limits that many teachers would reach. Reading on the device costs nothing, has no limit, and the homework never leaves the device for reading.
+- **Alternatives:** the Claude API (paid per page; removed at the owner's request); Gemini's free tier (daily limits, and free-tier uploads may be used by Google); a server running OCR (a server to pay for and keep up); Florence-2 or TrOCR in the browser (larger downloads, weaker on Uzbek and Russian).
+- **Expected result:** printed pages, PDFs, Word and PowerPoint files read well; handwriting less so, which is why the teacher and the student always check and correct the text before it is saved. The next steps of MAT-48 add checking: the teacher's answer key for every subject, SymPy in the browser for maths and physics.
 
 ## "Student or teacher?" asked once, no approval (2026-12-23)
 

@@ -128,12 +128,13 @@ export function createClient() {
         s.users = s.users.filter(x => x.id !== a.u); s.profiles = s.profiles.filter(x => x.id !== a.u); s.progress = s.progress.filter(x => x.user_id !== a.u); s.class_members = s.class_members.filter(x => x.user_id !== a.u); return ok(null); }
       if (n === 'class_role') return ok(crole(s, a.c, p.id));
       return err('unknown function ' + n); }),
-    // storage: the paths are recorded; a signed URL is a data: URL. functions: hw-read answers from localStorage '__mockAI'
-    // ({items, note}); without it the function is "not deployed" (404), as before the owner sets it up
-    storage: { from: () => ({ upload: async (path) => { store(s => s.files.push(path)); return { data: { path }, error: null }; },
+    // storage: the paths are recorded (the files themselves only for this page, for download); a signed URL is a data: URL.
+    // functions: recorded (hw-push); none is deployed
+    storage: { from: () => ({ upload: async (path, f) => { store(s => s.files.push(path)); (window.__mockFiles = window.__mockFiles || {})[path] = f; return { data: { path }, error: null }; },
+      download: async path => { const f = (window.__mockFiles || {})[path]; return f ? { data: f, error: null } : { data: null, error: { message: 'not found' } }; },
       createSignedUrl: async path => ({ data: { signedUrl: 'data:text/plain,' + encodeURIComponent(path) }, error: null }) }) },
-    functions: { invoke: async (name, { body }) => { store(s => s.calls.push('fn:' + name + ':' + JSON.stringify(body || {}))); const r = JSON.parse(localStorage.getItem('__mockAI') || 'null');
-      if (name === 'hw-read' && r) return { data: r, error: null }; return { data: null, error: { message: 'Function not found (404)' } }; } },
+    functions: { invoke: async (name, { body }) => { store(s => s.calls.push('fn:' + name + ':' + JSON.stringify(body || {})));
+      return { data: null, error: { message: 'Function not found (404)' } }; } },
     channel: () => { let tb = ''; const c = { on(_e, f, cb) { tb = f.table; chans.push([tb, cb]); return c; }, subscribe() { return c; } }; return c; },
     auth: {
       getSession: async () => ({ data: { session: load().session } }),

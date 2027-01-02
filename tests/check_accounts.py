@@ -1,6 +1,6 @@
 # Accounts on the website: Google sign-in (faked), profile, require-login gate, progress sync, admin panel, live locks.
 # Serves dist/ over http, swaps config.js for test values and @supabase/supabase-js for tests/supabase_mock.js.
-import asyncio, json, os, sys, threading, functools, http.server
+import asyncio, json, os, sys, threading, functools, http.server, base64, io
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from helpers import ROOT, route as cdn
 from playwright.async_api import async_playwright
 PORT = 8765; BASE = f'http://127.0.0.1:{PORT}/'
@@ -19,6 +19,24 @@ async def route(r):
     elif (u.startswith(BASE) or u.startswith('file://')) and u.split('?')[0].endswith('/config.js'): await r.fulfill(body=CONF, content_type='application/javascript')
     elif u.startswith(BASE): await r.continue_()
     else: await cdn(r)
+
+def fixtures():   # the files the reader is tested on, made here (Word, PowerPoint, PDF, a photo of printed text)
+    import docx, pptx, zipfile
+    from reportlab.pdfgen import canvas
+    from PIL import Image, ImageDraw, ImageFont
+    out = {}
+    d = docx.Document(); d.add_paragraph('1. Find $x^{2}$ at $x=3$'); d.add_paragraph('2. Solve $2x+1=5$'); b = io.BytesIO(); d.save(b); out['docx'] = b.getvalue()
+    pr = pptx.Presentation()
+    for t in ('First slide', 'Second slide'):
+        sl = pr.slides.add_slide(pr.slide_layouts[5]); sl.shapes.title.text = t
+    b = io.BytesIO(); pr.save(b); out['pptx'] = b.getvalue()
+    b = io.BytesIO(); c = canvas.Canvas(b); c.drawString(72, 760, 'Derivative of a function'); c.drawString(72, 740, '1. Find the derivative of x^2'); c.save(); out['pdf'] = b.getvalue()
+    im = Image.new('RGB', (900, 220), 'white'); dr = ImageDraw.Draw(im)
+    try: f = ImageFont.truetype('DejaVuSans.ttf', 56)
+    except Exception: f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 56)
+    dr.text((40, 70), 'Homework number 1', fill='black', font=f); b = io.BytesIO(); im.save(b, 'PNG'); out['png'] = b.getvalue()
+    return out
+FIX = fixtures()
 
 fails = []
 def check(name, ok, extra=''):
@@ -317,8 +335,8 @@ async def main():
             txt = await q.inner_text('#setAcc'); check(f'class section in {lang}', ('Sinflarim' if lang == 'uz' else 'Мои классы').lower() in txt.lower() and 'undefined' not in txt, txt[-80:])
         check('class: no page errors', not errs2, str(errs2[:3]))
 
-        # 12. homework (teacher review 2026-12-22): the teacher gives it in the class panel (AI reading or typed), posts it;
-        #     the student sees it, answers (typed, or a photo the AI writes out and the student checks), hands it in; the teacher grades
+        # 12. homework (teacher review 2026-12-22): the teacher gives it in the class panel (read on the device, or typed), posts it;
+        #     the student sees it, answers (typed, or a file the reader writes out and the student checks), hands it in; the teacher grades
         await q.evaluate("localStorage.setItem('matqalqon-lang','en')")
         await q.evaluate("(()=>{ const s = JSON.parse(localStorage.getItem('__mock')); if (!s.class_members.some(x => x.class_id === 'c1' && x.user_id === 'u2')) s.class_members.push({class_id:'c1', user_id:'u2', role:'student', joined_at: new Date().toISOString()}); localStorage.setItem('__mock', JSON.stringify(s)); })()")   # Sara was removed above: back in the class
         await who('u1'); await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(900)
@@ -326,14 +344,18 @@ async def main():
         check('homework: the tab is there, empty at first', 'No homework yet' in await q.inner_text('#pane'))
         await q.click('#hwN'); await q.wait_for_timeout(200)
         await q.set_input_files('#hwF', files=[{'name': 'tasks.jpg', 'mimeType': 'image/jpeg', 'buffer': b'\xff\xd8\xff\xd9'}])
-        await q.click('#hwR'); await q.wait_for_timeout(600)
-        m = await st(); check('homework: without the AI function the teacher is told to type the tasks', 'not switched on' in await q.inner_text('#toast') and any(f.startswith('c1/') and '/src/' in f for f in m['files']), str(m['files']))
-        await q.evaluate("localStorage.setItem('__mockAI', JSON.stringify({items:[{n:1,text:'Find $x^{2}$ at $x=3$',unsure:''},{n:2,text:'Solve $2x+1=5$',unsure:'5?'}],note:''}))")
-        await q.click('#hwR'); await q.wait_for_timeout(600)
-        check('homework: the AI reading fills the tasks and asks the teacher to check', await q.locator('.tk textarea').count() == 2 and await q.is_visible('#hwY') and await q.locator('.tk .pv .katex').count() >= 2)
+        await q.click('#hwR')
+        try: await q.wait_for_function("document.getElementById('toast') && /No text was found/.test(document.getElementById('toast').innerText)", timeout=90000)
+        except Exception: pass
+        m = await st(); check('homework: a picture with no text read: the teacher is told to upload a clearer one or type', 'No text was found' in await q.inner_text('#toast') and any(f.startswith('c1/') and '/src/' in f for f in m['files']), str(m['files']))
+        await q.set_input_files('#hwF', files=[{'name': 'tasks.docx', 'mimeType': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'buffer': FIX['docx']}])
+        await q.click('#hwR')
+        try: await q.wait_for_selector('#hwY', timeout=60000)
+        except Exception: pass
+        check('homework: a Word file is read on the device into the tasks, and the teacher is asked to check', await q.locator('.tk textarea').count() == 2 and await q.is_visible('#hwY') and await q.locator('.tk .pv .katex').count() >= 2 and await q.locator('.tk textarea').nth(1).input_value() == 'Solve $2x+1=5$', str([await q.locator('.tk textarea').nth(k).input_value() for k in range(await q.locator('.tk textarea').count())]))
         await q.click('#hwNo'); await q.fill('#hwRem', 'In task 2 it is 7, not 5'); await q.locator('.tk textarea').nth(1).fill('Solve $2x+1=7$')
         await q.click('#hwAg'); await q.wait_for_timeout(600)
-        m = await st(); check('homework: the remark is saved for the project and sent with the reading', any(f['note'] == 'In task 2 it is 7, not 5' for f in m['hw_feedback']) and any('In task 2' in c for c in m['calls'] if c.startswith('fn:hw-read')))
+        m = await st(); check('homework: the remark is saved for the project, and no paid AI is called', any(f['note'] == 'In task 2 it is 7, not 5' for f in m['hw_feedback']) and not any(c.startswith('fn:hw-read') for c in m['calls']))
         await q.fill('#hwT', 'Homework 1'); await q.fill('#hwTp', '§ 1.1 Complex numbers'); await q.locator('.tk textarea').nth(1).fill('Solve $2x+1=7$')
         q.once('dialog', lambda d: asyncio.ensure_future(d.accept())); await q.click('#hwPo'); await q.wait_for_timeout(700)
         m = await st(); h = m['homeworks'][0] if m['homeworks'] else {}
@@ -343,13 +365,21 @@ async def main():
         check('homework: the student sees it', 'Homework 1' in await q.inner_text('#main'))
         await q.click('.hwi'); await q.wait_for_timeout(300)
         check('homework: tasks shown as maths', await q.locator('.tk .tx .katex').count() >= 2)
-        await q.evaluate("localStorage.setItem('__mockAI', JSON.stringify({items:[{n:1,text:'$9$',unsure:''},{n:2,text:'$x=3$',unsure:''}],note:''}))")
-        await q.set_input_files('#hwF', files=[{'name': 'mine.jpg', 'mimeType': 'image/jpeg', 'buffer': b'\xff\xd8\xff\xd9'}])
-        await q.click('#hwR'); await q.wait_for_timeout(800)
-        check('homework: the photo is read into the answers and the student is asked to check', await q.locator('.tk textarea').nth(1).input_value() == '$x=3$' and await q.is_visible('#hwOk'))
+        await q.set_input_files('#hwF', files=[{'name': 'mine.txt', 'mimeType': 'text/plain', 'buffer': '1) $9$\n2) $x=3$\n'.encode()}])
+        await q.click('#hwR')
+        try: await q.wait_for_selector('#hwOk', timeout=30000)
+        except Exception: pass
+        check('homework: the file is read into the answers by task number and the student is asked to check', await q.locator('.tk textarea').nth(1).input_value() == '$x=3$' and await q.is_visible('#hwOk'))
         await q.click('#hwOk'); await q.wait_for_timeout(500)
         m = await st(); sub = m['hw_submissions'][0] if m['hw_submissions'] else {}
         check('homework: handed in, no name asked', sub.get('status') == 'submitted' and sub.get('student') == 'u2' and sub.get('answers', [{}])[1].get('text') == '$x=3$', str(sub)[:200])
+        # the reader on its own (app/web/reader.js): PDF text, PowerPoint slides and a photo of printed text, all on the device
+        for nm, key, mime, want in (('lecture.pdf', 'pdf', 'application/pdf', 'Derivative of a function'), ('slides.pptx', 'pptx', 'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'Second slide'),
+                                    ('page.png', 'png', 'image/png', 'Homework')):
+            got = await q.evaluate('''async ([b64, nm, mime]) => { const u = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+              const r = await MQREAD.read([new File([u], nm, { type: mime })]); return r.text; }''', [base64.b64encode(FIX[key]).decode(), nm, mime])
+            check(f'reader: {nm} is read on the device', want.lower() in (got or '').lower(), (got or '')[:120])
+        check('reader: tasks are split at their numbers in three languages', await q.evaluate("JSON.stringify(MQREAD.items('1-masala. Hisoblang $2+2$\\nЗадача 2: найдите x\\nTask 3. Solve it').map(x => x.n))") == '[1,2,3]')
         await who('u1'); await q.goto(BASE + 'admin.html?class=c1'); await q.wait_for_timeout(900); await q.click('.tabs button[data-t="homework"]'); await q.wait_for_timeout(400)
         await q.click('.hwi'); await q.wait_for_timeout(500)
         check('homework: the teacher sees who handed in', 'Handed in: 1 / 1' in await q.inner_text('#pane'))
