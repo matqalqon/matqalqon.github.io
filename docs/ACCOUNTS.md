@@ -101,14 +101,10 @@ The first sign-in asks once: **🎓 I'm a student / 👩‍🏫 I'm a teacher** 
 
 ## Homework (2026-12-22)
 
-Homework lives in the same Supabase project. Three steps, once:
+Homework lives in the same Supabase project. Once:
 
 1. **Tables and file storage.** *SQL Editor* → paste all of `supabase/schema.sql` again → *Run*. It adds the tables `homeworks`, `hw_submissions`, `hw_feedback`, `push_subs`, the private storage bucket `homework`, and the functions `set_my_name` and `admin_delete_user`. It is safe to run again.
-2. **The AI that reads pictures and PDFs** (`supabase/functions/hw-read`). It needs an Anthropic API key, kept only in Supabase:
-   - install the Supabase command line (`npm i -g supabase`), then `supabase login` and `supabase link --project-ref zjykkrzcqdcxmgnocsfv`;
-   - `supabase secrets set ANTHROPIC_API_KEY=…` (the key from console.anthropic.com; never in the repository or a chat);
-   - `supabase functions deploy hw-read`.
-   Until this is done the teacher types the tasks and students type their answers; everything else works.
+2. **Reading the files** needs no setup. Photos, PDFs, Word and PowerPoint files are read on the teacher's or student's own device (`app/web/reader.js`, MAT-48): free, with no limit and no key. It replaced the Claude API reading (2027-01-02). If you had deployed the old `hw-read` function, you can delete it with `supabase functions delete hw-read` and remove the `ANTHROPIC_API_KEY` secret with `supabase secrets unset ANTHROPIC_API_KEY`.
 3. **Phone notifications when the site is closed** (`supabase/functions/hw-push`, Web Push, optional):
    - `npx web-push generate-vapid-keys` prints a public and a private key;
    - `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:<your address>`;

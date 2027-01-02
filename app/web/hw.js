@@ -1,56 +1,56 @@
 // ===== homework (teacher review 2026-12-22), inlined by build/build_site.py into admin.html (the teacher's Homework tab)
-// and homework.html (the student's page). Tables, storage and rules: supabase/schema.sql; reading pictures: supabase/functions/hw-read.
-// The teacher uploads pictures or a PDF, the AI writes the tasks out, the teacher checks them (fixes them or writes what was
-// wrong, and the AI reads again), sets the topic and the deadline and posts; students are notified, answer typed or on paper
-// (a photo the AI writes out, the student checks it) and hand in. A missed deadline counts 0 until the teacher marks it.
+// and homework.html (the student's page). Tables, storage and rules: supabase/schema.sql; reading files: app/web/reader.js (on the device, MAT-48).
+// The teacher uploads pictures, a PDF, Word or PowerPoint, the reader writes the tasks out, the teacher checks them (fixes them;
+// a remark on what was misread is saved for the project), sets the topic and the deadline and posts; students are notified, answer typed or on paper
+// (a photo the reader writes out, the student checks it) and hand in. A missed deadline counts 0 until the teacher marks it.
 const HWL = {
   uz: { h: 'Uy vazifalari', new: '＋ Yangi uy vazifasi', none: "Hali uy vazifasi yo'q.", cls: 'Sinf', ttl: 'Sarlavha', ttlPh: 'Masalan: 1-uy vazifasi', subj: 'Fan', topic: 'Mavzu', topicPh: 'Mavzuni tanlang yoki yozing',
-    given: 'Berilgan sana', due: 'Muddat', pts: 'Maksimal ball', files: 'Vazifa rasmi yoki PDF', filesP: "Yozilgan uy vazifasining rasmini (bir nechta bo'lishi mumkin) yoki PDF faylini yuklang.",
-    read: '🤖 AI bilan o\'qish', reading: "O'qilmoqda…", tasks: 'Vazifalar', addT: '＋ Vazifa qo\'shish', rmT: "O'chirish", taskPh: 'Vazifa matni. Formulalar $...$ ichida, masalan $x^{2}+1$',
-    ask: "Vazifalar platformaga to'g'ri ko'chirildimi?", yes: "✓ Ha, hammasi to'g'ri", no: "✗ Xato bor", fixP: "Xatolarni maydonlarda o'zingiz tuzatishingiz mumkin. Yoki nima noto'g'ri ekanini yozing: AI qayta o'qiydi va izohingiz loyihaga yuboriladi.",
-    remPh: "Masalan: 3-vazifada daraja 2 emas, 3; 5-vazifa tushib qolgan", again: '🔁 Izohim bilan qayta o\'qish', sent: "Izoh saqlandi. Rahmat: o'qish shu izohlar bilan yaxshilanadi.",
-    noAI: "AI o'qish hali yoqilmagan (supabase/functions/hw-read). Vazifalarni qo'lda yozing.", aiErr: "AI o'qiy olmadi", unsure: "Aniq o'qilmadi",
+    given: 'Berilgan sana', due: 'Muddat', pts: 'Maksimal ball', files: 'Vazifa fayli', filesP: "Uy vazifasining rasmini (bir nechta bo'lishi mumkin), PDF, Word (.docx), PowerPoint (.pptx) yoki matn faylini yuklang. Fayl shu qurilmaning o'zida o'qiladi: bepul va hech qayerga yuborilmaydi.",
+    read: '📖 Faylni o\'qish', reading: "O'qilmoqda…", tasks: 'Vazifalar', addT: '＋ Vazifa qo\'shish', rmT: "O'chirish", taskPh: 'Vazifa matni. Formulalar $...$ ichida, masalan $x^{2}+1$',
+    ask: "Vazifalar platformaga to'g'ri ko'chirildimi?", yes: "✓ Ha, hammasi to'g'ri", no: "✗ Xato bor", fixP: "Xatolarni maydonlarda o'zingiz tuzatishingiz mumkin. Nima noto'g'ri o'qilganini yozsangiz, izohingiz loyihaga yuboriladi va o'qishni yaxshilashga yordam beradi.",
+    remPh: "Masalan: 3-vazifada daraja 2 emas, 3; 5-vazifa tushib qolgan", again: '✉ Izohni yuborish', sent: "Izoh saqlandi. Rahmat: o'qish shu izohlar bilan yaxshilanadi.",
+    noAI: "Bu faylda matn topilmadi. Aniqroq rasm yuklang yoki vazifalarni qo'lda yozing.", aiErr: "O'qib bo'lmadi", unsure: "Aniq o'qilmadi",
     draft: 'Qoralama', posted: "E'lon qilingan", save: 'Saqlash', post: "📣 E'lon qilish", postC: n => `Uy vazifasi sinfdagi ${n} talabaga yuboriladi. Davom etasizmi?`, saved: 'Saqlandi', postD: "E'lon qilindi: talabalarga xabar yuborildi",
     need: "Sarlavha, muddat va kamida bitta vazifa kerak.", back: '‹ Ro\'yxat', edit: 'Tahrirlash', del: "O'chirish", delC: "Uy vazifasi va barcha javoblar o'chirilsinmi?",
     handed: 'Topshirdi', st: 'Talaba', status: 'Holat', when: 'Topshirilgan', grade: 'Baho', note: 'Izoh', notSub: 'Topshirmagan', drafting: 'Yozmoqda', late: 'kechikkan', auto: 'avto',
     give: 'Baholash', open: "Ko'rish", ans: 'Javob', noAns: "Javob yo'q", gSaved: 'Baho saqlandi', of: 'dan',
     my: 'Mening uy vazifalarim', noMy: "Sizda hali uy vazifasi yo'q. Sinfga qo'shilganingizda o'qituvchi bergan vazifalar shu yerda chiqadi.", left: 'Qoldi', over: "Muddat o'tdi",
     write: 'Javobingiz (yozing yoki qog\'ozdagi yechimni rasmga oling)', ansPh: 'Javob. Formulalar $...$ ichida',
-    photo: '📷 Qog\'ozdagi yechim', photoP: "Qo'lda yozgan bo'lsangiz, rasmini yuklang: platforma uni o'qib, javoblarga yozib beradi.", readMine: "🤖 Yechimimni o'qish",
+    photo: '📷 Qog\'ozdagi yechim', photoP: "Qo'lda yozgan bo'lsangiz, rasmini (yoki PDF, Word faylini) yuklang: platforma uni shu qurilmada o'qib, javoblarga yozib beradi. Aniq va yorug' rasm yaxshiroq o'qiladi.", readMine: "📖 Yechimimni o'qish",
     check: "Javoblar to'g'ri yozilganini yana bir bor tekshiring. Hammasi to'g'rimi?", ok: "✓ Hammasi to'g'ri, topshirish", handIn: '📨 Topshirish', handInC: "O'qituvchiga topshirilsinmi?", handD: "Topshirildi: o'qituvchiga yuborildi",
     redo: '✏ Qayta ishlash', subd: 'Topshirilgan', saveD: 'Qoralama saqlandi', tnote: "O'qituvchi izohi", notify: '🔔 Bildirishnomalarni yoqish', notOn: 'Bildirishnomalar yoqildi',
     newHw: n => `Yangi uy vazifasi: ${n}`, signIn: "Uy vazifalarini ko'rish uchun tizimga kiring.", offDb: "Uy vazifalari hali yoqilmagan: Supabase → SQL Editor'da supabase/schema.sql faylini qayta ishga tushiring.",
     noCls: "Uy vazifasi berish uchun avval sinf yarating (Sinflar).", subjs: { math: 'Matematika', bio: 'Biologiya', hist: 'Tarix', phys: 'Fizika', other: 'Boshqa' }, files0: 'Fayllar', fileN: n => `${n} ta fayl` },
   ru: { h: 'Домашние задания', new: '＋ Новое задание', none: 'Заданий пока нет.', cls: 'Класс', ttl: 'Название', ttlPh: 'Например: Домашнее задание 1', subj: 'Предмет', topic: 'Тема', topicPh: 'Выберите или впишите тему',
-    given: 'Дата выдачи', due: 'Срок сдачи', pts: 'Максимум баллов', files: 'Фото задания или PDF', filesP: 'Загрузите фото написанного задания (можно несколько) или PDF.',
-    read: '🤖 Прочитать с ИИ', reading: 'Читаю…', tasks: 'Задачи', addT: '＋ Добавить задачу', rmT: 'Удалить', taskPh: 'Текст задачи. Формулы в $...$, например $x^{2}+1$',
-    ask: 'Задачи перенесены на платформу правильно?', yes: '✓ Да, всё верно', no: '✗ Есть ошибки', fixP: 'Ошибки можно исправить прямо в полях. Или напишите, что не так: ИИ прочитает заново, а замечание уйдёт в проект.',
-    remPh: 'Например: в задаче 3 степень не 2, а 3; задача 5 пропущена', again: '🔁 Прочитать заново с замечанием', sent: 'Замечание сохранено. Спасибо: по нему чтение станет точнее.',
-    noAI: 'Чтение ИИ ещё не включено (supabase/functions/hw-read). Впишите задачи вручную.', aiErr: 'ИИ не смог прочитать', unsure: 'Неразборчиво',
+    given: 'Дата выдачи', due: 'Срок сдачи', pts: 'Максимум баллов', files: 'Файл задания', filesP: 'Загрузите фото задания (можно несколько), PDF, Word (.docx), PowerPoint (.pptx) или текстовый файл. Файл читается на этом же устройстве: бесплатно и никуда не отправляется.',
+    read: '📖 Прочитать файл', reading: 'Читаю…', tasks: 'Задачи', addT: '＋ Добавить задачу', rmT: 'Удалить', taskPh: 'Текст задачи. Формулы в $...$, например $x^{2}+1$',
+    ask: 'Задачи перенесены на платформу правильно?', yes: '✓ Да, всё верно', no: '✗ Есть ошибки', fixP: 'Ошибки можно исправить прямо в полях. Если напишете, что прочитано неверно, замечание уйдёт в проект и поможет улучшить чтение.',
+    remPh: 'Например: в задаче 3 степень не 2, а 3; задача 5 пропущена', again: '✉ Отправить замечание', sent: 'Замечание сохранено. Спасибо: по нему чтение станет точнее.',
+    noAI: 'В этом файле не найден текст. Загрузите более чёткое фото или впишите задачи вручную.', aiErr: 'Не удалось прочитать', unsure: 'Неразборчиво',
     draft: 'Черновик', posted: 'Опубликовано', save: 'Сохранить', post: '📣 Опубликовать', postC: n => `Задание получат ${n} студентов класса. Продолжить?`, saved: 'Сохранено', postD: 'Опубликовано: студенты получили уведомление',
     need: 'Нужны название, срок и хотя бы одна задача.', back: '‹ Список', edit: 'Изменить', del: 'Удалить', delC: 'Удалить задание и все ответы?',
     handed: 'Сдали', st: 'Студент', status: 'Статус', when: 'Сдано', grade: 'Оценка', note: 'Комментарий', notSub: 'Не сдал', drafting: 'Пишет', late: 'с опозданием', auto: 'авто',
     give: 'Оценить', open: 'Открыть', ans: 'Ответ', noAns: 'Ответа нет', gSaved: 'Оценка сохранена', of: 'из',
     my: 'Мои домашние задания', noMy: 'Заданий пока нет. Когда вы присоединитесь к классу, здесь появятся задания преподавателя.', left: 'Осталось', over: 'Срок прошёл',
     write: 'Ваш ответ (напишите или сфотографируйте решение на бумаге)', ansPh: 'Ответ. Формулы в $...$',
-    photo: '📷 Решение на бумаге', photoP: 'Если решали от руки, загрузите фото: платформа прочитает его и впишет в ответы.', readMine: '🤖 Прочитать моё решение',
+    photo: '📷 Решение на бумаге', photoP: 'Если решали от руки, загрузите фото (или PDF, Word): платформа прочитает его на этом устройстве и впишет в ответы. Чёткое и светлое фото читается лучше.', readMine: '📖 Прочитать моё решение',
     check: 'Ещё раз проверьте, что ответы записаны верно. Всё правильно?', ok: '✓ Всё верно, сдать', handIn: '📨 Сдать', handInC: 'Сдать преподавателю?', handD: 'Сдано: отправлено преподавателю',
     redo: '✏ Переделать', subd: 'Сдано', saveD: 'Черновик сохранён', tnote: 'Комментарий преподавателя', notify: '🔔 Включить уведомления', notOn: 'Уведомления включены',
     newHw: n => `Новое задание: ${n}`, signIn: 'Войдите, чтобы увидеть домашние задания.', offDb: 'Домашние задания ещё не включены: в Supabase → SQL Editor запустите supabase/schema.sql ещё раз.',
     noCls: 'Чтобы задать задание, сначала создайте класс (Классы).', subjs: { math: 'Математика', bio: 'Биология', hist: 'История', phys: 'Физика', other: 'Другое' }, files0: 'Файлы', fileN: n => `файлов: ${n}` },
   en: { h: 'Homework', new: '＋ New homework', none: 'No homework yet.', cls: 'Class', ttl: 'Title', ttlPh: 'E.g. Homework 1', subj: 'Subject', topic: 'Topic', topicPh: 'Choose or type the topic',
-    given: 'Given on', due: 'Deadline', pts: 'Maximum points', files: 'Photo of the tasks or a PDF', filesP: 'Upload a photo of the written homework (several are fine) or a PDF.',
-    read: '🤖 Read with AI', reading: 'Reading…', tasks: 'Tasks', addT: '＋ Add a task', rmT: 'Remove', taskPh: 'The task. Formulas inside $...$, e.g. $x^{2}+1$',
-    ask: 'Were the tasks copied to the platform correctly?', yes: '✓ Yes, all correct', no: '✗ There are mistakes', fixP: 'You can fix mistakes in the fields yourself. Or write what is wrong: the AI reads it again, and your remark goes to the project.',
-    remPh: 'E.g. in task 3 the power is 3, not 2; task 5 is missing', again: '🔁 Read again with my remark', sent: 'Remark saved. Thank you: the reading improves with these remarks.',
-    noAI: 'AI reading is not switched on yet (supabase/functions/hw-read). Type the tasks in.', aiErr: 'The AI could not read it', unsure: 'Not clearly read',
+    given: 'Given on', due: 'Deadline', pts: 'Maximum points', files: 'The homework file', filesP: 'Upload a photo of the homework (several are fine), a PDF, Word (.docx), PowerPoint (.pptx) or a text file. It is read on this device: free, and sent nowhere.',
+    read: '📖 Read the file', reading: 'Reading…', tasks: 'Tasks', addT: '＋ Add a task', rmT: 'Remove', taskPh: 'The task. Formulas inside $...$, e.g. $x^{2}+1$',
+    ask: 'Were the tasks copied to the platform correctly?', yes: '✓ Yes, all correct', no: '✗ There are mistakes', fixP: 'You can fix mistakes in the fields yourself. If you write what was misread, your remark goes to the project and helps improve the reading.',
+    remPh: 'E.g. in task 3 the power is 3, not 2; task 5 is missing', again: '✉ Send the remark', sent: 'Remark saved. Thank you: the reading improves with these remarks.',
+    noAI: 'No text was found in this file. Upload a clearer photo or type the tasks in.', aiErr: 'It could not be read', unsure: 'Not clearly read',
     draft: 'Draft', posted: 'Posted', save: 'Save', post: '📣 Post', postC: n => `The homework goes to the ${n} students of the class. Go on?`, saved: 'Saved', postD: 'Posted: the students have been notified',
     need: 'A title, a deadline and at least one task are needed.', back: '‹ List', edit: 'Edit', del: 'Delete', delC: 'Delete the homework and all its answers?',
     handed: 'Handed in', st: 'Student', status: 'Status', when: 'Handed in', grade: 'Grade', note: 'Note', notSub: 'Not handed in', drafting: 'Writing', late: 'late', auto: 'auto',
     give: 'Grade', open: 'Open', ans: 'Answer', noAns: 'No answer', gSaved: 'Grade saved', of: 'of',
     my: 'My homework', noMy: 'No homework yet. Once you join a class, your teacher\'s homework appears here.', left: 'Left', over: 'Deadline passed',
     write: 'Your answer (type it, or take a photo of your work on paper)', ansPh: 'Answer. Formulas inside $...$',
-    photo: '📷 Work on paper', photoP: 'If you solved it by hand, upload a photo: the platform reads it and writes it into your answers.', readMine: '🤖 Read my work',
+    photo: '📷 Work on paper', photoP: 'If you solved it by hand, upload a photo (or a PDF or Word file): the platform reads it on this device and writes it into your answers. A sharp, bright photo reads best.', readMine: '📖 Read my work',
     check: 'Check once more that your answers are written correctly. Is everything right?', ok: '✓ All correct, hand in', handIn: '📨 Hand in', handInC: 'Hand in to the teacher?', handD: 'Handed in: sent to the teacher',
     redo: '✏ Redo', subd: 'Handed in', saveD: 'Draft saved', tnote: "Teacher's note", notify: '🔔 Turn on notifications', notOn: 'Notifications are on',
     newHw: n => `New homework: ${n}`, signIn: 'Sign in to see your homework.', offDb: 'Homework is not switched on yet: in Supabase → SQL Editor, run supabase/schema.sql again.',
@@ -75,11 +75,22 @@ async function hwUpload(sb, dir, files) {
     if (error) throw error; out.push(p); }
   return out;
 }
-async function hwRead(sb, body) {
-  try { const { data, error } = await sb.functions.invoke('hw-read', { body });
-    if (error) return { off: /404|not found|Failed to send/i.test(String(error.message || error)), error: String(error.message || error) };
-    if (!data || !Array.isArray(data.items)) return { error: (data && data.error) || 'no data' };
-    return data; } catch (e) { return { off: true, error: String(e.message || e) }; }
+// reading happens on this device (app/web/reader.js): the files just chosen, else the ones already uploaded (downloaded back)
+async function hwRead(sb, { kind, paths, files, tasks }, btn) {
+  try {
+    let list = files && files.length ? files : [];
+    if (!list.length) for (const p of paths || []) { const { data } = await sb.storage.from('homework').download(p);
+      if (data) list.push(new File([data], p.split('/').pop().replace(/^[a-z0-9]+-/, ''), { type: data.type || '' })); }
+    const prog = (st, f) => { if (btn) btn.textContent = hwt('reading') + (f > 0 && f < 1 ? ' ' + Math.round(f * 100) + '%' : ''); };
+    const r = await MQREAD.read(list, prog);
+    if (!r.text.trim()) return { off: true, error: 'no text' };
+    let items = MQREAD.items(r.text);
+    if (kind === 'answers' && tasks && tasks.length) {   // by the task numbers when they were written; else in order
+      const byN = tasks.every(t => items.some(x => x.n === t.n)) || items.some(x => tasks.some(t => t.n === x.n)) && items.length >= tasks.length / 2;
+      items = tasks.map((t, i) => { const a = byN ? items.find(x => x.n === t.n) : items[i]; return { n: t.n, text: a ? a.text : '' }; });
+    }
+    return { items, note: r.failed.length ? hwt('aiErr') + ': ' + r.failed.join(', ') : '' };
+  } catch (e) { return { error: String(e.message || e) }; }
 }
 async function hwLinks(sb, paths, el) {
   el.innerHTML = '';
@@ -157,7 +168,7 @@ function hwTeacher(sb, me, classes, el, topics) {
       <label class="f">${hwt('subj')}<select id="hwS">${Object.entries(hwt('subjs')).map(([k, v]) => `<option value="${k}"${h.subject === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
       <label class="f">${hwt('topic')}<input id="hwTp" list="hwTl" maxlength="160" placeholder="${esc(hwt('topicPh'))}"><datalist id="hwTl">${tl.map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist></label>
       <label class="f">${hwt('given')}<input id="hwG" type="date"></label><label class="f">${hwt('due')}<input id="hwD" type="datetime-local"></label><label class="f">${hwt('pts')}<input id="hwP" type="number" min="1" max="100"></label></div>
-      <h3>${hwt('files')}</h3><p class="muted">${hwt('filesP')}</p><div class="acts"><input id="hwF" type="file" accept="image/*,application/pdf" multiple style="width:auto"><button class="btn" id="hwR">${hwt('read')}</button></div><div id="hwFl"></div>
+      <h3>${hwt('files')}</h3><p class="muted">${hwt('filesP')}</p><div class="acts"><input id="hwF" type="file" accept="image/*,application/pdf,.pdf,.docx,.pptx,.txt,.md" multiple style="width:auto"><button class="btn" id="hwR">${hwt('read')}</button></div><div id="hwFl"></div>
       <div id="hwAsk"></div><h3>${hwt('tasks')}</h3><div id="hwTk"></div><button class="btn" id="hwA">${hwt('addT')}</button>
       <div class="acts" style="margin-top:16px"><button class="btn" id="hwSv">${hwt('save')}</button><button class="btn pri" id="hwPo">${hwt('post')}</button></div></div>`;
     el.querySelector('.hwh h2').textContent = h.title || hwt('new').replace('＋ ', '');
@@ -178,16 +189,16 @@ function hwTeacher(sb, me, classes, el, topics) {
       if ($('hwNote')) $('hwNote').textContent = S.ai.note;
       $('hwY').onclick = async () => { readForm(); await feedback(''); S.ai = null; S.remarks = false; ask(); };
       $('hwNo').onclick = () => { S.remarks = true; ask(); };
-      if ($('hwAg')) $('hwAg').onclick = async () => { const r = $('hwRem').value.trim(); if (!r) { $('hwRem').focus(); return; } readForm(); await feedback(r); await runAI(r); }; };
+      if ($('hwAg')) $('hwAg').onclick = async () => { const r = $('hwRem').value.trim(); if (!r) { $('hwRem').focus(); return; } readForm(); await feedback(r); S.ai = null; S.remarks = false; ask(); }; };
     // what the teacher corrected (or wrote) goes to hw_feedback, so the reading can be improved
     const feedback = async note => { const fixed = S.cur.tasks, same = JSON.stringify(fixed.map(x => x.text)) === JSON.stringify((S.ai.items || []).map(x => x.text));
       if (!note && same) return; await sb.from('hw_feedback').insert({ homework_id: S.cur.isNew ? null : S.cur.id, kind: 'teacher', note, ai_text: S.ai.items, fixed_text: fixed }); toast(hwt('sent')); };
-    const runAI = async remarks => { const b = $('hwR'); b.disabled = true; b.textContent = hwt('reading');
-      const r = await hwRead(sb, { kind: 'tasks', paths: S.cur.source, remarks: remarks || undefined, previous: remarks ? S.ai && S.ai.items : undefined });
+    const runAI = async () => { const b = $('hwR'); b.disabled = true; b.textContent = hwt('reading');
+      const r = await hwRead(sb, { kind: 'tasks', paths: S.cur.source, files: S.picked }, b); S.picked = null;
       b.disabled = false; b.textContent = hwt('read');
       if (r.error) { toast(r.off ? hwt('noAI') : hwt('aiErr') + ': ' + r.error, true); return; }
       S.ai = r; S.remarks = false; S.cur.tasks = r.items.map((x, i) => ({ n: i + 1, text: x.text, unsure: x.unsure || '' })); drawEdit(); };
-    $('hwR').onclick = async () => { readForm(); const f = [...$('hwF').files];
+    $('hwR').onclick = async () => { readForm(); const f = [...$('hwF').files]; S.picked = f;
       if (f.length) { if (S.cur.isNew && !(await saveRow())) return; try { S.cur.source = S.cur.source.concat(await hwUpload(sb, S.cur.class_id + '/' + S.cur.id + '/src', f)); $('hwF').value = ''; } catch (e) { toast(String(e.message || e), true); return; } await saveRow(); }
       if (!S.cur.source.length) { $('hwF').click(); return; }
       runAI(); };
@@ -267,7 +278,7 @@ function hwStudent(sb, me, el) {
     el.innerHTML = `<div class="card"><div class="hwh"><button class="btn" id="hwB">${hwt('back')}</button><h2></h2>${done ? `<span class="pill ok">${hwt('subd')} ${esc(hwDate(s.submitted_at))}</span>` : ''}</div><p class="muted" id="hwM"></p><div id="hwFl"></div>
       ${g ? `<div class="box${g.g ? '' : ' wa'}"><b>${hwt('grade')}: ${g.g} / ${h.max_points}${g.auto ? ' (' + hwt('auto') + ')' : ''}</b>${s.teacher_note ? `<p class="muted" id="hwTn"></p>` : ''}</div>` : ''}
       <div id="hwTk"></div>${done ? `<div class="acts"><button class="btn" id="hwRd">${hwt('redo')}</button></div>` : `
-      <div class="box"><b>${hwt('photo')}</b><p class="muted">${hwt('photoP')}</p><div class="acts"><input id="hwF" type="file" accept="image/*,application/pdf" capture="environment" multiple style="width:auto"><button class="btn" id="hwR">${hwt('readMine')}</button></div><div id="hwSf"></div></div>
+      <div class="box"><b>${hwt('photo')}</b><p class="muted">${hwt('photoP')}</p><div class="acts"><input id="hwF" type="file" accept="image/*,application/pdf,.pdf,.docx,.pptx,.txt,.md" capture="environment" multiple style="width:auto"><button class="btn" id="hwR">${hwt('readMine')}</button></div><div id="hwSf"></div></div>
       <div id="hwCk"></div><div class="acts"><button class="btn" id="hwSv">${hwt('save')}</button><button class="btn pri" id="hwH">${hwt('handIn')}</button></div>`}</div>`;
     el.querySelector('.hwh h2').textContent = h.title; $('hwM').textContent = [hwt('subjs')[h.subject], h.topic, hwt('due') + ': ' + hwDate(h.due_at)].filter(Boolean).join(' · ');
     if ($('hwTn')) $('hwTn').textContent = hwt('tnote') + ': ' + s.teacher_note;
@@ -292,11 +303,11 @@ function hwStudent(sb, me, el) {
       if ($('hwOk')) $('hwOk').onclick = hand; };
     const hand = async () => { if (await save('submitted')) { toast(hwt('handD')); S.check = false; drawOne(); } };
     $('hwH').onclick = () => { if (confirm(hwt('handInC'))) hand(); };
-    $('hwR').onclick = async () => { const f = [...$('hwF').files]; const b = $('hwR');
+    $('hwR').onclick = async () => { const f = [...$('hwF').files], picked = f; const b = $('hwR');
       if (f.length) { try { s.files = (s.files || []).concat(await hwUpload(sb, h.class_id + '/' + h.id + '/' + me.id, f)); $('hwF').value = ''; } catch (e) { toast(String(e.message || e), true); return; } await save('draft'); }
       if (!(s.files || []).length) { $('hwF').click(); return; }
       b.disabled = true; b.textContent = hwt('reading');
-      const r = await hwRead(sb, { kind: 'answers', paths: s.files, tasks: h.tasks.map(x => ({ n: x.n, text: x.text })) });
+      const r = await hwRead(sb, { kind: 'answers', paths: s.files, files: picked, tasks: h.tasks.map(x => ({ n: x.n, text: x.text })) }, b);
       b.disabled = false; b.textContent = hwt('readMine');
       if (r.error) { toast(r.off ? hwt('noAI') : hwt('aiErr') + ': ' + r.error, true); return; }
       s.answers = h.tasks.map(x => { const a = r.items.find(y => y.n === x.n); return { n: x.n, text: a ? a.text : '', unsure: a ? a.unsure : '' }; });

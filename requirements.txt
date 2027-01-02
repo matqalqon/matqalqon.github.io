@@ -1,2 +1,6 @@
 sympy>=1.12
 playwright>=1.45
+python-docx
+python-pptx
+reportlab
+Pillow

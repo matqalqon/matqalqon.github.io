@@ -12,7 +12,7 @@
 
 The prompts and UI strings live in the legacy `I18N` object (keys `ph_json`, `ai_ctx`, …) and in `VS` in `voice.js`.
 
-**Website upgrade idea:** a small serverless proxy (Cloudflare Worker) to the Anthropic API so the website gets built-in AI too. It needs an API key in Worker secrets, a per-IP rate limit and a monthly spend cap. **DECIDE** whether that cost is acceptable.
+**No paid AI API (owner, 2027-01-02):** the project uses no Claude API key. Homework files are read on the device (`app/web/reader.js`, MAT-48); on the website the AI helper opens the student's own chatbot.
 
 ## Voice (`voice.js`)
 
